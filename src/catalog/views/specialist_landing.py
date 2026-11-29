@@ -12,9 +12,10 @@ from django.templatetags.static import static
 from django.urls import reverse
 
 from ..controllers.specialist_workspace import SPECIALIZATION_GROUPS
-from ..models import Place, Specialist
+from ..models import Place
 from ..services.content_quality import public_place_queryset
 from ..services.features import require_specialists_section_enabled
+from ..services.specialist_collections import public_specialists
 from ..services.public_urls import build_public_absolute_uri
 
 # Show the specialists count only once it is large enough to read as social proof.
@@ -32,16 +33,17 @@ TILES = [
 
 CONTENT = {
     "ru": {
-        "seo_title": "Для репетиторов и детских специалистов Баку — бесплатная карточка",
+        "seo_title": "Разместить анкету педагога или репетитора в Баку",
         "meta": "Репетиторы, логопеды, психологи, тренеры и педагоги: создайте бесплатную карточку на KidsMap. Родители Баку находят вас и связываются напрямую.",
         "crumb": "Для специалистов",
         "eyebrow": "Для педагогов и специалистов",
-        "title": "Вас ищут родители Баку",
-        "lead": "Создайте карточку на KidsMap — и семьи, которые выбирают репетитора, логопеда или тренера, увидят именно вас. С фото, опытом, ценами и отзывами.",
+        "title": "Разместите анкету педагога в Баку",
+        "lead": "Репетиторы, логопеды, психологи и тренеры могут бесплатно добавить анкету на KidsMap. После модерации семьи увидят ваш опыт, стоимость занятий и способы связаться с вами.",
         "badge_free": "Базовая карточка бесплатна",
         "badge_check": "Проверка модерацией",
         "cta": "Создать карточку",
-        "cta_more": "Как это работает",
+        "cta_example": "Посмотреть анкету специалиста",
+        "cta_more": "Посмотреть каталог",
         "sample": "Пример карточки",
         "sample_name": "Ваше имя",
         "sample_role": "Логопед · 8 лет опыта",
@@ -89,22 +91,23 @@ CONTENT = {
             ("Можно ли потом изменить данные?", "Да. Откройте карточку в личном кабинете, измените нужные поля и отправьте на проверку. Изменения могут повторно пройти модерацию."),
             ("На каких языках будет карточка?", "Сайт работает на азербайджанском, русском и английском. Рассказ о себе можно заполнить на каждом из них."),
         ],
-        "final_title": "Начните сегодня — родители уже ищут",
+        "final_title": "Создайте анкету специалиста",
         "final_lead": "Карточку можно заполнить за один вечер, а изменить в любой момент.",
         "final_note": "Нужен аккаунт KidsMap — вход или короткая регистрация.",
         "rules": "Правила размещения",
     },
     "az": {
-        "seo_title": "Bakıda repetitor və uşaq mütəxəssisləri üçün pulsuz kart",
+        "seo_title": "Bakıda müəllim və repetitor anketi yerləşdirmək",
         "meta": "Repetitorlar, loqopedlər, psixoloqlar, məşqçilər və müəllimlər: KidsMap-də pulsuz kart yaradın. Bakı valideynləri sizi tapır və birbaşa əlaqə saxlayır.",
         "crumb": "Mütəxəssislər üçün",
         "eyebrow": "Müəllim və mütəxəssislər üçün",
-        "title": "Bakı valideynləri sizi axtarır",
+        "title": "Bakıda müəllim və mütəxəssis anketi yaradın",
         "lead": "KidsMap-də kart yaradın — repetitor, loqoped və ya məşqçi seçən ailələr məhz sizi görəcək. Foto, təcrübə, qiymətlər və rəylərlə.",
         "badge_free": "Əsas kart pulsuzdur",
         "badge_check": "Moderasiya yoxlaması",
         "cta": "Kart yarat",
-        "cta_more": "Necə işləyir",
+        "cta_example": "Mütəxəssis anketinə baxın",
+        "cta_more": "Kataloqa baxın",
         "sample": "Kart nümunəsi",
         "sample_name": "Adınız",
         "sample_role": "Loqoped · 8 il təcrübə",
@@ -158,16 +161,17 @@ CONTENT = {
         "rules": "Yerləşdirmə qaydaları",
     },
     "en": {
-        "seo_title": "For tutors and child specialists in Baku — a free profile",
+        "seo_title": "List your tutoring or specialist services in Baku",
         "meta": "Tutors, speech therapists, psychologists, coaches and teachers: create a free profile on KidsMap. Parents in Baku find you and contact you directly.",
         "crumb": "For specialists",
         "eyebrow": "For teachers and specialists",
-        "title": "Parents in Baku are looking for you",
+        "title": "Create a teacher or specialist profile in Baku",
         "lead": "Create a profile on KidsMap and families choosing a tutor, speech therapist or coach will see you — with your photo, experience, prices and reviews.",
         "badge_free": "Basic profile is free",
         "badge_check": "Checked by moderation",
         "cta": "Create a profile",
-        "cta_more": "How it works",
+        "cta_example": "See a specialist profile",
+        "cta_more": "Browse the directory",
         "sample": "Example profile",
         "sample_name": "Your name",
         "sample_role": "Speech therapist · 8 years",
@@ -259,7 +263,9 @@ def specialist_landing(request):
     language = request.LANGUAGE_CODE if request.LANGUAGE_CODE in CONTENT else "az"
     content = CONTENT[language]
     directions = _directions_count()
-    specialists_count = Specialist.objects.filter(status=Specialist.STATUS_PUBLISHED, is_active=True).count()
+    profiles = public_specialists()
+    specialists_count = profiles.count()
+    example = profiles.order_by("-is_verified", "-created_at", "-pk").first()
     places_count = public_place_queryset(Place.objects.all()).count()
     list_url = reverse("specialist_list")
     tiles = [
@@ -269,6 +275,8 @@ def specialist_landing(request):
     context = {
         "content": content,
         "tiles": tiles,
+        "example_url": example.get_absolute_url() if example else "",
+        "directory_url": list_url,
         "who_more": content["who_more"].format(n=max(directions - len(TILES), 0)),
         "stats": {
             "places": places_count,

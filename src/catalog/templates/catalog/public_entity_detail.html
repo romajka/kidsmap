@@ -10,11 +10,12 @@
 {% block extra_head %}{% if organization_preview %}
 <link rel="stylesheet" href="{% static 'css/pages/place_site_preview.css' %}?v=1">
 <script src="{% static 'js/organization_site_preview.js' %}?v=1" defer></script>
-{% endif %}<link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}?v=20261120_audit">{% if presentation.kind == "organization" %}<link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}?v=20261123_org_editor"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}?v=20261123_org_editor"><script src="{% static 'js/organization_public.js' %}?v=20261123_org_editor" defer></script>{% endif %}{% endblock %}
+{% endif %}<link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}?v=20261120_audit">{% if presentation.kind == "organization" %}<link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}?v=20261123_org_editor"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}?v=20261129_org_map"><script src="{% static 'js/organization_public.js' %}?v=20261129_org_map" defer></script>{% endif %}{% endblock %}
 {% block content %}
 {% get_current_language as language %}
 {% if presentation.kind == "organization" %}
 {% if organization_preview %}
+  {% if site_preview_phones %}{{ site_preview_phones|json_script:'site-preview-phones' }}{% endif %}
   <aside class="site-preview-bar" aria-label="{% translate 'Предпросмотр организации' %}">
     <div>
       <strong>{% translate 'Предпросмотр организации' %}</strong>
@@ -114,7 +115,7 @@
         {% endif %}
 
         <!-- Actions Row (Prioritized on Mobile) -->
-        {% if branches_count or presentation.contacts.website_url or presentation.contacts.whatsapp_url or org_social %}
+        {% if branches_count or presentation.contacts.has_phone or presentation.contacts.website_url or presentation.contacts.whatsapp_url or org_social %}
         <div class="public-org-actions-bar">
           <div class="public-actions public-actions--row">
             {% if branches_count > 0 %}
@@ -123,6 +124,10 @@
                 <span>{% if language == 'ru' %}Выбрать филиал{% elif language == 'en' %}Choose a branch{% else %}Filial seçin{% endif %}</span>
                 <span class="public-cta-pill">{{ branches_count }}</span>
               </a>
+            {% endif %}
+            {% if presentation.contacts.has_phone %}
+              {% url 'organization_phone_reveal' entity.public_id as organization_phone_url %}
+              {% include "catalog/includes/phone_reveal.html" with phone_class="public-contact" reveal_id=entity.public_id reveal_url=organization_phone_url %}
             {% endif %}
             {% if presentation.contacts.website_url %}
               <a class="public-contact public-contact--website" href="{{ presentation.contacts.website_url }}" target="_blank" rel="noopener noreferrer">
@@ -375,10 +380,13 @@
     </div>
 
     {% if org_map_points %}
-    <div class="orgv-viewswitch" role="tablist" aria-label="{% if language == 'ru' %}Вид{% elif language == 'en' %}View{% else %}Görünüş{% endif %}">
+    <div class="orgv-viewswitch" data-orgv-viewswitch role="tablist" aria-label="{% if language == 'ru' %}Вид{% elif language == 'en' %}View{% else %}Görünüş{% endif %}">
       <button type="button" role="tab" class="is-active" aria-selected="true" data-orgv-view="split"><span class="material-symbols-rounded" aria-hidden="true">view_sidebar</span>{% if language == 'ru' %}Список и карта{% elif language == 'en' %}List and map{% else %}Siyahı və xəritə{% endif %}</button>
       <button type="button" role="tab" aria-selected="false" data-orgv-view="list"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span>{% if language == 'ru' %}Только список{% elif language == 'en' %}List only{% else %}Yalnız siyahı{% endif %}</button>
     </div>
+    <p class="orgv-map-fallback" data-orgv-map-fallback
+       data-message="{% if language == 'ru' %}Карта сейчас недоступна. Адреса филиалов есть в списке.{% elif language == 'en' %}The map is unavailable. Branch addresses are in the list.{% else %}Xəritə hazırda əlçatan deyil. Filialların ünvanları siyahıdadır.{% endif %}"
+       role="status" tabindex="-1" hidden></p>
     {{ org_map_points|json_script:"orgv-map-points" }}
     <div class="orgv-branches" data-orgv-branches data-view="split">
     <div class="orgv-map" data-orgv-map aria-label="{% if language == 'ru' %}Карта филиалов{% elif language == 'en' %}Branch map{% else %}Filialların xəritəsi{% endif %}" role="region">

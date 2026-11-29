@@ -43,8 +43,8 @@
       {% if is_specialists_section_enabled %}
         <a
           href="{% url 'specialist_list' %}"
-          class="km-nav-item {% if request.resolver_match.url_name == 'specialist_list' or request.resolver_match.url_name == 'specialist_detail' %}active{% endif %}"
-          {% if request.resolver_match.url_name == 'specialist_list' or request.resolver_match.url_name == 'specialist_detail' %}aria-current="page"{% endif %}
+          class="km-nav-item {% if request.resolver_match.url_name == 'specialist_list' or request.resolver_match.url_name == 'specialist_collection' or request.resolver_match.url_name == 'specialist_detail' %}active{% endif %}"
+          {% if request.resolver_match.url_name == 'specialist_list' or request.resolver_match.url_name == 'specialist_collection' or request.resolver_match.url_name == 'specialist_detail' %}aria-current="page"{% endif %}
         >
           <span>{% trans "Педагоги и специалисты" %}</span>
         </a>
@@ -444,11 +444,11 @@
             <li>
               <a
                 href="{% url 'specialist_list' %}"
-                class="km-drawer-link {% if request.resolver_match.url_name == 'specialist_list' or request.resolver_match.url_name == 'specialist_detail' %}active{% endif %}"
+                class="km-drawer-link {% if request.resolver_match.url_name == 'specialist_list' or request.resolver_match.url_name == 'specialist_collection' or request.resolver_match.url_name == 'specialist_detail' %}active{% endif %}"
               >
                 <span class="km-drawer-item-icon material-symbols-rounded">psychology</span>
                 <span class="km-drawer-item-title">{% trans "Педагоги и специалисты" %}</span>
-                {% if request.resolver_match.url_name == 'specialist_list' or request.resolver_match.url_name == 'specialist_detail' %}<span class="km-drawer-active-dot"></span>{% endif %}
+                {% if request.resolver_match.url_name == 'specialist_list' or request.resolver_match.url_name == 'specialist_collection' or request.resolver_match.url_name == 'specialist_detail' %}<span class="km-drawer-active-dot"></span>{% endif %}
               </a>
             </li>
           {% endif %}

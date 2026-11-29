@@ -165,6 +165,18 @@ class SpecialistSitemap(LocalizedSitemap):
         return obj.updated_at
 
 
+class SpecialistCollectionSitemap(LocalizedSitemap):
+    def items(self):
+        if not is_specialists_section_enabled():
+            return []
+        from .services.specialist_collections import indexable_specialist_collections
+        collections, _tutor_count = indexable_specialist_collections()
+        return collections
+
+    def location(self, item):
+        return item.path()
+
+
 class EventCollectionSitemap(LocalizedSitemap):
     """Afisha collections with enough events to be useful (others are noindex)."""
 

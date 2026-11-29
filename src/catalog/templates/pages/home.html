@@ -621,7 +621,7 @@
         <div class="home-faq-answer-inner">
           <p>{% if request.LANGUAGE_CODE == 'az' %}«Mütəxəssis anketi yaradın» düyməsini basın, anketi doldurun və yoxlamaya göndərin. Anket pulsuzdur və KidsMap yoxladıqdan sonra kataloqda görünür.{% elif request.LANGUAGE_CODE == 'en' %}Press “Create a specialist profile”, fill in the form and send it for review. The profile is free and appears in the catalog after KidsMap reviews it.{% else %}Нажмите «Создать анкету специалиста», заполните анкету и отправьте её на проверку. Анкета бесплатна и появится в каталоге после проверки KidsMap.{% endif %}</p>
           <div class="home-faq-card-footer">
-            <a class="home-faq-cta-link" href="{% url 'owner_specialist_create' %}"><span>{% if request.LANGUAGE_CODE == 'az' %}Anket yaradın{% elif request.LANGUAGE_CODE == 'en' %}Create a profile{% else %}Создать анкету{% endif %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+            <a class="home-faq-cta-link" href="{% url 'specialist_landing' %}"><span>{% if request.LANGUAGE_CODE == 'az' %}Müəllim və mütəxəssislər üçün{% elif request.LANGUAGE_CODE == 'en' %}For teachers and specialists{% else %}Для педагогов и специалистов{% endif %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
           </div>
         </div>
       </div>

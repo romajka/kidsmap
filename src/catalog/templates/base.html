@@ -156,7 +156,7 @@
     <a class="skip-link" href="#main">{% trans "Перейти к содержанию" %}</a>
     <div class="toast-stack" data-toast-stack aria-live="polite" aria-atomic="true"></div>
     <div hidden data-phone-config data-phone-endpoint="{% url 'place_phone_reveal' 0 %}">{% csrf_token %}</div>
-    <script defer src="{% static 'js/place_phone_reveal.js' %}?v=20261121_administration"></script>
+    <script defer src="{% static 'js/place_phone_reveal.js' %}?v=20261129_org_phone"></script>
     <div class="site-shell">
       {% include "includes/header.html" %}
       {% include "catalog/includes/place_editor_result.html" %}
@@ -545,7 +545,7 @@
     {% endcomment %}
     {% block background_doodles %}
       <canvas class="doodle-background" data-doodles aria-hidden="true"></canvas>
-      <script src="{% static 'js/doodle_background.js' %}?v=20261126_doodles_r7_nodots" defer></script>
+      <script src="{% static 'js/doodle_background.js' %}?v=20261129_doodles_r8" defer></script>
     {% endblock %}
     {% block extra_body %}{% endblock %}
   </body>

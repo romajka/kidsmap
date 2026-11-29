@@ -21,7 +21,11 @@ class SpecialistLandingTests(TestCase):
 
     def test_page_renders_in_three_languages_with_seo(self):
         self.set_section(True)
-        titles = {"az": "Bakı valideynləri sizi axtarır", "ru": "Вас ищут родители Баку", "en": "Parents in Baku are looking for you"}
+        titles = {
+            "az": "Bakıda müəllim və mütəxəssis anketi yaradın",
+            "ru": "Разместите анкету педагога в Баку",
+            "en": "Create a teacher or specialist profile in Baku",
+        }
         for lang, title in titles.items():
             with self.subTest(lang=lang):
                 response = self.client.get(self.url(lang))

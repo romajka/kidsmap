@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _, override
 from catalog.controllers.public_details import organization_detail_context
 from catalog.models import Organization, VolunteerPlaceRevision
 from catalog.services import publication
-from catalog.services.public_presentation import language_code
+from catalog.services.public_presentation import language_code, revealed_contacts
 
 
 def render_organization_preview(request, organization, *, form_class):
@@ -68,6 +68,9 @@ def render_organization_preview(request, organization, *, form_class):
             if organization else reverse('admin:catalog_organization_add')
         )
         context = organization_detail_context(candidate, language, preview_media=media)
+        contacts = context['presentation']['contacts']
+        if contacts['has_phone']:
+            context['site_preview_phones'] = {'organization_id': str(candidate.public_id), **revealed_contacts(contacts)}
         context.update({
             'organization_preview': True,
             'organization_preview_submitted': submitted,

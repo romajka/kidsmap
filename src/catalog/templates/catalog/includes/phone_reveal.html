@@ -2,7 +2,8 @@
 {% get_current_language as phone_language %}
 <button type="button"
   class="{{ phone_class }} km-phone-control{% if compact or 'card-contact-toggle' in phone_class %} km-phone-control--card{% endif %}"
-  data-phone-reveal="{{ place.pk }}"
+  data-phone-reveal="{% if reveal_url %}{{ reveal_id }}{% else %}{{ place.pk }}{% endif %}"
+  {% if reveal_url %}data-phone-reveal-url="{{ reveal_url }}"{% endif %}
   data-phone-index="{{ phone_index|default:0 }}"
   {% if administration %}data-phone-administration="1" aria-describedby="administration-contact-label administration-contact-name"{% endif %}
   {% if compact or 'card-contact-toggle' in phone_class %}data-phone-card="1"{% endif %}

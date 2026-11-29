@@ -7,6 +7,7 @@ from operator import mod
 
 from django import forms
 from django.contrib import admin, messages
+from django.contrib.admin.views.main import ChangeList
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404, HttpResponseRedirect
 from django.urls import path, reverse
@@ -632,9 +633,10 @@ class BusinessEditor(admin.ModelAdmin):
                 publication.review(actor=request.user, revision_id=revision.pk,
                                    version=int(request.POST.get('revision_version', '-1')), approve=False, note=note)
             elif action == 'relink' and isinstance(obj, Organization):
-                from catalog.services.organization_ownership import request_join
-                request_join(actor=request.user, place_id=int(request.POST.get('place_id', '-1')),
-                             organization_id=obj.pk, relationship_kind='informational')
+                from catalog.services.organization_ownership import reconfirm_informational_join
+                reconfirm_informational_join(
+                    actor=request.user, place_id=int(request.POST.get('place_id', '-1')), organization_id=obj.pk,
+                )
             elif action == 'invite' and isinstance(obj, Organization):
                 from catalog.services.business_team import invite
                 invite(actor=request.user, target_type='organization', target_id=obj.pk,
@@ -648,6 +650,13 @@ class BusinessEditor(admin.ModelAdmin):
         else:
             self.message_user(request, _('Действие выполнено.'), level=messages.SUCCESS)
         return HttpResponseRedirect(reverse(f'admin:{self.opts.app_label}_{self.opts.model_name}_change', args=[obj.pk]))
+
+
+class OrganizationChangeList(ChangeList):
+    def get_filters_params(self, params=None):
+        filters = super().get_filters_params(params)
+        filters.pop('sort', None)
+        return filters
 
 
 @admin.register(Organization)
@@ -807,6 +816,9 @@ class OrganizationAdmin(BusinessEditor):
                                 reverse('admin:catalog_organization_change', args=[obj.pk]) + '#km-org-branches', _('Связи ждут повторного подтверждения'), stale)
         return html
 
+    def get_changelist(self, request, **kwargs):
+        return OrganizationChangeList
+
     def get_changelist_instance(self, request):
         cl = super().get_changelist_instance(request)
         from catalog.services.organization_state import branch_counts_by_org
@@ -892,6 +904,7 @@ class OrganizationAdmin(BusinessEditor):
                 'km_org_public_url': self.view_on_site(obj),
                 'km_org_preview_url': reverse('admin:catalog_organization_site_preview', args=[obj.pk]),
                 'km_org_can_review': self.can_publish(request.user),
+                'km_org_can_reconfirm': request.user.has_perm('catalog.change_placeownershiprequest'),
                 'km_org_revision': revision,
             })
         return super().changeform_view(request, object_id, form_url, context)
@@ -1069,6 +1082,7 @@ class OrganizationAdmin(BusinessEditor):
             "km_search_placeholder": _("Название AZ/RU/EN, адрес, телефон, владелец"),
             "km_changelist_reset_url": "?",
             "km_suggestions_url": reverse("admin:catalog_organization_search_suggestions"),
+            "km_hide_filter_drawer": True,
             **(extra_context or {}),
         }
         return super().changelist_view(request, extra_context=extra_context)

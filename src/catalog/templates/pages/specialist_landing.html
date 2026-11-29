@@ -14,7 +14,7 @@
   <link rel="preload" as="image" type="image/webp"
         imagesrcset="{% static 'img/specialist-landing/web/01-hero-640.webp' %} 640w, {% static 'img/specialist-landing/web/01-hero-960.webp' %} 960w, {% static 'img/specialist-landing/web/01-hero-1280.webp' %} 1280w"
         imagesizes="(max-width: 899px) 92vw, 600px">
-  <link rel="stylesheet" href="{% static 'css/pages/specialist_landing.css' %}?v=20261127_spl2" />
+  <link rel="stylesheet" href="{% static 'css/pages/specialist_landing.css' %}?v=20261129_search" />
 {% endblock %}
 
 {% block content %}
@@ -25,7 +25,7 @@
   <section class="spl-hero" aria-labelledby="spl-title">
     <div class="spl-hero__text">
       <p class="spl-eyebrow">{{ content.eyebrow }}</p>
-      <h1 id="spl-title" class="spl-hero__title">{% for word in content.title.split %}<span class="w" style="--w:{{ forloop.counter0 }}">{{ word }}</span>{% if not forloop.last %} {% endif %}{% endfor %}</h1>
+      <h1 id="spl-title" class="spl-hero__title">{{ content.title }}</h1>
       <p class="spl-hero__lead">{{ content.lead }}</p>
       <ul class="spl-badges">
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{ content.badge_free }}</li>
@@ -33,7 +33,11 @@
       </ul>
       <div class="spl-actions">
         <a class="spl-btn spl-btn--primary" href="{% url 'owner_specialist_create' %}" data-spl-cta="hero">{{ content.cta }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
-        <a class="spl-btn spl-btn--ghost" href="#spl-steps">{{ content.cta_more }}</a>
+        {% if example_url %}
+          <a class="spl-btn spl-btn--ghost" href="{{ example_url }}">{{ content.cta_example }}</a>
+        {% else %}
+          <a class="spl-btn spl-btn--ghost" href="{{ directory_url }}">{{ content.cta_more }}</a>
+        {% endif %}
       </div>
     </div>
 

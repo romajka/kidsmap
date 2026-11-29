@@ -71,9 +71,6 @@
         {% if km_business_connect_places_url %}
           <a class="km-pf-btn km-pf-btn--primary" href="{{ km_business_connect_places_url }}">{% translate 'Подключить существующие места' %}</a>
         {% endif %}
-        {% if km_business_connect_places_url %}
-          <a class="km-pf-btn km-pf-btn--primary" href="{{ km_business_connect_places_url }}">{% translate 'Подключить существующие места' %}</a>
-        {% endif %}
         {% for label, url in km_business_links %}<a class="km-pf-btn km-pf-btn--ghost" href="{{ url }}">{{ label }}</a>{% endfor %}
       </div>
     </section>

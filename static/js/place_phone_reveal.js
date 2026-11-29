@@ -118,12 +118,13 @@
     return button.outerHTML;
   };
 
-  function reveal(id, data) {
+  function reveal(id, data, focusedButton = null) {
     document.querySelectorAll('[data-phone-reveal]').forEach(button => {
       if (button.dataset.phoneReveal !== id) return;
       const whatsapp = button.dataset.phoneWhatsapp === '1';
       const isCard = button.classList.contains('card-contact-toggle') || button.dataset.phoneCard === '1';
-      const focused = document.activeElement === button;
+      const focused = document.activeElement === button
+        || (button === focusedButton && document.activeElement === document.body);
       clearError(button);
 
       if (whatsapp) {
@@ -216,11 +217,14 @@
         return;
       }
 
-      // Main CTAs on Place page (Hero CTA, Mobile sticky bar)
+      // Main contact controls on place and organization pages.
       const wrap = document.createElement('div');
       wrap.className = button.className + ' km-phone-group km-phone-group--revealed';
+      const tracking = button.dataset.phoneRevealUrl
+        ? ''
+        : ` data-track-event="phone_click" data-track-place-id="${id}" data-track-source="phone-reveal"`;
       wrap.innerHTML = `
-        <a class="km-phone-call-btn" href="${phone.href}" aria-label="${copy.call}: ${formatted}" data-track-event="phone_click" data-track-place-id="${id}" data-track-source="phone-reveal">
+        <a class="km-phone-call-btn" href="${phone.href}" aria-label="${copy.call}: ${formatted}"${tracking}>
           <span class="km-phone-icon km-phone-icon--phone" aria-hidden="true">${phoneSvg}</span>
           <span class="km-phone-number">${formatted}</span>
         </a>
@@ -284,6 +288,7 @@
       return;
     }
 
+    const focusedButton = document.activeElement === button ? button : null;
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
 
@@ -307,11 +312,12 @@
           if (document.body.hasAttribute('data-site-preview')) {
             const node = document.getElementById('site-preview-phones');
             const data = node && JSON.parse(node.textContent);
-            if (!data || String(data.place_id) !== String(id) || !validPayload(data)) throw new Error(copy.error);
+            if (!data || String(data.organization_id ?? data.place_id) !== id || !validPayload(data)) throw new Error(copy.error);
             loaded.set(id, data);
             return data;
           }
-          const response = await fetch(config.dataset.phoneEndpoint.replace('/0/', '/' + encodeURIComponent(id) + '/'), {
+          const endpoint = button.dataset.phoneRevealUrl || config.dataset.phoneEndpoint.replace('/0/', '/' + encodeURIComponent(id) + '/');
+          const response = await fetch(endpoint, {
             method: 'POST',
             credentials: 'same-origin',
             cache: 'no-store',
@@ -326,13 +332,14 @@
         })());
       }
       const data = await pending.get(id);
-      reveal(id, data);
+      reveal(id, data, focusedButton);
       if (isCard && button.dataset.phoneWhatsapp !== '1') {
         const phone = data.phones[Number(button.dataset.phoneIndex || 0)];
         callFromCard(id, phone);
       }
     } catch (error) {
       button.disabled = false;
+      if (focusedButton && document.activeElement === document.body) button.focus({ preventScroll: true });
       const defaultText = button.dataset.phoneWhatsapp === '1' ? 'WhatsApp' : (isCard ? copy.call : copy.show);
       const labelSpan = button.querySelector('.km-phone-label');
       if (labelSpan) {

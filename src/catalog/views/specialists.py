@@ -2,7 +2,7 @@
 
 from django.conf import settings
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -12,6 +12,14 @@ from ..forms import OwnerSpecialistForm
 from ..models import Specialist
 from ..services.owner_specialist_use_cases import save_owner_specialist_profile
 from ..services.features import require_specialists_section_enabled
+from ..services.specialist_collections import (
+    DIRECTORY_COPY,
+    MIN_INDEXABLE_SPECIALISTS,
+    SPECIALIST_COLLECTIONS,
+    filter_specialist_direction,
+    filter_specialist_subject,
+    public_specialists,
+)
 from .common import _engagement_login_required_response, _redirect_to_login
 from .public import _review_submission_response
 
@@ -39,8 +47,14 @@ def serve_specialist_document(request, document_id):
     response['Content-Security-Policy'] = "sandbox; default-src 'none'"
     return response
 
-def specialist_list(request):
+def specialist_list(request, collection_slug=None):
     require_specialists_section_enabled()
+    collection = SPECIALIST_COLLECTIONS.get(collection_slug)
+    if collection_slug and collection is None:
+        raise Http404()
+    directory_url = reverse("specialist_list")
+    filter_link_base = directory_url if collection else ""
+    filters = collection.params(request.GET.get("page")) if collection else request.GET
 
     from catalog.models import Specialist, SpecialistSpecialization, Region, District, MetroStation, SpecialistPracticeLocation
     from catalog.services.public_filter_options import build_public_specialist_filter_options
@@ -50,10 +64,10 @@ def specialist_list(request):
     )
     from catalog.services.specialist_formats import format_choices, profile_format_codes, public_format_label
     from django.db import models
-    from django.core.paginator import Paginator
+    from django.core.paginator import InvalidPage, Paginator
 
     from django.db.models import Prefetch
-    qs = Specialist.objects.filter(status=Specialist.STATUS_PUBLISHED, is_active=True).prefetch_related(
+    qs = public_specialists().prefetch_related(
         Prefetch('practice_locations', queryset=SpecialistPracticeLocation.objects.filter(is_active=True)
                  .select_related('place', 'region', 'district', 'metro')), 'specializations')
 
@@ -61,26 +75,20 @@ def specialist_list(request):
     from catalog.services.age_display import format_age_range
     from catalog.services.specialist_presentation import specialist_card_price
 
-    spec_code = (request.GET.get("specialization") or "").strip()
-    subject_code = (request.GET.get("subject") or "").strip()
+    spec_code = (filters.get("specialization") or "").strip()
+    subject_code = (filters.get("subject") or "").strip()
 
     def with_subject(queryset):
-        if not subject_code:
-            return queryset
-        return queryset.filter(specializations__code=subject_code) if subject_code in SUBJECTS else queryset.none()
+        return filter_specialist_subject(queryset, subject_code)
 
     def with_direction(queryset):
-        if spec_code == 'tutor':
-            return queryset.filter(specializations__code__in=TUTOR_CODES)
-        if spec_code:
-            return queryset.filter(specializations__code=spec_code)
-        return queryset
+        return filter_specialist_direction(queryset, spec_code)
 
     # The price scale follows the selected specialty; discovery below can switch it.
     specialist_price_max = get_specialist_max_price(with_direction(with_subject(qs)))
 
     # 1. Search Query
-    q = (request.GET.get("q") or "").strip()
+    q = (filters.get("q") or "").strip()
     if q:
         subject_matches = [code for code, labels in SUBJECTS.items()
                            if any(q.casefold() in label.casefold() for label in labels[:3])]
@@ -97,11 +105,11 @@ def specialist_list(request):
             | models.Q(specializations__code__in=subject_matches)
         )
 
-    formats = tuple(dict.fromkeys(code for code in request.GET.getlist("format")
+    formats = tuple(dict.fromkeys(code for code in filters.getlist("format")
                                   if code in ("online", "office", "visit", "offline")))
-    region_key = (request.GET.get("region") or "").strip()
-    district_key = (request.GET.get("district") or "").strip()
-    metro_key = (request.GET.get("metro") or "").strip()
+    region_key = (filters.get("region") or "").strip()
+    district_key = (filters.get("district") or "").strip()
+    metro_key = (filters.get("metro") or "").strip()
     online_only = formats == ("online",)
     office_allowed = not formats or "office" in formats or "offline" in formats
     if online_only:
@@ -112,9 +120,9 @@ def specialist_list(request):
     geography = dict(region=region_key, district=district_key, district_region=district_region, metro=metro_key)
 
     # 5. Age (supports age_from and age_to range like catalog places, with fallback to single age)
-    age = (request.GET.get("age") or "").strip()
-    age_from = (request.GET.get("age_from") or "").strip()
-    age_to = (request.GET.get("age_to") or "").strip()
+    age = (filters.get("age") or "").strip()
+    age_from = (filters.get("age_from") or "").strip()
+    age_to = (filters.get("age_to") or "").strip()
 
     if age_from.isdigit() or age_to.isdigit():
         af_val = int(age_from) if age_from.isdigit() else 0
@@ -133,7 +141,7 @@ def specialist_list(request):
 
     # Price bounds for SQL, chips and forms.
     price_lower, price_upper = normalize_specialist_price_bounds(
-        request.GET.get("price_from"), request.GET.get("price_to"),
+        filters.get("price_from"), filters.get("price_to"),
         ceiling=specialist_price_max,
     )
     price_from = str(price_lower) if price_lower is not None else ""
@@ -141,14 +149,14 @@ def specialist_list(request):
     qs = apply_specialist_price_filter(qs, price_lower, price_upper)
 
     # 6a. Consultation Language
-    consult_lang = (request.GET.get("language") or "").strip()
+    consult_lang = (filters.get("language") or "").strip()
     if consult_lang in ["az", "ru", "en"]:
         qs = qs.filter(**{f"language_{consult_lang}": True})
 
     # 6b. Verified Specialist
 
     # 6c. Minimum Rating
-    min_rating = (request.GET.get("min_rating") or "").strip()
+    min_rating = (filters.get("min_rating") or "").strip()
     if min_rating:
         try:
             qs = qs.filter(rating_avg__gte=float(min_rating))
@@ -168,7 +176,7 @@ def specialist_list(request):
     qs = with_direction(subject_candidates)
 
     # 7. Sorting
-    sort = (request.GET.get("sort") or "new").strip()
+    sort = (filters.get("sort") or "new").strip()
     if sort == "rating":
         qs = qs.order_by("-rating_avg", "-rating_count", "-created_at")
     elif sort in {"price_asc", "price_desc"}:
@@ -178,18 +186,27 @@ def specialist_list(request):
     elif sort == "experience":
         qs = qs.order_by("-experience_years", "-created_at")
     else:
-        qs = qs.order_by("-created_at")
+        qs = qs.order_by("-created_at", "-pk")
 
     qs = qs.distinct()
 
     paginator = Paginator(qs, 12)
-    page_number = request.GET.get("page")
-    page_obj = paginator.get_page(page_number)
+    page_number = filters.get("page")
+    if collection:
+        try:
+            page_obj = paginator.page(page_number if page_number is not None else 1)
+        except InvalidPage as error:
+            raise Http404() from error
+        request._seo_specialist_page_number = page_obj.number
+        if paginator.count < MIN_INDEXABLE_SPECIALISTS:
+            request._seo_robots = "noindex,follow"
+    else:
+        page_obj = paginator.get_page(page_number)
 
     active_filter_chips = []
     language = (request.LANGUAGE_CODE or "az").split("-")[0]
 
-    specialist_query_params = request.GET.copy()
+    specialist_query_params = filters.copy()
     specialist_query_params.pop("page", None)
     specialist_query_params.pop("format", None)
     if formats:
@@ -206,7 +223,7 @@ def specialist_list(request):
         params = specialist_query_params.copy()
         for name in exclude_params:
             params.pop(name, None)
-        return f"?{params.urlencode()}" if params else request.path
+        return f"{filter_link_base}?{params.urlencode()}" if params else directory_url
 
     if q:
         active_filter_chips.append({
@@ -307,6 +324,7 @@ def specialist_list(request):
         language_code=language, candidate_ids=direction_candidates.order_by().values("pk"),
         geo_candidate_ids=geo_candidates, formats=formats, region=region_key,
         district=district_key, district_region=district_region, metro=metro_key,
+        include_collections=not request.GET,
     )
 
     subject_options = [dict(subject_item(s['value'], language), count=s['count'])
@@ -326,7 +344,7 @@ def specialist_list(request):
         params = specialist_query_params.copy()
         params['specialization'] = subject_direction
         params['subject'] = item['value']
-        item['url'] = '?' + params.urlencode()
+        item['url'] = f'{filter_link_base}?{params.urlencode()}'
     available_subjects = [item for item in subject_options if item['count']]
     filter_options.specializations[:] = [s for s in filter_options.specializations
                                          if s['value'] not in SUBJECTS or s['value'] == spec_code]
@@ -380,7 +398,7 @@ def specialist_list(request):
         chip_params["specialization"] = val
         if not keeps_subject:
             chip_params.pop("subject", None)
-        chip_url = f"?{chip_params.urlencode()}"
+        chip_url = f"{filter_link_base}?{chip_params.urlencode()}"
         chip = {
             "value": val,
             "label": spec["label"],
@@ -402,11 +420,11 @@ def specialist_list(request):
     all_params = specialist_query_params.copy()
     all_params.pop('specialization', None)
     all_params.pop('subject', None)
-    all_specializations_url = '?' + all_params.urlencode() if all_params else '?'
+    all_specializations_url = f"{filter_link_base}?{all_params.urlencode()}"
     tutor_params = all_params.copy()
     tutor_params['specialization'] = 'tutor'
     has_tutors = any(chip['value'] == 'tutor' for chip in specialization_chips)
-    all_tutors_url = '?' + tutor_params.urlencode() if has_tutors else None
+    all_tutors_url = f"{filter_link_base}?{tutor_params.urlencode()}" if has_tutors else None
 
     # Count specialists matching the current filters
     count = paginator.count
@@ -478,7 +496,27 @@ def specialist_list(request):
             specialist, language, locations, lower=price_lower, upper=price_upper,
         )
 
+    heading, title, description = DIRECTORY_COPY.get(language, DIRECTORY_COPY["az"])
+    if collection:
+        heading, description = collection.localized(language)
+        title = heading
+    if not collection and spec_code == "primary_teacher":
+        heading = {"az": "İbtidai sinif müəllimləri", "en": "Primary school teachers",
+                   "ru": "Учителя начальных классов"}.get(language, heading)
+
+    popular_collections = [
+        {"url": item.path(), "title": item.localized(language)[0]}
+        for item in filter_options.collections
+        if item != collection
+    ]
+
     context = {
+        "collection": collection,
+        "directory_url": directory_url,
+        "directory_heading": heading,
+        "directory_intro": description if collection or not request.GET else "",
+        "popular_collections": popular_collections,
+        "specialist_pagination_url": request.path if collection else directory_url,
         "subject_options": subject_options,
         "available_subjects": available_subjects,
         "has_other_directions": any(chip['value'] != 'tutor' for chip in specialization_chips),
@@ -512,21 +550,21 @@ def specialist_list(request):
         "all_specializations_url": all_specializations_url,
         "all_tutors_url": all_tutors_url,
         "active_filter_chips": active_filter_chips,
-        "specialist_query_without_page": specialist_query_params.urlencode(),
-        "reset_filters_url": request.path,
+        "specialist_query_without_page": "" if collection else specialist_query_params.urlencode(),
+        "reset_filters_url": directory_url,
         "results_count_label": results_count_label,
-        "directory_has_profiles": bool(count) or Specialist.objects.filter(
-            status=Specialist.STATUS_PUBLISHED, is_active=True
-        ).exists(),
+        "directory_has_profiles": bool(count) or public_specialists().exists(),
         "education_alternative": not spec_code or spec_code in TUTOR_CODES or spec_code == "school_prep_teacher",
         "primary_school": primary_school,
         "language": language,
-        "seo_title": _("Педагоги и специалисты для детей — KidsMap"),
-        "meta_description": _("Найдите репетитора, педагога, психолога, логопеда, тренера или другого специалиста для ребёнка."),
+        "seo_title": f"{title} | KidsMap",
+        "meta_description": description,
         "specialist_breadcrumb_items": [
             {"name": str(_("Главная")), "url": reverse("home") if language == "az" else f"/{language}/"},
-            {"name": str(_("Педагоги и специалисты")), "url": reverse("specialist_list") if spec_code else None},
-        ] + ([{"name": next((s["label"] for s in filter_options.specializations if s["value"] == spec_code), spec_code), "url": None}] if spec_code else []),
+            {"name": str(_("Педагоги и специалисты")), "url": directory_url if spec_code else None},
+        ] + ([{"name": heading if collection else next(
+            (s["label"] for s in filter_options.specializations if s["value"] == spec_code), spec_code
+        ), "url": None}] if spec_code else []),
     }
     return render(request, "catalog/specialist_list.html", context)
 

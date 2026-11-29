@@ -75,13 +75,13 @@
       </div>
 
       {% get_active_filter_chips cl as active_chips %}
-      <button type="button" class="km-btn-filter{% if active_chips %} is-active{% endif %}" id="km-toggle-filters-btn" aria-expanded="false" aria-controls="km-filters-drawer">
+      {% if not km_hide_filter_drawer %}<button type="button" class="km-btn-filter{% if active_chips %} is-active{% endif %}" id="km-toggle-filters-btn" aria-expanded="false" aria-controls="km-filters-drawer">
         <svg class="km-i" viewBox="0 0 960 960" aria-hidden="true" focusable="false"><use href="#kmi-filter_alt"></use></svg>
         <span>{% translate "Фильтры" %}</span>
         {% if active_chips %}
           <span class="km-btn-filter__badge">{{ active_chips|length }}</span>
         {% endif %}
-      </button>
+      </button>{% endif %}
 
       {% if active_chips or cl.query %}
         <a href="{{ km_changelist_reset_url|default:'?' }}" class="km-btn-reset">
@@ -262,7 +262,7 @@
   {% endif %}
 
   <!-- Выпадающая панель фильтров (1f) -->
-  <div class="km-filters-drawer place-admin-dashboard__extra-filters" id="km-filters-drawer"{% if cl.opts.model_name == "place" %} data-apply-filters-together{% endif %} hidden>
+  {% if not km_hide_filter_drawer %}<div class="km-filters-drawer place-admin-dashboard__extra-filters" id="km-filters-drawer"{% if cl.opts.model_name == "place" %} data-apply-filters-together{% endif %} hidden>
     <div class="km-filters-drawer__grid">
       {% for group in drawer_filters.groups %}
         <div class="km-filter-group">
@@ -313,5 +313,5 @@
         </button>
       </div>
     </div>
-  </div>
+  </div>{% endif %}
 </section>

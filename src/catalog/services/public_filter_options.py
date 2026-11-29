@@ -225,11 +225,12 @@ class PublicSpecialistFilterOptions:
     regions: list[dict[str, object]]
     districts: list[dict[str, object]]
     metro_stations: list[dict[str, object]]
+    collections: list
 
 
 def build_public_specialist_filter_options(
     *, language_code: str, candidate_ids=None, geo_candidate_ids=None, formats=(),
-    region="", district="", district_region=None, metro="",
+    region="", district="", district_region=None, metro="", include_collections=False,
 ) -> PublicSpecialistFilterOptions:
     from catalog.models import SpecialistSpecialization, Region, District, MetroStation, Specialist
     from django.db.models import Count, IntegerField, OuterRef, Subquery, Value
@@ -258,8 +259,13 @@ def build_public_specialist_filter_options(
                   .annotate(total=Count("pk", distinct=True)).values("total"))
         return model.objects.annotate(match_count=Coalesce(Subquery(counts, output_field=IntegerField()), 0))
 
-    from catalog.services.specialist_subjects import TUTOR_CODES
-    spec_counts['tutor'] = matching_specs.filter(specializations__code__in=TUTOR_CODES).distinct().count()
+    from catalog.services.specialist_collections import filter_specialist_direction, indexable_specialist_collections
+
+    collections = []
+    if include_collections:
+        collections, spec_counts["tutor"] = indexable_specialist_collections(tutor_candidates=matching_specs)
+    else:
+        spec_counts["tutor"] = filter_specialist_direction(matching_specs, "tutor").distinct().count()
 
     # 1. Specializations
     specializations = []
@@ -307,5 +313,6 @@ def build_public_specialist_filter_options(
         specializations=specializations,
         regions=regions,
         districts=districts,
-        metro_stations=metro_stations
+        metro_stations=metro_stations,
+        collections=collections,
     )

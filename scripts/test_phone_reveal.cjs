@@ -19,6 +19,27 @@ function setup(fetch) {
   return dom;
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
+test('organization phone reveal restores keyboard focus after the disabled button loses it', async () => {
+  const endpoint = '/api/organizations/888f2224-ef0b-4245-9845-00bfacb1990b/phones/';
+  const dom = setup(async url => {
+    assert.equal(url, endpoint);
+    return {ok: true, json: async () => contacts};
+  });
+  const document = dom.window.document;
+  const button = document.querySelector('button');
+  button.dataset.phoneReveal = '888f2224-ef0b-4245-9845-00bfacb1990b';
+  button.dataset.phoneRevealUrl = endpoint;
+  button.focus();
+  button.click();
+  button.blur(); // Chromium drops focus when a native button becomes disabled.
+  await settle();
+  const link = document.querySelector('a[href="tel:+994501234567"]');
+  assert.ok(link);
+  assert.equal(document.activeElement, link);
+  assert.equal(link.hasAttribute('data-track-place-id'), false);
+  dom.window.close();
+});
+
 test('no prefetch; click loads contacts, preserves focus and creates mobile call/WhatsApp links', async () => {
   let calls = 0;
   const dom = setup(async (url, options) => {

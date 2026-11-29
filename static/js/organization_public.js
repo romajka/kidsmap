@@ -89,6 +89,8 @@
   // Branch map ------------------------------------------------------------
   const wrap = doc.querySelector('[data-orgv-branches]');
   const mapBox = doc.querySelector('[data-orgv-map]');
+  const viewSwitch = doc.querySelector('[data-orgv-viewswitch]');
+  const fallback = doc.querySelector('[data-orgv-map-fallback]');
   const dataEl = doc.getElementById('orgv-map-points');
   if (!wrap || !mapBox || !dataEl) return;
   let points = [];
@@ -98,7 +100,7 @@
   doc.querySelectorAll('[data-orgv-view]').forEach(btn => btn.addEventListener('click', () => {
     doc.querySelectorAll('[data-orgv-view]').forEach(b => { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-selected', String(b === btn)); });
     wrap.dataset.view = btn.dataset.orgvView;
-    if (map) setTimeout(() => map.invalidateSize(), 320);
+    if (map) setTimeout(() => map?.invalidateSize(), 320);
   }));
 
   const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
@@ -107,30 +109,61 @@
     const el = doc.createElement(tag);
     Object.assign(el, attrs);
     el.crossOrigin = 'anonymous';
-    el.onload = resolve; el.onerror = reject;
+    const failed = () => {
+      clearTimeout(timeout);
+      el.remove();
+      reject(new Error('Map asset unavailable'));
+    };
+    const timeout = setTimeout(failed, 8000);
+    el.onload = () => { clearTimeout(timeout); resolve(); };
+    el.onerror = failed;
     doc.head.appendChild(el);
   });
   let map = null;
+  let tileTimeout;
   const markers = new Map();
 
+  const showListOnError = () => {
+    clearTimeout(tileTimeout);
+    if (map) {
+      map.remove();
+      map = null;
+      markers.clear();
+    }
+    wrap.dataset.view = 'list';
+    const hadFocus = viewSwitch?.contains(doc.activeElement);
+    if (viewSwitch) viewSwitch.hidden = true;
+    if (fallback) {
+      fallback.hidden = false;
+      fallback.textContent = fallback.dataset.message;
+      if (hadFocus) fallback.focus({ preventScroll: true });
+    }
+  };
+
   const start = async () => {
-    try {
-      if (!window.L) {
-        await Promise.all([
-          load('link', { rel: 'stylesheet', href: LEAFLET_CSS, integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' }),
-          load('script', { src: LEAFLET_JS, integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' }),
-        ]);
-      }
-    } catch (_) {
-      mapBox.classList.add('is-failed');
-      return;
+    if (!window.L) {
+      await Promise.all([
+        load('link', { rel: 'stylesheet', href: LEAFLET_CSS, integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' }),
+        load('script', { src: LEAFLET_JS, integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' }),
+      ]);
     }
     const L = window.L;
     const canvas = mapBox.querySelector('[data-orgv-map-canvas]');
     map = L.map(canvas, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
+    });
+    let loadedTile = false;
+    tiles.once('tileload', () => {
+      loadedTile = true;
+      clearTimeout(tileTimeout);
+    });
+    tiles.once('load', () => {
+      // Leaflet still uses the map after dispatching this event.
+      if (!loadedTile) queueMicrotask(showListOnError);
+    });
+    tileTimeout = setTimeout(showListOnError, 8000);
+    tiles.addTo(map);
     const bounds = [];
     points.forEach((p, index) => {
       const icon = L.divIcon({
@@ -150,14 +183,20 @@
       markers.set(String(p.id), marker);
       bounds.push([p.lat, p.lng]);
     });
-    const fit = () => { if (bounds.length === 1) map.setView(bounds[0], 15); else map.fitBounds(bounds, { padding: [90, 90], maxZoom: 15 }); };
+    const fit = () => {
+      if (!map) return;
+      if (bounds.length === 1) map.setView(bounds[0], 15);
+      else map.fitBounds(bounds, { padding: [90, 90], maxZoom: 15 });
+    };
     fit();
     // The container may still be settling (sticky layout, fonts); refit once it has its final size.
-    setTimeout(() => { map.invalidateSize(); fit(); }, 250);
-    if ('ResizeObserver' in window) new ResizeObserver(() => map.invalidateSize()).observe(mapBox);
+    setTimeout(() => { map?.invalidateSize(); fit(); }, 250);
+    if ('ResizeObserver' in window) new ResizeObserver(() => map?.invalidateSize()).observe(mapBox);
     mapBox.classList.add('is-ready');
     syncFilter();
   };
+
+  const startOrShowList = () => start().catch(showListOnError);
 
   const highlight = (id, on) => {
     const card = doc.querySelector(`.public-branch-item[data-branch-id="${id}"]`);
@@ -195,10 +234,10 @@
 
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) { io.disconnect(); start(); }
+      if (entries.some(e => e.isIntersecting)) { io.disconnect(); startOrShowList(); }
     }, { rootMargin: '300px' });
     io.observe(mapBox);
   } else {
-    start();
+    startOrShowList();
   }
 })();

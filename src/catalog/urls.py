@@ -21,7 +21,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path, re_path, reverse_lazy
 
 from .forms import UserPasswordResetForm, UserSetPasswordForm
-from .phone_views import reveal_place_phones
+from .phone_views import reveal_organization_phone, reveal_place_phones
 from .controllers.event_suggest import event_suggest
 from .services.afisha_urls import afisha_route
 from .photo_views import prepare_owner_photo, save_owner_photos, owner_photo_thumbnail
@@ -160,6 +160,7 @@ urlpatterns = [
     path("account/places/save-photos/", save_owner_photos, name="owner_photo_create_save"),
     path("account/places/<int:pk>/save-photos/", save_owner_photos, name="owner_photo_edit_save"),
     path("api/places/<int:pk>/phones/", reveal_place_phones, name="place_phone_reveal"),
+    path("api/organizations/<uuid:public_id>/phones/", reveal_organization_phone, name="organization_phone_reveal"),
     path("api/catalog/map/", public_map, name="public_map"),
     path("api/catalog/suggestions/", catalog_search_suggestions, name="catalog_search_suggestions"),
     path("", home, name="home"),
@@ -298,6 +299,7 @@ urlpatterns = [
     path("events/track/", track_event, name="track_event"),
     # Specialists
     path("specialists/", specialist_list, name="specialist_list"),
+    path("specialists/collections/<slug:collection_slug>/", specialist_list, name="specialist_collection"),
     path("specialists/<slug:slug>/", specialist_detail, name="specialist_detail"),
     path("specialists/<int:pk>/review/", add_specialist_review, name="add_specialist_review"),
     path("specialists/documents/<int:document_id>/preview/", specialist_document_preview, name="specialist_document_preview"),

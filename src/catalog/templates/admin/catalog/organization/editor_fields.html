@@ -3,7 +3,7 @@
   {% for line in fieldset %}
     {% for field in line %}
       {% if field.field.is_hidden %}
-        {{ field.field }}
+        {% if not field.is_readonly %}{{ field.field }}{% endif %}
       {% elif field.is_readonly %}
         <div class="km-org-field">
           <span class="km-org-field__label">{{ field.field.label|capfirst }}</span>

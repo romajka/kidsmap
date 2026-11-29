@@ -466,6 +466,18 @@ def approve_informational_join(*,actor,request_id):
     return _apply_link(item,place,org,actor)
 
 
+@transaction.atomic
+def reconfirm_informational_join(*, actor, place_id, organization_id):
+    actor = _reviewer(actor)
+    place, org = _link_parents(place_id, organization_id)
+    if place.organization_id != org.pk or place.owner_id is not None or place.organization_relationship_kind != 'informational':
+        raise PermissionDenied
+    if affiliation_current(place, org):
+        return
+    item = request_join(actor=actor, place_id=place.pk, organization_id=org.pk, relationship_kind='informational')
+    approve_informational_join(actor=actor, request_id=item.pk)
+
+
 def approved_program_data(program):
     return {**{name:getattr(program,name) for name in ('name_az','name_ru','name_en','description_az','description_ru','description_en')},'category_id':program.category_id,'subcategory_id':program.subcategory_id,'organization_id':program.organization_id}
 

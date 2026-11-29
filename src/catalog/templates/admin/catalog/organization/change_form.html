@@ -116,7 +116,7 @@
               {% for place in km_org_health.stale %}
                 <tr class="is-stale"><td><a href="{% url 'admin:catalog_place_change' place.pk %}">{{ place.name_az|default:place.name }}</a><small>{{ place.link_stale_reason }}</small></td>
                   <td><span class="km-orgc-link km-orgc-link--warn" title="{% translate 'После смены владельца связь нужно подтвердить заново — так чужой филиал не попадёт в сеть без согласия.' %}">{% translate 'Ждёт подтверждения' %}</span></td>
-                  <td>{% if not place.owner_id %}<button class="km-orgc-btn km-orgc-btn--sm" type="submit" name="action" value="relink" formaction="{{ km_business_transition_url }}" formmethod="post" onclick="this.form.querySelector('[name=place_id]').value='{{ place.pk }}'">{% translate 'Подтвердить связь' %}</button>{% else %}<small>{% translate 'Подтверждает владелец места' %}</small>{% endif %}</td></tr>
+                  <td>{% if place.owner_id %}<small>{% translate 'Подтверждает владелец места' %}</small>{% elif place.organization_relationship_kind == 'informational' and km_org_can_reconfirm %}<button class="km-orgc-btn km-orgc-btn--sm" type="submit" name="action" value="relink" formaction="{{ km_business_transition_url }}" formmethod="post" onclick="this.form.querySelector('[name=place_id]').value='{{ place.pk }}'">{% translate 'Подтвердить связь' %}</button>{% endif %}</td></tr>
               {% endfor %}
             </tbody>
           </table>

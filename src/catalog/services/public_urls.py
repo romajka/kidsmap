@@ -25,6 +25,7 @@ PUBLIC_QUERY_PARAMS = {
         "view", "month", "date", "date_from", "date_to", "format", "when", "lang",
     },
     "event_collection": {"page"},
+    "specialist_collection": {"page"},
     # Old /events/?… links keep their filters through the redirect.
     "legacy_afisha_redirect": {
         "q", "category", "district", "date_filter", "age", "age_from", "age_to", "free", "sort", "page",

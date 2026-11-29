@@ -83,6 +83,7 @@ NOINDEX_URL_NAMES = {
 QUERY_NOINDEX_URL_NAMES = {
     "contacts",
     "specialist_list",
+    "specialist_collection",
     "events_landing",
     "event_collection",
     "organization_list",
@@ -197,7 +198,10 @@ def seo_urls(request):
     page_number = getattr(request, "_seo_catalog_page_number", None)
     if url_name in {"events_landing", "event_collection"}:
         page_number = getattr(request, "_seo_events_page_number", None)
-    if url_name in {"place_list", "events_landing", "event_collection"} and set(request.GET) == {"page"} and page_number is not None:
+    if url_name == "specialist_collection":
+        page_number = getattr(request, "_seo_specialist_page_number", None)
+    paginated_routes = {"place_list", "events_landing", "event_collection", "specialist_collection"}
+    if url_name in paginated_routes and set(request.GET) == {"page"} and page_number is not None:
         suffix = f"?page={page_number}" if page_number > 1 else ""
         canonical_url = f"{canonical_url}{suffix}"
         alternate_urls = {code: f"{url}{suffix}" for code, url in alternate_urls.items()}
