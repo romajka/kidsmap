@@ -76,13 +76,34 @@ class SearchPreviewTests(TestCase):
         empty = ImageMarkup(self.client.get('/ru/catalog/?q=nonexistent-preview-fixture').content.decode())
         self.assertNotIn('og:image', empty.meta)
 
-    def test_home_uses_the_rendered_gallery_artwork(self):
-        response = self.client.get('/ru/')
-        parsed = ImageMarkup(response.content.decode())
-        self.assertNotIn('logo', parsed.meta.get('og:image', ''))
-        self.assertTrue(parsed.meta.get('og:image'))
-        main = response.context['hero_gallery_slides'][0]['main']
-        self.assert_preview(parsed, urljoin('http://testserver', main['image_url']))
+    @override_settings(PUBLIC_BASE_URL='https://kidsmap.az')
+    def test_home_shares_one_family_cover_in_every_language(self):
+        asset_path = 'img/home/share-family-map.jpg'
+        image_url = 'https://kidsmap.az/static/' + asset_path
+        for path, alt in (
+            ('/', 'Uşaqlar valideynləri ilə Bakı xəritəsində ailəvi gəzinti marşrutu seçirlər.'),
+            ('/ru/', 'Дети с родителями выбирают маршрут для семейной прогулки на карте Баку.'),
+            ('/en/', 'Children and their parents use a map of Baku to plan a family outing.'),
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                markup = ImageMarkup(response.content.decode())
+                self.assert_preview(markup, image_url)
+                self.assertContains(response, 'property="og:image"', count=1)
+                self.assertContains(response, 'name="twitter:image"', count=1)
+                self.assertEqual(markup.meta.get('og:image:type'), 'image/jpeg')
+                self.assertEqual(markup.meta.get('og:image:width'), '1200')
+                self.assertEqual(markup.meta.get('og:image:height'), '630')
+                self.assertEqual(markup.meta.get('og:image:alt'), alt)
+                self.assertEqual(markup.meta.get('twitter:image:alt'), alt)
+                self.assertEqual(markup.meta.get('twitter:card'), 'summary_large_image')
+
+        cover_path = finders.find(asset_path)
+        self.assertIsNotNone(cover_path)
+        with Image.open(cover_path) as cover:
+            self.assertEqual(cover.format, 'JPEG')
+            self.assertEqual(cover.size, (1200, 630))
 
     def test_text_only_and_private_pages_do_not_advertise_a_generic_image(self):
         for url in ('/ru/about/', '/ru/privacy/', '/ru/auth/login/'):

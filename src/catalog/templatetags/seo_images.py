@@ -1,9 +1,10 @@
-"""Image previews from the content already selected for this public page.
+"""Social and search image previews for supported public pages.
 
 No extra catalog queries, random cross-category photos, or site-logo fallback.
 """
 
 from django import template
+from django.templatetags.static import static
 
 from catalog.services.public_urls import build_public_absolute_uri
 from catalog.services.seo import _serialize_json_ld
@@ -15,6 +16,12 @@ PUBLIC_IMAGE_ROUTES = frozenset({
     'organization_list', 'organization_detail', 'activity_detail',
     'specialist_list', 'specialist_detail', 'events_landing', 'event_collection', 'event_detail',
 })
+
+HOME_SHARE_IMAGE_ALT = {
+    'az': 'Uşaqlar valideynləri ilə Bakı xəritəsində ailəvi gəzinti marşrutu seçirlər.',
+    'ru': 'Дети с родителями выбирают маршрут для семейной прогулки на карте Баку.',
+    'en': 'Children and their parents use a map of Baku to plan a family outing.',
+}
 
 
 def _page_image(context, route, language):
@@ -28,12 +35,6 @@ def _page_image(context, route, language):
         for card in context.get('seo_featured_places') or []:
             if card.get('image_url'):
                 return card['image_url'], card.get('name', '')
-    if route == 'home':
-        slides = context.get('hero_gallery_slides') or []
-        if slides:
-            main = slides[0]['main']
-            return main.get('image_url', ''), main.get('label', '')
-        return '', ''
     if route == 'organization_list':
         for card in context.get('cards') or []:
             for photo in card.get('photos') or []:
@@ -62,7 +63,13 @@ def public_image_preview(context):
     if route not in PUBLIC_IMAGE_ROUTES:
         return {}
     language = (getattr(request, 'LANGUAGE_CODE', '') or 'az').split('-')[0]
-    url, alt = _page_image(context, route, language)
+    if route == 'home':
+        url = static('img/home/share-family-map.jpg')
+        alt = HOME_SHARE_IMAGE_ALT.get(language, HOME_SHARE_IMAGE_ALT['az'])
+        image_details = {'type': 'image/jpeg', 'width': 1200, 'height': 630}
+    else:
+        url, alt = _page_image(context, route, language)
+        image_details = {}
     if not url:
         return {}
     url = build_public_absolute_uri(request, url)
@@ -74,4 +81,4 @@ def public_image_preview(context):
         'name': str(context.get('seo_title') or alt), 'inLanguage': language,
         'primaryImageOfPage': {'@type': 'ImageObject', 'url': url, 'caption': alt},
     }
-    return {'url': url, 'alt': alt, 'schema_json': _serialize_json_ld(webpage)}
+    return {**image_details, 'url': url, 'alt': alt, 'schema_json': _serialize_json_ld(webpage)}
