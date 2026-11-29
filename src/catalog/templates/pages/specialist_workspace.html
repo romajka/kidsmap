@@ -42,6 +42,7 @@
         {% if my_specialist %}
           <section class="sw-card"><h2>{% trans 'Личный профиль' %}</h2>
             {% include 'pages/includes/specialist_application_status.html' with person=my_specialist grouped=True %}
+            {% if profile_revision %}{% include "pages/includes/specialist_profile_revision_status.html" with person=my_specialist revision=profile_revision only %}{% endif %}
             {% include 'pages/includes/specialist_application_documents.html' with names=my_specialist.pending_qualifications only %}
             <div class="sw-actions">
             {% if my_specialist.pk in missing_photo_ids %}<a class="sw-button sw-primary" href="{% url 'specialist_workspace_add_photo' my_specialist.pk %}">{% trans 'Добавить фото' %}</a>{% endif %}
@@ -102,7 +103,7 @@
           {{ form.non_field_errors }}
           {% include 'pages/includes/specialist_portrait.html' %}
           {% if specialist.status == 'published' %}
-            <p>{% if language == 'az' %}Foto göndərildikdən sonra profil yenidən yoxlanılacaq. Təsdiqlənəndə kataloqda görünəcək.{% elif language == 'en' %}Sending a photo returns your profile to review. It will appear in the catalog again after approval.{% else %}После отправки фото профиль вернётся на проверку. Он снова появится в каталоге после одобрения.{% endif %}</p>
+            <p>{% if language == 'az' %}Foto təsdiqdən sonra profildə görünəcək. Yoxlama zamanı profil saytda qalacaq.{% elif language == 'en' %}Your photo will appear after approval. Your profile stays on the site during review.{% else %}Фото появится после одобрения. Профиль останется на сайте во время проверки.{% endif %}</p>
           {% endif %}
           <div class="sw-actions"><button class="sw-button sw-primary" type="submit">{% trans 'Загрузить фото' %}</button><a class="sw-button" href="{% url 'specialist_workspace_index' %}">{% trans 'Отмена' %}</a></div>
         </form>

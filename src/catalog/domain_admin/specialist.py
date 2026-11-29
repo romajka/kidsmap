@@ -1,7 +1,7 @@
 from functools import partial, update_wrapper
 
 from django import forms
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.contrib import admin, messages
 from django.contrib.admin.utils import display_for_field
 from django.db import models, transaction
@@ -13,6 +13,9 @@ from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext, pgettext_lazy
 from django.urls import reverse
+from django.shortcuts import get_object_or_404, redirect
+from django.template.response import TemplateResponse
+from django.views.decorators.http import require_http_methods, require_safe
 from .queue_sorting import QueueSortingAdminMixin, QueueSortParameter
 from .moderation_actor import ModerationActorAdminMixin
 from catalog.forms import clean_specialist_profile_details
@@ -622,6 +625,10 @@ class SpecialistAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
             specialist_pending_claim_count=len(claims),
             specialist_identity_review_url=reverse('specialist_workspace_review', args=[original.pk]) if original and can_review_identity else '',
         )
+        if original and self._can_moderate(request.user):
+            from catalog.services.specialist_profile_revisions import pending_revisions
+            if pending_revisions().filter(specialist_id=original.pk).exists():
+                context['specialist_revision_url'] = reverse('admin:catalog_specialist_profile_revision', args=[original.pk])
         context['specialist_expected_updated_at']=(request.POST.get('expected_updated_at','') if request.method=='POST' and context.get('errors') else original.updated_at.isoformat()) if original else ''
         return super().render_change_form(request,context,*args,**kwargs)
 
@@ -827,8 +834,58 @@ class SpecialistAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
                 self.admin_site.admin_view(self.search_suggestions_view),
                 name=f"{names}_search_suggestions",
             ),
+            path('<int:pk>/profile-revision/', self.admin_site.admin_view(
+                require_http_methods(['GET', 'HEAD', 'POST'])(self.profile_revision_view)),
+                name=f'{names}_profile_revision'),
+            path('<int:pk>/profile-revision/photo/', self.admin_site.admin_view(
+                require_safe(self.profile_revision_photo_view)), name=f'{names}_profile_revision_photo'),
         ]
         return extra + super().get_urls()
+
+    def profile_revision_view(self, request, pk):
+        from catalog.services import specialist_profile_revisions as revisions
+
+        actor = self._require_moderation_permission(request)
+        revision = get_object_or_404(revisions.pending_revisions(), specialist_id=pk)
+        queue_url = reverse('admin:catalog_moderation_moderationspecialist_changelist')
+        status, error = 200, ''
+        if request.method == 'POST':
+            try:
+                revisions.review_revision(actor=actor, specialist_id=pk,
+                    version=request.POST.get('version'), decision=request.POST.get('decision'),
+                    reason=request.POST.get('reason', ''))
+            except ValidationError as exc:
+                status = 409 if exc.code == 'stale_version' else 400
+                error = ' '.join(exc.messages)
+            else:
+                self.message_user(request, _('Решение сохранено.'), level=messages.SUCCESS)
+                return redirect(queue_url)
+
+        form = None if revision.portrait_only else revisions.review_form(revision)
+        valid = bool(revision.photo) if form is None else form.is_valid()
+        return TemplateResponse(request, 'admin/catalog/specialist/profile_revision.html', {
+            **self.admin_site.each_context(request),
+            'title': _('Изменения в анкете специалиста'),
+            'person': revision.specialist,
+            'queue_url': queue_url,
+            'decision_version': revisions.profile_version(revision.specialist, revision),
+            'can_approve': valid and revision.base_updated_at == revision.specialist.updated_at,
+            'profile_fields': revisions.review_values(form, form.fields.keys() - {'photo', 'documents', 'consultation_format'})
+                              if form is not None else [],
+            'locations': [revisions.review_values(location, location.fields.keys() - {'specialist', 'id', 'lat', 'lng', 'DELETE'})
+                          for location in form.locations.forms if location.cleaned_data and not location.cleaned_data.get('DELETE')]
+                         if form is not None and form.locations is not None else [],
+            'photo_url': (reverse('admin:catalog_specialist_profile_revision_photo', args=[pk]) if revision.photo
+                          else revision.specialist.photo.url if revision.specialist.photo else ''),
+            'validation_errors': form.errors if form is not None else [],
+            'error': error,
+        }, status=status)
+
+    def profile_revision_photo_view(self, request, pk):
+        from catalog.services import specialist_profile_revisions as revisions
+
+        self._require_moderation_permission(request)
+        return revisions.portrait_response(get_object_or_404(revisions.pending_revisions(), specialist_id=pk))
 
     def search_suggestions_view(self, request):
         if not self.has_view_or_change_permission(request):
@@ -937,8 +994,8 @@ class SpecialistAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
 
     @staticmethod
     def _can_moderate(actor):
-        from catalog.services.staff_roles import is_volunteer
-        return actor.is_active and actor.is_staff and not is_volunteer(actor) and actor.has_perm('catalog.change_specialist')
+        from catalog.services.specialist_profile_revisions import can_moderate
+        return can_moderate(actor)
 
     def _require_moderation_permission(self, request):
         # Refresh permissions even if the request user has a cached permission set.

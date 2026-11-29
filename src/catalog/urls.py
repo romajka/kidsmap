@@ -16,7 +16,8 @@ from .controllers.typed_reviews import target_reviews, review_action
 from .controllers.specialist_workspace import (specialist_workspace_index, specialist_workspace_profile,
     specialist_workspace_claims, specialist_workspace_invitations, specialist_workspace_certificates,
     specialist_workspace_review, organization_specialists, specialist_workspace_proposal,
-    specialist_proposal_photo, specialist_proposal_document, specialist_workspace_reopen, specialist_workspace_add_photo)
+    specialist_proposal_photo, specialist_proposal_document, specialist_workspace_reopen, specialist_workspace_add_photo,
+    specialist_workspace_revision_photo)
 from django.contrib.auth import views as auth_views
 from django.urls import include, path, re_path, reverse_lazy
 
@@ -108,6 +109,7 @@ urlpatterns = [
     path("parents/", include("catalog.parent_guide_urls")),
     path('account/specialists/', specialist_workspace_index, name='specialist_workspace_index'),
     path('account/specialists/<int:pk>/', specialist_workspace_profile, name='specialist_workspace_profile'),
+    path('account/specialists/<int:pk>/revision-photo/', specialist_workspace_revision_photo, name='specialist_workspace_revision_photo'),
     path('account/specialists/<int:pk>/claims/', specialist_workspace_claims, name='specialist_workspace_claims'),
     path('account/specialists/<int:pk>/invitations/', specialist_workspace_invitations, name='specialist_workspace_invitations'),
     path('account/specialists/<int:pk>/certificates/', specialist_workspace_certificates, name='specialist_workspace_certificates'),

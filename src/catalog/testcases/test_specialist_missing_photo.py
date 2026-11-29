@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from catalog.models import SiteSettings, Specialist, SpecialistClaim, SpecialistProposalDraft
@@ -60,7 +61,7 @@ class SpecialistMissingPhotoTests(TestCase):
         self.client.force_login(get_user_model().objects.create_user('different-applicant'))
         self.assertEqual(self.upload().status_code, 404)
 
-    def test_published_profile_has_owner_link_and_keeps_existing_review_workflow(self):
+    def test_published_profile_stays_visible_while_its_missing_portrait_is_reviewed(self):
         self.person.status = Specialist.STATUS_PUBLISHED
         self.person.save()
         self.assertEqual(self.upload().status_code, 404)
@@ -79,5 +80,18 @@ class SpecialistMissingPhotoTests(TestCase):
         self.assertEqual(self.person.status, Specialist.STATUS_PUBLISHED)
         self.assertEqual(self.upload().status_code, 302)
         self.person.refresh_from_db()
-        self.assertEqual(self.person.status, Specialist.STATUS_PENDING)
+        self.assertEqual(self.person.status, Specialist.STATUS_PUBLISHED)
+        self.assertFalse(self.person.photo)
+        self.assertTrue(self.person.profile_revision.photo)
+        self.assertIsNotNone(self.person.profile_revision.submitted_at)
+        reviewer = get_user_model().objects.create_superuser('portrait-reviewer')
+        self.client.force_login(reviewer)
+        review_url = reverse('admin:catalog_specialist_profile_revision', args=[self.person.pk])
+        page = self.client.get(review_url)
+        self.assertEqual(page.status_code, 200)
+        self.assertTrue(page.context['can_approve'])
+        decision = self.client.post(review_url, {'decision': 'approve', 'version': page.context['decision_version']})
+        self.assertEqual(decision.status_code, 302)
+        self.person.refresh_from_db()
+        self.assertEqual(self.person.status, Specialist.STATUS_PUBLISHED)
         self.assertTrue(self.person.photo)

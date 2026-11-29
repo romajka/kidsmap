@@ -120,6 +120,8 @@ def _get_sidebar_metrics(request) -> dict[str, int]:
         ),
         pending=Count("pk", filter=Q(status=Specialist.STATUS_PENDING)),
     )
+    from catalog.services.specialist_profile_revisions import can_moderate, pending_revisions
+    pending_specialist_revisions = pending_revisions().count() if can_moderate(request.user) else 0
     place_review_counts = PlaceReview.objects.aggregate(
         total=Count("pk"),
         pending=Count("pk", filter=Q(status=PlaceReview.STATUS_PENDING)),
@@ -145,7 +147,7 @@ def _get_sidebar_metrics(request) -> dict[str, int]:
         "events_pending": int(event_counts["pending"] or 0),
         "specialists_total": int(specialist_counts["total"] or 0),
         "specialists_active": int(specialist_counts["active"] or 0),
-        "specialists_pending": int(specialist_counts["pending"] or 0),
+        "specialists_pending": int(specialist_counts["pending"] or 0) + pending_specialist_revisions,
         "place_reviews_total": int(place_review_counts["total"] or 0),
         "place_reviews_pending": int(place_review_counts["pending"] or 0),
         "specialist_reviews_pending": int(specialist_review_counts["pending"] or 0),

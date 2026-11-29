@@ -111,6 +111,8 @@ __all__ += ['PlaceReviewResponse', 'SpecialistReviewResponse', 'ActivityReviewRe
 
 from .specialist_proposal_draft import SpecialistProposalDraft, SpecialistProposalDocument
 __all__ += ['SpecialistProposalDraft', 'SpecialistProposalDocument']
+from .specialist_profile_revision import SpecialistProfileRevision
+__all__ += ['SpecialistProfileRevision']
 
 from .place_specialist_move import PlaceSpecialistMove
 __all__ += ['PlaceSpecialistMove']

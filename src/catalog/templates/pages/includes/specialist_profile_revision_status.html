@@ -1,0 +1,15 @@
+{% load i18n %}
+{% get_current_language as revision_language %}
+{% if person.status == 'published' and person.is_active %}
+  <div class="org-alert{% if revision.moderation_note %} org-alert--warning{% endif %}" role="status">
+    {% if revision.submitted_at %}
+      <strong>{% if revision_language == 'az' %}Dəyişikliklər yoxlanılır{% elif revision_language == 'en' %}Changes under review{% else %}Изменения на проверке{% endif %}</strong>
+    {% elif revision.moderation_note %}
+      <strong>{% trans 'Нужны исправления' %}</strong>
+      <p>{{ revision.moderation_note|linebreaksbr }}</p>
+    {% elif revision %}
+      <strong>{% if revision_language == 'az' %}Qaralama saxlanıldı{% elif revision_language == 'en' %}Draft saved{% else %}Черновик сохранён{% endif %}</strong>
+    {% endif %}
+    <p>{% if revision_language == 'az' %}Dəyişikliklər təsdiqlənənə qədər dərc olunmuş profil saytda qalacaq.{% elif revision_language == 'en' %}Your published profile stays on the site until your changes are approved.{% else %}Опубликованный профиль останется на сайте до одобрения изменений.{% endif %}</p>
+  </div>
+{% endif %}

@@ -113,6 +113,8 @@ def save_owner_photos(request, pk=None):
             errors = {name: [str(error) for error in values] for name, values in result.form.errors.items()} if result.form is not None else {'__all__': [str(result.message)]}
             payload = {'ok': False, 'errors': errors}
             if result.form is not None:
+                from catalog.services.place_editor_readiness import editor_readiness
+                payload['readiness'] = editor_readiness(result.form)
                 payload['error_targets'] = {
                     name: [(error.params or {}).get('field_path') for error in values]
                     for name, values in result.form.errors.as_data().items()
