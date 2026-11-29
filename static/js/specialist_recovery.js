@@ -58,7 +58,65 @@ if (copy && copy.values && !copy.values.session_formats && Array.isArray(copy.va
     if (Array.isArray(formatMap[oldFormat])) copy.values.session_formats = formatMap[oldFormat];
   }
 }
-if(copy&&box&&copy.values){var differences=Object.keys(copy.values).filter(function(name){return (publicFields.has(name)||locationPattern.test(name))&&JSON.stringify(copy.values[name])!==JSON.stringify(saved[name]||[]);});if(differences.length){var stale=copy.version!==(form.dataset.recoveryServerVersion||version),description=box.querySelector('[data-recovery-description]');description.textContent=stale?description.dataset.conflict:description.dataset.same;var list=box.querySelector('[data-recovery-diff]');differences.forEach(function(name){var field=Array.from(form.elements).find(function(f){return f.name===name;});var label=field&&field.labels&&field.labels[0]?field.labels[0].textContent.trim():name;var li=document.createElement('li');li.textContent=label+': '+(saved[name]||[]).join(', ')+' → '+copy.values[name].join(', ');list.appendChild(li);});box.hidden=false;var restore=box.querySelector('[data-recovery-restore]');restore.disabled=stale;restore.addEventListener('click',function(){restoreFields(copy.values);form.dispatchEvent(new Event('change',{bubbles:true}));box.hidden=true;changed();});box.querySelector('[data-recovery-discard]').addEventListener('click',function(){try{removeEntity(form.dataset.recoveryActor,form.dataset.recoveryEntity);}catch(e){}box.hidden=true;});}}
+function visibleValues(values, name) {
+  return Array.isArray(values[name]) ? values[name].filter(function(value){return String(value).trim() !== '';}) : [];
+}
+
+function locationHasContent(values, prefix) {
+  return ['id','place','address','region','district','metro','schedule','price_per_session','phone']
+    .some(function(field){return visibleValues(values, prefix+field).length;});
+}
+
+function recoveryDifferences(before, after) {
+  var fields = Array.from(form.elements);
+  var fallback = {
+    ru: ['Поле анкеты', 'Место приёма'],
+    az: ['Anket sahəsi', 'Qəbul yeri'],
+    en: ['Profile field', 'Practice location']
+  }[document.documentElement.lang.slice(0,2)] || ['Поле анкеты', 'Место приёма'];
+  return Object.keys(after).flatMap(function(name) {
+    var location = /^(locations-\d{1,2}-)(.+)$/.exec(name);
+    if (!publicFields.has(name)) {
+      if (!location || !locationPattern.test(name) || /^(id|lat|lng)$/.test(location[2])) return [];
+      if (!locationHasContent(before, location[1]) && !locationHasContent(after, location[1])) return [];
+    }
+    var current = visibleValues(before, name);
+    var local = visibleValues(after, name);
+    if (JSON.stringify(current) === JSON.stringify(local)) return [];
+    var field = fields.find(function(input){return input.name === name;});
+    var label = field?.labels?.[0]?.textContent.trim() || field?.getAttribute('aria-label');
+    if (!label) label = fallback[location ? 1 : 0];
+    return [{label:label, current:current, local:local}];
+  });
+}
+
+if (copy && box && copy.values) {
+  var differences = recoveryDifferences(saved, copy.values);
+  if (differences.length) {
+    var stale = copy.version !== (form.dataset.recoveryServerVersion || version);
+    var description = box.querySelector('[data-recovery-description]');
+    description.textContent = stale ? description.dataset.conflict : description.dataset.same;
+    var list = box.querySelector('[data-recovery-diff]');
+    differences.forEach(function(diff){
+      var li = document.createElement('li');
+      li.textContent = diff.label + ': ' + diff.current.join(', ') + ' → ' + diff.local.join(', ');
+      list.appendChild(li);
+    });
+    box.hidden = false;
+    var restore = box.querySelector('[data-recovery-restore]');
+    restore.disabled = stale;
+    restore.addEventListener('click',function(){
+      restoreFields(copy.values);
+      form.dispatchEvent(new Event('change',{bubbles:true}));
+      box.hidden = true;
+      changed();
+    });
+    box.querySelector('[data-recovery-discard]').addEventListener('click',function(){
+      try{removeEntity(form.dataset.recoveryActor,form.dataset.recoveryEntity);}catch(e){}
+      box.hidden = true;
+    });
+  }
+}
 if(form.dataset.hasErrors==='true'&&status)status.textContent=status.dataset.error;
 ['input','change'].forEach(function(type){form.addEventListener(type,changed);});
 form.addEventListener('submit',function(){if(status)status.textContent=status.dataset.saving;});

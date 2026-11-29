@@ -16,6 +16,11 @@ class SpecialistPhotoInput(forms.ClearableFileInput):
         super().__init__({'accept': 'image/jpeg,image/png,image/webp,.heic,.heif,.hif',
                           'aria-describedby': 'specialist-photo-help id_photo_error', 'aria-required': 'true'})
 
+    def is_initial(self, value):
+        # The portrait template supplies the authorized preview separately.
+        # This input never asks a private stored file for a public URL.
+        return False
+
 
 class SpecialistPhotoField(forms.FileField):
     widget = SpecialistPhotoInput

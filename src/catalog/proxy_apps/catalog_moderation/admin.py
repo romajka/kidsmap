@@ -349,9 +349,13 @@ class ModerationSpecialistAdmin(PendingModerationAdminMixin, SpecialistAdmin):
         return tuple(cols)
 
     def changelist_view(self, request, extra_context=None):
+        from catalog.services.specialist_profile_revisions import pending_revisions
+
+        revisions = list(pending_revisions()) if self._can_moderate(request.user) else []
         extra_context = {
             "km_primary_quick_filters": None,
             "km_secondary_quick_filters": None,
+            "specialist_revisions": revisions,
             **(extra_context or {}),
         }
         return super().changelist_view(request, extra_context=extra_context)

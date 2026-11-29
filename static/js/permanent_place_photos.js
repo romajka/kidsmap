@@ -224,7 +224,7 @@
           if (xhr.status >= 200 && xhr.status < 300) { resolve(xhr.response); return; }
           try {
             const body = JSON.parse(responseType === 'blob' ? await xhr.response.text() : xhr.responseText);
-            reject(Object.assign(new Error(body.error || copy.saveFailed), {status:xhr.status,kind:xhr.status===409?'conflict':[400,422].includes(xhr.status)?'validation':'server',errors:body.errors, error_targets:body.error_targets, conflict:body.conflict}));
+            reject(Object.assign(new Error(body.error || copy.saveFailed), {status:xhr.status,kind:xhr.status===409?'conflict':[400,422].includes(xhr.status)?'validation':'server',errors:body.errors, error_targets:body.error_targets, conflict:body.conflict, readiness:body.readiness}));
           } catch (error) { reject(Object.assign(new Error(copy.failed),{status:xhr.status,kind:'server'})); }
         };
         xhr.onerror = xhr.ontimeout = () => reject(Object.assign(new Error(copy.failed),{status:0,kind:'network'}));
@@ -329,7 +329,7 @@
       controls.forEach(node => { node.disabled = true; });
       try {
         const result = JSON.parse(await send(root.dataset.saveUrl,data,'text',percent => { status.textContent = `${copy.saving} ${percent}%`; }));
-        if (!result.ok) throw Object.assign(new Error(copy.saveFailed), {kind:result.conflict?'conflict':result.errors?'validation':'server',errors:result.errors, error_targets:result.error_targets, conflict:result.conflict});
+        if (!result.ok) throw Object.assign(new Error(copy.saveFailed), {kind:result.conflict?'conflict':result.errors?'validation':'server',errors:result.errors, error_targets:result.error_targets, conflict:result.conflict, readiness:result.readiness});
         items().forEach(item => { item.state = 'saved'; }); changedPhotos = false; render(); status.textContent = copy.saved;
         return result;
       } catch (error) {
@@ -339,7 +339,7 @@
         if (!candidateConflict) {
           const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = copy.retry; retry.addEventListener('click', () => form.requestSubmit(submitter)); status.append(' ', retry);
         }
-        return {ok:false,kind:error.kind||'server',status:error.status, errors:error.errors || {gallery_images:[copy.saveFailed]}, error_targets:error.error_targets, conflict:error.conflict};
+        return {ok:false,kind:error.kind||'server',status:error.status, errors:error.errors || {gallery_images:[copy.saveFailed]}, error_targets:error.error_targets, conflict:error.conflict, readiness:error.readiness};
       } finally { saving = false; controls.forEach(node => { node.disabled = false; }); render(); }
     }
     root.kidsmapAddPhotos = files => addFiles(files,'all');

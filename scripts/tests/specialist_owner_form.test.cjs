@@ -252,6 +252,26 @@ test('legacy recovery restores text but never changes the server-owned profile s
   }
 });
 
+test('recovery shows user-facing changes without blank location rows or formset keys', () => {
+  const dom=new JSDOM(`<form class="km-specialist-owner-form" data-recovery-actor="42" data-recovery-entity="profile-1" data-recovery-version="1" data-recovery-server-version="2">
+    <label>Имя<input name="name" value="Опубликованное имя"></label>
+    <input type="hidden" name="locations-TOTAL_FORMS" value="1">
+    <input type="hidden" name="locations-0-id" value="">
+    <label>Адрес<input name="locations-0-address" value=""></label>
+    <input type="checkbox" name="locations-0-is_active" checked>
+    <div data-specialist-recovery hidden><p data-recovery-description data-conflict="Конфликт"></p><ul data-recovery-diff></ul><button type="button" data-recovery-restore>Restore</button><button type="button" data-recovery-discard>Discard</button></div>
+  </form>`, {runScripts:'outside-only',url:'http://localhost/'});
+  const w=dom.window;
+  w.sessionStorage.setItem('specialist-entry-v1:42:profile-1:1',JSON.stringify({version:'1',values:{
+    name:['Новое имя'], 'locations-TOTAL_FORMS':['0'], 'locations-MIN_NUM_FORMS':['0'],
+    'locations-0-id':[''], 'locations-0-address':[''], 'locations-0-is_active':[]
+  }}));
+  w.eval(fs.readFileSync(path.join(__dirname,'../../static/js/specialist_recovery.js'),'utf8'));
+  assert.deepEqual(Array.from(w.document.querySelectorAll('[data-recovery-diff] li'),x=>x.textContent),['Имя: Опубликованное имя → Новое имя']);
+  assert.equal(w.document.querySelector('[data-recovery-restore]').disabled,true);
+  w.close();
+});
+
 test('working languages are never displayed or counted as selected specializations', async () => {
   const t=await setup();
   assert.equal(t.doc.querySelector('[data-selected-count]').textContent,'1');

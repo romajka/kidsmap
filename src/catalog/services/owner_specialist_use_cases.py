@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext as _
 
@@ -53,6 +54,20 @@ def _create_pending_documents(*, user, specialist: Specialist, form: OwnerSpecia
         )
 
 
+def persist_profile_form(form, specialist, locations):
+    specialist.save()
+    form.save_m2m()
+    if locations is None:
+        _sync_primary_location(specialist=specialist, form=form)
+        return
+    locations.instance = specialist
+    locations.full_clean()
+    if not locations.is_valid():
+        raise ValidationError(_('Проверьте места приёма.'))
+    from catalog.forms_specialist_locations import save_practice_locations
+    save_practice_locations(specialist=specialist, formset=locations)
+
+
 def save_owner_specialist_profile(
     *,
     user,
@@ -65,23 +80,39 @@ def save_owner_specialist_profile(
     with transaction.atomic():
         user = specialist_domain.lock_actor(user)
         is_new = form.instance.pk is None
+        live_revision = False
+        revision = None
         if not is_new:
             locked = Specialist.objects.select_for_update().get(pk=form.instance.pk)
             if proposal_draft is not None:
                 specialist_domain.require_proposal_revision(user, locked, proposal_draft)
             else:
                 specialist_domain.require_person(user, locked)
-            if expected_updated_at is not None and expected_updated_at != locked.updated_at.isoformat():
-                from django.core.exceptions import ValidationError
+                from catalog.services.specialist_profile_revisions import current_revision, is_live, profile_version
+                live_revision = is_live(locked)
+                if live_revision:
+                    revision = current_revision(locked, user, lock=True)
+            current_version = profile_version(locked, revision) if live_revision else locked.updated_at.isoformat()
+            if expected_updated_at is not None and expected_updated_at != current_version:
                 raise ValidationError(_("Запись изменилась. Обновите страницу."), code='stale_version')
             form.instance = locked
+            if live_revision and revision:
+                from catalog.services.specialist_profile_revisions import set_revision_photo
+                set_revision_photo(form, revision)
         # The controller may have validated already; rebind to the locked row.
+        if locations is not None:
+            form.locations = locations
         form.full_clean()
         if not form.is_valid():
             return OwnerSpecialistResult(ok=False, message=_("Проверьте поля формы."), form=form)
         if is_new and form.cleaned_data.get('documents'):
             form.add_error('documents', _("Документы может загрузить только подтверждённый специалист."))
             return OwnerSpecialistResult(ok=False, message=_("Проверьте поля формы."), form=form)
+        if live_revision:
+            from catalog.services.specialist_profile_revisions import save_revision
+            save_revision(form=form, actor=user, person=locked, revision=revision, submit=not draft_save_only)
+            message = _("Черновик профиля сохранён.") if draft_save_only else _("Изменения отправлены на проверку.")
+            return OwnerSpecialistResult(ok=True, message=message, form=form, specialist=locked)
         specialist = form.save(commit=False)
         if is_new:
             specialist.owner = None
@@ -89,19 +120,7 @@ def save_owner_specialist_profile(
             specialist.verified_person_user = None
             specialist.person_verified_at = None
         specialist.status = Specialist.STATUS_DRAFT if draft_save_only else Specialist.STATUS_PENDING
-        specialist.save()
-        form.save_m2m()
-        locations = locations if locations is not None else getattr(form,'locations',None)
-        if locations is not None:
-            locations.instance=specialist
-            locations.full_clean()
-            if not locations.is_valid():
-                from django.core.exceptions import ValidationError
-                raise ValidationError(_('Проверьте места приёма.'))
-            from catalog.forms_specialist_locations import save_practice_locations
-            save_practice_locations(specialist=specialist,formset=locations)
-        else:
-            _sync_primary_location(specialist=specialist, form=form)
+        persist_profile_form(form, specialist, locations if locations is not None else form.locations)
         _create_pending_documents(user=user, specialist=specialist, form=form)
 
     message = (

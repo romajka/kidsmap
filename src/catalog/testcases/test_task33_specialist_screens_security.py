@@ -184,7 +184,8 @@ class SpecialistScreensSecurityTests(TestCase):
         payload.pop('profile_version')
         self.assertEqual(self.client.post(self.url(), payload).status_code, 409)
         self.profile.refresh_from_db()
-        self.assertEqual(self.profile.name, 'Synthetic changed')
+        self.assertEqual(self.profile.name, 'Synthetic security person')
+        self.assertEqual(self.client.get(self.url()).context['form']['name'].value(), 'Synthetic changed')
 
     def test_stale_document_decision_does_not_override_new_moderation(self):
         doc = self.doc()

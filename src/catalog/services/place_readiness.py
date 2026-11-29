@@ -612,9 +612,9 @@ def evaluate_saved_place_readiness(place) -> PlaceReadiness:
 def _form_value(form, cleaned, field_name, instance):
     """Prefer the submitted value, fall back to what is already stored."""
 
-    # add_error removes invalid/cleared photos from cleaned_data. Falling back
-    # to the old stored image would then report 100% beside a missing-photo error.
-    if field_name in {'photo', 'cover_photo'} and field_name in (getattr(form, '_errors', None) or {}):
+    # add_error removes invalid values from cleaned_data. The stored value
+    # cannot satisfy the editable requirement when the submitted field failed.
+    if field_name in {'name_az', 'photo', 'cover_photo'} and field_name in (getattr(form, '_errors', None) or {}):
         return None
     if field_name in cleaned:
         return cleaned.get(field_name)
