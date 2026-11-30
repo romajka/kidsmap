@@ -258,8 +258,8 @@
 
 .page-place_list .grid:not(.results-list-mode) .like-btn.active .like-icon,
 .page-place_new .grid:not(.results-list-mode) .like-btn.active .like-icon {
-  -webkit-mask-image: var(--icon-heart-solid, url("../img/icon/coolicons.iconjar/icons/heart-02.svg"));
-  mask-image: var(--icon-heart-solid, url("../img/icon/coolicons.iconjar/icons/heart-02.svg"));
+  -webkit-mask-image: var(--icon-heart-solid, url("../../img/icon/coolicons.iconjar/icons/heart-02.svg"));
+  mask-image: var(--icon-heart-solid, url("../../img/icon/coolicons.iconjar/icons/heart-02.svg"));
 }
 
 .page-place_list .grid:not(.results-list-mode) .like-btn .like-count,
