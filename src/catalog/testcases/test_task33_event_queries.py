@@ -129,12 +129,20 @@ class EventQueryContractTests(TestCase):
         filters = {'q': 'Fixture', 'format': 'online'}
         first = self.client.get('/ru/afisha/', filters)
         self.assertContains(first, 'class="catalog-pagination-bar"')
-        self.assertContains(first, 'aria-current="page">1</span>')
+        self.assertContains(
+            first,
+            '<span class="catalog-pag-num is-active" aria-current="page" aria-label="Страница 1">1</span>',
+            html=True,
+        )
         self.assertContains(first, 'aria-disabled="true"')
         self.assertContains(first, 'href="?q=Fixture&amp;format=online&amp;page=2#events-feed"')
 
         second = self.client.get('/ru/afisha/', {**filters, 'page': 2})
-        self.assertContains(second, 'aria-current="page">2</span>')
+        self.assertContains(
+            second,
+            '<span class="catalog-pag-num is-active" aria-current="page" aria-label="Страница 2">2</span>',
+            html=True,
+        )
         self.assertContains(second, 'href="?q=Fixture&amp;format=online&amp;page=1#events-feed"')
 
     def test_publication_and_format_category_age_filters(self):
