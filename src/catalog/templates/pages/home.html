@@ -1,6 +1,7 @@
-{% extends "base.html" %}
+{% extends "base_with_place_cards.html" %}
 {% load i18n static catalog_i18n %}
 
+{% block catalog_search_styles %}{% if map_places %}<link rel="stylesheet" href="{% static 'css/components/km_search.css' %}">{% endif %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}

@@ -132,7 +132,7 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertContains(response, entry_css, count=1)
         html = response.content.decode(response.charset)
         self.assertLess(html.index(shared_css), html.index(entry_css))
-        self.assertLess(html.index(entry_css), html.index("/static/css/components/km_search.css"))
+        self.assertLess(html.index(entry_css), html.index("/static/css/components/km_nav.css"))
 
     def test_event_datetime_styles_are_scoped_to_the_owner_form(self):
         picker_css = "/static/css/components/owner_event_datetime.css"
@@ -173,6 +173,51 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(url)
                 self.assertContains(response, stylesheet.decode())
                 self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(stylesheet))
+
+    def test_place_card_styles_are_loaded_on_pages_that_use_the_cards(self):
+        card_styles = (
+            "/static/css/components/km_card_refine.css",
+            "/static/css/components/km_card_fx.css",
+            "/static/css/components/km_card.css",
+        )
+        SiteSettings.objects.filter(pk=self.cfg.pk).update(
+            events_section_enabled=True, specialists_section_enabled=True,
+        )
+        self.client.force_login(get_user_model().objects.create_user(username="place-card-styles"))
+        card_pages = (
+            reverse("home"), reverse("place_list"), reverse("place_new"),
+            reverse("place_list") + "?q=empty-place-card-fixture", self.place.get_absolute_url(),
+            reverse("account_favorites"),
+        )
+        for url in card_pages:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                for stylesheet in card_styles:
+                    self.assertContains(response, stylesheet, count=1)
+                html = response.content.decode(response.charset)
+                self.assertLess(html.index(card_styles[0]), html.index(card_styles[1]))
+                self.assertLess(html.index(card_styles[1]), html.index("/static/css/motion.css"))
+                self.assertLess(html.index("/static/css/components/km_controls.css"), html.index(card_styles[2]))
+
+        for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                for stylesheet in card_styles:
+                    self.assertNotContains(response, stylesheet)
+
+    def test_catalog_suggestion_styles_are_scoped_to_home_and_catalog_pages(self):
+        stylesheet = "/static/css/components/km_search.css"
+        for name in ("home", "place_list"):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, stylesheet, count=1)
+                html = response.content.decode(response.charset)
+                self.assertLess(html.index("/static/css/components/km_controls.css"), html.index(stylesheet))
+                self.assertLess(html.index(stylesheet), html.index("/static/css/components/km_card.css"))
+
+        for url in (reverse("place_new"), self.place.get_absolute_url(), reverse("faq_page"), reverse("account_login")):
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), stylesheet)
 
     def test_seo_landing_styles_are_scoped_to_the_landing_page(self):
         stylesheet = "/static/css/pages/seo_landing.css"

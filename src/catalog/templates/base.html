@@ -113,8 +113,7 @@
     {% endif %}
     {% if page_image_preview and not guide_webpage_json and not moved_specialist_profile_json %}<script type="application/ld+json">{{ page_image_preview.schema_json|safe }}</script>{% endif %}
     {% block structured_data %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/components/km_card_refine.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/components/km_card_fx.css' %}" />
+    {% block place_card_refinements %}{% endblock %}
     {% block extra_head %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/pages/doodle_background.css' %}" />
     {% comment %}
@@ -128,8 +127,8 @@
     <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/foundation.css' %}">
     <link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% block entry_form_styles %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/components/km_search.css' %}">
-    <link rel="stylesheet" href="{% static 'css/components/km_card.css' %}">
+    {% block catalog_search_styles %}{% endblock %}
+    {% block place_card_styles %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}">
   </head>
   <body id="top" class="{% if site_preview %}{{ site_preview_page_class|default:'page-place_detail' }}{% elif request.resolver_match %}page-{{ request.resolver_match.url_name }}{% endif %}"
