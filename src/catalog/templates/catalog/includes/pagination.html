@@ -12,9 +12,9 @@
       <div class="catalog-pag-numbers">
         {% for number, href in numbers %}
           {% if number == current %}
-            <span class="catalog-pag-num is-active" aria-current="page">{{ number }}</span>
+            <span class="catalog-pag-num is-active" aria-current="page" aria-label="{% blocktranslate with page=number %}Страница {{ page }}{% endblocktranslate %}">{{ number }}</span>
           {% elif href %}
-            <a class="catalog-pag-num" href="{{ href }}" aria-label="{% translate 'Страница' %} {{ number }}">{{ number }}</a>
+            <a class="catalog-pag-num" href="{{ href }}" aria-label="{% blocktranslate with page=number %}Страница {{ page }}{% endblocktranslate %}">{{ number }}</a>
           {% else %}
             <span class="catalog-pag-dots" aria-hidden="true">…</span>
           {% endif %}
