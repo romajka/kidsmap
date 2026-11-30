@@ -15,6 +15,17 @@ class PublicEntitySocialImageTests(Module11Fixture):
             for obj,selector in [(self.org,'public-org-media-img'),(self.activity,'public-hero-image'),(self.spec,'sp-photo')]:
                 with self.subTest(lang=lang,entity=type(obj).__name__):
                     response=self.response(obj,lang);self.assertEqual(response.status_code,200);page=Images(response.content.decode());hero=next(i for i in page.images if selector in i.get('class','').split());expected=build_public_absolute_uri(response.wsgi_request,hero['src']);self.assertEqual(page.one('og:image'),expected);self.assertEqual(page.one('twitter:image'),expected)
+    def test_organization_slug_shares_its_rendered_hero(self):
+        self.org.slug = 'm11-organization-image'
+        self.org.save(update_fields=['slug'])
+        response = self.client.get('/ru/organizations/m11-organization-image/')
+        self.assertEqual(response.status_code, 200)
+        page = Images(response.content.decode())
+        hero = next(image for image in page.images if 'public-org-media-img' in image.get('class', '').split())
+        expected = build_public_absolute_uri(response.wsgi_request, hero['src'])
+        self.assertEqual(page.one('og:image'), expected)
+        self.assertEqual(page.one('twitter:image'), expected)
+
     def test_missing_entity_photo_does_not_advertise_logo_or_hidden_branch(self):
         self.place.status='draft';self.place.save(update_fields=['status'])
         for obj in [self.spec,self.org]:

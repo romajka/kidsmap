@@ -1,6 +1,6 @@
 {% load i18n static seo_images %}
 {% get_current_language as CURRENT_LANGUAGE %}
-{% public_image_preview as page_image_preview %}
+{% public_image_preview as page_image_preview %}{% public_share_image page_image_preview as link_image %}
 <!doctype html>
 <html lang="{% firstof CURRENT_LANGUAGE LANGUAGE_CODE 'az' %}">
   <head>
@@ -31,7 +31,7 @@
     <meta property="og:title" content="{% block og_title %}{% block og_title_inner %}{% block title_plain %}{{ seo_title|default:"KidsMap" }}{% endblock %}{% endblock %}{% endblock %}" />
     <meta property="og:description" content="{% block og_description %}{% block meta_description_og %}{% if meta_description %}{{ meta_description }}{% else %}{% trans 'Каталог детских кружков и секций по Азербайджану: спорт, творчество, музыка, образование.' %}{% endif %}{% endblock %}{% endblock %}" />
     <meta property="og:url" content="{{ canonical_url }}" />
-    {% with social_image=social_share_image|default:page_image_preview %}
+    {% with social_image=link_image %}
     {% block og_image %}
     {% if social_image %}
     <meta property="og:image" content="{{ social_image.url }}" />
@@ -39,6 +39,13 @@
     {% if social_image.width %}<meta property="og:image:width" content="{{ social_image.width }}" />{% endif %}
     {% if social_image.height %}<meta property="og:image:height" content="{{ social_image.height }}" />{% endif %}
     <meta property="og:image:alt" content="{{ social_image.alt }}" />
+    {% if social_image.jpeg_url %}
+    <meta property="og:image" content="{{ social_image.jpeg_url }}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="{{ social_image.width }}" />
+    <meta property="og:image:height" content="{{ social_image.height }}" />
+    <meta property="og:image:alt" content="{{ social_image.alt }}" />
+    {% endif %}
     {% endif %}
     {% endblock %}
     <meta name="twitter:card" content="{% if social_image %}summary_large_image{% else %}summary{% endif %}" />
