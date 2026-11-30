@@ -57,3 +57,11 @@ class HomeMapPreviewTests(TestCase):
         self.assertLessEqual(Path(path).stat().st_size, 40_000)
         with Image.open(path) as image:
             self.assertEqual((image.format, image.size), ("WEBP", (720, 900)))
+
+    def test_map_popup_styles_load_with_the_interactive_map(self):
+        shared_css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        overlay_css = Path(finders.find("css/pages/home_map_overlays.css")).read_text(encoding="utf-8")
+        for selector in (".home-map-popup", ".home-map-popup-body", ".home-map-popup-age-note"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(f"{selector} {{", shared_css)
+                self.assertIn(f"{selector} {{", overlay_css)
