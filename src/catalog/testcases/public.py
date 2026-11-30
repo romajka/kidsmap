@@ -3,8 +3,9 @@ import re
 from pathlib import Path
 from io import StringIO
 from datetime import timedelta
+from html.parser import HTMLParser
 from tempfile import TemporaryDirectory
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 from unittest.mock import patch
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -64,6 +65,42 @@ from config.views import serve_media_file
 User = get_user_model()
 
 from catalog.testcases.utils import *
+
+class StylesheetLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "link":
+            return
+        values = dict(attrs)
+        if "stylesheet" in (values.get("rel") or "").split() and values.get("href"):
+            self.urls.append(values["href"])
+
+
+def initial_stylesheet_sizes(html, root):
+    links = StylesheetLinks()
+    links.feed(html)
+    assets = set()
+    raw_total = brotli_total = 0
+    while links.urls:
+        url = urlparse(links.urls.pop())
+        if url.netloc or not url.path.startswith("/static/") or url.path in assets:
+            continue
+        assets.add(url.path)
+        file = root / url.path.removeprefix("/static/")
+        raw = file.stat().st_size
+        packed = file.with_name(file.name + ".br")
+        raw_total += raw
+        brotli_total += packed.stat().st_size if packed.is_file() else raw
+        imports = re.findall(
+            r"""@import\s+(?:url\(\s*)?["']?([^"'\s;)]+)""",
+            file.read_text(encoding="utf-8"),
+        )
+        links.urls.extend(urljoin(url.path, name) for name in imports)
+    return raw_total, brotli_total
+
 
 class TestPublicPagesSmoke(TestCase):
     def test_back_to_top_reserves_space_for_chat_launcher(self):
@@ -1551,11 +1588,29 @@ class TestPublicPagesSmoke(TestCase):
             manifest_root = Path(tmp_dir)
             production_storages = {
                 "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-                "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+                "staticfiles": {"BACKEND": "config.static_styles.PublicStaticFilesStorage"},
             }
 
-            with override_settings(DEBUG=False, STATIC_ROOT=manifest_root, STORAGES=production_storages):
+            site = SiteSettings.get_solo()
+            site.events_section_enabled = True
+            site.save(update_fields=["events_section_enabled"])
+            with override_settings(
+                DEBUG=False, STATIC_ROOT=manifest_root, STATIC_URL="/static/", STORAGES=production_storages,
+            ):
                 call_command("collectstatic", interactive=False, verbosity=0, clear=True)
+                for language in ("az", "ru", "en"):
+                    with override(language):
+                        afisha = reverse("events_landing")
+                    for mode in ("list", "calendar"):
+                        with self.subTest(language=language, mode=mode):
+                            response = self.client.get(afisha, {"view": "calendar"} if mode == "calendar" else {})
+                            self.assertEqual(response.status_code, 200)
+                            raw, brotli = initial_stylesheet_sizes(
+                                response.content.decode(response.charset), manifest_root,
+                            )
+                            self.assertGreater(raw, 0)
+                            self.assertLessEqual(raw, 300_000)
+                            self.assertLessEqual(brotli, 60_000)
 
             manifest_path = manifest_root / "staticfiles.json"
             self.assertTrue(manifest_path.exists())
