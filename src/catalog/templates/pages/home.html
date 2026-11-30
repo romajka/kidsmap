@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="{% static 'css/pages/home_map_explorer.css' %}" />
 {% if map_places %}<link rel="stylesheet" href="{% static 'css/pages/home_map_fx.css' %}" />{% endif %}
 <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
-<link rel="stylesheet" href="{% static 'css/pages/home_specialists.css' %}" />
+{% if home_specialists.mode == "featured" %}<link rel="stylesheet" href="{% static 'css/pages/home_specialists_featured.css' %}" />{% elif home_specialists %}<link rel="stylesheet" href="{% static 'css/pages/home_specialists.css' %}" />{% endif %}
 <link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}" />
 <template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}?v=20261119_specialists"></script></template>

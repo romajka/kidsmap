@@ -28,6 +28,28 @@ class HomeFeaturedSpecialistsTests(TestCase):
         block = HomeController._specialists_block("ru")
         self.assertEqual(block["mode"], "teaser")
 
+    def test_disabled_specialists_do_not_load_block_styles(self):
+        site = SiteSettings.get_solo()
+        site.specialists_section_enabled = False
+        site.save(update_fields=["specialists_section_enabled"])
+
+        page = self.client.get("/ru/")
+
+        self.assertNotContains(page, "css/pages/home_specialists.css")
+        self.assertNotContains(page, "css/pages/home_specialists_featured.css")
+
+    def test_automatic_specialists_load_only_the_automatic_styles(self):
+        for count, mode in ((0, "soon"), (1, "teaser"), (6, "rail")):
+            with self.subTest(mode=mode):
+                for index in range(Specialist.objects.count(), count):
+                    self.person(f"Automatic {index}", photo=f"public/portrait-{index}.jpg")
+
+                page = self.client.get("/ru/")
+
+                self.assertEqual(page.context["home_specialists"]["mode"], mode)
+                self.assertContains(page, "css/pages/home_specialists.css", count=1)
+                self.assertNotContains(page, "css/pages/home_specialists_featured.css")
+
     def test_featured_people_follow_admin_order_and_skip_hidden_profiles(self):
         third = self.person("Third", is_home_featured=True, home_featured_order=3)
         first = self.person("First", is_home_featured=True, home_featured_order=1, photo="public/f.jpg")
@@ -64,6 +86,8 @@ class HomeFeaturedSpecialistsTests(TestCase):
         self.assertContains(page, "от 25 ₼")
         self.assertContains(page, "home-spx-card--all")
         self.assertContains(page, "js/home_specialists.js")
+        self.assertContains(page, "css/pages/home_specialists_featured.css", count=1)
+        self.assertNotContains(page, "css/pages/home_specialists.css")
         self.assertNotContains(page, "home-specialists--band")
 
     def test_filter_tabs_come_from_picked_people_and_whatsapp_is_offered(self):

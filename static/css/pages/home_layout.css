@@ -636,3 +636,5 @@ body.page-home .hs-ac-status { margin: 0; padding: 16px; color: var(--home-muted
 @media (prefers-reduced-motion: reduce) {
   body.page-home .home-search-autocomplete { animation: none; }
 }
+
+body.page-home .home-specialists { order: 3; min-width: 0; }
