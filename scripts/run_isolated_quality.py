@@ -103,12 +103,14 @@ def run_quality_lanes(labels, profile, *, execution='serial', workers=4, timing_
 
 def validate_paths(profile, socket, repository=ROOT):
     profile, socket, repository = map(Path, (profile, socket, repository))
+    checkout_socket = (socket.parent.name.startswith('kidsmap-task33-qa04-socket-')
+                       and socket.parent.parent.resolve() == (repository/'.tmp').resolve())
+    profile_socket = socket.parent.resolve() == Path('/var/tmp') / profile.resolve().name
     if (os.name != 'posix' or profile.is_symlink()
             or not profile.resolve().as_posix().startswith('/tmp/kidsmap-task33-qa04-')
             or socket.is_symlink() or socket.parent.is_symlink()
             or socket.name != 'socket'
-            or not socket.parent.name.startswith('kidsmap-task33-qa04-socket-')
-            or socket.parent.parent.resolve() != (repository/'.tmp').resolve()
+            or not (checkout_socket or profile_socket)
             or not profile.is_dir() or not socket.is_dir()):
         raise ValueError('Dedicated QA04 profile and repository socket directories required')
     return profile.resolve(), socket.resolve()

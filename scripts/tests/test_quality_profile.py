@@ -26,6 +26,27 @@ class QualityProfilePathTests(unittest.TestCase):
     def test_current_owned_directory_layout_is_accepted(self):
         self.assertEqual(self.module.validate_paths(self.profile, self.socket, self.repo), (self.profile, self.socket))
 
+    def test_socket_in_owned_profile_avoids_long_checkout_path(self):
+        socket_root = Path('/var/tmp') / self.profile.name
+        socket_root.mkdir()
+        self.addCleanup(socket_root.rmdir)
+        socket = socket_root / 'socket'
+        socket.mkdir()
+        self.addCleanup(socket.rmdir)
+        self.assertEqual(
+            self.module.validate_paths(self.profile, socket, self.repo), (self.profile, socket),
+        )
+
+    def test_socket_symlink_in_owned_profile_is_rejected(self):
+        socket_root = Path('/var/tmp') / self.profile.name
+        socket_root.mkdir()
+        self.addCleanup(socket_root.rmdir)
+        socket = socket_root / 'socket'
+        self.addCleanup(socket.unlink)
+        socket.symlink_to(self.socket, target_is_directory=True)
+        with self.assertRaises(ValueError):
+            self.module.validate_paths(self.profile, socket, self.repo)
+
     def test_unrelated_profile_root_is_rejected(self):
         with self.assertRaises(ValueError):
             self.module.validate_paths(Path(self.temp.name), self.socket, self.repo)

@@ -52,10 +52,12 @@ def _require_isolated_database():
     root = Path(root_value)
     host = Path(host_value)
     repo_tmp = Path(__file__).resolve().parents[3] / '.tmp'
+    checkout_socket = (host.parent.name.startswith('kidsmap-task33-qa04-socket-')
+                       and host.parent.parent.resolve() == repo_tmp.resolve())
+    profile_socket = host.parent.resolve() == Path('/var/tmp') / root.resolve().name
     if (root.is_symlink() or not root.resolve().as_posix().startswith('/tmp/kidsmap-task33-qa04-')
             or host.is_symlink() or host.parent.is_symlink() or host.name != 'socket'
-            or not host.parent.name.startswith('kidsmap-task33-qa04-socket-')
-            or host.parent.parent.resolve() != repo_tmp.resolve()):
+            or not (checkout_socket or profile_socket)):
         raise RuntimeError('Unexpected QA04 scratch or socket path')
     db = settings.DATABASES
     if set(db) != {'default'}:
