@@ -95,18 +95,18 @@ def compare(output, update):
         print(f'Updated {len(current)} snapshots. Review each changed PNG before committing.')
         return True
 
-    identical = 0
+    unchanged = 0
     for name in sorted(current & expected):
         with Image.open(EXPECTED / name) as baseline, Image.open(output / 'actual' / name) as rendered:
             changed, diff = pixel_difference(baseline, rendered)
             total = diff.width * diff.height
-            identical += changed == 0
+            unchanged += changed == 0
             print(f'{name}: {changed}/{total} changed pixels ({changed / total:.4%})')
             if baseline.size != rendered.size or exceeds_tolerance(changed, total):
                 failed.add(name)
                 (output / 'diff').mkdir(exist_ok=True)
                 diff.save(output / 'diff' / name)
-    print(f'{identical}/{len(current)} pixel-identical. {len(failed)} failed.')
+    print(f'{unchanged}/{len(current)} without counted differences. {len(failed)} failed.')
     return not failed
 
 

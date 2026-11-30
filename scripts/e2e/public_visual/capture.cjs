@@ -18,6 +18,21 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     const time = Date.parse(fixture.now);
     await page.clock.install({ time: new Date(time - 2000) });
     await page.clock.pauseAt(new Date(time));
+    // Force lazy photos to load during parsing so offscreen content is ready
+    // without scrolling. Removing sizes=auto is required for eager srcsets.
+    await page.route(url => url.origin === origin, async route => {
+      if (route.request().resourceType() !== 'document') return route.fallback();
+      const response = await route.fetch({ maxRedirects: 0 });
+      if (!response.ok() || !response.headers()['content-type']?.includes('text/html')) {
+        return route.fulfill({ response });
+      }
+      const html = (await response.text()).replace(/<img\b[^>]*>/gi, tag => {
+        if (!/\bloading=(["'])lazy\1/i.test(tag)) return tag;
+        return tag.replace(/\bloading=(["'])lazy\1/i, 'loading="eager"')
+          .replace(/\bsizes=(["'])auto,\s*/i, 'sizes=$1');
+      });
+      return route.fulfill({ response, body: html });
+    });
     const failures = new Set();
     page.on('pageerror', error => failures.add(error.message));
     page.on('console', message => {
@@ -50,14 +65,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     await page.addStyleTag({
       content: '*, *::before, *::after { animation: none !important; transition: none !important; }',
     });
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      for (const image of document.images) {
-        if (image.getClientRects().length) image.loading = 'eager';
-      }
-    });
-    // Changing loading can reselect a responsive srcset. Wait for that image,
-    // since decoding in the same turn can still refer to the previous source.
+    await page.evaluate(() => document.fonts.ready.then(() => {}));
     await page.waitForFunction(() => [...document.images].every(image => {
       if (!image.getClientRects().length || !image.getAttribute('src')) return true;
       if (new URL(image.src).origin !== location.origin) return true;

@@ -1,7 +1,6 @@
 """Compare screenshot pixels and render a red overlay for changed areas."""
 from PIL import Image, ImageChops
 
-
 RGB_ROUNDING_TOLERANCE = 2
 
 

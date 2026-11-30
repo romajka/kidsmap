@@ -3,6 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 python_cmd=$1
 workers=$2
+if ! "$python_cmd" -c 'import django, psycopg, sentry_sdk, tblib'; then
+    printf 'Install the full test dependencies from requirements-test.txt.\n' >&2
+    exit 1
+fi
 mkdir -p .tmp
 profile_root=$(mktemp -d /tmp/kidsmap-task33-qa04-dev-XXXXXX)
 socket_root="/var/tmp/${profile_root##*/}"
