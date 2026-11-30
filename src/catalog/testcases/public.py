@@ -657,6 +657,7 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, "Sizin üçün uyğun əlaqə üsulunu seçin: zəng, email və ya WhatsApp.")
         self.assertContains(response, "KidsMap yeniliklərini öyrəşdiyiniz kanallardan izləyin.")
         self.assertContains(response, "Saytın əsas bölmələrinə sürətli keçidlər.")
+        self.assertContains(response, "Yüzlərlə idman bölməsi")
         self.assertNotContains(response, "Выберите удобный способ связи: звонок, email или WhatsApp.")
 
     def test_register_page_hides_role_selector(self):
