@@ -23524,7 +23524,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   background:
     linear-gradient(180deg, rgba(248, 253, 249, 0.94) 0%, rgba(243, 251, 246, 0.88) 42%, rgba(240, 250, 244, 0.72) 100%),
     radial-gradient(circle at top left, rgba(197, 238, 211, 0.42), transparent 45%),
-    url("/static/img/auth/auth-hero-baku.png") center bottom / cover no-repeat;
+    url("../img/auth/auth-hero-baku.webp") center bottom / cover no-repeat;
   border-right: 1px solid rgba(207, 232, 216, 0.88);
 }
 
