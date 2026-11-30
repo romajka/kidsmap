@@ -412,13 +412,14 @@ def _place_description(place, language_code: str) -> str:
 
 def build_place_seo_payload(place, request, language_code):
     from catalog.services.public_presentation import present
+    from catalog.services.responsive_images import responsive_image
     from catalog.services.public_languages import canonical_language
     lang = canonical_language(place, language_code)
     presentation = present(place, lang)
     closed = place.operating_state == 'closed' and place.operating_state_approved_at is not None
     with override(lang):
         gallery = place.gallery_files()
-        first_image_url = _absolute_uri(request, gallery[0].url) if gallery else ""
+        first_image_url = _absolute_uri(request, responsive_image(gallery[0])['src']) if gallery else ""
         description = presentation["description"] or _place_description(place, lang)
 
         category_label = place.get_category_display()
@@ -648,7 +649,8 @@ def build_event_seo_payload(event, request, language_code, *, public_context):
         'eventAttendanceMode': 'https://schema.org/OnlineEventAttendanceMode' if public_context['event_online'] else 'https://schema.org/OfflineEventAttendanceMode',
         'eventStatus': {'cancelled':'https://schema.org/EventCancelled',
                         'rescheduled':'https://schema.org/EventRescheduled'}.get(event.occurrence_state, 'https://schema.org/EventScheduled')}
-    poster_url = _absolute_uri(request, event.photo.url) if event.photo else ''
+    from catalog.services.responsive_images import responsive_image
+    poster_url = _absolute_uri(request, responsive_image(event.photo)['src']) if event.photo else ''
     if poster_url:
         schema['image'] = [poster_url]
     organizer = public_context.get('event_organizer')

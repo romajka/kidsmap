@@ -19,7 +19,6 @@ from ..models import FunnelEvent
 from ..services.content_quality import approved_review_queryset, public_place_queryset, public_review_queryset
 from ..services.place_urls import moved_place_specialist_url
 from ..services.pricing_plans import public_pricing_plans
-from ..services.public_urls import build_public_absolute_uri
 from ..services.seo import build_section_breadcrumbs
 from ..services.share_images import build_event_share_image
 from ..services.tracking import build_google_analytics_event, queue_google_analytics_event, track_event as track_funnel_event

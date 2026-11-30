@@ -12,6 +12,7 @@ from django.contrib.staticfiles import finders
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 
+from catalog.services.responsive_images import responsive_image
 from catalog.testcases.utils import create_quality_place
 from catalog.parent_guide_content import GUIDE_PAGES
 
@@ -106,7 +107,7 @@ class ParentGuideImageTests(TestCase):
             with self.subTest(language=language):
                 response = self.client.get(f'{prefix}/parents/baku-with-kids/')
                 parsed = ImageMarkup(response.content.decode())
-                photo = next(img for img in parsed.images if img['src'] == place.public_image_url)
+                photo = next(img for img in parsed.images if img['src'] == responsive_image(place.photo)['src'])
                 self.assertEqual(photo['alt'], names[language])
                 self.assertTrue(any(img.get('alt') == '' for img in parsed.images))
 

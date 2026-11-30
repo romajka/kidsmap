@@ -63,20 +63,22 @@ class SocialMetadataTests(Module11Fixture):
     def test_other_existing_entity_social_titles_are_preserved(self):
         for obj in [self.place,self.org,self.activity,self.event]:
             r=self.response(obj);head=Head(r.content.decode());self.assertEqual(head.one('og:title').strip(),r.context['seo_title'].strip());self.assertEqual(head.one('twitter:title').strip(),r.context['seo_title'].strip())
-    def test_event_social_image_uses_actual_uploaded_photo(self):
+    def test_event_social_image_uses_webp_from_the_uploaded_photo(self):
+        from catalog.services.responsive_images import responsive_image
         from catalog.services.public_urls import build_public_absolute_uri
         for lang in ('az','ru','en'):
             with self.subTest(lang=lang):
-                r=self.response(self.event,lang);head=Head(r.content.decode());expected=build_public_absolute_uri(r.wsgi_request,self.event.photo.url);self.assertEqual(head.one('og:image'),expected);self.assertEqual(head.one('twitter:image'),expected)
+                r=self.response(self.event,lang);head=Head(r.content.decode());expected=build_public_absolute_uri(r.wsgi_request,responsive_image(self.event.photo)["src"]);self.assertEqual(head.one('og:image'),expected);self.assertEqual(head.one('twitter:image'),expected)
     def test_event_without_photo_does_not_substitute_the_site_logo(self):
         self.event.photo='';self.event.save(update_fields=['photo']);r=self.response(self.event);head=Head(r.content.decode());self.assertNotIn('og:image',head.meta);self.assertNotIn('twitter:image',head.meta);self.assertEqual(head.one('twitter:card'),'summary')
     def test_event_structured_data_references_the_real_poster_in_every_language(self):
+        from catalog.services.responsive_images import responsive_image
         from catalog.services.public_urls import build_public_absolute_uri
         for lang in ('az', 'ru', 'en'):
             with self.subTest(lang=lang):
                 response = self.response(self.event, lang)
                 schema = json.loads(response.context['event_schema_json'])
-                poster = build_public_absolute_uri(response.wsgi_request, self.event.photo.url)
+                poster = build_public_absolute_uri(response.wsgi_request, responsive_image(self.event.photo)["src"])
                 self.assertEqual(schema.get('image'), [poster])
 
         self.event.photo = ''

@@ -7,6 +7,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from catalog.services.responsive_images import responsive_image
 from catalog.services.event_queries import BAKU, EventPeriod, query_public_events
 
 # An occurrence longer than a day (exhibitions, seasonal parks) is shown as a
@@ -184,7 +185,7 @@ def event_map_points(*, language_code='az', now=None, limit=200):
                 'end_day': end.day, 'end_month': date_format(end, 'b').rstrip('.'),
                 'weekday': date_format(start, 'D'),
                 'time': f"{start:%H:%M}–{end:%H:%M}",
-                'image': event.photo.url if event.photo else '',
+                'image': responsive_image(event.photo)['preview'],
                 'image_orientation': event.photo_orientation or '',
                 'image_focus': [event.photo_focus_x, event.photo_focus_y],
                 'image_color': event.photo_dominant_color or '',

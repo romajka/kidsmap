@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static catalog_i18n %}
 {% get_current_language as CURRENT_LANGUAGE %}
 
 <!-- KidsMap Unified Modern Header -->
@@ -9,7 +9,7 @@
       <span class="km-brand-logo-frame">
         <img
           class="km-brand-logo"
-          src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'img/logo-mark.svg' %}{% endif %}"
+          src="{% if site_settings.logo %}{{ site_settings.logo|optimized_photo_url:"preview" }}{% else %}{% static 'img/logo-mark.svg' %}{% endif %}"
           alt=""
           width="38"
           height="44"
@@ -317,7 +317,7 @@
         <span class="km-brand-logo-frame">
           <img
             class="km-brand-logo"
-            src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'img/logo-mark.svg' %}{% endif %}"
+            src="{% if site_settings.logo %}{{ site_settings.logo|optimized_photo_url:"preview" }}{% else %}{% static 'img/logo-mark.svg' %}{% endif %}"
             alt=""
             width="34"
             height="38"

@@ -16,6 +16,7 @@ from django.test import RequestFactory, TestCase, override_settings
 from django.utils import timezone
 
 from catalog.models import Category, Event, SiteSettings
+from catalog.services.responsive_images import responsive_image
 from catalog.testcases.test_parent_guide_images import ImageMarkup
 from catalog.testcases.utils import create_quality_place
 
@@ -67,7 +68,7 @@ class SearchPreviewTests(TestCase):
                 response = self.client.get(f'{prefix}/place/{place.pk}/', follow=True)
                 self.assertEqual(response.status_code, 200)
                 parsed = ImageMarkup(response.content.decode())
-                self.assert_preview(parsed, 'http://testserver' + place.photo.url)
+                self.assert_preview(parsed, 'http://testserver' + responsive_image(place.photo)['src'])
 
     def assert_social_cover(self, markup, asset, origin='http://testserver'):
         url = origin + '/static/' + asset
@@ -96,7 +97,7 @@ class SearchPreviewTests(TestCase):
                     self.assertEqual(response.status_code, 200)
                     self.assert_social_cover(ImageMarkup(response.content.decode()), 'img/share/catalog.webp')
                     if not query and path == 'catalog/':
-                        self.assertContains(response, place.photo.url)
+                        self.assertContains(response, responsive_image(place.photo)['src'])
 
     @override_settings(PUBLIC_BASE_URL='https://kidsmap.az')
     def test_home_shares_the_family_cover_in_every_language(self):
@@ -279,10 +280,10 @@ class SearchPreviewTests(TestCase):
             markup = ImageMarkup(response.content.decode())
             self.assert_social_cover(markup, 'img/share/catalog.webp')
             webpage = next(row for row in markup.schemas if row.get('@type') == 'WebPage')
-            self.assertEqual(webpage['primaryImageOfPage']['url'], 'http://testserver' + matching.photo.url)
-            self.assertContains(response, matching.photo.url)
-            self.assertNotContains(response, other.photo.url)
-            self.assertNotContains(response, hidden.photo.url)
+            self.assertEqual(webpage['primaryImageOfPage']['url'], 'http://testserver' + responsive_image(matching.photo)['src'])
+            self.assertContains(response, responsive_image(matching.photo)['src'])
+            self.assertNotContains(response, responsive_image(other.photo)['src'])
+            self.assertNotContains(response, responsive_image(hidden.photo)['src'])
         matching.photo.delete(save=True)
         empty = self.client.get('/ru/catalog/photo-selection/')
         self.assert_social_cover(ImageMarkup(empty.content.decode()), 'img/share/catalog.webp')
