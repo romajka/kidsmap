@@ -135,15 +135,21 @@ class Site06MediaValidationTests(TestCase):
     def test_pixels_over_50million_are_rejected_before_storage(self):
         self.reject(self.upload('many-pixels.png', self.raster(size=(7100, 7100), mode='1')), {'field': 'home_hero_image'})
 
-    def test_valid_png_jpeg_webp_preserve_the_original_bytes(self):
+    def test_valid_png_jpeg_webp_are_stored_as_webp(self):
         for fmt, ext, mime, mode in [('PNG', 'png', 'image/png', 'RGBA'), ('JPEG', 'jpg', 'image/jpeg', 'RGB'), ('WEBP', 'webp', 'image/webp', 'RGBA')]:
             with self.subTest(format=fmt):
                 raw = self.raster(fmt, mode=mode)
                 response = self.client.post(self.ajax, {'field': 'logo', 'image': self.upload('valid.' + ext, raw, mime)})
                 self.assertEqual(response.status_code, 200)
                 self.site.refresh_from_db()
-                with self.site.logo.open('rb') as stored:
-                    self.assertEqual(stored.read(), raw)
+                self.assertTrue(self.site.logo.name.endswith('.webp'))
+                with self.site.logo.open('rb') as stored, Image.open(stored) as image:
+                    self.assertEqual(image.format, 'WEBP')
+                    if fmt == 'PNG':
+                        self.assertIn('A', image.getbands())
+                    if fmt == 'WEBP':
+                        stored.seek(0)
+                        self.assertEqual(stored.read(), raw)
 
     def test_logo_exact_500kib_is_accepted(self):
         raw = self.raster().ljust(500 * 1024, b' ')

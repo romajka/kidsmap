@@ -8,7 +8,6 @@ specialist workspace, which is unavailable while the section is off.
 import json
 
 from django.shortcuts import render
-from django.templatetags.static import static
 from django.urls import reverse
 
 from ..controllers.specialist_workspace import SPECIALIZATION_GROUPS
@@ -17,6 +16,7 @@ from ..services.content_quality import public_place_queryset
 from ..services.features import require_specialists_section_enabled
 from ..services.specialist_collections import public_specialists
 from ..services.public_urls import build_public_absolute_uri
+from ..services.share_images import build_webp_share_image
 
 # Show the specialists count only once it is large enough to read as social proof.
 SPECIALISTS_COUNT_MIN = 20
@@ -287,12 +287,8 @@ def specialist_landing(request):
         "meta_description": content["meta"],
         "faq_schema_json": _faq_schema(request, content),
         "webpage_schema_json": _webpage_schema(request, content, language),
-        "social_share_image": {
-            "url": build_public_absolute_uri(request, static(f"img/specialist-landing/share-{language}.jpg")),
-            "alt": f"KidsMap — {content['title']}",
-            "type": "image/jpeg",
-            "width": 1200,
-            "height": 630,
-        },
+        "social_share_image": build_webp_share_image(
+            request, f"img/specialist-landing/share-{language}", f"KidsMap — {content['title']}",
+        ),
     }
     return render(request, "pages/specialist_landing.html", context)

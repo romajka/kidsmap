@@ -1,27 +1,24 @@
-"""Social and search image previews for supported public pages.
-
-No extra catalog queries, random cross-category photos, or site-logo fallback.
-"""
+"""Image metadata for supported public pages."""
 
 from django import template
-from django.templatetags.static import static
 
 from catalog.services.public_urls import build_public_absolute_uri
 from catalog.services.seo import _serialize_json_ld
+from catalog.services.share_images import (
+    SITE_COVER,
+    SITE_COVER_ALT,
+    build_editorial_share_image,
+    build_webp_share_image,
+    share_language,
+)
 
 register = template.Library()
 
 PUBLIC_IMAGE_ROUTES = frozenset({
     'seo_landing', 'home', 'place_list', 'place_new', 'place_detail', 'parent_guide',
-    'organization_list', 'organization_detail', 'activity_detail',
+    'organization_list', 'organization_detail', 'organization_detail_slug', 'activity_detail',
     'specialist_list', 'specialist_detail', 'events_landing', 'event_collection', 'event_detail',
 })
-
-HOME_SHARE_IMAGE_ALT = {
-    'az': 'Uşaqlar valideynləri ilə Bakı xəritəsində ailəvi gəzinti marşrutu seçirlər.',
-    'ru': 'Дети с родителями выбирают маршрут для семейной прогулки на карте Баку.',
-    'en': 'Children and their parents use a map of Baku to plan a family outing.',
-}
 
 
 def _page_image(context, route, language):
@@ -62,18 +59,19 @@ def public_image_preview(context):
     route = getattr(getattr(request, 'resolver_match', None), 'url_name', '')
     if route not in PUBLIC_IMAGE_ROUTES:
         return {}
-    language = (getattr(request, 'LANGUAGE_CODE', '') or 'az').split('-')[0]
+    language = share_language(request)
     if route == 'home':
-        url = static('img/home/share-family-map.jpg')
-        alt = HOME_SHARE_IMAGE_ALT.get(language, HOME_SHARE_IMAGE_ALT['az'])
-        image_details = {'type': 'image/jpeg', 'width': 1200, 'height': 630}
+        alt = SITE_COVER_ALT.get(language, SITE_COVER_ALT['az'])
+        image = build_webp_share_image(request, SITE_COVER, alt)
     else:
         url, alt = _page_image(context, route, language)
-        image_details = {}
-    if not url:
-        return {}
-    url = build_public_absolute_uri(request, url)
-    alt = str(alt or context.get('seo_title') or 'KidsMap')
+        if not url:
+            return {}
+        image = {
+            'url': build_public_absolute_uri(request, url),
+            'alt': str(alt or context.get('seo_title') or 'KidsMap'),
+        }
+    url, alt = image['url'], image['alt']
     canonical = context.get('canonical_url') or build_public_absolute_uri(request, request.path)
     webpage = {
         '@context': 'https://schema.org', '@type': 'WebPage',
@@ -81,4 +79,16 @@ def public_image_preview(context):
         'name': str(context.get('seo_title') or alt), 'inLanguage': language,
         'primaryImageOfPage': {'@type': 'ImageObject', 'url': url, 'caption': alt},
     }
-    return {**image_details, 'url': url, 'alt': alt, 'schema_json': _serialize_json_ld(webpage)}
+    return {**image, 'schema_json': _serialize_json_ld(webpage)}
+
+
+@register.simple_tag(takes_context=True)
+def public_share_image(context, page_image):
+    """Section covers describe the link independently of its result cards."""
+    if context.get('suppress_share_image'):
+        return {}
+    if explicit_image := context.get('social_share_image'):
+        return explicit_image
+    request = context.get('request')
+    match = getattr(request, 'resolver_match', None)
+    return build_editorial_share_image(request, match, context.get('guide_image')) or page_image

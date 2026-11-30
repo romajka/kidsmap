@@ -16,7 +16,7 @@ from django.contrib.sitemaps.views import sitemap as django_sitemap
 
 def public_not_found(request, exception):
     """Keep missing-page recovery localized without exposing exception details."""
-    return render(request, "pages/public_unavailable.html", status=404)
+    return render(request, "pages/public_unavailable.html", {"suppress_share_image": True}, status=404)
 
 
 def sitemap_xsl(request):

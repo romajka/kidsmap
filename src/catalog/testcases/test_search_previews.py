@@ -16,6 +16,7 @@ from django.test import RequestFactory, TestCase, override_settings
 from django.utils import timezone
 
 from catalog.models import Category, Event, SiteSettings
+from catalog.services.responsive_images import responsive_image
 from catalog.testcases.test_parent_guide_images import ImageMarkup
 from catalog.testcases.utils import create_quality_place
 
@@ -67,18 +68,40 @@ class SearchPreviewTests(TestCase):
                 response = self.client.get(f'{prefix}/place/{place.pk}/', follow=True)
                 self.assertEqual(response.status_code, 200)
                 parsed = ImageMarkup(response.content.decode())
-                self.assert_preview(parsed, 'http://testserver' + place.photo.url)
+                self.assert_preview(parsed, 'http://testserver' + responsive_image(place.photo)['src'])
 
-    def test_catalog_uses_a_visible_result_photo_and_respects_empty_filters(self):
+    def assert_social_cover(self, markup, asset, origin='http://testserver'):
+        url = origin + '/static/' + asset
+        jpeg_url = url.removesuffix('.webp') + '.jpg'
+        self.assertEqual(markup.meta_values.get('og:image'), [url, jpeg_url])
+        self.assertEqual(markup.meta_values.get('twitter:image'), [url])
+        self.assertEqual(markup.meta_values.get('og:image:type'), ['image/webp', 'image/jpeg'])
+        self.assertEqual(markup.meta_values.get('og:image:width'), ['1200', '1200'])
+        self.assertEqual(markup.meta_values.get('og:image:height'), ['630', '630'])
+        self.assertEqual(markup.meta.get('twitter:card'), 'summary_large_image')
+        alt = markup.meta.get('og:image:alt')
+        self.assertTrue(alt)
+        self.assertEqual(markup.meta_values['og:image:alt'], [alt, alt])
+        self.assertEqual(markup.meta_values['twitter:image:alt'], [alt])
+
+    def test_catalog_keeps_its_own_cover_with_results_filters_and_no_results(self):
         place = self.place(name_ru='Фотография из подборки', category='FUN')
-        parsed = ImageMarkup(self.client.get('/ru/catalog/?category=FUN').content.decode())
-        self.assert_preview(parsed, 'http://testserver' + place.photo.url)
-        empty = ImageMarkup(self.client.get('/ru/catalog/?q=nonexistent-preview-fixture').content.decode())
-        self.assertNotIn('og:image', empty.meta)
+        for prefix in ('', '/ru', '/en'):
+            for path, query in (
+                ('catalog/', {}), ('catalog/', {'category': 'FUN'}),
+                ('catalog/', {'q': 'nonexistent-preview-fixture'}),
+                ('catalog/', {'sort': 'reviews_desc', 'page': 2}), ('catalog/new/', {}),
+            ):
+                with self.subTest(prefix=prefix, path=path, query=query):
+                    response = self.client.get(f'{prefix}/{path}', query, follow=True)
+                    self.assertEqual(response.status_code, 200)
+                    self.assert_social_cover(ImageMarkup(response.content.decode()), 'img/share/catalog.webp')
+                    if not query and path == 'catalog/':
+                        self.assertContains(response, responsive_image(place.photo)['src'])
 
     @override_settings(PUBLIC_BASE_URL='https://kidsmap.az')
-    def test_home_shares_one_family_cover_in_every_language(self):
-        asset_path = 'img/home/share-family-map.jpg'
+    def test_home_shares_the_family_cover_in_every_language(self):
+        asset_path = 'img/home/share-family-map.webp'
         image_url = 'https://kidsmap.az/static/' + asset_path
         for path, alt in (
             ('/', 'Uşaqlar valideynləri ilə Bakı xəritəsində ailəvi gəzinti marşrutu seçirlər.'),
@@ -90,23 +113,17 @@ class SearchPreviewTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 markup = ImageMarkup(response.content.decode())
                 self.assert_preview(markup, image_url)
-                self.assertContains(response, 'property="og:image"', count=1)
-                self.assertContains(response, 'name="twitter:image"', count=1)
-                self.assertEqual(markup.meta.get('og:image:type'), 'image/jpeg')
-                self.assertEqual(markup.meta.get('og:image:width'), '1200')
-                self.assertEqual(markup.meta.get('og:image:height'), '630')
+                self.assert_social_cover(markup, asset_path, origin='https://kidsmap.az')
                 self.assertEqual(markup.meta.get('og:image:alt'), alt)
-                self.assertEqual(markup.meta.get('twitter:image:alt'), alt)
-                self.assertEqual(markup.meta.get('twitter:card'), 'summary_large_image')
 
         cover_path = finders.find(asset_path)
         self.assertIsNotNone(cover_path)
         with Image.open(cover_path) as cover:
-            self.assertEqual(cover.format, 'JPEG')
+            self.assertEqual(cover.format, 'WEBP')
             self.assertEqual(cover.size, (1200, 630))
 
     def test_text_only_and_private_pages_do_not_advertise_a_generic_image(self):
-        for url in ('/ru/about/', '/ru/privacy/', '/ru/auth/login/'):
+        for url in ('/ru/privacy/', '/ru/auth/login/'):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
@@ -122,16 +139,86 @@ class SearchPreviewTests(TestCase):
                 self.assert_preview(parsed, 'https://cdn.example.test/photo.webp')
                 self.assertNotIn('og:image', self.base(route, seo_image_url='').meta)
 
-    def test_directory_previews_use_only_the_rendered_page_items(self):
+    def test_directory_covers_ignore_result_photos(self):
         photo = SimpleNamespace(url='/media/visible.webp')
-        cases = [
-            ('organization_list', {'cards': [{'photos': [{'url':photo.url, 'name':'Visible branch'}]}]}),
-            ('specialist_list', {'specialists': [SimpleNamespace(photo=photo, has_valid_photo=True, name='Visible educator')]}),
-        ]
-        for route, context in cases:
+        cases = (
+            ('organization_list', 'organizations', {'cards': [{'photos': [{'url': photo.url}]}]}),
+            ('specialist_list', 'specialists', {'specialists': [
+                SimpleNamespace(photo=photo, has_valid_photo=True, name='Visible educator')
+            ]}),
+        )
+        for route, topic, context in cases:
             with self.subTest(route=route):
-                self.assert_preview(self.base(route, **context), 'http://testserver/media/visible.webp')
-                self.assertNotIn('og:image', self.base(route).meta)
+                self.assert_social_cover(self.base(route, **context), f'img/share/{topic}.webp')
+                self.assert_social_cover(self.base(route), f'img/share/{topic}.webp')
+
+    def test_public_sections_and_specialist_collections_have_covers_in_each_language(self):
+        site = SiteSettings.get_solo()
+        site.specialists_section_enabled = True
+        site.organizations_section_enabled = True
+        site.save(update_fields=['specialists_section_enabled', 'organizations_section_enabled'])
+        collection_topics = {
+            'tutors-baku': 'specialists', 'english-teachers-baku': 'specialists',
+            'math-tutors-baku': 'specialists', 'online-tutors': 'online',
+            'school-prep-baku': 'courses', 'primary-school-teachers-baku': 'courses',
+            'speech-therapists-baku': 'support', 'child-psychologists-baku': 'support',
+        }
+        paths = {
+            'about/': 'img/home/share-family-map.webp',
+            'faq/': 'img/home/share-family-map.webp',
+            'contacts/': 'img/home/share-family-map.webp',
+            'add-place/': 'img/home/share-family-map.webp',
+            'reviews/': 'img/home/share-family-map.webp',
+            'place-reviews/': 'img/home/share-family-map.webp',
+            'parents/': 'img/share/guides.webp',
+            'organizations/': 'img/share/organizations.webp',
+            'specialists/': 'img/share/specialists.webp',
+        }
+        paths.update({
+            f'specialists/collections/{slug}/': f'img/share/{topic}.webp'
+            for slug, topic in collection_topics.items()
+        })
+        for prefix in ('', '/ru', '/en'):
+            for path, asset in paths.items():
+                with self.subTest(prefix=prefix, path=path):
+                    response = self.client.get(f'{prefix}/{path}')
+                    self.assertEqual(response.status_code, 200)
+                    self.assert_social_cover(ImageMarkup(response.content.decode()), asset)
+
+    @override_settings(DEBUG=False)
+    def test_a_missing_collection_has_no_share_cover(self):
+        response = self.client.get('/ru/catalog/nonexistent-preview-fixture/')
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn('og:image', ImageMarkup(response.content.decode()).meta)
+
+    def test_event_suggestion_links_use_the_localized_afisha_cover(self):
+        for language, path in (
+            ('az', '/tedbirler/suggest/'), ('ru', '/ru/afisha/suggest/'), ('en', '/en/events/suggest/'),
+        ):
+            with self.subTest(language=language):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assert_social_cover(ImageMarkup(response.content.decode()), f'img/events/share-{language}.webp')
+
+    def test_catalog_landing_assets_match_all_builtin_topics(self):
+        topics = {
+            'kruzhki-v-baku': 'catalog',
+            'kruzhki-v-azerbaydzhane': 'catalog',
+            'kursy-dlya-detey-v-baku': 'courses',
+            'sportivnye-sekcii-v-baku': 'sport',
+            'dzudo-dlya-detey-v-baku': 'judo',
+            'tvorcheskie-kruzhki-v-baku': 'art',
+            'programmirovanie-dlya-detey-baku': 'tech',
+        }
+        for prefix in ('', '/ru', '/en'):
+            for slug, topic in topics.items():
+                with self.subTest(prefix=prefix, topic=topic):
+                    response = self.client.get(f'{prefix}/catalog/{slug}/')
+                    self.assertEqual(response.status_code, 200)
+                    self.assert_social_cover(ImageMarkup(response.content.decode()), f'img/share/{topic}.webp')
+                    if prefix == '/en':
+                        with Image.open(finders.find(f'img/share/{topic}.webp')) as image:
+                            self.assertEqual((image.format, image.size), ('WEBP', (1200, 630)))
 
     @override_settings(PUBLIC_BASE_URL='https://kidsmap.az')
     def test_events_landing_shares_one_branded_cover_in_every_language_and_view(self):
@@ -150,23 +237,14 @@ class SearchPreviewTests(TestCase):
             ('ru', '/ru/afisha', 'KidsMap. Афиша для детей. Иллюстрация семейного события под открытым небом в Баку.'),
             ('en', '/en/events', 'KidsMap. Kids’ events. Illustration of an outdoor family event in Baku.'),
         ):
-            asset_path = f'img/events/share-{language}.jpg'
-            cover = 'https://kidsmap.az/static/' + asset_path
+            asset_path = f'img/events/share-{language}.webp'
             for query in ({}, {'view': 'calendar'}, {'q': 'missing-preview-fixture'}):
                 with self.subTest(prefix=prefix, query=query):
                     response = self.client.get(f'{prefix}/', query)
                     self.assertEqual(response.status_code, 200)
                     parsed = ImageMarkup(response.content.decode())
-                    self.assertContains(response, 'property="og:image"', count=1)
-                    self.assertContains(response, 'name="twitter:image"', count=1)
-                    self.assertEqual(parsed.meta.get('og:image'), cover)
-                    self.assertEqual(parsed.meta.get('twitter:image'), cover)
+                    self.assert_social_cover(parsed, asset_path, origin='https://kidsmap.az')
                     self.assertEqual(parsed.meta.get('og:image:alt'), alt)
-                    self.assertEqual(parsed.meta.get('twitter:image:alt'), alt)
-                    self.assertEqual(parsed.meta.get('twitter:card'), 'summary_large_image')
-                    self.assertEqual(parsed.meta.get('og:image:type'), 'image/jpeg')
-                    self.assertEqual(parsed.meta.get('og:image:width'), '1200')
-                    self.assertEqual(parsed.meta.get('og:image:height'), '630')
                     if not query:
                         original_image = next(row for row in parsed.schemas
                                               if row.get('@type') == 'WebPage')['primaryImageOfPage']
@@ -182,7 +260,7 @@ class SearchPreviewTests(TestCase):
                 path = finders.find(asset_path)
                 self.assertIsNotNone(path)
                 with Image.open(path) as asset:
-                    self.assertEqual(asset.format, 'JPEG')
+                    self.assertEqual(asset.format, 'WEBP')
                     self.assertEqual(asset.size, (1200, 630))
 
     def test_landing_photos_follow_public_category_filters_in_all_languages(self):
@@ -200,11 +278,13 @@ class SearchPreviewTests(TestCase):
             response = self.client.get(f'{prefix}/catalog/photo-selection/')
             self.assertEqual(response.status_code, 200)
             markup = ImageMarkup(response.content.decode())
-            self.assert_preview(markup, 'http://testserver' + matching.photo.url)
-            self.assertContains(response, matching.photo.url)
-            self.assertNotContains(response, other.photo.url)
-            self.assertNotContains(response, hidden.photo.url)
+            self.assert_social_cover(markup, 'img/share/catalog.webp')
+            webpage = next(row for row in markup.schemas if row.get('@type') == 'WebPage')
+            self.assertEqual(webpage['primaryImageOfPage']['url'], 'http://testserver' + responsive_image(matching.photo)['src'])
+            self.assertContains(response, responsive_image(matching.photo)['src'])
+            self.assertNotContains(response, responsive_image(other.photo)['src'])
+            self.assertNotContains(response, responsive_image(hidden.photo)['src'])
         matching.photo.delete(save=True)
         empty = self.client.get('/ru/catalog/photo-selection/')
-        self.assertNotIn('og:image', ImageMarkup(empty.content.decode()).meta)
+        self.assert_social_cover(ImageMarkup(empty.content.decode()), 'img/share/catalog.webp')
         self.assertNotContains(empty, 'class="seo-featured-places"')

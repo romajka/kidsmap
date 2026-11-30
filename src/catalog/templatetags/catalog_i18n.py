@@ -19,6 +19,12 @@ def responsive_image(image, *, portrait=False):
     return image_urls(image, portrait=portrait)
 
 
+@register.filter
+def optimized_photo_url(image, size='large'):
+    from catalog.services.responsive_images import responsive_image as get_image
+    return get_image(image)[size]
+
+
 def _plural_form(count: int, language_code: str) -> str:
     if language_code == "ru":
         remainder_10 = count % 10

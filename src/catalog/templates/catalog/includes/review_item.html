@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n catalog_i18n %}
 
 <article class="review-item{% if show_place_link and review.place %} place-review-card{% endif %}">
   {% if vote_url_name == "vote_place_review" %}
@@ -17,7 +17,7 @@
     <a class="review-place-card" href="{{ review.place.get_absolute_url }}" aria-label="{% blocktrans with name=review.place.name_i18n %}Открыть страницу места: {{ name }}{% endblocktrans %}">
       {% if review.place.has_public_image and review.place.public_image_url %}
         <span class="review-place-card__thumb" aria-hidden="true">
-          <img class="review-place-card__img" src="{{ review.place.public_image_url }}" alt="{{ review.place.name_i18n }}" loading="lazy" decoding="async">
+          <img class="review-place-card__img" src="{{ review.place.public_image_file|optimized_photo_url:"preview" }}" alt="{{ review.place.name_i18n }}" loading="lazy" decoding="async">
         </span>
       {% else %}
         <span class="review-place-card__thumb review-place-card__thumb--category{% if review.place.category %} cat-{{ review.place.category.code|lower }}{% endif %}" aria-hidden="true"{% if review.place.category %} style="--cat-bg: {{ review.place.category.resolved_color_bg|default:'#e8f5e9' }}; --cat-color: {{ review.place.category.resolved_color_text|default:'#2e7d32' }};"{% endif %}>

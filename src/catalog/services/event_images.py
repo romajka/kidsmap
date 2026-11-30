@@ -116,7 +116,10 @@ def _meta(source, *, prefix):
 def _urls(file_field):
     from .responsive_images import responsive_image
     data = responsive_image(file_field)
-    return {'src': data['src'], 'srcset': data['srcset'], 'thumb': data['preview'], 'original': file_field.url}
+    return {
+        'src': data['src'], 'srcset': data['srcset'], 'thumb': data['preview'],
+        'full': data['large'], 'original': file_field.url,
+    }
 
 
 def poster(event) -> dict | None:
@@ -146,7 +149,7 @@ def gallery(event) -> list[dict]:
             if getattr(image, 'name', ''):
                 urls = _urls(image)
             else:  # already-resolved URL (previews, tests)
-                urls = {'src': image.url, 'srcset': '', 'thumb': image.url, 'original': image.url}
+                urls = {'src': image.url, 'srcset': '', 'thumb': image.url, 'full': image.url, 'original': image.url}
         except (ValueError, OSError):
             continue
         items.append({'id': getattr(photo, 'pk', None), 'caption': event_caption(getattr(photo, 'caption', '') or ''),

@@ -42,9 +42,9 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
            data-l-close="{% trans "Закрыть" %}"
            data-l-prev="{% trans 'Предыдущее фото' %}" data-l-next="{% trans 'Следующее фото' %}">
         <div class="km-pstack__deck">
-          {% for file in gallery %}
-            <a class="km-pstack__card" href="{{ file.url }}" data-km-pstack-card data-index="{{ forloop.counter0 }}" style="--i:{{ forloop.counter0 }}" draggable="false">
-              <img src="{{ file.url }}" alt="{{ presentation.name }} — {{ forloop.counter }}" draggable="false" decoding="async"
+          {% for file in gallery %}{% responsive_image file as photo %}
+            <a class="km-pstack__card" href="{{ photo.large }}" data-km-pstack-card data-index="{{ forloop.counter0 }}" style="--i:{{ forloop.counter0 }}" draggable="false">
+              <img src="{{ photo.src }}"{% if photo.srcset %} srcset="{{ photo.srcset }}" sizes="(max-width: 767px) 90vw, 550px" width="{{ photo.width }}" height="{{ photo.height }}"{% endif %} alt="{{ presentation.name }} — {{ forloop.counter }}" draggable="false" decoding="async"
                    {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
                    data-photo-fallback="1" data-fallback-src="{% static 'img/banners/listing-placeholder.webp' %}">
             </a>
