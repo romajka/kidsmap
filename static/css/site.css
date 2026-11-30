@@ -19580,14 +19580,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     box-shadow: 0 8px 18px rgba(13, 73, 36, 0.06);
   }
 
-  .mobile-search-field .catalog-search-clear {
-    position: absolute;
-    top: 50%;
-    right: 9px;
-    z-index: 1;
-    transform: translateY(-50%);
-  }
-
   .mobile-search-field input::placeholder {
     color: rgba(61, 84, 96, 0.62);
     font-weight: 650;

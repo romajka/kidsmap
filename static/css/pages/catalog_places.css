@@ -350,6 +350,16 @@
   align-self: center;
 }
 
+@media (max-width: 820px) {
+  .mobile-search-field .catalog-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    z-index: 1;
+    transform: translateY(-50%);
+  }
+}
+
 .page-place_list .catalog-layout .catalog-top-stack {
   margin: -12px 0 0;
   align-self: start;
