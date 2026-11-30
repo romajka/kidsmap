@@ -1,7 +1,7 @@
-{% load i18n static catalog_i18n %}
+{% load i18n static catalog_i18n kidsmap_map %}
 {% get_current_language as CURRENT_LANGUAGE %}
 
-<!-- KidsMap Unified Modern Header -->
+{% filter compact_catalog_layout %}<!-- KidsMap Unified Modern Header -->
 <header class="km-header topbar" role="banner" id="km-site-header">
   <div class="km-header-inner">
     <!-- Brand / Logo Lockup -->
@@ -534,4 +534,4 @@
       </div>
     </div>
   </aside>
-</div>
+</div>{% endfilter %}
