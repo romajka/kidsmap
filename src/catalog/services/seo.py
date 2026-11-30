@@ -701,6 +701,7 @@ def build_event_seo_payload(event, request, language_code, *, public_context):
     return {'seo_title': _normalize_text(title),
             'meta_description': _truncate_text(summary),
             'event_search_summary': summary,
+            'event_ticket_availability_label': event.get_ticket_availability_display() if offer and 'availability' in offer else '',
             'seo_image_url':poster_url,
             'event_schema_json':_serialize_json_ld(schema)}
 

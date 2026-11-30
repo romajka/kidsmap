@@ -868,7 +868,7 @@ def event_detail(request, slug, pk=None):
         .filter(current_revision__status='approved').select_related('current_revision').order_by('-moderated_at', '-pk'))
     count = len(reviews)
     rating = {'average':sum(review.current_revision.rating for review in reviews)/count if count else 0.0, 'count':count}
-    from catalog.services.public_presentation import visible, translated, public_url
+    from catalog.services.public_presentation import visible, translated, public_url, safe_web_url
     from catalog.services.features import is_organizations_section_enabled, is_specialists_section_enabled
     orgs_enabled = is_organizations_section_enabled()
     specs_enabled = is_specialists_section_enabled()
@@ -898,6 +898,8 @@ def event_detail(request, slug, pk=None):
             'phone': person.phone or '',
             'whatsapp': person.whatsapp or '',
         }
+    elif not (org or person) and (name := event.external_organizer_name.strip()):
+        organizer = {'type': 'Organization', 'name': name, 'url': safe_web_url(event.external_organizer_url)}
 
     from catalog.services.event_presentation import public_detail_venue
     event_venue, related_place_presentation = public_detail_venue(event, language)

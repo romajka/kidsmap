@@ -22,7 +22,7 @@
   <section class="event-contacts-panel">
     <h2>{% if event_organizer %}{% if language == 'az' %}Təşkilatçı{% elif language == 'en' %}Organizer{% else %}Организатор{% endif %}{% else %}{% if language == 'az' %}Əlaqə{% elif language == 'en' %}Contact{% else %}Контакты{% endif %}{% endif %}</h2>
     {% if event_organizer %}
-      <p lang="{{ event_organizer.language }}">{% if event_organizer.url %}<a href="{{ event_organizer.url }}">{{ event_organizer.name }}</a>{% else %}{{ event_organizer.name }}{% endif %}</p>
+      <p{% if event_organizer.language %} lang="{{ event_organizer.language }}"{% endif %}>{% if event_organizer.url %}<a href="{{ event_organizer.url }}">{{ event_organizer.name }}</a>{% else %}{{ event_organizer.name }}{% endif %}</p>
     {% endif %}
     <div class="event-visit-links event-visit-links--stub">
       {% if event.phone %}<a href="tel:{{ event.phone }}"><span class="material-symbols-rounded" aria-hidden="true">call</span>{{ event.phone }}</a>{% endif %}

@@ -1,10 +1,12 @@
 """Typed Event price and explicit registration, with conservative legacy reads."""
 import re
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+from django.utils import timezone
 
 from catalog.services.locations import normalize_to_key
 from catalog.services.phone_numbers import contact_copy, normalize_phone, normalize_whatsapp
@@ -72,12 +74,21 @@ def _registration_url(event):
 
 def registration(event):
     method = event.registration_method
+    url = _registration_url(event)
+    availability = ''
+    checked_at = event.ticket_availability_checked_at
+    if method == 'link' and url and checked_at and event.ticket_availability in event.TicketAvailability.values:
+        now = timezone.now()
+        if now - timedelta(hours=24) <= checked_at <= now:
+            availability = event.ticket_availability
     labels = {
         'phone': contact_copy('Позвонить', 'Zəng et', 'Call'),
         'whatsapp': 'WhatsApp',
         'link': contact_copy('Записаться', 'Qeydiyyat', 'Register'),
     }
-    return {'url': _registration_url(event), 'label': labels.get(method, ''), 'kind': method}
+    if availability == event.TicketAvailability.SOLD_OUT:
+        labels['link'] = contact_copy('Проверить наличие', 'Biletin mövcudluğunu yoxla', 'Check availability')
+    return {'url': url, 'label': labels.get(method, ''), 'kind': method, 'availability': availability}
 
 
 def public_detail_venue(event, language):

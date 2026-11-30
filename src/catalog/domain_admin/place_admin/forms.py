@@ -486,6 +486,11 @@ class EventAdminForm(forms.ModelForm):
         ),
     )
 
+    ticket_availability_checked_at = BakuEventDateTimeField(
+        label=_("Наличие проверено (время Баку)"), required=False,
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format=ADMIN_DATETIME_LOCAL_FORMAT),
+    )
+
     region = forms.ChoiceField(
         label=_("Город / регион"), required=False, choices=(),
         widget=forms.Select(attrs={"class": "field", "data-km-location-region": ""}),
@@ -543,7 +548,7 @@ class EventAdminForm(forms.ModelForm):
         # The widgets display minutes. An unchanged displayed value must retain
         # the stored seconds, rather than masquerade as an occurrence change.
         if self.instance.pk:
-            for name in ("start_datetime", "end_datetime", "published_at"):
+            for name in ("start_datetime", "end_datetime", "published_at", "ticket_availability_checked_at"):
                 original = getattr(self.instance, name)
                 raw = self.data.get(name)
                 if name in cleaned and original and timezone.is_aware(original) and isinstance(raw, str):
@@ -551,6 +556,7 @@ class EventAdminForm(forms.ModelForm):
                     displayed = {local.strftime(self.PICKER_DATETIME_FORMAT), local.strftime(self.DATETIME_LOCAL_FORMAT)}
                     if raw.strip() in displayed:
                         cleaned[name] = original
+        self._clean_public_facts(cleaned)
         start_datetime = cleaned.get("start_datetime")
         end_datetime = cleaned.get("end_datetime")
         if start_datetime and end_datetime and end_datetime <= start_datetime:
@@ -568,6 +574,26 @@ class EventAdminForm(forms.ModelForm):
                     cleaned[field] = value
         return cleaned
 
+    def _clean_public_facts(self, cleaned):
+        from catalog.services.public_presentation import safe_web_url
+
+        organizer_url = cleaned.get("external_organizer_url")
+        if organizer_url and not (cleaned.get("external_organizer_name") and safe_web_url(organizer_url)):
+            self.add_error("external_organizer_url", _("Укажите имя организатора и его публичный сайт."))
+
+        status = cleaned.get("ticket_availability")
+        checked_at = cleaned.get("ticket_availability_checked_at")
+        if not status:
+            cleaned["ticket_availability_checked_at"] = None
+            return
+        if cleaned.get("registration_method") != "link" or not safe_web_url(cleaned.get("registration_url")):
+            if (self.instance.pk and checked_at == self.instance.ticket_availability_checked_at
+                    and status == self.instance.ticket_availability and checked_at):
+                cleaned.update(ticket_availability="", ticket_availability_checked_at=None)
+                return
+            self.add_error("ticket_availability", _("Для статуса билетов нужна публичная ссылка на покупку."))
+        if (not checked_at or checked_at > timezone.now()) and "ticket_availability_checked_at" not in self.errors:
+            self.add_error("ticket_availability_checked_at", _("Укажите дату и время проверки билетов, уже прошедшие на момент сохранения."))
 
     def _post_clean(self):
         super()._post_clean()
@@ -608,7 +634,8 @@ class EventAdminForm(forms.ModelForm):
         if data is not None:
             data = data.copy()
             instance = kwargs.get("instance")
-            for name in ("price_mode", "price_currency", "registration_method"):
+            for name in ("price_mode", "price_currency", "registration_method", "external_organizer_name",
+                         "external_organizer_url", "ticket_availability", "ticket_availability_checked_at"):
                 if name not in data:
                     data[name] = getattr(instance, name, None) or Event._meta.get_field(name).get_default()
             if "languages" not in data and getattr(instance, "languages", ""):
@@ -645,7 +672,7 @@ class EventAdminForm(forms.ModelForm):
         for name, label in (("age_from", _("Возраст от")), ("age_to", _("Возраст до"))):
             if name in self.fields:
                 self.fields[name].widget.attrs["aria-label"] = label
-        for field_name in ("start_datetime", "end_datetime", "published_at"):
+        for field_name in ("start_datetime", "end_datetime", "published_at", "ticket_availability_checked_at"):
             if field_name in self.fields:
                 self.fields[field_name].input_formats = [
                     self.DATETIME_LOCAL_FORMAT,
@@ -658,7 +685,7 @@ class EventAdminForm(forms.ModelForm):
                     localized_value = timezone.localtime(value, ZoneInfo("Asia/Baku")) if timezone.is_aware(value) else value
                     display_format = self.PICKER_DATETIME_FORMAT if field_name in {"start_datetime", "end_datetime"} else self.DATETIME_LOCAL_FORMAT
                     self.initial[field_name] = localized_value.strftime(display_format)
-        for name in ("registration_url", "website"):
+        for name in ("registration_url", "website", "external_organizer_url"):
             if name in self.fields:
                 self.fields[name].widget = forms.URLInput(attrs={"class": "field", "placeholder": "https://"})
         placeholders = {

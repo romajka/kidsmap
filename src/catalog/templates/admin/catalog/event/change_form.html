@@ -94,6 +94,13 @@
           {% include 'admin/catalog/event/field.html' with field=form.category %}
           {% include 'admin/catalog/event/field.html' with field=form.description_az wide=True %}
         </div>
+        <details class="km-event-extra" {% if form.external_organizer_name.value or form.external_organizer_name.errors or form.external_organizer_url.errors %}open{% endif %}>
+          <summary>{% translate 'Имя организатора для карточки' %}</summary>
+          <div class="km-event-grid">
+            {% include 'admin/catalog/event/field.html' with field=form.external_organizer_name %}
+            {% include 'admin/catalog/event/field.html' with field=form.external_organizer_url %}
+          </div>
+        </details>
         <details class="km-event-extra" {% if km_event_translation_errors %}open{% endif %}>
           <summary>{% translate 'Добавить переводы RU / EN' %}</summary>
           <div class="km-event-grid">{% include 'admin/catalog/event/field.html' with field=form.name_ru %}{% include 'admin/catalog/event/field.html' with field=form.name_en %}{% include 'admin/catalog/event/field.html' with field=form.description_ru %}{% include 'admin/catalog/event/field.html' with field=form.description_en %}</div>
@@ -134,6 +141,8 @@
           {% include 'admin/catalog/event/field.html' with field=form.phone %}
           <div class="km-event-field"><button type="button" class="km-event-button" data-event-copy-phone>{% translate 'Использовать телефон площадки' %}</button></div>
           {% include 'admin/catalog/event/field.html' with field=form.whatsapp %}{% include 'admin/catalog/event/field.html' with field=form.registration_url %}
+          {% include 'admin/catalog/event/field.html' with field=form.ticket_availability %}
+          {% include 'admin/catalog/event/field.html' with field=form.ticket_availability_checked_at %}
         </div>
         <details class="km-event-extra"><summary>{% translate 'Дополнительные контакты и комментарий' %}</summary><div class="km-event-grid">{% include 'admin/catalog/event/field.html' with field=form.instagram %}{% include 'admin/catalog/event/field.html' with field=form.website %}{% include 'admin/catalog/event/field.html' with field=form.moderation_note wide=True %}</div></details>
       </section>

@@ -876,6 +876,11 @@ class Event(models.Model):
     REGISTRATION_METHOD_CHOICES = [('phone', _('Телефон')), ('whatsapp', _('WhatsApp')),
         ('link', _('Ссылка для записи'))]
 
+    class TicketAvailability(models.TextChoices):
+        IN_STOCK = 'InStock', _('Билеты в наличии')
+        SOLD_OUT = 'SoldOut', _('Билеты распроданы')
+        PRE_ORDER = 'PreOrder', _('Доступен предзаказ билетов')
+
     FORMAT_PHYSICAL = 'physical'
     FORMAT_ONLINE = 'online'
     ORGANIZER_RESOLVED = 'resolved'
@@ -889,6 +894,9 @@ class Event(models.Model):
         null=True, blank=True, related_name='organized_events')
     organizer_resolution = models.CharField(max_length=24, default=ORGANIZER_LEGACY_UNRESOLVED,
         choices=((ORGANIZER_RESOLVED, 'Resolved'), (ORGANIZER_LEGACY_UNRESOLVED, 'Legacy unresolved')), editable=False)
+    # Attribution on editorial listings does not confer organizer permissions.
+    external_organizer_name = models.CharField(_('Имя организатора на сайте'), max_length=255, blank=True, default='', db_default='')
+    external_organizer_url = models.URLField(_('Официальный сайт организатора'), max_length=500, blank=True, default='', db_default='')
     event_format = models.CharField(max_length=16, default=FORMAT_PHYSICAL,
         choices=((FORMAT_PHYSICAL, _('Очно')), (FORMAT_ONLINE, _('Онлайн'))))
     # Languages the event is held in, e.g. "az,ru" (see services/event_languages.py).
@@ -944,6 +952,9 @@ class Event(models.Model):
     registration_method = models.CharField(_('Способ записи'), max_length=16, choices=REGISTRATION_METHOD_CHOICES, default='phone', db_default='phone')
     whatsapp = models.CharField(_('WhatsApp'), max_length=80, blank=True, default='', db_default='')
     registration_url = models.URLField(_('Ссылка для записи'), max_length=500, blank=True, default='', db_default='')
+    ticket_availability = models.CharField(_('Наличие билетов'), max_length=8,
+        choices=TicketAvailability.choices, blank=True, default='', db_default='')
+    ticket_availability_checked_at = models.DateTimeField(_('Наличие проверено (время Баку)'), null=True, blank=True)
     district = models.CharField(_("Регион / район"), max_length=100, blank=True, default="")
     metro = models.CharField(_("Метро"), max_length=100, blank=True, default="")
     address = models.CharField(_("Адрес"), max_length=255, blank=True, default="")
@@ -1112,6 +1123,17 @@ class Event(models.Model):
             self.slug = original.slug if original else self._build_unique_slug(using)
             validate_event_format_history(self, original)
             implicit = set()
+            if original and original.ticket_availability_checked_at:
+                update_fields = kwargs.get('update_fields')
+                fields = {'start_datetime', 'end_datetime', 'registration_method', 'registration_url'}
+                checked_again = self.ticket_availability_checked_at != original.ticket_availability_checked_at
+                if update_fields is not None:
+                    fields.intersection_update(update_fields)
+                    checked_again = checked_again and 'ticket_availability_checked_at' in update_fields
+                if not checked_again and any(getattr(self, field) != getattr(original, field) for field in fields):
+                    self.ticket_availability = ''
+                    self.ticket_availability_checked_at = None
+                    implicit.update(('ticket_availability', 'ticket_availability_checked_at'))
             if self.organizer_organization_id or self.organizer_specialist_id:
                 self.organizer_resolution = self.ORGANIZER_RESOLVED
                 implicit.add('organizer_resolution')

@@ -64,6 +64,7 @@
         <div class="event-ticket-price">
           <dt>{% if language == 'az' %}Qiymət{% elif language == 'en' %}Price{% else %}Стоимость{% endif %}</dt>
           <dd>{% if event.price_display %}{{ event.price_display }}{% elif language == 'az' %}Qiymət göstərilməyib{% elif language == 'en' %}Price not listed{% else %}Цена не указана{% endif %}</dd>
+          {% if event_ticket_availability_label %}<dd class="event-price-note">{{ event_ticket_availability_label }}</dd>{% endif %}
           {% if event.price_mode != 'legacy' and event.price_text %}<dd class="event-price-note">{{ event.price_text }}</dd>{% endif %}
         </div>
       </dl>

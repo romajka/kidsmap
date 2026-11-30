@@ -54,9 +54,11 @@ def ticket_offer(event):
             spec["maxPrice"] = str(event.price_amount_max)
         offer["priceSpecification"] = spec
     if event.registration_method == "link":
-        url = event.registration["url"]
-        if url:
-            offer["url"] = url
+        registration = event.registration
+        if registration["url"]:
+            offer["url"] = registration["url"]
+        if registration["availability"]:
+            offer["availability"] = f"https://schema.org/{registration['availability']}"
     return offer
 
 
