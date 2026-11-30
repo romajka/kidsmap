@@ -68,6 +68,14 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotIn("members", point)
         self.assertContains(response, "Детский парк")
 
+    def test_subcategory_styles_are_in_the_catalog_controls_bundle(self):
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        bundle = Path(finders.find("css/components/km_catalog_controls.css")).read_text(encoding="utf-8")
+        for selector in (".filter-item.filter-subcategory", ".subcategory-chip"):
+            with self.subTest(selector=selector):
+                self.assertNotRegex(shared, re.compile(rf"(?m)^\s*{re.escape(selector)}\s*\{{"))
+                self.assertRegex(bundle, re.compile(rf"(?m)^\s*{re.escape(selector)}\s*\{{"))
+
     def test_card_batch_reads_weekly_schedules_with_one_query(self):
         structured = self.place
         legacy = create_ready_place(schedule="On request", with_schedule_days=False)
