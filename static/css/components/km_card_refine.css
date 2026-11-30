@@ -1,7 +1,5 @@
 /* ── KidsMap Card Overrides ── */
 /* 1. Hide duplicate price chip and green circle dot under photo */
-.card-tag-price,
-.card-tag-price::before,
 .card-price-pill::before {
   display: none !important;
   content: none !important;

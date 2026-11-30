@@ -488,9 +488,6 @@ body.page-home #add-place.home-owner-banner {
     grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
-  body.page-home .home-hero-grid .home-hero-photo-card img {
-    object-position: center;
-  }
 }
 
 /* Long AZ category labels need the complete row on narrow phones. */
@@ -531,15 +528,6 @@ body.page-home #add-place.home-owner-banner {
 /* Desktop counterpart of the playful mobile photo frames. Keep the collage
    stationary so rounded corners move without scaling or clipping the photo. */
 @media (min-width: 961px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  body.page-home .home-hero .home-hero-photo-card {
-    transition: border-radius 520ms cubic-bezier(.2,.7,.3,1),
-      border-color 350ms ease, box-shadow 350ms ease;
-  }
-  body.page-home .home-hero .home-hero-photo-card:hover {
-    transform: none;
-    border-color: var(--brand-celadon, #a8d59b);
-    box-shadow: 0 10px 24px -6px rgba(16,60,30,.2);
-  }
   body.page-home .home-hero .home-hero-photo-main:hover {
     border-radius: 28px 88px 28px 56px;
   }
@@ -549,8 +537,6 @@ body.page-home #add-place.home-owner-banner {
   body.page-home .home-hero .home-hero-photo-side-bottom:hover {
     border-radius: 24px 60px 24px 20px;
   }
-  body.page-home .home-hero .home-hero-photo-card:hover img { transform: none; }
-  body.page-home .home-hero .home-hero-photo-card::after { display: none; }
 }
 
 /* One search form, before photos and the companion in both DOM and visual order. */
