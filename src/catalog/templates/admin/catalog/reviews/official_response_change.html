@@ -4,11 +4,10 @@
 {% block form_top %}
   {{ block.super }}
   {% if original.kind == 'reply' or original.kind == 'hidden' %}
-    {% get_current_language as language %}
     <div class="km-response-state">
-      <p><strong>{% if language == 'ru' %}Видимость ответа{% elif language == 'en' %}Reply visibility{% else %}Cavabın görünməsi{% endif %}</strong>
-        {% if original.hidden_at %}{% if language == 'ru' %}Скрыт модератором{% elif language == 'en' %}Hidden by a moderator{% else %}Moderator tərəfindən gizlədilib{% endif %}
-        {% else %}{% if language == 'ru' %}Показывается вместе с опубликованной версией отзыва{% elif language == 'en' %}Visible with the published version of the review{% else %}Rəyin yayımlanmış versiyası ilə birlikdə görünür{% endif %}{% endif %}
+      <p><strong>{% translate "Видимость ответа" context "Official reply visibility" %}</strong>
+        {% if original.hidden_at %}{% translate "Скрыт модератором" context "Official reply visibility" %}
+        {% else %}{% translate "Показывается вместе с опубликованной версией отзыва" context "Official reply visibility" %}{% endif %}
       </p>
       {% if response_visibility_link %}{{ response_visibility_link }}{% endif %}
     </div>
