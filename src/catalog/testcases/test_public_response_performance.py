@@ -122,6 +122,16 @@ class PublicResponsePerformanceTests(TestCase):
         shared_source = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
         self.assertNotIn(".kidsmap-flatpickr", shared_source)
 
+    def test_seo_landing_styles_are_scoped_to_the_landing_page(self):
+        stylesheet = "/static/css/pages/seo_landing.css"
+        for prefix in ("/", "/ru/", "/en/"):
+            with self.subTest(prefix=prefix):
+                landing = self.client.get(f"{prefix}catalog/kruzhki-v-baku/")
+                catalog = self.client.get(f"{prefix}catalog/")
+                self.assertContains(landing, stylesheet)
+                self.assertNotContains(catalog, stylesheet)
+                self.assertLess(landing.content.index(b"/static/css/site.css"), landing.content.index(stylesheet.encode()))
+
     def test_catalog_presents_each_place_once_for_map_and_list(self):
         from catalog.services.public_presentation import present
 

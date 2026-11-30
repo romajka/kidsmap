@@ -10,6 +10,11 @@
 {% block robots_meta %}{{ seo_robots_content }}{% endblock %}
 {% block googlebot_meta %}{{ seo_robots_content }}{% endblock %}
 
+{% block site_styles %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/pages/seo_landing.css' %}" />
+{% endblock %}
+
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/seo_landing_photos.css' %}" />
 {% endblock %}
