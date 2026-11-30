@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import override
 from catalog.forms import OwnerEventForm
 from catalog.models import Category,Event,Organization,Specialist,SiteSettings,EventOccurrenceChange
 from catalog.services import event_domain
@@ -104,6 +105,19 @@ class OwnerEventEntryTests(TestCase):
                 response=self.client.get(url) if route.endswith('manage') else self.client.post(url,{'expected_updated_at':event.updated_at.isoformat(),'reason':'Forged'})
                 self.assertEqual(response.status_code,403)
         self.assertEqual(EventOccurrenceChange.objects.count(),0)
+
+    def test_management_repeat_action_uses_the_page_language(self):
+        event = self.event()
+        Event.objects.filter(pk=event.pk).update(status=Event.STATUS_PUBLISHED)
+        for language, label, help_text in (
+            ('az', 'Oxşar tədbir yarat', 'Yeni qaralama açılacaq. Tarixləri yenidən seçin.'),
+            ('ru', 'Создать похожее', 'Откроется новый черновик. Выберите новые даты.'),
+            ('en', 'Create similar event', 'A new draft will open. Choose new dates.'),
+        ):
+            with self.subTest(language=language), override(language):
+                page = self.client.get(reverse('owner_event_manage', kwargs={'pk': event.pk}))
+                self.assertContains(page, label)
+                self.assertContains(page, help_text)
 
     def test_management_stale_and_started_errors_keep_input(self):
         event=self.event(start_datetime=timezone.now()-timedelta(hours=1),end_datetime=timezone.now()+timedelta(hours=1))
