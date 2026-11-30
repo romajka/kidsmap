@@ -550,10 +550,22 @@ STATICFILES_FINDERS = [
 ]
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
-# QA derives this from its disposable MEDIA_ROOT; local/deployed roots remain separate.
-PRIVATE_MEDIA_ROOT = None if TESTING else Path(os.getenv("PRIVATE_MEDIA_ROOT") or BASE_DIR.parent / "kidsmap-private-media")
-PRIVATE_DRAFT_MEDIA_ROOT = None if TESTING else Path(os.getenv("PRIVATE_DRAFT_MEDIA_ROOT") or BASE_DIR / "private_media_drafts")
+if TESTING:
+    from tempfile import TemporaryDirectory, gettempdir
+
+    _temporary_parent = Path(gettempdir()).resolve()
+    if _temporary_parent.is_relative_to(BASE_DIR):
+        _temporary_parent = BASE_DIR.parent
+    _test_media = TemporaryDirectory(prefix="kidsmap-test-media-", dir=_temporary_parent)
+    _test_media_root = Path(_test_media.name)
+    MEDIA_ROOT = _test_media_root / "media"
+    PRIVATE_MEDIA_ROOT = _test_media_root / "private-media"
+    PRIVATE_DRAFT_MEDIA_ROOT = _test_media_root / "private-drafts"
+else:
+    MEDIA_ROOT = BASE_DIR / "media"
+    PRIVATE_MEDIA_ROOT = Path(os.getenv("PRIVATE_MEDIA_ROOT") or BASE_DIR.parent / "kidsmap-private-media")
+    PRIVATE_DRAFT_MEDIA_ROOT = Path(os.getenv("PRIVATE_DRAFT_MEDIA_ROOT") or BASE_DIR / "private_media_drafts")
+
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

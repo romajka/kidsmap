@@ -151,6 +151,28 @@ docker compose up -d --build
 - `EMAIL_*`
 - `DB_*`
 
+## Как запустить тесты
+
+Python 3.12, зависимости из `requirements-test.txt` и GNU gettext (`msgfmt`).
+Локальные команды собирают переводы во временной папке и запускают Django
+с изолированными SQLite, медиа, почтой и кешем.
+
+```bash
+make test-fast
+make test-module M=catalog.testcases.test_query_budget
+make test-all
+```
+
+Список быстрых тестов находится в `scripts/smoke_tests.txt`. Он проверяет
+публичные страницы, поиск, публикацию, вход, действие в админке и SQL-бюджеты.
+`make test-all` требует Docker и запускает полный набор на одноразовом PostgreSQL.
+`make check` выполняет системные проверки и проверку миграций. Если виртуальное
+окружение находится вне проекта, передайте `PYTHON=/путь/к/python`.
+
+Для линтеров установите `pip install -r requirements-lint.txt` и `npm ci`.
+`make lint` проверяет изменения относительно общей базы с `origin/main`.
+`pre-commit install` включает проверки для подготовленных файлов.
+
 ## Проверки перед любым push/deploy
 
 ```bash
