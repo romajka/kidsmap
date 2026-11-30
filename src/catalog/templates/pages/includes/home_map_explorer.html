@@ -89,7 +89,11 @@
           <img src="{% static 'img/baku-map-preview.webp' %}" width="720" height="900" loading="lazy" decoding="async"
             alt="{% if request.LANGUAGE_CODE == 'az' %}Bakı xəritəsi{% elif request.LANGUAGE_CODE == 'en' %}Map of Baku{% else %}Карта Баку{% endif %}">
           <a class="home-map-preview-credit" href="https://opendata.az/en/@azerbaycan-respublikasinin-ekologiya-ve-tebii-servetler-nazirliyi/azerbaycanin-rayonlari">© Open Data Azerbaijan</a>
-          <p class="home-map-preview-status" role="status" hidden>{% trans 'Карта временно недоступна.' %}</p>
+          <span class="km-load-status home-map-loading" role="status" data-home-map-loading="{% if request.LANGUAGE_CODE == 'az' %}Xəritə yüklənir…{% elif request.LANGUAGE_CODE == 'en' %}Loading map…{% else %}Загружаем карту…{% endif %}"></span>
+          <div class="home-map-preview-status" hidden>
+            <p role="status">{% if request.LANGUAGE_CODE == 'az' %}Xəritə müvəqqəti əlçatan deyil.{% elif request.LANGUAGE_CODE == 'en' %}The map is temporarily unavailable.{% else %}{% trans 'Карта временно недоступна.' %}{% endif %}</p>
+            <a href="{% url 'place_list' %}">{% if request.LANGUAGE_CODE == 'az' %}Məkanların siyahısı{% elif request.LANGUAGE_CODE == 'en' %}Browse places{% else %}Открыть список мест{% endif %}</a>
+          </div>
         </div>
         <div id="home-map" inert data-map-endpoint="{% url 'public_map' %}" class="home-map" data-details-label="{% trans 'Подробнее' %}"
           data-age-range-label="{% if request.LANGUAGE_CODE == 'az' %}{from}–{to} yaş{% elif request.LANGUAGE_CODE == 'en' %}Ages {from}–{to}{% else %}{from}–{to} лет{% endif %}"

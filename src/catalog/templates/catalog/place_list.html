@@ -12,9 +12,9 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261117_sleep" />
-  <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}?v=20261130_pagination" />
+  <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}?v=20261130_loading" />
   {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_polish.css' %}?v=20261106_card_height" />{% endif %}
-  {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_layout.css' %}?v=20261120_mobile_cards" />{% endif %}
+  {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_layout.css' %}?v=20261130_place_type" />{% endif %}
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
@@ -649,6 +649,7 @@
           <span class="results-count-dot" aria-hidden="true"></span>
           <span class="results-count-text">{{ results_count_label }}</span>
         </p>
+        <span class="km-load-status catalog-results-status" role="status" data-catalog-loading="{% if language == 'az' %}Məkanlar yenilənir…{% elif language == 'en' %}Updating places…{% else %}Обновляем места…{% endif %}"></span>
       </div>
       {% if is_new_page %}
         <p class="results-order-label">{% if language == "az" %}Əvvəlcə yenilər{% elif language == "en" %}Newest first{% else %}{% trans "Сначала новые" %}{% endif %}</p>
@@ -1257,8 +1258,8 @@
   {% if is_events_section_enabled %}
     <script src="{% static 'js/temporary_event_timer.js' %}"></script>
   {% endif %}
-  <script defer src="{% static 'js/catalog_search.js' %}?v=20261118_search_r1"></script>
+  <script defer src="{% static 'js/catalog_search.js' %}?v=20261130_loading"></script>
   <script src="{% static 'js/catalog_category_strip.js' %}?v=20261118_category_filter"></script>
 {% endfilter %}
-  <script defer src="{% static 'js/catalog_filters.js' %}"></script>
+  <script defer src="{% static 'js/catalog_filters.js' %}?v=20261130_loading"></script>
 {% endblock %}

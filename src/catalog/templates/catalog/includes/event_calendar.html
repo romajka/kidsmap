@@ -12,6 +12,7 @@
         <a class="km-cal__today events-calendar-today" href="{{ event_calendar.today_url }}"><span class="material-symbols-rounded" aria-hidden="true">today</span>{% if language == 'az' %}Bu gün{% elif language == 'en' %}Today{% else %}Сегодня{% endif %}</a>
         <span class="km-cal__legend"><i class="km-cal__legend-dot" aria-hidden="true"></i>{% if language == 'az' %}tədbir{% elif language == 'en' %}event{% else %}событие{% endif %}{% if event_calendar.long_events %}<i class="km-cal__legend-bar" aria-hidden="true"></i>{% if language == 'az' %}uzunmüddətli{% elif language == 'en' %}long-running{% else %}идёт долго{% endif %}{% endif %}</span>
         <span class="km-cal__tz">{% if language == 'az' %}Bakı vaxtı{% elif language == 'en' %}Baku time{% else %}Время Баку{% endif %}</span>
+        <span class="km-load-status km-cal__loading" role="status" data-calendar-loading="{% if language == 'az' %}Tədbirlər yüklənir…{% elif language == 'en' %}Loading events…{% else %}Загружаем события…{% endif %}"></span>
       </div>
       <div class="km-cal__weekdays" aria-hidden="true">{% for day in event_calendar.weeks.0 %}<span{% if day.weekend %} class="is-weekend"{% endif %}>{{ day.date|date:'D' }}</span>{% endfor %}</div>
       <div class="km-cal__grid" data-km-cal-grid>

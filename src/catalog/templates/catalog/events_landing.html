@@ -6,7 +6,7 @@
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block structured_data %}{% if events_breadcrumbs_json %}<script type="application/ld+json">{{ events_breadcrumbs_json|safe }}</script>{% endif %}{% for schema in afisha_schemas %}<script type="application/ld+json">{{ schema|safe }}</script>{% endfor %}{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/events_landing.css' %}?v=20261130_cta"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_cta"><link rel="stylesheet" href="{% static 'css/pages/afisha-collections.css' %}?v=20261125_collections">{% include "pages/includes/editorial_styles.html" %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/events_landing.css' %}?v=20261130_filter_layout"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_calendar_status"><link rel="stylesheet" href="{% static 'css/pages/afisha-collections.css' %}?v=20261125_collections">{% include "pages/includes/editorial_styles.html" %}
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 {% block content %}
@@ -92,11 +92,11 @@
       </div>
 
       <nav class="events-mode" id="events-mode" aria-label="{% if language == 'az' %}Görünüş{% elif language == 'en' %}View{% else %}Вид{% endif %}">
-        <a class="events-mode-btn events-card-btn{% if events_mode == 'list' %} events-card-btn--primary events-mode-btn--active{% endif %}" data-events-mode="list" href="{{ events_mode_urls.list }}" title="{% if language == 'az' %}Siyahı{% elif language == 'en' %}List{% else %}Список{% endif %}" {% if events_mode == 'list' %}aria-current="page"{% endif %}>
+        <a class="events-mode-btn{% if events_mode == 'list' %} events-mode-btn--active{% endif %}" data-events-mode="list" href="{{ events_mode_urls.list }}" title="{% if language == 'az' %}Siyahı{% elif language == 'en' %}List{% else %}Список{% endif %}" {% if events_mode == 'list' %}aria-current="page"{% endif %}>
           <span class="material-symbols-rounded" aria-hidden="true">view_list</span>
           <span>{% if language == 'az' %}Siyahı{% elif language == 'en' %}List{% else %}Список{% endif %}</span>
         </a>
-        <a class="events-mode-btn events-card-btn{% if events_mode == 'calendar' %} events-card-btn--primary events-mode-btn--active{% endif %}" data-events-mode="calendar" href="{{ events_mode_urls.calendar }}" title="{% if language == 'az' %}Təqvim{% elif language == 'en' %}Calendar{% else %}Календарь{% endif %}" {% if events_mode == 'calendar' %}aria-current="page"{% endif %}>
+        <a class="events-mode-btn{% if events_mode == 'calendar' %} events-mode-btn--active{% endif %}" data-events-mode="calendar" href="{{ events_mode_urls.calendar }}" title="{% if language == 'az' %}Təqvim{% elif language == 'en' %}Calendar{% else %}Календарь{% endif %}" {% if events_mode == 'calendar' %}aria-current="page"{% endif %}>
           <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
           <span>{% if language == 'az' %}Təqvim{% elif language == 'en' %}Calendar{% else %}Календарь{% endif %}</span>
         </a>
@@ -283,4 +283,4 @@
 </div>
 {% include 'catalog/includes/event_suggest_dialog.html' %}
 {% endblock %}
-{% block extra_body %}<script src="{% static 'js/events_filters.js' %}?v=20261026" defer></script><script src="{% static 'js/event_timer.js' %}?v=20261123_budget" defer></script><script src="{% static 'js/events_calendar.js' %}?v=20261120" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script>{% endblock %}
+{% block extra_body %}<script src="{% static 'js/events_filters.js' %}?v=20261026" defer></script><script src="{% static 'js/event_timer.js' %}?v=20261123_budget" defer></script><script src="{% static 'js/events_calendar.js' %}?v=20261130_loading" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script>{% endblock %}

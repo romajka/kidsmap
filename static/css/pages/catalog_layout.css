@@ -420,7 +420,7 @@ html body .filters .catalog-filter-title h2:not(#kmc-a) {
     margin-bottom: 0 !important;
   }
 
-  body.page-place_list .filters-catalog :is(label, legend, .km-cat-list__title):not(#kmc-a):not(#kmc-b) {
+  body.page-place_list .filters-catalog :is(label, legend, .km-cat-list__title):where(:not(.event-type-option)):not(#kmc-a):not(#kmc-b) {
     display: flex !important;
     align-items: center !important;
     gap: 7px !important;
@@ -431,7 +431,7 @@ html body .filters .catalog-filter-title h2:not(#kmc-a) {
     line-height: 1.2 !important;
   }
 
-  body.page-place_list .filters-catalog :is(label, legend) :is(svg, .km-icon, .material-symbols-rounded):not(#kmc-a):not(#kmc-b) {
+  body.page-place_list .filters-catalog :is(label, legend):where(:not(.event-type-option)) :is(svg, .km-icon, .material-symbols-rounded):not(#kmc-a):not(#kmc-b) {
     flex: 0 0 18px !important;
     width: 18px !important;
     height: 18px !important;
@@ -468,8 +468,12 @@ html body .filters .catalog-filter-title h2:not(#kmc-a) {
     border-radius: 14px !important;
   }
 
-  body.page-place_list .filters-catalog .event-type-filter:not(#kmc-a):not(#kmc-b) > * {
-    min-height: 38px !important;
+  body.page-place_list .filters-catalog .event-type-filter {
+    --place-type-label-size: 0.875rem;
+  }
+
+  body.page-place_list .filters-catalog .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option {
+    min-height: 44px !important;
   }
 
   body.page-place_list .filters-catalog .rating-filter-pill:not(#kmc-a):not(#kmc-b) {

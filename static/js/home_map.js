@@ -395,6 +395,8 @@
       preview.classList.remove("is-live");
       preview.dataset.mapUnavailable = "1";
       mapEl.inert = true;
+      const loading = preview.querySelector("[data-home-map-loading]");
+      if (loading) loading.textContent = "";
       const status = preview.querySelector(".home-map-preview-status");
       if (status) status.hidden = false;
       return;
@@ -1051,6 +1053,8 @@
     delete preview.dataset.mapUnavailable;
     mapEl.inert = false;
     preview.classList.add("is-live");
+    const loading = preview.querySelector("[data-home-map-loading]");
+    if (loading) loading.textContent = "";
     const status = preview.querySelector(".home-map-preview-status");
     if (status) status.hidden = true;
   }
@@ -1939,7 +1943,7 @@
     }
   }
 
-  function createHomeMapExplorer(sharedState, focusPlace) {
+  function createHomeMapExplorer(sharedState, focusPlace, activateMap) {
     const root = document.querySelector("[data-home-map-explorer]");
     const list = root?.querySelector("[data-home-map-list]");
     if (!root || !list) return null;
@@ -2013,7 +2017,7 @@
       }
       if (empty) empty.hidden = next === "loading" || next === "error" || records.length > 0;
     }
-    function setView(next, focus) {
+    function setView(next, focus, activate = false) {
       view = next;
       root.dataset.explorerView = view;
       tabs.forEach(tab => {
@@ -2025,18 +2029,19 @@
       if (mapPanel) mapPanel.hidden = mobile.matches && view !== "map";
       if (focus) tabs.find(tab => tab.dataset.homeExplorerTab === view)?.focus({preventScroll:true});
       if (view === "map") {
+        if (activate) activateMap?.();
         sharedState.mapEl.dispatchEvent(new Event("kidsmap:home-map-visible"));
       }
     }
     tabs.forEach((tab, index) => {
       tab.addEventListener("click", () => {
-        setView(tab.dataset.homeExplorerTab, false);
+        setView(tab.dataset.homeExplorerTab, false, true);
       });
       tab.addEventListener("keydown", event => {
         if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
         event.preventDefault();
         const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
-        setView(tabs[next].dataset.homeExplorerTab, true);
+        setView(tabs[next].dataset.homeExplorerTab, true, true);
       });
     });
     mobile.addEventListener("change", () => setView(view, false));
@@ -2171,7 +2176,7 @@
       showMore:() => { if (visibleLimit < allMembers.length) { visibleLimit += 10; setPoints(currentPoints); } },
       getSelectedMemberId:() => selected?.member.id ?? null,
       clearSelection:() => { selected = null; updateSelection(); },
-      showMap:() => setView("map", false)};
+      showMap:() => setView("map", false, true)};
   }
 
   function startMapBootstrap() {
@@ -2185,7 +2190,7 @@
 
     const sharedState = buildSharedState(mapEl, mapNoteEl);
     if (!sharedState) return;
-    homeExplorer = createHomeMapExplorer(sharedState, placeId => requestFocusPlace(placeId, {scroll:false}));
+    homeExplorer = createHomeMapExplorer(sharedState, placeId => requestFocusPlace(placeId, {scroll:false}), loadAndMount);
     // Search, filters and explicit pagination own the homepage result set.
     // Camera movement (including card reveal and popup auto-pan) never filters it.
     const pagingControl = document.querySelector('[data-map-pagination="home"]');
@@ -2273,8 +2278,10 @@
     }
 
     let loadStarted = false;
+    let mapObserver = null;
     let fallbackTimer = null;
-    let observer;
+    const preview = mapEl.closest("[data-home-map-preview]");
+    const loading = preview?.querySelector("[data-home-map-loading]");
 
     function clearFallbackTimer() {
       if (!fallbackTimer) return;
@@ -2285,10 +2292,16 @@
     function loadAndMount() {
       if (mapEl.dataset.mapInitialized === "1" || loadStarted) return;
       loadStarted = true;
-      observer?.disconnect();
+      mapObserver?.disconnect();
 
+      if (loading) {
+        window.setTimeout(function () {
+          if (!preview.classList.contains("is-live") && !preview.dataset.mapUnavailable) {
+            loading.textContent = loading.dataset.homeMapLoading;
+          }
+        }, 200);
+      }
       fallbackTimer = window.setTimeout(function () {
-        const preview = mapEl.closest("[data-home-map-preview]");
         if (preview ? !preview.classList.contains("is-live") : mapEl.dataset.mapInitialized !== "1") {
           renderMapUnavailable(mapEl, mapNoteEl);
         }
@@ -2318,10 +2331,10 @@
       return;
     }
     const visiblePortion = 0.25;
-    observer = new IntersectionObserver(entries => {
+    mapObserver = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.intersectionRatio >= visiblePortion)) loadAndMount();
     }, {threshold: visiblePortion});
-    observer.observe(mapEl.closest("[data-home-map-preview]") || mapEl);
+    mapObserver.observe(mapEl.closest("[data-home-map-preview]") || mapEl);
   }
 
   startMapBootstrap();

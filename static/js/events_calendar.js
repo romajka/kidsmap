@@ -49,12 +49,10 @@
     link.setAttribute('aria-current', 'date');
     link.closest('.km-cal__cell').classList.add('is-selected');
     var list = document.getElementById('events-day-list');
-    list.classList.add('is-loading');
     return load(url).then(function (doc) {
       var fresh = doc.getElementById('events-day-list');
       if (!fresh) { location.href = url; return; }
       list.innerHTML = fresh.innerHTML;
-      list.classList.remove('is-loading');
       syncModeLinks(doc);
       history.pushState({ kmCal: true }, '', url);
       rescan(list);
@@ -67,7 +65,6 @@
   function changeMonth(link, direction) {
     var cal = root();
     var url = link.href;
-    cal.classList.add('is-leaving', direction > 0 ? 'to-left' : 'to-right');
     return load(url).then(function (doc) {
       var fresh = doc.querySelector('[data-km-calendar]');
       if (!fresh) { location.href = url; return; }
@@ -92,9 +89,21 @@
     event.preventDefault();
     if (busy) return;
     busy = true;
+    var status = cal.querySelector('[data-calendar-loading]');
+    var agenda = day ? cal.querySelector('#events-day-list') : null;
+    var loadingTimer = window.setTimeout(function () {
+      if (status) status.textContent = status.dataset.calendarLoading;
+      agenda?.setAttribute('aria-busy', 'true');
+    }, 200);
     var job = day ? selectDay(day)
       : changeMonth(nav, nav.dataset.eventsMonth === 'previous' ? -1 : nav.dataset.eventsMonth === 'next' ? 1 : 0);
-    Promise.resolve(job).then(function () { busy = false; }, function () { busy = false; });
+    function finish() {
+      window.clearTimeout(loadingTimer);
+      if (status) status.textContent = '';
+      agenda?.removeAttribute('aria-busy');
+      busy = false;
+    }
+    Promise.resolve(job).then(finish, finish);
   });
 
   // Prefetch on hover / touch so the swap feels instant.
