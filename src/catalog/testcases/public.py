@@ -1565,6 +1565,7 @@ class TestPublicPagesSmoke(TestCase):
 
             for asset in (
                 "css/site.css", "css/core.css", "css/tokens.css", "css/components/header.css",
+                "css/components/mappy.css", "css/components/mappy_home.css",
                 "css/pages/faq.css", "img/icon/public-card-symbols.svg",
                 "css/components/photo_stack.css", "css/pages/place_poster.css",
                 "css/components/public_detail_shared.css", "css/pages/public_entities.css",

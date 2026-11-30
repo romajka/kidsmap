@@ -229,6 +229,29 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotIn(".public-entity{", shared_css)
         self.assertIn(".public-entity{", entity_css)
 
+    def test_mappy_styles_follow_the_companion_and_contextual_scenes(self):
+        helper = "css/components/mappy_home.css"
+        scenes = "css/components/mappy.css"
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "/static/" + helper, count=1)
+        self.assertNotContains(response, "/static/" + scenes)
+        self.assertContains(response, "data-mappy-helper")
+
+        for name in ("place_list", "place_new"):
+            with self.subTest(route=name):
+                response = self.client.get(reverse(name), {"q": "no-matching-place"})
+                self.assertContains(response, "/static/" + scenes, count=1)
+                self.assertNotContains(response, "/static/" + helper)
+                self.assertContains(response, "mappy-empty-state")
+
+        helper_css = Path(finders.find(helper)).read_text(encoding="utf-8")
+        context_css = Path(finders.find(scenes)).read_text(encoding="utf-8")
+        self.assertIn(".mappy-helper", helper_css)
+        self.assertNotIn(".mappy-empty-state", helper_css)
+        self.assertIn(".mappy-empty-state", context_css)
+        self.assertIn(".mappy-submission", context_css)
+        self.assertNotIn(".mappy-helper", context_css)
+
     def test_place_card_styles_are_loaded_on_pages_that_use_the_cards(self):
         card_styles = (
             "/static/css/components/km_card_refine.css",
