@@ -1,4 +1,4 @@
-{% load i18n %}{% get_current_language as hl %}
+{% load i18n %}
 {% comment %}
   Home: specialists. State comes from HomeController._specialists_block:
   soon (nothing published) → teaser (a few profiles) → rail (enough profiles with photos).
@@ -18,25 +18,25 @@
   </div>
 
   <div class="home-spx__intro">
-    <span class="home-spx__eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.8 2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 17.13 6.38 20.1l1.07-6.27L2.9 9.4l6.3-.9z"/></svg>{% if hl == 'az' %}KidsMap seçimi{% elif hl == 'en' %}KidsMap picks{% else %}Выбор KidsMap{% endif %}</span>
-    <h2 id="home-sp-title" class="home-spx__title">{% if hl == 'az' %}Uşağınız üçün <em>doğru mütəxəssisi<svg class="home-spx__scribble" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8.5c38-5 84-6.5 131-4.8 22 .8 43 2.3 63 4.4"/></svg></em> tapın{% elif hl == 'en' %}Find <em>the right specialist<svg class="home-spx__scribble" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8.5c38-5 84-6.5 131-4.8 22 .8 43 2.3 63 4.4"/></svg></em> for your child{% else %}Найдите <em>своего специалиста<svg class="home-spx__scribble" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8.5c38-5 84-6.5 131-4.8 22 .8 43 2.3 63 4.4"/></svg></em> для ребёнка{% endif %}</h2>
-    <p class="home-spx__lead">{% if hl == 'az' %}Loqopedlər, repetitorlar və psixoloqlar: qiymət, format və valideyn rəyləri ilə.{% elif hl == 'en' %}Speech therapists, tutors and psychologists, with prices, formats and parent reviews.{% else %}Логопеды, репетиторы и психологи: с ценами, форматом занятий и отзывами родителей.{% endif %}</p>
+    <span class="home-spx__eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.8 2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 17.13 6.38 20.1l1.07-6.27L2.9 9.4l6.3-.9z"/></svg>{% translate "Выбор KidsMap" context "Home specialist section" %}</span>
+    <h2 id="home-sp-title" class="home-spx__title">{% translate "Найдите" context "Home specialist section" %} <em>{% translate "своего специалиста" context "Home specialist section" %}<svg class="home-spx__scribble" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8.5c38-5 84-6.5 131-4.8 22 .8 43 2.3 63 4.4"/></svg></em> {% translate "для ребёнка" context "Home specialist section" %}</h2>
+    <p class="home-spx__lead">{% translate "Логопеды, репетиторы и психологи: с ценами, форматом занятий и отзывами родителей." context "Home specialist section" %}</p>
     <div class="home-spx__stats">
-      <span><b data-spx-count="{{ sp.total }}">{{ sp.total }}</b>{% if hl == 'az' %}mütəxəssis{% elif hl == 'en' %}specialists{% else %}в каталоге{% endif %}</span>
-      <span><b data-spx-count="{{ sp.specialty_total }}">{{ sp.specialty_total }}</b>{% if hl == 'az' %}ixtisas{% elif hl == 'en' %}specialties{% else %}направлений{% endif %}</span>
+      <span><b data-spx-count="{{ sp.total }}">{{ sp.total }}</b>{% translate "в каталоге" context "Home specialist section" %}</span>
+      <span><b data-spx-count="{{ sp.specialty_total }}">{{ sp.specialty_total }}</b>{% translate "направлений" context "Home specialist section" %}</span>
     </div>
     {% if sp.tabs %}
-    <div class="home-spx__tabs" role="group" aria-label="{% if hl == 'az' %}İxtisas üzrə göstər{% elif hl == 'en' %}Show by specialty{% else %}Показать по специализации{% endif %}">
+    <div class="home-spx__tabs" role="group" aria-label="{% translate "Показать по специализации" context "Home specialist section" %}">
       <span class="home-spx__tab-pill" aria-hidden="true"></span>
-      <button type="button" class="home-spx__tab" data-spx-tab="" aria-pressed="true">{% if hl == 'az' %}Hamısı{% elif hl == 'en' %}All{% else %}Все{% endif %}</button>
+      <button type="button" class="home-spx__tab" data-spx-tab="" aria-pressed="true">{% translate "Все" context "Home specialist section" %}</button>
       {% for tab in sp.tabs %}<button type="button" class="home-spx__tab" data-spx-tab="{{ tab.code }}" aria-pressed="false">{{ tab.label }}<small>{{ tab.count }}</small></button>{% endfor %}
     </div>
     {% endif %}
   </div>
 
   <div class="home-spx__actions">
-    <a class="home-spx__cta" href="{% url 'specialist_list' %}"><span>{% if hl == 'az' %}Bütün mütəxəssislər{% elif hl == 'en' %}All specialists{% else %}Все специалисты{% endif %}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    <a class="home-spx__join" href="{% url 'owner_specialist_create' %}">{% if hl == 'az' %}Mütəxəssissiniz? Anket yaradın{% elif hl == 'en' %}A specialist? Create a profile{% else %}Вы специалист? Создайте анкету{% endif %}</a>
+    <a class="home-spx__cta" href="{% url 'specialist_list' %}"><span>{% translate "Все специалисты" context "Home specialist section" %}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="home-spx__join" href="{% url 'owner_specialist_create' %}">{% translate "Вы специалист? Создайте анкету" context "Home specialist section" %}</a>
   </div>
 
   <div class="home-spx__stage">
@@ -48,20 +48,20 @@
             {% if person.photo %}<img src="{{ person.photo }}"{% if person.srcset %} srcset="{{ person.srcset }}" sizes="auto, (max-width: 860px) calc(50vw - 40px), 272px"{% endif %} width="272" height="272" alt="" loading="lazy" decoding="async" onerror="this.remove()">{% endif %}
             <span class="home-spx-card__shade" aria-hidden="true"></span>
             <span class="home-spx-card__top">
-              {% if person.verified %}<span class="home-spx-card__badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>{% if hl == 'az' %}Təsdiqlənib{% elif hl == 'en' %}Verified{% else %}Проверен{% endif %}</span>{% endif %}
-              {% if not person.rating %}<span class="home-spx-card__new">{% if hl == 'az' %}Yeni{% elif hl == 'en' %}New{% else %}Новый{% endif %}</span>{% endif %}
+              {% if person.verified %}<span class="home-spx-card__badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>{% translate "Проверен" context "Home specialist section" %}</span>{% endif %}
+              {% if not person.rating %}<span class="home-spx-card__new">{% translate "Новый" context "Home specialist section" %}</span>{% endif %}
             </span>
             {% if person.specialty %}<span class="home-spx-card__specialty">{{ person.specialty }}{% if person.more_specialties %} <small>+{{ person.more_specialties }}</small>{% endif %}</span>{% endif %}
           </div>
           <div class="home-spx-card__body">
             <h3 class="home-spx-card__name"><a class="home-spx-card__link" href="{{ person.url }}">{{ person.name }}</a></h3>
             {% if person.specialty %}<span class="home-spx-card__role">{{ person.specialty }}</span>{% endif %}
-            {% if person.rating %}<span class="home-spx-card__rating" aria-label="{{ person.rating }} / 5"><span class="home-spx-card__stars" style="--r:{{ person.rating_fraction }}" aria-hidden="true"></span><b>{{ person.rating }}</b><small>{% if hl == 'az' %}({{ person.rating_count }} rəy){% elif hl == 'en' %}({{ person.rating_count }} reviews){% else %}({{ person.rating_count }} отз.){% endif %}</small></span>{% endif %}
+            {% if person.rating %}<span class="home-spx-card__rating" aria-label="{{ person.rating }} / 5"><span class="home-spx-card__stars" style="--r:{{ person.rating_fraction }}" aria-hidden="true"></span><b>{{ person.rating }}</b><small>{% blocktranslate with reviews=person.rating_count context "Home specialist section" %}({{ reviews }} отз.){% endblocktranslate %}</small></span>{% endif %}
             {% if person.experience or person.ages %}<span class="home-spx-card__facts">{% if person.experience %}<span>{{ person.experience }}</span>{% endif %}{% if person.ages %}<span>{{ person.ages }}</span>{% endif %}</span>{% endif %}
             {% if person.bio %}<p class="home-spx-card__bio">{{ person.bio }}</p>{% endif %}
             <div class="home-spx-card__foot">
               <span class="home-spx-card__meta">
-                {% if person.price_from %}<b>{% if hl == 'az' %}{{ person.price_from }} ₼-dan{% elif hl == 'en' %}From {{ person.price_from }} ₼{% else %}от {{ person.price_from }} ₼{% endif %}</b>{% endif %}
+                {% if person.price_from %}<b>{% blocktranslate with price=person.price_from context "Home specialist section" %}от {{ price }} ₼{% endblocktranslate %}</b>{% endif %}
                 {% if person.format_label %}<span>{{ person.format_label }}</span>{% endif %}
               </span>
               {% if person.whatsapp_url %}<a class="home-spx-card__wa" href="{{ person.whatsapp_url }}" target="_blank" rel="noopener" aria-label="WhatsApp: {{ person.name }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>{% endif %}
@@ -76,16 +76,16 @@
         <a class="home-spx-card__in" href="{% url 'specialist_list' %}">
           <span class="home-spx-all__faces" aria-hidden="true">{% for person in sp.people|slice:":3" %}<span data-initials="{{ person.initials }}">{% if person.photo %}<img src="{{ person.photo }}"{% if person.srcset %} srcset="{{ person.srcset }}" sizes="auto, (max-width: 599px) 40px, 54px"{% endif %} width="54" height="54" alt="" loading="lazy" decoding="async" onerror="this.remove()">{% endif %}</span>{% endfor %}<span class="home-spx-all__plus">+</span></span>
           <strong class="home-spx-all__count">{{ sp.total_label }}</strong>
-          <span class="home-spx-all__text">{% if hl == 'az' %}İxtisas, format, qiymət və yaş üzrə filtrlər.{% elif hl == 'en' %}Filter by specialty, format, price and age.{% else %}Фильтры по специализации, формату, цене и возрасту.{% endif %}</span>
-          <span class="home-spx-all__cta">{% if hl == 'az' %}Hamısına baxın{% elif hl == 'en' %}See all{% else %}Смотреть всех{% endif %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <span class="home-spx-all__text">{% translate "Фильтры по специализации, формату, цене и возрасту." context "Home specialist section" %}</span>
+          <span class="home-spx-all__cta">{% translate "Смотреть всех" context "Home specialist section" %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
       </li>
     </ul>
     <div class="home-spx__nav">
-      <button type="button" class="home-spx__arrow km-nav km-nav--prev" data-spx-step="-1" aria-label="{% if hl == 'az' %}Əvvəlki{% elif hl == 'en' %}Previous{% else %}Назад{% endif %}">{% include 'includes/km_nav_icon.html' with icon='arrow' %}</button>
+      <button type="button" class="home-spx__arrow km-nav km-nav--prev" data-spx-step="-1" aria-label="{% translate "Назад" context "Home specialist section" %}">{% include 'includes/km_nav_icon.html' with icon='arrow' %}</button>
       <span class="home-spx__progress" aria-hidden="true"><i></i></span>
-      <span class="home-spx__dots" role="group" data-label="{% if hl == 'az' %}Kart{% elif hl == 'en' %}Card{% else %}Карточка{% endif %}" aria-label="{% if hl == 'az' %}Kartlar{% elif hl == 'en' %}Cards{% else %}Карточки{% endif %}"></span>
-      <button type="button" class="home-spx__arrow km-nav km-nav--next" data-spx-step="1" aria-label="{% if hl == 'az' %}Növbəti{% elif hl == 'en' %}Next{% else %}Вперёд{% endif %}">{% include 'includes/km_nav_icon.html' with icon='arrow' %}</button>
+      <span class="home-spx__dots" role="group" data-label="{% translate "Карточка" context "Home specialist section" %}" aria-label="{% translate "Карточки" context "Home specialist section" %}"></span>
+      <button type="button" class="home-spx__arrow km-nav km-nav--next" data-spx-step="1" aria-label="{% translate "Вперёд" context "Home specialist section" %}">{% include 'includes/km_nav_icon.html' with icon='arrow' %}</button>
     </div>
   </div>
 </section>
@@ -93,8 +93,8 @@
 <section class="home-specialists home-specialists--rail" aria-labelledby="home-sp-title">
   <div class="home-rail-heading">
     <div>
-      <h2 id="home-sp-title">{% if hl == 'az' %}Uşaqlar üçün mütəxəssislər{% elif hl == 'en' %}Specialists for children{% else %}Специалисты для детей{% endif %}</h2>
-      <p class="home-sp-lead">{% if hl == 'az' %}Loqopedlər, repetitorlar və psixoloqlar: qiymət, format və valideyn rəyləri ilə.{% elif hl == 'en' %}Speech therapists, tutors and psychologists, with prices, formats and parent reviews.{% else %}Логопеды, репетиторы и психологи: с ценами, форматом занятий и отзывами родителей.{% endif %}</p>
+      <h2 id="home-sp-title">{% translate "Специалисты для детей" context "Home specialist section" %}</h2>
+      <p class="home-sp-lead">{% translate "Логопеды, репетиторы и психологи: с ценами, форматом занятий и отзывами родителей." context "Home specialist section" %}</p>
     </div>
     <div class="home-rail-controls">
       <div class="home-sp-nav" aria-hidden="true">
@@ -102,25 +102,25 @@
         <button type="button" class="home-rail-nav-btn" data-sp-scroll="1" tabindex="-1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
       </div>
       <a class="home-rail-catalog-link" href="{% url 'specialist_list' %}">
-        <span>{% if hl == 'az' %}Bütün mütəxəssislər{% elif hl == 'en' %}All specialists{% else %}Все специалисты{% endif %}</span>
+        <span>{% translate "Все специалисты" context "Home specialist section" %}</span>
         <span class="home-btn-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></span>
       </a>
     </div>
   </div>
-  {% if sp.chips %}<nav class="home-sp-chips" aria-label="{% if hl == 'az' %}İxtisaslar{% elif hl == 'en' %}Specialties{% else %}Специализации{% endif %}">{% for chip in sp.chips %}<a href="{% url 'specialist_list' %}?specialization={{ chip.code|urlencode }}">{{ chip.label }}</a>{% endfor %}</nav>{% endif %}
+  {% if sp.chips %}<nav class="home-sp-chips" aria-label="{% translate "Специализации" context "Home specialist section" %}">{% for chip in sp.chips %}<a href="{% url 'specialist_list' %}?specialization={{ chip.code|urlencode }}">{{ chip.label }}</a>{% endfor %}</nav>{% endif %}
   <ul class="home-sp-row" role="list" data-km-reveal-once>
     {% for person in sp.people %}
     <li class="home-sp-card" style="--i:{{ forloop.counter0 }}">
       <a href="{{ person.url }}" class="home-sp-card__link">
         <span class="home-sp-card__photo" data-initials="{{ person.initials }}">
           <img src="{{ person.photo }}"{% if person.srcset %} srcset="{{ person.srcset }}" sizes="auto, (max-width: 860px) 172px, 224px"{% endif %} width="224" height="280" alt="" loading="lazy" decoding="async" onerror="this.remove()">
-          {% if person.price_label %}<span class="home-sp-card__price">{{ person.price_label }}</span>{% elif person.price_from != None %}<span class="home-sp-card__price">{% if hl == 'az' %}{{ person.price_from }} ₼-dan{% elif hl == 'en' %}From {{ person.price_from }} ₼{% else %}От {{ person.price_from }} ₼{% endif %}</span>{% endif %}
+          {% if person.price_label %}<span class="home-sp-card__price">{{ person.price_label }}</span>{% elif person.price_from != None %}<span class="home-sp-card__price">{% blocktranslate with price=person.price_from context "Home specialist section" %}От {{ price }} ₼{% endblocktranslate %}</span>{% endif %}
         </span>
         <span class="home-sp-card__body">
           <strong class="home-sp-card__name">{{ person.name }}</strong>
           {% if person.specialty %}<span class="home-sp-card__role">{{ person.specialty }}</span>{% endif %}
           {% if person.format_label %}<span class="home-sp-card__format">{{ person.format_label }}</span>{% endif %}
-          {% if person.rating %}<span class="home-sp-card__rating"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.8 2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 17.13 6.38 20.1l1.07-6.27L2.9 9.4l6.3-.9z"/></svg>{{ person.rating }} <small>{% if hl == 'az' %}({{ person.rating_count }} rəy){% elif hl == 'en' %}({{ person.rating_count }} reviews){% else %}({{ person.rating_count }} отз.){% endif %}</small></span>{% else %}<span class="home-sp-card__new">{% if hl == 'az' %}Yeni profil{% elif hl == 'en' %}New profile{% else %}Новая анкета{% endif %}</span>{% endif %}
+          {% if person.rating %}<span class="home-sp-card__rating"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.8 2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 17.13 6.38 20.1l1.07-6.27L2.9 9.4l6.3-.9z"/></svg>{{ person.rating }} <small>{% blocktranslate with reviews=person.rating_count context "Home specialist section" %}({{ reviews }} отз.){% endblocktranslate %}</small></span>{% else %}<span class="home-sp-card__new">{% translate "Новая анкета" context "Home specialist section" %}</span>{% endif %}
         </span>
       </a>
     </li>
@@ -139,17 +139,17 @@
   </div>
   <div class="home-sp-copy">
     {% if sp.mode == "soon" %}
-    <span class="home-sp-badge"><i aria-hidden="true"></i>{% if hl == 'az' %}Tezliklə KidsMap-də{% elif hl == 'en' %}Coming to KidsMap{% else %}Скоро на KidsMap{% endif %}</span>
-    <h2 id="home-sp-title">{% if hl == 'az' %}Loqopedlər, repetitorlar və psixoloqlar{% elif hl == 'en' %}Speech therapists, tutors and psychologists{% else %}Логопеды, репетиторы и психологи{% endif %}</h2>
-    <p>{% if hl == 'az' %}Uşaqlarla işləyən mütəxəssislər burada görünəcək. Siz mütəxəssissinizsə, anketinizi indi yaradın. Bu pulsuzdur.{% elif hl == 'en' %}People who work with children will be listed here. If you are one, create your profile now. It's free.{% else %}Здесь появятся специалисты, которые работают с детьми. Если вы специалист, создайте анкету уже сейчас. Это бесплатно.{% endif %}</p>
+    <span class="home-sp-badge"><i aria-hidden="true"></i>{% translate "Скоро на KidsMap" context "Home specialist section" %}</span>
+    <h2 id="home-sp-title">{% translate "Логопеды, репетиторы и психологи" context "Home specialist section" %}</h2>
+    <p>{% translate "Здесь появятся специалисты, которые работают с детьми. Если вы специалист, создайте анкету уже сейчас. Это бесплатно." context "Home specialist section" %}</p>
     {% else %}
-    <h2 id="home-sp-title">{% if hl == 'az' %}Məkan yox, mütəxəssis axtarırsınız?{% elif hl == 'en' %}Looking for a person, not a place?{% else %}Ищете не место, а специалиста?{% endif %}</h2>
-    <p>{% if hl == 'az' %}Loqopedlər, repetitorlar və psixoloqlar: qiymət, format və valideyn rəyləri ilə.{% elif hl == 'en' %}Speech therapists, tutors and psychologists, with prices, formats and parent reviews.{% else %}Логопеды, репетиторы и психологи: с ценами, форматом занятий и отзывами родителей.{% endif %}</p>
-    {% if sp.chips %}<nav class="home-sp-chips" aria-label="{% if hl == 'az' %}İxtisaslar{% elif hl == 'en' %}Specialties{% else %}Специализации{% endif %}">{% for chip in sp.chips|slice:":4" %}<a href="{% url 'specialist_list' %}?specialization={{ chip.code|urlencode }}">{{ chip.label }}</a>{% endfor %}</nav>{% endif %}
+    <h2 id="home-sp-title">{% translate "Ищете не место, а специалиста?" context "Home specialist section" %}</h2>
+    <p>{% translate "Логопеды, репетиторы и психологи: с ценами, форматом занятий и отзывами родителей." context "Home specialist section" %}</p>
+    {% if sp.chips %}<nav class="home-sp-chips" aria-label="{% translate "Специализации" context "Home specialist section" %}">{% for chip in sp.chips|slice:":4" %}<a href="{% url 'specialist_list' %}?specialization={{ chip.code|urlencode }}">{{ chip.label }}</a>{% endfor %}</nav>{% endif %}
     {% endif %}
   </div>
   <a class="home-sp-cta" href="{% if sp.mode == 'soon' %}{% url 'owner_specialist_create' %}{% else %}{% url 'specialist_list' %}{% endif %}">
-    <span>{% if sp.mode == 'soon' %}{% if hl == 'az' %}Anket yaradın{% elif hl == 'en' %}Create a profile{% else %}Создать анкету{% endif %}{% else %}{% if hl == 'az' %}Mütəxəssislərə baxın{% elif hl == 'en' %}See specialists{% else %}Смотреть специалистов{% endif %}{% endif %}</span>
+    <span>{% if sp.mode == 'soon' %}{% translate "Создать анкету" context "Home specialist section" %}{% else %}{% translate "Смотреть специалистов" context "Home specialist section" %}{% endif %}</span>
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>
 </section>
