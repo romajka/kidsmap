@@ -211,6 +211,22 @@ docker compose run --rm web ./scripts/migrate.sh
    - `/robots.txt`
    - `/admin/`
 
+## Google Maps keys
+
+`GOOGLE_MAPS_API_KEY` is the browser key for public maps and the map pickers
+in the editor. `GOOGLE_MAPS_GEOCODING_API_KEY` is an optional server credential
+used by address lookup. Keep it in the server environment. With an empty server
+credential, address lookup keeps using the existing key.
+
+Set and verify the Geocoding API credential before applying website restrictions
+to the browser key. Use the server's outbound IP restriction for the geocoding
+credential if the server has a stable IP. Verify a real browser request using the
+planned website restrictions in a separate environment. The default site
+`Referrer-Policy: same-origin` suppresses the cross-origin Referer, so a restricted
+key may refuse existing map loaders until that request is verified. Check the
+home, catalog and detail maps, editor autocomplete, and a saved editor address.
+[Google Maps key restrictions](https://developers.google.com/maps/api-security-best-practices)
+
 ## Request timing and Sentry
 
 Gunicorn captures the `kidsmap.timing` logger on stdout. Each page or API

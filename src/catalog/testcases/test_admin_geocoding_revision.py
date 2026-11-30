@@ -1,4 +1,7 @@
+import json
+from io import BytesIO
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
@@ -80,6 +83,36 @@ class PlaceAdminGeocodingRevisionTests(TestCase):
 
     def test_published_place_preserves_approved_address_and_point(self):
         self.check_recalculation(self.place(published=True))
+
+    @override_settings(GOOGLE_MAPS_API_KEY="browser-fixture", GOOGLE_MAPS_GEOCODING_API_KEY="server-fixture")
+    def test_editor_uses_server_key_for_lookup_and_only_renders_browser_key(self):
+        place = self.place(published=True)
+        url = reverse("admin:catalog_place_change", args=[place.pk])
+        page = self.client.get(url)
+        self.assertContains(page, "key=browser-fixture")
+        self.assertNotContains(page, "server-fixture")
+
+        data = self.form_data(url, lat=place.lat, lng=place.lng, _refresh_coordinates_from_address="1")
+        reply = {
+            "status": "OK",
+            "results": [{
+                "types": ["street_address"],
+                "geometry": {
+                    "location": {"lat": self.new_point[0], "lng": self.new_point[1]},
+                    "location_type": "ROOFTOP",
+                },
+            }],
+        }
+        with patch("catalog.repositories.geocoding_repositories.urlopen",
+                   return_value=BytesIO(json.dumps(reply).encode())) as transport:
+            self.post(url, data)
+
+        transport.assert_called_once()
+        query = parse_qs(urlsplit(transport.call_args.args[0]).query)
+        self.assertEqual(query["key"], ["server-fixture"])
+        self.assertEqual(self.reopened_point(place), (*self.new_point, "baku_sabail"))
+        place.refresh_from_db()
+        self.assertEqual((place.lat, place.lng), self.old_point)
 
     def test_changed_address_discards_stale_pin_without_javascript(self):
         place = self.place()

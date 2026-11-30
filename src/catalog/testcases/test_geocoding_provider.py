@@ -21,9 +21,9 @@ def candidate(point=OLD_CITY, types=('street_address',), precision='ROOFTOP', **
     }
 
 
-@override_settings(GOOGLE_MAPS_API_KEY='offline-test')
+@override_settings(GOOGLE_MAPS_API_KEY='offline-test', GOOGLE_MAPS_GEOCODING_API_KEY='')
 class GoogleGeocodingTests(SimpleTestCase):
-    def lookup(self, response, **fields):
+    def lookup(self, response, *, expected_key='offline-test', **fields):
         urlopen = 'catalog.repositories.geocoding_repositories.urlopen'
         if isinstance(response, Exception):
             transport = patch(urlopen, side_effect=response)
@@ -33,12 +33,32 @@ class GoogleGeocodingTests(SimpleTestCase):
         with transport as request:
             result = PlaceGeocodingService.build_default().geocode_location(
                 address='ичери шяхяр', **fields)
+            request.assert_called_once()
             params = parse_qs(urlsplit(request.call_args.args[0]).query)
             self.assertEqual(params['components'], ['country:AZ'])
+            self.assertEqual(params['key'], [expected_key])
         return result
 
     def matches(self, *results, **fields):
         return self.lookup({'status': 'OK', 'results': results}, **fields)
+
+    def test_dedicated_geocoding_key_wins_and_does_not_require_browser_key(self):
+        for browser_key in ('offline-test', ''):
+            with self.subTest(browser_key=browser_key), override_settings(
+                GOOGLE_MAPS_API_KEY=browser_key, GOOGLE_MAPS_GEOCODING_API_KEY='  offline-server  ',
+            ):
+                self.assertEqual(self.matches(candidate(), expected_key='offline-server').reason, 'resolved')
+
+    @override_settings(GOOGLE_MAPS_GEOCODING_API_KEY='  ')
+    def test_blank_geocoding_key_uses_shared_key_for_existing_installations(self):
+        self.assertEqual(self.matches(candidate()).reason, 'resolved')
+
+    @override_settings(GOOGLE_MAPS_API_KEY='')
+    @patch('catalog.repositories.geocoding_repositories.urlopen')
+    def test_missing_keys_leave_the_provider_unconfigured(self, transport):
+        result = PlaceGeocodingService.build_default().geocode_location(address='ичери шяхяр')
+        self.assertEqual(result.reason, 'provider_not_configured')
+        transport.assert_not_called()
 
     def test_selects_only_precise_result_in_either_order(self):
         broad = candidate(CITY_CENTER, ('locality', 'political'), 'APPROXIMATE', partial_match=True)

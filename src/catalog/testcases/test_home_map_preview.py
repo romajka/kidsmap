@@ -7,7 +7,7 @@ from PIL import Image
 from catalog.testcases.utils import create_quality_place
 
 
-@override_settings(GOOGLE_MAPS_API_KEY="map-preview-test")
+@override_settings(GOOGLE_MAPS_API_KEY="map-preview-test", GOOGLE_MAPS_GEOCODING_API_KEY="offline-server")
 class HomeMapPreviewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -28,6 +28,8 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotContains(response, 'rel="preconnect" href="https://maps.googleapis.com"')
                 self.assertNotContains(response, 'rel="preconnect" href="https://maps.gstatic.com"')
                 self.assertContains(response, 'data-home-map-google-src="https://maps.googleapis.com/maps/api/js?')
+                self.assertIn('key=map-preview-test', html)
+                self.assertNotIn('offline-server', html)
                 self.assertLess(html.index('id="home-map-section"'), html.index("data-places-rail"))
                 self.assertLess(html.index("js/home_map_bundle.js"), html.index("</head>"))
                 _, _, map_template = html.partition('<template data-scripts-near=".home-map-toolbar">')
@@ -40,6 +42,14 @@ class HomeMapPreviewTests(TestCase):
                 self.assertIn('data-home-map-provider-css="/static/css/components/google_maps.css"', map_template)
                 self.assertEqual(html.count("css/components/google_maps.css"), 1)
                 self.assertNotContains(response, "output=embed")
+
+    @override_settings(GOOGLE_MAPS_API_KEY="")
+    def test_a_geocoding_only_key_does_not_enable_or_enter_the_browser_sdk(self):
+        for url in ("/", "/ru/catalog/"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertNotContains(response, "offline-server")
+                self.assertNotContains(response, "https://maps.googleapis.com/maps/api/js?")
 
     def test_preview_image_matches_intrinsic_dimensions_and_budget(self):
         path = finders.find("img/baku-map-preview.webp")
