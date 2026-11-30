@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% load i18n static tz catalog_pagination %}
 {% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded-Public.woff2' %}{% endblock %}
+{% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_native_fields.css' %}">{% endblock %}
 {% block navigation_motion %}<style>@view-transition{navigation:none}</style>{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block structured_data %}{% if events_breadcrumbs_json %}<script type="application/ld+json">{{ events_breadcrumbs_json|safe }}</script>{% endif %}{% for schema in afisha_schemas %}<script type="application/ld+json">{{ schema|safe }}</script>{% endfor %}{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/events_landing.css' %}"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}"><link rel="stylesheet" href="{% static 'css/pages/afisha-collections.css' %}">{% include "pages/includes/editorial_styles.html" %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/events_landing.css' %}"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}">{% if events_mode == 'calendar' %}<link rel="stylesheet" href="{% static 'css/pages/afisha-calendar-bundle.css' %}">{% else %}<link rel="stylesheet" href="{% static 'css/pages/afisha-collections.css' %}">{% endif %}{% include "pages/includes/editorial_styles.html" %}
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 {% block content %}

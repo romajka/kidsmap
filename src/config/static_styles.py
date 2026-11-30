@@ -6,7 +6,7 @@ from config.public_scripts import PublicBundleFinder
 
 
 HOME_AFISHA_STYLES = ("components/event_visuals.css", "pages/afisha_shared.css")
-FILTER_CONTROL_STYLES = "components/km_controls.css"
+FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
 FILTER_RANGE_STYLES = "components/km_range_controls.css"
 
 
@@ -16,12 +16,14 @@ class PublicStyleFinder(PublicBundleFinder):
     bundles = {
         "css/components/auth_forms_bundle.css": ("pages/auth_layout.css", "components/auth_forms.css"),
         "css/pages/auth_verify_bundle.css": ("pages/auth_layout.css", "pages/verify_email.css"),
-        "css/components/km_controls_ranges_bundle.css": (FILTER_CONTROL_STYLES, FILTER_RANGE_STYLES),
+        "css/components/km_controls.css": FILTER_CONTROL_STYLES,
+        "css/components/km_controls_ranges_bundle.css": (*FILTER_CONTROL_STYLES, FILTER_RANGE_STYLES),
         "css/components/km_controls_catalog_bundle.css": (
-            FILTER_CONTROL_STYLES, "components/km_catalog_controls.css", FILTER_RANGE_STYLES,
+            *FILTER_CONTROL_STYLES, "components/km_catalog_controls.css", FILTER_RANGE_STYLES,
         ),
         "css/pages/afisha_home.css": HOME_AFISHA_STYLES,
         "css/pages/afisha.css": (*HOME_AFISHA_STYLES, "pages/afisha_routes.css"),
+        "css/pages/afisha-calendar-bundle.css": ("pages/afisha-collections.css", "pages/afisha-calendar.css"),
         "css/pages/place_poster.css": ("components/photo_stack.css", "pages/place_poster_content.css"),
         "css/pages/public_entities.css": ("components/public_detail_shared.css", "pages/public_entity_layout.css"),
     }

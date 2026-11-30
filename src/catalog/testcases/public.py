@@ -1569,7 +1569,9 @@ class TestPublicPagesSmoke(TestCase):
                 "css/pages/faq.css", "img/icon/public-card-symbols.svg",
                 "css/components/photo_stack.css", "css/pages/place_poster.css",
                 "css/components/public_detail_shared.css", "css/pages/public_entities.css",
+                "css/components/km_controls.css", "css/components/km_native_fields.css",
                 "css/components/km_controls_ranges_bundle.css", "css/components/km_controls_catalog_bundle.css",
+                "css/pages/afisha-collections.css", "css/pages/afisha-calendar-bundle.css",
                 "js/home_hero_bundle.js", "js/home_map_bundle.js", "js/place_detail_bundle.js",
                 "js/place_detail_map_bundle.js",
             ):

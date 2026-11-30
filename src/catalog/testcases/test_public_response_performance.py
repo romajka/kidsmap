@@ -19,6 +19,7 @@ from catalog.testcases.utils import create_ready_place
 
 
 SHARED_FILTER_STYLES = "/static/css/components/km_controls.css"
+NATIVE_FIELD_STYLES = "/static/css/components/km_native_fields.css"
 RANGE_FILTER_STYLES = "/static/css/components/km_controls_ranges_bundle.css"
 CATALOG_FILTER_STYLES = "/static/css/components/km_controls_catalog_bundle.css"
 
@@ -145,12 +146,12 @@ class PublicResponsePerformanceTests(TestCase):
         )
         for route, stylesheet in (
             ("home", SHARED_FILTER_STYLES), ("faq_page", SHARED_FILTER_STYLES),
-            ("events_landing", SHARED_FILTER_STYLES), ("specialist_list", RANGE_FILTER_STYLES),
+            ("events_landing", NATIVE_FIELD_STYLES), ("specialist_list", RANGE_FILTER_STYLES),
             ("place_list", CATALOG_FILTER_STYLES), ("place_new", SHARED_FILTER_STYLES),
         ):
             with self.subTest(route=route):
                 response = self.client.get(reverse(route))
-                for candidate in (SHARED_FILTER_STYLES, RANGE_FILTER_STYLES, CATALOG_FILTER_STYLES):
+                for candidate in (SHARED_FILTER_STYLES, NATIVE_FIELD_STYLES, RANGE_FILTER_STYLES, CATALOG_FILTER_STYLES):
                     self.assertContains(response, candidate, count=int(candidate == stylesheet))
 
         for stylesheet, has_ranges, has_catalog_controls in (
@@ -166,6 +167,12 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertEqual(".results-view-mode" in styles, has_catalog_controls)
                 self.assertEqual(".mobile-quick-filter" in styles, has_catalog_controls)
                 self.assertIn(".km-location-tree", styles)
+
+        native = Path(finders.find(NATIVE_FIELD_STYLES.removeprefix("/static/"))).read_text(encoding="utf-8")
+        self.assertIn("select.events-filter-select", native)
+        self.assertIn("font-size: 16px !important", native)
+        self.assertNotIn(".km-location-tree", native)
+        self.assertNotIn(".kmr-host", native)
 
     def assert_entry_form_cascade(self, response, shared_css, entry_css):
         self.assertContains(response, entry_css, count=1)

@@ -1,0 +1,78 @@
+/* Shared native select, filter label and mobile field styles. */
+
+/* Shared public styles for dropdowns, selects, rating pills and filter actions. */
+
+:root {
+  --kmc-green: #167a3f;
+  --kmc-green-deep: #0e5f30;
+  --kmc-green-soft: #e9f6ee;
+  --kmc-mint: #4cc38a;
+  --kmc-rail: #e3ece6;
+  --kmc-line: #dbe7df;
+  --kmc-ink: #1d2b23;
+  --kmc-muted: #6a7d71;
+  --kmc-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --kmc-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --kmc-pop-shadow: 0 1px 2px rgba(17, 54, 33, 0.06), 0 12px 28px -6px rgba(17, 54, 33, 0.18), 0 28px 48px -24px rgba(17, 54, 33, 0.22);
+}
+
+/* Native selects that are shown to users get the same chevron and feel. */
+html body :is(select.filter-select, select.km-filter-select, select.events-filter-select, .org-directory-search select):not(.km-visually-hidden):not(.visually-hidden):not([aria-hidden="true"]):not([hidden]):not([multiple]) {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  padding-right: 40px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f7567' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  background-size: 16px 16px !important;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.22s ease !important;
+}
+
+html body :is(select.filter-select, select.km-filter-select, select.events-filter-select, .org-directory-search select):not([aria-hidden="true"]):hover {
+  border-color: #a9d4b8 !important;
+}
+
+html body :is(select.filter-select, select.km-filter-select, select.events-filter-select, .org-directory-search select):not([aria-hidden="true"]):focus-visible {
+  outline: none !important;
+  border-color: var(--kmc-green) !important;
+  box-shadow: 0 0 0 4px rgba(22, 122, 63, 0.14) !important;
+}
+
+/* Desktop applies filters live: keep Apply hidden there. */
+
+/* ============ Icons ============ */
+
+:root {
+  /* One reset icon everywhere (rotate-ccw outline). Also replaces the old .icon-reset::before glyph. */
+  --km-ico-reset: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E");
+}
+
+/* Filter labels: every icon the same size, weight and centre line. */
+html body :is(.filters, .km-filters-panel, .km-specialist-filters, .events-filters, .org-directory-search) :is(label, legend, .range-filter-head > label, .filter-rating-head > *, .km-filter-title > *):not(#kmc-a) > .material-symbols-rounded {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 7px 0 0 !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+  color: var(--kmc-green) !important;
+  font-variation-settings: "FILL" 0, "wght" 450, "GRAD" 0, "opsz" 20 !important;
+  overflow: visible !important;
+  transform: none !important;
+}
+
+/* ============ Reduced motion ============ */
+
+/* ============ Prevent focus zoom on phones ============ */
+
+/* iOS Safari zooms the page into any field under 16px; keep every field at 16px on phones. */
+@media (max-width: 760px) {
+  html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]), select, textarea):not(#kmc-a) {
+    font-size: 16px !important;
+  }
+}

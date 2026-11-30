@@ -112,6 +112,19 @@ class AfishaDataTests(TestCase):
         self.assertContains(listing, 'data-km-timer')
         self.assertContains(listing, 'data-event-card')
 
+    def test_afisha_loads_native_fields_and_only_the_active_view_styles(self):
+        listing = self.client.get('/ru/afisha/')
+        calendar = self.client.get('/ru/afisha/', {'view': 'calendar'})
+
+        for response in (listing, calendar):
+            self.assertContains(response, '/static/css/components/km_native_fields.css', count=1)
+            self.assertNotContains(response, '/static/css/components/km_controls.css')
+        self.assertContains(listing, '/static/css/pages/afisha-collections.css', count=1)
+        self.assertNotContains(listing, '/static/css/pages/afisha-calendar-bundle.css')
+        self.assertContains(calendar, '/static/css/pages/afisha-calendar-bundle.css', count=1)
+        self.assertNotContains(calendar, '/static/css/pages/afisha-collections.css')
+        self.assertContains(calendar, 'data-km-calendar')
+
     def test_home_map_without_events_loads_only_the_shared_visuals(self):
         create_quality_place(name_az='Afisha map style QA', lat=40.4, lng=49.8)
 
