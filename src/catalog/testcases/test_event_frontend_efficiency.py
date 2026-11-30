@@ -14,6 +14,7 @@ class EventFrontendEfficiencyTests(SimpleTestCase):
             'django.template.loaders.filesystem.Loader'], libraries={
                 'i18n': 'django.templatetags.i18n', 'static': 'django.templatetags.static',
                 'tz': 'django.templatetags.tz', 'catalog_i18n': 'catalog.templatetags.catalog_i18n',
+                'catalog_pagination': 'catalog.templatetags.catalog_pagination',
                 'event_editorial': 'catalog.templatetags.event_editorial'})
         now = timezone.now()
         self.event = SimpleNamespace(pk=123, name_i18n='Event title', name_az='Event title', name_ru='Event title',
