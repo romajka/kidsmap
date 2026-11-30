@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 NOW = datetime.fromisoformat('2026-11-18T12:00:00+04:00')
 
 
-def seed(output):
+def seed(output, *, hero_gallery=False):
     from django.conf import settings
     from django.contrib.auth import get_user_model
     from django.core.files.base import ContentFile
@@ -20,11 +20,21 @@ def seed(output):
     from django.urls import reverse
     from django.utils.translation import override
 
-    from catalog.models import Event, SiteSettings, Specialist
+    from catalog.models import Event, SiteGalleryImage, SiteSettings, Specialist
     from catalog.testcases.utils import create_ready_place
 
     def photo(path):
         return ContentFile((ROOT / 'static/img' / path).read_bytes(), name=Path(path).name)
+
+    if hero_gallery:
+        for index, image in enumerate((
+            'guides/choice-judo.webp', 'guides/choice-gallery.webp', 'guides/parks-hero-small.webp',
+        ), start=1):
+            SiteGalleryImage.objects.create(
+                placement=SiteGalleryImage.PLACEMENT_HOME_HERO, image=photo(image),
+                title_az=f'Foto {index}', title_ru=f'Фотография {index}', title_en=f'Photo {index}',
+                order=index, is_active=True,
+            )
 
     user = get_user_model().objects.create_user(
         username='visual-parent', email='visual-parent@example.invalid', first_name='Анна', last_name='Тестова',
@@ -106,6 +116,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('port', type=int)
     parser.add_argument('manifest', type=Path)
+    parser.add_argument('--hero-gallery', action='store_true')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import django
@@ -119,7 +130,7 @@ def main():
         if not settings.TESTING or connection.vendor != 'sqlite' or Path(connection.settings_dict['NAME']).exists():
             raise RuntimeError('A fresh local disposable SQLite database is required.')
         call_command('migrate', interactive=False, verbosity=0)
-        seed(args.manifest)
+        seed(args.manifest, hero_gallery=args.hero_gallery)
         call_command('runserver', f'127.0.0.1:{args.port}', use_reloader=False, insecure_serving=True)
 
 

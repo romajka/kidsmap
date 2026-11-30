@@ -5,6 +5,7 @@ const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
 const { ROUTES, scan, proveImageAltGate, gatedFindings } = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
+const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
 const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 400_000 };
 const iconFontBudgets = {
@@ -172,6 +173,23 @@ async function capture(browser, fixture, origin, name, route, width, output, men
   }
 }
 
+async function checkHomepageLocales(browser, fixture, origin) {
+  const routes = new Map([...fixture.routes, ...fixture.coverage_routes]);
+  for (const language of ['az', 'ru', 'en']) {
+    const route = routes.get(`home-${language}`);
+    assert(route, `Missing homepage fixture for ${language}`);
+    for (const width of [390, 1440]) {
+      const local = await context(browser, origin);
+      try {
+        await checkFirstScreen(await local.newPage(), origin + route, width);
+        console.log(`Checked homepage gallery and deferred map for ${language} at ${width}px`);
+      } finally {
+        await local.close();
+      }
+    }
+  }
+}
+
 async function main() {
   const [manifest, origin, output, mode] = process.argv.slice(2);
   const fixture = JSON.parse(fs.readFileSync(manifest, 'utf8'));
@@ -181,6 +199,10 @@ async function main() {
   };
   const browser = await chromium.launch({ headless: true, args: ['--disable-webgl', '--disable-gpu', '--force-color-profile=srgb'] });
   try {
+    if (mode === 'home-first-screen') {
+      await checkHomepageLocales(browser, fixture, origin);
+      return;
+    }
     const routes = options.cssCoverage ? [...fixture.routes, ...fixture.coverage_routes] : fixture.routes;
     for (const [name, route] of routes) {
       if (options.axeOnly && !ROUTES.has(name)) continue;
@@ -198,7 +220,7 @@ async function main() {
     await browser.close();
     if (options.cssCoverage) {
       writeCoverage(output, options.cssCoverage);
-    } else {
+    } else if (mode !== 'home-first-screen') {
       fs.writeFileSync(path.join(output, '..', 'accessibility.json'), JSON.stringify(options.accessibility, null, 2) + '\n');
     }
   }

@@ -58,6 +58,8 @@ def capture(output, mode, measure_lighthouse):
     ):
         manifest = Path(fixture_dir) / 'visual-fixture.json'
         command = [sys.executable, '-u', str(HERE / 'serve.py'), str(port), str(manifest)]
+        if mode == 'home-first-screen':
+            command.append('--hero-gallery')
         with subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT) as server:
             try:
                 wait_for_server(origin, server)
@@ -127,13 +129,16 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--axe-only', action='store_true', help='Run the mobile accessibility checks.')
     mode.add_argument('--lighthouse-only', action='store_true', help='Run mobile Lighthouse without screenshots.')
-    mode.add_argument('--css-coverage', action='store_true', help='Record public styles not exercised by the browser fixtures.')
+    mode.add_argument('--css-coverage', action='store_true',
+                      help='Record public styles not exercised by the browser fixtures.')
+    mode.add_argument('--home-first-screen', action='store_true',
+                      help='Check the homepage photo gallery and deferred map on all three locales.')
     parser.add_argument('--measure-lighthouse', action='store_true', help='Measure Lighthouse before setting limits.')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.update and os.getenv('CI'):
         parser.error('Snapshot updates are disabled in CI.')
-    if args.update and (args.axe_only or args.lighthouse_only or args.css_coverage):
+    if args.update and (args.axe_only or args.lighthouse_only or args.css_coverage or args.home_first_screen):
         parser.error('--update requires screenshot captures.')
     if args.measure_lighthouse and (not args.lighthouse_only or os.getenv('CI')):
         parser.error('--measure-lighthouse requires a local --lighthouse-only run.')
@@ -146,7 +151,7 @@ def main():
     print(f'Visual evidence: {output}', flush=True)
     selected_mode = (
         'axe-only' if args.axe_only else 'lighthouse-only' if args.lighthouse_only
-        else 'css-coverage' if args.css_coverage else 'all'
+        else 'css-coverage' if args.css_coverage else 'home-first-screen' if args.home_first_screen else 'all'
     )
     capture(output, selected_mode, args.measure_lighthouse)
     if selected_mode != 'all':
