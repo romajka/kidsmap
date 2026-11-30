@@ -202,7 +202,7 @@
                 aria-controls="district-tree-dropdown"
               >
                 <span class="km-tree-trigger-text">
-                  {% if language == "az" %}Region / rayon{% elif language == "en" %}Region / district{% else %}{% trans "Регион / район" %}{% endif %}
+                  {% translate "Регион / район" context "Catalog filters panel" %}
                 </span>
               </button>
               <div
@@ -327,7 +327,7 @@
         <button class="km-btn-apply btn icon-btn icon-search icon-only-btn" type="submit" aria-label="{% translate "Применить" context "Place catalog" %}">
           {% include "catalog/includes/km_icon.html" with name="check" %}
           <span class="filter-submit-label">{% translate "Применить" context "Place catalog" %}</span>
-          <span class="visually-hidden">{% if language == "az" %}Axtar{% elif language == "en" %}Search{% else %}{% trans "Поиск" %}{% endif %}</span>
+          <span class="visually-hidden">{% translate "Поиск" context "Catalog filters panel" %}</span>
         </button>
         <a class="km-btn-reset link-btn icon-btn icon-reset" href="{% if is_new_page %}{% url 'place_new' %}{% else %}{% url 'place_list' %}{% endif %}">
           <span class="km-ico-reset" aria-hidden="true"></span>

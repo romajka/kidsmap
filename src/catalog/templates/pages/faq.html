@@ -111,7 +111,7 @@
         </a>
         <a href="#faq-form" class="faq-toc-link" style="margin-top: 6px; border-top: 1px solid #eef1f1; color: #136f38;">
           <span class="material-symbols-rounded" style="font-size: 19px;">forum</span>
-          <span>{% if request.LANGUAGE_CODE == 'az' %}Sual verin{% elif request.LANGUAGE_CODE == 'en' %}Ask question{% else %}Задать вопрос{% endif %}</span>
+          <span>{% translate "Задать вопрос" context "FAQ sections" %}</span>
         </a>
       </div>
 
@@ -295,7 +295,7 @@
       <section id="sec-owners" class="faq-section" data-group="owners">
         <div class="faq-section-head">
           <span class="faq-section-icon material-symbols-rounded">storefront</span>
-          <h2>{% if request.LANGUAGE_CODE == 'az' %}Məkan sahiblərinə{% elif request.LANGUAGE_CODE == 'en' %}For place owners{% else %}Владельцам мест{% endif %}</h2>
+          <h2>{% translate "Владельцам мест" context "FAQ sections" %}</h2>
           <span class="faq-section-badge">3</span>
         </div>
 

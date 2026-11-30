@@ -9,7 +9,7 @@
     <span class="km-ev-card__shade"></span>
     <span class="km-ev-card__stamp{% if facts.long %} km-ev-card__stamp--range{% endif %}">
       {% if facts.long %}
-        <span class="km-ev-card__stamp-top">{% if language == 'az' %}son gün{% elif language == 'en' %}until{% else %}до{% endif %}</span>
+        <span class="km-ev-card__stamp-top">{% translate "до" context "Event listing card" %}</span>
         <b>{{ event.end_datetime|date:'j' }}</b><span>{{ event.end_datetime|date:'b'|cut:'.' }}</span>
       {% else %}
         <span class="km-ev-card__stamp-top">{{ event.start_datetime|date:'D' }}</span>
@@ -17,61 +17,61 @@
       {% endif %}
     </span>
     <span class="km-ev-card__chips">
-      {% if facts.phase == 'running' %}<span class="km-ev-chip km-ev-chip--live"><i aria-hidden="true"></i>{% if language == 'az' %}İndi{% elif language == 'en' %}Live{% else %}Идёт{% endif %}</span>
-      {% elif facts.when == 'today' %}<span class="km-ev-chip km-ev-chip--hot">{% if language == 'az' %}Bu gün{% elif language == 'en' %}Today{% else %}Сегодня{% endif %}</span>
-      {% elif facts.when == 'tomorrow' %}<span class="km-ev-chip km-ev-chip--warm">{% if language == 'az' %}Sabah{% elif language == 'en' %}Tomorrow{% else %}Завтра{% endif %}</span>
-      {% elif facts.when == 'weekend' %}<span class="km-ev-chip km-ev-chip--warm">{% if language == 'az' %}Həftəsonu{% elif language == 'en' %}Weekend{% else %}Выходные{% endif %}</span>{% endif %}
-      {% if facts.phase == 'ended' and event.occurrence_state != 'cancelled' %}<span class="km-ev-chip km-ev-chip--off">{% if language == 'az' %}Başa çatıb{% elif language == 'en' %}Ended{% else %}Завершено{% endif %}</span>{% endif %}
-      {% if event.occurrence_state == 'rescheduled' %}<span class="km-ev-chip km-ev-chip--warm">{% if language == 'az' %}Vaxtı dəyişib{% elif language == 'en' %}Rescheduled{% else %}Перенесено{% endif %}</span>{% endif %}
+      {% if facts.phase == 'running' %}<span class="km-ev-chip km-ev-chip--live"><i aria-hidden="true"></i>{% translate "Идёт" context "Event listing card" %}</span>
+      {% elif facts.when == 'today' %}<span class="km-ev-chip km-ev-chip--hot">{% translate "Сегодня" context "Event listing card" %}</span>
+      {% elif facts.when == 'tomorrow' %}<span class="km-ev-chip km-ev-chip--warm">{% translate "Завтра" context "Event listing card" %}</span>
+      {% elif facts.when == 'weekend' %}<span class="km-ev-chip km-ev-chip--warm">{% translate "Выходные" context "Event listing card" %}</span>{% endif %}
+      {% if facts.phase == 'ended' and event.occurrence_state != 'cancelled' %}<span class="km-ev-chip km-ev-chip--off">{% translate "Завершено" context "Event listing card" %}</span>{% endif %}
+      {% if event.occurrence_state == 'rescheduled' %}<span class="km-ev-chip km-ev-chip--warm">{% translate "Перенесено" context "Event listing card" %}</span>{% endif %}
     </span>
-    {% if event.language_list %}<span class="km-ev-card__langs" title="{% for item in event.language_list %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"><span class="material-symbols-rounded" aria-hidden="true">translate</span>{% for item in event.language_list %}<b>{{ item.short }}</b>{% endfor %}<span class="visually-hidden">{% if language == 'az' %}Dil{% elif language == 'en' %}Language{% else %}Язык{% endif %}: {% for item in event.language_list %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></span>{% endif %}
-    <span class="km-ev-card__price{% if event.is_free %} is-free{% endif %}">{% if event.is_free %}{% if language == 'az' %}Pulsuz{% elif language == 'en' %}Free{% else %}Бесплатно{% endif %}{% elif event.price_display %}{{ event.price_display }}{% else %}{% if language == 'az' %}Qiyməti dəqiqləşdirin{% elif language == 'en' %}Ask about price{% else %}Уточните цену{% endif %}{% endif %}</span>
+    {% if event.language_list %}<span class="km-ev-card__langs" title="{% for item in event.language_list %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"><span class="material-symbols-rounded" aria-hidden="true">translate</span>{% for item in event.language_list %}<b>{{ item.short }}</b>{% endfor %}<span class="visually-hidden">{% translate "Язык" context "Event listing card" %}: {% for item in event.language_list %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></span>{% endif %}
+    <span class="km-ev-card__price{% if event.is_free %} is-free{% endif %}">{% if event.is_free %}{% translate "Бесплатно" context "Event listing card" %}{% elif event.price_display %}{{ event.price_display }}{% else %}{% translate "Уточните цену" context "Event listing card" %}{% endif %}</span>
   </a>
 
   {% if event.occurrence_state == 'cancelled' %}
-    <span class="km-ev-card__cancelled"><span class="material-symbols-rounded" aria-hidden="true">event_busy</span>{% if language == 'az' %}Ləğv edilib{% elif language == 'en' %}Cancelled{% else %}Отменено{% endif %}</span>
+    <span class="km-ev-card__cancelled"><span class="material-symbols-rounded" aria-hidden="true">event_busy</span>{% translate "Отменено" context "Event listing card" %}</span>
   {% endif %}
   <div class="km-ev-card__body">
-    <p class="km-ev-card__rowdate{% if facts.phase == 'running' %} is-live{% elif facts.when == 'today' %} is-today{% endif %}">{% if facts.phase == 'running' and not group.multi %}<i class="km-ev-card__live-dot" aria-hidden="true"></i>{% if language == 'az' %}İndi gedir{% elif language == 'en' %}On now{% else %}Идёт сейчас{% endif %} · {% if facts.long %}{% if language == 'az' %}son gün{% elif language == 'en' %}until{% else %}до{% endif %} {% day_month event.end_datetime language %}{% else %}{% if language == 'az' %}{{ event.end_datetime|date:'H:i' }}-dək{% elif language == 'en' %}until {{ event.end_datetime|date:'H:i' }}{% else %}до {{ event.end_datetime|date:'H:i' }}{% endif %}{% endif %}{% elif facts.long %}{% day_month event.start_datetime language %} – {% day_month event.end_datetime language %}{% else %}{% if facts.when == 'today' %}{% if language == 'az' %}Bu gün{% elif language == 'en' %}Today{% else %}Сегодня{% endif %}{% elif facts.when == 'tomorrow' %}{% if language == 'az' %}Sabah{% elif language == 'en' %}Tomorrow{% else %}Завтра{% endif %}{% else %}{% day_month event.start_datetime language %}{% endif %} · {% if group.multi %}{% sessions_label group.sessions|length language %}{% else %}{{ event.start_datetime|date:'H:i' }}–{{ event.end_datetime|date:'H:i' }}{% endif %}{% endif %}</p>
+    <p class="km-ev-card__rowdate{% if facts.phase == 'running' %} is-live{% elif facts.when == 'today' %} is-today{% endif %}">{% if facts.phase == 'running' and not group.multi %}<i class="km-ev-card__live-dot" aria-hidden="true"></i>{% translate "Идёт сейчас" context "Event listing card" %} · {% if facts.long %}{% translate "до" context "Event listing card" %} {% day_month event.end_datetime language %}{% else %}{% if language == 'az' %}{{ event.end_datetime|date:'H:i' }}-dək{% elif language == 'en' %}until {{ event.end_datetime|date:'H:i' }}{% else %}до {{ event.end_datetime|date:'H:i' }}{% endif %}{% endif %}{% elif facts.long %}{% day_month event.start_datetime language %} – {% day_month event.end_datetime language %}{% else %}{% if facts.when == 'today' %}{% translate "Сегодня" context "Event listing card" %}{% elif facts.when == 'tomorrow' %}{% translate "Завтра" context "Event listing card" %}{% else %}{% day_month event.start_datetime language %}{% endif %} · {% if group.multi %}{% sessions_label group.sessions|length language %}{% else %}{{ event.start_datetime|date:'H:i' }}–{{ event.end_datetime|date:'H:i' }}{% endif %}{% endif %}</p>
     <p class="km-ev-card__when">
       <span class="material-symbols-rounded" aria-hidden="true">{% if facts.long %}date_range{% else %}schedule{% endif %}</span>
       {% if facts.long %}
         <span>{{ event.start_datetime|date:'j b'|cut:'.' }} – {{ event.end_datetime|date:'j b'|cut:'.' }}</span>
       {% else %}
-        <span>{% if group.multi %}{% if facts.when == 'today' %}{% if language == 'az' %}Bu gün{% elif language == 'en' %}Today{% else %}Сегодня{% endif %}{% elif facts.when == 'tomorrow' %}{% if language == 'az' %}Sabah{% elif language == 'en' %}Tomorrow{% else %}Завтра{% endif %}{% else %}{{ event.start_datetime|date:'D, j b'|cut:'.' }}{% endif %} · {% sessions_label group.sessions|length language %}</span>{% else %}<span>{% if facts.when == 'today' %}{% if language == 'az' %}Bu gün{% elif language == 'en' %}Today{% else %}Сегодня{% endif %}{% elif facts.when == 'tomorrow' %}{% if language == 'az' %}Sabah{% elif language == 'en' %}Tomorrow{% else %}Завтра{% endif %}{% else %}{{ event.start_datetime|date:'D, j b'|cut:'.' }}{% endif %} · <time datetime="{{ event.start_datetime|date:'c' }}">{{ event.start_datetime|date:'H:i' }}</time>–<time datetime="{{ event.end_datetime|date:'c' }}">{{ event.end_datetime|date:'H:i' }}</time></span>{% endif %}
+        <span>{% if group.multi %}{% if facts.when == 'today' %}{% translate "Сегодня" context "Event listing card" %}{% elif facts.when == 'tomorrow' %}{% translate "Завтра" context "Event listing card" %}{% else %}{{ event.start_datetime|date:'D, j b'|cut:'.' }}{% endif %} · {% sessions_label group.sessions|length language %}</span>{% else %}<span>{% if facts.when == 'today' %}{% translate "Сегодня" context "Event listing card" %}{% elif facts.when == 'tomorrow' %}{% translate "Завтра" context "Event listing card" %}{% else %}{{ event.start_datetime|date:'D, j b'|cut:'.' }}{% endif %} · <time datetime="{{ event.start_datetime|date:'c' }}">{{ event.start_datetime|date:'H:i' }}</time>–<time datetime="{{ event.end_datetime|date:'c' }}">{{ event.end_datetime|date:'H:i' }}</time></span>{% endif %}
       {% endif %}
     </p>
     <h3 class="km-ev-card__title"><a href="{{ event.get_absolute_url }}">{{ event.name_i18n }}</a>{% include 'catalog/includes/event_title_fallback.html' %}</h3>
     <p class="km-ev-card__meta">
       <span class="km-ev-card__cat">{{ event.get_category_display }}</span>
-      {% if event.age_display %}<span><span class="material-symbols-rounded" aria-hidden="true">child_care</span>{{ event.age_display }} {% if language == 'az' %}yaş{% elif language == 'en' %}y.o.{% else %}лет{% endif %}</span>{% endif %}
+      {% if event.age_display %}<span><span class="material-symbols-rounded" aria-hidden="true">child_care</span>{{ event.age_display }} {% translate "лет" context "Event listing card" %}</span>{% endif %}
       {% if event.language_list %}<span class="km-ev-lang" title="{% for item in event.language_list %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"><span class="material-symbols-rounded" aria-hidden="true">record_voice_over</span>{% if event.language_list|length == 1 %}{{ event.language_list.0.name }}{% else %}{% for item in event.language_list %}<b>{{ item.short }}</b>{% endfor %}{% endif %}</span>{% endif %}
     </p>
     {% if event.event_format == 'online' %}
-      <p class="km-ev-card__place"><span class="material-symbols-rounded" aria-hidden="true">videocam</span>{% if language == 'az' %}Onlayn{% elif language == 'en' %}Online{% else %}Онлайн{% endif %}</p>
+      <p class="km-ev-card__place"><span class="material-symbols-rounded" aria-hidden="true">videocam</span>{% translate "Онлайн" context "Event listing card" %}</p>
     {% elif event.public_venue.address %}
       <p class="km-ev-card__place"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ event.public_venue.address|truncatechars:52 }}</p>
     {% endif %}
 
     {% if group.multi %}
-      <ul class="km-ev-card__times" aria-label="{% if language == 'az' %}Seanslar{% elif language == 'en' %}Showtimes{% else %}Сеансы{% endif %}">
+      <ul class="km-ev-card__times" aria-label="{% translate "Сеансы" context "Event listing card" %}">
         {% for session in group.sessions %}<li><a class="km-ev-time{% if session.ended %} is-ended{% endif %}" href="{{ session.url }}"><time datetime="{{ session.start|date:'c' }}">{{ session.start|date:'H:i' }}</time></a></li>{% endfor %}
       </ul>
     {% endif %}
-    {% if event.age_display %}<span class="km-ev-card__age">{{ event.age_display }} {% if language == 'az' %}yaş{% elif language == 'en' %}y.o.{% else %}лет{% endif %}</span>{% endif %}
+    {% if event.age_display %}<span class="km-ev-card__age">{{ event.age_display }} {% translate "лет" context "Event listing card" %}</span>{% endif %}
     <div class="km-ev-card__foot">
-      {% if event.is_free or event.price_display %}<span class="km-ev-card__rowprice{% if event.is_free %} is-free{% endif %}">{% if event.is_free %}{% if language == 'az' %}Pulsuz{% elif language == 'en' %}Free{% else %}Бесплатно{% endif %}{% else %}{{ event.price_display }}{% endif %}</span>{% endif %}
+      {% if event.is_free or event.price_display %}<span class="km-ev-card__rowprice{% if event.is_free %} is-free{% endif %}">{% if event.is_free %}{% translate "Бесплатно" context "Event listing card" %}{% else %}{{ event.price_display }}{% endif %}</span>{% endif %}
       {% include 'catalog/includes/event_timer.html' with variant='card' %}
     </div>
 
     <div class="km-ev-card__actions">
       {% if event.occurrence_state != 'cancelled' and facts.phase != 'ended' and event.registration.url %}
         {% include 'catalog/includes/event_registration.html' with registration_class='km-ev-btn km-ev-btn--primary' %}
-        <a class="km-ev-btn km-ev-btn--ghost" href="{{ event.get_absolute_url }}">{% if language == 'az' %}Ətraflı{% elif language == 'en' %}Details{% else %}Подробнее{% endif %}</a>
+        <a class="km-ev-btn km-ev-btn--ghost" href="{{ event.get_absolute_url }}">{% translate "Подробнее" context "Event listing card" %}</a>
       {% else %}
-        <a class="km-ev-btn km-ev-btn--primary" href="{{ event.get_absolute_url }}">{% if language == 'az' %}Ətraflı{% elif language == 'en' %}Details{% else %}Подробнее{% endif %}</a>
+        <a class="km-ev-btn km-ev-btn--primary" href="{{ event.get_absolute_url }}">{% translate "Подробнее" context "Event listing card" %}</a>
       {% endif %}
-      <a class="km-ev-btn km-ev-btn--ghost km-ev-btn--reviews" data-event-reviews="{{ event.pk }}" href="{{ event.get_absolute_url }}#event-reviews">{% if language == 'az' %}Rəylər{% elif language == 'en' %}Reviews{% else %}Отзывы{% endif %}</a>
+      <a class="km-ev-btn km-ev-btn--ghost km-ev-btn--reviews" data-event-reviews="{{ event.pk }}" href="{{ event.get_absolute_url }}#event-reviews">{% translate "Отзывы" context "Event listing card" %}</a>
     </div>
   </div>
 </article>

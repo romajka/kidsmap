@@ -3,7 +3,7 @@
 <section class="home-places-rail" data-places-rail aria-labelledby="home-rail-title">
   <div class="home-rail-heading">
     <div>
-      <h2 id="home-rail-title">{% if request.LANGUAGE_CODE == 'az' %}Növbəti sevimli məkanınız{% elif request.LANGUAGE_CODE == 'en' %}Their next favourite place{% else %}Ваше следующее любимое место{% endif %}</h2>
+      <h2 id="home-rail-title">{% translate "Ваше следующее любимое место" context "Homepage places rail" %}</h2>
     </div>
     <div class="home-rail-controls">
       <a class="home-rail-catalog-link" href="{% url 'place_list' %}">
@@ -24,12 +24,12 @@
         </button>
       </div>
       <button type="button" class="home-rail-toggle" data-rail-toggle hidden aria-controls="home-rail-viewport"
-        data-pause-label="{% if request.LANGUAGE_CODE == 'az' %}Dayandır{% elif request.LANGUAGE_CODE == 'en' %}Pause{% else %}Пауза{% endif %}"
-        data-resume-label="{% if request.LANGUAGE_CODE == 'az' %}Davam et{% elif request.LANGUAGE_CODE == 'en' %}Resume{% else %}Продолжить{% endif %}">
+        data-pause-label="{% translate "Пауза" context "Homepage places rail" %}"
+        data-resume-label="{% translate "Продолжить" context "Homepage places rail" %}">
         <span class="home-rail-toggle-badge" aria-hidden="true">
           <span data-rail-toggle-icon>Ⅱ</span>
         </span>
-        <span data-rail-toggle-label>{% if request.LANGUAGE_CODE == 'az' %}Dayandır{% elif request.LANGUAGE_CODE == 'en' %}Pause{% else %}Пауза{% endif %}</span>
+        <span data-rail-toggle-label>{% translate "Пауза" context "Homepage places rail" %}</span>
       </button>
     </div>
   </div>
@@ -63,7 +63,7 @@
               <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
             </svg>
           </span>
-          <span class="home-benefit-text">{% if request.LANGUAGE_CODE == 'az' %}Uşaqlar üçün məkanlar{% elif request.LANGUAGE_CODE == 'en' %}Places for children{% else %}Места для детей{% endif %}</span>
+          <span class="home-benefit-text">{% translate "Места для детей" context "Homepage places rail" %}</span>
         </li>
         <li class="home-benefit-item">
           <span class="home-benefit-icon" aria-hidden="true">
@@ -71,7 +71,7 @@
               <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
             </svg>
           </span>
-          <span class="home-benefit-text">{% if request.LANGUAGE_CODE == 'az' %}Kateqoriya, yaş və rayon filtrləri{% elif request.LANGUAGE_CODE == 'en' %}Filters by category, age and district{% else %}Фильтры по категории, возрасту и району{% endif %}</span>
+          <span class="home-benefit-text">{% translate "Фильтры по категории, возрасту и району" context "Homepage places rail" %}</span>
         </li>
         <li class="home-benefit-item">
           <span class="home-benefit-icon" aria-hidden="true">
@@ -79,7 +79,7 @@
               <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
             </svg>
           </span>
-          <span class="home-benefit-text">{% if request.LANGUAGE_CODE == 'az' %}Zəng və WhatsApp-a birbaşa keçid{% elif request.LANGUAGE_CODE == 'en' %}Quick connect via phone and WhatsApp{% else %}Быстрый переход к телефону и WhatsApp{% endif %}</span>
+          <span class="home-benefit-text">{% translate "Быстрый переход к телефону и WhatsApp" context "Homepage places rail" %}</span>
         </li>
         <li class="home-benefit-item">
           <span class="home-benefit-icon" aria-hidden="true">
@@ -87,7 +87,7 @@
               <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
             </svg>
           </span>
-          <span class="home-benefit-text">{% if request.LANGUAGE_CODE == 'az' %}Telefonda və kompüterdə rahat{% elif request.LANGUAGE_CODE == 'en' %}Convenient on mobile and desktop{% else %}Удобно на телефоне и компьютере{% endif %}</span>
+          <span class="home-benefit-text">{% translate "Удобно на телефоне и компьютере" context "Homepage places rail" %}</span>
         </li>
         <li class="home-benefit-item">
           <span class="home-benefit-icon" aria-hidden="true">
@@ -95,7 +95,7 @@
               <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
             </svg>
           </span>
-          <span class="home-benefit-text">{% if request.LANGUAGE_CODE == 'az' %}İdman, təhsil, yaradıcılıq və əyləncə{% elif request.LANGUAGE_CODE == 'en' %}Sports, education, arts and recreation{% else %}Спорт, образование, творчество и развлечения{% endif %}</span>
+          <span class="home-benefit-text">{% translate "Спорт, образование, творчество и развлечения" context "Homepage places rail" %}</span>
         </li>
         <li class="home-benefit-item">
           <span class="home-benefit-icon" aria-hidden="true">
@@ -103,7 +103,7 @@
               <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
             </svg>
           </span>
-          <span class="home-benefit-text">{% if request.LANGUAGE_CODE == 'az' %}Yeni məkanlar müntəzəm əlavə olunur{% elif request.LANGUAGE_CODE == 'en' %}New places added regularly{% else %}Новые места регулярно добавляются{% endif %}</span>
+          <span class="home-benefit-text">{% translate "Новые места регулярно добавляются" context "Homepage places rail" %}</span>
         </li>
       </ul>
     </div>

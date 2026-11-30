@@ -7,14 +7,14 @@
   data-temporary-event-timer
   data-temporary-start="{% if event.start_datetime %}{{ event.start_datetime|date:'c' }}{% endif %}"
   data-temporary-end="{% if event.end_datetime %}{{ event.end_datetime|date:'c' }}{% endif %}"
-  data-label-upcoming="{% if language == 'az' %}Başlamasına{% elif language == 'en' %}Starts in{% else %}До начала{% endif %}"
-  data-label-running="{% if language == 'az' %}Tədbir hazırda keçirilir{% elif language == 'en' %}Event is happening now{% else %}Мероприятие идёт сейчас{% endif %}"
-  data-label-ending="{% if language == 'az' %}Bitməsinə{% elif language == 'en' %}Ends in{% else %}До окончания{% endif %}"
-  data-label-ended="{% if language == 'az' %}Başa çatıb{% elif language == 'en' %}Ended{% else %}Завершено{% endif %}"
-  data-label-days="{% if language == 'az' %}gün{% elif language == 'en' %}days{% else %}дн.{% endif %}"
-  data-label-hours="{% if language == 'az' %}saat{% elif language == 'en' %}hours{% else %}ч{% endif %}"
-  data-label-minutes="{% if language == 'az' %}dəq{% elif language == 'en' %}min{% else %}мин{% endif %}"
-  data-label-seconds="{% if language == 'az' %}san{% elif language == 'en' %}sec{% else %}сек{% endif %}"
+  data-label-upcoming="{% translate "До начала" context "Event countdown badge" %}"
+  data-label-running="{% translate "Мероприятие идёт сейчас" context "Event countdown badge" %}"
+  data-label-ending="{% translate "До окончания" context "Event countdown badge" %}"
+  data-label-ended="{% translate "Завершено" context "Event countdown badge" %}"
+  data-label-days="{% translate "дн." context "Event countdown badge" %}"
+  data-label-hours="{% translate "ч" context "Event countdown badge" %}"
+  data-label-minutes="{% translate "мин" context "Event countdown badge" %}"
+  data-label-seconds="{% translate "сек" context "Event countdown badge" %}"
 >
   <span class="temporary-event-badge__icon" aria-hidden="true">
     <!-- Hourglass SVG for upcoming countdown -->
