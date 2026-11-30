@@ -5,7 +5,8 @@ from django.core.cache import cache
 from django.test import Client, TransactionTestCase, override_settings
 from django.urls import reverse
 
-from catalog.models import CatalogContentSettings, PlaceReview, SiteSettings
+from catalog.models import CatalogContentSettings, Place, PlaceReview, SiteSettings
+from catalog.services.seo_landing_visibility import build_seo_landing_visibility
 from catalog.testcases.utils import create_ready_place
 
 
@@ -126,6 +127,30 @@ class AnonymousPageCacheTests(TransactionTestCase):
             second = self.client.get(path)
             self.assertEqual(second.headers["X-KidsMap-Cache"], "HIT")
             self.assertEqual(f'data-place-id="{place.pk}"'.encode() in second.content, visible)
+
+    def test_catalog_locales_share_seo_visibility_and_refresh_after_withdrawal(self):
+        places = [
+            create_ready_place(name_az=f"Catalog locale fixture {index}", district="baku_yasamal")
+            for index in range(5)
+        ]
+        slug = "kruzhki-v-baku"
+        catalog_urls = ("/catalog/", "/ru/catalog/", "/en/catalog/")
+        titles = set()
+        with patch("catalog.controllers.place_controller.build_seo_landing_visibility",
+                   wraps=build_seo_landing_visibility) as build:
+            for url in catalog_urls:
+                first = Client().get(url)
+                self.assertEqual(first.headers["X-KidsMap-Cache"], "MISS")
+                titles.add(first.context["catalog_seo_pages"][slug]["title"])
+
+            self.assertEqual(build.call_count, 1)
+            self.assertEqual(len(titles), 3)
+            places[0].status = Place.STATUS_DRAFT
+            places[0].save(update_fields=["status"])
+            for url in catalog_urls:
+                response = Client().get(url)
+                self.assertNotIn(slug, response.context["catalog_seo_pages"])
+            self.assertEqual(build.call_count, 2)
 
 
     @override_settings(REVIEWS_REQUIRE_AUTH=False)

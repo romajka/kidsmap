@@ -183,12 +183,13 @@ class PlaceController:
         catalog_categories_total = len(public_filter_options.categories)
 
         # Public recommendations follow the same eligibility as the sitemap.
-        catalog_seo_pages = cached(
-            'catalog_seo_pages', (language_code,),
+        seo_landing_visibility = cached(
+            'catalog_seo_visibility', (),
             lambda: build_seo_landing_visibility(
                 self.settings_repository.get_catalog_settings()
-            ).pages(language_code, indexable_only=True),
+            ),
         )
+        catalog_seo_pages = seo_landing_visibility.pages(language_code, indexable_only=True)
 
         context = {
             "catalog_seo_pages": catalog_seo_pages,
