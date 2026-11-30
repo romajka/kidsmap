@@ -32407,3 +32407,18 @@ msgstr "Back to events"
 msgctxt "Event suggestion"
 msgid "Здравствуйте!%%20Хочу%%20добавить%%20мероприятие%%20в%%20афишу%%20KidsMap."
 msgstr "Hello!%%20I%%27d%%20like%%20to%%20add%%20an%%20event%%20to%%20the%%20KidsMap%%20afisha."
+
+#: src/catalog/templates/auth/verify_email.html
+msgctxt "Email verification"
+msgid "Анкета специалиста откроется после кода. Введите 6 цифр из письма; если письма нет, загляните в папку «Спам»."
+msgstr "Specialist profile opens after the code. Type the 6 digits from the email; if it is not there, check the Spam folder."
+
+#: src/catalog/templates/auth/verify_email.html
+msgctxt "Email verification"
+msgid "6 цифр"
+msgstr "6 digits"
+
+#: src/catalog/templates/auth/verify_email.html
+msgctxt "Email verification"
+msgid "Введите 6 цифр из письма"
+msgstr "Type the 6 digits from the email"

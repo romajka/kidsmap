@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{{ form.wizard_copy.title }} | KidsMap{% endblock %}
+{% block owner_tariff_styles %}<link rel="stylesheet" href="{% static 'css/pages/legacy_owner_tariffs.css' %}" />{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/components/kidsmap_editor_ux.css' %}">
 <script src="{% static 'js/kidsmap_editor_ux.js' %}?v=20261116_return_1" defer></script>

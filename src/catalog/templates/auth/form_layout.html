@@ -1,4 +1,5 @@
 {% extends "base.html" %}
 {% load static %}
+{% block site_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/auth_layout.css' %}" />{% endblock %}
 {% block entry_form_styles %}<link rel="stylesheet" href="{% static 'css/components/entry_form_controls.css' %}">{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/components/auth_forms.css' %}" />{% endblock %}

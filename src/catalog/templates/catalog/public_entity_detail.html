@@ -6,6 +6,7 @@
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block robots_meta %}{% if organization_preview %}noindex,nofollow{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block googlebot_meta %}{% if organization_preview %}noindex,nofollow{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block phone_reveal_styles %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal.css' %}">{% endblock %}
 {% block structured_data %}{% if not organization_preview %}<script type="application/ld+json">{{ entity_schema_json|safe }}</script>{% endif %}{% endblock %}
 {% block extra_head %}{% if organization_preview %}
 <link rel="stylesheet" href="{% static 'css/pages/place_site_preview.css' %}">

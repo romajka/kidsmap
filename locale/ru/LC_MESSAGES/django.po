@@ -30812,3 +30812,18 @@ msgstr "Вернуться в афишу"
 msgctxt "Event suggestion"
 msgid "Здравствуйте!%%20Хочу%%20добавить%%20мероприятие%%20в%%20афишу%%20KidsMap."
 msgstr "Здравствуйте!%%20Хочу%%20добавить%%20мероприятие%%20в%%20афишу%%20KidsMap."
+
+#: src/catalog/templates/auth/verify_email.html
+msgctxt "Email verification"
+msgid "Анкета специалиста откроется после кода. Введите 6 цифр из письма; если письма нет, загляните в папку «Спам»."
+msgstr "Анкета специалиста откроется после кода. Введите 6 цифр из письма; если письма нет, загляните в папку «Спам»."
+
+#: src/catalog/templates/auth/verify_email.html
+msgctxt "Email verification"
+msgid "6 цифр"
+msgstr "6 цифр"
+
+#: src/catalog/templates/auth/verify_email.html
+msgctxt "Email verification"
+msgid "Введите 6 цифр из письма"
+msgstr "Введите 6 цифр из письма"

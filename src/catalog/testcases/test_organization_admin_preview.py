@@ -23,6 +23,7 @@ class OrganizationAdminPreviewTests(OrganizationV2Base):
         page = self.client.get(self.url, {'lang': 'ru'})
         self.assertTemplateUsed(page, 'catalog/public_entity_detail.html')
         self.assertContains(page, 'Название из черновика')
+        self.assertContains(page, '/static/css/components/phone_reveal.css', count=1)
         self.assertNotContains(page, 'public-org-fact--verified')
         self.assertEqual(page['Content-Language'], 'ru')
         self.assertIn('no-store', page['Cache-Control'])

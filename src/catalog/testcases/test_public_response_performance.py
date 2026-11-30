@@ -219,6 +219,58 @@ class PublicResponsePerformanceTests(TestCase):
             with self.subTest(url=url):
                 self.assertNotContains(self.client.get(url), stylesheet)
 
+    def test_phone_reveal_styles_are_scoped_to_contact_controls(self):
+        stylesheet = b"/static/css/components/phone_reveal.css"
+        SiteSettings.objects.filter(pk=self.cfg.pk).update(
+            events_section_enabled=True, specialists_section_enabled=True,
+        )
+        self.client.force_login(get_user_model().objects.create_user(username="phone-styles"))
+        for url in (reverse("home"), reverse("place_list"), self.place.get_absolute_url(),
+                    reverse("account_favorites")):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, stylesheet.decode(), count=1)
+                self.assertLess(response.content.index(b"/static/css/motion.css"), response.content.index(stylesheet))
+                self.assertLess(response.content.index(stylesheet), response.content.index(b"/static/css/components/header.css"))
+
+        for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
+            with self.subTest(name=name):
+                self.assertNotContains(self.client.get(reverse(name)), stylesheet.decode())
+
+    def test_owner_tariff_styles_are_scoped_to_the_place_editor(self):
+        stylesheet = b"/static/css/pages/legacy_owner_tariffs.css"
+        owner = get_user_model().objects.create_user(username="tariff-styles")
+        Place.objects.filter(pk=self.place.pk).update(owner=owner)
+        self.client.force_login(owner)
+        for url in ("/ru/account/places/create/?type=permanent&fresh=1", reverse("owner_place_edit", args=[self.place.pk])):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, stylesheet.decode(), count=1)
+                self.assertLess(response.content.index(stylesheet), response.content.index(b"/static/css/core.css"))
+        for name in ("home", "place_list", "account_dashboard", "account_favorites"):
+            with self.subTest(name=name):
+                self.assertNotContains(self.client.get(reverse(name)), stylesheet.decode())
+
+    def test_auth_page_styles_follow_site_styles_on_auth_pages(self):
+        stylesheet = b"/static/css/pages/auth_layout.css"
+        for name, page_styles in (
+            ("account_login", b"/static/css/components/auth_forms.css"),
+            ("account_register", b"/static/css/components/auth_forms.css"),
+            ("password_reset", b"/static/css/components/auth_forms.css"),
+            ("password_reset_done", b"/static/css/components/auth_forms.css"),
+            ("password_reset_complete", b"/static/css/components/auth_forms.css"),
+            ("account_verify_email", b"/static/css/pages/verify_email.css"),
+        ):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, stylesheet.decode(), count=1)
+                self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(stylesheet))
+                self.assertLess(response.content.index(stylesheet), response.content.index(page_styles))
+
+        for name in ("home", "place_list", "faq_page"):
+            with self.subTest(name=name):
+                self.assertNotContains(self.client.get(reverse(name)), stylesheet.decode())
+
     def test_seo_landing_styles_are_scoped_to_the_landing_page(self):
         stylesheet = "/static/css/pages/seo_landing.css"
         for prefix in ("/", "/ru/", "/en/"):

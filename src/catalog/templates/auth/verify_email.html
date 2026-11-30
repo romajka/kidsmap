@@ -6,13 +6,13 @@
 {% block title_plain_twitter %}{% trans "Подтверждение email" %} | KidsMap{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
+{% block site_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/auth_layout.css' %}" />{% endblock %}
 {% block entry_form_styles %}<link rel="stylesheet" href="{% static 'css/components/entry_form_controls.css' %}">{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/verify_email.css' %}" />
 {% endblock %}
 
 {% block content %}
-{% get_current_language as lang %}
 <div class="verify-page-shell">
   <section class="panel verify-panel{% if auth_intent == "specialist_profile" %} verify-panel--journey{% endif %}">
     {% if auth_intent == "specialist_profile" %}{% include "includes/specialist_journey.html" with step=2 %}{% endif %}
@@ -23,7 +23,7 @@
     <h1 class="verify-title">{% trans "Подтвердите email" %}</h1>
     <p class="verify-subtitle">
       {% if auth_intent == "specialist_profile" %}
-        {% if lang == "az" %}Mütəxəssis anketi koddan sonra açılacaq. Məktubdakı 6 rəqəmli kodu yazın; məktub görünmürsə, «Spam» qovluğuna baxın.{% elif lang == "en" %}Specialist profile opens after the code. Type the 6 digits from the email; if it is not there, check the Spam folder.{% else %}Анкета специалиста откроется после кода. Введите 6 цифр из письма; если письма нет, загляните в папку «Спам».{% endif %}
+        {% translate "Анкета специалиста откроется после кода. Введите 6 цифр из письма; если письма нет, загляните в папку «Спам»." context "Email verification" %}
       {% else %}
         {% trans "Мы отправили 6-значный код на ваш email. Введите его, чтобы активировать аккаунт и войти." %}
       {% endif %}
@@ -61,7 +61,7 @@
       <div class="verify-field-group">
         <label for="{{ verify_form.code.id_for_label }}" class="verify-field-label">
           <span>{{ verify_form.code.label }}</span>
-          <span class="verify-code-hint">{% if lang == "az" %}6 rəqəm{% elif lang == "en" %}6 digits{% else %}6 цифр{% endif %}</span>
+          <span class="verify-code-hint">{% translate "6 цифр" context "Email verification" %}</span>
         </label>
         <div class="verify-code-input-wrap">
           {{ verify_form.code }}
@@ -112,7 +112,7 @@
 {% endblock %}
 
 {% block extra_body %}
-{% get_current_language as lang %}
+{% translate "Введите 6 цифр из письма" context "Email verification" as code_format_message %}
 <script>
   (function () {
     const mainEmail = document.getElementById('{{ verify_form.email.id_for_label }}');
@@ -130,7 +130,7 @@
 
     if (codeInput) {
       // Plain-language message instead of the browser's "Please match the requested format".
-      const codeMessage = {% if lang == "az" %}'Məktubdakı 6 rəqəmi yazın'{% elif lang == "en" %}'Type the 6 digits from the email'{% else %}'Введите 6 цифр из письма'{% endif %};
+      const codeMessage = '{{ code_format_message|escapejs }}';
       codeInput.addEventListener('invalid', function () {
         this.setCustomValidity(codeMessage);
       });

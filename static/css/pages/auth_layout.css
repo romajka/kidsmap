@@ -1,0 +1,200 @@
+/* Layout used by the public sign-in, registration and verification pages. */
+.page-account_login .auth-panel,
+.page-password_reset .auth-panel,
+.page-password_reset_done .auth-panel,
+.page-password_reset_confirm .auth-panel,
+.page-password_reset_complete .auth-panel,
+.page-account_verify_email .auth-panel {
+  max-width: 600px;
+  margin-top: 26px;
+  margin-bottom: 18px;
+  padding: clamp(18px, 2.8vw, 28px);
+  border-radius: var(--radius-xl, 24px);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 16px 34px rgba(26, 85, 54, 0.09);
+}
+
+.page-account_login .auth-panel h1,
+.page-password_reset .auth-panel h1,
+.page-password_reset_done .auth-panel h1,
+.page-password_reset_confirm .auth-panel h1,
+.page-password_reset_complete .auth-panel h1,
+.page-account_verify_email .auth-panel h1 {
+  margin-bottom: 6px;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.06;
+  color: #202b36;
+}
+
+.page-account_login .auth-subtitle,
+.page-password_reset .auth-subtitle,
+.page-password_reset_done .auth-subtitle,
+.page-password_reset_confirm .auth-subtitle,
+.page-password_reset_complete .auth-subtitle,
+.page-account_verify_email .auth-subtitle {
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.page-account_login .auth-form,
+.page-password_reset .auth-form,
+.page-password_reset_confirm .auth-form,
+.page-account_verify_email .auth-form {
+  gap: 9px;
+}
+
+.page-account_login .auth-form>label,
+.page-password_reset .auth-form>label,
+.page-password_reset_confirm .auth-form>label,
+.page-account_verify_email .auth-form>label {
+  gap: 5px;
+  font-size: 0.94rem;
+}
+
+.page-account_login .auth-form .field,
+.page-password_reset .auth-form .field,
+.page-password_reset_confirm .auth-form .field,
+.page-account_verify_email .auth-form .field {
+  min-height: 46px;
+  padding: 10px 15px;
+  border-radius: var(--radius-lg, 16px);
+  font-size: 16px;
+}
+
+.page-account_login .auth-form>.btn,
+.page-password_reset .auth-form>.btn,
+.page-password_reset_confirm .auth-form>.btn,
+.page-account_verify_email .auth-form>.btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-lg, 16px);
+  font-size: 0.95rem;
+  box-shadow: 0 10px 20px rgba(0, 133, 82, 0.18);
+}
+
+.page-account_login .auth-alt {
+  margin-top: 9px;
+  font-size: 0.92rem;
+}
+
+.page-account_login .site-footer {
+  margin-top: 16px;
+}
+
+@media (max-width: 680px) {
+
+  .page-account_login .auth-panel,
+  .page-password_reset .auth-panel,
+  .page-password_reset_done .auth-panel,
+  .page-password_reset_confirm .auth-panel,
+  .page-password_reset_complete .auth-panel,
+  .page-account_verify_email .auth-panel {
+    margin-top: 14px;
+    padding: 18px;
+    border-radius: var(--radius-lg, 16px);
+  }
+}
+
+.page-account_register,
+.page-account_login,
+.page-password_reset,
+.page-password_reset_done,
+.page-password_reset_confirm,
+.page-password_reset_complete {
+  --register-bg: #f6fcf8;
+  --register-surface: rgba(255, 255, 255, 0.96);
+  --register-surface-strong: #ffffff;
+  --register-border: #cfe8d8;
+  --register-border-strong: #b8dcc6;
+  --register-emerald: #136f38;
+  --register-emerald-strong: #00783c;
+  --register-text: #1f2a37;
+  --register-muted: #6b7280;
+  --register-shadow: 0 24px 64px rgba(22, 79, 48, 0.1);
+}
+
+.page-account_register .site-shell,
+.page-account_login .site-shell,
+.page-password_reset .site-shell,
+.page-password_reset_done .site-shell,
+.page-password_reset_confirm .site-shell,
+.page-password_reset_complete .site-shell {
+  gap: 18px;
+}
+
+.page-account_register .topbar,
+.page-account_login .topbar,
+.page-password_reset .topbar,
+.page-password_reset_done .topbar,
+.page-password_reset_confirm .topbar,
+.page-password_reset_complete .topbar {
+  padding: 18px 24px;
+  border: 1px solid rgba(207, 232, 216, 0.84);
+  border-radius: 0 0 28px 28px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(247, 252, 249, 0.94)),
+    var(--register-bg);
+  box-shadow: 0 16px 40px rgba(16, 72, 44, 0.08);
+}
+
+.page-account_register .site-footer,
+.page-account_login .site-footer,
+.page-password_reset .site-footer,
+.page-password_reset_done .site-footer,
+.page-password_reset_confirm .site-footer,
+.page-password_reset_complete .site-footer {
+  max-width: 1180px;
+  margin: 0 auto 12px;
+  padding: 22px 24px 18px;
+  border: 1px solid rgba(207, 232, 216, 0.82);
+  border-radius: var(--radius-xl, 24px);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 40px rgba(19, 73, 43, 0.07);
+}
+
+
+@media (max-width: 900px) {
+
+  .page-account_register .topbar,
+  .page-account_login .topbar,
+  .page-password_reset .topbar,
+  .page-password_reset_done .topbar,
+  .page-password_reset_confirm .topbar,
+  .page-password_reset_complete .topbar {
+    padding: 16px 18px;
+    border-radius: 0 0 24px 24px;
+  }
+
+}
+
+@media (max-width: 640px) {
+
+  .page-account_register .site-shell,
+  .page-account_login .site-shell,
+  .page-password_reset .site-shell,
+  .page-password_reset_done .site-shell,
+  .page-password_reset_confirm .site-shell,
+  .page-password_reset_complete .site-shell {
+    gap: 14px;
+  }
+
+  .page-account_register .topbar,
+  .page-account_login .topbar,
+  .page-password_reset .topbar,
+  .page-password_reset_done .topbar,
+  .page-password_reset_confirm .topbar,
+  .page-password_reset_complete .topbar {
+    padding: 14px 14px 16px;
+  }
+
+  .page-account_register .site-footer,
+  .page-account_login .site-footer,
+  .page-password_reset .site-footer,
+  .page-password_reset_done .site-footer,
+  .page-password_reset_confirm .site-footer,
+  .page-password_reset_complete .site-footer {
+    padding: 18px 16px 16px;
+    border-radius: var(--radius-xl, 24px);
+  }
+}

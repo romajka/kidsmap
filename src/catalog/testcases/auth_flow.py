@@ -6,7 +6,7 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import override
+from django.utils.translation import override, pgettext
 
 from catalog.models import Place, PlaceLike, UserEmailVerification, UserProfile
 from django.contrib.auth import get_user_model
@@ -29,6 +29,21 @@ class TestAuthValidationAndNextSecurity(TestCase):
         }
         payload.update(overrides)
         return payload
+
+    def test_email_verification_uses_the_localized_code_format_message(self):
+        for language, hint, message in (
+            ("az", "6 rəqəm", "Məktubdakı 6 rəqəmi yazın"),
+            ("ru", "6 цифр", "Введите 6 цифр из письма"),
+            ("en", "6 digits", "Type the 6 digits from the email"),
+        ):
+            with self.subTest(language=language), override(language):
+                self.assertEqual(pgettext("Email verification", "Введите 6 цифр из письма"), message)
+                verification = self.client.get(reverse("account_verify_email"), {
+                    "next": reverse("specialist_workspace_proposal"),
+                })
+                self.assertContains(verification, f'<span class="verify-code-hint">{hint}</span>', html=True)
+                self.assertContains(verification, f"const codeMessage = '{message}';")
+                self.assertEqual(verification.context["auth_intent"], "specialist_profile")
 
     def test_register_requires_email(self):
         response = self.client.post(
