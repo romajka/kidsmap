@@ -6,6 +6,7 @@
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
+{% block site_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}" />{% endblock %}
 {% block extra_head %}{% include "pages/includes/editorial_styles.html" %}
   <link rel="stylesheet" href="{% static 'css/pages/place_reviews.css' %}">
   <link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}">

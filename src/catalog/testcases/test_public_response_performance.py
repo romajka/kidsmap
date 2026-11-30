@@ -162,6 +162,18 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertContains(response, stylesheet.decode())
         self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(stylesheet))
 
+    def test_review_styles_are_scoped_to_their_templates(self):
+        stylesheet = b"/static/css/pages/legacy_reviews.css"
+        for url in ("/", "/ru/catalog/", "/en/events/"):
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), stylesheet.decode())
+        for url in (reverse("site_reviews"), reverse("place_reviews"), self.place.get_absolute_url(),
+                    reverse("typed_reviews", args=["place", self.place.pk])):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, stylesheet.decode())
+                self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(stylesheet))
+
     def test_seo_landing_styles_are_scoped_to_the_landing_page(self):
         stylesheet = "/static/css/pages/seo_landing.css"
         for prefix in ("/", "/ru/", "/en/"):

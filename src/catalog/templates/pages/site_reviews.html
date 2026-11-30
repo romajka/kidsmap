@@ -9,6 +9,7 @@
   <script type="application/ld+json">{{ site_reviews_breadcrumb_schema_json|safe }}</script>
 {% endblock %}
 
+{% block site_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}" />{% endblock %}
 {% block extra_head %}{% include "pages/includes/editorial_styles.html" %}
   <link rel="stylesheet" href="{% static 'css/pages/site_reviews.css' %}">
   {% include "catalog/includes/pagination_styles.html" %}
