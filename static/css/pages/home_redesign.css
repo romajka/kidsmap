@@ -376,10 +376,6 @@
 /* Homepage rules from the shared stylesheet. Keep this section before the page overrides. */
 @media (max-width: 760px) {
 
-  .page-home .home-recommended .grid {
-    grid-template-columns: 1fr;
-  }
-
   .page-home .hero-cloud,
   .page-home .hero-mascot,
   .page-home .hero-plane {
@@ -1308,29 +1304,6 @@
 /* Home FAQ styles are loaded directly in home component */
 
 /* Compact homepage flow: every section has one job and repeated proof is inline. */
-.page-home .home-recommended-proof {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(19, 111, 56, 0.12);
-  color: #416052;
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.page-home .home-recommended-proof span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.page-home .home-recommended-proof span::before {
-  content: "\2713";
-  color: #168c45;
-  font-weight: 900;
-}
 
 .page-home .home-steps-lite {
   padding: clamp(18px, 2.4vw, 26px);
@@ -1756,30 +1729,6 @@
 
 .page-home .home-owner-banner h2 {
   font-size: clamp(28px, 3vw, 40px);
-}
-
-@media (max-width: 640px) {
-  .page-home .home-recommended .grid {
-    display: grid;
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: min(84vw, 330px);
-    justify-content: start;
-    overflow-x: auto;
-    padding: 2px 2px 12px;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-  }
-
-  .page-home .home-recommended .card {
-    scroll-snap-align: start;
-  }
-
-
-
-
-
-
 }
 
 /* Home-only presentation layer. Remove its template link to disable the redesign. */
@@ -2350,7 +2299,7 @@ body.page-home .home-search-reset-btn:hover {
 }
 
 /* ─── Discover section ─── */
-body.page-home .home-discover h2, body.page-home .home-map-head h2, body.page-home .home-recommended > h2 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; letter-spacing: -.02em; color: var(--home-ink); }
+body.page-home .home-discover h2, body.page-home .home-map-head h2 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; letter-spacing: -.02em; color: var(--home-ink); }
 
 
 /* ─── Bubble cloud: flex-wrap, staggered vertical positions ─── */
@@ -2587,18 +2536,12 @@ body.page-home .home-map-empty-action:hover {
   box-shadow: 0 8px 18px -4px rgba(19, 111, 56, 0.3);
   transform: translateY(-1px);
 }
-body.page-home .home-recommended { margin-top: 56px; padding: 0; border: 0; background: transparent; box-shadow: none; }
-body.page-home .home-recommended > h2 { margin-bottom: 26px; }
-body.page-home .home-recommended .card.place-card { border-radius: var(--radius-xl, 24px); border-color: var(--home-line); box-shadow: 0 8px 24px -20px #214a2b55; transition: transform .25s ease, box-shadow .25s ease; }
-body.page-home .home-recommended .card.place-card .card-media { border-radius: 21px 21px 0 0; }
-body.page-home .home-recommended-proof { border: 0; background: transparent; color: var(--home-muted); margin-top: 22px; }
 body.page-home .home-steps-lite { margin-top: 64px; padding: 34px 0; background: transparent; border: 0; box-shadow: none; }
 body.page-home .home-owner-banner { margin-top: 40px; border-radius: var(--radius-xl, 24px); background: #e8f0e0; border: 1px solid #d9e5d0; box-shadow: none; }
 body.page-home .home-faq-panel { margin-top: 56px; border: 0; background: transparent; box-shadow: none; }
 body.page-home :is(.home-discover-category,.home-redesign-primary,.home-redesign-secondary):focus-visible { outline: 3px solid var(--home-green); outline-offset: 4px; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   body.page-home .home-redesign-primary:hover { background: #105a30; transform: translateY(-2px); box-shadow: 0 12px 22px -12px #136f38aa; }
-  body.page-home .home-recommended .card.place-card:hover { transform: translateY(-5px); box-shadow: 0 18px 35px -23px #214a2b88; }
 
   /* Playful Frame Hover Animations */
 }
@@ -2981,7 +2924,7 @@ body.page-home :is(.home-discover-category,.home-redesign-primary,.home-redesign
     height: 390px;
     border-radius: var(--radius-lg, 16px);
   }
-  body.page-home .home-recommended, body.page-home .home-faq-panel { margin-top: 40px; }
+  body.page-home .home-faq-panel { margin-top: 40px; }
   body.page-home .home-steps-lite { margin-top: 36px; padding: 20px 0; }
   body.page-home .home-owner-banner { border-radius: var(--radius-xl, 24px); }
   body.page-home .site-shell > main { padding-inline: 12px; }

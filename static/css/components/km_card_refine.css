@@ -8,7 +8,6 @@
 }
 
 /* 2. Hide red emoji pushpin pseudo-elements completely */
-.home-recommended .card .card-location::before,
 .results-list-mode .card .card-location::before,
 .page-place_list .card-location::before,
 .card-location::before {

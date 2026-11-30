@@ -3093,8 +3093,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 /* Catalog grid cards: style adapted from stitch_desktop reference. */
 .page-place_list .grid .card,
 .page-place_new .grid .card,
-.new-timeline-grid .card,
-.home-recommended .card {
+.new-timeline-grid .card {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -4328,10 +4327,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   animation: planeDrift 5.5s ease-in-out infinite;
 }
 
-.home-steps h2,
-.home-categories h2,
-.home-trust h2,
-.home-final h2 {
+.home-steps h2 {
   font-family: var(--font-display);
   margin: 0 0 12px;
   font-size: clamp(26px, 3vw, 34px);
@@ -4340,13 +4336,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 }
 
 .home-steps h2::before,
-.home-categories h2::before,
-.home-trust h2::before,
-.home-final h2::before,
-.home-steps h2::after,
-.home-categories h2::after,
-.home-trust h2::after,
-.home-final h2::after {
+.home-steps h2::after {
   content: "";
   display: inline-block;
   width: 34px;
@@ -4359,12 +4349,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .home-grid3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.home-categories-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -4388,47 +4372,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.home-steps-flow .home-tile {
-  position: relative;
-  padding: 14px;
-  box-shadow: 0 14px 20px rgba(62, 131, 85, 0.16);
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-height: 300px;
-}
-
-.home-steps-flow {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.home-steps-flow .step-label {
-  margin: 0;
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill, 999px);
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid #cce3d1;
-  color: #1f8640;
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: 0.02em;
-}
-
-.home-steps-flow .home-tile h3 {
-  margin: 8px 0 0;
-  font-size: 28px;
-  line-height: 1.16;
-  color: #32566b;
-}
-
-.home-steps-flow .home-tile:not(:last-child)::after {
-  content: none;
 }
 
 .home-tile.step-1 {
@@ -4510,29 +4453,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   margin-right: 8px;
 }
 
-.home-steps-flow .step-head {
-  width: 100%;
-}
-
-.home-category-card {
-  display: grid;
-  gap: 8px;
-  justify-items: center;
-  align-content: center;
-  min-height: 146px;
-  text-decoration: none;
-  background: linear-gradient(180deg, #ffffff, #f1fbf4);
-  border: 1px solid #c7e2cd;
-  border-radius: var(--radius-lg, 16px);
-  padding: 12px;
-  font-weight: 800;
-  color: #26573f;
-  transition:
-    transform 0.16s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
-}
-
 .home-category-icon {
   width: 62px;
   height: 62px;
@@ -4549,235 +4469,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   font-size: 18px;
   line-height: 1.2;
   text-align: center;
-}
-
-.home-recommended .card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  align-self: stretch;
-  padding: 12px;
-  border-radius: var(--radius-xl, 24px);
-  border: 1px solid #e3eaee;
-  background: #fff;
-  box-shadow: 0 10px 24px rgba(34, 61, 73, 0.08);
-}
-
-.home-recommended .grid {
-  align-items: stretch;
-}
-
-.home-recommended .card .card-media {
-  aspect-ratio: 1 / 1;
-  height: auto;
-  border-radius: var(--radius-lg, 16px);
-  overflow: hidden;
-  background: #e8edf0;
-}
-
-.home-recommended .card .card-media-link {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.home-recommended .card .card-price-pill {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  top: auto;
-  z-index: 4;
-}
-
-.home-recommended .card .card-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 12px 4px 4px;
-  gap: 6px;
-}
-
-.home-recommended .card h3 {
-  margin: 0;
-  font-size: clamp(18px, 1.25vw, 22px);
-  line-height: 1.16;
-}
-
-.home-recommended .card h3 a {
-  text-decoration: none;
-  color: #213946;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-.home-recommended .card .card-headline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 24px;
-}
-
-.home-recommended .card .chip {
-  margin-top: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #1f8a4c;
-  font-size: 12px;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.home-recommended .card .card-score {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #2d3f4a;
-  font-size: 13px;
-  font-weight: 900;
-  min-width: 54px;
-  justify-content: flex-end;
-}
-
-.home-recommended .card .card-score-star {
-  color: #f5be35;
-  font-size: 13px;
-}
-
-.home-recommended .card .card-description {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  margin: 2px 0 0;
-  font-size: 13px;
-  line-height: 1.38;
-  color: #627684;
-  min-height: 36px;
-}
-
-.home-recommended .card .meta {
-  margin-top: 2px;
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.home-recommended .card .card-location {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #8a9aa6;
-  font-weight: 700;
-  min-height: 20px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.home-recommended .card .card-location::before {
-  display: none !important;
-  content: "" !important;
-}
-
-.home-recommended .card .card-location.is-empty::before {
-  opacity: 0;
-}
-
-.home-recommended .card .card-created {
-  min-height: 20px;
-}
-
-.home-recommended .card .card-description.is-empty,
-.home-recommended .card .card-location.is-empty {
-  color: transparent;
-}
-
-.home-recommended .card .like-form {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  margin: 0;
-  z-index: 4;
-}
-
-.home-recommended .card .like-btn {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 50%;
-  border-color: #d8e3e8;
-  background: rgba(255, 255, 255, 0.92);
-  color: #9cacb8;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
-  line-height: 1;
-  box-shadow: 0 6px 16px rgba(53, 82, 94, 0.18);
-}
-
-.home-recommended .card .like-btn .like-count {
-  display: none;
-}
-
-.home-recommended .card .like-btn.active {
-  background: #fff3f6;
-  border-color: #f3c4d1;
-  color: #d84d72;
-  box-shadow: 0 8px 18px rgba(216, 77, 114, 0.26);
-}
-
-.home-recommended .card .details-btn {
-  margin-top: 4px;
-  width: 100%;
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill, 999px);
-}
-
-.home-category-card.cat-1 .home-category-icon {
-  background: linear-gradient(180deg, #fff3e9, #ffe3cf);
-}
-
-.home-category-card.cat-2 .home-category-icon {
-  background: linear-gradient(180deg, #fff6e8, #ffe9c8);
-}
-
-.home-category-card.cat-3 .home-category-icon {
-  background: linear-gradient(180deg, #e8f8ff, #d6efff);
-}
-
-.home-category-card.cat-4 .home-category-icon {
-  background: linear-gradient(180deg, #efefff, #e1e3ff);
-}
-
-.home-category-card.cat-5 .home-category-icon {
-  background: linear-gradient(180deg, #ebfdf2, #d8f4e4);
-}
-
-.home-category-card.cat-6 .home-category-icon {
-  background: linear-gradient(180deg, #fff2e6, #ffe3cc);
-}
-
-.home-category-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 16px rgba(53, 122, 72, 0.24);
-}
-
-.home-category-card:active {
-  transform: translateY(2px) scale(0.99);
-  box-shadow: 0 3px 7px rgba(31, 99, 52, 0.3);
-}
-
-.home-category-card:hover .home-category-icon {
-  transform: translateY(-2px) scale(1.04);
 }
 
 .card {
@@ -4821,7 +4512,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 }
 
 /* 2. Suppress duplicate CSS emoji pin pseudo-elements */
-.home-recommended .card .card-location::before,
 .results-list-mode .card .card-location::before,
 .page-place_list .card-location::before,
 .card-location::before {
@@ -4892,18 +4582,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .reveal-item.is-visible {
   opacity: 1;
   transform: none;
-}
-
-.home-trust .home-grid2>p {
-  margin: 0;
-  background: linear-gradient(180deg, #fbfffc, #f2fbf5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md, 12px);
-  padding: 10px 12px;
-  font-weight: 600;
-  color: var(--muted);
-  position: relative;
-  padding-left: 34px;
 }
 
 .trust-score {
@@ -4979,27 +4657,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   box-shadow: none;
   color: #5b7482;
   font-weight: 700;
-}
-
-.home-trust .home-grid2>p::before {
-  content: "✓";
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #5fbe72;
-  color: #fff;
-  font-size: 12px;
-  line-height: 16px;
-  text-align: center;
-  font-weight: 800;
-}
-
-.home-final {
-  text-align: center;
 }
 
 .home-map-panel {
@@ -6311,7 +5968,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .panel,
 .card,
 .results-list-mode .card,
-.home-recommended .card,
 .page-place_list .grid:not(.results-list-mode) .card,
 .page-place_new .grid:not(.results-list-mode) .card {
   background: var(--surface);
@@ -6431,7 +6087,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .card a,
 .page-place_list .card h3 a,
 .page-place_new .card h3 a,
-.home-recommended .card h3 a,
 .meta-value a,
 .detail-map-link a {
   color: var(--ink);
@@ -6447,8 +6102,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .chip,
 .results-list-mode .card .chip,
 .page-place_list .grid:not(.results-list-mode) .chip,
-.page-place_new .grid:not(.results-list-mode) .chip,
-.home-recommended .card .chip {
+.page-place_new .grid:not(.results-list-mode) .chip {
   color: var(--brand-turf);
 }
 
@@ -6462,8 +6116,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 .card-location,
 .page-place_list .grid:not(.results-list-mode) .card-location,
-.page-place_new .grid:not(.results-list-mode) .card-location,
-.home-recommended .card .card-location {
+.page-place_new .grid:not(.results-list-mode) .card-location {
   color: var(--muted);
 }
 
@@ -6511,8 +6164,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .like-btn,
 .page-place_list .grid:not(.results-list-mode) .like-btn,
 .page-place_new .grid:not(.results-list-mode) .like-btn,
-.results-list-mode .card .like-btn,
-.home-recommended .card .like-btn {
+.results-list-mode .card .like-btn {
   background: rgba(252, 252, 252, 0.94);
   border-color: rgba(201, 74, 74, 0.52);
   color: #c94a4a;
@@ -6521,8 +6173,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 .page-place_list .grid:not(.results-list-mode) .like-btn,
 .page-place_new .grid:not(.results-list-mode) .like-btn,
-.results-list-mode .card .like-btn,
-.home-recommended .card .like-btn {
+.results-list-mode .card .like-btn {
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }
@@ -6530,8 +6181,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .like-btn.active,
 .page-place_list .grid:not(.results-list-mode) .like-btn.active,
 .page-place_new .grid:not(.results-list-mode) .like-btn.active,
-.results-list-mode .card .like-btn.active,
-.home-recommended .card .like-btn.active {
+.results-list-mode .card .like-btn.active {
   background: linear-gradient(180deg, #d96e6e, #c94a4a);
   border-color: #c94a4a;
   color: #fcfcfc;
@@ -6563,37 +6213,16 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 
 
-.home-steps h2,
-.home-categories h2,
-.home-trust h2,
-.home-final h2 {
+.home-steps h2 {
   color: var(--brand-turf);
 }
 
 .home-steps h2::before,
-.home-categories h2::before,
-.home-trust h2::before,
-.home-final h2::before,
-.home-steps h2::after,
-.home-categories h2::after,
-.home-trust h2::after,
-.home-final h2::after {
+.home-steps h2::after {
   background: rgba(19, 111, 56, 0.45);
 }
 
-.home-category-card {
-  background: linear-gradient(180deg, #fcfcfc, rgba(168, 213, 155, 0.16));
-  border-color: rgba(19, 111, 56, 0.2);
-  color: var(--brand-spruce);
-}
-
-.home-category-icon,
-.home-category-card.cat-1 .home-category-icon,
-.home-category-card.cat-2 .home-category-icon,
-.home-category-card.cat-3 .home-category-icon,
-.home-category-card.cat-4 .home-category-icon,
-.home-category-card.cat-5 .home-category-icon,
-.home-category-card.cat-6 .home-category-icon {
+.home-category-icon {
   background: linear-gradient(180deg, rgba(168, 213, 155, 0.58), rgba(252, 252, 252, 0.95));
   border-color: rgba(19, 111, 56, 0.2);
 }
@@ -6615,12 +6244,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   background: linear-gradient(180deg, rgba(201, 74, 74, 0.15), rgba(252, 252, 252, 0.95));
 }
 
-.home-steps-flow .step-label {
-  border-color: rgba(19, 111, 56, 0.22);
-  color: var(--brand-turf);
-}
-
-.home-steps-flow .home-tile h3,
 .step-goal {
   color: var(--brand-jet);
 }
@@ -6647,10 +6270,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .trust-card {
   background: linear-gradient(180deg, #fcfcfc, rgba(168, 213, 155, 0.1));
   border-color: rgba(19, 111, 56, 0.2);
-}
-
-.home-trust .home-grid2>p::before {
-  background: #4caf50;
 }
 
 .faq-card {
@@ -6695,10 +6314,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .home-categories-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .trust-reviews {
     grid-template-columns: 1fr;
   }
@@ -6716,22 +6331,8 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   }
 
 
-
-
-
-
-  .home-steps-flow {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-
   .home-hero-art {
     min-height: 240px;
-  }
-
-  .home-steps-flow .home-tile:not(:last-child)::after {
-    content: none;
   }
 
   .hero-mascot {
@@ -6781,19 +6382,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
   .catalog-results-map {
     height: 320px;
-  }
-
-  .home-recommended .card .card-media {
-    aspect-ratio: 1 / 1;
-    height: auto;
-  }
-
-  .home-recommended .card .card-body {
-    padding: 10px 2px 4px;
-  }
-
-  .home-recommended .card h3 {
-    font-size: clamp(20px, 5.8vw, 27px);
   }
 
   .bg-scene {
@@ -6948,10 +6536,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     grid-template-columns: 1fr;
   }
 
-  .home-categories-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .footer-grid {
     grid-template-columns: 1fr;
   }
@@ -6975,10 +6559,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
   .info-hero-subtext {
     font-size: 16px !important;
-  }
-
-  .home-steps-flow .home-tile h3 {
-    font-size: 26px;
   }
 
   .step-action {
@@ -7302,12 +6882,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 @media (max-width: 520px) {
 
-
-  .home-recommended .card .card-price-pill {
-    left: 16px;
-    top: 16px;
-  }
-
   .filters {
     grid-template-columns: 1fr;
   }
@@ -7346,10 +6920,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
   .hero-text p {
     font-size: 16px;
-  }
-
-  .home-categories-grid {
-    grid-template-columns: 1fr;
   }
 
   .detail-meta-grid {
@@ -7462,8 +7032,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .detail-meta-item,
 .review-form,
 .review-item,
-.faq-card,
-.home-trust .home-grid2>p {
+.faq-card {
   border-color: var(--tone-border);
 }
 
@@ -7497,7 +7066,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .review-form,
 .review-item,
 .range-filter,
-.home-trust .home-grid2>p,
 .detail-pricing-card,
 .detail-highlight-card,
 .home-step-lite-card,
@@ -7859,98 +7427,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
   padding: 2px 2px 8px;
-}
-
-.home-event-card {
-  display: grid;
-  grid-template-rows: 132px minmax(0, 1fr);
-  min-width: 0;
-  border: 1px solid rgba(19, 111, 56, 0.15);
-  border-radius: var(--radius-lg, 16px);
-  background: #fdfefd;
-  box-shadow: 0 14px 28px rgba(13, 73, 36, 0.09);
-  overflow: hidden;
-}
-
-.home-event-card__media {
-  position: relative;
-  display: block;
-  height: 132px;
-  overflow: hidden;
-  background: #e8f7ee;
-}
-
-.home-event-card__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.home-event-card__category {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  max-width: calc(100% - 20px);
-  padding: 5px 9px;
-  border-radius: var(--radius-pill, 999px);
-  background: rgba(4, 122, 61, 0.92);
-  color: #fff;
-  font-size: 0.74rem;
-  font-weight: 900;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.home-event-card__body {
-  display: grid;
-  grid-template-rows: minmax(2.45em, auto) minmax(2.9em, auto) auto 1fr;
-  align-items: start;
-  gap: 8px;
-  padding: 12px;
-}
-
-.home-event-card h3 {
-  margin: 0;
-  font-size: 0.98rem;
-  line-height: 1.22;
-}
-
-.home-event-card h3 a {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  color: var(--brand-jet);
-}
-
-.home-event-card__meta,
-.home-event-card__price {
-  margin: 0;
-  color: #597066;
-  font-size: 0.82rem;
-  font-weight: 800;
-}
-
-.home-event-card__meta {
-  display: flex;
-  align-items: flex-start;
-  min-height: 2.9em;
-}
-
-.home-event-card__price {
-  width: max-content;
-  max-width: 100%;
-  padding: 4px 8px;
-  border-radius: var(--radius-pill, 999px);
-  background: rgba(168, 213, 155, 0.22);
-  color: var(--brand-spruce);
-}
-
-.home-event-card .temporary-event-badge--card {
-  align-self: end;
-  margin-top: auto;
 }
 
 
@@ -9659,7 +9135,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 .site-reviews-hero-card h1,
 .home-steps-lite-head h2,
 .home-map-copy h2,
-.home-recommended h2,
 .home-owner-copy h2,
 .home-faq-head h2 {
   font-family: var(--font-brand-display);
@@ -9918,12 +9393,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 
 @media (max-width: 520px) {
-
-
-  .home-category-card {
-    min-height: 108px;
-    padding: 12px 10px;
-  }
 
   .home-category-title {
     font-size: 14px;
@@ -10260,7 +9729,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 }
 
-.home-recommended .card .card-price-pill,
 .page-place_list .grid:not(.results-list-mode) .card-price-pill,
 .page-place_new .grid:not(.results-list-mode) .card-price-pill {
   display: inline-flex;
@@ -10303,7 +9771,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   color: rgba(255, 255, 255, 0.75);
 }
 
-.home-recommended .card .card-price-pill,
 .page-place_list .grid:not(.results-list-mode) .card-price-pill,
 .page-place_new .grid:not(.results-list-mode) .card-price-pill {
   bottom: 12px;
@@ -10311,7 +9778,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   left: 12px;
 }
 
-.home-recommended .card .like-form,
 .page-place_list .grid:not(.results-list-mode) .like-form,
 .page-place_new .grid:not(.results-list-mode) .like-form {
   top: 12px;
@@ -10320,8 +9786,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 .page-place_list .grid:not(.results-list-mode) .like-btn,
 .page-place_new .grid:not(.results-list-mode) .like-btn,
-.results-list-mode .card .like-btn,
-.home-recommended .card .like-btn {
+.results-list-mode .card .like-btn {
   width: 32px;
   height: 32px;
   min-width: 32px;
@@ -14709,7 +14174,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
    ========================================== */
 
 /* Layout & Grid Alignment */
-.home-recommended .grid,
 .page-place_list .grid:not(.results-list-mode),
 .new-timeline-grid {
   display: grid !important;
@@ -14720,7 +14184,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 @media (max-width: 640px) {
 
-  .home-recommended .grid,
   .page-place_list .grid:not(.results-list-mode),
   .new-timeline-grid {
     grid-template-columns: 1fr !important;
@@ -14729,7 +14192,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 }
 
 /* Card Container - Higher Specificity to override legacy rules */
-.home-recommended .card.place-card,
 .page-place_list .grid .card.place-card,
 .new-timeline-grid .card.place-card,
 .card.place-card {
@@ -14762,7 +14224,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 }
 
 /* Hover & Active States */
-.home-recommended .card.place-card:hover,
 .page-place_list .grid .card.place-card:hover,
 .new-timeline-grid .card.place-card:hover,
 .card.place-card:hover {
@@ -14771,7 +14232,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   border-color: rgba(8, 167, 105, 0.35) !important;
 }
 
-.home-recommended .card.place-card:active,
 .page-place_list .grid .card.place-card:active,
 .new-timeline-grid .card.place-card:active,
 .card.place-card:active {
@@ -14780,7 +14240,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 }
 
 /* 4:3 Aspect Ratio Media Container */
-.home-recommended .card.place-card .card-media,
 .page-place_list .grid .card.place-card .card-media,
 .new-timeline-grid .card.place-card .card-media,
 .card.place-card .card-media {
@@ -14989,7 +14448,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 }
 
 /* Card Body Section */
-.home-recommended .card.place-card .card-body,
 .page-place_list .grid .card.place-card .card-body,
 .new-timeline-grid .card.place-card .card-body,
 .card.place-card .card-body {
@@ -15241,36 +14699,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 }
 
 /* Homepage recommendations stay in one row: four cards on desktop, horizontal scroll below. */
-.home-recommended .grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 16px !important;
-}
-
-.home-recommended .grid .place-card {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  align-self: stretch !important;
-}
-
-@media (max-width: 1180px) {
-  .home-recommended .grid {
-    display: flex !important;
-    align-items: stretch !important;
-    overflow-x: auto;
-    overflow-y: hidden;
-    gap: 16px !important;
-    padding: 2px 2px 10px;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(19, 111, 56, 0.35) transparent;
-  }
-
-  .home-recommended .grid .place-card {
-    flex: 0 0 min(280px, calc(100vw - 56px));
-    scroll-snap-align: start;
-  }
-}
 
 /* Catalog categories: one clear item per row, ordered by available places. */
 .category-visual-icon {
