@@ -52,12 +52,22 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     });
     await page.evaluate(async () => {
       await document.fonts.ready;
-      await Promise.all([...document.images].filter(img => img.getClientRects().length).map(async image => {
-        image.loading = 'eager';
-        await image.decode().catch(() => {});
-      }));
+      for (const image of document.images) {
+        if (image.getClientRects().length) image.loading = 'eager';
+      }
     });
+    // Changing loading can reselect a responsive srcset. Wait for that image,
+    // since decoding in the same turn can still refer to the previous source.
+    await page.waitForFunction(() => [...document.images].every(image => {
+      if (!image.getClientRects().length || !image.getAttribute('src')) return true;
+      if (new URL(image.src).origin !== location.origin) return true;
+      return image.complete && image.naturalWidth > 0;
+    }), null, { polling: 50 });
     await page.waitForLoadState('networkidle');
+    await page.evaluate(async () => {
+      const images = [...document.images].filter(image => image.naturalWidth && image.getClientRects().length);
+      await Promise.all(images.map(image => image.decode()));
+    });
     const overflow = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       width: document.documentElement.scrollWidth,

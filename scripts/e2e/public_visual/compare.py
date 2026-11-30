@@ -2,6 +2,9 @@
 from PIL import Image, ImageChops
 
 
+RGB_ROUNDING_TOLERANCE = 2
+
+
 def pixel_difference(expected, actual):
     size = tuple(map(max, zip(expected.size, actual.size, strict=True)))
     layers = []
@@ -15,10 +18,11 @@ def pixel_difference(expected, actual):
         masks.append(mask)
     red, green, blue = ImageChops.difference(*layers).split()
     pixels = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    pixels = pixels.point(lambda value: 255 if value > RGB_ROUNDING_TOLERANCE else 0)
     pixels = ImageChops.lighter(pixels, ImageChops.difference(*masks))
     changed = size[0] * size[1] - pixels.histogram()[0]
     overlay = Image.composite(Image.new('RGB', size, '#fa2559'), layers[1],
-                              pixels.point(lambda value: 255 if value else 0))
+                              pixels)
     return changed, overlay
 
 
