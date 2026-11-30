@@ -18,6 +18,11 @@ from catalog.services.public_presentation import prepare_cards
 from catalog.testcases.utils import create_ready_place
 
 
+SHARED_FILTER_STYLES = "/static/css/components/km_controls.css"
+RANGE_FILTER_STYLES = "/static/css/components/km_controls_ranges_bundle.css"
+CATALOG_FILTER_STYLES = "/static/css/components/km_controls_catalog_bundle.css"
+
+
 class PublicResponsePerformanceTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -106,27 +111,58 @@ class PublicResponsePerformanceTests(TestCase):
 
     def test_entry_form_controls_are_only_delivered_with_their_forms(self):
         entry_css = "/static/css/components/entry_form_controls.css"
-        shared_css = "/static/css/components/km_controls.css"
-        for url in (reverse("home"), reverse("place_list"), self.place.get_absolute_url()):
+        for url, styles in (
+            (reverse("home"), SHARED_FILTER_STYLES),
+            (reverse("place_list"), CATALOG_FILTER_STYLES),
+            (self.place.get_absolute_url(), SHARED_FILTER_STYLES),
+        ):
             with self.subTest(url=url):
                 response = self.client.get(url)
-                self.assertContains(response, shared_css)
+                self.assertContains(response, styles)
                 self.assertNotContains(response, entry_css)
 
         routes = ("account_login", "account_register", "password_reset")
         for name in routes:
             with self.subTest(route=name):
-                self.assert_entry_form_cascade(self.client.get(reverse(name)), shared_css, entry_css)
+                self.assert_entry_form_cascade(self.client.get(reverse(name)), SHARED_FILTER_STYLES, entry_css)
 
         SiteSettings.objects.filter(pk=self.cfg.pk).update(specialists_section_enabled=True)
         self.client.force_login(get_user_model().objects.create_user(username="entry-form-editor"))
         self.assert_entry_form_cascade(
-            self.client.get(reverse("specialist_workspace_proposal")), shared_css, entry_css,
+            self.client.get(reverse("specialist_workspace_proposal")), SHARED_FILTER_STYLES, entry_css,
         )
 
-        shared_source = Path(finders.find("css/components/km_controls.css")).read_text(encoding="utf-8")
+        shared_source = Path(finders.find(SHARED_FILTER_STYLES.removeprefix("/static/"))).read_text(encoding="utf-8")
         self.assertNotIn(".register-password-rules", shared_source)
         self.assertNotIn(".km-journey", shared_source)
+
+    def test_filter_styles_match_the_controls_rendered_on_each_page(self):
+        SiteSettings.objects.filter(pk=self.cfg.pk).update(
+            events_section_enabled=True, specialists_section_enabled=True,
+        )
+        for route, stylesheet in (
+            ("home", SHARED_FILTER_STYLES), ("faq_page", SHARED_FILTER_STYLES),
+            ("events_landing", SHARED_FILTER_STYLES), ("specialist_list", RANGE_FILTER_STYLES),
+            ("place_list", CATALOG_FILTER_STYLES), ("place_new", SHARED_FILTER_STYLES),
+        ):
+            with self.subTest(route=route):
+                response = self.client.get(reverse(route))
+                for candidate in (SHARED_FILTER_STYLES, RANGE_FILTER_STYLES, CATALOG_FILTER_STYLES):
+                    self.assertContains(response, candidate, count=int(candidate == stylesheet))
+
+        for stylesheet, has_ranges, has_catalog_controls in (
+            (SHARED_FILTER_STYLES, False, False),
+            (RANGE_FILTER_STYLES, True, False),
+            (CATALOG_FILTER_STYLES, True, True),
+        ):
+            with self.subTest(stylesheet=stylesheet):
+                path = finders.find(stylesheet.removeprefix("/static/"))
+                self.assertIsNotNone(path)
+                styles = Path(path).read_text(encoding="utf-8")
+                self.assertEqual(".kmr-host" in styles, has_ranges)
+                self.assertEqual(".results-view-mode" in styles, has_catalog_controls)
+                self.assertEqual(".mobile-quick-filter" in styles, has_catalog_controls)
+                self.assertIn(".km-location-tree", styles)
 
     def assert_entry_form_cascade(self, response, shared_css, entry_css):
         self.assertContains(response, entry_css, count=1)
@@ -185,11 +221,14 @@ class PublicResponsePerformanceTests(TestCase):
         )
         self.client.force_login(get_user_model().objects.create_user(username="place-card-styles"))
         card_pages = (
-            reverse("home"), reverse("place_list"), reverse("place_new"),
-            reverse("place_list") + "?q=empty-place-card-fixture", self.place.get_absolute_url(),
-            reverse("account_favorites"),
+            (reverse("home"), SHARED_FILTER_STYLES),
+            (reverse("place_list"), CATALOG_FILTER_STYLES),
+            (reverse("place_new"), SHARED_FILTER_STYLES),
+            (reverse("place_list") + "?q=empty-place-card-fixture", CATALOG_FILTER_STYLES),
+            (self.place.get_absolute_url(), SHARED_FILTER_STYLES),
+            (reverse("account_favorites"), SHARED_FILTER_STYLES),
         )
-        for url in card_pages:
+        for url, styles in card_pages:
             with self.subTest(url=url):
                 response = self.client.get(url)
                 for stylesheet in card_styles:
@@ -197,7 +236,7 @@ class PublicResponsePerformanceTests(TestCase):
                 html = response.content.decode(response.charset)
                 self.assertLess(html.index(card_styles[0]), html.index(card_styles[1]))
                 self.assertLess(html.index(card_styles[1]), html.index("/static/css/motion.css"))
-                self.assertLess(html.index("/static/css/components/km_controls.css"), html.index(card_styles[2]))
+                self.assertLess(html.index(styles), html.index(card_styles[2]))
 
         for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
             with self.subTest(name=name):
@@ -207,12 +246,12 @@ class PublicResponsePerformanceTests(TestCase):
 
     def test_catalog_suggestion_styles_are_scoped_to_home_and_catalog_pages(self):
         stylesheet = "/static/css/components/km_search.css"
-        for name in ("home", "place_list"):
+        for name, styles in (("home", SHARED_FILTER_STYLES), ("place_list", CATALOG_FILTER_STYLES)):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, stylesheet, count=1)
                 html = response.content.decode(response.charset)
-                self.assertLess(html.index("/static/css/components/km_controls.css"), html.index(stylesheet))
+                self.assertLess(html.index(styles), html.index(stylesheet))
                 self.assertLess(html.index(stylesheet), html.index("/static/css/components/km_card.css"))
 
         for url in (reverse("place_new"), self.place.get_absolute_url(), reverse("faq_page"), reverse("account_login")):

@@ -1,13 +1,4 @@
-/*
- * KidsMap filter controls — one look for every filter on the public site.
- * Pairs with static/js/km_controls.js. Loaded last in base.html, so it wins
- * over the page-level overrides (several of which use !important).
- *
- *  1. Dual range sliders (age, price…)
- *  2. Dropdown menus: custom selects, sort, region tree, mobile quick menus
- *  3. Dropdown triggers and native selects
- *  4. Rating pills and the place-type segmented control
- */
+/* Shared public styles for dropdowns, selects, rating pills and filter actions. */
 
 :root {
   --kmc-green: #167a3f;
@@ -23,291 +14,7 @@
   --kmc-pop-shadow: 0 1px 2px rgba(17, 54, 33, 0.06), 0 12px 28px -6px rgba(17, 54, 33, 0.18), 0 28px 48px -24px rgba(17, 54, 33, 0.22);
 }
 
-/* ============ 1. Range sliders ============ */
-
-html body .kmr-host:not(#kmc-a):not(#kmc-b) {
-  position: relative !important;
-  height: auto !important;
-  min-height: 0 !important;
-  display: block !important;
-  margin: 12px 0 0 !important;
-  padding: 0 13px 2px !important;
-  overflow: visible !important;
-  touch-action: auto !important;
-}
-
-html body .kmr-host:not(#kmc-a):not(#kmc-b)::before,
-html body .kmr-host:not(#kmc-a):not(#kmc-b)::after {
-  content: none !important;
-  display: none !important;
-}
-
-/* Native inputs stay for keyboard / screen readers / the form, but are not drawn. */
-html body .kmr-host:not(#kmc-a):not(#kmc-b) > input[type="range"] {
-  position: absolute !important;
-  inset: 0 13px auto !important;
-  width: calc(100% - 26px) !important;
-  height: 28px !important;
-  margin: 0 !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  z-index: 0 !important;
-}
-
-html body .kmr {
-  --kmr-a: 0%;
-  --kmr-b: 100%;
-  position: relative;
-  width: 100%;
-  flex: 1 1 100%;
-  height: 28px;
-  cursor: pointer;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-html body .kmr__rail {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 8px;
-  margin-top: -4px;
-  border-radius: var(--km-radius-pill);
-  background: var(--kmc-rail);
-  box-shadow: inset 0 1px 2px rgba(17, 54, 33, 0.1);
-}
-
-html body .kmr__ticks {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 3px;
-  margin-top: -1.5px;
-  pointer-events: none;
-  /* One small mark per step boundary, drawn by CSS so it is there before any script. */
-  background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--kmr-steps, 6) - 3px), rgba(22, 122, 63, 0.3) calc(100% / var(--kmr-steps, 6) - 3px) calc(100% / var(--kmr-steps, 6)));
-  -webkit-mask: linear-gradient(90deg, transparent 6px, #000 6px, #000 calc(100% - 6px), transparent calc(100% - 6px));
-  mask: linear-gradient(90deg, transparent 6px, #000 6px, #000 calc(100% - 6px), transparent calc(100% - 6px));
-}
-
-html body .kmr__fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--kmr-a);
-  right: calc(100% - var(--kmr-b));
-  border-radius: var(--km-radius-pill);
-  background: linear-gradient(90deg, var(--kmc-mint), var(--kmc-green) 70%);
-  box-shadow: 0 2px 8px -2px rgba(22, 122, 63, 0.45);
-  overflow: hidden;
-}
-
-/* Ticks on the filled part turn white. */
-html body .kmr__fill::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0) 0 10px, rgba(255, 255, 255, 0.18) 10px 16px);
-  background-size: 200% 100%;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-html body .kmr.is-dragging .kmr__fill::before {
-  opacity: 1;
-  animation: kmr-stripes 0.9s linear infinite;
-}
-
-html body .kmr.is-full .kmr__fill {
-  background: linear-gradient(90deg, #8fd6ae, #4aa874);
-  box-shadow: none;
-}
-
-@keyframes kmr-stripes {
-  to { background-position: -32px 0; }
-}
-
-html body .kmr__thumb {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
-  border-radius: 50%;
-  background: var(--km-color-surface);
-  box-shadow: 0 0 0 1px rgba(17, 54, 33, 0.08), 0 3px 8px rgba(17, 54, 33, 0.2), 0 1px 1px rgba(17, 54, 33, 0.12);
-  z-index: 2;
-  transition: transform 0.22s var(--kmc-spring), box-shadow 0.2s ease;
-  will-change: left, transform;
-}
-
-html body .kmr__thumb--to {
-  z-index: 3;
-}
-
-/* Inner dot */
-html body .kmr__thumb::before {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border-radius: 50%;
-  background: var(--kmc-green);
-  transition: transform 0.22s var(--kmc-spring), background-color 0.2s ease;
-}
-
-/* Soft halo */
-html body .kmr__thumb::after {
-  content: "";
-  position: absolute;
-  inset: -7px;
-  border-radius: 50%;
-  background: rgba(22, 122, 63, 0.14);
-  transform: scale(0.4);
-  opacity: 0;
-  transition: transform 0.25s var(--kmc-out), opacity 0.2s ease;
-  pointer-events: none;
-}
-
-@media (hover: hover) {
-  html body .kmr__thumb:hover {
-    transform: scale(1.08);
-  }
-  html body .kmr__thumb:hover::after {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-}
-
-html body .kmr__thumb.is-active {
-  transform: scale(1.14);
-  box-shadow: 0 0 0 1px rgba(17, 54, 33, 0.08), 0 8px 18px rgba(17, 54, 33, 0.24);
-}
-
-html body .kmr__thumb.is-active::before {
-  transform: scale(0.72);
-  background: var(--kmc-green-deep);
-}
-
-html body .kmr__thumb.is-active::after,
-html body .kmr__thumb.is-focus::after {
-  transform: scale(1);
-  opacity: 1;
-}
-
-html body .kmr__thumb.is-focus {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--kmc-green), 0 3px 8px rgba(17, 54, 33, 0.2);
-}
-
-html body .kmr__thumb.is-settle {
-  animation: kmr-settle 0.42s var(--kmc-out);
-}
-
-@keyframes kmr-settle {
-  0% { transform: scale(1.14); }
-  45% { transform: scale(0.94); }
-  100% { transform: scale(1); }
-}
-
-/* Tap on the rail: glide instead of teleport. Never during a drag. */
-html body .kmr.is-jumping .kmr__thumb {
-  transition: left 0.24s var(--kmc-out), transform 0.22s var(--kmc-spring), box-shadow 0.2s ease;
-}
-
-html body .kmr.is-jumping .kmr__fill {
-  transition: left 0.24s var(--kmc-out), right 0.24s var(--kmc-out);
-}
-
-/* Value bubble */
-html body .kmr__bubble {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 9px);
-  padding: 4px 9px;
-  border-radius: var(--km-radius-pill);
-  background: var(--kmc-ink);
-  color: var(--km-color-surface);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, 6px) scale(0.6);
-  transform-origin: 50% 100%;
-  transition: opacity 0.16s ease, transform 0.26s var(--kmc-spring);
-}
-
-html body .kmr__bubble::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  background: inherit;
-  border-radius: 0 0 2px 0;
-  transform: rotate(45deg);
-}
-
-html body .kmr__thumb.is-active .kmr__bubble,
-html body .kmr__thumb.is-focus .kmr__bubble {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-}
-
-/* Thumbs close together: one combined bubble centred between them. */
-html body .kmr.is-close .kmr__thumb--from .kmr__bubble {
-  opacity: 0 !important;
-}
-
-html body .kmr.is-close .kmr__thumb.is-active ~ .kmr__thumb--to .kmr__bubble,
-html body .kmr.is-close .kmr__thumb--to.is-active .kmr__bubble,
-html body .kmr.is-close .kmr__thumb--to.is-focus .kmr__bubble,
-html body .kmr.is-close:has(.kmr__thumb--from.is-focus) .kmr__thumb--to .kmr__bubble {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-}
-
-/* Min / max under the rail */
-html body .kmr__scale {
-  display: flex;
-  width: calc(100% + 26px);
-  justify-content: space-between;
-  margin: 4px -13px 0;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--kmc-muted);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-/* Caption next to the label becomes a soft pill. */
-html body .kmr-root:not(#kmc-a) [data-range-caption],
-html body .kmr-root:not(#kmc-a) .range-filter-current {
-  display: inline-flex !important;
-  align-items: center !important;
-  padding: 3px 10px !important;
-  border-radius: var(--km-radius-pill) !important;
-  background: var(--kmc-green-soft) !important;
-  color: var(--kmc-green-deep) !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  font-variant-numeric: tabular-nums;
-  transition: background-color 0.2s ease;
-}
-
-html body .kmr-root:has(.kmr.is-dragging) [data-range-caption] {
-  background: #d6efe0 !important;
-}
-
-/* ============ 2. Dropdown menus ============ */
+/* ============ Dropdown menus ============ */
 
 html body .km-pop:not(.mobile-quick-menu) {
   border-radius: var(--km-radius-lg) !important;
@@ -465,7 +172,7 @@ html body .km-tree-dropdown .km-tree-chevron {
   transition: transform 0.28s var(--kmc-spring), background-color 0.2s ease !important;
 }
 
-/* ============ 3. Triggers & native selects ============ */
+/* ============ Triggers & native selects ============ */
 
 html body :is(.km-custom-select__trigger, .km-sort-trigger, .km-location-tree .km-tree-trigger) {
   transition: border-color 0.18s ease, box-shadow 0.22s ease, background-color 0.18s ease, transform 0.18s var(--kmc-out) !important;
@@ -539,7 +246,7 @@ html body :is(select.filter-select, select.km-filter-select, select.events-filte
   box-shadow: 0 0 0 4px rgba(22, 122, 63, 0.14) !important;
 }
 
-/* ============ 4. Pills & segmented control ============ */
+/* ============ Rating pills ============ */
 
 html body .rating-filter-pill {
   transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.25s var(--kmc-spring), box-shadow 0.2s ease !important;
@@ -562,160 +269,10 @@ html body .rating-filter-pill.is-active {
   100% { transform: none; }
 }
 
-html body .event-type-option {
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease, transform 0.25s var(--kmc-spring) !important;
-}
-
-html body .event-type-option:active {
-  transform: scale(0.95) !important;
-}
-
-/* ============ 5. Buttons ============
+/* ============ Buttons ============
  * The :not(#kmc-a):not(#kmc-b) prefix only lifts specificity above the
  * page files' !important chains; it matches every element.
  */
-
-/* --- Segmented controls: place type, list / map --- */
-html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) {
-  position: relative !important;
-  display: flex !important;
-  gap: 2px !important;
-  padding: 4px !important;
-  border: 0 !important;
-  border-radius: 14px !important;
-  background: #eef3f0 !important;
-  box-shadow: inset 0 1px 2px rgba(17, 54, 33, 0.08) !important;
-  isolation: isolate;
-}
-
-html body .km-seg-ind {
-  position: absolute;
-  z-index: 0;
-  top: 4px;
-  bottom: 4px;
-  left: 0;
-  width: 0;
-  border-radius: 10px;
-  background: var(--km-color-surface);
-  box-shadow: 0 1px 2px rgba(17, 54, 33, 0.1), 0 4px 10px -4px rgba(17, 54, 33, 0.25);
-  transition: transform 0.38s var(--kmc-spring), width 0.38s var(--kmc-spring);
-  pointer-events: none;
-}
-
-html body .km-seg-ind.no-anim {
-  transition: none;
-}
-
-html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn) {
-  position: relative !important;
-  z-index: 1 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  min-height: 36px !important;
-  height: auto !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: #5b6f62 !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  transform: none !important;
-  transition: color 0.2s ease, transform 0.2s var(--kmc-spring) !important;
-}
-
-html body .results-view-mode:not(#kmc-a):not(#kmc-b) > .results-view-btn {
-  flex: 1 1 0 !important;
-  padding: 0 12px !important;
-  white-space: nowrap !important;
-}
-
-html body .event-type-filter {
-  container-type: inline-size;
-}
-
-html body .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option {
-  flex: 1 1 auto;
-  min-width: 0;
-  gap: 4px !important;
-  padding: 4px 6px;
-  font-size: var(--place-type-label-size, 0.78125rem) !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
-}
-
-html body .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option span {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  overflow: visible !important;
-  text-overflow: clip !important;
-  max-width: none !important;
-}
-
-@container (max-width: 18rem) {
-  html body .event-type-filter > .event-type-option {
-    flex-direction: column;
-  }
-}
-
-html body .event-type-option:not(#kmc-a):not(#kmc-b) svg {
-  width: 13px !important;
-  height: 13px !important;
-}
-
-html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn):hover {
-  color: var(--kmc-ink) !important;
-}
-
-html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn):active {
-  transform: scale(0.96) !important;
-}
-
-html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn).is-active {
-  color: var(--kmc-green-deep) !important;
-}
-
-/* No indicator yet (JS off): selected item draws its own white pill. */
-html body :is(.event-type-filter, .results-view-mode):not(.has-seg-ind):not(#kmc-a) > :is(.event-type-option, .results-view-btn).is-active {
-  background: var(--km-color-surface) !important;
-  box-shadow: 0 1px 2px rgba(17, 54, 33, 0.1), 0 4px 10px -4px rgba(17, 54, 33, 0.25) !important;
-}
-
-html body .event-type-option:not(#kmc-a) svg,
-html body .results-view-btn:not(#kmc-a) svg {
-  width: 15px !important;
-  height: 15px !important;
-  flex-shrink: 0 !important;
-  opacity: 0.85;
-}
-
-html body .event-type-option:not(#kmc-a) input[type="radio"] {
-  position: absolute !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-html body .event-type-filter:not(#kmc-a):has(input:focus-visible) {
-  box-shadow: inset 0 1px 2px rgba(17, 54, 33, 0.08), 0 0 0 3px rgba(22, 122, 63, 0.25) !important;
-}
-
-/* The map count badge */
-html body .results-view-btn:not(#kmc-a) .results-map-count {
-  min-width: 22px !important;
-  height: 20px !important;
-  padding: 0 6px !important;
-  border-radius: var(--km-radius-pill) !important;
-  background: var(--kmc-green-soft) !important;
-  color: var(--kmc-green-deep) !important;
-  font-size: 11px !important;
-  font-weight: 800 !important;
-  line-height: 20px !important;
-  font-variant-numeric: tabular-nums;
-}
 
 /* --- Rating pills --- */
 html body .rating-filter-pills:not(#kmc-a) {
@@ -862,7 +419,7 @@ html body .km-filter-head-reset:not(#kmc-a):not(#kmc-b):active {
   transform: scale(0.95) !important;
 }
 
-/* --- Mobile: filters button, quick filters, active chips --- */
+/* --- Mobile filter actions --- */
 html body :is(.mobile-search-filter, .mobile-filters-toggle, .km-mobile-filter-button):not(#kmc-a):not(#kmc-b) {
   position: relative !important;
   min-height: 44px !important;
@@ -900,43 +457,6 @@ html body :is(.mobile-search-filter__count, .km-badge-count):not(#kmc-a):not(#km
 @keyframes kmc-badge-in {
   from { transform: scale(0); }
   to { transform: scale(1); }
-}
-
-html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b) {
-  min-height: 36px !important;
-  padding: 0 14px !important;
-  border: 1.5px solid var(--kmc-line) !important;
-  border-radius: var(--km-radius-pill) !important;
-  background: var(--km-color-surface) !important;
-  color: #3d5045 !important;
-  font-weight: 700 !important;
-  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.25s var(--kmc-spring) !important;
-}
-
-html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b).is-active,
-html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b)[aria-expanded="true"] {
-  border-color: var(--kmc-green) !important;
-  background: var(--kmc-green-soft) !important;
-  color: var(--kmc-green-deep) !important;
-}
-
-html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b):active {
-  transform: scale(0.95) !important;
-}
-
-html body .mobile-active-chip:not(.mobile-active-chip-reset):not(#kmc-a):not(#kmc-b) {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  min-height: 34px !important;
-  padding: 0 8px 0 12px !important;
-  border: 1.5px solid #bfe0cb !important;
-  border-radius: var(--km-radius-pill) !important;
-  background: var(--kmc-green-soft) !important;
-  color: var(--kmc-green-deep) !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  animation: kmc-badge-in 0.4s var(--kmc-spring) both;
 }
 
 /* Reset in the chip row: quiet text button, not an alarm. */
@@ -988,7 +508,7 @@ html body :is(.mobile-filters-close, .km-filter-close):not(#kmc-a):not(#kmc-b):a
   }
 }
 
-/* ============ 6. Icons ============ */
+/* ============ Icons ============ */
 
 :root {
   /* One reset icon everywhere (rotate-ccw outline). Also replaces the old .icon-reset::before glyph. */
@@ -1059,21 +579,6 @@ html body :is(.filters, .km-filters-panel):not(#kmc-a) legend:has(> .material-sy
   margin: 0 0 8px !important;
 }
 
-html body .filters .filter-event-type:not(#kmc-a) {
-  margin-bottom: 6px !important;
-}
-
-/* Segmented control icons: crisp outlines on the text's centre line. */
-html body :is(.event-type-option, .results-view-btn):not(#kmc-a):not(#kmc-b) svg {
-  display: block !important;
-  width: 16px !important;
-  height: 16px !important;
-  flex: 0 0 16px !important;
-  overflow: visible !important;
-  opacity: 1 !important;
-  stroke-width: 2 !important;
-}
-
 /* "Ətraflı ›": chevron on the text's centre line, nudges on hover. */
 html body .card-go-btn:not(#kmc-a) {
   align-items: center !important;
@@ -1116,7 +621,7 @@ html body .rating-filter-pill:not(#kmc-a):not(#kmc-b) .rating-star-icon {
   }
 }
 
-/* ============ 7. Prevent focus zoom on phones ============ */
+/* ============ Prevent focus zoom on phones ============ */
 
 /* iOS Safari zooms the page into any field under 16px; keep every field at 16px on phones. */
 @media (max-width: 760px) {

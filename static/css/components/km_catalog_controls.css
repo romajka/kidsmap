@@ -1,0 +1,203 @@
+/* Place catalog type, layout and mobile quick controls. */
+
+html body .event-type-option {
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease, transform 0.25s var(--kmc-spring) !important;
+}
+
+html body .event-type-option:active {
+  transform: scale(0.95) !important;
+}
+
+/* --- Segmented controls: place type, list / map --- */
+html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) {
+  position: relative !important;
+  display: flex !important;
+  gap: 2px !important;
+  padding: 4px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: #eef3f0 !important;
+  box-shadow: inset 0 1px 2px rgba(17, 54, 33, 0.08) !important;
+  isolation: isolate;
+}
+
+html body .km-seg-ind {
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: 10px;
+  background: var(--km-color-surface);
+  box-shadow: 0 1px 2px rgba(17, 54, 33, 0.1), 0 4px 10px -4px rgba(17, 54, 33, 0.25);
+  transition: transform 0.38s var(--kmc-spring), width 0.38s var(--kmc-spring);
+  pointer-events: none;
+}
+
+html body .km-seg-ind.no-anim {
+  transition: none;
+}
+
+html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn) {
+  position: relative !important;
+  z-index: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  height: auto !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #5b6f62 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transform: none !important;
+  transition: color 0.2s ease, transform 0.2s var(--kmc-spring) !important;
+}
+
+html body .results-view-mode:not(#kmc-a):not(#kmc-b) > .results-view-btn {
+  flex: 1 1 0 !important;
+  padding: 0 12px !important;
+  white-space: nowrap !important;
+}
+
+html body .event-type-filter {
+  container-type: inline-size;
+}
+
+html body .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px !important;
+  padding: 4px 6px;
+  font-size: var(--place-type-label-size, 0.78125rem) !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+html body .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  max-width: none !important;
+}
+
+@container (max-width: 18rem) {
+  html body .event-type-filter > .event-type-option {
+    flex-direction: column;
+  }
+}
+
+html body .event-type-option:not(#kmc-a):not(#kmc-b) svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn):hover {
+  color: var(--kmc-ink) !important;
+}
+
+html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn):active {
+  transform: scale(0.96) !important;
+}
+
+html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn).is-active {
+  color: var(--kmc-green-deep) !important;
+}
+
+/* No indicator yet (JS off): selected item draws its own white pill. */
+html body :is(.event-type-filter, .results-view-mode):not(.has-seg-ind):not(#kmc-a) > :is(.event-type-option, .results-view-btn).is-active {
+  background: var(--km-color-surface) !important;
+  box-shadow: 0 1px 2px rgba(17, 54, 33, 0.1), 0 4px 10px -4px rgba(17, 54, 33, 0.25) !important;
+}
+
+html body .event-type-option:not(#kmc-a) svg,
+html body .results-view-btn:not(#kmc-a) svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0 !important;
+  opacity: 0.85;
+}
+
+html body .event-type-option:not(#kmc-a) input[type="radio"] {
+  position: absolute !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html body .event-type-filter:not(#kmc-a):has(input:focus-visible) {
+  box-shadow: inset 0 1px 2px rgba(17, 54, 33, 0.08), 0 0 0 3px rgba(22, 122, 63, 0.25) !important;
+}
+
+/* The map count badge */
+html body .results-view-btn:not(#kmc-a) .results-map-count {
+  min-width: 22px !important;
+  height: 20px !important;
+  padding: 0 6px !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: var(--kmc-green-soft) !important;
+  color: var(--kmc-green-deep) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 20px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b) {
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border: 1.5px solid var(--kmc-line) !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: var(--km-color-surface) !important;
+  color: #3d5045 !important;
+  font-weight: 700 !important;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.25s var(--kmc-spring) !important;
+}
+
+html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b).is-active,
+html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b)[aria-expanded="true"] {
+  border-color: var(--kmc-green) !important;
+  background: var(--kmc-green-soft) !important;
+  color: var(--kmc-green-deep) !important;
+}
+
+html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b):active {
+  transform: scale(0.95) !important;
+}
+
+html body .mobile-active-chip:not(.mobile-active-chip-reset):not(#kmc-a):not(#kmc-b) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 34px !important;
+  padding: 0 8px 0 12px !important;
+  border: 1.5px solid #bfe0cb !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: var(--kmc-green-soft) !important;
+  color: var(--kmc-green-deep) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  animation: kmc-badge-in 0.4s var(--kmc-spring) both;
+}
+
+html body .filters .filter-event-type:not(#kmc-a) {
+  margin-bottom: 6px !important;
+}
+
+/* Segmented control icons: crisp outlines on the text's centre line. */
+html body :is(.event-type-option, .results-view-btn):not(#kmc-a):not(#kmc-b) svg {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+  stroke-width: 2 !important;
+}
