@@ -1,3 +1,208 @@
+/* Homepage rules from the shared stylesheet. Keep this section before the page overrides. */
+@media (max-width: 760px) {
+
+  .page-home .home-recommended .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-home .hero-cloud,
+  .page-home .hero-mascot,
+  .page-home .hero-plane {
+    display: none;
+  }
+
+  .page-home .home-hero,
+  .page-home .panel,
+  .page-home .topbar {
+    box-shadow: 0 5px 12px rgba(34, 79, 55, 0.1);
+  }
+
+  .page-home .home-hero.panel {
+    box-shadow: none;
+    border: 0;
+  }
+
+  .page-home .home-map {
+    height: 420px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .page-home .home-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-home .home-hero-copy {
+    max-width: 760px;
+  }
+}
+
+@media (max-width: 760px) {
+  .page-home .home-hero.panel {
+    padding: 16px;
+    border-radius: var(--radius-xl, 24px);
+  }
+
+  .page-home .home-search-compact .home-search-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page-home .home-search-btn.icon-only-btn {
+    width: 58px;
+    min-width: 58px;
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .page-home .home-search-compact .home-search-row {
+    grid-template-columns: 1fr;
+  }
+
+  .page-home .home-search-btn.icon-only-btn {
+    grid-column: auto;
+  }
+}
+.page-home .home-hero-search-panel .home-search-btn.icon-only-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 58px;
+  min-width: 58px;
+  max-width: 58px;
+  height: 54px;
+  min-height: 54px;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 58px;
+  gap: 0;
+  justify-self: end;
+  border-radius: var(--radius-lg, 16px);
+  font-size: 0;
+  line-height: 0;
+  box-sizing: border-box;
+}
+
+.page-home .home-hero-search-panel .home-search-btn.icon-only-btn::before {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .page-home .home-hero-copy h1 {
+    font-size: clamp(40px, 12vw, 54px);
+  }
+
+  .page-home .home-hero-copy p:not(.home-hero-eyebrow) {
+    font-size: 16px;
+  }
+}
+.page-home .bg-floaters {
+  display: none;
+}
+
+.page-home .bg-floater {
+  opacity: 0;
+}
+
+.page-home .animate-on-scroll {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.page-home .home-hero.panel {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(146, 220, 174, 0.08), transparent 34%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(248, 253, 250, 0.97));
+}
+
+.page-home .home-hero-copy h1 {
+  color: #18232c;
+}
+
+.page-home .home-hero-copy p:not(.home-hero-eyebrow) {
+  color: #435360;
+}
+@media (max-width: 640px) {
+
+  .page-home .bg-floaters {
+    opacity: 0.22;
+  }
+
+  .page-home .home-hero.panel {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 10px;
+    padding: 18px 16px;
+    border-radius: var(--radius-xl, 24px);
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.98);
+  }
+
+  .page-home .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .page-home .home-hero-copy {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .page-home .home-hero-copy h1 {
+    max-width: 100%;
+    margin-bottom: 8px;
+    font-size: clamp(28px, 8.5vw, 36px);
+    line-height: 1.03;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .page-home .home-hero-copy p:not(.home-hero-eyebrow) {
+    max-width: 100%;
+    margin-bottom: 12px;
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .page-home .home-search-compact .home-search-row {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    width: 100%;
+    padding: 9px;
+    border-radius: var(--radius-xl, 24px);
+  }
+
+  .page-home .home-filter-select,
+  .page-home .home-search-input {
+    width: 100%;
+    min-height: 50px;
+  }
+
+  .page-home .home-hero-search-panel .home-search-btn.icon-only-btn {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 50px;
+    min-height: 50px;
+    justify-self: stretch;
+  }
+}
+@media (max-width: 820px) {
+
+  .page-home .home-faq-panel {
+    border-radius: var(--radius-xl, 24px);
+    overflow: hidden;
+  }
+}
+
 /* Homepage refresh: clearer first-screen value, quick category entry, trust
    stats, and a lightweight collage built from optimized local photos. */
 .page-home .home-hero.panel {
