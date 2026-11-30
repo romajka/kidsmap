@@ -2,9 +2,9 @@
 {% load i18n static %}
 {% get_current_language as CURRENT_LANGUAGE %}
 
-{% block title %}{% if CURRENT_LANGUAGE == "az" %}Qeydiyyat{% elif CURRENT_LANGUAGE == "en" %}Register{% else %}Регистрация{% endif %}{% endblock %}
-{% block title_plain %}{% if CURRENT_LANGUAGE == "az" %}Qeydiyyat | KidsMap{% elif CURRENT_LANGUAGE == "en" %}Register | KidsMap{% else %}Регистрация | KidsMap{% endif %}{% endblock %}
-{% block title_plain_twitter %}{% if CURRENT_LANGUAGE == "az" %}Qeydiyyat | KidsMap{% elif CURRENT_LANGUAGE == "en" %}Register | KidsMap{% else %}Регистрация | KidsMap{% endif %}{% endblock %}
+{% block title %}{% translate "Регистрация" context "Account registration page" %}{% endblock %}
+{% block title_plain %}{% translate "Регистрация | KidsMap" context "Account registration page" %}{% endblock %}
+{% block title_plain_twitter %}{% translate "Регистрация | KidsMap" context "Account registration page" %}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/components/legal_consent.css' %}" /><link rel="stylesheet" href="{% static 'css/components/google_auth.css' %}" />{% if auth_intent == "specialist_profile" %}<link rel="stylesheet" href="{% static 'css/pages/specialist_auth.css' %}" />{% endif %}{% endblock %}
 
@@ -17,34 +17,16 @@
           <span class="register-kicker">KidsMap.az</span>
           <h1>{% if CURRENT_LANGUAGE == "az" %}Qeydiyyat{% elif CURRENT_LANGUAGE == "en" %}Create account{% else %}Регистрация{% endif %}</h1>
           <p class="register-lead">
-            {% if CURRENT_LANGUAGE == "az" %}
-              KidsMap hesabı yaradın və şəhərinizdəki ən yaxşı uşaq dostu məkanları kəşf edin.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Create your KidsMap account and discover the best family-friendly places in your city.
-            {% else %}
-              Создайте аккаунт KidsMap и открывайте лучшие детские и семейные места в вашем городе.
-            {% endif %}
+            {% translate "Создайте аккаунт KidsMap и открывайте лучшие детские и семейные места в вашем городе." context "Account registration page" %}
           </p>
 
           {% if auth_intent == "add_place" %}
             <div class="register-add-place-note">
               <strong>
-                {% if CURRENT_LANGUAGE == "az" %}
-                  Məkan əlavə etmək üçün hesab yaradın və e-poçtunuzu təsdiqləyin.
-                {% elif CURRENT_LANGUAGE == "en" %}
-                  Create an account and verify your email to add a place.
-                {% else %}
-                  Чтобы добавить место, создайте аккаунт и подтвердите email.
-                {% endif %}
+                {% translate "Чтобы добавить место, создайте аккаунт и подтвердите email." context "Account registration page" %}
               </strong>
               <p>
-                {% if CURRENT_LANGUAGE == "az" %}
-                  Təsdiqdən sonra kart əlavə edib şəxsi kabinetdən idarə edə biləcəksiniz.
-                {% elif CURRENT_LANGUAGE == "en" %}
-                  After verification you will be able to add a listing and manage it from your dashboard.
-                {% else %}
-                  После подтверждения вы сможете добавить карточку и управлять ею из личного кабинета.
-                {% endif %}
+                {% translate "После подтверждения вы сможете добавить карточку и управлять ею из личного кабинета." context "Account registration page" %}
               </p>
             </div>
           {% endif %}
@@ -55,8 +37,8 @@
                 <svg viewBox="0 0 24 24" focusable="false"><path d="M7 4.75h10A2.25 2.25 0 0 1 19.25 7v12.25a.75.75 0 0 1-1.154.636L12 16.142l-6.096 3.744A.75.75 0 0 1 4.75 19.25V7A2.25 2.25 0 0 1 7 4.75Zm0 1.5A.75.75 0 0 0 6.25 7v10.914l5.358-3.289a.75.75 0 0 1 .784 0l5.358 3.289V7A.75.75 0 0 0 17 6.25H7Z"/></svg>
               </span>
               <div>
-                <h2>{% if CURRENT_LANGUAGE == "az" %}Favorilərinizi yadda saxlayın{% elif CURRENT_LANGUAGE == "en" %}Save your favorites{% else %}Сохраняйте избранное{% endif %}</h2>
-                <p>{% if CURRENT_LANGUAGE == "az" %}Bəyəndiyiniz məkanları saxlayın və istənilən vaxt qayıdın.{% elif CURRENT_LANGUAGE == "en" %}Keep the places you love and come back anytime.{% else %}Сохраняйте понравившиеся места и возвращайтесь к ним в любой момент.{% endif %}</p>
+                <h2>{% translate "Сохраняйте избранное" context "Account registration page" %}</h2>
+                <p>{% translate "Сохраняйте понравившиеся места и возвращайтесь к ним в любой момент." context "Account registration page" %}</p>
               </div>
             </article>
 
@@ -65,8 +47,8 @@
                 <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.75a6.75 6.75 0 0 1 6.75 6.75c0 4.638-5.032 9.71-6.108 10.75a.94.94 0 0 1-1.284 0C10.282 19.21 5.25 14.138 5.25 9.5A6.75 6.75 0 0 1 12 2.75Zm0 1.5A5.25 5.25 0 0 0 6.75 9.5c0 3.268 3.33 7.249 5.25 9.196 1.92-1.947 5.25-5.928 5.25-9.196A5.25 5.25 0 0 0 12 4.25Zm0 2.5a2.75 2.75 0 1 1 0 5.5 2.75 2.75 0 0 1 0-5.5Zm0 1.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"/></svg>
               </span>
               <div>
-                <h2>{% if CURRENT_LANGUAGE == "az" %}Məkanlar əlavə edin{% elif CURRENT_LANGUAGE == "en" %}Add places{% else %}Добавляйте места{% endif %}</h2>
-                <p>{% if CURRENT_LANGUAGE == "az" %}Sevdiyiniz məkanları əlavə edin və başqalarına tövsiyə edin.{% elif CURRENT_LANGUAGE == "en" %}Add places you love and recommend them to other families.{% else %}Добавляйте любимые места и советуйте их другим семьям.{% endif %}</p>
+                <h2>{% translate "Добавляйте места" context "Account registration page" %}</h2>
+                <p>{% translate "Добавляйте любимые места и советуйте их другим семьям." context "Account registration page" %}</p>
               </div>
             </article>
 
@@ -75,8 +57,8 @@
                 <svg viewBox="0 0 24 24" focusable="false"><path d="M4.75 6.5A2.75 2.75 0 0 1 7.5 3.75h9A2.75 2.75 0 0 1 19.25 6.5v11A2.75 2.75 0 0 1 16.5 20.25h-9A2.75 2.75 0 0 1 4.75 17.5v-11Zm2.75-1.25c-.69 0-1.25.56-1.25 1.25v.461l5.55 4.131a.35.35 0 0 0 .42 0l5.53-4.13V6.5c0-.69-.56-1.25-1.25-1.25h-9Zm10.25 3.579-4.634 3.46a1.85 1.85 0 0 1-2.222-.002L6.25 8.827V17.5c0 .69.56 1.25 1.25 1.25h9c.69 0 1.25-.56 1.25-1.25V8.829Z"/></svg>
               </span>
               <div>
-                <h2>{% if CURRENT_LANGUAGE == "az" %}E-poçtla aktivləşdirin{% elif CURRENT_LANGUAGE == "en" %}Activate by email{% else %}Активируйте по email{% endif %}</h2>
-                <p>{% if CURRENT_LANGUAGE == "az" %}Hesabınızı e-poçt təsdiqi ilə təhlükəsiz aktivləşdirin.{% elif CURRENT_LANGUAGE == "en" %}Securely activate your account with email confirmation.{% else %}Безопасно активируйте аккаунт через подтверждение email.{% endif %}</p>
+                <h2>{% translate "Активируйте по email" context "Account registration page" %}</h2>
+                <p>{% translate "Безопасно активируйте аккаунт через подтверждение email." context "Account registration page" %}</p>
               </div>
             </article>
           </div>
@@ -105,15 +87,9 @@
           {% include "auth/includes/specialist_entry.html" with signup=True %}
         {% else %}
         <div class="register-form-head">
-          <h2>{% if CURRENT_LANGUAGE == "az" %}Hesab yaradın{% elif CURRENT_LANGUAGE == "en" %}Create your account{% else %}Создайте аккаунт{% endif %}</h2>
+          <h2>{% translate "Создайте аккаунт" context "Account registration page" %}</h2>
           <p>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Məlumatları doldurun və hesabınızı bir neçə dəqiqəyə aktivləşdirin.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Fill in your details and activate your account in just a few minutes.
-            {% else %}
-              Заполните данные и активируйте аккаунт за несколько минут.
-            {% endif %}
+            {% translate "Заполните данные и активируйте аккаунт за несколько минут." context "Account registration page" %}
           </p>
         </div>
 
@@ -132,7 +108,7 @@
             </div>
           {% endif %}
 
-          <p class="register-req-note" data-register-note><span class="register-req" aria-hidden="true">*</span>{% if CURRENT_LANGUAGE == "az" %}Bütün xanalar məcburidir. Doldurulan xana yaşıl işarə ilə qeyd olunur.{% elif CURRENT_LANGUAGE == "en" %}All fields are required. A filled-in field gets a green check.{% else %}Все поля обязательные. Заполненное поле отмечается зелёной галочкой.{% endif %}</p>
+          <p class="register-req-note" data-register-note><span class="register-req" aria-hidden="true">*</span>{% translate "Все поля обязательные. Заполненное поле отмечается зелёной галочкой." context "Account registration page" %}</p>
           <div class="register-grid">
             <label class="register-field {% if form.first_name.errors %}has-error{% endif %}">
               <span class="register-label">{{ form.first_name.label }}<span class="register-req" aria-hidden="true">*</span></span>
@@ -175,7 +151,7 @@
                 </span>
                 {{ form.phone }}
               </span>
-              {% if auth_intent == "specialist_profile" %}<small id="signup-phone-privacy" class="specialist-auth-phone-note">{% if CURRENT_LANGUAGE == "az" %}Bu, hesabınızın nömrəsidir. Valideynlər üçün əlaqə nömrəsini anketdə özünüz seçəcəksiniz.{% elif CURRENT_LANGUAGE == "en" %}This number is for your account. You choose the contact number parents see in your profile.{% else %}Это номер для аккаунта. Какой контакт увидят родители, вы выберете в анкете.{% endif %}</small>{% endif %}
+              {% if auth_intent == "specialist_profile" %}<small id="signup-phone-privacy" class="specialist-auth-phone-note">{% translate "Это номер для аккаунта. Какой контакт увидят родители, вы выберете в анкете." context "Account registration page" %}</small>{% endif %}
               {% if form.phone.errors %}<span class="auth-field-error">{{ form.phone.errors|join:", " }}</span>{% endif %}
             </div>
 
@@ -186,18 +162,18 @@
                   <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.75A4.25 4.25 0 0 0 7.75 7v2H7.5A2.75 2.75 0 0 0 4.75 11.75v6.5A2.75 2.75 0 0 0 7.5 21h9a2.75 2.75 0 0 0 2.75-2.75v-6.5A2.75 2.75 0 0 0 16.5 9h-.25V7A4.25 4.25 0 0 0 12 2.75Zm-2.75 6.5V7a2.75 2.75 0 0 1 5.5 0v2.25h-5.5Zm-1.75 1.25h9c.69 0 1.25.56 1.25 1.25v6.5c0 .69-.56 1.25-1.25 1.25h-9c-.69 0-1.25-.56-1.25-1.25v-6.5c0-.69.56-1.25 1.25-1.25Zm4.5 2.25a1.75 1.75 0 0 0-.75 3.332V17.5a.75.75 0 0 0 1.5 0v-1.418A1.75 1.75 0 0 0 12 12.75Zm0 1.5a.25.25 0 1 1 0 .5.25.25 0 0 1 0-.5Z"/></svg>
                 </span>
                 {{ form.password1 }}
-                <button type="button" class="register-password-toggle" data-password-toggle data-target-input-id="{{ form.password1.id_for_label }}" aria-label="{% if CURRENT_LANGUAGE == "az" %}Şifrəni göstər və ya gizlət{% elif CURRENT_LANGUAGE == "en" %}Show or hide password{% else %}Показать или скрыть пароль{% endif %}">
+                <button type="button" class="register-password-toggle" data-password-toggle data-target-input-id="{{ form.password1.id_for_label }}" aria-label="{% translate "Показать или скрыть пароль" context "Account registration page" %}">
                   <svg class="eye-open" viewBox="0 0 24 24" focusable="false"><path d="M12 5.25c4.61 0 8.431 3.047 9.587 6.513a1 1 0 0 1 0 .474C20.431 15.703 16.61 18.75 12 18.75c-4.61 0-8.431-3.047-9.587-6.513a1 1 0 0 1 0-.474C3.569 8.297 7.39 5.25 12 5.25Zm0 1.5c-3.85 0-7.07 2.452-8.086 5.25 1.015 2.798 4.236 5.25 8.086 5.25 3.85 0 7.07-2.452 8.086-5.25-1.015-2.798-4.236-5.25-8.086-5.25Zm0 2.25a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>
                   <svg class="eye-closed" viewBox="0 0 24 24" focusable="false"><path d="m4.28 3.22 16.5 16.5-1.06 1.06-2.37-2.37A11.46 11.46 0 0 1 12 19.25c-4.6 0-8.42-3.05-9.59-6.51a.99.99 0 0 1 0-.48 11.44 11.44 0 0 1 4.07-5.49L3.22 4.28l1.06-1.06Zm3.31 4.37a9.92 9.92 0 0 0-3.68 4.41c1.02 2.79 4.24 5.25 8.09 5.25a9.9 9.9 0 0 0 4.23-.92l-2.02-2.02A3.97 3.97 0 0 1 9.7 9.8L7.59 7.59Zm4.18 4.18a1.5 1.5 0 0 0 2.12 2.12l-2.12-2.12ZM12 4.75c4.6 0 8.42 3.05 9.59 6.51.06.16.09.32.09.48 0 .16-.03.32-.09.48a11.44 11.44 0 0 1-3.22 4.66l-1.07-1.07a9.95 9.95 0 0 0 2.79-3.81c-1.02-2.79-4.24-5.25-8.09-5.25-.95 0-1.87.15-2.73.42L8.05 6.1A11.4 11.4 0 0 1 12 4.75Z"/></svg>
                 </button>
               </span>
-              <div class="register-password-rules" aria-label="{% if CURRENT_LANGUAGE == "az" %}Şifrə tələbləri{% elif CURRENT_LANGUAGE == "en" %}Password requirements{% else %}Требования к паролю{% endif %}">
-                <strong>{% if CURRENT_LANGUAGE == "az" %}Şifrə tələbləri:{% elif CURRENT_LANGUAGE == "en" %}Password requirements:{% else %}Требования к паролю:{% endif %}</strong>
+              <div class="register-password-rules" aria-label="{% translate "Требования к паролю" context "Account registration page" %}">
+                <strong>{% translate "Требования к паролю:" context "Account registration page" %}</strong>
                 <ul>
-                  <li data-rule="len">{% if CURRENT_LANGUAGE == "az" %}ən az 8 simvol{% elif CURRENT_LANGUAGE == "en" %}at least 8 characters{% else %}не менее 8 символов{% endif %}</li>
-                  <li data-rule="nonNumeric">{% if CURRENT_LANGUAGE == "az" %}yalnız rəqəmlərdən ibarət olmamalıdır{% elif CURRENT_LANGUAGE == "en" %}include a character other than a digit{% else %}хотя бы один символ, кроме цифр{% endif %}</li>
+                  <li data-rule="len">{% translate "не менее 8 символов" context "Account registration page" %}</li>
+                  <li data-rule="nonNumeric">{% translate "хотя бы один символ, кроме цифр" context "Account registration page" %}</li>
                 </ul>
-                <small>{% if CURRENT_LANGUAGE == "az" %}Geniş yayılmış və ya şəxsi məlumatlarınıza çox bənzəyən şifrə seçməyin.{% elif CURRENT_LANGUAGE == "en" %}Avoid common passwords and passwords too similar to your personal details.{% else %}Избегайте распространённых паролей и паролей, похожих на ваши личные данные.{% endif %}</small>
+                <small>{% translate "Избегайте распространённых паролей и паролей, похожих на ваши личные данные." context "Account registration page" %}</small>
               </div>
               {% if form.password1.errors %}<span class="auth-field-error">{{ form.password1.errors|join:", " }}</span>{% endif %}
             </label>
@@ -209,7 +185,7 @@
                   <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.75A4.25 4.25 0 0 0 7.75 7v2H7.5A2.75 2.75 0 0 0 4.75 11.75v6.5A2.75 2.75 0 0 0 7.5 21h9a2.75 2.75 0 0 0 2.75-2.75v-6.5A2.75 2.75 0 0 0 16.5 9h-.25V7A4.25 4.25 0 0 0 12 2.75Zm-2.75 6.5V7a2.75 2.75 0 0 1 5.5 0v2.25h-5.5Zm-1.75 1.25h9c.69 0 1.25.56 1.25 1.25v6.5c0 .69-.56 1.25-1.25 1.25h-9c-.69 0-1.25-.56-1.25-1.25v-6.5c0-.69.56-1.25 1.25-1.25Zm4.5 2.25a1.75 1.75 0 0 0-.75 3.332V17.5a.75.75 0 0 0 1.5 0v-1.418A1.75 1.75 0 0 0 12 12.75Zm0 1.5a.25.25 0 1 1 0 .5.25.25 0 0 1 0-.5Z"/></svg>
                 </span>
                 {{ form.password2 }}
-                <button type="button" class="register-password-toggle" data-password-toggle data-target-input-id="{{ form.password2.id_for_label }}" aria-label="{% if CURRENT_LANGUAGE == "az" %}Şifrəni göstər və ya gizlət{% elif CURRENT_LANGUAGE == "en" %}Show or hide password{% else %}Показать или скрыть пароль{% endif %}">
+                <button type="button" class="register-password-toggle" data-password-toggle data-target-input-id="{{ form.password2.id_for_label }}" aria-label="{% translate "Показать или скрыть пароль" context "Account registration page" %}">
                   <svg class="eye-open" viewBox="0 0 24 24" focusable="false"><path d="M12 5.25c4.61 0 8.431 3.047 9.587 6.513a1 1 0 0 1 0 .474C20.431 15.703 16.61 18.75 12 18.75c-4.61 0-8.431-3.047-9.587-6.513a1 1 0 0 1 0-.474C3.569 8.297 7.39 5.25 12 5.25Zm0 1.5c-3.85 0-7.07 2.452-8.086 5.25 1.015 2.798 4.236 5.25 8.086 5.25 3.85 0 7.07-2.452 8.086-5.25-1.015-2.798-4.236-5.25-8.086-5.25Zm0 2.25a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>
                   <svg class="eye-closed" viewBox="0 0 24 24" focusable="false"><path d="m4.28 3.22 16.5 16.5-1.06 1.06-2.37-2.37A11.46 11.46 0 0 1 12 19.25c-4.6 0-8.42-3.05-9.59-6.51a.99.99 0 0 1 0-.48 11.44 11.44 0 0 1 4.07-5.49L3.22 4.28l1.06-1.06Zm3.31 4.37a9.92 9.92 0 0 0-3.68 4.41c1.02 2.79 4.24 5.25 8.09 5.25a9.9 9.9 0 0 0 4.23-.92l-2.02-2.02A3.97 3.97 0 0 1 9.7 9.8L7.59 7.59Zm4.18 4.18a1.5 1.5 0 0 0 2.12 2.12l-2.12-2.12ZM12 4.75c4.6 0 8.42 3.05 9.59 6.51.06.16.09.32.09.48 0 .16-.03.32-.09.48a11.44 11.44 0 0 1-3.22 4.66l-1.07-1.07a9.95 9.95 0 0 0 2.79-3.81c-1.02-2.79-4.24-5.25-8.09-5.25-.95 0-1.87.15-2.73.42L8.05 6.1A11.4 11.4 0 0 1 12 4.75Z"/></svg>
                 </button>
@@ -222,22 +198,16 @@
 
           <div class="register-progress" data-register-progress aria-live="polite" hidden></div>
           <button type="submit" class="btn register-submit-btn" data-loading-button>
-            {% if CURRENT_LANGUAGE == "az" %}Hesab yarat{% elif CURRENT_LANGUAGE == "en" %}Create account{% else %}Создать аккаунт{% endif %}
+            {% translate "Создать аккаунт" context "Account registration page" %}
           </button>
         </form>
 
         {% if auth_intent != "specialist_profile" %}
         <form method="post" action="{% url 'account_login' %}" class="register-login-note" data-auth-navigation>
           {% include "includes/auth_navigation_fields.html" with auth_next=next_url auth_intent_value=auth_intent %}
-          {% if CURRENT_LANGUAGE == "az" %}
-            Artıq hesabınız var?
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Already have an account?
-          {% else %}
-            Уже есть аккаунт?
-          {% endif %}
+          {% translate "Уже есть аккаунт?" context "Account registration page" %}
           <button type="submit" class="auth-navigation-button auth-navigation-text">
-            {% if CURRENT_LANGUAGE == "az" %}Daxil ol{% elif CURRENT_LANGUAGE == "en" %}Sign in{% else %}Войти{% endif %}
+            {% translate "Войти" context "Account registration page" %}
           </button>
         </form>
         {% endif %}

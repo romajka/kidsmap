@@ -55,24 +55,12 @@
         <div class="about-hero-badge">
           <span class="material-symbols-rounded">auto_awesome</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Ağıllı uşaq bələdçisi
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Smart kids activity guide
-            {% else %}
-              Умный поиск детских кружков
-            {% endif %}
+            {% translate "Умный поиск детских кружков" context "About KidsMap" %}
           </span>
         </div>
 
         <h1 class="about-hero-title">
-          {% if CURRENT_LANGUAGE == "az" %}
-            Layihə haqqında
-          {% elif CURRENT_LANGUAGE == "en" %}
-            About KidsMap
-          {% else %}
-            О проекте KidsMap
-          {% endif %}
+          {% translate "О проекте KidsMap" context "About KidsMap" %}
         </h1>
 
         <p class="about-hero-lead">
@@ -88,26 +76,20 @@
         </p>
 
         <p class="about-hero-subtext">
-          {% if CURRENT_LANGUAGE == "az" %}
-            Uşaq kurslarını və məşğələlərini region, yaş, qiymət, rəylər və format üzrə bir yerdə toplayırıq ki, valideynlər ən yaxşı seçimi asanlıqla tapsınlar.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            We gather kids' classes and activities in one place so parents can easily find and compare options by district, age, price, reviews, and format.
-          {% else %}
-            Мы собираем в одном месте занятия для детей, чтобы родителям было проще находить подходящие кружки по району, возрасту, цене, отзывам и формату занятий.
-          {% endif %}
+          {% translate "Мы собираем в одном месте занятия для детей, чтобы родителям было проще находить подходящие кружки по району, возрасту, цене, отзывам и формату занятий." context "About KidsMap" %}
         </p>
 
         <div class="about-hero-actions">
           <a class="about-btn-primary" href="{% url 'place_list' %}">
             <span class="material-symbols-rounded">search</span>
             <span>
-              {% if CURRENT_LANGUAGE == "az" %}Kataloqa keç{% elif CURRENT_LANGUAGE == "en" %}Explore catalog{% else %}Перейти в каталог{% endif %}
+              {% translate "Перейти в каталог" context "About KidsMap" %}
             </span>
           </a>
           <a class="about-btn-secondary" href="{% url 'contacts' %}">
             <span class="material-symbols-rounded">mail</span>
             <span>
-              {% if CURRENT_LANGUAGE == "az" %}Bizimlə əlaqə saxlayın{% elif CURRENT_LANGUAGE == "en" %}Contact us{% else %}Связаться с нами{% endif %}
+              {% translate "Связаться с нами" context "About KidsMap" %}
             </span>
           </a>
         </div>
@@ -124,7 +106,7 @@
       <div class="about-stat-info">
         <span class="about-stat-value">{{ places_count|default:"0" }}</span>
         <span class="about-stat-label">
-          {% if CURRENT_LANGUAGE == "az" %}Məkan və dərnək{% elif CURRENT_LANGUAGE == "en" %}Places & clubs{% else %}Мест и секций{% endif %}
+          {% translate "Мест и секций" context "About KidsMap" %}
         </span>
       </div>
     </div>
@@ -136,7 +118,7 @@
       <div class="about-stat-info">
         <span class="about-stat-value">{{ categories_count|default:"0" }}</span>
         <span class="about-stat-label">
-          {% if CURRENT_LANGUAGE == "az" %}İnkişaf istiqaməti{% elif CURRENT_LANGUAGE == "en" %}Categories{% else %}Категорий и сфер{% endif %}
+          {% translate "Категорий и сфер" context "About KidsMap" %}
         </span>
       </div>
     </div>
@@ -148,7 +130,7 @@
       <div class="about-stat-info">
         <span class="about-stat-value">{{ reviews_count|default:"0" }}</span>
         <span class="about-stat-label">
-          {% if CURRENT_LANGUAGE == "az" %}Valideyn rəyi{% elif CURRENT_LANGUAGE == "en" %}Verified reviews{% else %}Реальных отзывов{% endif %}
+          {% translate "Реальных отзывов" context "About KidsMap" %}
         </span>
       </div>
     </div>
@@ -160,7 +142,7 @@
       <div class="about-stat-info">
         <span class="about-stat-value">3</span>
         <span class="about-stat-label">
-          {% if CURRENT_LANGUAGE == "az" %}Dil dəstəyi (AZ, RU, EN){% elif CURRENT_LANGUAGE == "en" %}Languages (AZ, RU, EN){% else %}Языка (AZ, RU, EN){% endif %}
+          {% translate "Языка (AZ, RU, EN)" context "About KidsMap" %}
         </span>
       </div>
     </div>
@@ -169,25 +151,13 @@
   <!-- 3. Key Values & Core Features Grid -->
   <section class="about-section-header">
     <span class="about-section-badge">
-      {% if CURRENT_LANGUAGE == "az" %}Platforma haqqında{% elif CURRENT_LANGUAGE == "en" %}Platform overview{% else %}О платформе{% endif %}
+      {% translate "О платформе" context "About KidsMap" %}
     </span>
     <h2 class="about-section-title">
-      {% if CURRENT_LANGUAGE == "az" %}
-        KidsMap necə kömək edir?
-      {% elif CURRENT_LANGUAGE == "en" %}
-        How KidsMap helps families
-      {% else %}
-        Чем полезен сервис KidsMap?
-      {% endif %}
+      {% translate "Чем полезен сервис KidsMap?" context "About KidsMap" %}
     </h2>
     <p class="about-section-subtitle">
-      {% if CURRENT_LANGUAGE == "az" %}
-        Valideynlərlə uşaq mərkəzləri arasında ən rahat və şəffaf körpü.
-      {% elif CURRENT_LANGUAGE == "en" %}
-        The most convenient and transparent bridge between parents and children's development centers.
-      {% else %}
-        Удобный и прозрачный сервис, объединяющий родителей и детские центры развития.
-      {% endif %}
+      {% translate "Удобный и прозрачный сервис, объединяющий родителей и детские центры развития." context "About KidsMap" %}
     </p>
   </section>
 
@@ -198,10 +168,10 @@
         {% include "pages/includes/editorial_art.html" with art="img/editorial/discover.webp" art_class="km-about-art" only %}
         <div class="about-card-title-group">
           <h3 class="about-card-title">
-            {% if CURRENT_LANGUAGE == "az" %}KidsMap nədir?{% elif CURRENT_LANGUAGE == "en" %}What is KidsMap?{% else %}Что такое KidsMap?{% endif %}
+            {% translate "Что такое KidsMap?" context "About KidsMap" %}
           </h3>
           <span class="about-card-tagline">
-            {% if CURRENT_LANGUAGE == "az" %}Bütün şəhər dərnəkləri bir məkanda{% elif CURRENT_LANGUAGE == "en" %}All city activities in one place{% else %}Все кружки города в едином каталоге{% endif %}
+            {% translate "Все кружки города в едином каталоге" context "About KidsMap" %}
           </span>
         </div>
       </div>
@@ -209,37 +179,19 @@
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Uşaq dərnəkləri, bölmələr, kurslar və tədbirlər üçün vahid şəhər kataloqudur.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              A unified city catalog of children's clubs, sections, courses, and temporary events.
-            {% else %}
-              Это городской каталог детских кружков, секций, курсов и развивающих мероприятий.
-            {% endif %}
+            {% translate "Это городской каталог детских кружков, секций, курсов и развивающих мероприятий." context "About KidsMap" %}
           </span>
         </li>
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Ev, məktəb və ya metro yaxınlığında hansı məşğələlərin olduğunu dərhal göstərir.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Helps you instantly see what classes are available near your home, school, or metro.
-            {% else %}
-              Сервис помогает быстро понять, какие занятия доступны рядом с домом, школой или метро.
-            {% endif %}
+            {% translate "Сервис помогает быстро понять, какие занятия доступны рядом с домом, школой или метро." context "About KidsMap" %}
           </span>
         </li>
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Hər kartda əsas detallar toplanır: yaş, qiymət, ünvan, fotoşəkillər, cədvəl və rəylər.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Each card contains key details: age, pricing, address, photos, schedule, and reviews.
-            {% else %}
-              В каждой карточке собраны главные данные: возраст, цена, адрес, фото, расписание и отзывы.
-            {% endif %}
+            {% translate "В каждой карточке собраны главные данные: возраст, цена, адрес, фото, расписание и отзывы." context "About KidsMap" %}
           </span>
         </li>
       </ul>
@@ -251,10 +203,10 @@
         {% include "pages/includes/editorial_art.html" with art="img/guides/family-free.webp" art_class="km-about-art" only %}
         <div class="about-card-title-group">
           <h3 class="about-card-title">
-            {% if CURRENT_LANGUAGE == "az" %}Xidmət kimlər üçündür?{% elif CURRENT_LANGUAGE == "en" %}Who is it for?{% else %}Для кого сервис?{% endif %}
+            {% translate "Для кого сервис?" context "About KidsMap" %}
           </h3>
           <span class="about-card-tagline">
-            {% if CURRENT_LANGUAGE == "az" %}Valideynlər, uşaqlar və mərkəz sahibləri{% elif CURRENT_LANGUAGE == "en" %}Parents, children, and center owners{% else %}Родители, дети и организаторы секций{% endif %}
+            {% translate "Родители, дети и организаторы секций" context "About KidsMap" %}
           </span>
         </div>
       </div>
@@ -304,10 +256,10 @@
         {% include "pages/includes/editorial_art.html" with art="img/editorial/compare.webp" art_class="km-about-art" only %}
         <div class="about-card-title-group">
           <h3 class="about-card-title">
-            {% if CURRENT_LANGUAGE == "az" %}Saytda nə etmək olar?{% elif CURRENT_LANGUAGE == "en" %}What can you do?{% else %}Что можно делать на сайте?{% endif %}
+            {% translate "Что можно делать на сайте?" context "About KidsMap" %}
           </h3>
           <span class="about-card-tagline">
-            {% if CURRENT_LANGUAGE == "az" %}Ağıllı alətlər və interaktiv imkanlar{% elif CURRENT_LANGUAGE == "en" %}Smart tools and interactive features{% else %}Умные фильтры и удобные инструменты{% endif %}
+            {% translate "Умные фильтры и удобные инструменты" context "About KidsMap" %}
           </span>
         </div>
       </div>
@@ -315,49 +267,25 @@
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Kateqoriya, region, metro, yaş, qiymət və reytinq üzrə dəqiq filtrlərdən istifadə etmək.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Filter by category, district, metro, age range, monthly price, rating, and new listings.
-            {% else %}
-              Использовать фильтры по категории, району, метро, возрасту, цене, рейтингу и новизне.
-            {% endif %}
+            {% translate "Использовать фильтры по категории, району, метро, возрасту, цене, рейтингу и новизне." context "About KidsMap" %}
           </span>
         </li>
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Dərnək kartlarını açmaq, fotoşəkillərə, cədvələ, şərtlərə və xəritədə yerləşməyə baxmaq.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Explore detailed cards with high-res photos, schedules, terms, and interactive map locations.
-            {% else %}
-              Открывать карточки кружков, смотреть фото, расписание, условия и расположение на карте.
-            {% endif %}
+            {% translate "Открывать карточки кружков, смотреть фото, расписание, условия и расположение на карте." context "About KidsMap" %}
           </span>
         </li>
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Kartdan birbaşa zəngə, WhatsApp-a və ya Instagram-a bir toxunuşla keçmək.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Connect directly via phone call, WhatsApp, Instagram, and other channels with one click.
-            {% else %}
-              Переходить к звонку, Instagram, WhatsApp и другим каналам связи прямо из карточки.
-            {% endif %}
+            {% translate "Переходить к звонку, Instagram, WhatsApp и другим каналам связи прямо из карточки." context "About KidsMap" %}
           </span>
         </li>
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Şəxsi kabinetdə bəyəndiyiniz yerləri seçilmişlərə saxlamaq və real rəylər bildirmək.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Save favorites to your account cabinet and share genuine reviews and experiences.
-            {% else %}
-              Оставлять отзывы, ставить реакции и сохранять понравившиеся места в избранное.
-            {% endif %}
+            {% translate "Оставлять отзывы, ставить реакции и сохранять понравившиеся места в избранное." context "About KidsMap" %}
           </span>
         </li>
       </ul>
@@ -375,10 +303,10 @@
         {% include "pages/includes/editorial_art.html" with art="img/editorial/review.webp" art_class="km-about-art" only %}
         <div class="about-card-title-group">
           <h3 class="about-card-title">
-            {% if CURRENT_LANGUAGE == "az" %}Niyə rahat və etibarlıdır?{% elif CURRENT_LANGUAGE == "en" %}Why choose KidsMap?{% else %}Почему это удобно и надёжно?{% endif %}
+            {% translate "Почему это удобно и надёжно?" context "About KidsMap" %}
           </h3>
           <span class="about-card-tagline">
-            {% if CURRENT_LANGUAGE == "az" %}Yoxlanmış keyfiyyət və dəqiq məlumatlar{% elif CURRENT_LANGUAGE == "en" %}Verified quality and accurate data{% else %}Качественная модерация и удобный интерфейс{% endif %}
+            {% translate "Качественная модерация и удобный интерфейс" context "About KidsMap" %}
           </span>
         </div>
       </div>
@@ -386,37 +314,19 @@
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Kataloq axtarış vaxtını əhəmiyyətli dərəcədə azaldır və dərhal uyğun variantları göstərir.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              The directory significantly cuts searching time and delivers only relevant, structured results.
-            {% else %}
-              Каталог помогает сократить время на поиск и сразу увидеть только подходящие варианты.
-            {% endif %}
+            {% translate "Каталог помогает сократить время на поиск и сразу увидеть только подходящие варианты." context "About KidsMap" %}
           </span>
         </li>
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Əlavə edilən kartlar moderasiyadan keçir, rəylər və məlumatlar servis qaydalarına uyğun yoxlanılır.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              All submitted places undergo moderation, ensuring reviews and listings are genuine and transparent.
-            {% else %}
-              Добавленные карточки проходят модерацию, а отзывы и публикации обрабатываются по правилам сервиса.
-            {% endif %}
+            {% translate "Добавленные карточки проходят модерацию, а отзывы и публикации обрабатываются по правилам сервиса." context "About KidsMap" %}
           </span>
         </li>
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Sayt həm smartfon, həm də kompüterlər üçün tam adaptiv hazırlanıb.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Designed smoothly for smartphones, tablets, and desktops for a seamless experience everywhere.
-            {% else %}
-              Сайт одинаково удобен на смартфонах и компьютерах, чтобы искать кружки в любом формате.
-            {% endif %}
+            {% translate "Сайт одинаково удобен на смартфонах и компьютерах, чтобы искать кружки в любом формате." context "About KidsMap" %}
           </span>
         </li>
       </ul>
@@ -427,25 +337,13 @@
   <section class="about-steps-wrapper">
     <div class="about-section-header">
       <span class="about-section-badge">
-        {% if CURRENT_LANGUAGE == "az" %}Sadə addımlar{% elif CURRENT_LANGUAGE == "en" %}Simple steps{% else %}Простые шаги{% endif %}
+        {% translate "Простые шаги" context "About KidsMap" %}
       </span>
       <h2 class="about-section-title">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Necə işləyir?
-        {% elif CURRENT_LANGUAGE == "en" %}
-          How it works
-        {% else %}
-          Как это работает
-        {% endif %}
+        {% translate "Как это работает" context "About KidsMap" %}
       </h2>
       <p class="about-section-subtitle">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Axtarışdan seçimə gedən yol cəmi 3 sadə və aydın addımdan ibarətdir.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          The journey from search to discovery is crystal clear in just 3 steps.
-        {% else %}
-          Путь от поиска до записи сделан максимально коротким, понятным и удобным.
-        {% endif %}
+        {% translate "Путь от поиска до записи сделан максимально коротким, понятным и удобным." context "About KidsMap" %}
       </p>
     </div>
 
@@ -458,16 +356,10 @@
           </div>
         </div>
         <h3 class="about-step-title">
-          {% if CURRENT_LANGUAGE == "az" %}Uyğun variantları tapın{% elif CURRENT_LANGUAGE == "en" %}Find matching clubs{% else %}Найдите подходящие варианты{% endif %}
+          {% translate "Найдите подходящие варианты" context "About KidsMap" %}
         </h3>
         <p class="about-step-desc">
-          {% if CURRENT_LANGUAGE == "az" %}
-            Axtarışı tez daraltmaq üçün kateqoriya, region, metro, yaş, qiymət və digər parametrləri seçin.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Select category, district, metro, age range, price, and other parameters to quickly narrow down choices.
-          {% else %}
-            Выберите категорию, район, метро, возраст, цену и другие параметры, чтобы быстро сузить поиск.
-          {% endif %}
+          {% translate "Выберите категорию, район, метро, возраст, цену и другие параметры, чтобы быстро сузить поиск." context "About KidsMap" %}
         </p>
       </article>
 
@@ -479,16 +371,10 @@
           </div>
         </div>
         <h3 class="about-step-title">
-          {% if CURRENT_LANGUAGE == "az" %}Kartları müqayisə edin{% elif CURRENT_LANGUAGE == "en" %}Compare place cards{% else %}Сравните карточки{% endif %}
+          {% translate "Сравните карточки" context "About KidsMap" %}
         </h3>
         <p class="about-step-desc">
-          {% if CURRENT_LANGUAGE == "az" %}
-            Hər məkan üzrə foto, təsvir, rəylər, reytinq, xəritədə yerləşmə, cədvəl və qiymət şərtlərinə baxın.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Review photos, descriptions, reviews, ratings, map location, schedule, and pricing terms for each venue.
-          {% else %}
-            Посмотрите фото, описание, отзывы, рейтинг, карту, расписание и условия по каждому месту.
-          {% endif %}
+          {% translate "Посмотрите фото, описание, отзывы, рейтинг, карту, расписание и условия по каждому месту." context "About KidsMap" %}
         </p>
       </article>
 
@@ -500,16 +386,10 @@
           </div>
         </div>
         <h3 class="about-step-title">
-          {% if CURRENT_LANGUAGE == "az" %}Dərnəklə birbaşa əlaqə saxlayın{% elif CURRENT_LANGUAGE == "en" %}Connect directly{% else %}Свяжитесь с кружком{% endif %}
+          {% translate "Свяжитесь с кружком" context "About KidsMap" %}
         </h3>
         <p class="about-step-desc">
-          {% if CURRENT_LANGUAGE == "az" %}
-            Variant uyğun gəlirsə, birbaşa zəngə, WhatsApp mesajına və ya ətraflı məlumata dərhal keçin.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            When you find the right fit, jump straight to phone calls, WhatsApp messages, or social links.
-          {% else %}
-            Когда вариант подходит, можно сразу перейти к звонку, сообщению в WhatsApp или просмотру деталей.
-          {% endif %}
+          {% translate "Когда вариант подходит, можно сразу перейти к звонку, сообщению в WhatsApp или просмотру деталей." context "About KidsMap" %}
         </p>
       </article>
     </div>
@@ -526,10 +406,10 @@
           </div>
           <div>
             <h3 class="about-audience-title">
-              {% if CURRENT_LANGUAGE == "az" %}Valideyn nə əldə edir?{% elif CURRENT_LANGUAGE == "en" %}What parents get{% else %}Что получает родитель?{% endif %}
+              {% translate "Что получает родитель?" context "About KidsMap" %}
             </h3>
             <span class="about-audience-sub">
-              {% if CURRENT_LANGUAGE == "az" %}Uşaq inkişafı üçün etibarlı seçim{% elif CURRENT_LANGUAGE == "en" %}Reliable choices for children's growth{% else %}Удобный выбор для развития ребёнка{% endif %}
+              {% translate "Удобный выбор для развития ребёнка" context "About KidsMap" %}
             </span>
           </div>
         </div>
@@ -537,26 +417,26 @@
         <ul class="about-audience-list">
           <li>
             <span class="material-symbols-rounded">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Artıq səs-küy və qarışıqlıq olmadan aydın və rahat kataloq.{% elif CURRENT_LANGUAGE == "en" %}Clean, structured directory without noise and confusion.{% else %}Понятный каталог без лишнего шума и путаницы.{% endif %}</span>
+            <span>{% translate "Понятный каталог без лишнего шума и путаницы." context "About KidsMap" %}</span>
           </li>
           <li>
             <span class="material-symbols-rounded">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Lazım olan region və ya metro yaxınlığında dərnəkləri tez seçmək.{% elif CURRENT_LANGUAGE == "en" %}Quick selection of activities near your chosen district or metro station.{% else %}Быстрый выбор кружков рядом с нужным районом или метро.{% endif %}</span>
+            <span>{% translate "Быстрый выбор кружков рядом с нужным районом или метро." context "About KidsMap" %}</span>
           </li>
           <li>
             <span class="material-symbols-rounded">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Zəng etməzdən əvvəl qiyməti, yaş aralığını, cədvəli və rəyləri müqayisə etmək imkanı.{% elif CURRENT_LANGUAGE == "en" %}Ability to compare price ranges, age groups, schedules, and reviews before calling.{% else %}Возможность сравнить стоимость, возрастные рамки, отзывы и условия до звонка.{% endif %}</span>
+            <span>{% translate "Возможность сравнить стоимость, возрастные рамки, отзывы и условия до звонка." context "About KidsMap" %}</span>
           </li>
           <li>
             <span class="material-symbols-rounded">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Kartları, siyahını və interaktiv xəritəni bir yerdə rahat görmək.{% elif CURRENT_LANGUAGE == "en" %}Cards, lists, and map views all seamlessly integrated in one place.{% else %}Удобный просмотр карточек, списка и карты в одном сервисе.{% endif %}</span>
+            <span>{% translate "Удобный просмотр карточек, списка и карты в одном сервисе." context "About KidsMap" %}</span>
           </li>
         </ul>
       </div>
 
       <a href="{% url 'place_list' %}" class="about-audience-btn">
         <span class="material-symbols-rounded">search</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Kataloqda dərnək axtar{% elif CURRENT_LANGUAGE == "en" %}Find clubs in catalog{% else %}Искать кружки в каталоге{% endif %}</span>
+        <span>{% translate "Искать кружки в каталоге" context "About KidsMap" %}</span>
       </a>
     </article>
 
@@ -569,10 +449,10 @@
           </div>
           <div>
             <h3 class="about-audience-title">
-              {% if CURRENT_LANGUAGE == "az" %}Dərnəyin yerləşdirilməsi nə verir?{% elif CURRENT_LANGUAGE == "en" %}For club & course owners{% else %}Что даёт размещение кружка?{% endif %}
+              {% translate "Что даёт размещение кружка?" context "About KidsMap" %}
             </h3>
             <span class="about-audience-sub">
-              {% if CURRENT_LANGUAGE == "az" %}Yeni şagirdlər və auditoriya axını{% elif CURRENT_LANGUAGE == "en" %}Targeted audience and direct inquiries{% else %}Приток новых учеников и прямые заявки{% endif %}
+              {% translate "Приток новых учеников и прямые заявки" context "About KidsMap" %}
             </span>
           </div>
         </div>
@@ -580,26 +460,26 @@
         <ul class="about-audience-list">
           <li>
             <span class="material-symbols-rounded">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Dərnək kartlarını əlavə etmək və yeniləmək üçün rahat şəxsi kabinet.{% elif CURRENT_LANGUAGE == "en" %}Dedicated cabinet to add, edit, and keep club cards up to date.{% else %}Личный кабинет для добавления и обновления карточек кружков.{% endif %}</span>
+            <span>{% translate "Личный кабинет для добавления и обновления карточек кружков." context "About KidsMap" %}</span>
           </li>
           <li>
             <span class="material-symbols-rounded">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}İstiqamət, yaş, qiymət, foto, cədvəl, ünvan və kontaktlar haqqında dolğun məlumat.{% elif CURRENT_LANGUAGE == "en" %}Full publication of discipline, age groups, pricing, photos, address, and contacts.{% else %}Публикация информации о направлении, возрасте, цене, фото, адресе и контактах.{% endif %}</span>
+            <span>{% translate "Публикация информации о направлении, возрасте, цене, фото, адресе и контактах." context "About KidsMap" %}</span>
           </li>
           <li>
             <span class="material-symbols-rounded">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Moderasiyadan sonra dərnəyin şəhər kataloqunda və xəritədə nümayişi.{% elif CURRENT_LANGUAGE == "en" %}Visibility on the city catalog and interactive map upon quick moderation.{% else %}Отображение кружка в каталоге и на карте после прохождения модерации.{% endif %}</span>
+            <span>{% translate "Отображение кружка в каталоге и на карте после прохождения модерации." context "About KidsMap" %}</span>
           </li>
           <li>
             <span class="material-symbols-rounded">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Valideynlərin birbaşa zəngə, WhatsApp-a və sosial şəbəkələrə keçidi.{% elif CURRENT_LANGUAGE == "en" %}Direct transitions from parents to phone calls, WhatsApp, and social media.{% else %}Прямые переходы пользователей к звонку, мессенджерам и социальным сетям.{% endif %}</span>
+            <span>{% translate "Прямые переходы пользователей к звонку, мессенджерам и социальным сетям." context "About KidsMap" %}</span>
           </li>
         </ul>
       </div>
 
       <a href="{% url 'owner_place_create' %}" class="about-audience-btn">
         <span class="material-symbols-rounded">add_circle</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Məkanınızı əlavə edin{% elif CURRENT_LANGUAGE == "en" %}Add your club{% else %}Добавить свой кружок{% endif %}</span>
+        <span>{% translate "Добавить свой кружок" context "About KidsMap" %}</span>
       </a>
     </article>
   </section>
@@ -608,22 +488,10 @@
   <section class="about-cta-card">
     <div class="about-cta-info">
       <h2 class="about-cta-title">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Uşağınızın istedadını kəşf etməyə hazırsınız?
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Ready to discover your child's passions?
-        {% else %}
-          Готовы раскрыть таланты вашего ребёнка?
-        {% endif %}
+        {% translate "Готовы раскрыть таланты вашего ребёнка?" context "About KidsMap" %}
       </h2>
       <p class="about-cta-desc">
-        {% if CURRENT_LANGUAGE == "az" %}
-          İdman, incəsənət, musiqi, xarici dillər və robototexnika — ən yaxşı uşaq mərkəzləri KidsMap-də sizi gözləyir.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Sports, arts, music, languages, robotics, and more — the best development centers in Baku are on KidsMap.
-        {% else %}
-          Спорт, творчество, музыка, иностранные языки и робототехника — сотни лучших секций Баку ждут вас на KidsMap.
-        {% endif %}
+        {% translate "Спорт, творчество, музыка, иностранные языки и робототехника — сотни лучших секций Баку ждут вас на KidsMap." context "About KidsMap" %}
       </p>
     </div>
 
@@ -631,13 +499,13 @@
       <a class="about-cta-btn-white" href="{% url 'place_list' %}">
         <span class="material-symbols-rounded">explore</span>
         <span>
-          {% if CURRENT_LANGUAGE == "az" %}Kataloqu aç{% elif CURRENT_LANGUAGE == "en" %}Open catalog{% else %}Открыть каталог{% endif %}
+          {% translate "Открыть каталог" context "About KidsMap" %}
         </span>
       </a>
       <a class="about-cta-btn-outline" href="{% url 'owner_place_create' %}">
         <span class="material-symbols-rounded">add_business</span>
         <span>
-          {% if CURRENT_LANGUAGE == "az" %}Dərnək əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add club{% else %}Добавить кружок{% endif %}
+          {% translate "Добавить кружок" context "About KidsMap" %}
         </span>
       </a>
     </div>
