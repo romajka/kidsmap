@@ -85,6 +85,23 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertLess(html.index(shared_css), html.index(entry_css))
         self.assertLess(html.index(entry_css), html.index("/static/css/components/km_search.css"))
 
+    def test_event_datetime_styles_are_scoped_to_the_owner_form(self):
+        picker_css = "/static/css/components/owner_event_datetime.css"
+        for route in ("home", "place_list"):
+            with self.subTest(route=route):
+                self.assertNotContains(self.client.get(reverse(route)), picker_css)
+        SiteSettings.objects.filter(pk=self.cfg.pk).update(events_section_enabled=True)
+        self.client.force_login(get_user_model().objects.create_user(username="event-picker-owner"))
+        response = self.client.get(reverse("owner_event_create"))
+
+        self.assertContains(response, picker_css, count=1)
+        html = response.content.decode(response.charset)
+        self.assertLess(html.index("/static/css/core.css"), html.index(picker_css))
+        self.assertLess(html.index(picker_css), html.index("/static/css/site.css"))
+        self.assertLess(html.index("/static/css/site.css"), html.index("flatpickr.min.css"))
+        shared_source = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".kidsmap-flatpickr", shared_source)
+
     def test_catalog_presents_each_place_once_for_map_and_list(self):
         from catalog.services.public_presentation import present
 

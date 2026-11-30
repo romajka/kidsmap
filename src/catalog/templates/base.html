@@ -102,7 +102,7 @@
     {% if request.user.is_authenticated %}<link rel="stylesheet" href="{% static 'css/pages/legacy_owner_tariffs.css' %}" />{% endif %}
     {% if request.resolver_match.url_name == 'for_business' %}<link rel="stylesheet" href="{% static 'css/pages/legacy_business.css' %}" />{% endif %}
     <link rel="stylesheet" href="{% static 'css/core.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+    {% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" />{% endblock %}
     <link rel="stylesheet" href="{% static 'css/components/states.css' %}" />
     <link rel="stylesheet" href="{% static 'css/bg_admin_background.css' %}" />
     {% if organization_schema_json %}
