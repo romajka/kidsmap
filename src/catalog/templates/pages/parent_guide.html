@@ -8,17 +8,6 @@
 {% block og_description %}{{ guide.meta_description }}{% endblock %}
 {% block twitter_description %}{{ guide.meta_description }}{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_image %}
-  <meta property="og:image" content="{{ guide_image.url }}">
-  <meta property="og:image:type" content="image/webp">
-  <meta property="og:image:width" content="{{ guide_image.width }}">
-  <meta property="og:image:height" content="{{ guide_image.height }}">
-  <meta property="og:image:alt" content="{{ guide_image.caption }}">
-{% endblock %}
-{% block twitter_image %}
-  <meta name="twitter:image" content="{{ guide_image.url }}">
-  <meta name="twitter:image:alt" content="{{ guide_image.caption }}">
-{% endblock %}
 
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/parent_guides.css' %}">

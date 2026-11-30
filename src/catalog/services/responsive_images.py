@@ -49,12 +49,12 @@ def _read_manifest(storage, name):
 
 def responsive_image(image, *, target_storage=None, portrait=False):
     """Return ready URLs or an original-only fallback, without generating files."""
-    result = {'src': '', 'srcset': '', 'preview': '', 'width': None, 'height': None}
+    result = {'src': '', 'srcset': '', 'preview': '', 'large': '', 'width': None, 'height': None}
     if not image or not getattr(image, 'name', ''):
         return result
     storage = target_storage if target_storage is not None else image.storage
     try:
-        result['src'] = result['preview'] = image.url
+        result['src'] = result['preview'] = result['large'] = image.url
         manifest = f'{_directory(image, portrait)}/manifest.json'
         # Do not cache misses: a generation command in another process can
         # publish files while an existing Gunicorn worker keeps serving pages.
@@ -68,6 +68,7 @@ def responsive_image(image, *, target_storage=None, portrait=False):
         result.update(
             src=next((url for url, width in urls if width >= 640), urls[-1][0]),
             preview=urls[0][0],
+            large=urls[-1][0],
             srcset=', '.join(f'{url} {width}w' for url, width in urls),
             width=data['width'], height=data['height'],
         )

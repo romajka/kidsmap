@@ -26,6 +26,7 @@ from catalog.services.place_readiness import (
     evaluate_form_readiness,
     publication_blocked_message,
 )
+from catalog.services.image_uploads import normalize_uploaded_image
 from catalog.services.pricing_plans import normalize_pricing_plans
 from catalog.services.place_public_links import PublicLinksFormMixin
 from .common import ADMIN_DATETIME_LOCAL_FORMAT, DRAFT_PLACEHOLDER_NAME
@@ -533,6 +534,10 @@ class EventAdminForm(forms.ModelForm):
             "lng": _("Долгота"),
         }
 
+    def clean_photo(self):
+        photo = self.cleaned_data.get("photo")
+        return normalize_uploaded_image(photo) if "photo" in self.files else photo
+
     def clean(self):
         cleaned = super().clean()
         from catalog.services.event_images import clean_focus_fields
@@ -710,6 +715,10 @@ class EventPhotoInlineForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         from catalog.services.event_images import prepare_focus_fields
         prepare_focus_fields(self, ('focus_x', 'focus_y'))
+
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        return normalize_uploaded_image(image) if "image" in self.files else image
 
     def clean(self):
         cleaned = super().clean()

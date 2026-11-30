@@ -8,6 +8,7 @@ from catalog.models import Organization, Place
 from catalog.services.content_quality import published_place_queryset
 from catalog.services.locations import get_all_districts_flat_choices
 from catalog.services.public_presentation import language_code, public_url, translated
+from catalog.services.responsive_images import responsive_image
 from catalog.services.organization_state import social_links
 
 
@@ -62,8 +63,9 @@ def organization_list(request):
         row=Window(expression=RowNumber(), partition_by=[F('organization_id')], order_by=F('pk').asc())
     ).filter(row__lte=3)
     for place in candidates:
-        if place.public_image_url:
-            pictures.setdefault(place.organization_id, []).append({'url': place.public_image_url, 'name': translated(place, 'name', lang)[0]})
+        photo = responsive_image(place.public_image_file)['preview']
+        if photo:
+            pictures.setdefault(place.organization_id, []).append({'url': photo, 'name': translated(place, 'name', lang)[0]})
     cards = []
     for org in page:
         name, name_lang = translated(org, 'name', lang)
@@ -73,8 +75,8 @@ def organization_list(request):
             fallback=name_lang != lang or bool(description and description_lang != lang), url=public_url(org, lang),
             branch_count=totals.get(org.pk, 0), districts=districts_list,
             districts_preview=districts_list[:3], districts_extra_count=max(0, len(districts_list) - 3),
-            photos=([{'url': org.cover_photo.url, 'name': name}] if org.cover_photo else []) + pictures.get(org.pk, [])[:2 if org.cover_photo else 3],
-            logo=org.logo.url if org.logo else '', monogram=(name or 'K')[:1].upper(),
+            photos=([{'url': responsive_image(org.cover_photo)['src'], 'name': name}] if org.cover_photo else []) + pictures.get(org.pk, [])[:2 if org.cover_photo else 3],
+            logo=responsive_image(org.logo)['preview'], monogram=(name or 'K')[:1].upper(),
             socials=social_links(org)))
     params = {key: value for key, value in [('q', query), ('district', district)] if value}
     return render(request, 'catalog/organization_list.html', dict(

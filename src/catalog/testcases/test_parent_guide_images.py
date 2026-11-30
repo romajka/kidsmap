@@ -5,13 +5,14 @@ import re
 from io import BytesIO
 from tempfile import TemporaryDirectory
 from html.parser import HTMLParser
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from PIL import Image
 from django.contrib.staticfiles import finders
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 
+from catalog.services.responsive_images import responsive_image
 from catalog.testcases.utils import create_quality_place
 from catalog.parent_guide_content import GUIDE_PAGES
 
@@ -20,6 +21,7 @@ class ImageMarkup(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.meta = {}
+        self.meta_values = {}
         self.images = []
         self.feed(html)
         self.schemas = [json.loads(value) for value in re.findall(
@@ -28,7 +30,10 @@ class ImageMarkup(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == 'meta':
-            self.meta[attrs.get('property') or attrs.get('name')] = attrs.get('content')
+            key = attrs.get('property') or attrs.get('name')
+            value = attrs.get('content')
+            self.meta.setdefault(key, value)
+            self.meta_values.setdefault(key, []).append(value)
         elif tag == 'img':
             self.images.append(attrs)
 
@@ -49,11 +54,18 @@ class ParentGuideImageTests(TestCase):
                         width, height = asset.size
                     self.assertEqual((int(hero['width']), int(hero['height'])), (width, height))
                     absolute = urljoin('https://kidsmap.az', hero['src'])
-                    self.assertEqual(parsed.meta['og:image'], absolute)
-                    self.assertEqual(parsed.meta['twitter:image'], absolute)
-                    self.assertEqual(parsed.meta.get('og:image:width'), str(width))
-                    self.assertEqual(parsed.meta.get('og:image:height'), str(height))
-                    self.assertEqual(parsed.meta.get('og:image:type'), 'image/webp')
+                    cover = parsed.meta.get('og:image')
+                    self.assertEqual(cover, f'https://kidsmap.az/static/img/share/guide-{slug}.webp')
+                    self.assertEqual(parsed.meta.get('twitter:image'), cover)
+                    self.assertEqual(parsed.meta.get('twitter:card'), 'summary_large_image')
+                    self.assertEqual(parsed.meta.get('og:image:width'), '1200')
+                    self.assertEqual(parsed.meta.get('og:image:height'), '630')
+                    self.assertEqual(parsed.meta_values.get('og:image'), [cover, cover.removesuffix('.webp') + '.jpg'])
+                    self.assertEqual(parsed.meta_values.get('og:image:type'), ['image/webp', 'image/jpeg'])
+                    if not prefix:
+                        cover_path = urlsplit(cover).path.removeprefix('/static/')
+                        with Image.open(finders.find(cover_path)) as asset:
+                            self.assertEqual((asset.format, asset.size), ('WEBP', (1200, 630)))
                     self.assertTrue(hero['alt'])
                     self.assertEqual(parsed.meta.get('og:image:alt'), hero['alt'])
                     self.assertEqual(parsed.meta.get('twitter:image:alt'), hero['alt'])
@@ -75,7 +87,7 @@ class ParentGuideImageTests(TestCase):
     def test_absolute_static_url_is_not_prefixed_with_the_site_origin(self):
         response = self.client.get('/ru/parents/baku-with-kids/')
         parsed = ImageMarkup(response.content.decode())
-        expected = 'https://cdn.example.test/assets/img/guides/family-hero.webp'
+        expected = 'https://cdn.example.test/assets/img/share/guide-baku-with-kids.webp'
         self.assertEqual(parsed.meta['og:image'], expected)
         self.assertEqual(parsed.meta['twitter:image'], expected)
 
@@ -95,7 +107,7 @@ class ParentGuideImageTests(TestCase):
             with self.subTest(language=language):
                 response = self.client.get(f'{prefix}/parents/baku-with-kids/')
                 parsed = ImageMarkup(response.content.decode())
-                photo = next(img for img in parsed.images if img['src'] == place.public_image_url)
+                photo = next(img for img in parsed.images if img['src'] == responsive_image(place.photo)['src'])
                 self.assertEqual(photo['alt'], names[language])
                 self.assertTrue(any(img.get('alt') == '' for img in parsed.images))
 

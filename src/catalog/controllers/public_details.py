@@ -7,6 +7,7 @@ from catalog.services.content_quality import published_place_queryset, public_re
 from catalog.services.public_presentation import present, prepare_cards, translated
 from catalog.services.tracking import track_subject_view
 from catalog.services.seo import build_public_entity_seo_payload
+from catalog.services.responsive_images import responsive_image
 from catalog.services.organization_state import social_links
 
 
@@ -108,7 +109,7 @@ def organization_detail_context(entity, lang, *, preview_media=None):
     top_directions = [a['name'] for a in activities_filter[:4] if a.get('name')]
     # Suitable photo: entity photo or first published branch photo
     media = preview_media if preview_media is not None else {
-        name: field.url if (field := getattr(entity, name)) else ''
+        name: responsive_image(getattr(entity, name))['src']
         for name in ('logo', 'cover_photo')
     }
     hero_image_url = media['cover_photo'] or data.get('image_url') or next(
@@ -167,7 +168,7 @@ def organization_detail_context(entity, lang, *, preview_media=None):
                 'name': spec.name,
                 'role': emp.role,
                 'url': spec.get_absolute_url(),
-                'photo': spec.photo.url if spec.photo else None,
+                'photo': responsive_image(spec.photo, portrait=True)['preview'] or None,
                 'specializations': specs_labels,
                 'branches': spec_branches,
                 'temporal_state': 'future' if emp.start_date > today else 'current',
@@ -197,7 +198,7 @@ def organization_detail_context(entity, lang, *, preview_media=None):
                 'price': ev.price_display,
                 'age': ev.age_display,
                 'venue_name': venue_name,
-                'photo': ev.photo.url if ev.photo else None,
+                'photo': responsive_image(ev.photo)['preview'] or None,
             })
 
     return {

@@ -3,7 +3,9 @@ from django.core.management.base import BaseCommand
 from django.core.files.storage import default_storage
 from django.db import connection, transaction
 
-from catalog.models import Place, SiteGalleryImage
+from catalog.models import Event, EventPhoto, Organization, Place, PlacePhoto, SiteGalleryImage, SiteSettings
+from catalog.services.content_quality import published_place_queryset
+from catalog.services.organization_state import public_q
 from catalog.services.responsive_images import generate_variants, responsive_image, static_photo
 from catalog.services.specialist_portraits import public_portraits
 
@@ -20,7 +22,7 @@ class Command(BaseCommand):
         seen = set()
 
         def process(image, target=None, *, portrait=False):
-            if not image or not image.name or (image.name, portrait) in seen:
+            if not image or not image.name or image.name.lower().endswith('.svg') or (image.name, portrait) in seen:
                 return
             seen.add((image.name, portrait))
             counts['sources'] += 1
@@ -41,9 +43,19 @@ class Command(BaseCommand):
                     cursor.execute("SET LOCAL lock_timeout = '2s'")
             photos = []
             if not options['specialists_only']:
-                photos = [photo for place in Place.objects.only('photo', 'cover_photo').iterator(chunk_size=100)
-                          for photo in (place.photo, place.cover_photo) if photo]
-                photos.extend(item.image for item in SiteGalleryImage.objects.only('image').iterator(chunk_size=100) if item.image)
+                places = published_place_queryset(Place.objects.all())
+                events = Event.objects.filter(status=Event.STATUS_PUBLISHED, deleted_at__isnull=True)
+                photos = [file for place in places.only('photo', 'cover_photo').iterator(chunk_size=100)
+                          for file in (place.photo, place.cover_photo) if file]
+                photos.extend(item.image for item in PlacePhoto.objects.filter(place__in=places).only('image').iterator(chunk_size=100))
+                photos.extend(event.photo for event in events.only('photo').iterator(chunk_size=100))
+                photos.extend(item.image for item in EventPhoto.objects.filter(event__in=events).only('image').iterator(chunk_size=100))
+                photos.extend(item.image for item in SiteGalleryImage.objects.filter(is_active=True).only('image').iterator(chunk_size=100))
+                for org in Organization.objects.filter(public_q()).only('logo', 'cover_photo').iterator(chunk_size=100):
+                    photos.extend((org.logo, org.cover_photo))
+                site_fields = [field.name for field in SiteSettings._meta.fields if hasattr(field, 'upload_to')]
+                for site in SiteSettings.objects.only(*site_fields):
+                    photos.extend(getattr(site, field) for field in site_fields)
             portraits = [person.photo for person in public_portraits().iterator(chunk_size=100)]
 
         # Close the read-only database transaction before encoding photos.

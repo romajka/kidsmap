@@ -1,4 +1,4 @@
-{% load i18n tz %}
+{% load i18n tz catalog_i18n %}
 <section class="events-calendar km-cal" id="events-calendar" data-km-calendar data-month="{{ event_calendar.month }}" aria-labelledby="events-month-heading">
   {% if event_calendar.valid %}
   <div class="km-cal__layout">
@@ -42,7 +42,7 @@
           {% for event in event_calendar.long_events %}{% timezone 'Asia/Baku' %}
           <li class="km-cal__long-item">
             <a href="{{ event.get_absolute_url }}" data-calendar-event-id="{{ event.pk }}">
-              {% if event.photo %}<img src="{{ event.photo.url }}" alt="" loading="lazy" decoding="async">{% else %}<span class="km-cal__long-ph material-symbols-rounded" aria-hidden="true">museum</span>{% endif %}
+              {% if event.photo %}<img src="{{ event.photo|optimized_photo_url:"preview" }}" alt="" loading="lazy" decoding="async">{% else %}<span class="km-cal__long-ph material-symbols-rounded" aria-hidden="true">museum</span>{% endif %}
               <span class="km-cal__long-copy"><strong>{{ event.name_i18n }}</strong><small>{{ event.start_datetime|date:'j b'|cut:'.' }} – {{ event.end_datetime|date:'j b'|cut:'.' }}</small></span>
             </a>{% include 'catalog/includes/event_title_fallback.html' %}
             {% include 'catalog/includes/event_timer.html' with variant='mini' facts=None %}

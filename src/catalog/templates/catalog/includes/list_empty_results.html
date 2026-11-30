@@ -1,6 +1,6 @@
-{% load i18n static %}    <section class="empty-state catalog-empty-state{% if not site_settings.empty_results_image %} mappy-empty-state{% endif %}">
+{% load i18n static catalog_i18n %}    <section class="empty-state catalog-empty-state{% if not site_settings.empty_results_image %} mappy-empty-state{% endif %}">
       {% if site_settings.empty_results_image %}
-        <img class="empty-custom-image" src="{{ site_settings.empty_results_image.url }}" alt="{% if language == 'az' %}Hələ uyğun məkan tapılmadı{% else %}{% trans 'Ничего не найдено.' %}{% endif %}" loading="lazy" decoding="async" />
+        <img class="empty-custom-image" src="{{ site_settings.empty_results_image|optimized_photo_url }}" alt="{% if language == 'az' %}Hələ uyğun məkan tapılmadı{% else %}{% trans 'Ничего не найдено.' %}{% endif %}" loading="lazy" decoding="async" />
       {% else %}
         {% include "includes/mappy_context.html" with mappy_mood="empty" %}
       {% endif %}

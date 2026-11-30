@@ -334,7 +334,8 @@ def present(obj, language=None, *, organizations_enabled=None, formatters=None):
             result.update(age_label=place.age_public_label, age_hint=place.age_program_hint, show_place_age=True)
         from catalog.services.map_payload import map_identity
         result['map_available'] = map_identity(place) is not None
-        result['image_url'] = place.public_image_url
+        from catalog.services.responsive_images import responsive_image
+        result['image_url'] = responsive_image(place.public_image_file)['src']
         from catalog.services.features import is_organizations_section_enabled
         if org and (is_organizations_section_enabled() if organizations_enabled is None else organizations_enabled):
             org_name, org_lang = translated(org, 'name', lang)

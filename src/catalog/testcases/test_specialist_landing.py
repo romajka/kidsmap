@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils import translation
 
 from catalog.models.site import SiteSettings
+from catalog.testcases.test_parent_guide_images import ImageMarkup
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
@@ -33,7 +34,11 @@ class SpecialistLandingTests(TestCase):
                 html = response.content.decode()
                 self.assertIn(title, html)
                 self.assertEqual(html.count("<h1"), 1)
-                self.assertIn(f"img/specialist-landing/share-{lang}.jpg", html)
+                images = ImageMarkup(html).meta_values
+                cover = f"http://testserver/static/img/specialist-landing/share-{lang}"
+                self.assertEqual(images.get("og:image"), [cover + ".webp", cover + ".jpg"])
+                self.assertEqual(images.get("og:image:type"), ["image/webp", "image/jpeg"])
+                self.assertEqual(images.get("twitter:image"), [cover + ".webp"])
                 self.assertIn('rel="alternate" hreflang=', html)
                 with translation.override(lang):
                     self.assertIn(reverse("owner_specialist_create"), html)

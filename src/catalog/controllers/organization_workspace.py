@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST, require_safe
 from catalog.models import Category, Organization, OrganizationPlaceRequest, Place, Program, ServerDraft
 from catalog.services import business_team, organization_ownership, publication
+from catalog.services.image_uploads import normalize_uploaded_image
 from django.utils.translation import gettext_lazy as _
 import uuid
 from catalog.services import organization_connections as connections
@@ -207,7 +208,7 @@ MEDIA_RULES = {
     'logo': (5 * 1024 * 1024, 120, 120),
     'cover_photo': (8 * 1024 * 1024, 800, 300),
 }
-MEDIA_FORMATS = {'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp'}
+MEDIA_FORMATS = frozenset({'JPEG', 'PNG', 'WEBP'})
 
 
 class OrganizationCandidateForm(OrganizationContactForm):
@@ -253,7 +254,7 @@ class OrganizationCandidateForm(OrganizationContactForm):
         width, height = getattr(image, 'size', (0, 0))
         if width < min_w or height < min_h:
             raise ValidationError(_('Изображение слишком маленькое: нужно от %(w)s×%(h)s px.') % {'w': min_w, 'h': min_h}, code='too_small')
-        return upload
+        return normalize_uploaded_image(upload, preserve_alpha=True)
 
     def clean_logo(self):
         return self.clean_media('logo')
@@ -275,12 +276,9 @@ class OrganizationCandidateForm(OrganizationContactForm):
 
 def store_organization_media(org, name, upload):
     """Put a validated upload into storage; the candidate references its name."""
-    from django.core.files.storage import default_storage
-    from catalog.models import Organization
     field = Organization._meta.get_field(name)
-    ext = MEDIA_FORMATS[upload.image.format]
     upload.seek(0)
-    return field.storage.save(f'{field.upload_to}{org.pk}-{uuid.uuid4().hex[:12]}.{ext}', upload)
+    return field.storage.save(f'{field.upload_to}{org.pk}-{uuid.uuid4().hex[:12]}.webp', upload)
 
 
 ORGANIZATION_CONFLICT_COPY = {

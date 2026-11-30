@@ -29,7 +29,7 @@ from catalog.models import (
     RatingRankingCalibration,
 )
 from catalog.services.admin_analytics import build_statistics_context
-from catalog.services.site_media_validation import validate_site_media_upload
+from catalog.services.site_media_validation import prepare_site_media_upload
 from .user import _HiddenFromAdminIndexMixin
 
 
@@ -82,7 +82,7 @@ class _SettingsRevisionForm(forms.ModelForm):
             upload = cleaned.get(name)
             if isinstance(field, forms.FileField) and isinstance(upload, UploadedFile):
                 try:
-                    validate_site_media_upload(upload, field=name)
+                    cleaned[name] = prepare_site_media_upload(upload, field=name)
                 except ValidationError as exc:
                     _add_site_media_error(self, name, exc)
         return cleaned
@@ -595,7 +595,7 @@ class _SiteGalleryMediaForm(forms.ModelForm):
         upload = cleaned.get("image")
         if isinstance(upload, UploadedFile):
             try:
-                validate_site_media_upload(upload, placement=cleaned.get("placement"))
+                cleaned["image"] = prepare_site_media_upload(upload, placement=cleaned.get("placement"))
             except ValidationError as exc:
                 _add_site_media_error(self, "image", exc)
         return cleaned
@@ -1154,7 +1154,7 @@ class SiteGalleryImageAdmin(admin.ModelAdmin):
             if placement not in {value for value, _ in SiteGalleryImage.PLACEMENT_CHOICES}:
                 return JsonResponse({"success": False, "error": str(_("Укажите допустимый раздел галереи."))}, status=400)
         try:
-            validate_site_media_upload(image_file, field=field_name, placement=placement if not field_name else None)
+            image_file = prepare_site_media_upload(image_file, field=field_name, placement=placement if not field_name else None)
         except ValidationError as exc:
             return JsonResponse({"success": False, "error": " ".join(exc.messages)}, status=400)
 

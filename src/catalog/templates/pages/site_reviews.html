@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static catalog_pagination %}
+{% load i18n static catalog_pagination catalog_i18n %}
 
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
@@ -22,7 +22,7 @@
         {% if site_settings.reviews_hero_image %}
           <img
             class="reviews-hero-image"
-            src="{{ site_settings.reviews_hero_image.url }}"
+            src="{{ site_settings.reviews_hero_image|optimized_photo_url }}"
             width="1400"
             height="600"
             alt=""

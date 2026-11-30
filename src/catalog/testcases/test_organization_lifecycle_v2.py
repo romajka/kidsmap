@@ -199,7 +199,10 @@ class WorkspaceMediaTests(OrganizationV2Base):
         revision = VolunteerPlaceRevision.objects.get(organization=self.org)
         self.assertTrue(default_storage.exists(revision.payload['logo']))
         self.assertTrue(revision.payload['logo'].startswith('organizations/logos/'))
-        self.assertTrue(revision.payload['cover_photo'].endswith('.jpg'))
+        for field in ('logo', 'cover_photo'):
+            self.assertTrue(revision.payload[field].endswith('.webp'))
+            with default_storage.open(revision.payload[field]) as uploaded, Image.open(uploaded) as decoded:
+                self.assertEqual(decoded.format, 'WEBP')
         self.org.refresh_from_db()
         self.assertFalse(self.org.logo)  # nothing public before approval
         self.approve()

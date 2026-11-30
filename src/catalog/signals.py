@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.db.models.signals import post_delete, post_init, post_save
 from django.dispatch import receiver
 
-from catalog.models import AnalyticsActorExclusion, PlaceLike, Place, SiteGalleryImage
+from catalog.models import AnalyticsActorExclusion, PlaceLike, Place, PlacePhoto, SiteGalleryImage
 from catalog.services.favorite_metrics import reconcile_place_favorite_counts
 
 
@@ -30,11 +30,16 @@ def reconcile_after_favorite_change(sender, instance, **kwargs):
 
 
 @receiver(post_save, sender=Place)
+@receiver(post_save, sender=PlacePhoto)
 @receiver(post_save, sender=SiteGalleryImage)
 def prepare_responsive_photos(sender, instance, raw=False, **kwargs):
     if raw:
         return
     from catalog.services.responsive_images import generate_variants
+    if sender is PlacePhoto:
+        from catalog.services.content_quality import published_place_queryset
+        if not published_place_queryset(Place.objects.filter(pk=instance.place_id)).exists():
+            return
     fields = ('photo', 'cover_photo') if sender is Place else ('image',)
     for field in fields:
         image = getattr(instance, field)
