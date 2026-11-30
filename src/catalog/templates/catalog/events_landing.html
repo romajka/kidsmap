@@ -13,7 +13,7 @@
 {% block content %}
 <div class="events-page-wrap">
   {% if collection_crumbs %}
-  <nav class="km-col-crumbs" aria-label="{% if language == 'az' %}Naviqasiya zənciri{% elif language == 'en' %}Breadcrumb{% else %}Навигационная цепочка{% endif %}">
+  <nav class="km-col-crumbs" aria-label="{% translate "Навигационная цепочка" context "Afisha event discovery" %}">
     <ol>{% for crumb in collection_crumbs %}<li>{% if forloop.last %}<span aria-current="page">{{ crumb.name }}</span>{% else %}<a href="{{ crumb.url }}">{{ crumb.name }}</a>{% endif %}</li>{% endfor %}</ol>
   </nav>
   {% endif %}
@@ -26,10 +26,10 @@
          width="1429" height="1100" alt="{{ seo_image_alt }}">
     {% endif %}
     <div class="km-afisha-hero__copy">
-      <span class="km-afisha-eyebrow"><span class="material-symbols-rounded" aria-hidden="true">celebration</span>{% if language == 'az' %}Uşaqlar üçün afişa{% elif language == 'en' %}Kids’ events{% else %}Афиша для детей{% endif %}</span>
+      <span class="km-afisha-eyebrow"><span class="material-symbols-rounded" aria-hidden="true">celebration</span>{% translate "Афиша для детей" context "Afisha event discovery" %}</span>
       <h1>{{ events_heading }}</h1>
       <p>{{ events_intro }}</p>
-      <a class="km-afisha-hero__add" href="{% url 'event_suggest' %}" data-event-suggest><span class="material-symbols-rounded" aria-hidden="true">add_circle</span><span>{% if language == 'az' %}Tədbir əlavə et{% elif language == 'en' %}Add your event{% else %}Добавить мероприятие{% endif %}</span></a>
+      <a class="km-afisha-hero__add" href="{% url 'event_suggest' %}" data-event-suggest><span class="material-symbols-rounded" aria-hidden="true">add_circle</span><span>{% translate "Добавить мероприятие" context "Afisha event discovery" %}</span></a>
     </div>
     {% if collection_stats %}
     <ul class="km-afisha-stats" aria-label="{{ collection_label }}">
@@ -37,69 +37,69 @@
     </ul>
     {% else %}
     <ul class="km-afisha-stats" aria-label="{{ events_stat_label }}">
-      {% if st.running %}<li class="km-afisha-stat km-afisha-stat--live"><b>{{ st.running }}</b><span><i aria-hidden="true"></i>{% if language == 'az' %}indi gedir{% elif language == 'en' %}on now{% else %}идут сейчас{% endif %}</span></li>{% endif %}
-      <li class="km-afisha-stat"><b>{{ st.today }}</b><span>{% if language == 'az' %}bu gün{% elif language == 'en' %}today{% else %}сегодня{% endif %}</span></li>
-      <li class="km-afisha-stat"><b>{{ st.weekend }}</b><span>{% if language == 'az' %}həftəsonu{% elif language == 'en' %}this weekend{% else %}в выходные{% endif %}</span></li>
-      <li class="km-afisha-stat km-afisha-stat--total"><b>{{ st.total }}</b><span>{% if language == 'az' %}hamısı{% elif language == 'en' %}upcoming{% else %}всего в афише{% endif %}</span></li>
+      {% if st.running %}<li class="km-afisha-stat km-afisha-stat--live"><b>{{ st.running }}</b><span><i aria-hidden="true"></i>{% translate "идут сейчас" context "Afisha event discovery" %}</span></li>{% endif %}
+      <li class="km-afisha-stat"><b>{{ st.today }}</b><span>{% translate "сегодня" context "Afisha event discovery" %}</span></li>
+      <li class="km-afisha-stat"><b>{{ st.weekend }}</b><span>{% translate "в выходные" context "Afisha event discovery" %}</span></li>
+      <li class="km-afisha-stat km-afisha-stat--total"><b>{{ st.total }}</b><span>{% translate "всего в афише" context "Afisha event discovery" %}</span></li>
     </ul>
     {% endif %}
   </header>
   {% endwith %}
   {% if afisha_answer %}
-  <section class="km-afisha-answer" aria-label="{% if language == 'az' %}Qısa xülasə{% elif language == 'en' %}In short{% else %}Коротко{% endif %}">
+  <section class="km-afisha-answer" aria-label="{% translate "Коротко" context "Afisha event discovery" %}">
     <span class="km-afisha-answer__icon" aria-hidden="true"><span class="material-symbols-rounded">tips_and_updates</span></span>
     <div>
       <p class="km-afisha-answer__text">{{ afisha_answer }}</p>
       {% for pick in afisha_picks %}<p class="km-afisha-answer__text"><a href="{{ pick.url }}">{{ pick.name }}</a> · {{ pick.details }}</p>{% endfor %}
-      {% if afisha_updated %}<span class="km-afisha-answer__meta"><span class="km-afisha-answer__pulse" aria-hidden="true"></span>{% if language == 'az' %}Məlumatların son yenilənməsi{% elif language == 'en' %}Listings last edited{% else %}Последнее изменение карточек{% endif %} · {{ afisha_updated }}</span>{% endif %}
+      {% if afisha_updated %}<span class="km-afisha-answer__meta"><span class="km-afisha-answer__pulse" aria-hidden="true"></span>{% translate "Последнее изменение карточек" context "Afisha event discovery" %} · {{ afisha_updated }}</span>{% endif %}
     </div>
   </section>
   {% endif %}
   <div class="events-hub">
     <div class="events-hub-top">
-      <div class="events-quick-chips" role="navigation" aria-label="{% if language == 'az' %}Tarix üzrə sürətli filtrlər{% elif language == 'en' %}Quick date filters{% else %}Быстрый выбор даты{% endif %}">
+      <div class="events-quick-chips" role="navigation" aria-label="{% translate "Быстрый выбор даты" context "Afisha event discovery" %}">
         <a class="events-chip{% if not selected.date_filter and not selected.date and not selected.date_from and not selected.date_to and not events_when %} events-chip--active{% endif %}" href="{{ events_quick_urls.all }}">
           <span class="material-symbols-rounded events-chip-icon" aria-hidden="true">event_available</span>
-          <span>{% if language == 'az' %}Bütün tarixlər{% elif language == 'en' %}All dates{% else %}Все даты{% endif %}</span>
+          <span>{% translate "Все даты" context "Afisha event discovery" %}</span>
           {% if events_quick_stats.total %}<span class="events-chip-count">{{ events_quick_stats.total }}</span>{% endif %}
         </a>
         <a class="events-chip{% if selected.date_filter == 'today' %} events-chip--active{% endif %}" href="{{ events_quick_urls.today }}">
           <span class="material-symbols-rounded events-chip-icon" aria-hidden="true">today</span>
-          <span>{% if language == 'az' %}Bu gün{% elif language == 'en' %}Today{% else %}Сегодня{% endif %}</span>
+          <span>{% translate "Сегодня" context "Afisha event discovery" %}</span>
           {% if events_quick_stats.today %}<span class="events-chip-count">{{ events_quick_stats.today }}</span>{% endif %}
         </a>
         <a class="events-chip{% if selected.date_filter == 'tomorrow' %} events-chip--active{% endif %}" href="{{ events_quick_urls.tomorrow }}">
           <span class="material-symbols-rounded events-chip-icon" aria-hidden="true">wb_sunny</span>
-          <span>{% if language == 'az' %}Sabah{% elif language == 'en' %}Tomorrow{% else %}Завтра{% endif %}</span>
+          <span>{% translate "Завтра" context "Afisha event discovery" %}</span>
           {% if events_quick_stats.tomorrow %}<span class="events-chip-count">{{ events_quick_stats.tomorrow }}</span>{% endif %}
         </a>
         <a class="events-chip{% if selected.date_filter == 'weekend' %} events-chip--active{% endif %}" href="{{ events_quick_urls.weekend }}">
           <span class="material-symbols-rounded events-chip-icon" aria-hidden="true">weekend</span>
-          <span>{% if language == 'az' %}Həftəsonu{% elif language == 'en' %}Weekend{% else %}Выходные{% endif %}</span>
+          <span>{% translate "Выходные" context "Afisha event discovery" %}</span>
           {% if events_quick_stats.weekend %}<span class="events-chip-count">{{ events_quick_stats.weekend }}</span>{% endif %}
         </a>
         <a class="events-chip{% if selected.date_filter == 'this_week' %} events-chip--active{% endif %}" href="{{ events_quick_urls.this_week }}">
           <span class="material-symbols-rounded events-chip-icon" aria-hidden="true">date_range</span>
-          <span>{% if language == 'az' %}Bu həftə{% elif language == 'en' %}This week{% else %}На этой неделе{% endif %}</span>
+          <span>{% translate "На этой неделе" context "Afisha event discovery" %}</span>
           {% if events_quick_stats.this_week %}<span class="events-chip-count">{{ events_quick_stats.this_week }}</span>{% endif %}
         </a>
         {% if events_quick_stats.past or events_when %}
         <a class="events-chip events-chip--past{% if events_when == 'past' %} events-chip--active{% endif %}" href="{{ events_quick_urls.past }}">
           <span class="material-symbols-rounded events-chip-icon" aria-hidden="true">history</span>
-          <span>{% if language == 'az' %}Keçmiş{% elif language == 'en' %}Past{% else %}Прошедшие{% endif %}</span>
+          <span>{% translate "Прошедшие" context "Afisha event discovery" %}</span>
           {% if events_quick_stats.past %}<span class="events-chip-count">{{ events_quick_stats.past }}</span>{% endif %}
         </a>
         {% endif %}
       </div>
 
-      <nav class="events-mode" id="events-mode" aria-label="{% if language == 'az' %}Görünüş{% elif language == 'en' %}View{% else %}Вид{% endif %}">
-        <a class="events-mode-btn{% if events_mode == 'list' %} events-mode-btn--active{% endif %}" data-events-mode="list" href="{{ events_mode_urls.list }}" title="{% if language == 'az' %}Siyahı{% elif language == 'en' %}List{% else %}Список{% endif %}" {% if events_mode == 'list' %}aria-current="page"{% endif %}>
+      <nav class="events-mode" id="events-mode" aria-label="{% translate "Вид" context "Afisha event discovery" %}">
+        <a class="events-mode-btn{% if events_mode == 'list' %} events-mode-btn--active{% endif %}" data-events-mode="list" href="{{ events_mode_urls.list }}" title="{% translate "Список" context "Afisha event discovery" %}" {% if events_mode == 'list' %}aria-current="page"{% endif %}>
           <span class="material-symbols-rounded" aria-hidden="true">view_list</span>
-          <span>{% if language == 'az' %}Siyahı{% elif language == 'en' %}List{% else %}Список{% endif %}</span>
+          <span>{% translate "Список" context "Afisha event discovery" %}</span>
         </a>
-        <a class="events-mode-btn{% if events_mode == 'calendar' %} events-mode-btn--active{% endif %}" data-events-mode="calendar" href="{{ events_mode_urls.calendar }}" title="{% if language == 'az' %}Təqvim{% elif language == 'en' %}Calendar{% else %}Календарь{% endif %}" {% if events_mode == 'calendar' %}aria-current="page"{% endif %}>
+        <a class="events-mode-btn{% if events_mode == 'calendar' %} events-mode-btn--active{% endif %}" data-events-mode="calendar" href="{{ events_mode_urls.calendar }}" title="{% translate "Календарь" context "Afisha event discovery" %}" {% if events_mode == 'calendar' %}aria-current="page"{% endif %}>
           <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
-          <span>{% if language == 'az' %}Təqvim{% elif language == 'en' %}Calendar{% else %}Календарь{% endif %}</span>
+          <span>{% translate "Календарь" context "Afisha event discovery" %}</span>
         </a>
       </nav>
     </div>
@@ -107,8 +107,8 @@
     <details class="events-filters" id="events-filters">
       <summary class="events-filters__toggle">
         <span class="material-symbols-rounded events-filters__toggle-icon" aria-hidden="true">tune</span>
-        <span class="events-filters__label">{% if language == 'az' %}Axtarış və filtrlər{% elif language == 'en' %}Search and filters{% else %}Поиск и фильтры{% endif %}</span><span class="events-filters__label-short">{% if language == 'az' %}Filtrlər{% elif language == 'en' %}Filters{% else %}Фильтры{% endif %}</span>
-        {% if has_active_filters %}<span class="events-filters__active">{% if language == 'az' %}Aktiv{% elif language == 'en' %}Active{% else %}Применены{% endif %}</span>{% endif %}
+        <span class="events-filters__label">{% translate "Поиск и фильтры" context "Afisha event discovery" %}</span><span class="events-filters__label-short">{% translate "Фильтры" context "Afisha event discovery" %}</span>
+        {% if has_active_filters %}<span class="events-filters__active">{% translate "Применены" context "Afisha event discovery" %}</span>{% endif %}
         <span class="material-symbols-rounded events-filters__chevron" aria-hidden="true">expand_more</span>
       </summary>
       <form class="events-filters__body" method="get" action="{% url 'events_landing' %}">
@@ -117,68 +117,68 @@
         {% if events_when %}<input type="hidden" name="when" value="{{ events_when }}" data-events-when>{% endif %}
         {% if selected.date %}<input type="hidden" name="date" value="{{ selected.date }}">{% endif %}
         <label>
-          <span>{% if language == 'az' %}Axtarış{% elif language == 'en' %}Search{% else %}Поиск{% endif %}</span>
+          <span>{% translate "Поиск" context "Afisha event discovery" %}</span>
           <input class="events-filter-input" name="q" value="{{ selected.q }}" placeholder="{{ events_search_placeholder }}" maxlength="500">
         </label>
         <label>
-          <span>{% if language == 'az' %}Uşağın yaşı{% elif language == 'en' %}Child’s age{% else %}Возраст ребёнка{% endif %}</span>
+          <span>{% translate "Возраст ребёнка" context "Afisha event discovery" %}</span>
           <input class="events-filter-input" type="number" name="age" value="{{ selected.age }}" min="0" max="120" inputmode="numeric">
         </label>
         <label>
-          <span>{% if language == 'az' %}Rayon{% elif language == 'en' %}District{% else %}Район{% endif %}</span>
-          <select class="events-filter-select" name="district"><option value="">{% if language == 'az' %}Hamısı{% elif language == 'en' %}All{% else %}Все{% endif %}</option>{% for option in district_options %}<option value="{{ option.value }}" {% if selected.district == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}</select>
+          <span>{% translate "Район" context "Afisha event discovery" %}</span>
+          <select class="events-filter-select" name="district"><option value="">{% translate "Все" context "Afisha event discovery" %}</option>{% for option in district_options %}<option value="{{ option.value }}" {% if selected.district == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}</select>
         </label>
         <label>
-          <span>{% if language == 'az' %}Nə vaxt{% elif language == 'en' %}When{% else %}Когда{% endif %}</span>
+          <span>{% translate "Когда" context "Afisha event discovery" %}</span>
           <select class="events-filter-select" name="date_filter">
-            <option value="">{% if language == 'az' %}Qarşıdakı tədbirlər{% elif language == 'en' %}Upcoming events{% else %}Ближайшие события{% endif %}</option>
-            <option value="today" {% if selected.date_filter == 'today' %}selected{% endif %}>{% if language == 'az' %}Bu gün{% elif language == 'en' %}Today{% else %}Сегодня{% endif %}</option>
-            <option value="tomorrow" {% if selected.date_filter == 'tomorrow' %}selected{% endif %}>{% if language == 'az' %}Sabah{% elif language == 'en' %}Tomorrow{% else %}Завтра{% endif %}</option>
-            <option value="this_week" {% if selected.date_filter == 'this_week' %}selected{% endif %}>{% if language == 'az' %}Bu həftə{% elif language == 'en' %}This week{% else %}На этой неделе{% endif %}</option>
-            <option value="weekend" {% if selected.date_filter == 'weekend' %}selected{% endif %}>{% if language == 'az' %}Həftəsonu{% elif language == 'en' %}Weekend{% else %}Выходные{% endif %}</option>
+            <option value="">{% translate "Ближайшие события" context "Afisha event discovery" %}</option>
+            <option value="today" {% if selected.date_filter == 'today' %}selected{% endif %}>{% translate "Сегодня" context "Afisha event discovery" %}</option>
+            <option value="tomorrow" {% if selected.date_filter == 'tomorrow' %}selected{% endif %}>{% translate "Завтра" context "Afisha event discovery" %}</option>
+            <option value="this_week" {% if selected.date_filter == 'this_week' %}selected{% endif %}>{% translate "На этой неделе" context "Afisha event discovery" %}</option>
+            <option value="weekend" {% if selected.date_filter == 'weekend' %}selected{% endif %}>{% translate "Выходные" context "Afisha event discovery" %}</option>
           </select>
         </label>
         <label>
-          <span>{% if language == 'az' %}Tədbirin dili{% elif language == 'en' %}Language{% else %}Язык проведения{% endif %}</span>
-          <select class="events-filter-select" name="lang"><option value="">{% if language == 'az' %}İstənilən{% elif language == 'en' %}Any{% else %}Любой{% endif %}</option>{% for value, label in event_language_choices %}<option value="{{ value }}" {% if selected.lang == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          <span>{% translate "Язык проведения" context "Afisha event discovery" %}</span>
+          <select class="events-filter-select" name="lang"><option value="">{% translate "Любой" context "Afisha event discovery" %}</option>{% for value, label in event_language_choices %}<option value="{{ value }}" {% if selected.lang == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
         </label>
         <details class="events-more-filters" {% if selected.category or selected.format or selected.age_from or selected.age_to or selected.free or selected.date_from or selected.date_to or selected.sort == 'new' %}open{% endif %}>
-          <summary>{% if language == 'az' %}Digər filtrlər və tarix aralığı{% elif language == 'en' %}More filters and date range{% else %}Ещё фильтры и свои даты{% endif %}</summary>
+          <summary>{% translate "Ещё фильтры и свои даты" context "Afisha event discovery" %}</summary>
           <div class="events-more-filters__grid">
         <label>
-          <span>{% if language == 'az' %}Kateqoriya{% elif language == 'en' %}Category{% else %}Категория{% endif %}</span>
-          <select class="events-filter-select" name="category"><option value="">{% if language == 'az' %}Hamısı{% elif language == 'en' %}All{% else %}Все{% endif %}</option>{% for category in categories %}<option value="{{ category.value }}" {% if selected.category == category.value %}selected{% endif %}>{{ category.label }}</option>{% endfor %}</select>
+          <span>{% translate "Категория" context "Afisha event discovery" %}</span>
+          <select class="events-filter-select" name="category"><option value="">{% translate "Все" context "Afisha event discovery" %}</option>{% for category in categories %}<option value="{{ category.value }}" {% if selected.category == category.value %}selected{% endif %}>{{ category.label }}</option>{% endfor %}</select>
         </label>
         <label>
-          <span>{% if language == 'az' %}Format{% elif language == 'en' %}Format{% else %}Формат{% endif %}</span>
-          <select class="events-filter-select" name="format"><option value="">{% if language == 'az' %}Hamısı{% elif language == 'en' %}All{% else %}Все{% endif %}</option>{% for value,label in event_format_choices %}<option value="{{ value }}" {% if selected.format == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          <span>{% translate "Формат" context "Afisha event discovery" %}</span>
+          <select class="events-filter-select" name="format"><option value="">{% translate "Все" context "Afisha event discovery" %}</option>{% for value,label in event_format_choices %}<option value="{{ value }}" {% if selected.format == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
         </label>
         <label>
-          <span>{% if language == 'az' %}Minimum yaş{% elif language == 'en' %}Minimum age{% else %}Возраст от{% endif %}</span>
+          <span>{% translate "Возраст от" context "Afisha event discovery" %}</span>
           <input class="events-filter-input" type="number" name="age_from" value="{{ selected.age_from }}" min="0" max="120" placeholder="0">
         </label>
         <label>
-          <span>{% if language == 'az' %}Maksimum yaş{% elif language == 'en' %}Maximum age{% else %}Возраст до{% endif %}</span>
+          <span>{% translate "Возраст до" context "Afisha event discovery" %}</span>
           <input class="events-filter-input" type="number" name="age_to" value="{{ selected.age_to }}" min="0" max="120" placeholder="18">
         </label>
         <label>
-          <span>{% if language == 'az' %}Sıralama{% elif language == 'en' %}Sort{% else %}Сортировка{% endif %}</span>
-          <select class="events-filter-select" name="sort"><option value="date">{% if language == 'az' %}Tarixə görə{% elif language == 'en' %}By date{% else %}По дате{% endif %}</option><option value="new" {% if selected.sort == 'new' %}selected{% endif %}>{% if language == 'az' %}Yeni əlavə olunanlar{% elif language == 'en' %}Recently added{% else %}Недавно добавленные{% endif %}</option></select>
+          <span>{% translate "Сортировка" context "Afisha event discovery" %}</span>
+          <select class="events-filter-select" name="sort"><option value="date">{% translate "По дате" context "Afisha event discovery" %}</option><option value="new" {% if selected.sort == 'new' %}selected{% endif %}>{% translate "Недавно добавленные" context "Afisha event discovery" %}</option></select>
         </label>
         <label class="events-free-control">
           <input type="checkbox" name="free" value="1" {% if selected.free %}checked{% endif %}>
-          <span>{% if language == 'az' %}Yalnız pulsuz{% elif language == 'en' %}Free only{% else %}Только бесплатные{% endif %}</span>
+          <span>{% translate "Только бесплатные" context "Afisha event discovery" %}</span>
         </label>
-<label><span>{% if language == 'az' %}Başlanğıc tarix{% elif language == 'en' %}From date{% else %}С даты{% endif %}</span><input class="events-filter-input" type="date" name="date_from" value="{{ selected.date_from }}"></label>
-<label><span>{% if language == 'az' %}Son tarix{% elif language == 'en' %}To date{% else %}По дату{% endif %}</span><input class="events-filter-input" type="date" name="date_to" value="{{ selected.date_to }}"></label></div>
+<label><span>{% translate "С даты" context "Afisha event discovery" %}</span><input class="events-filter-input" type="date" name="date_from" value="{{ selected.date_from }}"></label>
+<label><span>{% translate "По дату" context "Afisha event discovery" %}</span><input class="events-filter-input" type="date" name="date_to" value="{{ selected.date_to }}"></label></div>
         </details>
         <div class="events-filters__actions-row">
           <button class="events-btn-submit" type="submit">
             <span class="material-symbols-rounded" aria-hidden="true">check</span>
-            <span>{% if language == 'az' %}Tətbiq et{% elif language == 'en' %}Apply{% else %}Применить{% endif %}</span>
+            <span>{% translate "Применить" context "Afisha event discovery" %}</span>
           </button>
           <a class="events-btn-reset" href="{% url 'events_landing' %}">
-            <span>{% if language == 'az' %}Sıfırla{% elif language == 'en' %}Reset{% else %}Сбросить{% endif %}</span>
+            <span>{% translate "Сбросить" context "Afisha event discovery" %}</span>
           </a>
         </div>
       </form>
@@ -192,10 +192,10 @@
       <div class="events-results-header{% if events_when %} km-history-head{% endif %}">
         {% if events_when %}
           <div>
-            <h2 class="km-history-title"><span class="material-symbols-rounded" aria-hidden="true">history</span>{% if language == 'az' %}Afişa tarixçəsi{% elif language == 'en' %}Events history{% else %}История афиши{% endif %}</h2>
-            <p class="events-results-count">{{ results_count_label }} · {% if language == 'az' %}son 12 ay, yenilər əvvəldə{% elif language == 'en' %}last 12 months, newest first{% else %}за последние 12 месяцев, сначала новые{% endif %}</p>
+            <h2 class="km-history-title"><span class="material-symbols-rounded" aria-hidden="true">history</span>{% translate "История афиши" context "Afisha event discovery" %}</h2>
+            <p class="events-results-count">{{ results_count_label }} · {% translate "за последние 12 месяцев, сначала новые" context "Afisha event discovery" %}</p>
           </div>
-          <a class="km-ev-btn km-ev-btn--ghost" href="{{ events_quick_urls.all }}"><span class="material-symbols-rounded" aria-hidden="true">event_upcoming</span><span>{% if language == 'az' %}Qarşıdakı tədbirlər{% elif language == 'en' %}Upcoming events{% else %}Предстоящие события{% endif %}</span></a>
+          <a class="km-ev-btn km-ev-btn--ghost" href="{{ events_quick_urls.all }}"><span class="material-symbols-rounded" aria-hidden="true">event_upcoming</span><span>{% translate "Предстоящие события" context "Afisha event discovery" %}</span></a>
         {% else %}
         <p class="events-results-count">{{ results_count_label }}</p>
         {% endif %}
@@ -209,39 +209,39 @@
             {% include "pages/includes/editorial_art.html" with art="img/editorial/calendar.webp" art_class="km-editorial-empty__art" only %}
             <h2 class="km-state-card__title">
               {% if events_when %}
-                {% if language == 'az' %}Son 12 ayda keçmiş tədbir tapılmadı{% elif language == 'en' %}No past events in the last 12 months{% else %}За последние 12 месяцев прошедших событий не нашлось{% endif %}
+                {% translate "За последние 12 месяцев прошедших событий не нашлось" context "Afisha event discovery" %}
               {% elif collection %}
-                {% if language == 'az' %}Bu seçimdə hələ tədbir yoxdur{% elif language == 'en' %}Nothing in this selection yet{% else %}В этой подборке пока нет событий{% endif %}
+                {% translate "В этой подборке пока нет событий" context "Afisha event discovery" %}
               {% elif request.GET %}
-                {% if language == 'az' %}Bu filtrlərə uyğun tədbir yoxdur{% elif language == 'en' %}No events match these filters{% else %}По этим фильтрам событий нет{% endif %}
+                {% translate "По этим фильтрам событий нет" context "Afisha event discovery" %}
               {% else %}
-                {% if language == 'az' %}Afişada hələ qarşıdakı tədbir yoxdur{% elif language == 'en' %}No upcoming events in the calendar yet{% else %}В афише пока нет предстоящих мероприятий{% endif %}
+                {% translate "В афише пока нет предстоящих мероприятий" context "Afisha event discovery" %}
               {% endif %}
             </h2>
             <p class="km-state-card__desc">
               {% if collection %}
-                {% if language == 'az' %}Yeni tədbirlər burada avtomatik görünəcək. Hələlik afişanın ən yaxın tədbirlərinə baxın.{% elif language == 'en' %}New events will appear here automatically. Meanwhile, see what’s coming up on the afisha.{% else %}Новые события появятся здесь автоматически. А пока — ближайшие мероприятия афиши ниже.{% endif %}
+                {% translate "Новые события появятся здесь автоматически. А пока — ближайшие мероприятия афиши ниже." context "Afisha event discovery" %}
               {% elif request.GET %}
-                {% if language == 'az' %}Tarix aralığını və ya digər filtrləri dəyişərək yenidən yoxlayın.{% elif language == 'en' %}Try changing the date range or other filter criteria.{% else %}Попробуйте выбрать другие даты или сбросить фильтры.{% endif %}
+                {% translate "Попробуйте выбрать другие даты или сбросить фильтры." context "Afisha event discovery" %}
               {% else %}
-                {% if language == 'az' %}Tezliklə yeni ustad dərsləri və festivallar əlavə olunacaq. Siz daimi dərslər kataloquna baxa bilərsiniz.{% elif language == 'en' %}New masterclasses and festivals will be added soon. You can explore regular clubs and activities.{% else %}Скоро появятся новые мастер-классы и праздники. Вы можете посмотреть регулярные кружки и секции в каталоге.{% endif %}
+                {% translate "Скоро появятся новые мастер-классы и праздники. Вы можете посмотреть регулярные кружки и секции в каталоге." context "Afisha event discovery" %}
               {% endif %}
             </p>
             <div class="km-state-card__actions">
               {% if collection %}
                 <a class="km-state-btn km-state-btn--primary" href="{% url 'events_landing' %}">
                   <span class="material-symbols-rounded" aria-hidden="true">celebration</span>
-                  <span>{% if language == 'az' %}Bütün afişa{% elif language == 'en' %}All events{% else %}Вся афиша{% endif %}</span>
+                  <span>{% translate "Вся афиша" context "Afisha event discovery" %}</span>
                 </a>
               {% elif request.GET %}
                 <a class="km-state-btn km-state-btn--primary" href="{% url 'events_landing' %}">
                   <span class="material-symbols-rounded" aria-hidden="true">filter_alt_off</span>
-                  <span>{% if language == 'az' %}Filtrləri sıfırla{% elif language == 'en' %}Reset filters{% else %}Сбросить фильтры{% endif %}</span>
+                  <span>{% translate "Сбросить фильтры" context "Afisha event discovery" %}</span>
                 </a>
               {% else %}
                 <a class="km-state-btn km-state-btn--primary" href="{% url 'place_list' %}">
                   <span class="material-symbols-rounded" aria-hidden="true">explore</span>
-                  <span>{% if language == 'az' %}Kataloqa keç{% elif language == 'en' %}Browse places{% else %}Перейти в каталог заведений{% endif %}</span>
+                  <span>{% translate "Перейти в каталог заведений" context "Afisha event discovery" %}</span>
                 </a>
               {% endif %}
             </div>
@@ -257,7 +257,7 @@
 
   {% if collection_fallback %}
   <section class="km-col-section km-col-fallback" aria-labelledby="km-col-fallback-title">
-    <h2 class="km-col-section__title" id="km-col-fallback-title"><span class="material-symbols-rounded" aria-hidden="true">upcoming</span>{% if language == 'az' %}Afişada ən yaxın tədbirlər{% elif language == 'en' %}Coming up on the afisha{% else %}Ближайшие события афиши{% endif %}</h2>
+    <h2 class="km-col-section__title" id="km-col-fallback-title"><span class="material-symbols-rounded" aria-hidden="true">upcoming</span>{% translate "Ближайшие события афиши" context "Afisha event discovery" %}</h2>
     <div class="events-list-v2 km-ev-grid" data-km-stagger>
       {% for group in collection_fallback %}{% include 'catalog/includes/event_listing_card.html' with event=group.event group=group %}{% endfor %}
     </div>
@@ -275,7 +275,7 @@
 
   {% if afisha_faq %}
   <section class="km-col-section" aria-labelledby="km-col-faq-title">
-    <h2 class="km-col-section__title" id="km-col-faq-title"><span class="material-symbols-rounded" aria-hidden="true">help</span>{% if language == 'az' %}Valideynlərin tez-tez verdiyi suallar{% elif language == 'en' %}Questions parents ask{% else %}Частые вопросы родителей{% endif %}</h2>
+    <h2 class="km-col-section__title" id="km-col-faq-title"><span class="material-symbols-rounded" aria-hidden="true">help</span>{% translate "Частые вопросы родителей" context "Afisha event discovery" %}</h2>
     <div class="km-col-faq">
       {% for item in afisha_faq %}<details class="km-col-faq__item"{% if forloop.first %} open{% endif %}><summary>{{ item.q }}<span class="km-col-faq__chevron" aria-hidden="true"><span class="material-symbols-rounded">expand_more</span></span></summary><p class="km-col-faq__answer">{{ item.a }}</p></details>{% endfor %}
     </div>
