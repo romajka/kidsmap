@@ -415,10 +415,6 @@
   }
 }
 
-#home-map {
-  container-type: size;
-}
-
 #home-map .gm-style-iw-c {
   max-width: min(320px, calc(100% - 24px)) !important;
 }
@@ -742,7 +738,3 @@
 
 /* Phone: the open place card already says what is selected; the assistant
    toast only covered the selected pin and its label. */
-@media (max-width: 767px) {
-  .home-map-assistant { transition: opacity var(--dur-fast, 160ms) var(--ease-out-quint, ease-out), transform var(--dur-fast, 160ms) var(--ease-out-quint, ease-out); }
-  .home-map-assistant.has-selection { opacity: 0; transform: translateY(8px); pointer-events: none; }
-}

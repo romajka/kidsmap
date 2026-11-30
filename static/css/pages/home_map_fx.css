@@ -1,5 +1,9 @@
 /* Homepage map preview, controls and workspace motion. */
 
+#home-map {
+  container-type: size;
+}
+
 body.page-home .home-map-explorer {
   --kmfx-green: #136f38;
   --kmfx-lime: #7cc24a;

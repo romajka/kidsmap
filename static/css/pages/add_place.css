@@ -1,7 +1,6 @@
 /* ── Add Place / For Business Modern Styles ── */
 
-.page-add_place .site-shell,
-.page-for_business .site-shell {
+.page-add_place .site-shell {
   width: min(1300px, calc(100% - 28px));
   margin: 14px auto 60px;
 }
@@ -714,8 +713,7 @@
 }
 
 @media (max-width: 600px) {
-  .page-add_place .site-shell,
-  .page-for_business .site-shell {
+  .page-add_place .site-shell {
     width: calc(100% - 20px);
     margin: 10px auto 40px;
   }

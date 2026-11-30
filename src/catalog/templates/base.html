@@ -100,7 +100,6 @@
     <link rel="stylesheet" href="{% static 'css/components/auth_navigation.css' %}" />
     <link rel="preload" href="{% static 'fonts/chiron/ChironGoRoundTC-PublicSubset.woff2' %}" as="font" type="font/woff2" crossorigin>
     {% if request.user.is_authenticated %}<link rel="stylesheet" href="{% static 'css/pages/legacy_owner_tariffs.css' %}" />{% endif %}
-    {% if request.resolver_match.url_name == 'for_business' %}<link rel="stylesheet" href="{% static 'css/pages/legacy_business.css' %}" />{% endif %}
     <link rel="stylesheet" href="{% static 'css/core.css' %}" />
     {% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" />{% endblock %}{% if request.user.is_authenticated and '/account/' in request.path %}
     <link rel="stylesheet" href="{% static 'css/pages/legacy_owner.css' %}" />{% endif %}

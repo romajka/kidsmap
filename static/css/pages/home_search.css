@@ -80,9 +80,6 @@ body.page-home .km-age-select.is-open .km-age-trigger::after {
 
 @media (max-width: 768px) {
 }
-@media (prefers-reduced-motion: no-preference) {
- body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine[open] .home-search-filters-row { animation: hero-refine-enter 180ms ease-out; }
-}
 @keyframes hero-refine-enter { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
  body.page-home :is(.home-hero, .home-map-explorer) :is(.home-search-refine,.home-search-refine *,.home-redesign-actions,.home-redesign-actions *) { animation: none !important; transition: none !important; }

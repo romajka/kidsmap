@@ -743,196 +743,16 @@ body.page-home .home-map-explorer .home-explorer-empty a {
 }
 
 /* Mappy Floating Map Assistant in Bottom-Left Corner */
-body.page-home .home-map-explorer .home-map-assistant {
-  position: absolute;
-  bottom: 28px;
-  left: 14px;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px 6px 6px;
-  max-width: 250px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(19, 111, 56, 0.18);
-  border-radius: var(--radius-lg, 16px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(19, 111, 56, 0.08);
-  cursor: pointer;
-  pointer-events: auto;
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), width 0.25s ease, max-width 0.25s ease, padding 0.2s ease, border-radius 0.2s ease;
-  box-sizing: border-box;
-}
-
-body.page-home .home-map-explorer .home-map-assistant:hover {
-  background: rgba(255, 255, 255, 0.98);
-  border-color: rgba(19, 111, 56, 0.35);
-  box-shadow: 0 6px 20px rgba(19, 111, 56, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
-  transform: translateY(-1px);
-}
-
-body.page-home .home-map-explorer .home-map-assistant.has-selection {
-  border-color: var(--brand-turf, #136f38);
-  background: rgba(245, 252, 243, 0.96);
-}
 
 /* Mascot figure */
-body.page-home .home-map-explorer .home-map-assistant-figure {
-  position: relative;
-  flex: none;
-  width: 34px;
-  height: 44px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-body.page-home .home-map-explorer .home-map-assistant-figure::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 26px;
-  height: 5px;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(19, 111, 56, 0.3) 0%, rgba(19, 111, 56, 0.08) 50%, transparent 75%);
-  border-radius: 50%;
-  pointer-events: none;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-
-body.page-home .home-map-explorer .home-map-assistant:hover .home-map-assistant-figure::after {
-  transform: translateX(-50%) scale(1.15);
-  opacity: 0.85;
-}
-
-body.page-home .home-map-explorer .home-map-assistant img {
-  width: 34px;
-  height: 44px;
-  object-fit: contain;
-  flex: none;
-  transform-origin: 50% 92%;
-  display: block;
-  animation: mappy-guide-breathe 4s ease-in-out infinite;
-  transition: transform 0.2s ease;
-}
 
 /* Animations on assistant */
-body.page-home .home-map-explorer .home-map-assistant.is-guide-entering img {
-  animation: mappy-guide-arrive 700ms cubic-bezier(.22, 1, .36, 1) 1;
-}
-
-body.page-home .home-map-explorer .home-map-assistant:hover img,
-body.page-home .home-map-explorer .home-map-assistant.is-guide-greeting img {
-  animation: mappy-guide-happy-bounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
-}
-
-body.page-home .home-map-explorer .home-map-assistant.is-reacting img {
-  animation: mappy-guide-nod 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
-}
 
 /* Assistant Copy */
-body.page-home .home-map-explorer .home-map-assistant-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-body.page-home .home-map-explorer .home-map-assistant-title {
-  font-size: 11.5px;
-  font-weight: 750;
-  line-height: 1.2;
-  color: var(--home-ink, #143c2d);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-body.page-home .home-map-explorer .home-map-assistant.has-selection .home-map-assistant-title {
-  color: var(--brand-turf, #136f38);
-}
-
-body.page-home .home-map-explorer .home-map-assistant.has-selection .home-map-assistant-title::before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--brand-turf, #136f38);
-  box-shadow: 0 0 5px rgba(19, 111, 56, 0.45);
-  flex: none;
-}
-
-body.page-home .home-map-explorer .home-map-assistant-text {
-  font-size: 10.5px;
-  line-height: 1.25;
-  color: var(--home-muted, #587166);
-  margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-body.page-home .home-map-explorer .home-map-assistant.has-selection .home-map-assistant-text {
-  color: var(--home-ink, #143c2d);
-  font-weight: 600;
-}
 
 /* Toggle / minimize button */
-body.page-home .home-map-explorer .home-map-assistant-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(20, 60, 45, 0.05);
-  color: var(--home-muted, #587166);
-  cursor: pointer;
-  padding: 0;
-  flex: none;
-  margin-left: 2px;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-}
-
-body.page-home .home-map-explorer .home-map-assistant-toggle:hover {
-  background: rgba(19, 111, 56, 0.14);
-  color: var(--brand-turf, #136f38);
-}
 
 /* Minimized state: shrinks to a cute corner mascot button */
-body.page-home .home-map-explorer .home-map-assistant.is-minimized {
-  max-width: 44px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 4px 14px rgba(19, 111, 56, 0.16);
-}
-
-body.page-home .home-map-explorer .home-map-assistant.is-minimized .home-map-assistant-copy,
-body.page-home .home-map-explorer .home-map-assistant.is-minimized .home-map-assistant-toggle {
-  display: none !important;
-}
-
-body.page-home .home-map-explorer .home-map-assistant.is-minimized .home-map-assistant-figure {
-  width: 30px;
-  height: 38px;
-}
-
-body.page-home .home-map-explorer .home-map-assistant.is-minimized img {
-  width: 30px;
-  height: 38px;
-}
 
 /* Bottom Popup Drawer disabled - single balloon card used instead */
 body.page-home .home-map-explorer .home-map-popup-drawer {
@@ -1041,9 +861,6 @@ body.page-home .home-map-explorer .home-map-pagination {
     align-items: center;
     gap: 8px;
     margin: 0;
-  }
-  body.page-home .home-map-explorer .home-map-eyebrow {
-    display: none;
   }
   body.page-home .home-map-explorer .home-map-head-action {
     grid-column: 2;
@@ -1161,19 +978,6 @@ body.page-home .home-map-explorer .home-map-pagination {
     width: 52px;
     height: 52px;
     border-radius: var(--radius-md, 12px);
-  }
-
-  body.page-home .home-map-explorer .home-map-assistant {
-    bottom: 24px;
-    left: 10px;
-    max-width: 220px;
-    padding: 5px 8px 5px 5px;
-  }
-}
-
-@media (max-width: 360px) {
-  body.page-home .home-map-explorer .home-map-assistant {
-    max-width: 195px;
   }
 }
 
@@ -1336,49 +1140,7 @@ body.page-home :is(.home-hero, .home-map-explorer, .home-map-panel) .home-search
 
 /* 3. Filter Accordion Toggle Button & Compact Animated Body */
 
-
-
-
-
-
-
-
-
-
-body.page-home .home-search-refine:not([open]) .home-refine-text-open {
-  display: none !important;
-}
-
-body.page-home .home-search-refine:not([open]) .home-refine-text-closed {
-  display: inline !important;
-}
-
-body.page-home .home-search-refine[open] .home-refine-text-closed {
-  display: none !important;
-}
-
-body.page-home .home-search-refine[open] .home-refine-text-open {
-  display: inline !important;
-}
-
-
-body.page-home .home-search-refine[open] .home-refine-chevron {
-  transform: rotate(180deg) !important;
-}
-
 /* Accordion Smooth Body Animation */
-body.page-home .home-search-refine:not([open]):not(.is-closing) .home-search-refine-body {
-  display: none !important;
-}
-
-body.page-home .home-search-refine[open] .home-search-refine-body,
-body.page-home .home-search-refine.is-closing .home-search-refine-body {
-  display: grid !important;
-}
-
-body.page-home .home-search-refine[open]:not(.is-closing) .home-search-refine-body {
-  animation: refine-expand 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-}
 
 
 @keyframes refine-expand {

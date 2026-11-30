@@ -11,6 +11,7 @@
       googleMapsSrc: (scriptEl.dataset.homeMapGoogleSrc || "").trim(),
       googleMapsMapId: (scriptEl.dataset.homeMapGoogleMapId || "").trim(),
       overlayCss: (scriptEl.dataset.homeMapOverlayCss || "").trim(),
+      providerCss: (scriptEl.dataset.homeMapProviderCss || "").trim(),
       leafletCss: (scriptEl.dataset.homeMapLeafletCss || "").trim(),
       leafletCssIntegrity: (scriptEl.dataset.homeMapLeafletCssIntegrity || "").trim(),
       leafletJs: (scriptEl.dataset.homeMapLeafletJs || "").trim(),
@@ -2232,9 +2233,9 @@
     }, () => {}, () => {});
     bindFilterListeners(earlyFilterUpdate);
 
-    let overlaysReady;
+    let mapStylesReady;
     async function tryMount() {
-      if (overlaysReady) await overlaysReady;
+      if (mapStylesReady) await mapStylesReady;
       if (mountGoogleMap(sharedState)) return true;
       if (mountLeafletMap(sharedState)) return true;
       return false;
@@ -2306,10 +2307,13 @@
       loadStarted = true;
       mapObserver?.disconnect();
 
-      if (SCRIPT_CONFIG.overlayCss) {
-        const baseStyles = document.getElementById("home-map-base-styles");
-        overlaysReady = loadStylesheet(SCRIPT_CONFIG.overlayCss, "", baseStyles).catch(() => {});
-      }
+      const stylesheets = [
+        [SCRIPT_CONFIG.overlayCss, "home-map-base-styles"],
+        [SCRIPT_CONFIG.providerCss, "home-map-provider-styles"],
+      ];
+      mapStylesReady = Promise.all(stylesheets.filter(([href]) => href).map(([href, anchor]) =>
+        loadStylesheet(href, "", document.getElementById(anchor)).catch(() => {})
+      ));
 
       if (loading) {
         window.setTimeout(function () {

@@ -38,14 +38,14 @@
 {% include "pages/includes/editorial_styles.html" %}
 <link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}" /></noscript>
-<link rel="stylesheet" href="{% static 'css/pages/home_sections.css' %}" />
+<link rel="stylesheet"{% if map_places %} id="home-map-provider-styles"{% endif %} href="{% static 'css/pages/home_sections.css' %}" />
 {% if map_places %}
-<link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}" />
 <template data-scripts-near=".home-map-toolbar">
 <script defer src="{% static 'js/map_tools.js' %}"></script>
 <script defer src="{% static 'js/home_map_bundle.js' %}"
   {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded"{% endif %}
   data-home-map-overlay-css="{% static 'css/pages/home_map_overlays.css' %}"
+  data-home-map-provider-css="{% static 'css/components/google_maps.css' %}"
   data-home-map-google-map-id="{{ google_maps_map_id|default:''|escape }}"
   data-home-map-route-label="{% trans 'Маршрут' %}"
   data-home-map-unavailable-label="{% trans 'Карта временно недоступна.' %}"

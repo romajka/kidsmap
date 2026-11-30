@@ -171,11 +171,6 @@ body.page-home .home-hero-grid .home-hero-visual {
   margin: 0;
 }
 
-body.page-home .home-hero-grid .home-hero-slide-grid {
-  grid-template-rows: repeat(2, clamp(112px, 10.5vw, 148px));
-  gap: 10px;
-}
-
 body.page-home .home-hero-visual .home-hero-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -392,10 +387,6 @@ body.page-home #add-place.home-owner-banner {
     font-size: clamp(28px, 5vw, 40px);
     max-width: 20em;
   }
-
-  body.page-home .home-hero-grid .home-hero-slide-grid {
-    grid-template-rows: repeat(2, clamp(88px, 18vw, 136px));
-  }
 }
 
 @media (max-width: 620px) {
@@ -480,13 +471,6 @@ body.page-home #add-place.home-owner-banner {
   body.page-home .site-shell > main,
   body.page-home .home-hero.panel {
     padding-inline: 0;
-  }
-
-  body.page-home .home-hero-grid .home-hero-slide-grid {
-    aspect-ratio: 2.2;
-    max-height: 220px;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
 }
 
