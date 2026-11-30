@@ -2300,120 +2300,6 @@
   box-shadow: 0 6px 16px rgba(19, 111, 56, 0.35) !important;
 }
 
-/* 5. Modern Floating Pagination */
-.catalog-pagination-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin: 40px auto 24px;
-  width: 100%;
-  animation: faqRise 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
-}
-
-.catalog-pagination-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  background: #ffffff;
-  border: 1px solid #e1eee7;
-  border-radius: var(--radius-xl, 24px);
-  box-shadow: 0 4px 20px rgba(18, 33, 31, 0.05);
-}
-
-.catalog-pag-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: var(--radius-md, 12px);
-  background: #f8faf9;
-  border: 1px solid #e0e9e3;
-  color: #405350;
-  font-size: 13.5px;
-  font-weight: 750;
-  text-decoration: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.catalog-pag-nav:hover:not(.is-disabled) {
-  background: #eaf6ef;
-  color: #0d4924;
-  border-color: #cbe7d8;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(19, 111, 56, 0.12);
-}
-
-.catalog-pag-nav.is-disabled {
-  opacity: 0.4;
-  pointer-events: none;
-  background: transparent;
-  border-color: transparent;
-  color: #91a798;
-}
-
-.catalog-pag-numbers {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.catalog-pag-num {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md, 12px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 750;
-  color: #405350;
-  text-decoration: none;
-  background: transparent;
-  border: 1px solid transparent;
-  transition: all 0.18s ease;
-}
-
-.catalog-pag-num:hover:not(.is-active) {
-  background: #eaf6ef;
-  color: #0d4924;
-  border-color: #cbe7d8;
-  transform: translateY(-1px);
-}
-
-.catalog-pag-num.is-active {
-  background: #136f38;
-  color: #ffffff;
-  border-color: #136f38;
-  font-weight: 850;
-  box-shadow: 0 4px 14px rgba(19, 111, 56, 0.28);
-  transform: scale(1.04);
-}
-
-.catalog-pag-dots {
-  width: 28px;
-  height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #91a798;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.catalog-pag-counter {
-  font-size: 12.5px;
-  color: #7d8b88;
-  font-weight: 600;
-}
-
-.catalog-pag-counter strong {
-  color: #12211f;
-  font-weight: 750;
-}
-
 @media (max-width: 768px) {
   .page-place_list .hero.catalog-faq-hero {
     height: auto !important;
@@ -2448,19 +2334,6 @@
     scroll-snap-align: start;
     min-width: 170px;
     padding: 10px 14px;
-  }
-  .catalog-pagination-bar {
-    padding: 6px 8px;
-  }
-  .catalog-pag-nav {
-    height: 36px;
-    padding: 0 10px;
-    font-size: 13px;
-  }
-  .catalog-pag-num {
-    width: 36px;
-    height: 36px;
-    font-size: 13px;
   }
 }
 
@@ -3163,19 +3036,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .catalog-search-dropdown, .catalog-search-dropdown .search-card-item { animation: none; transition: none; }
-}
-
-/* Narrow phones: arrows only, so "Назад / Вперед" never push the bar off-screen.
-   The links keep their aria-label for screen readers. */
-@media (max-width: 420px) {
-  .catalog-pagination-bar {
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-  .catalog-pag-nav {
-    padding: 0 10px;
-  }
-  .catalog-pag-nav-text {
-    display: none;
-  }
 }

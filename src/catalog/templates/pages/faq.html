@@ -744,8 +744,8 @@
     .faq-hero-lead { font-size:15px; line-height:1.5; }
     .faq-hero-actions { gap:8px; margin-top:4px; }
     .faq-hero-actions .faq-btn { padding:10px 12px; min-height:44px; font-size:13px; }
-    .faq-tracks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-    .faq-track-btn { padding:10px 6px; justify-content:center; min-height:56px; border-radius:12px; text-align:center; }
+    .faq-tracks { align-items:stretch; gap:6px; }
+    .faq-track-btn { flex:1 0 min(100%, 5.5rem); padding:10px 6px; justify-content:center; min-height:56px; border-radius:12px; text-align:center; }
     .faq-track-icon,.faq-track-sub { display:none; }
     .faq-track-title { font-size:12px; line-height:1.35; overflow-wrap:normal; }
     .faq-sidebar { display:none; }
@@ -811,14 +811,14 @@
     <button type="button" class="faq-track-btn" data-track-btn="parents">
       <span class="faq-track-icon material-symbols-rounded">family_restroom</span>
       <span>
-        <span class="faq-track-title">{% if request.LANGUAGE_CODE == 'az' %}Valideynlər üçün{% elif request.LANGUAGE_CODE == 'en' %}For parents{% else %}Для родителей{% endif %}</span>
+        <span class="faq-track-title">{% if request.LANGUAGE_CODE == 'az' %}Valideynlərə{% elif request.LANGUAGE_CODE == 'en' %}Parents{% else %}Родителям{% endif %}</span>
         <span class="faq-track-sub">{% if request.LANGUAGE_CODE == 'az' %}Axtarış, filtrlər və rəylər{% elif request.LANGUAGE_CODE == 'en' %}Search, filters & reviews{% else %}Поиск, фильтры и отзывы{% endif %}</span>
       </span>
     </button>
     <button type="button" class="faq-track-btn" data-track-btn="owners">
       <span class="faq-track-icon material-symbols-rounded">storefront</span>
       <span>
-        <span class="faq-track-title">{% if request.LANGUAGE_CODE == 'az' %}Məkan sahiblərinə{% elif request.LANGUAGE_CODE == 'en' %}For place owners{% else %}Для владельцев{% endif %}</span>
+        <span class="faq-track-title">{% if request.LANGUAGE_CODE == 'az' %}Məkan sahiblərinə{% elif request.LANGUAGE_CODE == 'en' %}Place owners{% else %}Владельцам{% endif %}</span>
         <span class="faq-track-sub">{% if request.LANGUAGE_CODE == 'az' %}Yerləşdirmə və şərtlər{% elif request.LANGUAGE_CODE == 'en' %}Listing & terms{% else %}Размещение и условия{% endif %}</span>
       </span>
     </button>

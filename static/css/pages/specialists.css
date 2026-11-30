@@ -1777,37 +1777,6 @@ body.km-filter-lock {
   box-shadow: 0 4px 6px rgba(79, 70, 229, 0.2);
 }
 
-/* Pagination bar */
-.km-pagination {
-  margin-top: 3rem;
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.km-pagination-btn {
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--km-gray-300);
-  border-radius: var(--km-radius-md);
-  text-decoration: none;
-  color: var(--km-gray-600);
-  font-weight: 600;
-  font-size: 0.9rem;
-  background: #ffffff;
-  transition: all 0.2s;
-}
-
-.km-pagination-btn:hover {
-  border-color: var(--km-primary);
-  color: var(--km-primary);
-}
-
-.km-pagination-btn.active {
-  background: var(--km-primary);
-  border-color: var(--km-primary);
-  color: #ffffff;
-}
-
 /* No results state */
 .km-no-results {
   text-align: center;
@@ -3749,45 +3718,6 @@ body.km-filter-lock {
 
 .km-specialists-catalog .km-btn-reset-all:hover {
   background: #087b43;
-  color: #ffffff;
-}
-
-/* ----------------------------------------------------
-   Pagination
-   ---------------------------------------------------- */
-.km-specialists-catalog .km-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 28px;
-}
-
-.km-specialists-catalog .km-pagination-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 38px;
-  min-height: 38px;
-  padding: 0 10px;
-  border: 1px solid #dfe8e2;
-  border-radius: var(--radius-sm, 8px);
-  background: #ffffff;
-  color: #12201a;
-  font-size: 13.5px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.15s ease;
-}
-
-.km-specialists-catalog .km-pagination-btn:hover {
-  border-color: #136f38;
-  color: #136f38;
-}
-
-.km-specialists-catalog .km-pagination-btn.active {
-  background: #136f38;
-  border-color: #136f38;
   color: #ffffff;
 }
 

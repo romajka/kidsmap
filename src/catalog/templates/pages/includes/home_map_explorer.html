@@ -1,5 +1,5 @@
 {% load i18n static kidsmap_map %}
-<section class="panel home-map-panel home-map-explorer" id="home-map-section" data-home-map-explorer data-explorer-view="map"
+<section class="panel home-map-panel home-map-explorer" id="home-map-section" tabindex="-1" aria-labelledby="home-map-heading" data-home-map-explorer data-explorer-view="map"
   data-select-label="{% if request.LANGUAGE_CODE == 'az' %}Xəritədə göstər: {name}{% elif request.LANGUAGE_CODE == 'en' %}Show on map: {name}{% else %}Показать на карте: {name}{% endif %}"
   data-details-label="{% trans 'Подробнее' %}"
   data-loading-label="{% if request.LANGUAGE_CODE == 'az' %}Məkanlar yenilənir…{% elif request.LANGUAGE_CODE == 'en' %}Updating places…{% else %}Обновляем места…{% endif %}"
@@ -22,7 +22,7 @@
           <span class="home-map-live-text">{% if request.LANGUAGE_CODE == 'az' %}məkan xəritədə{% elif request.LANGUAGE_CODE == 'en' %}places on map{% else %}мест на карте{% endif %}</span>
         </div>
       </div>
-      <h2>
+      <h2 id="home-map-heading">
         {% if request.LANGUAGE_CODE == 'az' %}Xəritədə məşğələ tapın{% elif request.LANGUAGE_CODE == 'en' %}Find activities on the map{% else %}Найдите занятие на карте{% endif %}
       </h2>
       <p class="home-map-subtitle">
@@ -49,14 +49,17 @@
      data-area-template="{% if request.LANGUAGE_CODE == 'az' %}Xəritənin bu hissəsində {area} məkan — siyahıda əvvəlcə onlar. Cəmi {count}.{% elif request.LANGUAGE_CODE == 'en' %}{area} places in this part of the map — listed first. {count} in total.{% else %}В этой части карты {area} мест — они первые в списке. Всего {count}.{% endif %}">
   </p>
 
+  <div class="home-map-toolbar">
   {% if home_map_events %}
   <fieldset class="km-modes" data-km-modes data-mode="all" aria-label="{% if request.LANGUAGE_CODE == 'az' %}Xəritədə göstər{% elif request.LANGUAGE_CODE == 'en' %}Show on map{% else %}Показать на карте{% endif %}">
     <span class="km-modes__thumb" aria-hidden="true"></span>
     <label class="km-mode km-mode--all"><input type="radio" name="km-map-mode" value="all" data-km-mode checked><span class="km-mode__dots" aria-hidden="true"><i></i><i></i></span><span>{% if request.LANGUAGE_CODE == 'az' %}Hamısı{% elif request.LANGUAGE_CODE == 'en' %}All{% else %}Всё{% endif %}</span></label>
-    <label class="km-mode km-mode--places"><input type="radio" name="km-map-mode" value="places" data-km-mode><span class="km-mode__icon material-symbols-rounded" aria-hidden="true">location_on</span><span>{% if request.LANGUAGE_CODE == 'az' %}Məkanlar{% elif request.LANGUAGE_CODE == 'en' %}Places{% else %}Места{% endif %}</span><b>{{ map_business_count }}</b></label>
+    <label class="km-mode km-mode--places"><input type="radio" name="km-map-mode" value="places" data-km-mode><span class="km-mode__icon material-symbols-rounded" aria-hidden="true">location_on</span><span>{% if request.LANGUAGE_CODE == 'az' %}Məkanlar{% elif request.LANGUAGE_CODE == 'en' %}Places{% else %}Места{% endif %}</span><b data-home-map-live-count>{{ map_business_count }}</b></label>
     <label class="km-mode km-mode--events"><input type="radio" name="km-map-mode" value="events" data-km-mode><span class="km-mode__icon material-symbols-rounded" aria-hidden="true">confirmation_number</span><span>{% if request.LANGUAGE_CODE == 'az' %}Afişa{% elif request.LANGUAGE_CODE == 'en' %}Events{% else %}Афиша{% endif %}</span><b>{{ home_map_events|length }}</b></label>
   </fieldset>
   {% endif %}
+  {% include "pages/includes/home_map_toolbar.html" %}
+  </div>
 
   <div class="home-explorer-tabs" role="tablist" aria-label="{% if request.LANGUAGE_CODE == 'az' %}Məkanlara baxış{% elif request.LANGUAGE_CODE == 'en' %}Places view{% else %}Вид мест{% endif %}">
     <button type="button" role="tab" id="home-explorer-map-tab" aria-selected="true" aria-controls="home-explorer-map-panel" data-home-explorer-tab="map">
@@ -83,7 +86,7 @@
     <div class="home-explorer-map-panel" id="home-explorer-map-panel" data-home-explorer-map role="tabpanel" aria-labelledby="home-explorer-map-tab">
       <div class="home-map-container" data-home-map-preview>
         <div class="home-map-preview">
-          <img src="{% static 'img/baku-map-preview.webp' %}" width="720" height="900" decoding="async"
+          <img src="{% static 'img/baku-map-preview.webp' %}" width="720" height="900" loading="lazy" decoding="async"
             alt="{% if request.LANGUAGE_CODE == 'az' %}Bakı xəritəsi{% elif request.LANGUAGE_CODE == 'en' %}Map of Baku{% else %}Карта Баку{% endif %}">
           <a class="home-map-preview-credit" href="https://opendata.az/en/@azerbaycan-respublikasinin-ekologiya-ve-tebii-servetler-nazirliyi/azerbaycanin-rayonlari">© Open Data Azerbaijan</a>
           <p class="home-map-preview-status" role="status" hidden>{% trans 'Карта временно недоступна.' %}</p>

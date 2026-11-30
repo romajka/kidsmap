@@ -13,7 +13,7 @@ class HomeMapPreviewTests(TestCase):
     def setUpTestData(cls):
         create_quality_place(name_az="Baku Place", lat=40.4, lng=49.8)
 
-    def test_local_preview_is_reserved_before_the_rail_and_loads_map_eagerly(self):
+    def test_local_preview_is_reserved_before_the_rail_without_requesting_google_maps(self):
         for prefix, preview in (
             ("", "Bakı xəritəsi"),
             ("/ru", "Карта Баку"),
@@ -24,8 +24,10 @@ class HomeMapPreviewTests(TestCase):
                 html = response.content.decode()
                 self.assertContains(response, preview)
                 self.assertContains(response, 'width="720" height="900"')
-                self.assertContains(response, 'rel="preconnect" href="https://maps.googleapis.com"')
-                self.assertContains(response, 'rel="preconnect" href="https://maps.gstatic.com"')
+                self.assertContains(response, 'width="720" height="900" loading="lazy"')
+                self.assertNotContains(response, 'rel="preconnect" href="https://maps.googleapis.com"')
+                self.assertNotContains(response, 'rel="preconnect" href="https://maps.gstatic.com"')
+                self.assertContains(response, 'data-home-map-google-src="https://maps.googleapis.com/maps/api/js?')
                 self.assertLess(html.index('id="home-map-section"'), html.index("data-places-rail"))
                 self.assertLess(html.index("js/home_map"), html.index("</head>"))
                 self.assertNotContains(response, "output=embed")

@@ -8,7 +8,7 @@
     if (!scriptEl) return {};
 
     return {
-      googleMapsSrc: document.getElementById("home-map-sdk")?.href,
+      googleMapsSrc: (scriptEl.dataset.homeMapGoogleSrc || "").trim(),
       googleMapsMapId: (scriptEl.dataset.homeMapGoogleMapId || "").trim(),
       leafletCss: (scriptEl.dataset.homeMapLeafletCss || "").trim(),
       leafletCssIntegrity: (scriptEl.dataset.homeMapLeafletCssIntegrity || "").trim(),
@@ -68,80 +68,6 @@
     return normalizeLocaleSearch(value);
   }
 
-  function getDistrictOptions(form) {
-    const districtOptionsEl = form.querySelector("#home-district-options");
-    if (!districtOptionsEl) return [];
-
-    return Array.from(districtOptionsEl.querySelectorAll("option"))
-      .map(function (option) {
-        const displayLabel = normalizeValue(option.value);
-
-        return {
-          label: displayLabel,
-          value: normalizeValue(option.dataset.value || option.value),
-          searchTerms: normalizeSearch([
-            option.value,
-            option.dataset.value,
-            option.dataset.labelCurrent,
-            option.dataset.labelAz,
-            option.dataset.labelRu,
-            option.dataset.labelEn
-          ].join(" "))
-        };
-      })
-      .filter(function (option) {
-        return option.value && option.label;
-      });
-  }
-
-  function resolveDistrictValue(value, options) {
-    const current = normalizeValue(value);
-    if (!current) return null;
-
-    const normalizedCurrent = normalizeSearch(current);
-    const exactMatch = options.find(function (option) {
-      return normalizeSearch(option.label) === normalizedCurrent || option.searchTerms.includes(normalizedCurrent);
-    });
-    if (exactMatch) return exactMatch;
-
-    const prefixMatches = options.filter(function (option) {
-      return normalizeSearch(option.label).startsWith(normalizedCurrent) || option.searchTerms.includes(normalizedCurrent);
-    });
-    if (prefixMatches.length === 1) {
-      return prefixMatches[0];
-    }
-
-    return null;
-  }
-
-  function getAgeInput(form) {
-    return form.querySelector('[name="age"]');
-  }
-
-  function getAgeButtons(form) {
-    return Array.from(form.querySelectorAll("[data-home-age-chip]"));
-  }
-
-  function syncAgeButtons(form) {
-    const ageInput = getAgeInput(form);
-    if (!ageInput) return;
-
-    const currentValue = normalizeValue(ageInput.value);
-    getAgeButtons(form).forEach(function (button) {
-      const isActive = normalizeValue(button.dataset.ageValue) === currentValue;
-      button.classList.toggle("is-active", isActive);
-      button.setAttribute("aria-pressed", isActive ? "true" : "false");
-    });
-  }
-
-  function setAgeValue(form, nextValue) {
-    const ageInput = getAgeInput(form);
-    if (!ageInput) return;
-
-    ageInput.value = nextValue;
-    syncAgeButtons(form);
-  }
-
   function parsePlaces() {
     const dataEl = document.getElementById("home-map-data");
     if (!dataEl) return [];
@@ -154,27 +80,15 @@
   }
 
   function getFilterState() {
-    const form = document.querySelector("[data-home-map-filter-form]");
-    if (!form) {
-      return {
-        query: "",
-        category: "",
-        district: "",
-        metro: "",
-        age: "",
-        age_from: "",
-        age_to: "",
-      };
-    }
-
+    const params = currentHomeMapParams();
     return {
-      query: normalizeSearch(form.querySelector('[name="q"]')?.value),
-      category: normalizeValue(form.querySelector('[name="category"]')?.value),
-      district: normalizeValue(form.querySelector('[name="district"]')?.value),
-      metro: normalizeValue(form.querySelector('[name="metro"]')?.value),
-      age: normalizeValue(form.querySelector('[name="age"]')?.value),
-      age_from: normalizeValue(form.querySelector('[name="age_from"]')?.value),
-      age_to: normalizeValue(form.querySelector('[name="age_to"]')?.value),
+      query: normalizeSearch(params.get("q")),
+      category: normalizeValue(params.get("category")),
+      district: normalizeValue(params.get("district")),
+      metro: normalizeValue(params.get("metro")),
+      age: normalizeValue(params.get("age")),
+      age_from: normalizeValue(params.get("age_from")),
+      age_to: normalizeValue(params.get("age_to")),
     };
   }
 
@@ -196,10 +110,18 @@
     return points.reduce((count, point) => count + pointMembers(point).length, 0);
   }
 
-  async function fetchFilteredPoints(signal) {
-    const form = document.querySelector("[data-home-map-filter-form]");
+  let appliedHomeMapParams = null;
+
+  function readHomeMapForm(form) {
+    return new URLSearchParams(form ? new FormData(form) : undefined);
+  }
+
+  function currentHomeMapParams() {
+    return appliedHomeMapParams ?? readHomeMapForm(document.querySelector("[data-home-map-filter-form]"));
+  }
+
+  async function fetchFilteredPoints(signal, params = currentHomeMapParams()) {
     const mapEl = document.getElementById("home-map");
-    const params = new URLSearchParams(form ? new FormData(form) : undefined);
     const response = await fetch(mapEl.dataset.mapEndpoint + "?" + params.toString(), {
       signal: signal, credentials: "same-origin", headers: {Accept: "application/json"},
     });
@@ -616,10 +538,13 @@
 
   let pendingFocusPlaceId = null;
   let activeMapFocusHandler = null;
+  let loadMapProvider = null;
 
-  function scrollToMap() {
+  function scrollToMap({focus = false} = {}) {
     const mapSection = document.getElementById("home-map-section");
     if (mapSection) {
+      if (focus) mapSection.focus({preventScroll: true});
+      loadMapProvider?.();
       mapSection.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "start"
@@ -638,6 +563,7 @@
       activeMapFocusHandler(placeId, generation);
     } else {
       pendingFocusPlaceId = placeId;
+      loadMapProvider?.();
     }
   }
   window.kidsMapFocusPlaceOnHomeMap = requestFocusPlace;
@@ -717,7 +643,7 @@
       }
 
       try {
-        const points = await fetchFilteredPoints(autocompleteController.signal);
+        const points = await fetchFilteredPoints(autocompleteController.signal, readHomeMapForm(form));
         if (generation !== autocompleteGeneration || q !== normalizeSearch(queryInput.value)) return;
         allPlaces = points.flatMap(pointMembers);
         currentMatches = allPlaces;
@@ -815,7 +741,6 @@
         updateMap();
       }
       queryInput.blur();
-      scrollToMap();
     }
 
     function scheduleAutocomplete(event) {
@@ -861,7 +786,6 @@
         }
         homeExplorer?.showMap();
         queryInput.blur();
-        scrollToMap();
       });
     }
 
@@ -909,283 +833,215 @@
     });
   }
 
+  function bindHomeMapCategory(form, select, refreshMap) {
+    const widget = form.querySelector("[data-home-map-category-widget]");
+    if (!widget) return null;
+    const picker = widget.querySelector("[data-home-map-categories]");
+    const trigger = picker.querySelector("summary");
+    const label = trigger.querySelector("[data-home-map-category-label]");
+    const icon = trigger.querySelector("[data-home-map-category-icon]");
+    const options = Array.from(picker.querySelectorAll("[data-home-map-category]"));
+    const clear = widget.querySelector("[data-home-map-category-clear]");
+    const defaultLabel = label.textContent.trim();
+
+    function sync() {
+      const selected = options.find(option => option.dataset.homeMapCategory === select.value) || options[0];
+      for (const option of options) {
+        option.setAttribute("aria-pressed", String(option === selected));
+      }
+      label.textContent = select.value ? selected.querySelector("[data-category-label]").dataset.categoryLabel : defaultLabel;
+      const selectedIcon = selected.querySelector("[data-category-icon]");
+      icon.replaceChildren(...Array.from(selectedIcon.childNodes, node => node.cloneNode(true)));
+      for (const property of ["--map-category-bg", "--map-category-color"]) {
+        icon.style.setProperty(property, selectedIcon.style.getPropertyValue(property));
+      }
+      clear.hidden = !select.value;
+      form.classList.toggle("has-category", !!select.value);
+    }
+
+    function closeAndFocus() {
+      picker.open = false;
+      trigger.focus({preventScroll: true});
+    }
+
+    function chooseCategory(value) {
+      select.value = value;
+      closeAndFocus();
+      refreshMap();
+    }
+
+    for (const option of options) {
+      option.addEventListener("click", () => chooseCategory(option.dataset.homeMapCategory));
+    }
+    clear.addEventListener("click", () => chooseCategory(""));
+    picker.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !picker.open) return;
+      closeAndFocus();
+      event.stopPropagation();
+    });
+    picker.addEventListener("focusout", event => {
+      if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
+    });
+    document.addEventListener("click", event => {
+      if (picker.open && !picker.contains(event.target)) picker.open = false;
+    });
+    select.hidden = true;
+    widget.hidden = false;
+    sync();
+    return {sync, close() { picker.open = false; }};
+  }
+
   function bindFilterListeners(updateMap) {
     const form = document.querySelector("[data-home-map-filter-form]");
     if (!form || typeof updateMap !== "function") return;
 
-    // Bind once before provider load; provider mounts replace only the callback.
+    // Bind once before the provider loads and swap in its update callback on mount.
     form.kidsMapFilterUpdate = updateMap;
     if (form.dataset.homeFiltersBound === "1") return;
     form.dataset.homeFiltersBound = "1";
-    function syncRefineToggleBadge() {
-      const tagsContainer = form.querySelector('[data-home-refine-tags]');
-      if (!tagsContainer) return;
-      const district = form.querySelector('[name="district"]')?.value;
-      const category = form.querySelector('[name="category"]')?.value;
-      const ageFrom = form.querySelector('[name="age_from"]')?.value;
-      const ageTo = form.querySelector('[name="age_to"]')?.value;
-      const age = form.querySelector('[name="age"]')?.value;
 
-      let count = 0;
-      if (district) count++;
-      if (category) count++;
-      if (ageFrom || ageTo || age) count++;
+    const query = form.querySelector('[name="q"]');
+    const clear = form.querySelector("[data-home-search-clear]");
+    const district = form.querySelector('[name="district"]');
+    const category = form.querySelector('select[name="category"]');
+    const ageFrom = form.querySelector('[name="age_from"]');
+    const ageTo = form.querySelector('[name="age_to"]');
+    const reset = form.querySelector("[data-home-search-reset]");
+    const filterToggle = form.querySelector("[data-home-filter-toggle]");
+    const extra = form.querySelector("#home-map-extra-filters");
+    const badge = form.querySelector("[data-home-filter-badge]");
+    const section = form.closest?.("[data-home-map-explorer]");
+    const placesMode = section?.querySelector('[data-km-mode][value="places"]');
+    const eventsMode = section?.querySelector('[data-km-mode][value="events"]');
+    const chips = [...(form.querySelectorAll?.(".home-search-popular-chip") || [])];
 
-      const lang = document.documentElement.lang || 'ru';
-      if (count > 0) {
-        let text = count + ' выбрано';
-        if (lang === 'az') text = count + ' seçilib';
-        else if (lang === 'en') text = count + ' active';
-        tagsContainer.innerHTML = '<span class="home-refine-active-badge">' + text + '</span>';
-      } else {
-        let hint = 'Регион, категория, возраст';
-        if (lang === 'az') hint = 'Region, kateqoriya, yaş';
-        else if (lang === 'en') hint = 'Region, category, age';
-        tagsContainer.innerHTML = '<span class="home-refine-tags-hint">' + hint + '</span>';
+    let timer;
+    let resetting = false;
+    const categoryPicker = bindHomeMapCategory(form, category, refreshMap);
+    appliedHomeMapParams = readHomeMapForm(form);
+
+    function syncControls() {
+      if (clear) clear.hidden = !query.value;
+      categoryPicker?.sync();
+      const count = Number(!!district?.value) + Number(!!(ageFrom?.value || ageTo?.value));
+      if (badge) {
+        badge.hidden = !count;
+        badge.textContent = count;
+      }
+      for (const chip of chips) {
+        const code = chip.dataset.popularCategory;
+        chip.classList.toggle("is-active", !!code && code === category.value && (chip.dataset.popularQuery || "") === query.value);
+      }
+    }
+
+    function setExtraOpen(open) {
+      if (!extra || !filterToggle) return;
+      extra.hidden = !open;
+      filterToggle.setAttribute("aria-expanded", String(open));
+      if (open) categoryPicker?.close();
+    }
+
+    function dismissExtraOutside(event) {
+      if (!extra.hidden && !extra.contains(event.target) && !filterToggle.contains(event.target)) {
+        setExtraOpen(false);
+      }
+    }
+
+    function dismissExtraOnEscape(event) {
+      if (extra.hidden || event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setExtraOpen(false);
+      filterToggle.focus({preventScroll: true});
+    }
+
+    function syncMode() {
+      form.hidden = !!eventsMode?.checked;
+      if (form.hidden) {
+        window.clearTimeout(timer);
+        if (query) query.value = appliedHomeMapParams.get("q") || "";
+        syncControls();
+        categoryPicker?.close();
+        setExtraOpen(false);
       }
     }
 
     function refreshMap() {
-      if (form.checkValidity && !form.checkValidity()) return;
-      syncRefineToggleBadge();
+      window.clearTimeout(timer);
+      if (resetting || [ageFrom, ageTo].some(field => field?.checkValidity && !field.checkValidity())) return;
+      appliedHomeMapParams = readHomeMapForm(form);
+      syncControls();
+      const params = appliedHomeMapParams;
+      if (placesMode && !placesMode.checked &&
+          ["q", "category", "district", "age_from", "age_to"].some(name => params.get(name)?.trim())) {
+        placesMode.checked = true;
+        placesMode.dispatchEvent(new Event("change", {bubbles: true}));
+      }
       return form.kidsMapFilterUpdate();
     }
 
-    let searchTimer = null;
-    const queryInput = form.querySelector('[name="q"]');
-    const clearBtn = form.querySelector("[data-home-search-clear]");
-    const districtInput = form.querySelector('[name="district"]');
-    const districtVisibleInput = form.querySelector("[data-home-district-input]");
-    const districtOptions = getDistrictOptions(form);
-    const categorySelect = form.querySelector('select[name="category"]');
-    const ageInput = getAgeInput(form);
-    const ageButtons = getAgeButtons(form);
-    const ageRangeInputs = [form.querySelector('[name="age_from"]'), form.querySelector('[name="age_to"]')].filter(Boolean);
-    const resetBtn = form.querySelector("[data-home-search-reset]");
-
-    function scheduleUpdate() {
-      if (searchTimer) {
-        window.clearTimeout(searchTimer);
-      }
-      searchTimer = window.setTimeout(refreshMap, 120);
+    function scheduleRefresh(event) {
+      if (clear) clear.hidden = !query.value;
+      if (event.isComposing) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(refreshMap, 250);
     }
 
-    if (queryInput) {
-      function syncClearBtn() {
-        if (clearBtn) clearBtn.hidden = !queryInput.value;
-      }
-      queryInput.addEventListener("input", function () {
-        syncClearBtn();
-        scheduleUpdate();
-      });
-      syncClearBtn();
-
-      if (clearBtn) {
-        clearBtn.addEventListener("click", function () {
-          queryInput.value = "";
-          syncClearBtn();
-          scheduleUpdate();
-          queryInput.focus();
-        });
-      }
-    }
-
-    if (districtInput) {
-      if (districtVisibleInput) {
-        districtVisibleInput.addEventListener("input", function () {
-          const resolvedOption = resolveDistrictValue(districtVisibleInput.value, districtOptions);
-          districtInput.value = resolvedOption ? resolvedOption.value : "";
-          if (!normalizeValue(districtVisibleInput.value) || resolvedOption) {
-            scheduleUpdate();
-          }
-        });
-
-        districtVisibleInput.addEventListener("change", function () {
-          const resolvedOption = resolveDistrictValue(districtVisibleInput.value, districtOptions);
-          districtInput.value = resolvedOption ? resolvedOption.value : "";
-          districtVisibleInput.value = resolvedOption ? resolvedOption.label : "";
-          scheduleUpdate();
-        });
-      } else {
-        districtInput.addEventListener("change", function () {
-          scheduleUpdate();
-        });
-      }
-    }
-
-    if (categorySelect) {
-      categorySelect.addEventListener("change", refreshMap);
-    }
-
-    if (ageInput) {
-      ageInput.addEventListener("change", refreshMap);
-      if (ageButtons.length) {
-        syncAgeButtons(form);
-      }
-    }
-
-    ageRangeInputs.forEach(function (input) {
-      input.addEventListener("input", function () {
-        if (ageRangeInputs.every(field => !field.checkValidity || field.checkValidity())) {
-          scheduleUpdate();
-        }
-      });
-      input.addEventListener("change", function () {
-        if (ageRangeInputs.every(field => !field.checkValidity || field.checkValidity())) {
-          refreshMap();
-        }
-      });
-    });
-
-    if (resetBtn) {
-      resetBtn.addEventListener("click", function () {
-        if (queryInput) {
-          queryInput.value = "";
-          if (clearBtn) clearBtn.hidden = true;
-        }
-        if (districtInput) districtInput.value = "";
-        if (districtVisibleInput) districtVisibleInput.value = "";
-        const districtTriggerText = form.querySelector(".km-tree-trigger-text");
-        if (districtTriggerText) {
-          const defaultLabel = form.querySelector(".km-tree-dropdown")?.dataset?.defaultLabel || "Регион / район";
-          districtTriggerText.textContent = defaultLabel;
-        }
-        form.querySelector(".km-location-tree")?.classList?.remove("is-active");
-
-        if (categorySelect) categorySelect.value = "";
-        if (ageInput) ageInput.value = "";
-        ageRangeInputs.forEach(input => { input.value = ""; });
-        syncAgeButtons(form);
-
-        const ageSelectContainer = form.querySelector('[data-age-select]');
-        if (ageSelectContainer) {
-          const defaultAgeLabel = ageSelectContainer.dataset.allLabel || "Все возрасты";
-          const valEl = ageSelectContainer.querySelector('[data-age-value-text]');
-          if (valEl) valEl.textContent = defaultAgeLabel;
-          ageSelectContainer.classList.remove('is-active');
-          if (ageSelectContainer.querySelectorAll) {
-            ageSelectContainer.querySelectorAll('.km-age-preset-item').forEach(btn => {
-              btn.classList.toggle('is-active', !btn.dataset.from && !btn.dataset.to);
-            });
-          }
-        }
-
-        (form.querySelectorAll ? form.querySelectorAll(".home-search-popular-chip") : []).forEach(c => c.classList.remove("is-active"));
-
-        // Keep the existing category presentation handler in sync with reset.
-        if (categorySelect) {
-          syncCategoryDropdown("");
-          categorySelect.dispatchEvent(new Event("change", { bubbles: true }));
-        } else {
-          scheduleUpdate();
-        }
-        syncRefineToggleBadge();
-      });
-    }
-
-    /* Prevent page reload on submit, update map and smoothly focus/scroll to it */
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (form.reportValidity && !form.reportValidity()) return;
+    query?.addEventListener("input", scheduleRefresh);
+    query?.addEventListener("compositionend", scheduleRefresh);
+    clear?.addEventListener("click", () => {
+      query.value = "";
+      query.focus({preventScroll: true});
       refreshMap();
-      scrollToMap();
+    });
+    for (const field of [district, category, ageFrom, ageTo]) {
+      field?.addEventListener("change", refreshMap);
+    }
+    if (filterToggle && extra) {
+      filterToggle.hidden = false;
+      filterToggle.addEventListener("click", () => setExtraOpen(extra.hidden));
+      filterToggle.addEventListener("keydown", dismissExtraOnEscape);
+      extra.addEventListener("keydown", dismissExtraOnEscape);
+      document.addEventListener("pointerdown", dismissExtraOutside, true);
+      document.addEventListener("focusin", dismissExtraOutside);
+    }
+    if (eventsMode) {
+      section.querySelectorAll("[data-km-mode]").forEach(mode => mode.addEventListener("change", syncMode));
+      syncMode();
+    }
+
+    reset?.addEventListener("click", () => {
+      resetting = true;
+      for (const field of [query, district, category, ageFrom, ageTo]) {
+        if (field) field.value = "";
+      }
+      district?.dispatchEvent(new Event("change", {bubbles: true}));
+      resetting = false;
+      refreshMap();
     });
 
-    const showMapBtn = form.querySelector("[data-home-show-map-btn]");
-    if (showMapBtn) {
-      showMapBtn.addEventListener("click", function (e) {
-        e.preventDefault();
-        if (form.reportValidity && !form.reportValidity()) return;
-        refreshMap();
-        scrollToMap();
-      });
-    }
-
-    const metroInput = form.querySelector('[name="metro"]');
-    if (metroInput) metroInput.addEventListener("change", refreshMap);
-
-    function syncCategoryDropdown(catValue) {
-      const dropdown = form.querySelector("#category-dropdown-menu");
-      if (!dropdown) return;
-      dropdown.querySelectorAll(".km-category-option").forEach(opt => {
-        const match = (opt.dataset.value || "") === (catValue || "");
-        opt.classList.toggle("is-active", match);
-        if (match) {
-          const triggerText = form.querySelector("[data-category-trigger-text]");
-          if (triggerText) {
-            triggerText.textContent = opt.querySelector(".km-category-option-text")?.textContent?.trim() || "";
-          }
-        }
-      });
-    }
-
-    const popularChips = Array.from(form.querySelectorAll ? form.querySelectorAll(".home-search-popular-chip") : []);
-    popularChips.forEach(chip => {
-      chip.addEventListener("click", function (e) {
-        if (chip.hasAttribute("data-popular-link")) return; // plain link to another catalog
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-        e.preventDefault();
-
-        const cat = chip.dataset.popularCategory;
-        const q = chip.dataset.popularQuery || "";
-        const isReset = chip.dataset.popularAction === "reset";
-        const wasActive = chip.classList.contains("is-active");
-
-        popularChips.forEach(c => c.classList.remove("is-active"));
-
-        if (wasActive && !isReset) {
-          if (categorySelect) {
-            categorySelect.value = "";
-            syncCategoryDropdown("");
-            categorySelect.dispatchEvent(new Event("change", { bubbles: true }));
-          }
-          if (queryInput && q) {
-            queryInput.value = "";
-            queryInput.dispatchEvent(new Event("input", { bubbles: true }));
-          }
-          refreshMap();
+    for (const chip of chips) {
+      chip.addEventListener("click", event => {
+        if (chip.hasAttribute("data-popular-link") || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        if (chip.dataset.popularAction === "reset") {
+          reset.click();
           return;
         }
-
-        chip.classList.add("is-active");
-
-        if (isReset) {
-          if (resetBtn) {
-            resetBtn.click();
-            chip.classList.add("is-active");
-          } else {
-            if (queryInput) queryInput.value = "";
-            if (categorySelect) {
-              categorySelect.value = "";
-              syncCategoryDropdown("");
-            }
-            refreshMap();
-          }
-        } else {
-          if (categorySelect && cat) {
-            categorySelect.value = cat;
-            syncCategoryDropdown(cat);
-            categorySelect.dispatchEvent(new Event("change", { bubbles: true }));
-          }
-          if (queryInput) {
-            queryInput.value = q;
-            queryInput.dispatchEvent(new Event("input", { bubbles: true }));
-          }
-          refreshMap();
-        }
-        scrollToMap();
-      });
-    });
-
-    if (categorySelect) {
-      categorySelect.addEventListener("change", function () {
-        const val = categorySelect.value;
-        popularChips.forEach(c => {
-          c.classList.toggle("is-active", !!c.dataset.popularCategory && c.dataset.popularCategory === val && !c.dataset.popularQuery);
-        });
+        const wasActive = chip.classList.contains("is-active");
+        query.value = wasActive ? "" : (chip.dataset.popularQuery || "");
+        category.value = wasActive ? "" : chip.dataset.popularCategory;
+        setExtraOpen(false);
+        filterToggle.focus({preventScroll: true});
+        refreshMap();
       });
     }
 
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      refreshMap();
+    });
+    syncControls();
     initHomeSearchAutocomplete(refreshMap);
   }
 
@@ -1744,10 +1600,18 @@
     var userInteracted = false;
     // syncPending: collapses rapid successive sync calls into one
     var syncPending = false;
+    let fitTimer;
 
     map.on("zoomstart movestart", function (e) {
       if (e.originalEvent) userInteracted = true;
     });
+    map.on("dragstart boxzoomstart", () => { userInteracted = true; });
+    mapEl.addEventListener("click", event => {
+      if (event.target.closest?.(".leaflet-control-zoom a")) userInteracted = true;
+    }, true);
+    mapEl.addEventListener("touchstart", event => {
+      if (event.touches.length > 1) userInteracted = true;
+    }, {passive: true});
 
     // ── Build markers ───────────────────────────────────────────────────────
     const markerItems = [];
@@ -1815,9 +1679,8 @@
       const retainedId = meta.bounds || meta.append ? openPopupMemberId : null;
       map.closePopup();
       if (!meta.bounds && !meta.append) homeExplorer?.clearSelection?.();
-      userInteracted = !!meta.bounds || !!meta.append;
       rebuildMarkers(points);
-      _doSync();
+      _doSync({preserveCamera: !!(meta.bounds || meta.append)});
       if (retainedId === null) return;
       const item = markerItems.find(item => pointMembers(item.place).some(member => String(member.id) === String(retainedId)));
       if (!item) { homeExplorer?.clearSelection?.(); return; }
@@ -1841,7 +1704,8 @@
       }, 0);
     }
 
-    function _doSync() {
+    function _doSync({preserveCamera = false} = {}) {
+      window.clearTimeout(fitTimer);
       const filters = getFilterState();
       const layersToAdd = [];
       const visibleItems = [];
@@ -1874,7 +1738,7 @@
         return;
       }
       if (!visibleItems.length) {
-        if (!userInteracted) map.setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], DEFAULT_ZOOM, { animate: false });
+        if (!userInteracted && !preserveCamera) map.setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], DEFAULT_ZOOM, { animate: false });
         setMapNote(mapNoteEl, mapEl.dataset.emptyLabel || "", false);
         return;
       }
@@ -1882,7 +1746,7 @@
       setMapNote(mapNoteEl, mapEl.dataset.emptyLabel || "", true);
 
       // Don't override zoom after user has manually navigated
-      if (userInteracted) return;
+      if (userInteracted || preserveCamera) return;
 
       map.invalidateSize({ pan: false });
 
@@ -1905,7 +1769,7 @@
 
       var maxZoom = allInBaku(visibleItems) ? 13 : 14;
 
-      window.setTimeout(function () {
+      fitTimer = window.setTimeout(function () {
         if (userInteracted || !bounds.isValid()) return;
         map.fitBounds(bounds, {
           paddingTopLeft: [48, 48],
@@ -1917,11 +1781,6 @@
       }, 80);
     }
 
-    // Filter change: reset userInteracted so bounds recalculate for new results
-    function syncVisibleMarkersFromFilter() {
-      userInteracted = false;
-      updateFromServer();
-    }
     const updateFromServer = homePaging ? () => homePaging.replace() : serverFilterUpdater(points => {
       homeExplorer?.setPoints(points);
       rebuildMarkers(points);
@@ -1935,7 +1794,7 @@
       setMapNote(mapNoteEl, SCRIPT_CONFIG.unavailableLabel, false);
     });
 
-    bindFilterListeners(syncVisibleMarkersFromFilter);
+    bindFilterListeners(updateFromServer);
     const filterForm = document.querySelector('[data-home-map-filter-form]');
     if (filterForm) filterForm.addEventListener('input', () => map.closePopup());
 
@@ -2334,7 +2193,7 @@
       const metadata = JSON.parse(document.getElementById('home-map-page')?.textContent || '{}');
       homePaging = window.KidsMapPaging.create({
         control:pagingControl, initial:{...metadata,points:sharedState.places},
-        getParams:()=>new URLSearchParams(new FormData(document.querySelector('[data-home-map-filter-form]'))),
+        getParams:currentHomeMapParams,
         onChange:(points,meta)=>{ sharedState.places=points; homeExplorer?.setPoints(points, !meta.append); sharedState.applyPage?.(points,meta); updateLiveCount(meta.count); if (pendingFocusPlaceId && points.length && activeMapFocusHandler) { const target=pendingFocusPlaceId; pendingFocusPlaceId=null; activeMapFocusHandler(target); } },
       });
       const list = document.querySelector('[data-home-map-list]');
@@ -2415,6 +2274,7 @@
 
     let loadStarted = false;
     let fallbackTimer = null;
+    let observer;
 
     function clearFallbackTimer() {
       if (!fallbackTimer) return;
@@ -2425,6 +2285,7 @@
     function loadAndMount() {
       if (mapEl.dataset.mapInitialized === "1" || loadStarted) return;
       loadStarted = true;
+      observer?.disconnect();
 
       fallbackTimer = window.setTimeout(function () {
         const preview = mapEl.closest("[data-home-map-preview]");
@@ -2447,7 +2308,20 @@
       });
     }
 
-    loadAndMount();
+    loadMapProvider = loadAndMount;
+    // Watch the map frame, since the section heading can already be visible
+    // beneath the hero. The mobile map tab can explicitly reveal a hidden frame.
+    mapEl.addEventListener("kidsmap:home-map-visible", loadAndMount);
+    mapSection.addEventListener("pointerdown", loadAndMount, {once: true, passive: true});
+    if (typeof IntersectionObserver !== "function") {
+      loadAndMount();
+      return;
+    }
+    const visiblePortion = 0.25;
+    observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.intersectionRatio >= visiblePortion)) loadAndMount();
+    }, {threshold: visiblePortion});
+    observer.observe(mapEl.closest("[data-home-map-preview]") || mapEl);
   }
 
   startMapBootstrap();

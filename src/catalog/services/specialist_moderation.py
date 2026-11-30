@@ -49,7 +49,7 @@ def _titles(person):
     return {'az': name, 'ru': name, 'en': alt or name}
 
 
-def notify_decision(person, decision, reason='', *, actor=None):
+def notify_decision(person, decision, reason='', *, actor=None, recipient=None):
     """Record the decision for every current author/owner of ``person``."""
     if decision not in DECISIONS:
         raise ValueError(decision)
@@ -65,7 +65,7 @@ def notify_decision(person, decision, reason='', *, actor=None):
     # A decision is a new event even for the same profile; milliseconds keep
     # repeated decisions distinct under the (kind, entity, version) key.
     version = max(1, int(timezone.now().timestamp() * 1000))
-    for user in _recipients(person):
+    for user in (recipient,) if recipient else _recipients(person):
         emit(kind='moderation_decision', entity_type=ENTITY_TYPE, entity_id=person.pk,
              version=version, recipient_user=user, event_context=context)
 

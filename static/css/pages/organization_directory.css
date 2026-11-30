@@ -762,44 +762,6 @@
   background: var(--org-accent-hover);
 }
 
-.org-pagination {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 36px 0 0;
-  gap: 16px;
-}
-
-.org-pagination-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 18px;
-  border-radius: var(--radius-md, 12px);
-  border: 1px solid var(--org-border);
-  background: #ffffff;
-  color: var(--org-ink);
-  font-size: 13.5px;
-  font-weight: 650;
-  text-decoration: none;
-  transition: border-color .15s ease, background .15s ease;
-}
-
-.org-pagination-btn:hover {
-  border-color: #b2d5c0;
-  background: #f7faf8;
-}
-
-.org-pagination-btn .material-symbols-rounded {
-  font-size: 18px;
-}
-
-.org-pagination-pages {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--org-muted);
-}
-
 .org-directory :is(a, button, input, select):focus-visible {
   outline: 3px solid var(--org-border-focus);
   outline-offset: 3px;

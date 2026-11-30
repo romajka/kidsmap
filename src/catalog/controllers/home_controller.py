@@ -142,6 +142,14 @@ class HomeController:
         home_districts = public_filter_options.districts
 
         selected_filters = filters.selected()
+        default_search_action = _("Начать поиск")
+        search_action = site_settings.home_cta_text_i18n(language_code) or default_search_action
+        if map_places and search_action == default_search_action:
+            search_action = {
+                "az": "Xəritədə göstər",
+                "en": "Show on map",
+                "ru": "Показать на карте",
+            }.get(language_code, default_search_action)
         home_specialists = self._specialists_block(language_code)
         return {
             "home_age_from": selected_filters["age_from"],
@@ -176,7 +184,7 @@ class HomeController:
             "hero_search_placeholder": self._hero_search_placeholder(
                 site_settings.home_search_placeholder_i18n(language_code)
             ),
-            "hero_cta_text": site_settings.home_cta_text_i18n(language_code) or _("Начать поиск"),
+            "hero_cta_text": search_action,
             "hero_show_decor": bool(site_settings.home_hero_show_decor),
             "hero_gallery_slides": hero_gallery_slides,
             "hero_gallery_photos": self._flatten_hero_photos(hero_gallery_slides),
@@ -533,6 +541,7 @@ class HomeController:
         return {
             "image_srcset": image["srcset"],
             "image_responsive_url": image["src"] if image["srcset"] else "",
+            "image_preview_url": image["preview"] if image["srcset"] else "",
             "image_width": image["width"],
             "image_height": image["height"],
         }

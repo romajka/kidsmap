@@ -1,12 +1,3 @@
-/* Bundled font: icons also work when external font services are unavailable. */
-@font-face {
-  font-family: "Material Symbols Rounded";
-  src: url("../../fonts/MaterialSymbolsRounded.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 100 700;
-  font-display: swap;
-}
-
 .material-symbols-rounded {
   font-family: "Material Symbols Rounded";
   font-weight: normal;

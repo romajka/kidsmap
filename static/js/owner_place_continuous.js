@@ -679,6 +679,7 @@
         if(restoreFailed||draftMedia?.blocking?.()){setStatus(ui.save_failed,'error');failed({kind:'pending'});return;}
         if (saving) await inFlight;
         if (halted) { setStatus(ui.server_conflict,'conflict');failed({status:409});return; }
+        const submittedReadinessRevision = readinessRevision;
         const result = await photoEditor.save(submitter);
         if (!result.ok) {
           failed({status:result.status,kind:result.kind,conflict:result.conflict});
@@ -687,6 +688,12 @@
             candidateConflict = true; halted = true; clearTimeout(timer); localStore();
             setStatus(ui.server_conflict, 'conflict');
           } else {
+            if (result.readiness && submittedReadinessRevision === readinessRevision) {
+              clearTimeout(readinessTimer);
+              readinessRevision++;
+              readinessController?.abort();
+              setReadiness(result.readiness);
+            }
             showErrors(result.errors || {}, result.error_targets || {});
             setStatus(ui.save_failed, 'error');
           }

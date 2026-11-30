@@ -24,15 +24,25 @@
     root.classList.add("is-ready");
 
     function place(card, p, animate) {
+      if (p <= 3) {
+        var photo = card.querySelector("img[data-stack-src]");
+        if (photo && p === 0) {
+          photo.fetchPriority = "auto";
+          if (photo.dataset.stackSrcset) photo.srcset = photo.dataset.stackSrcset;
+          photo.src = photo.dataset.stackSrc;
+          photo.removeAttribute("data-stack-src");
+        } else if (photo && !photo.hasAttribute("src")) {
+          photo.src = photo.dataset.stackPreview;
+        }
+      }
       var depth = Math.min(p, 3);
       var side = p % 2 ? 1 : -1;
-      var spread = Math.min(16, deck.clientWidth * 0.035); // narrower fan on phones
-      var x = depth * spread * side;
+      var x = "calc(" + depth * side + " * min(16px, 3.5%))"; // percentage of the full-width card
       var y = depth * 9;
       var rot = depth ? side * (2.5 + depth * 1.6) : 0;
       var scale = 1 - depth * 0.05;
       card.style.transition = animate && !reduce ? "transform .5s " + EASE + ", opacity .35s ease, box-shadow .35s ease" : "none";
-      card.style.transform = "translate3d(" + x + "px," + y + "px,0) rotate(" + rot + "deg) scale(" + scale + ")";
+      card.style.transform = "translate3d(" + x + "," + y + "px,0) rotate(" + rot + "deg) scale(" + scale + ")";
       card.style.opacity = p > 3 ? "0" : "1";
       card.style.zIndex = String(n - p);
       card.classList.toggle("is-top", p === 0);

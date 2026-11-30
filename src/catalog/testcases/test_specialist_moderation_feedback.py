@@ -67,6 +67,82 @@ class SpecialistModerationFeedbackTests(TestCase):
             event_kind='moderation_decision', entity_type='specialist', entity_id=person.pk,
             recipient_user=self.author).order_by('pk').values_list('event_context__decision', flat=True))
 
+    def test_verified_owner_edits_live_profile_through_moderation(self):
+        from django.test import Client
+        from django.utils import timezone
+        person = Specialist.objects.create(
+            name='Published name', status='published', is_active=True,
+            verified_person_user=self.author, created_by=self.author, person_verified_at=timezone.now(),
+            consultation_format='online', photo='specialists/photos/published.webp',
+        )
+        person.specializations.add(self.spec)
+        owner_url = reverse('specialist_workspace_profile', args=[person.pk])
+        self.client.force_login(self.author)
+        page = self.client.get(owner_url)
+        for language in ('az', 'ru', 'en'):
+            for field in ('education', 'experience_info'):
+                self.assertContains(page, f'<label for="id_{field}_{language}">')
+        payload = self.payload(name='Private draft', expected_updated_at=person.updated_at.isoformat(), form_action='save_draft')
+        self.assertEqual(self.client.post(owner_url, payload).status_code, 302)
+        person.refresh_from_db()
+        self.assertEqual((person.name, person.status, person.is_active), ('Published name', 'published', True))
+        self.assertEqual(Client().get(person.get_absolute_url()).status_code, 200)
+        self.assertEqual(self.client.get(owner_url).context['form']['name'].value(), 'Private draft')
+        self.assertEqual(self.client.post(owner_url, payload).status_code, 409)
+
+        def submit(name):
+            token = self.client.get(owner_url).context['profile_version']
+            return self.client.post(owner_url, self.payload(name=name, expected_updated_at=token, form_action='submit'))
+
+        self.assertEqual(submit('Pending edit').status_code, 302)
+        person.refresh_from_db()
+        self.assertEqual(person.name, 'Published name')
+        self.client.force_login(self.reviewer)
+        review_url = reverse('admin:catalog_specialist_profile_revision', args=[person.pk])
+        queue_url = reverse('admin:catalog_moderation_moderationspecialist_changelist')
+        self.assertContains(self.client.get(queue_url), review_url)
+        page = self.client.get(review_url)
+        self.assertContains(page, 'Pending edit')
+        token = page.context['decision_version']
+        self.assertEqual(self.client.post(review_url, {'decision': 'return', 'reason': 'Please update this.',
+                                                     'version': token}).status_code, 302)
+        self.client.force_login(self.author)
+        self.assertContains(self.client.get(owner_url), 'Please update this.')
+        self.assertEqual(submit('Approved edit').status_code, 302)
+        self.client.force_login(self.reviewer)
+        self.assertEqual(self.client.post(review_url, {'decision': 'approve', 'version': token}).status_code, 409)
+        token = self.client.get(review_url).context['decision_version']
+        self.assertEqual(self.client.post(review_url, {'decision': 'approve', 'version': token}).status_code, 302)
+        person.refresh_from_db()
+        self.assertEqual((person.name, person.status, person.is_active), ('Approved edit', 'published', True))
+        self.assertEqual(Client().get(person.get_absolute_url()).status_code, 200)
+        self.assertEqual(self.decisions(person), ['needs_changes', 'approved'])
+
+    def test_revision_portrait_is_private_and_survives_reload(self):
+        from django.utils import timezone
+        person = Specialist.objects.create(
+            name='Public portrait test', status='published', is_active=True,
+            verified_person_user=self.author, person_verified_at=timezone.now(),
+            consultation_format='online',
+        )
+        owner_url = reverse('specialist_workspace_profile', args=[person.pk])
+        portrait_url = reverse('specialist_workspace_revision_photo', args=[person.pk])
+        self.client.force_login(self.author)
+        data = self.payload(form_action='save_draft', expected_updated_at=person.updated_at.isoformat())
+        data['photo'] = portrait_upload()
+        self.assertEqual(self.client.post(owner_url, data).status_code, 302)
+        self.assertContains(self.client.get(owner_url), portrait_url)
+        response = self.client.get(portrait_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers['Content-Type'], 'image/webp')
+        self.assertIn('no-store', response.headers['Cache-Control'])
+        portrait = b"".join(response.streaming_content)
+        self.assertEqual((portrait[:4], portrait[8:12]), (b"RIFF", b"WEBP"))
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(portrait_url).status_code, 404)
+        person.refresh_from_db()
+        self.assertFalse(person.photo)
+
     def editor_data(self, person, **changes):
         data = {
             'name': 'Edited profile', 'bio_ru': 'Updated biography', 'status': person.status,

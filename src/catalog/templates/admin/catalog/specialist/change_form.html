@@ -49,6 +49,9 @@
           </div>
 
           {% if not add and original %}
+            {% if specialist_revision_url %}
+              <p><a href="{{ specialist_revision_url }}">{% translate 'Проверить правки опубликованной анкеты' %}</a></p>
+            {% endif %}
             <div class="km-specialist-hero__badges">
               {% if specialist_saved_status == 'published' %}
                 <span class="km-status-pill km-status-pill--published"><i class="fas fa-check-circle" aria-hidden="true"></i> {% translate 'Опубликован' %}</span>

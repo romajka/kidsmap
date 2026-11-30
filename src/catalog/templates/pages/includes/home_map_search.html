@@ -1,461 +1,174 @@
-{% load i18n static catalog_i18n %}
-    <div class="home-hero-search-area{% if not map_places %} is-catalog-search{% endif %}">
-  <div class="home-map-search-deck home-hero-search-deck">
-    <form class="home-search home-search-compact" method="get" action="{% url 'place_list' %}"
-      data-home-map-filter-form>
-      <input type="hidden" name="map_order" value="newest">
-      {% trans "Начать поиск" as default_search_label %}
-      <div class="home-search-head">
-        <label class="home-search-label" for="home-hero-search-input">{{ hero_search_label }}</label>
-{% if map_places %}
-        <span class="home-search-instant-badge">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          {% if request.LANGUAGE_CODE == 'az' %}Xəritədə dərhal axtarış{% elif request.LANGUAGE_CODE == 'en' %}Map updates instantly{% else %}Карта обновляется сразу{% endif %}
+{% load i18n %}
+<div class="home-map-extra-filters" id="home-map-extra-filters" hidden>
+  <div class="home-search-row home-search-filters-row">
+    <select name="district" class="home-filter-district-select" aria-label="{% trans 'Регион / район' %}" hidden>
+      <option value="">{% trans "Регион / район" %}</option>
+      {% for district in home_districts %}
+      <option value="{{ district.value }}" data-label-current="{{ district.label }}"
+        data-label-az="{{ district.label_az }}" data-label-ru="{{ district.label_ru }}"
+        data-label-en="{{ district.label_en }}"
+        data-is-baku-city="{% if district.value == 'baku' %}1{% else %}0{% endif %}"
+        data-is-baku-district="{% if district.value|slice:':5' == 'baku_' %}1{% else %}0{% endif %}" {% if request.GET.district == district.value or request.GET.district == district.label %}selected{% endif %}>
+        {% firstof district.label_with_count district.label %}
+      </option>
+      {% endfor %}
+    </select>
+
+    <div class="km-location-tree" data-tree-select="district">
+      <button type="button" class="km-tree-trigger" id="district-tree-trigger" aria-haspopup="tree"
+        aria-expanded="false" aria-controls="district-tree-dropdown"
+        aria-label="{% if request.LANGUAGE_CODE == 'az' %}Region və ya rayon seç{% elif request.LANGUAGE_CODE == 'en' %}Choose region or district{% else %}Выбрать регион или район{% endif %}">
+        <span class="km-tree-trigger-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
         </span>
-{% endif %}
-      </div>
+        <span class="km-tree-trigger-text">
+          {% trans "Регион / район" %}
+        </span>
+      </button>
+      <div id="district-tree-dropdown" class="km-tree-dropdown" role="tree" tabindex="-1"
+        data-all-baku-label="{% trans 'Все районы Баку' %}" data-default-label="{% trans 'Регион / район' %}"
+        data-toggle-label="{% trans 'Переключить раздел' %}" hidden></div>
+    </div>
 
-      <div class="home-search-primary-row">
-        <div class="home-search-input-wrap">
-          <span class="home-search-input-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
+    <div class="km-age-select" data-age-select
+      data-all-label="{% if request.LANGUAGE_CODE == 'az' %}Bütün yaşlar{% elif request.LANGUAGE_CODE == 'en' %}All ages{% else %}Все возрасты{% endif %}"
+      data-unit="{% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}">
+      <button type="button" class="km-age-trigger" id="age-dropdown-trigger" aria-haspopup="listbox"
+        aria-expanded="false" aria-controls="age-dropdown-menu"
+        aria-label="{% if request.LANGUAGE_CODE == 'az' %}Uşağın yaşını seç{% elif request.LANGUAGE_CODE == 'en' %}Choose child's age{% else %}Выбрать возраст ребенка{% endif %}">
+        <span class="km-age-trigger-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M9 10h.01M15 10h.01"></path>
+            <path d="M9.5 15a3.5 3.5 0 0 0 5 0"></path>
+          </svg>
+        </span>
+        <span class="km-age-trigger-text" data-age-trigger-text>
+          <span class="km-age-label-prefix">{% if request.LANGUAGE_CODE == 'az' %}Yaş:{% elif request.LANGUAGE_CODE == 'en' %}Age:{% else %}Возраст:{% endif %}</span>
+          <strong class="km-age-value-text" data-age-value-text>
+            {% if home_age_from and home_age_to %}
+              {% if home_age_from == home_age_to %}
+                {{ home_age_from }} {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}
+              {% else %}
+                {{ home_age_from }}–{{ home_age_to }} {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}
+              {% endif %}
+            {% elif home_age_from %}
+              {{ home_age_from }}+ {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}
+            {% elif home_age_to %}
+              {{ home_age_to }} {% if request.LANGUAGE_CODE == 'az' %}yaşa qədər{% elif request.LANGUAGE_CODE == 'en' %}yrs max{% else %}лет макс.{% endif %}
+            {% else %}
+              {% if request.LANGUAGE_CODE == 'az' %}Bütün yaşlar{% elif request.LANGUAGE_CODE == 'en' %}All ages{% else %}Все возрасты{% endif %}
+            {% endif %}
+          </strong>
+        </span>
+      </button>
+
+      <div class="km-age-dropdown" id="age-dropdown-menu" role="listbox" hidden>
+        <div class="km-age-dropdown-header">
+          <span class="km-age-dropdown-title">
+            {% if request.LANGUAGE_CODE == 'az' %}Uşağın yaşı{% elif request.LANGUAGE_CODE == 'en' %}Child's age{% else %}Возраст ребенка{% endif %}
           </span>
-          <input
-            id="home-hero-search-input"
-            type="search"
-            name="q"
-            value="{{ request.GET.q|default:'' }}"
-            data-search-input
-            autocomplete="off"
-            placeholder="{{ hero_search_placeholder }}"
-            aria-label="{{ hero_search_label }}"
-          />
-{% if map_places %}
-          <button
-            class="home-search-clear-btn"
-            type="button"
-            data-home-search-clear
-            data-search-target="home-hero-search-input"
-            aria-label="{% if request.LANGUAGE_CODE == 'az' %}Axtarışı təmizlə{% elif request.LANGUAGE_CODE == 'en' %}Clear search{% else %}Очистить поиск{% endif %}"
-            {% if not request.GET.q %}hidden{% endif %}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
-{% endif %}
-
         </div>
-
-          <!-- Autocomplete Dropdown with Live Places -->
-          <div class="home-search-autocomplete" id="home-search-autocomplete" data-home-search-autocomplete
-            data-label-loading="{% if request.LANGUAGE_CODE == 'az' %}Axtarılır…{% elif request.LANGUAGE_CODE == 'en' %}Searching…{% else %}Ищем места…{% endif %}"
-            data-label-error="{% if request.LANGUAGE_CODE == 'az' %}Nəticələr yüklənmədi. Yenidən cəhd edin.{% elif request.LANGUAGE_CODE == 'en' %}Could not load results. Please try again.{% else %}Не удалось загрузить результаты. Попробуйте ещё раз.{% endif %}"
-            data-label-on-map="{% if request.LANGUAGE_CODE == 'az' %}Xəritədə{% elif request.LANGUAGE_CODE == 'en' %}On map{% else %}На карте{% endif %}"
-            data-label-show-all="{% if request.LANGUAGE_CODE == 'az' %}Bütün nəticələr{% elif request.LANGUAGE_CODE == 'en' %}All results{% else %}Все результаты{% endif %}"
-            hidden>
-            <p class="hs-ac-status" data-hs-ac-status role="status" hidden></p>
-            <ul class="hs-ac-list" id="home-search-options" role="listbox" aria-label="{{ hero_search_label }}" data-hs-ac-list></ul>
-            <div class="hs-ac-footer" data-hs-ac-footer hidden>
-              <button type="button" class="hs-ac-show-all-btn" data-hs-ac-show-all>
-                <span data-hs-ac-show-all-text>
-                  {% if request.LANGUAGE_CODE == 'az' %}Bütün nəticələri xəritədə göstər{% elif request.LANGUAGE_CODE == 'en' %}Show all results on map{% else %}Показать все на карте{% endif %}
-                </span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
-            </div>
-            <div class="hs-ac-empty" data-hs-ac-empty hidden>
-              <div class="hs-ac-empty-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              </div>
-              <p class="hs-ac-empty-text">{% if request.LANGUAGE_CODE == 'az' %}Heç bir məkan tapılmadı{% elif request.LANGUAGE_CODE == 'en' %}No places found for this search{% else %}По этому запросу ничего не найдено{% endif %}</p>
-              <span class="hs-ac-empty-sub">{% if request.LANGUAGE_CODE == 'az' %}Açar sözü dəyişməyə və ya filtrləri sıfırlamağa çalışın{% elif request.LANGUAGE_CODE == 'en' %}Try changing keywords or resetting filters{% else %}Попробуйте изменить запрос или сбросить фильтры{% endif %}</span>
-            </div>
+        <div class="km-age-preset-list">
+          <button type="button" class="km-age-preset-item{% if not home_age_from and not home_age_to %} is-active{% endif %}" data-from="" data-to="" role="option">
+            <span class="km-age-preset-dot" aria-hidden="true"></span>
+            <span class="km-age-preset-name">{% if request.LANGUAGE_CODE == 'az' %}Bütün yaşlar{% elif request.LANGUAGE_CODE == 'en' %}All ages{% else %}Все возрасты{% endif %}</span>
+          </button>
+          <button type="button" class="km-age-preset-item{% if home_age_from == '0' and home_age_to == '3' %} is-active{% endif %}" data-from="0" data-to="3" role="option">
+            <span class="km-age-preset-dot" aria-hidden="true"></span>
+            <span class="km-age-preset-name">0 – 3 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}года{% endif %}</span>
+            <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Körpələr{% elif request.LANGUAGE_CODE == 'en' %}Toddlers{% else %}Малыши{% endif %}</span>
+          </button>
+          <button type="button" class="km-age-preset-item{% if home_age_from == '4' and home_age_to == '6' %} is-active{% endif %}" data-from="4" data-to="6" role="option">
+            <span class="km-age-preset-dot" aria-hidden="true"></span>
+            <span class="km-age-preset-name">4 – 6 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
+            <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Məktəbəqədər{% elif request.LANGUAGE_CODE == 'en' %}Preschool{% else %}Дошкольники{% endif %}</span>
+          </button>
+          <button type="button" class="km-age-preset-item{% if home_age_from == '7' and home_age_to == '10' %} is-active{% endif %}" data-from="7" data-to="10" role="option">
+            <span class="km-age-preset-dot" aria-hidden="true"></span>
+            <span class="km-age-preset-name">7 – 10 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
+            <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Məktəblilər{% elif request.LANGUAGE_CODE == 'en' %}School age{% else %}Младшие классы{% endif %}</span>
+          </button>
+          <button type="button" class="km-age-preset-item{% if home_age_from == '11' and home_age_to == '14' %} is-active{% endif %}" data-from="11" data-to="14" role="option">
+            <span class="km-age-preset-dot" aria-hidden="true"></span>
+            <span class="km-age-preset-name">11 – 14 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
+            <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Yeniyetmələr{% elif request.LANGUAGE_CODE == 'en' %}Teens{% else %}Подростки{% endif %}</span>
+          </button>
+          <button type="button" class="km-age-preset-item{% if home_age_from == '15' and home_age_to == '18' %} is-active{% endif %}" data-from="15" data-to="18" role="option">
+            <span class="km-age-preset-dot" aria-hidden="true"></span>
+            <span class="km-age-preset-name">15+ {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
+            <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Böyük məktəblilər{% elif request.LANGUAGE_CODE == 'en' %}Youth{% else %}Старшеклассники{% endif %}</span>
+          </button>
+        </div>
+        <div class="km-age-custom-section">
+          <div class="km-age-custom-title">
+            {% if request.LANGUAGE_CODE == 'az' %}Dəqiq aralıq (il):{% elif request.LANGUAGE_CODE == 'en' %}Exact range (years):{% else %}Или точный возраст (лет):{% endif %}
           </div>
-
-{% if map_places %}
-        <button
-          type="button"
-          class="home-search-filter-btn{% if request.GET.district or request.GET.category or home_age_from or home_age_to %} has-active-filters is-active{% endif %}"
-          data-home-filter-toggle
-          aria-expanded="{% if request.GET.district or request.GET.category or home_age_from or home_age_to %}true{% else %}false{% endif %}"
-          aria-controls="home-search-refine"
-          title="{% if request.LANGUAGE_CODE == 'az' %}Filtrlər{% elif request.LANGUAGE_CODE == 'en' %}Filters{% else %}Фильтры{% endif %}"
-          aria-label="{% if request.LANGUAGE_CODE == 'az' %}Filtrləri aç / bağla{% elif request.LANGUAGE_CODE == 'en' %}Toggle filters{% else %}Открыть / скрыть фильтры{% endif %}"
-        >
-          <span class="home-search-filter-btn__icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="21" x2="4" y2="14"></line>
-              <line x1="4" y1="10" x2="4" y2="3"></line>
-              <line x1="12" y1="21" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12" y2="3"></line>
-              <line x1="20" y1="21" x2="20" y2="16"></line>
-              <line x1="20" y1="12" x2="20" y2="3"></line>
-              <line x1="1" y1="14" x2="7" y2="14"></line>
-              <line x1="9" y1="8" x2="15" y2="8"></line>
-              <line x1="17" y1="16" x2="23" y2="16"></line>
-            </svg>
-          </span>
-          <span class="home-search-filter-btn__label">{% if request.LANGUAGE_CODE == 'az' %}Filtrlər{% elif request.LANGUAGE_CODE == 'en' %}Filters{% else %}Фильтры{% endif %}</span>
-          <span class="home-search-filter-btn__badge" data-home-filter-badge aria-hidden="true" {% if not request.GET.district and not request.GET.category and not home_age_from and not home_age_to %}hidden{% endif %}></span>
-        </button>
-{% endif %}
-
-        <button class="btn home-search-show-map-btn" type="submit" data-home-show-map-btn
-          aria-label="{{ hero_cta_text }}">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5"></circle>
-            <path d="m16 16 5 5"></path>
-          </svg>
-          <span>{{ hero_cta_text }}</span>
-        </button>
+          <div class="km-age-custom-row">
+            <label class="km-age-field" for="home-age-from">
+              <span>{% if request.LANGUAGE_CODE == 'az' %}dan{% elif request.LANGUAGE_CODE == 'en' %}from{% else %}от{% endif %}</span>
+              <input id="home-age-from" name="age_from" type="number" inputmode="numeric" min="0" max="18" step="1" placeholder="0" value="{{ home_age_from }}" data-home-age-bound aria-label="{% if request.LANGUAGE_CODE == 'ru' %}Возраст от, лет{% elif request.LANGUAGE_CODE == 'en' %}Minimum age, years{% else %}Minimum yaş{% endif %}" />
+            </label>
+            <span class="km-age-sep" aria-hidden="true">—</span>
+            <label class="km-age-field" for="home-age-to">
+              <span>{% if request.LANGUAGE_CODE == 'az' %}dək{% elif request.LANGUAGE_CODE == 'en' %}to{% else %}до{% endif %}</span>
+              <input id="home-age-to" name="age_to" type="number" inputmode="numeric" min="0" max="18" step="1" placeholder="18" value="{{ home_age_to }}" data-home-age-bound aria-label="{% if request.LANGUAGE_CODE == 'ru' %}Возраст до, лет{% elif request.LANGUAGE_CODE == 'en' %}Maximum age, years{% else %}Maksimum yaş{% endif %}" />
+            </label>
+            <button type="button" class="km-age-apply-btn" data-age-apply-btn>
+              {% if request.LANGUAGE_CODE == 'az' %}Tətbiq et{% elif request.LANGUAGE_CODE == 'en' %}Apply{% else %}ОК{% endif %}
+            </button>
+          </div>
+        </div>
       </div>
+    </div>
 
-      <div class="home-search-popular-row" aria-label="{% trans 'Популярные запросы' %}">
-        <span class="home-search-popular-lead">
-          <svg class="home-search-popular-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <span>{% trans "Популярные запросы" %}:</span>
-        </span>
-        <div class="home-search-popular-chips" role="list">
-          <a class="home-search-popular-chip" href="{% url 'place_list' %}" data-popular-action="reset" title="{% trans "Кружки в Азербайджане для детей" %}" role="listitem">
+    <button type="button" class="home-search-reset-btn" data-home-search-reset
+      aria-label="{% if request.LANGUAGE_CODE == 'az' %}Filtrləri sıfırla{% elif request.LANGUAGE_CODE == 'en' %}Reset filters{% else %}Сбросить фильтры{% endif %}"
+      title="{% if request.LANGUAGE_CODE == 'az' %}Filtrləri sıfırla{% elif request.LANGUAGE_CODE == 'en' %}Reset filters{% else %}Сбросить фильтры{% endif %}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+      <span>{% if request.LANGUAGE_CODE == 'az' %}Sıfırla{% elif request.LANGUAGE_CODE == 'en' %}Reset{% else %}Сбросить{% endif %}</span>
+    </button>
+    <details class="home-map-popular">
+      <summary>{% trans "Популярные запросы" %}</summary>
+      <div class="home-search-popular-row">
+        <div class="home-search-popular-chips">
+          <a class="home-search-popular-chip" href="{% url 'place_list' %}" data-popular-action="reset" title="{% trans "Кружки в Азербайджане для детей" %}">
             <span>{% if request.LANGUAGE_CODE == 'az' %}Bütün dərnəklər{% elif request.LANGUAGE_CODE == 'en' %}All kids clubs{% else %}Все кружки{% endif %}</span>
           </a>
           {% with first=home_specialists.chips.0 %}{% if first %}
-          <a class="home-search-popular-chip home-search-popular-chip--specialist" href="{% url 'specialist_list' %}?specialization={{ first.code|urlencode }}" data-popular-link role="listitem"><span>{{ first.label }}</span></a>
+          <a class="home-search-popular-chip home-search-popular-chip--specialist" href="{% url 'specialist_list' %}?specialization={{ first.code|urlencode }}" data-popular-link><span>{{ first.label }}</span></a>
           {% endif %}{% endwith %}
           {% if 'SPRT' in active_category_codes %}
-          <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=SPRT" data-popular-category="SPRT" title="{% trans "Спортивные секции в Азербайджане" %}" role="listitem">
+          <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=SPRT" data-popular-category="SPRT" title="{% trans "Спортивные секции в Азербайджане" %}">
             <span>{% if request.LANGUAGE_CODE == 'az' %}İdman bölmələri{% elif request.LANGUAGE_CODE == 'en' %}Sports sections{% else %}Спортивные секции{% endif %}</span>
           </a>
           {% endif %}
           {% if 'EDU' in active_category_codes %}
-          <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=EDU" data-popular-category="EDU" title="{% trans "Курсы для детей в Азербайджане" %}" role="listitem">
+          <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=EDU" data-popular-category="EDU" title="{% trans "Курсы для детей в Азербайджане" %}">
             <span>{% if request.LANGUAGE_CODE == 'az' %}Uşaq kursları{% elif request.LANGUAGE_CODE == 'en' %}Kids courses{% else %}Курсы для детей{% endif %}</span>
           </a>
           {% endif %}
           {% if 'ART' in active_category_codes %}
-          <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=ART" data-popular-category="ART" title="{% trans "Творческие кружки в Азербайджане" %}" role="listitem">
+          <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=ART" data-popular-category="ART" title="{% trans "Творческие кружки в Азербайджане" %}">
             <span>{% if request.LANGUAGE_CODE == 'az' %}Yaradıcılıq dərnəkləri{% elif request.LANGUAGE_CODE == 'en' %}Art clubs{% else %}Творческие кружки{% endif %}</span>
           </a>
           {% endif %}
           {% if 'TECH' in active_category_codes %}
-          <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=TECH&amp;q=program" data-popular-category="TECH" data-popular-query="program" title="{% trans "Программирование для детей в Азербайджане" %}" role="listitem">
+          <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=TECH&amp;q=program" data-popular-category="TECH" data-popular-query="program" title="{% trans "Программирование для детей в Азербайджане" %}">
             <span>{% if request.LANGUAGE_CODE == 'az' %}Proqramlaşdırma{% elif request.LANGUAGE_CODE == 'en' %}Coding{% else %}Программирование{% endif %}</span>
           </a>
           {% endif %}
           {% for chip in home_specialists.chips|slice:"1:3" %}
-          <a class="home-search-popular-chip home-search-popular-chip--specialist" href="{% url 'specialist_list' %}?specialization={{ chip.code|urlencode }}" data-popular-link role="listitem"><span>{{ chip.label }}</span></a>
+          <a class="home-search-popular-chip home-search-popular-chip--specialist" href="{% url 'specialist_list' %}?specialization={{ chip.code|urlencode }}" data-popular-link><span>{{ chip.label }}</span></a>
           {% endfor %}
         </div>
       </div>
-
-      {% if map_places %}
-      <details class="home-search-refine" open id="home-search-refine" aria-label="{% if request.LANGUAGE_CODE == 'az' %}Sürətli filtrlər{% elif request.LANGUAGE_CODE == 'en' %}Quick filters{% else %}Быстрые фильтры{% endif %}">
-        <summary class="home-refine-toggle" style="display: none !important;" aria-hidden="true">
-          <div class="home-refine-toggle__left">
-            <span class="home-refine-toggle__icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="4" y1="21" x2="4" y2="14"></line>
-                <line x1="4" y1="10" x2="4" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12" y2="3"></line>
-                <line x1="20" y1="21" x2="20" y2="16"></line>
-                <line x1="20" y1="12" x2="20" y2="3"></line>
-                <line x1="1" y1="14" x2="7" y2="14"></line>
-                <line x1="9" y1="8" x2="15" y2="8"></line>
-                <line x1="17" y1="16" x2="23" y2="16"></line>
-              </svg>
-            </span>
-            <span class="home-refine-toggle__title">
-              {% if request.LANGUAGE_CODE == 'az' %}Filtrlər{% elif request.LANGUAGE_CODE == 'en' %}Filters{% else %}Фильтры{% endif %}
-            </span>
-            <span class="home-refine-toggle__tags" data-home-refine-tags>
-              {% if request.GET.district or request.GET.category or home_age_from or home_age_to %}
-                <span class="home-refine-active-badge">{% if request.LANGUAGE_CODE == 'az' %}Seçilib{% elif request.LANGUAGE_CODE == 'en' %}Active{% else %}Выбрано{% endif %}</span>
-              {% else %}
-                <span class="home-refine-tags-hint">{% if request.LANGUAGE_CODE == 'az' %}Region, kateqoriya, yaş{% elif request.LANGUAGE_CODE == 'en' %}Region, category, age{% else %}Регион, категория, возраст{% endif %}</span>
-              {% endif %}
-            </span>
-          </div>
-          <div class="home-refine-toggle__right">
-            <span class="home-refine-toggle__action-text">
-              <span class="home-refine-text-closed">{% if request.LANGUAGE_CODE == 'az' %}Göstər{% elif request.LANGUAGE_CODE == 'en' %}Show{% else %}Показать{% endif %}</span>
-              <span class="home-refine-text-open">{% if request.LANGUAGE_CODE == 'az' %}Gizlət{% elif request.LANGUAGE_CODE == 'en' %}Hide{% else %}Скрыть{% endif %}</span>
-            </span>
-            <span class="home-refine-chevron" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </span>
-          </div>
-        </summary>
-        <div class="home-search-refine-body">
-          <div class="home-search-row home-search-filters-row">
-        <select name="district" class="home-filter-district-select" aria-label="{% trans 'Регион / район' %}" hidden>
-          <option value="">{% trans "Регион / район" %}</option>
-          {% for district in home_districts %}
-          <option value="{{ district.value }}" data-label-current="{{ district.label }}"
-            data-label-az="{{ district.label_az }}" data-label-ru="{{ district.label_ru }}"
-            data-label-en="{{ district.label_en }}"
-            data-is-baku-city="{% if district.value == 'baku' %}1{% else %}0{% endif %}"
-            data-is-baku-district="{% if district.value|slice:':5' == 'baku_' %}1{% else %}0{% endif %}" {% if request.GET.district == district.value or request.GET.district == district.label %}selected{% endif %}>
-            {% firstof district.label_with_count district.label %}
-          </option>
-          {% endfor %}
-        </select>
-
-        <div class="km-location-tree" data-tree-select="district">
-          <button type="button" class="km-tree-trigger" id="district-tree-trigger" aria-haspopup="tree"
-            aria-expanded="false" aria-controls="district-tree-dropdown"
-            aria-label="{% if request.LANGUAGE_CODE == 'az' %}Region və ya rayon seç{% elif request.LANGUAGE_CODE == 'en' %}Choose region or district{% else %}Выбрать регион или район{% endif %}">
-            <span class="km-tree-trigger-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-            </span>
-            <span class="km-tree-trigger-text">
-              {% trans "Регион / район" %}
-            </span>
-          </button>
-          <div id="district-tree-dropdown" class="km-tree-dropdown" role="tree" tabindex="-1"
-            data-all-baku-label="{% trans 'Все районы Баку' %}" data-default-label="{% trans 'Регион / район' %}"
-            data-toggle-label="{% trans 'Переключить раздел' %}" hidden></div>
-        </div>
-
-        <select id="home-search-category" name="category" aria-label="{% trans 'Категория' %}" hidden>
-          <option value="">{% trans "Все категории" %}</option>
-          {% for item in home_categories %}
-          <option value="{{ item.value }}" {% if request.GET.category == item.value %}selected{% endif %}>{% firstof item.label_with_count item.label %}</option>
-          {% endfor %}
-        </select>
-
-        <!-- Custom Category Dropdown -->
-        <div class="km-category-select" data-category-select>
-          <button type="button" class="km-category-trigger" id="category-dropdown-trigger" aria-haspopup="listbox"
-            aria-expanded="false" aria-controls="category-dropdown-menu"
-            aria-label="{% if request.LANGUAGE_CODE == 'az' %}Kateqoriya seç{% elif request.LANGUAGE_CODE == 'en' %}Choose category{% else %}Выбрать категорию{% endif %}">
-            <span class="km-category-trigger-icon" data-category-trigger-icon>
-              <span class="km-category-option-icon all-categories-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                  <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                </svg>
-              </span>
-            </span>
-            <span class="km-category-trigger-text" data-category-trigger-text>
-              {% trans "Все категории" %}
-            </span>
-          </button>
-          <div class="km-category-dropdown" id="category-dropdown-menu" role="listbox" hidden>
-            <div class="km-category-option is-active" data-value="" role="option">
-              <span class="km-category-option-icon all-categories-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                  <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                </svg>
-              </span>
-              <span class="km-category-option-text">
-                {% trans "Все категории" %}
-              </span>
-            </div>
-            {% for item in home_categories %}
-            <div class="km-category-option" data-value="{{ item.value }}" role="option"
-              data-color-bg="{{ item.color_bg|default:'#F3F4F6' }}"
-              data-color-text="{{ item.color_text|default:'#6B7280' }}">
-              <span class="km-category-option-icon"
-                style="background-color: {{ item.color_bg|default:'#F3F4F6' }}; color: {{ item.color_text|default:'#6B7280' }};">
-                {% include "catalog/includes/category_visual_icon.html" with code=item.value icon_file_url=item.icon_file_url icon_is_svg=item.icon_is_svg icon_is_font=item.icon_is_font icon_name=item.icon_name %}
-              </span>
-              <span class="km-category-option-text">
-                {% firstof item.label_with_count item.label %}
-              </span>
-            </div>
-            {% endfor %}
-          </div>
-        </div>
-
-        <div class="km-age-select" data-age-select
-          data-all-label="{% if request.LANGUAGE_CODE == 'az' %}Bütün yaşlar{% elif request.LANGUAGE_CODE == 'en' %}All ages{% else %}Все возрасты{% endif %}"
-          data-unit="{% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}">
-          <button type="button" class="km-age-trigger" id="age-dropdown-trigger" aria-haspopup="listbox"
-            aria-expanded="false" aria-controls="age-dropdown-menu"
-            aria-label="{% if request.LANGUAGE_CODE == 'az' %}Uşağın yaşını seç{% elif request.LANGUAGE_CODE == 'en' %}Choose child's age{% else %}Выбрать возраст ребенка{% endif %}">
-            <span class="km-age-trigger-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M9 10h.01M15 10h.01"></path>
-                <path d="M9.5 15a3.5 3.5 0 0 0 5 0"></path>
-              </svg>
-            </span>
-            <span class="km-age-trigger-text" data-age-trigger-text>
-              <span class="km-age-label-prefix">{% if request.LANGUAGE_CODE == 'az' %}Yaş:{% elif request.LANGUAGE_CODE == 'en' %}Age:{% else %}Возраст:{% endif %}</span>
-              <strong class="km-age-value-text" data-age-value-text>
-                {% if home_age_from and home_age_to %}
-                  {% if home_age_from == home_age_to %}
-                    {{ home_age_from }} {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}
-                  {% else %}
-                    {{ home_age_from }}–{{ home_age_to }} {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}
-                  {% endif %}
-                {% elif home_age_from %}
-                  {{ home_age_from }}+ {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}
-                {% elif home_age_to %}
-                  {{ home_age_to }} {% if request.LANGUAGE_CODE == 'az' %}yaşa qədər{% elif request.LANGUAGE_CODE == 'en' %}yrs max{% else %}лет макс.{% endif %}
-                {% else %}
-                  {% if request.LANGUAGE_CODE == 'az' %}Bütün yaşlar{% elif request.LANGUAGE_CODE == 'en' %}All ages{% else %}Все возрасты{% endif %}
-                {% endif %}
-              </strong>
-            </span>
-          </button>
-
-          <div class="km-age-dropdown" id="age-dropdown-menu" role="listbox" hidden>
-            <div class="km-age-dropdown-header">
-              <span class="km-age-dropdown-title">
-                {% if request.LANGUAGE_CODE == 'az' %}Uşağın yaşı{% elif request.LANGUAGE_CODE == 'en' %}Child's age{% else %}Возраст ребенка{% endif %}
-              </span>
-            </div>
-            <div class="km-age-preset-list">
-              <button type="button" class="km-age-preset-item{% if not home_age_from and not home_age_to %} is-active{% endif %}" data-from="" data-to="" role="option">
-                <span class="km-age-preset-dot" aria-hidden="true"></span>
-                <span class="km-age-preset-name">{% if request.LANGUAGE_CODE == 'az' %}Bütün yaşlar{% elif request.LANGUAGE_CODE == 'en' %}All ages{% else %}Все возрасты{% endif %}</span>
-              </button>
-              <button type="button" class="km-age-preset-item{% if home_age_from == '0' and home_age_to == '3' %} is-active{% endif %}" data-from="0" data-to="3" role="option">
-                <span class="km-age-preset-dot" aria-hidden="true"></span>
-                <span class="km-age-preset-name">0 – 3 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}года{% endif %}</span>
-                <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Körpələr{% elif request.LANGUAGE_CODE == 'en' %}Toddlers{% else %}Малыши{% endif %}</span>
-              </button>
-              <button type="button" class="km-age-preset-item{% if home_age_from == '4' and home_age_to == '6' %} is-active{% endif %}" data-from="4" data-to="6" role="option">
-                <span class="km-age-preset-dot" aria-hidden="true"></span>
-                <span class="km-age-preset-name">4 – 6 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
-                <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Məktəbəqədər{% elif request.LANGUAGE_CODE == 'en' %}Preschool{% else %}Дошкольники{% endif %}</span>
-              </button>
-              <button type="button" class="km-age-preset-item{% if home_age_from == '7' and home_age_to == '10' %} is-active{% endif %}" data-from="7" data-to="10" role="option">
-                <span class="km-age-preset-dot" aria-hidden="true"></span>
-                <span class="km-age-preset-name">7 – 10 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
-                <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Məktəblilər{% elif request.LANGUAGE_CODE == 'en' %}School age{% else %}Младшие классы{% endif %}</span>
-              </button>
-              <button type="button" class="km-age-preset-item{% if home_age_from == '11' and home_age_to == '14' %} is-active{% endif %}" data-from="11" data-to="14" role="option">
-                <span class="km-age-preset-dot" aria-hidden="true"></span>
-                <span class="km-age-preset-name">11 – 14 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
-                <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Yeniyetmələr{% elif request.LANGUAGE_CODE == 'en' %}Teens{% else %}Подростки{% endif %}</span>
-              </button>
-              <button type="button" class="km-age-preset-item{% if home_age_from == '15' and home_age_to == '18' %} is-active{% endif %}" data-from="15" data-to="18" role="option">
-                <span class="km-age-preset-dot" aria-hidden="true"></span>
-                <span class="km-age-preset-name">15+ {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
-                <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Böyük məktəblilər{% elif request.LANGUAGE_CODE == 'en' %}Youth{% else %}Старшеклассники{% endif %}</span>
-              </button>
-            </div>
-            <div class="km-age-custom-section">
-              <div class="km-age-custom-title">
-                {% if request.LANGUAGE_CODE == 'az' %}Dəqiq aralıq (il):{% elif request.LANGUAGE_CODE == 'en' %}Exact range (years):{% else %}Или точный возраст (лет):{% endif %}
-              </div>
-              <div class="km-age-custom-row">
-                <label class="km-age-field" for="home-age-from">
-                  <span>{% if request.LANGUAGE_CODE == 'az' %}dan{% elif request.LANGUAGE_CODE == 'en' %}from{% else %}от{% endif %}</span>
-                  <input id="home-age-from" name="age_from" type="number" inputmode="numeric" min="0" max="18" step="1" placeholder="0" value="{{ home_age_from }}" data-home-age-bound aria-label="{% if request.LANGUAGE_CODE == 'ru' %}Возраст от, лет{% elif request.LANGUAGE_CODE == 'en' %}Minimum age, years{% else %}Minimum yaş{% endif %}" />
-                </label>
-                <span class="km-age-sep" aria-hidden="true">—</span>
-                <label class="km-age-field" for="home-age-to">
-                  <span>{% if request.LANGUAGE_CODE == 'az' %}dək{% elif request.LANGUAGE_CODE == 'en' %}to{% else %}до{% endif %}</span>
-                  <input id="home-age-to" name="age_to" type="number" inputmode="numeric" min="0" max="18" step="1" placeholder="18" value="{{ home_age_to }}" data-home-age-bound aria-label="{% if request.LANGUAGE_CODE == 'ru' %}Возраст до, лет{% elif request.LANGUAGE_CODE == 'en' %}Maximum age, years{% else %}Maksimum yaş{% endif %}" />
-                </label>
-                <button type="button" class="km-age-apply-btn" data-age-apply-btn>
-                  {% if request.LANGUAGE_CODE == 'az' %}Tətbiq et{% elif request.LANGUAGE_CODE == 'en' %}Apply{% else %}ОК{% endif %}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <button type="button" class="home-search-reset-btn" data-home-search-reset
-          aria-label="{% if request.LANGUAGE_CODE == 'az' %}Filtrləri sıfırla{% elif request.LANGUAGE_CODE == 'en' %}Reset filters{% else %}Сбросить фильтры{% endif %}"
-          title="{% if request.LANGUAGE_CODE == 'az' %}Filtrləri sıfırla{% elif request.LANGUAGE_CODE == 'en' %}Reset filters{% else %}Сбросить фильтры{% endif %}">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-            <path d="M3 3v5h5"></path>
-          </svg>
-          <span>{% if request.LANGUAGE_CODE == 'az' %}Sıfırla{% elif request.LANGUAGE_CODE == 'en' %}Reset{% else %}Сбросить{% endif %}</span>
-        </button>
-      </div>
-        </div>
-      </details>
-      <script>
-      (function(){
-        try {
-          var refine = document.getElementById('home-search-refine') || document.querySelector('.home-search-refine');
-          var filterBtn = document.querySelector('[data-home-filter-toggle]');
-          if (!refine) return;
-
-          var p = new URLSearchParams(window.location.search);
-          var hasFilter = Boolean(p.get('district') || p.get('category') || p.get('age_from') || p.get('age_to') || p.get('age'));
-
-          function setFilterOpenState(open, animate) {
-            if (open) {
-              refine.setAttribute('open', '');
-              if (filterBtn) {
-                filterBtn.setAttribute('aria-expanded', 'true');
-                filterBtn.classList.add('is-active');
-              }
-            } else {
-              if (animate && refine.hasAttribute('open')) {
-                refine.classList.add('is-closing');
-                setTimeout(function() {
-                  refine.removeAttribute('open');
-                  refine.classList.remove('is-closing');
-                }, 200);
-              } else {
-                refine.removeAttribute('open');
-              }
-              if (filterBtn) {
-                filterBtn.setAttribute('aria-expanded', 'false');
-                filterBtn.classList.remove('is-active');
-              }
-            }
-          }
-
-          if (!hasFilter) {
-            setFilterOpenState(false, false);
-          } else {
-            setFilterOpenState(true, false);
-          }
-
-          if (filterBtn) {
-            filterBtn.addEventListener('click', function(e) {
-              e.preventDefault();
-              var isOpen = refine.hasAttribute('open');
-              setFilterOpenState(!isOpen, true);
-            });
-          }
-
-          var form = refine.closest('form');
-          if (form) {
-            form.addEventListener('change', function() {
-              var fd = new FormData(form);
-              var active = Boolean(fd.get('district') || fd.get('category') || fd.get('age_from') || fd.get('age_to'));
-              if (filterBtn) {
-                filterBtn.classList.toggle('has-active-filters', active);
-                var badge = filterBtn.querySelector('[data-home-filter-badge]');
-                if (badge) badge.hidden = !active;
-              }
-            });
-          }
-        } catch(e) {}
-      })();
-      </script>
-      {% endif %}
-    </form>
+    </details>
   </div>
-
-    </div>
+</div>

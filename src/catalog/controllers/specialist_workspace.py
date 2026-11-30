@@ -20,10 +20,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from django.utils.translation import gettext as _, get_language
 
-from catalog.forms import OwnerSpecialistForm
 from catalog.models import Organization, Specialist, SpecialistDocument, SpecialistProposalDocument, SpecialistProposalDraft
 from catalog.models.specialist_domain import SpecialistClaim, SpecialistEmployment
 from catalog.services import specialist_documents, specialist_domain
+from catalog.services import specialist_profile_revisions
 from catalog.services.features import require_specialists_section_enabled
 from catalog.services.owner_specialist_use_cases import save_owner_specialist_profile
 from catalog.specialist_forms import EmploymentProposalForm, SpecialistDocumentUploadForm, SpecialistPhotoForm
@@ -255,9 +255,12 @@ def _context(request, *, mode, specialist=None, organization=None, **extra):
     context.update(extra)
     if mode == 'profile':
         draft = extra.get('proposal_draft')
+        revision = extra.get('profile_revision')
         saved_photo = extra['form'].initial.get('photo')
         context['clear_portrait'] = bool(extra['form'].data.get('photo-clear'))
-        if draft and draft.photo:
+        if revision and revision.photo:
+            context['portrait_url'] = reverse('specialist_workspace_revision_photo', args=[specialist.pk])
+        elif draft and draft.photo:
             context['portrait_url'] = reverse('specialist_proposal_photo', args=[draft.pk])
         elif saved_photo and not (draft and draft.payload.get('photo-clear')):
             context['portrait_url'] = saved_photo.url
@@ -337,16 +340,25 @@ def specialist_workspace_add_photo(request, pk):
             if request.POST.get('profile_status') != person.status:
                 form.add_error(None, _('Запись изменилась. Обновите страницу.'))
                 status = 409
+            elif specialist_profile_revisions.current_revision(person, actor, lock=True):
+                form.add_error(None, _('Запись изменилась. Обновите страницу.'))
+                status = 409
             elif form.is_valid():
-                person.photo = form.cleaned_data['photo']
-                person.status = Specialist.STATUS_PENDING
-                person.save(update_fields=['photo', 'status', 'updated_at'])
+                if specialist_profile_revisions.is_live(person):
+                    specialist_profile_revisions.submit_missing_portrait(
+                        person=person, actor=actor, photo=form.cleaned_data['photo'])
+                else:
+                    person.photo = form.cleaned_data['photo']
+                    person.status = Specialist.STATUS_PENDING
+                    person.save(update_fields=['photo', 'status', 'updated_at'])
                 messages.success(request, _('Фотография добавлена в анкету.'))
                 return redirect('specialist_workspace_index')
             else:
                 status = 400
     else:
         person = get_object_or_404(_profiles_missing_photo_for(actor).distinct(), pk=pk)
+        if specialist_profile_revisions.current_revision(person, actor):
+            return redirect(reverse('specialist_workspace_profile', args=[pk]) + '#specialist-portrait')
     return render(request, 'pages/specialist_workspace.html', _context(
         request, mode='add_photo', specialist=person, form=form), status=status)
 
@@ -367,6 +379,7 @@ def specialist_workspace_index(request):
                           .values_list('specialist_id', flat=True))
     my_specialist = Specialist.objects.filter(verified_person_user=actor, person_verified_at__isnull=False).first()
     if my_specialist:
+        revision = specialist_profile_revisions.current_revision(my_specialist, actor)
         my_specialist.pending_qualifications = specialist_documents.documents_for_current_person(my_specialist).filter(
             status=SpecialistDocument.STATUS_PENDING,
             document_type__in=[SpecialistDocument.TYPE_DIPLOMA, SpecialistDocument.TYPE_CERTIFICATE],
@@ -412,6 +425,7 @@ def specialist_workspace_index(request):
         submitted_specialist__created_by=actor).values_list('submitted_specialist_id', flat=True))
     return render(request, 'pages/specialist_workspace.html', _context(request, mode='index',
         working_proposals=working_proposals, my_specialist=my_specialist,
+        profile_revision=revision if my_specialist else None,
         missing_photo_ids=set(_profiles_missing_photo_for(actor).values_list('pk', flat=True)),
         proposals=proposals, claims=claims, reopen_ids=reopen_ids,
         review_profiles=Specialist.objects.filter(pk__in=review_ids).only('pk', 'name').order_by('pk'),
@@ -447,23 +461,20 @@ def specialist_workspace_profile(request, pk=None):
             return redirect('specialist_workspace_proposal')
         return _self_profile_entry(request.specialist_actor)
     person = _person(request, pk) if pk is not None else None
+    actor = request.specialist_actor
+    revision = specialist_profile_revisions.current_revision(person, actor) if person else None
     status = 200
-    form = OwnerSpecialistForm(request.POST if request.method == 'POST' else None,
-        request.FILES if request.method == 'POST' else None, instance=person,
-        actor=request.specialist_actor,
-        draft_save_only=request.method == 'POST' and request.POST.get('form_action') == 'save_draft')
-    from catalog.forms_specialist_locations import practice_location_formset
-    locations=None
-    if person and (request.method=='GET' or 'locations-TOTAL_FORMS' in request.POST):
-        locations=practice_location_formset(actor=request.specialist_actor,specialist=form.instance,
-            data=request.POST if request.method=='POST' else None,require_active=not form.draft_save_only)
-        form.locations=locations
+    posting = request.method == 'POST'
+    draft_only = posting and request.POST.get('form_action') == 'save_draft'
+    form = specialist_profile_revisions.profile_form(
+        person=person, actor=actor, revision=revision, submit=posting and not draft_only,
+        data=request.POST if posting else None, files=request.FILES if posting else None,
+    )
+    posted_version = request.POST.get('expected_updated_at', request.POST.get('profile_version', ''))
     if request.method == 'POST':
         try:
-            result = save_owner_specialist_profile(user=request.specialist_actor, form=form,
-                draft_save_only=request.POST.get('form_action') == 'save_draft',
-                expected_updated_at=request.POST.get('expected_updated_at', request.POST.get('profile_version', ''))
-                    if person else None)
+            result = save_owner_specialist_profile(user=actor, form=form,
+                draft_save_only=draft_only, expected_updated_at=posted_version if person else None)
             if result.ok:
                 request.session['specialist_saved_recovery']=[f'profile-{result.specialist.pk}']
                 return redirect('specialist_workspace_profile' if person else 'specialist_workspace_claims',
@@ -473,18 +484,34 @@ def specialist_workspace_profile(request, pk=None):
         except ValidationError as exc:
             form.add_error(None, exc)
             status = _error_status(exc)
+            if status == 409 and person:
+                person.refresh_from_db()
+                revision = specialist_profile_revisions.current_revision(person, actor)
+                form.initial['photo'] = person.photo
+                if revision:
+                    specialist_profile_revisions.set_revision_photo(form, revision)
     lang = (get_language() or 'az').split('-')[0]
     grouped_specializations = _build_grouped_specializations(form, lang=lang)
+    server_version = specialist_profile_revisions.profile_version(person, revision) if person else ''
+    form_version = posted_version if status == 409 else server_version
     return render(request, 'pages/owner_specialist_create.html', _context(request, mode='profile',
-        specialist=person, form=form, locations=locations,
-        recovery_actor=request.specialist_actor.pk,recovery_entity=f'profile-{person.pk}' if person else 'legacy',
-        recovery_version=(request.POST.get('expected_updated_at',request.POST.get('profile_version','')) if status==409 else person.updated_at.isoformat()) if person else '',
-        recovery_server_version=person.updated_at.isoformat() if person else '',
-        server_saved_at=person.updated_at if person else None,
-        profile_version=(request.POST.get('expected_updated_at',request.POST.get('profile_version','')) if status==409 else person.updated_at.isoformat()) if person else '',
+        specialist=person, form=form, locations=form.locations, profile_revision=revision,
+        revision_base_changed=bool(revision and revision.base_updated_at != person.updated_at),
+        recovery_actor=actor.pk, recovery_entity=f'profile-{person.pk}' if person else 'legacy',
+        recovery_version=form_version, recovery_server_version=server_version,
+        server_saved_at=revision.updated_at if revision else person.updated_at if person else None,
+        profile_version=form_version,
         specializations=form.fields['specializations'].queryset,
         grouped_specializations=grouped_specializations,
         is_proposal=person is None), status=status)
+
+
+@workspace
+@require_safe
+def specialist_workspace_revision_photo(request, pk):
+    person = _person(request, pk)
+    revision = specialist_profile_revisions.current_revision(person, request.specialist_actor)
+    return specialist_profile_revisions.portrait_response(revision)
 
 
 @workspace

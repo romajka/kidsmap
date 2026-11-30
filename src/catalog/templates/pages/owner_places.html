@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static catalog_i18n %}
+{% load i18n static catalog_i18n catalog_pagination %}
 {% get_current_language as CURRENT_LANGUAGE %}
 {% block navigation_motion %}<style>@view-transition{navigation:none}</style>{% endblock %}
 
@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}?v=20261122_gallery" />
+  {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
 {% block content %}
@@ -90,7 +91,7 @@
         <div class="account-card-box__head">
           <h2>
             <span class="material-symbols-rounded" style="color: #136F38; font-size: 20px;">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Dərc olunmuş məkanlar{% elif CURRENT_LANGUAGE == "en" %}Published places{% else %}Опубликованные места{% endif %}</span>
+            <span id="owner-published-heading">{% if CURRENT_LANGUAGE == "az" %}Dərc olunmuş məkanlar{% elif CURRENT_LANGUAGE == "en" %}Published places{% else %}Опубликованные места{% endif %}</span>
             <span class="account-badge-counter">{{ owner_stats.published_places }}</span>
           </h2>
         </div>
@@ -190,17 +191,7 @@
               </div>
             {% endfor %}
           </div>
-          {% if published_places_page.has_other_pages %}
-            <nav class="account-review-pages" aria-label="{% if CURRENT_LANGUAGE == 'az' %}Dərc olunmuş məkanlar{% elif CURRENT_LANGUAGE == 'en' %}Published places{% else %}Опубликованные места{% endif %}">
-              {% if published_places_page.has_previous %}
-                <a rel="prev" href="{% querystring published_page=published_places_page.previous_page_number %}#owner-places-list">{% translate 'Предыдущая страница' %}</a>
-              {% endif %}
-              <span>{{ published_places_page.number }} / {{ published_places_page.paginator.num_pages }}</span>
-              {% if published_places_page.has_next %}
-                <a rel="next" href="{% querystring published_page=published_places_page.next_page_number %}#owner-places-list">{% translate 'Следующая страница' %}</a>
-              {% endif %}
-            </nav>
-          {% endif %}
+          {% catalog_pagination published_places_page page_key="published_page" anchor="owner-places-list" labelledby="owner-published-heading" %}
         {% else %}
           <div class="account-empty-first-card">
             <div class="empty-card-icon">
@@ -381,7 +372,7 @@
       {% if working_drafts_count %}
         <div class="account-card-box" id="owner-working-drafts-panel">
           <div class="account-card-box__head">
-            <h2>{% if CURRENT_LANGUAGE == 'az' %}Davam etmək üçün saxlanılıb{% elif CURRENT_LANGUAGE == 'en' %}Saved for later{% else %}Сохранено для продолжения{% endif %} <span class="account-badge-counter">{{ working_drafts_count }}</span></h2>
+            <h2 id="owner-drafts-heading">{% if CURRENT_LANGUAGE == 'az' %}Davam etmək üçün saxlanılıb{% elif CURRENT_LANGUAGE == 'en' %}Saved for later{% else %}Сохранено для продолжения{% endif %} <span class="account-badge-counter">{{ working_drafts_count }}</span></h2>
           </div>
           {% include 'pages/includes/owner_working_drafts.html' %}
         </div>

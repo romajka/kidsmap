@@ -15,6 +15,12 @@ class DisplayScheduleForm(forms.Form):
 
 
 class OwnerReadinessProjectionTests(SimpleTestCase):
+    def test_missing_required_name_does_not_fall_back_to_stored_name(self):
+        from types import SimpleNamespace
+        form = SimpleNamespace(instance=Place(name_az='Published name'), cleaned_data={},
+                               _errors={'name_az': ['This field is required.']})
+        self.assertEqual(readiness_data_from_form(form).name_az, '')
+
     def test_invalid_or_removed_main_photo_does_not_fall_back_to_stored_photo(self):
         from types import SimpleNamespace
         form = SimpleNamespace(instance=Place(photo='places/existing.webp'),

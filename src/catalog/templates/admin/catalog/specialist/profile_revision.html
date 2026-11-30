@@ -1,0 +1,53 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <p><a href="{{ queue_url }}">{% translate "Специалисты на проверке" %}</a></p>
+  <h1>{{ title }}</h1>
+  <p><a href="{{ person.get_absolute_url }}" target="_blank" rel="noopener">{{ person.name }} · {% translate "Смотреть на сайте" %}</a></p>
+  {% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
+  {% if not can_approve %}
+    <p class="alert alert-warning">{% translate "Опубликовать эту редакцию нельзя. Верните правки автору." %}</p>
+    {{ validation_errors }}
+  {% endif %}
+  <section class="card card-body">
+    <h2 class="h5">{% translate "Данные на проверке" %}</h2>
+    {% if photo_url %}
+      <p><img src="{{ photo_url }}" height="120" alt="{% translate 'Фотография профиля' %}"></p>
+    {% endif %}
+    <dl class="row">
+      {% for label, value in profile_fields %}
+        <dt class="col-sm-4">{{ label }}</dt>
+        <dd class="col-sm-8 text-break">{{ value|linebreaksbr }}</dd>
+      {% endfor %}
+    </dl>
+    {% for location in locations %}
+      {% if location %}
+        <h3 class="h6">{% translate "Место приёма" %} {{ forloop.counter }}</h3>
+        <dl class="row">
+          {% for label, value in location %}
+            <dt class="col-sm-4">{{ label }}</dt>
+            <dd class="col-sm-8 text-break">{{ value }}</dd>
+          {% endfor %}
+        </dl>
+      {% endif %}
+    {% endfor %}
+  </section>
+  <section class="card card-body">
+    <h2 class="h5">{% translate "Решение" %}</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="version" value="{{ decision_version }}">
+      <div class="form-group">
+        <label for="revision-reason">{% translate "Комментарий для автора" %}</label>
+        <textarea class="form-control" id="revision-reason" name="reason" rows="3" maxlength="4000" aria-describedby="revision-reason-help">{{ request.POST.reason }}</textarea>
+        <small id="revision-reason-help">{% translate "Укажите причину, если возвращаете или отклоняете правки." %}</small>
+      </div>
+      <button class="btn btn-success mb-2" type="submit" name="decision" value="approve"{% if not can_approve %} disabled{% endif %}>{% translate "Одобрить и опубликовать" %}</button>
+      <button class="btn btn-secondary mb-2" type="submit" name="decision" value="return">{% translate "Вернуть на доработку" %}</button>
+      <button class="btn btn-outline-danger mb-2" type="submit" name="decision" value="reject">{% translate "Отклонить" %}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% load i18n %}
+{% if numbers %}
+  {% translate 'Предыдущая страница' as previous_label %}
+  {% translate 'Следующая страница' as next_label %}
+  <nav class="catalog-pagination-wrap"{% if labelledby %} aria-labelledby="{{ labelledby }}"{% else %} aria-label="{% translate 'Пагинация' %}"{% endif %}>
+    <div class="catalog-pagination-bar">
+      {% if previous %}
+        <a class="catalog-pag-nav" href="{{ previous }}" rel="prev" aria-label="{{ previous_label }}">{% include "catalog/includes/pagination_direction.html" with previous=True only %}</a>
+      {% else %}
+        <span class="catalog-pag-nav is-disabled" role="link" aria-disabled="true" aria-label="{{ previous_label }}">{% include "catalog/includes/pagination_direction.html" with previous=True only %}</span>
+      {% endif %}
+      <div class="catalog-pag-numbers">
+        {% for number, href in numbers %}
+          {% if number == current %}
+            <span class="catalog-pag-num is-active" aria-current="page">{{ number }}</span>
+          {% elif href %}
+            <a class="catalog-pag-num" href="{{ href }}" aria-label="{% translate 'Страница' %} {{ number }}">{{ number }}</a>
+          {% else %}
+            <span class="catalog-pag-dots" aria-hidden="true">…</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% if next %}
+        <a class="catalog-pag-nav" href="{{ next }}" rel="next" aria-label="{{ next_label }}">{% include "catalog/includes/pagination_direction.html" with previous=False only %}</a>
+      {% else %}
+        <span class="catalog-pag-nav is-disabled" role="link" aria-disabled="true" aria-label="{{ next_label }}">{% include "catalog/includes/pagination_direction.html" with previous=False only %}</span>
+      {% endif %}
+    </div>
+  </nav>
+{% endif %}

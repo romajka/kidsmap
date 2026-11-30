@@ -26,7 +26,7 @@
           <h1 class="place-admin-dashboard__title">{{ moderation_title }}</h1>
           <p class="place-admin-dashboard__subtitle">{{ moderation_description }}</p>
         </div>
-        <span class="km-moderation-workspace__count">{{ cl.result_count }} {% translate "в очереди" %}</span>
+        <span class="km-moderation-workspace__count">{% if specialist_revisions %}{% with revision_count=specialist_revisions|length %}{{ cl.result_count|add:revision_count }}{% endwith %}{% else %}{{ cl.result_count }}{% endif %} {% translate "в очереди" %}</span>
       </section>
       {% if cl.result_count %}
         {% include "admin/catalog/includes/km_changelist_search_panel.html" %}
@@ -39,6 +39,19 @@
   {% if review_snapshot %}<input type="hidden" name="review_snapshot" value="{{ review_snapshot }}">{% endif %}
   <div class="col-12 p-0">
     <div class="place-admin-dashboard km-admin-root km-moderation-workspace">
+      {% if specialist_revisions %}
+        <section class="card card-body" aria-labelledby="specialist-revision-heading">
+          <h2 id="specialist-revision-heading" class="h5">{% translate "Правки опубликованных анкет" %}</h2>
+          <ul class="list-unstyled mb-0">
+            {% for revision in specialist_revisions %}
+              <li class="py-2">
+                <a href="{% url 'admin:catalog_specialist_profile_revision' revision.specialist_id %}">{{ revision.specialist.name }}</a>
+                <span class="text-muted ml-2">{{ revision.submitted_at|date:"d.m.Y H:i" }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
       {% if cl.result_count %}
         {% if action_form and actions_on_top and cl.show_admin_actions %}
           <div class="place-admin-dashboard__native-actions km-place-native-actions" aria-hidden="true">{% admin_actions %}</div>

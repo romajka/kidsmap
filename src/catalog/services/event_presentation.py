@@ -72,9 +72,11 @@ def _registration_url(event):
 
 def registration(event):
     method = event.registration_method
-    labels = {'phone': contact_copy('Позвонить', 'Zəng etmək', 'Call'),
-        'whatsapp': contact_copy('Записаться в WhatsApp', 'WhatsApp ilə yazılmaq', 'Register via WhatsApp'),
-        'link': contact_copy('Записаться', 'Qeydiyyatdan keçmək', 'Register')}
+    labels = {
+        'phone': contact_copy('Позвонить', 'Zəng et', 'Call'),
+        'whatsapp': 'WhatsApp',
+        'link': contact_copy('Записаться', 'Qeydiyyat', 'Register'),
+    }
     return {'url': _registration_url(event), 'label': labels.get(method, ''), 'kind': method}
 
 

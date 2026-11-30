@@ -10,10 +10,18 @@
     <div class="km-pstack__deck">
       {% for item in hero_gallery_photos %}
       <a class="km-pstack__card" href="{{ item.image_url }}" data-km-pstack-card data-index="{{ forloop.counter0 }}" style="--i:{{ forloop.counter0 }}" draggable="false">
+        {% if forloop.first %}
         <img src="{{ item.image_responsive_url|default:item.image_url }}"
-          {% if item.image_srcset %}srcset="{{ item.image_srcset }}" sizes="(max-width: 760px) 86vw, 460px" width="{{ item.image_width }}" height="{{ item.image_height }}"{% endif %}
-          alt="{{ item.label }}" draggable="false" decoding="async"
-          {% if forloop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+          {% if item.image_srcset %}srcset="{{ item.image_srcset }}" sizes="{{ hero_main_sizes }}" width="{{ item.image_width }}" height="{{ item.image_height }}"{% endif %}
+          alt="{{ item.label }}" draggable="false" decoding="async" fetchpriority="high">
+        {% else %}
+        {% with preview=item.image_preview_url|default:item.image_url %}
+        <img {% if forloop.counter <= 4 %}src="{{ preview }}"{% else %}data-stack-preview="{{ preview }}"{% endif %}
+          data-stack-src="{{ item.image_responsive_url|default:item.image_url }}"
+          {% if item.image_srcset %}data-stack-srcset="{{ item.image_srcset }}" sizes="{{ hero_main_sizes }}" width="{{ item.image_width }}" height="{{ item.image_height }}"{% endif %}
+          alt="{{ item.label }}" draggable="false" decoding="async" fetchpriority="low">
+        {% endwith %}
+        {% endif %}
       </a>
       {% endfor %}
     </div>

@@ -28,7 +28,7 @@
   <script src="{% static 'js/specialists.js' %}?v=20261121_portrait" defer></script>
   <script src="{% static 'js/specialist_workspace.js' %}?v=20261118_profile_editor" defer></script>
   <script src="{% static 'js/specialist_locations.js' %}?v=20261104_specialist_flow" defer></script>
-  <script src="{% static 'js/specialist_recovery.js' %}?v=20261121_lesson_pricing" defer></script>
+  <script src="{% static 'js/specialist_recovery.js' %}?v=20261129_recovery" defer></script>
   <script src="{% static 'js/specialist_documents.js' %}?v=20261104" defer></script>
   <link rel="stylesheet" href="{% static 'css/components/specialist_documents.css' %}?v=20261104" />
   {% if is_proposal and profile_subject == 'self' %}
@@ -60,7 +60,12 @@
     {% if is_proposal and not specialist %}{% include "includes/specialist_journey.html" with step=3 %}{% endif %}
     {% if can_manage_specialist %}{% include "pages/includes/specialist_inbox_link.html" with person=specialist css_class="km-back-pill" only %}{% endif %}
     <h1>{% if specialist %}{% trans 'Редактировать профиль' %}{% else %}{% trans 'Анкета специалиста' %}{% endif %}</h1>
-    <p class="km-workspace-subtitle">{% if CURRENT_LANGUAGE == 'az' %}Qaralamanı saxlayıb sonra davam edə bilərsiniz. Profil KidsMap təsdiqindən sonra kataloqda görünəcək.{% elif CURRENT_LANGUAGE == 'en' %}Save a draft and come back later. Your profile appears in the catalog after KidsMap approves it.{% else %}Можно сохранить черновик и вернуться позже. Анкета появится в каталоге после одобрения KidsMap.{% endif %}</p>
+    <p class="km-workspace-subtitle">
+      {% if CURRENT_LANGUAGE == 'az' %}Qaralamanı saxlayıb sonra davam edə bilərsiniz.{% elif CURRENT_LANGUAGE == 'en' %}Save a draft and come back later.{% else %}Можно сохранить черновик и вернуться позже.{% endif %}
+      {% if specialist.status != 'published' or not specialist.is_active %}
+        {% if CURRENT_LANGUAGE == 'az' %}Profil KidsMap təsdiqindən sonra kataloqda görünəcək.{% elif CURRENT_LANGUAGE == 'en' %}Your profile appears in the catalog after KidsMap approves it.{% else %}Анкета появится в каталоге после одобрения KidsMap.{% endif %}
+      {% endif %}
+    </p>
     <p class="km-field-legend">{% include "pages/includes/specialist_field_badge.html" %} <span>{% if CURRENT_LANGUAGE == 'az' %}anketi göndərmək üçün{% elif CURRENT_LANGUAGE == 'en' %}to submit the profile{% else %}для отправки анкеты{% endif %}</span> {% include "pages/includes/specialist_field_badge.html" with recommended=True %} <span>{% if CURRENT_LANGUAGE == 'az' %}valideynlərə seçim etməkdə kömək edir{% elif CURRENT_LANGUAGE == 'en' %}helps parents choose a specialist{% else %}поможет родителям выбрать специалиста{% endif %}</span></p>
   </header>
 
@@ -83,7 +88,15 @@
     {% endif %}
     {% if draft_key %}<input type="hidden" name="draft_key" value="{{ draft_key }}"><input type="hidden" name="draft_version" value="{{ draft_version }}">{% endif %}
     <div class="spec-save-state" role="status" aria-live="polite" data-specialist-save-status data-error="{% trans 'Изменения не сохранены. Проверьте ошибки.' %}" data-local="{% if is_proposal and profile_subject == 'self' %}{% if CURRENT_LANGUAGE == 'az' %}Dəyişikliklər var. Faylları və göstərmə seçiminizi saxlamaq üçün qaralamanı saxlayın.{% elif CURRENT_LANGUAGE == 'en' %}You have unsaved changes. Save the draft to keep your files and sharing choices.{% else %}Есть изменения. Сохраните черновик, чтобы сохранить файлы и разрешения на показ.{% endif %}{% else %}{% trans 'Есть несохранённые изменения. Копия ввода сохранена только в этом браузере.' %}{% endif %}" data-dirty="{% trans 'Есть несохранённые изменения' %}" data-saving="{% trans 'Сохранение… Дождитесь ответа сервера.' %}">{% if server_saved_at %}{% trans 'Сохранено на сервере' %}: {{ server_saved_at }}{% else %}{% trans 'Анкета ещё не сохранена' %}{% endif %}</div>
-    {% if specialist.status == 'published' %}<p class="org-alert org-alert--warning">{% trans 'Сохранение черновика или отправка изменений снимает этот профиль с публикации до следующей проверки KidsMap.' %}</p>{% endif %}
+    {% include "pages/includes/specialist_profile_revision_status.html" with person=specialist revision=profile_revision only %}
+    {% if revision_base_changed %}
+      <div class="org-alert org-alert--warning">
+        <label>
+          <input type="checkbox" name="confirm_live_changes"{% if form.data.confirm_live_changes == 'on' %} checked{% endif %}>
+          {% if CURRENT_LANGUAGE == 'az' %}Qaralama hazırlandıqdan sonra dərc olunmuş profil yenilənib. Anketi yoxladım və bu versiyanı yoxlamaya göndərmək istəyirəm.{% elif CURRENT_LANGUAGE == 'en' %}The published profile changed after this draft was saved. I have checked the form and want to submit this version for review.{% else %}Опубликованный профиль изменился после сохранения черновика. Я проверил поля и хочу отправить эту версию на модерацию.{% endif %}
+        </label>
+      </div>
+    {% endif %}
     <div class="spec-recovery" data-specialist-recovery hidden><p data-recovery-description data-same="{% trans 'Есть несохранённая копия в этом браузере. Сравните её с данными сервера перед восстановлением.' %}" data-conflict="{% trans 'Данные сервера изменились. Локальную копию нельзя восстановить поверх новой версии. Скопируйте нужный текст и обновите форму.' %}"></p><ul data-recovery-diff></ul><button type="button" class="btn-secondary" data-recovery-restore>{% trans 'Восстановить ввод' %}</button><button type="button" class="btn-secondary" data-recovery-discard>{% trans 'Удалить локальную копию' %}</button></div>
 
     {% if specialist %}<input type="hidden" name="expected_updated_at" value="{{ profile_version }}">{% endif %}
@@ -591,7 +604,7 @@
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">school</span>
-                    <strong>{% if CURRENT_LANGUAGE == "az" %}Təhsil, kurslar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Education & certificates{% else %}Образование, курсы и сертификаты{% endif %}</strong>
+                    <label for="{{ form.education_az.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}Təhsil, kurslar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Education & certificates{% else %}Образование, курсы и сертификаты{% endif %}</strong></label>
                   </div>
                   <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}Ali məktəb, fakültə, ixtisasartırma kursları{% elif CURRENT_LANGUAGE == "en" %}University, degree, certified trainings{% else %}ВУЗ, факультет, специальность, курсы повышения квалификации{% endif %}</small>
                   {{ form.education_az }}
@@ -601,7 +614,7 @@
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">work</span>
-                    <strong>{% if CURRENT_LANGUAGE == "az" %}İş təcrübəsi və metodikalar{% elif CURRENT_LANGUAGE == "en" %}Work experience & methods{% else %}Опыт работы и практика{% endif %}</strong>
+                    <label for="{{ form.experience_info_az.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}İş təcrübəsi və metodikalar{% elif CURRENT_LANGUAGE == "en" %}Work experience & methods{% else %}Опыт работы и практика{% endif %}</strong></label>
                   </div>
                   <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}İşlədiyi yerlər, metodlar və əsas yanaşmalar{% elif CURRENT_LANGUAGE == "en" %}Key practice places, methods, specialization{% else %}Места работы, специализация, ключевые методики{% endif %}</small>
                   {{ form.experience_info_az }}
@@ -622,7 +635,7 @@
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">school</span>
-                    <strong>{% if CURRENT_LANGUAGE == "az" %}Təhsil, kurslar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Education & certificates{% else %}Образование, курсы и сертификаты{% endif %}</strong>
+                    <label for="{{ form.education_ru.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}Təhsil, kurslar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Education & certificates{% else %}Образование, курсы и сертификаты{% endif %}</strong></label>
                   </div>
                   <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}Ali məktəb, fakültə, ixtisasartırma kursları{% elif CURRENT_LANGUAGE == "en" %}University, degree, certified trainings{% else %}ВУЗ, факультет, специальность, курсы повышения квалификации{% endif %}</small>
                   {{ form.education_ru }}
@@ -632,7 +645,7 @@
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">work</span>
-                    <strong>{% if CURRENT_LANGUAGE == "az" %}İş təcrübəsi və metodikalar{% elif CURRENT_LANGUAGE == "en" %}Work experience & methods{% else %}Опыт работы и практика{% endif %}</strong>
+                    <label for="{{ form.experience_info_ru.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}İş təcrübəsi və metodikalar{% elif CURRENT_LANGUAGE == "en" %}Work experience & methods{% else %}Опыт работы и практика{% endif %}</strong></label>
                   </div>
                   <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}İşlədiyi yerlər, metodlar və əsas yanaşmalar{% elif CURRENT_LANGUAGE == "en" %}Key practice places, methods, specialization{% else %}Места работы, специализация, ключевые методики{% endif %}</small>
                   {{ form.experience_info_ru }}
@@ -653,7 +666,7 @@
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">school</span>
-                    <strong>{% if CURRENT_LANGUAGE == "az" %}Təhsil, kurslar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Education & certificates{% else %}Образование, курсы и сертификаты{% endif %}</strong>
+                    <label for="{{ form.education_en.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}Təhsil, kurslar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Education & certificates{% else %}Образование, курсы и сертификаты{% endif %}</strong></label>
                   </div>
                   <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}Ali məktəb, fakültə, ixtisasartırma kursları{% elif CURRENT_LANGUAGE == "en" %}University, degree, certified trainings{% else %}ВУЗ, факультет, специальность, курсы повышения квалификации{% endif %}</small>
                   {{ form.education_en }}
@@ -663,7 +676,7 @@
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">work</span>
-                    <strong>{% if CURRENT_LANGUAGE == "az" %}İş təcrübəsi və metodikalar{% elif CURRENT_LANGUAGE == "en" %}Work experience & methods{% else %}Опыт работы и практика{% endif %}</strong>
+                    <label for="{{ form.experience_info_en.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}İş təcrübəsi və metodikalar{% elif CURRENT_LANGUAGE == "en" %}Work experience & methods{% else %}Опыт работы и практика{% endif %}</strong></label>
                   </div>
                   <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}İşlədiyi yerlər, metodlar və əsas yanaşmalar{% elif CURRENT_LANGUAGE == "en" %}Key practice places, methods, specialization{% else %}Места работы, специализация, ключевые методики{% endif %}</small>
                   {{ form.experience_info_en }}

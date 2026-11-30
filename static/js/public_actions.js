@@ -412,10 +412,10 @@
           targets.forEach(function (el, idx) {
             el.classList.add("reveal-item");
             el.style.setProperty("--reveal-order", String(idx % 8));
-            if (el.getBoundingClientRect().top <= window.innerHeight * 1.05) {
-              el.classList.add("is-visible");
-            }
           });
+          const cutoff = window.innerHeight * 1.05;
+          const visible = targets.filter(el => el.getBoundingClientRect().top <= cutoff);
+          visible.forEach(el => el.classList.add("is-visible"));
 
           const observer = new IntersectionObserver(
             function (entries, obs) {
