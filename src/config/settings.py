@@ -583,5 +583,5 @@ STORAGES = {
     },
 }
 if HAS_WHITENOISE and not DEBUG and not TESTING:
-    STORAGES["staticfiles"]["BACKEND"] = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    STORAGES["staticfiles"]["BACKEND"] = "config.static_styles.PublicStaticFilesStorage"
     WHITENOISE_MAX_AGE = 31536000

@@ -1,0 +1,61 @@
+from gzip import decompress
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from django.core.management import call_command
+from django.templatetags.static import static
+from django.test import SimpleTestCase, override_settings
+
+
+class PublicStaticStylesTests(SimpleTestCase):
+    def test_collectstatic_minifies_public_css_before_hashing(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "sources"
+            static_root = root / "collected"
+            public = source / "css/pages/example.css"
+            admin = source / "admin/css/example.css"
+            svg = source / "css/illustration.svg"
+            for path in (public, admin):
+                path.parent.mkdir(parents=True)
+
+            selector = 'form :is(input[type=text], input[type="url"], input[type=email])'
+            styles = (
+                f"/*! License */\n/* Readable source comment. */\n{selector} {{ min-height: 44px; }}\n"
+                + "".join(
+                    f'.demo-{index} {{\n    width: calc(100% - 2px);\n    background: url("../illustration.svg");\n}}\n'
+                    for index in range(24)
+                )
+            )
+            public.write_bytes(styles.encode())
+            admin.write_bytes(b'.dashboard { color: green; }\n')
+            svg.write_bytes(b'<svg xmlns="http://www.w3.org/2000/svg"/>')
+
+            with override_settings(
+                DEBUG=False,
+                STATICFILES_DIRS=[source],
+                STATICFILES_FINDERS=["django.contrib.staticfiles.finders.FileSystemFinder"],
+                STATIC_ROOT=static_root,
+                STORAGES={"staticfiles": {"BACKEND": "config.static_styles.PublicStaticFilesStorage"}},
+            ):
+                call_command("collectstatic", interactive=False, verbosity=0)
+                stylesheet_url = static("css/pages/example.css")
+                style_path = static_root / stylesheet_url.removeprefix("/static/")
+                collected = style_path.read_bytes()
+                svg_path = static("css/illustration.svg").removeprefix("/static/css/")
+                admin_path = static_root / static("admin/css/example.css").removeprefix("/static/")
+
+                self.assertNotEqual(stylesheet_url, "/static/css/pages/example.css")
+                self.assertLess(len(collected), len(styles.encode()))
+                self.assertIn(b"/*! License */", collected)
+                self.assertNotIn(b"Readable source comment", collected)
+                self.assertIn(b"calc(100% - 2px)", collected)
+                self.assertIn(selector.replace(", ", ",").encode(), collected)
+                self.assertIn(f'url("../{svg_path}")'.encode(), collected)
+                self.assertEqual(decompress(style_path.with_suffix(".css.gz").read_bytes()), collected)
+                self.assertEqual(public.read_bytes(), styles.encode())
+                self.assertEqual(admin_path.read_bytes(), admin.read_bytes())
+
+                call_command("collectstatic", interactive=False, verbosity=0)
+                self.assertEqual(static("css/pages/example.css"), stylesheet_url)
+                self.assertEqual(style_path.read_bytes(), collected)

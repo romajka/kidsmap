@@ -1,0 +1,25 @@
+from django.core.files.base import ContentFile
+from rcssmin import cssmin
+from whitenoise.storage import CompressedManifestStaticFilesStorage
+
+
+class _MinifiedCSS:
+    def __init__(self, content):
+        self.content = content
+
+    def open(self, name):
+        return ContentFile(self.content, name=name)
+
+
+class PublicStaticFilesStorage(CompressedManifestStaticFilesStorage):
+    def post_process(self, paths, dry_run=False, **options):
+        if not dry_run:
+            # Feed smaller CSS to Django before URL rewriting and hashing.
+            paths = paths.copy()
+            for name, (storage, path) in paths.items():
+                if name.startswith("css/") and name.endswith(".css"):
+                    with storage.open(path) as source:
+                        content = cssmin(source.read().decode("utf-8"), keep_bang_comments=True)
+                    paths[name] = (_MinifiedCSS(content.encode("utf-8")), path)
+
+        return super().post_process(paths, dry_run=dry_run, **options)

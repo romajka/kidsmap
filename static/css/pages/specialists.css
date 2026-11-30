@@ -4128,7 +4128,8 @@ body.km-filter-lock {
   .km-mobile-submit-bar .btn-save-draft,
   .km-mobile-submit-bar .btn-submit { justify-content: center; min-height: 48px; margin: 0; }
   .km-specialist-owner-form :is(.btn-save-draft, .btn-submit, .km-format-card, .owner-specialist-chip, .km-lang-pill, .km-photo-upload-btn, .km-btn-copy-wa) { min-height: 44px; }
-  .km-specialist-owner-form :is(input.field, select.field, input[type=text], input[type=tel], input[type=url], input[type=email], input[type=number], select) { min-height: 44px; }
+  /* Quote url so the CSS minifier preserves the attribute selector inside :is(). */
+  .km-specialist-owner-form :is(input.field, select.field, input[type=text], input[type=tel], input[type="url"], input[type=email], input[type=number], select) { min-height: 44px; }
   .km-specialist-owner-form .km-owner-toc-list a { display: flex; align-items: center; min-height: 44px; }
   .km-specialist-owner-form .km-input-addon-group input,
   .km-specialist-owner-form input.field { min-height: 44px !important; }
