@@ -126,7 +126,7 @@ class PublicResponsePerformanceTests(TestCase):
         for url, styles in (
             (reverse("home"), SHARED_FILTER_STYLES),
             (reverse("place_list"), CATALOG_FILTER_STYLES),
-            (self.place.get_absolute_url(), SHARED_FILTER_STYLES),
+            (self.place.get_absolute_url(), NATIVE_FIELD_STYLES),
         ):
             with self.subTest(url=url):
                 response = self.client.get(url)
@@ -136,12 +136,12 @@ class PublicResponsePerformanceTests(TestCase):
         routes = ("account_login", "account_register", "password_reset")
         for name in routes:
             with self.subTest(route=name):
-                self.assert_entry_form_cascade(self.client.get(reverse(name)), SHARED_FILTER_STYLES, entry_css)
+                self.assert_entry_form_cascade(self.client.get(reverse(name)), NATIVE_FIELD_STYLES, entry_css)
 
         SiteSettings.objects.filter(pk=self.cfg.pk).update(specialists_section_enabled=True)
         self.client.force_login(get_user_model().objects.create_user(username="entry-form-editor"))
         self.assert_entry_form_cascade(
-            self.client.get(reverse("specialist_workspace_proposal")), SHARED_FILTER_STYLES, entry_css,
+            self.client.get(reverse("specialist_workspace_proposal")), NATIVE_FIELD_STYLES, entry_css,
         )
 
         shared_source = Path(finders.find(SHARED_FILTER_STYLES.removeprefix("/static/"))).read_text(encoding="utf-8")
@@ -153,7 +153,7 @@ class PublicResponsePerformanceTests(TestCase):
             events_section_enabled=True, specialists_section_enabled=True,
         )
         for route, stylesheet in (
-            ("home", SHARED_FILTER_STYLES), ("faq_page", SHARED_FILTER_STYLES),
+            ("home", SHARED_FILTER_STYLES), ("faq_page", NATIVE_FIELD_STYLES),
             ("events_landing", NATIVE_FIELD_STYLES), ("specialist_list", RANGE_FILTER_STYLES),
             ("place_list", CATALOG_FILTER_STYLES), ("place_new", SHARED_FILTER_STYLES),
         ):
@@ -161,6 +161,11 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(reverse(route))
                 for candidate in (SHARED_FILTER_STYLES, NATIVE_FIELD_STYLES, RANGE_FILTER_STYLES, CATALOG_FILTER_STYLES):
                     self.assertContains(response, candidate, count=int(candidate == stylesheet))
+
+        self.client.force_login(get_user_model().objects.create_user(username="place-picker-styles"))
+        editor = self.client.get(reverse("owner_place_create"), {"type": "permanent", "fresh": "1"})
+        self.assertContains(editor, SHARED_FILTER_STYLES, count=1)
+        self.assertNotContains(editor, NATIVE_FIELD_STYLES)
 
         for stylesheet, has_ranges, has_catalog_controls in (
             (SHARED_FILTER_STYLES, False, False),
@@ -284,8 +289,8 @@ class PublicResponsePerformanceTests(TestCase):
             (reverse("place_list"), CATALOG_FILTER_STYLES),
             (reverse("place_new"), SHARED_FILTER_STYLES),
             (reverse("place_list") + "?q=empty-place-card-fixture", CATALOG_FILTER_STYLES),
-            (self.place.get_absolute_url(), SHARED_FILTER_STYLES),
-            (reverse("account_favorites"), SHARED_FILTER_STYLES),
+            (self.place.get_absolute_url(), NATIVE_FIELD_STYLES),
+            (reverse("account_favorites"), NATIVE_FIELD_STYLES),
         )
         for url, styles in card_pages:
             with self.subTest(url=url):
@@ -302,6 +307,10 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertIn(".card.place-card .card-contact-toggle:hover", layout)
         self.assertIn("--pc-perf", layout)
         self.assertNotIn(".card.place-card .card-contact-toggle:hover", shared)
+        controls = Path(finders.find(SHARED_FILTER_STYLES.removeprefix("/static/"))).read_text(encoding="utf-8")
+        cards = Path(finders.find(card_styles[1].removeprefix("/static/"))).read_text(encoding="utf-8")
+        self.assertNotIn(".card-go-arrow", controls)
+        self.assertIn(".card-go-arrow", cards)
 
         for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
             with self.subTest(name=name):

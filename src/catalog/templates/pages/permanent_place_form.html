@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static %}
+{% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% endblock %}
 {% block title %}{{ form.wizard_copy.title }} | KidsMap{% endblock %}
 {% block owner_tariff_styles %}<link rel="stylesheet" href="{% static 'css/pages/legacy_owner_tariffs.css' %}" />{% endblock %}
 {% block extra_head %}

@@ -515,31 +515,6 @@ html body :is(.filters, .km-filters-panel):not(#kmc-a) legend:has(> .material-sy
   margin: 0 0 8px !important;
 }
 
-/* "Ətraflı ›": chevron on the text's centre line, nudges on hover. */
-html body .card-go-btn:not(#kmc-a) {
-  align-items: center !important;
-}
-
-html body .card-go-btn:not(#kmc-a) .card-go-arrow {
-  display: inline-flex !important;
-  align-items: center !important;
-  line-height: 0 !important;
-  margin-left: 2px !important;
-  transform: none !important;
-  vertical-align: middle !important;
-  transition: transform 0.3s var(--kmc-spring) !important;
-}
-
-html body .card-go-btn:not(#kmc-a) .card-go-arrow svg {
-  display: block !important;
-  width: 16px !important;
-  height: 16px !important;
-}
-
-html body .card-go-btn:not(#kmc-a):hover .card-go-arrow {
-  transform: translateX(3px) !important;
-}
-
 /* Rating stars: same size in every pill, active one just tilts. */
 html body .rating-filter-pill:not(#kmc-a):not(#kmc-b) .rating-star-icon {
   width: 16px !important;
@@ -551,7 +526,7 @@ html body .rating-filter-pill:not(#kmc-a):not(#kmc-b) .rating-star-icon {
 /* ============ Reduced motion ============ */
 
 @media (prefers-reduced-motion: reduce) {
-  html body:not(#kmc-a) :is(.kmr, .kmr *, .km-pop, .km-pop *, .km-seg-ind, .rating-filter-pill, .rating-filter-pill *, .event-type-option, .results-view-btn, .km-btn-apply, .km-btn-reset, .km-ico-reset, .card-go-arrow, .mobile-search-filter__count, .km-badge-count, .mobile-active-chip, .kmr__bubble) {
+  html body:not(#kmc-a) :is(.kmr, .kmr *, .km-pop, .km-pop *, .km-seg-ind, .rating-filter-pill, .rating-filter-pill *, .event-type-option, .results-view-btn, .km-btn-apply, .km-btn-reset, .km-ico-reset, .mobile-search-filter__count, .km-badge-count, .mobile-active-chip, .kmr__bubble) {
     animation: none !important;
     transition: none !important;
   }
