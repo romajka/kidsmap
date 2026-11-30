@@ -1,11 +1,10 @@
 {% extends "base.html" %}
 {% block navigation_motion %}<style>@view-transition{navigation:none}</style>{% endblock %}
 {% load i18n static %}
-{% get_current_language as CURRENT_LANGUAGE %}
 
-{% block title %}{% if specialist %}{% if CURRENT_LANGUAGE == "az" %}Profili redaktə et{% elif CURRENT_LANGUAGE == "en" %}Edit profile{% else %}Редактировать профиль{% endif %}{% else %}{% if CURRENT_LANGUAGE == "az" %}Mütəxəssis profili əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add specialist profile{% else %}Добавить профиль специалиста{% endif %}{% endif %} | KidsMap{% endblock %}
-{% block title_plain %}{% if CURRENT_LANGUAGE == "az" %}Pedaqoqlar və mütəxəssislər{% elif CURRENT_LANGUAGE == "en" %}Educators and Specialists{% else %}Педагоги и специалисты{% endif %} | KidsMap{% endblock %}
-{% block title_plain_twitter %}{% if CURRENT_LANGUAGE == "az" %}Pedaqoqlar və mütəxəssislər{% elif CURRENT_LANGUAGE == "en" %}Educators and Specialists{% else %}Педагоги и специалисты{% endif %} | KidsMap{% endblock %}
+{% block title %}{% if specialist %}{% translate "Редактировать профиль" context "owner specialist form" %}{% else %}{% translate "Добавить профиль специалиста" context "owner specialist form" %}{% endif %} | KidsMap{% endblock %}
+{% block title_plain %}{% translate "Педагоги и специалисты" context "owner specialist form" %} | KidsMap{% endblock %}
+{% block title_plain_twitter %}{% translate "Педагоги и специалисты" context "owner specialist form" %} | KidsMap{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block extra_head %}
   {{ block.super }}
@@ -55,18 +54,18 @@
   <header class="km-specialist-workspace-header">
     <a href="{% url 'account_dashboard' %}" class="km-back-pill">
       <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
-      <span>{% if CURRENT_LANGUAGE == "az" %}Kabinetə qayıt{% elif CURRENT_LANGUAGE == "en" %}Back to dashboard{% else %}В кабинет{% endif %}</span>
+      <span>{% translate "В кабинет" context "owner specialist form" %}</span>
     </a>
     {% if is_proposal and not specialist %}{% include "includes/specialist_journey.html" with step=3 %}{% endif %}
     {% if can_manage_specialist %}{% include "pages/includes/specialist_inbox_link.html" with person=specialist css_class="km-back-pill" only %}{% endif %}
     <h1>{% if specialist %}{% trans 'Редактировать профиль' %}{% else %}{% trans 'Анкета специалиста' %}{% endif %}</h1>
     <p class="km-workspace-subtitle">
-      {% if CURRENT_LANGUAGE == 'az' %}Qaralamanı saxlayıb sonra davam edə bilərsiniz.{% elif CURRENT_LANGUAGE == 'en' %}Save a draft and come back later.{% else %}Можно сохранить черновик и вернуться позже.{% endif %}
+      {% translate "Можно сохранить черновик и вернуться позже." context "owner specialist form" %}
       {% if specialist.status != 'published' or not specialist.is_active %}
-        {% if CURRENT_LANGUAGE == 'az' %}Profil KidsMap təsdiqindən sonra kataloqda görünəcək.{% elif CURRENT_LANGUAGE == 'en' %}Your profile appears in the catalog after KidsMap approves it.{% else %}Анкета появится в каталоге после одобрения KidsMap.{% endif %}
+        {% translate "Анкета появится в каталоге после одобрения KidsMap." context "owner specialist form" %}
       {% endif %}
     </p>
-    <p class="km-field-legend">{% include "pages/includes/specialist_field_badge.html" %} <span>{% if CURRENT_LANGUAGE == 'az' %}anketi göndərmək üçün{% elif CURRENT_LANGUAGE == 'en' %}to submit the profile{% else %}для отправки анкеты{% endif %}</span> {% include "pages/includes/specialist_field_badge.html" with recommended=True %} <span>{% if CURRENT_LANGUAGE == 'az' %}valideynlərə seçim etməkdə kömək edir{% elif CURRENT_LANGUAGE == 'en' %}helps parents choose a specialist{% else %}поможет родителям выбрать специалиста{% endif %}</span></p>
+    <p class="km-field-legend">{% include "pages/includes/specialist_field_badge.html" %} <span>{% translate "для отправки анкеты" context "owner specialist form" %}</span> {% include "pages/includes/specialist_field_badge.html" with recommended=True %} <span>{% translate "поможет родителям выбрать специалиста" context "owner specialist form" %}</span></p>
   </header>
 
   <form
@@ -76,8 +75,8 @@
     data-loading-form
     novalidate
     id="specialist-create-form"
-    data-required-label="{% if CURRENT_LANGUAGE == 'az' %}Mütləq{% elif CURRENT_LANGUAGE == 'en' %}Required{% else %}Обязательно{% endif %}"
-    data-complete-label="{% if CURRENT_LANGUAGE == 'az' %}Doldurulub{% elif CURRENT_LANGUAGE == 'en' %}Complete{% else %}Заполнено{% endif %}"
+    data-required-label="{% translate "Обязательно" context "owner specialist form" %}"
+    data-complete-label="{% translate "Заполнено" context "owner specialist form" %}"
     data-has-errors="{{ form.errors|yesno:'true,false' }}" data-recovery-actor="{{ recovery_actor }}" data-recovery-entity="{{ recovery_entity }}" data-recovery-version="{{ recovery_version }}" data-recovery-server-version="{{ recovery_server_version }}" data-server-saved-at="{{ server_saved_at|date:'c' }}"
     data-specialist-id="{% if specialist %}{{ specialist.pk }}{% else %}new{% endif %}"
   >
@@ -87,13 +86,13 @@
       {% if profile_subject == 'other' %}<p class="sw-help">{% trans 'Предложение профиля другого специалиста' %}</p>{% endif %}
     {% endif %}
     {% if draft_key %}<input type="hidden" name="draft_key" value="{{ draft_key }}"><input type="hidden" name="draft_version" value="{{ draft_version }}">{% endif %}
-    <div class="spec-save-state" role="status" aria-live="polite" data-specialist-save-status data-error="{% trans 'Изменения не сохранены. Проверьте ошибки.' %}" data-local="{% if is_proposal and profile_subject == 'self' %}{% if CURRENT_LANGUAGE == 'az' %}Dəyişikliklər var. Faylları və göstərmə seçiminizi saxlamaq üçün qaralamanı saxlayın.{% elif CURRENT_LANGUAGE == 'en' %}You have unsaved changes. Save the draft to keep your files and sharing choices.{% else %}Есть изменения. Сохраните черновик, чтобы сохранить файлы и разрешения на показ.{% endif %}{% else %}{% trans 'Есть несохранённые изменения. Копия ввода сохранена только в этом браузере.' %}{% endif %}" data-dirty="{% trans 'Есть несохранённые изменения' %}" data-saving="{% trans 'Сохранение… Дождитесь ответа сервера.' %}">{% if server_saved_at %}{% trans 'Сохранено на сервере' %}: {{ server_saved_at }}{% else %}{% trans 'Анкета ещё не сохранена' %}{% endif %}</div>
+    <div class="spec-save-state" role="status" aria-live="polite" data-specialist-save-status data-error="{% trans 'Изменения не сохранены. Проверьте ошибки.' %}" data-local="{% if is_proposal and profile_subject == 'self' %}{% translate "Есть изменения. Сохраните черновик, чтобы сохранить файлы и разрешения на показ." context "owner specialist form" %}{% else %}{% trans 'Есть несохранённые изменения. Копия ввода сохранена только в этом браузере.' %}{% endif %}" data-dirty="{% trans 'Есть несохранённые изменения' %}" data-saving="{% trans 'Сохранение… Дождитесь ответа сервера.' %}">{% if server_saved_at %}{% trans 'Сохранено на сервере' %}: {{ server_saved_at }}{% else %}{% trans 'Анкета ещё не сохранена' %}{% endif %}</div>
     {% include "pages/includes/specialist_profile_revision_status.html" with person=specialist revision=profile_revision only %}
     {% if revision_base_changed %}
       <div class="org-alert org-alert--warning">
         <label>
           <input type="checkbox" name="confirm_live_changes"{% if form.data.confirm_live_changes == 'on' %} checked{% endif %}>
-          {% if CURRENT_LANGUAGE == 'az' %}Qaralama hazırlandıqdan sonra dərc olunmuş profil yenilənib. Anketi yoxladım və bu versiyanı yoxlamaya göndərmək istəyirəm.{% elif CURRENT_LANGUAGE == 'en' %}The published profile changed after this draft was saved. I have checked the form and want to submit this version for review.{% else %}Опубликованный профиль изменился после сохранения черновика. Я проверил поля и хочу отправить эту версию на модерацию.{% endif %}
+          {% translate "Опубликованный профиль изменился после сохранения черновика. Я проверил поля и хочу отправить эту версию на модерацию." context "owner specialist form" %}
         </label>
       </div>
     {% endif %}
@@ -113,13 +112,13 @@
           <span class="material-symbols-rounded" style="color:#dc2626; font-size:28px;" aria-hidden="true">cancel</span>
           <div>
             <h3 style="margin:0 0 6px 0; color:#991b1b; font-size:1.1rem; font-weight:700;">
-              {% if CURRENT_LANGUAGE == 'az' %}Profil moderator tərəfindən rədd edilib{% elif CURRENT_LANGUAGE == 'en' %}Profile was rejected by moderator{% else %}Анкета специалиста отклонена модератором{% endif %}
+              {% translate "Анкета специалиста отклонена модератором" context "owner specialist form" %}
             </h3>
             {% if specialist.rejection_reason %}
               <blockquote style="margin:0 0 8px 0; padding:8px 12px; background:#fff; border-left:3px solid #dc2626; border-radius:6px; color:#450a0a; font-style:italic;">«{{ specialist.rejection_reason }}»</blockquote>
             {% endif %}
             <p style="margin:0; font-size:0.9rem; color:#7f1d1d;">
-              {% if CURRENT_LANGUAGE == 'az' %}Zəhmət olmasa, qeyd olunan iradları aradan qaldırın və yenidən göndərin.{% elif CURRENT_LANGUAGE == 'en' %}Please address the moderator notes above and resubmit.{% else %}Пожалуйста, исправьте указанные замечания и отправьте анкету на повторную проверку.{% endif %}
+              {% translate "Пожалуйста, исправьте указанные замечания и отправьте анкету на повторную проверку." context "owner specialist form" %}
             </p>
           </div>
         </div>
@@ -130,10 +129,10 @@
           <span class="material-symbols-rounded" style="color:#d97706; font-size:28px;" aria-hidden="true">hourglass_top</span>
           <div>
             <h3 style="margin:0 0 4px 0; color:#92400e; font-size:1.05rem; font-weight:700;">
-              {% if CURRENT_LANGUAGE == 'az' %}Profil yoxlanılır{% elif CURRENT_LANGUAGE == 'en' %}Profile under review{% else %}Анкета проверяется модератором{% endif %}
+              {% translate "Анкета проверяется модератором" context "owner specialist form" %}
             </h3>
             <p style="margin:0; font-size:0.9rem; color:#78350f;">
-              {% if CURRENT_LANGUAGE == 'az' %}Profil yoxlanılmasını gözləyir.{% elif CURRENT_LANGUAGE == 'en' %}The profile is awaiting review.{% else %}Профиль ожидает проверки.{% endif %}
+              {% translate "Профиль ожидает проверки." context "owner specialist form" %}
             </p>
           </div>
         </div>
@@ -144,9 +143,9 @@
       <div class="km-editor-errors">
         {% include "includes/form_error_summary.html" with form=form locations=locations %}
         {% if qualification_formset.total_error_count %}
-          <a class="km-form-error-summary__link" href="#km-sec-documents">{% if CURRENT_LANGUAGE == 'az' %}Sənədlərdəki xətaları yoxlayın{% elif CURRENT_LANGUAGE == 'en' %}Review the document errors{% else %}Проверьте ошибки в документах{% endif %}</a>
+          <a class="km-form-error-summary__link" href="#km-sec-documents">{% translate "Проверьте ошибки в документах" context "owner specialist form" %}</a>
         {% endif %}
-        <button type="button" class="km-first-error" data-first-error {% if locations.total_error_count %}data-location-error{% endif %} hidden>{% if CURRENT_LANGUAGE == 'az' %}İlk xətaya keç{% elif CURRENT_LANGUAGE == 'en' %}Go to first field to fix{% else %}Перейти к первому полю с ошибкой{% endif %}</button>
+        <button type="button" class="km-first-error" data-first-error {% if locations.total_error_count %}data-location-error{% endif %} hidden>{% translate "Перейти к первому полю с ошибкой" context "owner specialist form" %}</button>
       </div>
     {% endif %}
 
@@ -155,52 +154,52 @@
       <aside class="km-specialist-left-sidebar" data-km-sticky-nav>
         <details class="km-owner-nav-card km-section-navigation">
           <summary class="km-owner-nav-head">
-            <span class="km-owner-nav-title">{% if CURRENT_LANGUAGE == 'az' %}Anket bölmələri{% elif CURRENT_LANGUAGE == 'en' %}Form sections{% else %}Разделы анкеты{% endif %}</span>
+            <span class="km-owner-nav-title">{% translate "Разделы анкеты" context "owner specialist form" %}</span>
             <span class="km-nav-completion" data-req-progress-card hidden>
-              {% if CURRENT_LANGUAGE == 'az' %}Məcburi{% elif CURRENT_LANGUAGE == 'en' %}Required{% else %}Обязательные{% endif %} <strong data-req-badge></strong>
+              {% translate "Обязательные" context "owner specialist form" %} <strong data-req-badge></strong>
             </span>
           </summary>
           <ul class="km-owner-toc-list">
             <li>
               <a href="#km-sec-basic" class="km-owner-toc-link is-active" data-toc-target="km-sec-basic">
                 <span class="toc-num">01</span>
-                <span class="toc-label">{% if CURRENT_LANGUAGE == "az" %}Şəxsi məlumatlar{% elif CURRENT_LANGUAGE == "en" %}Personal info{% else %}Личные данные{% endif %}</span>
+                <span class="toc-label">{% translate "Личные данные" context "owner specialist form" %}</span>
                 <span class="toc-status" data-sec-status="km-sec-basic"><span class="toc-req-dot">*</span></span>
               </a>
             </li>
             <li>
               <a href="#km-sec-directions" class="km-owner-toc-link" data-toc-target="km-sec-directions">
                 <span class="toc-num">02</span>
-                <span class="toc-label">{% if CURRENT_LANGUAGE == "az" %}Fəaliyyət və dillər{% elif CURRENT_LANGUAGE == "en" %}Specializations{% else %}Чем вы занимаетесь?{% endif %}</span>
+                <span class="toc-label">{% translate "Чем вы занимаетесь?" context "owner specialist form" %}</span>
                 <span class="toc-status" data-sec-status="km-sec-directions"><span class="toc-req-dot">*</span></span>
               </a>
             </li>
             <li>
               <a href="#km-sec-format-places" class="km-owner-toc-link" data-toc-target="km-sec-format-places">
                 <span class="toc-num">03</span>
-                <span class="toc-label">{% if CURRENT_LANGUAGE == "az" %}Format və yerlər{% elif CURRENT_LANGUAGE == "en" %}Format & places{% else %}Формат и места работы{% endif %}</span>
+                <span class="toc-label">{% translate "Формат и места работы" context "owner specialist form" %}</span>
                 <span class="toc-status" data-sec-status="km-sec-format-places"><span class="toc-req-dot">*</span></span>
               </a>
             </li>
             <li>
               <a href="#km-sec-pricing-contacts" class="km-owner-toc-link" data-toc-target="km-sec-pricing-contacts">
                 <span class="toc-num">04</span>
-                <span class="toc-label">{% if CURRENT_LANGUAGE == "az" %}Qiymət və əlaqə{% elif CURRENT_LANGUAGE == "en" %}Price & contacts{% else %}Стоимость и контакты{% endif %}</span>
+                <span class="toc-label">{% translate "Стоимость и контакты" context "owner specialist form" %}</span>
                 <span class="toc-status" data-sec-status="km-sec-pricing-contacts"><span class="toc-req-dot">*</span></span>
               </a>
             </li>
             <li>
               <a href="#km-sec-bio-experience" class="km-owner-toc-link" data-toc-target="km-sec-bio-experience">
                 <span class="toc-num">05</span>
-                <span class="toc-label">{% if CURRENT_LANGUAGE == "az" %}Təsvir və təcrübə{% elif CURRENT_LANGUAGE == "en" %}Bio & experience{% else %}Описание и опыт{% endif %}</span>
+                <span class="toc-label">{% translate "Описание и опыт" context "owner specialist form" %}</span>
                 <span class="toc-status" data-sec-status="km-sec-bio-experience"><span class="toc-req-dot">*</span></span>
               </a>
             </li>
             {% if not is_proposal or profile_subject == 'self' %}<li>
               <a href="#km-sec-documents" class="km-owner-toc-link" data-toc-target="km-sec-documents">
                 <span class="toc-num">06</span>
-                <span class="toc-label">{% if CURRENT_LANGUAGE == "az" %}Diplomlar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Diplomas and certificates{% else %}Дипломы и сертификаты{% endif %}</span>
-                <span class="toc-status toc-status--opt" data-sec-status="km-sec-documents"><small>{% if CURRENT_LANGUAGE == 'az' %}Tövsiyə olunur{% elif CURRENT_LANGUAGE == 'en' %}Recommended{% else %}Желательно{% endif %}</small></span>
+                <span class="toc-label">{% translate "Дипломы и сертификаты" context "owner specialist form" %}</span>
+                <span class="toc-status toc-status--opt" data-sec-status="km-sec-documents"><small>{% translate "Желательно" context "owner specialist form" %}</small></span>
               </a>
             </li>{% endif %}
           </ul>
@@ -208,7 +207,7 @@
 
         </details>
 
-        <p class="km-nav-validation" data-req-invalid hidden>{% if CURRENT_LANGUAGE == 'az' %}Daxil etdiyiniz dəyərləri və aralıqları yoxlayın.{% elif CURRENT_LANGUAGE == 'en' %}Check the values and ranges you entered.{% else %}Проверьте введённые значения и диапазоны.{% endif %}</p>
+        <p class="km-nav-validation" data-req-invalid hidden>{% translate "Проверьте введённые значения и диапазоны." context "owner specialist form" %}</p>
         {% if practice_history %}
           <div class="km-owner-nav-card km-sidebar-hint-card">
             <h4><span class="material-symbols-rounded">history</span> {% trans 'История мест практики' %}</h4>
@@ -230,7 +229,7 @@
           <div class="km-step-header">
             <div class="km-section-title-wrap">
               <span class="km-section-num-pill">1</span>
-              <h2><span class="material-symbols-rounded" aria-hidden="true">person</span> {% if CURRENT_LANGUAGE == "az" %}Şəxsi məlumatlar{% elif CURRENT_LANGUAGE == "en" %}Personal info{% else %}Личные данные{% endif %}</h2>
+              <h2><span class="material-symbols-rounded" aria-hidden="true">person</span> {% translate "Личные данные" context "owner specialist form" %}</h2>
             </div>
           </div>
 
@@ -238,31 +237,31 @@
             <div class="km-profile-name">
               <label class="km-input-wrapper">
                 <span class="km-label-text">
-                  {% if CURRENT_LANGUAGE == "az" %}Ad və soyad{% elif CURRENT_LANGUAGE == "en" %}Full name{% else %}Имя и фамилия{% endif %}
-                  <span class="km-req-badge"><strong class="km-required" aria-hidden="true">*</strong> {% if CURRENT_LANGUAGE == "az" %}Mütləq{% elif CURRENT_LANGUAGE == "en" %}Required{% else %}Обязательно{% endif %}</span>
+                  {% translate "Имя и фамилия" context "owner specialist form" %}
+                  <span class="km-req-badge"><strong class="km-required" aria-hidden="true">*</strong> {% translate "Обязательно" context "owner specialist form" %}</span>
                 </span>
                 {{ form.name }}
-                {% if is_proposal and profile_subject == 'self' and form.name.value %}<small class="helptext">{% if CURRENT_LANGUAGE == 'az' %}Valideynlər bu adı görəcəklər. Yazılışını dəyişə bilərsiniz.{% elif CURRENT_LANGUAGE == 'en' %}Parents will see this name. You can change its spelling.{% else %}Родители увидят это имя. Написание можно изменить.{% endif %}</small>{% endif %}
+                {% if is_proposal and profile_subject == 'self' and form.name.value %}<small class="helptext">{% translate "Родители увидят это имя. Написание можно изменить." context "owner specialist form" %}</small>{% endif %}
                 {% for e in form.name.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
               </label>
 
             </div>
             {% include "pages/includes/specialist_portrait.html" %}
             <details class="km-profile-extras"{% if form.name_alt.errors or form.experience_years.errors %} open{% endif %}>
-              <summary>{% if CURRENT_LANGUAGE == "az" %}Adın yazılışı və iş stajı{% elif CURRENT_LANGUAGE == "en" %}Name spelling and experience{% else %}Написание имени и стаж{% endif %} <span class="km-rec-badge">{% if CURRENT_LANGUAGE == "az" %}Tövsiyə olunur{% elif CURRENT_LANGUAGE == "en" %}Recommended{% else %}Желательно{% endif %}</span></summary>
+              <summary>{% translate "Написание имени и стаж" context "owner specialist form" %} <span class="km-rec-badge">{% translate "Желательно" context "owner specialist form" %}</span></summary>
               <label class="km-input-wrapper">
-                <span class="km-label-text">{% if CURRENT_LANGUAGE == 'az' %}Adın başqa yazılışı{% elif CURRENT_LANGUAGE == 'en' %}Alternative spelling of your name{% else %}Другое написание имени{% endif %}</span>
+                <span class="km-label-text">{% translate "Другое написание имени" context "owner specialist form" %}</span>
                 {{ form.name_alt }}
                 {% for e in form.name_alt.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
               </label>
 
               <div class="km-owner-exp-box">
-                <label class="km-label-text" for="id_experience_years">{% if CURRENT_LANGUAGE == "az" %}İş stajı (tam il){% elif CURRENT_LANGUAGE == "en" %}Work experience (yrs){% else %}Стаж работы в полных годах{% endif %} <span class="km-rec-badge">{% if CURRENT_LANGUAGE == "az" %}Tövsiyə olunur{% elif CURRENT_LANGUAGE == "en" %}Recommended{% else %}Желательно{% endif %}</span></label>
+                <label class="km-label-text" for="id_experience_years">{% translate "Стаж работы в полных годах" context "owner specialist form" %} <span class="km-rec-badge">{% translate "Желательно" context "owner specialist form" %}</span></label>
                 <div class="km-input-affix km-input-affix--sm">
                   {{ form.experience_years }}
-                  <span class="km-affix-unit">{% if CURRENT_LANGUAGE == "az" %}il{% elif CURRENT_LANGUAGE == "en" %}yrs{% else %}лет{% endif %}</span>
+                  <span class="km-affix-unit">{% translate "лет" context "owner specialist form" %}</span>
                 </div>
-                <small class="helptext" id="id_experience_years_helptext">{% if CURRENT_LANGUAGE == "az" %}Boş — qeyd edilməyib, 0 — 1 ildən az təcrübə.{% elif CURRENT_LANGUAGE == "en" %}Empty — not specified, 0 — less than 1 yr.{% else %}Пусто — стаж не указан, 0 — менее 1 года.{% endif %}</small>
+                <small class="helptext" id="id_experience_years_helptext">{% translate "Пусто — стаж не указан, 0 — менее 1 года." context "owner specialist form" %}</small>
                 {% for e in form.experience_years.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
               </div>
 
@@ -275,24 +274,24 @@
           <div class="km-step-header">
             <div class="km-section-title-wrap">
               <span class="km-section-num-pill">2</span>
-              <h2><span class="material-symbols-rounded" aria-hidden="true">school</span> {% if CURRENT_LANGUAGE == "az" %}Nə ilə məşğulsunuz?{% elif CURRENT_LANGUAGE == "en" %}What do you do?{% else %}Чем вы занимаетесь?{% endif %}</h2>
+              <h2><span class="material-symbols-rounded" aria-hidden="true">school</span> {% translate "Чем вы занимаетесь?" context "owner specialist form section or action" %}</h2>
             </div>
-            <p class="km-step-desc">{% if CURRENT_LANGUAGE == 'az' %}Ən azı bir istiqamət və bir dərs dili seçin.{% elif CURRENT_LANGUAGE == 'en' %}Choose at least one specialty and one working language.{% else %}Выберите хотя бы одно направление и один язык занятий.{% endif %}</p>
+            <p class="km-step-desc">{% translate "Выберите хотя бы одно направление и один язык занятий." context "owner specialist form" %}</p>
           </div>
 
           {% if form.specializations.errors %}<div id="specialization-errors" role="alert">{% for e in form.specializations.errors %}<p class="auth-field-error">{{ e }}</p>{% endfor %}</div>{% endif %}
           <!-- Custom Multiselect Dropdown -->
           <div class="km-owner-spec-dropdown-wrapper">
             <label class="km-label-text" style="margin-bottom: 6px; display: block;">
-              {% if CURRENT_LANGUAGE == "az" %}Fəaliyyət istiqamətləri{% elif CURRENT_LANGUAGE == "en" %}Specializations{% else %}Направления деятельности{% endif %}
-              <span class="km-req-badge"><strong class="km-required" aria-hidden="true">*</strong> {% if CURRENT_LANGUAGE == "az" %}Mütləq{% elif CURRENT_LANGUAGE == "en" %}Required{% else %}Обязательно{% endif %}</span>
+              {% translate "Направления деятельности" context "owner specialist form" %}
+              <span class="km-req-badge"><strong class="km-required" aria-hidden="true">*</strong> {% translate "Обязательно" context "owner specialist form" %}</span>
             </label>
             <div class="km-owner-spec-dropdown" data-owner-spec-dropdown>
               <div class="km-owner-spec-dropdown-trigger" id="id_specializations" {% if form.specializations.errors %}aria-invalid="true" aria-describedby="specialization-errors"{% endif %} data-owner-spec-dropdown-trigger tabindex="0" role="combobox" aria-expanded="false" aria-label="{% trans 'Выбор направлений' %}">
                 <div class="trigger-icon"><span class="material-symbols-rounded" aria-hidden="true">school</span></div>
                 <div class="trigger-content">
                   <span class="trigger-placeholder" data-owner-spec-placeholder>
-                    {% if CURRENT_LANGUAGE == 'az' %}Kateqoriya seçin: repetitor, loqoped, psixoloq...{% elif CURRENT_LANGUAGE == 'en' %}Choose a category: tutor, speech therapist, psychologist...{% else %}Выберите категорию: репетитор, логопед, психолог...{% endif %}
+                    {% translate "Выберите категорию: репетитор, логопед, психолог..." context "owner specialist form" %}
                   </span>
                 </div>
                 <div class="trigger-badge-box">
@@ -304,8 +303,8 @@
               <div class="km-spec-backdrop" data-spec-backdrop hidden></div>
               <div class="km-owner-spec-dropdown-panel" data-owner-spec-dropdown-panel hidden>
                 <div class="km-spec-sheet-head">
-                  <strong>{% if CURRENT_LANGUAGE == "az" %}Fəaliyyət istiqamətləri{% elif CURRENT_LANGUAGE == "en" %}Specializations{% else %}Направления деятельности{% endif %}</strong>
-                  <button type="button" class="km-spec-sheet-close" data-spec-close aria-label="{% if CURRENT_LANGUAGE == "az" %}Bağla{% elif CURRENT_LANGUAGE == "en" %}Close{% else %}Закрыть{% endif %}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                  <strong>{% translate "Направления деятельности" context "owner specialist form" %}</strong>
+                  <button type="button" class="km-spec-sheet-close" data-spec-close aria-label="{% translate "Закрыть" context "owner specialist form" %}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                 </div>
                 <!-- Quick Search -->
                 <div class="owner-specialist-search-box">
@@ -314,7 +313,7 @@
                   <input
                     type="search"
                     class="field spec-search-input"
-                    placeholder="{% if CURRENT_LANGUAGE == 'az' %}İstiqamət axtarışı (məs.: loqoped, psixoloq)...{% elif CURRENT_LANGUAGE == 'en' %}Search direction (e.g. speech therapist)...{% else %}Поиск направления (например: логопед, психолог)...{% endif %}"
+                    placeholder="{% translate "Поиск направления (например: логопед, психолог)..." context "owner specialist form" %}"
                     id="specialist-search" data-spec-search
                     autocomplete="off"
                   >
@@ -349,8 +348,8 @@
                       {% endfor %}
                       <div class="owner-spec-no-results" data-spec-no-results hidden>
                         <span class="material-symbols-rounded" aria-hidden="true">search</span>
-                        <p>{% if CURRENT_LANGUAGE == "az" %}Axtarış üzrə istiqamət tapılmadı.{% elif CURRENT_LANGUAGE == "en" %}No directions found matching your query.{% else %}По вашему запросу направлений не найдено.{% endif %}</p>
-                        <button type="button" class="km-spec-suggest-query" data-spec-suggest-query data-template="{% if CURRENT_LANGUAGE == "az" %}«%s» təklif edin{% elif CURRENT_LANGUAGE == "en" %}Suggest “%s”{% else %}Предложить «%s»{% endif %}"></button>
+                        <p>{% translate "По вашему запросу направлений не найдено." context "owner specialist form" %}</p>
+                        <button type="button" class="km-spec-suggest-query" data-spec-suggest-query data-template="{% translate "Предложить «%s»" context "owner specialist form" %}"></button>
                       </div>
                     </div>
                   {% else %}
@@ -366,14 +365,14 @@
                   <div class="km-spec-suggest{% if form.requested_specialization.value %} is-open{% endif %}" data-spec-suggest>
                     <div class="km-spec-suggest__intro">
                       <span class="km-spec-suggest__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-                      <span><strong>{% if CURRENT_LANGUAGE == "az" %}Sizin istiqamətiniz siyahıda yoxdur?{% elif CURRENT_LANGUAGE == "en" %}Your specialty is not on the list?{% else %}Нет вашего направления?{% endif %}</strong><small>{% if CURRENT_LANGUAGE == "az" %}Öz istiqamətinizi yazın: KidsMap yoxlayıb siyahıya əlavə edəcək.{% elif CURRENT_LANGUAGE == "en" %}Type it in: KidsMap will review it and add it to the list.{% else %}Напишите своё: KidsMap проверит и добавит его в список.{% endif %}</small></span>
-                      <button type="button" class="km-spec-suggest__open" data-spec-suggest-open>{% if CURRENT_LANGUAGE == "az" %}Özünüzünkünü təklif edin{% elif CURRENT_LANGUAGE == "en" %}Suggest your own{% else %}Предложить своё{% endif %}</button>
+                      <span><strong>{% translate "Нет вашего направления?" context "owner specialist form" %}</strong><small>{% translate "Напишите своё: KidsMap проверит и добавит его в список." context "owner specialist form" %}</small></span>
+                      <button type="button" class="km-spec-suggest__open" data-spec-suggest-open>{% translate "Предложить своё" context "owner specialist form" %}</button>
                     </div>
                     <div class="km-spec-suggest__form" data-spec-suggest-form>
-                      <label for="{{ form.requested_specialization.id_for_label }}">{% if CURRENT_LANGUAGE == "az" %}İstiqamətinizin adı{% elif CURRENT_LANGUAGE == "en" %}Name of your specialty{% else %}Как называется ваше направление{% endif %}</label>
+                      <label for="{{ form.requested_specialization.id_for_label }}">{% translate "Как называется ваше направление" context "owner specialist form" %}</label>
                       <div class="km-spec-suggest__row">
                         {{ form.requested_specialization }}
-                        <button type="button" class="km-spec-suggest__save" data-spec-suggest-save>{% if CURRENT_LANGUAGE == "az" %}Əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add{% else %}Добавить{% endif %}</button>
+                        <button type="button" class="km-spec-suggest__save" data-spec-suggest-save>{% translate "Добавить" context "owner specialist form" %}</button>
                       </div>
                       {% for e in form.requested_specialization.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
                     </div>
@@ -381,8 +380,8 @@
                 </div>
 
                 <div class="km-dropdown-bottom-bar">
-                  <button type="button" class="btn-clear-selection" data-clear-specs>{% if CURRENT_LANGUAGE == "az" %}Hamısını sil{% elif CURRENT_LANGUAGE == "en" %}Clear all{% else %}Очистить всё{% endif %}</button>
-                  <button type="button" class="btn-dropdown-done" data-owner-spec-dropdown-done>{% if CURRENT_LANGUAGE == "az" %}Hazırdır{% elif CURRENT_LANGUAGE == "en" %}Done{% else %}Готово{% endif %} ✓<span class="btn-dropdown-done__count" data-spec-done-count hidden></span></button>
+                  <button type="button" class="btn-clear-selection" data-clear-specs>{% translate "Очистить всё" context "owner specialist form" %}</button>
+                  <button type="button" class="btn-dropdown-done" data-owner-spec-dropdown-done>{% translate "Готово" context "owner specialist form" %} ✓<span class="btn-dropdown-done__count" data-spec-done-count hidden></span></button>
                 </div>
               </div>
             </div>
@@ -390,7 +389,7 @@
             <!-- Selected chips bar -->
             <div class="owner-specialist-selected-bar" data-owner-selected-specs data-remove-label="{% trans 'Убрать направление' %}" hidden>
               <div class="selected-bar-header">
-                <span class="selected-bar-title">{% if CURRENT_LANGUAGE == "az" %}Kateqoriyalar və fənlər{% elif CURRENT_LANGUAGE == "en" %}Categories and subjects{% else %}Категории и предметы{% endif %} (<span aria-live="polite" data-selected-count>0</span>):</span>
+                <span class="selected-bar-title">{% translate "Категории и предметы" context "owner specialist form" %} (<span aria-live="polite" data-selected-count>0</span>):</span>
               </div>
               <div class="selected-chips-container" data-selected-chips></div>
             </div>
@@ -401,26 +400,26 @@
           <!-- Languages -->
           <div class="owner-specialist-lang-section">
             <span class="km-label-text">
-              {% if CURRENT_LANGUAGE == "az" %}İş dilləri{% elif CURRENT_LANGUAGE == "en" %}Work languages{% else %}Языки работы{% endif %}
-              <span class="km-req-badge"><strong class="km-required" aria-hidden="true">*</strong> {% if CURRENT_LANGUAGE == "az" %}Mütləq{% elif CURRENT_LANGUAGE == "en" %}Required{% else %}Обязательно{% endif %}</span>
+              {% translate "Языки работы" context "owner specialist form" %}
+              <span class="km-req-badge"><strong class="km-required" aria-hidden="true">*</strong> {% translate "Обязательно" context "owner specialist form" %}</span>
             </span>
             <div class="owner-specialist-lang-chips">
-              <label class="owner-specialist-chip">{{ form.language_az }} <span class="chip-content"><strong class="chip-title">{% if CURRENT_LANGUAGE == "az" %}Azərbaycanca (AZ){% elif CURRENT_LANGUAGE == "en" %}Azerbaijani (AZ){% else %}Азербайджанский (AZ){% endif %}</strong></span></label>
-              <label class="owner-specialist-chip">{{ form.language_ru }} <span class="chip-content"><strong class="chip-title">{% if CURRENT_LANGUAGE == "az" %}Rusca (RU){% elif CURRENT_LANGUAGE == "en" %}Russian (RU){% else %}Русский (RU){% endif %}</strong></span></label>
-              <label class="owner-specialist-chip">{{ form.language_en }} <span class="chip-content"><strong class="chip-title">{% if CURRENT_LANGUAGE == "az" %}İngiliscə (EN){% elif CURRENT_LANGUAGE == "en" %}English (EN){% else %}Английский (EN){% endif %}</strong></span></label>
+              <label class="owner-specialist-chip">{{ form.language_az }} <span class="chip-content"><strong class="chip-title">{% translate "Азербайджанский (AZ)" context "owner specialist form" %}</strong></span></label>
+              <label class="owner-specialist-chip">{{ form.language_ru }} <span class="chip-content"><strong class="chip-title">{% translate "Русский (RU)" context "owner specialist form" %}</strong></span></label>
+              <label class="owner-specialist-chip">{{ form.language_en }} <span class="chip-content"><strong class="chip-title">{% translate "Английский (EN)" context "owner specialist form" %}</strong></span></label>
             </div>
             {% for e in form.language_az.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
           </div>
           <!-- Child Age Grid -->
           <div class="owner-event-grid km-owner-age-grid">
             <label class="km-input-wrapper">
-              <span class="km-label-text">{% if CURRENT_LANGUAGE == "az" %}Uşaq yaşı (min, il){% elif CURRENT_LANGUAGE == "en" %}Child age from (yrs){% else %}Возраст детей от, лет{% endif %} <span class="km-rec-badge">{% if CURRENT_LANGUAGE == "az" %}Tövsiyə olunur{% elif CURRENT_LANGUAGE == "en" %}Recommended{% else %}Желательно{% endif %}</span></span>
+              <span class="km-label-text">{% translate "Возраст детей от, лет" context "owner specialist form" %} <span class="km-rec-badge">{% translate "Желательно" context "owner specialist form" %}</span></span>
               {{ form.age_from }}
               {% for e in form.age_from.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
             </label>
 
             <label class="km-input-wrapper">
-              <span class="km-label-text">{% if CURRENT_LANGUAGE == "az" %}Uşaq yaşı (max, il){% elif CURRENT_LANGUAGE == "en" %}Child age to (yrs){% else %}Возраст детей до, лет{% endif %} {% include "pages/includes/specialist_field_badge.html" with recommended=True %}</span>
+              <span class="km-label-text">{% translate "Возраст детей до, лет" context "owner specialist form" %} {% include "pages/includes/specialist_field_badge.html" with recommended=True %}</span>
               {{ form.age_to }}
               {% for e in form.age_to.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
             </label>
@@ -433,12 +432,12 @@
           <div class="km-step-header">
             <div class="km-section-title-wrap">
               <span class="km-section-num-pill">3</span>
-              <h2><span class="material-symbols-rounded" aria-hidden="true">home_work</span> {% if CURRENT_LANGUAGE == "az" %}Format və qəbul yerləri{% elif CURRENT_LANGUAGE == "en" %}Format and session places{% else %}Формат и места работы{% endif %}</h2>
+              <h2><span class="material-symbols-rounded" aria-hidden="true">home_work</span> {% translate "Формат и места работы" context "owner specialist form section or action" %}</h2>
             </div>
           </div>
           <fieldset class="km-session-formats" id="id_session_formats" aria-describedby="km-format-help{% if form.session_formats.errors %} km-format-errors{% endif %}">
-            <legend>{% if CURRENT_LANGUAGE == "az" %}Dərsləri və ya konsultasiyaları harada keçirirsiniz?{% elif CURRENT_LANGUAGE == "en" %}Where do you hold lessons or consultations?{% else %}Где вы проводите занятия или консультации?{% endif %} {% include "pages/includes/specialist_field_badge.html" %}</legend>
-            <p class="helptext" id="km-format-help">{% if CURRENT_LANGUAGE == "az" %}Bir neçə variant seçə bilərsiniz.{% elif CURRENT_LANGUAGE == "en" %}You can select more than one.{% else %}Можно выбрать несколько вариантов.{% endif %}</p>
+            <legend>{% translate "Где вы проводите занятия или консультации?" context "owner specialist form" %} {% include "pages/includes/specialist_field_badge.html" %}</legend>
+            <p class="helptext" id="km-format-help">{% translate "Можно выбрать несколько вариантов." context "owner specialist form" %}</p>
             <div class="km-format-choices">
               {% for choice in form.session_formats %}
                 <label class="km-format-choice">
@@ -446,11 +445,11 @@
                   <span class="km-format-icon material-symbols-rounded" aria-hidden="true">{% if choice.data.value == 'online' %}videocam{% elif choice.data.value == 'office' %}apartment{% else %}home_pin{% endif %}</span>
                   <span class="km-format-name">
                   {% if choice.data.value == 'online' %}
-                    {% if CURRENT_LANGUAGE == "az" %}Onlayn{% elif CURRENT_LANGUAGE == "en" %}Online{% else %}Онлайн{% endif %}
+                    {% translate "Онлайн" context "owner specialist form" %}
                   {% elif choice.data.value == 'office' %}
-                    {% if CURRENT_LANGUAGE == "az" %}Öz ünvanımda və ya mərkəzdə qəbul edirəm{% elif CURRENT_LANGUAGE == "en" %}At my location or a centre{% else %}Принимаю у себя или в центре{% endif %}
+                    {% translate "Принимаю у себя или в центре" context "owner specialist form" %}
                   {% else %}
-                    {% if CURRENT_LANGUAGE == "az" %}Ailənin ünvanına gedirəm{% elif CURRENT_LANGUAGE == "en" %}I visit families at home{% else %}Выезжаю к семье{% endif %}
+                    {% translate "Выезжаю к семье" context "owner specialist form" %}
                   {% endif %}
                   </span>
                 </label>
@@ -461,8 +460,8 @@
 
           <fieldset id="spec-location-block" class="km-location-box" data-owner-location-block aria-labelledby="km-office-heading">
             <div class="km-location-header">
-              <h3 id="km-office-heading"><span class="material-symbols-rounded" aria-hidden="true">apartment</span> {% if CURRENT_LANGUAGE == "az" %}Əyani qəbul ünvanı{% elif CURRENT_LANGUAGE == "en" %}In-person location{% else %}Места работы и очного приёма{% endif %} {% include "pages/includes/specialist_field_badge.html" %}</h3>
-              <p class="helptext">{% if CURRENT_LANGUAGE == "az" %}Ailələrin gəldiyi mərkəzi və ya ünvanı göstərin.{% elif CURRENT_LANGUAGE == "en" %}Add the centre or address where families come to see you.{% else %}Укажите центр или адрес, куда семьи приходят к вам.{% endif %}</p>
+              <h3 id="km-office-heading"><span class="material-symbols-rounded" aria-hidden="true">apartment</span> {% translate "Места работы и очного приёма" context "owner specialist form" %} {% include "pages/includes/specialist_field_badge.html" %}</h3>
+              <p class="helptext">{% translate "Укажите центр или адрес, куда семьи приходят к вам." context "owner specialist form" %}</p>
             </div>
 
             {% if locations %}{% include 'pages/includes/specialist_locations.html' %}{% endif %}
@@ -475,9 +474,9 @@
           <div class="km-step-header">
             <div class="km-section-title-wrap">
               <span class="km-section-num-pill">4</span>
-              <h2><span class="material-symbols-rounded" aria-hidden="true">payments</span> {% if CURRENT_LANGUAGE == "az" %}Əlaqə və qiymət{% elif CURRENT_LANGUAGE == "en" %}Contact details and price{% else %}Контакты и стоимость{% endif %}</h2>
+              <h2><span class="material-symbols-rounded" aria-hidden="true">payments</span> {% translate "Контакты и стоимость" context "owner specialist form" %}</h2>
             </div>
-            <p class="km-step-desc">{% if CURRENT_LANGUAGE == 'az' %}Qeydiyyat üçün telefon və ya WhatsApp nömrəsini, dərsin növünü və bir dərsin qiymətini göstərin.{% elif CURRENT_LANGUAGE == 'en' %}Enter a phone or WhatsApp number for bookings, the lesson type and the price of one lesson.{% else %}Укажите телефон или WhatsApp для записи, тип занятия и цену за одно занятие.{% endif %}</p>
+            <p class="km-step-desc">{% translate "Укажите телефон или WhatsApp для записи, тип занятия и цену за одно занятие." context "owner specialist form" %}</p>
           </div>
 
           <div class="km-pricing-contacts-panel">
@@ -486,18 +485,18 @@
               <div class="km-pc-section-head km-pc-section-head--with-tip">
                 <div class="km-pc-head-left">
                   <span class="material-symbols-rounded km-pc-head-icon" aria-hidden="true">contact_phone</span>
-                  <span class="km-pc-head-title">{% if CURRENT_LANGUAGE == "az" %}Valideynlərlə əlaqə vasitələri{% elif CURRENT_LANGUAGE == "en" %}Contact channels for parents{% else %}Контакты для записи родителей{% endif %} <span class="km-req-badge"><strong class="km-required" aria-hidden="true">*</strong> {% if CURRENT_LANGUAGE == "az" %}Mütləq{% elif CURRENT_LANGUAGE == "en" %}Required{% else %}Обязательно{% endif %}</span></span>
+                  <span class="km-pc-head-title">{% translate "Контакты для записи родителей" context "owner specialist form" %} <span class="km-req-badge"><strong class="km-required" aria-hidden="true">*</strong> {% translate "Обязательно" context "owner specialist form" %}</span></span>
                 </div>
               </div>
 
               <div class="km-contacts-grid">
                 <!-- Телефон -->
                 <div class="km-pc-field">
-                  <label for="{{ form.phone.id_for_label }}" class="km-pc-label">{% if CURRENT_LANGUAGE == "az" %}Əsas telefon nömrəsi{% elif CURRENT_LANGUAGE == "en" %}Primary phone{% else %}Телефон для родителей{% endif %}</label>
+                  <label for="{{ form.phone.id_for_label }}" class="km-pc-label">{% translate "Телефон для родителей" context "owner specialist form" %}</label>
                   <div class="km-input-addon-group">
                     {{ form.phone }}
                   </div>
-                  {% if account_phone_for_public_profile %}<button type="button" class="km-account-phone-button" data-account-phone="{{ account_phone_for_public_profile }}" hidden>{% if CURRENT_LANGUAGE == 'az' %}Hesabımdakı nömrəni valideynlərə göstər{% elif CURRENT_LANGUAGE == 'en' %}Use my account number as my public phone{% else %}Использовать номер аккаунта для связи с родителями{% endif %}</button>{% endif %}
+                  {% if account_phone_for_public_profile %}<button type="button" class="km-account-phone-button" data-account-phone="{{ account_phone_for_public_profile }}" hidden>{% translate "Использовать номер аккаунта для связи с родителями" context "owner specialist form" %}</button>{% endif %}
                   {% for e in form.phone.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
                 </div>
 
@@ -516,7 +515,7 @@
                   </div>
                   <label class="km-same-wa-label" for="spec_owner_wa_same">
                     <input type="checkbox" id="spec_owner_wa_same" data-wa-same>
-                    <span>{% if CURRENT_LANGUAGE == "az" %}WhatsApp əsas telefonla eynidir{% elif CURRENT_LANGUAGE == "en" %}WhatsApp matches phone number{% else %}WhatsApp совпадает с основным телефоном{% endif %}</span>
+                    <span>{% translate "WhatsApp совпадает с основным телефоном" context "owner specialist form" %}</span>
                   </label>
                   {% for e in form.whatsapp.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
                 </div>
@@ -536,7 +535,7 @@
                 <!-- Website -->
                 <div class="km-pc-field">
                   <label for="{{ form.website.id_for_label }}" class="km-pc-label">
-                    <span class="material-symbols-rounded km-addon-web-glyph" aria-hidden="true">language</span> {% if CURRENT_LANGUAGE == "az" %}Veb-sayt / Portfel{% elif CURRENT_LANGUAGE == "en" %}Website / Portfolio{% else %}Сайт или портфолио{% endif %}
+                    <span class="material-symbols-rounded km-addon-web-glyph" aria-hidden="true">language</span> {% translate "Сайт или портфолио" context "owner specialist form" %}
                   </label>
                   <div class="km-input-addon-group">
                     <span class="km-addon-badge km-addon-badge--web">https://</span>
@@ -553,7 +552,7 @@
               <div class="km-pc-section-head">
                 <div class="km-pc-head-left">
                   <span class="material-symbols-rounded km-pc-head-icon" aria-hidden="true">sell</span>
-                  <span class="km-pc-head-title">{% if CURRENT_LANGUAGE == "az" %}Dərslərin qiyməti{% elif CURRENT_LANGUAGE == "en" %}Lesson prices{% else %}Стоимость занятий{% endif %}</span>
+                  <span class="km-pc-head-title">{% translate "Стоимость занятий" context "owner specialist form" %}</span>
                 </div>
               </div>
               {% include "pages/includes/specialist_pricing_fields.html" with form=form show_duration=True %}
@@ -567,10 +566,10 @@
           <div class="km-step-header">
             <div class="km-section-title-wrap">
               <span class="km-section-num-pill">5</span>
-              <h2><span class="material-symbols-rounded" aria-hidden="true">description</span> {% if CURRENT_LANGUAGE == "az" %}Təsvir və təcrübə{% elif CURRENT_LANGUAGE == "en" %}Bio & experience{% else %}Описание и опыт работы{% endif %} {% include "pages/includes/specialist_field_badge.html" %}</h2>
+              <h2><span class="material-symbols-rounded" aria-hidden="true">description</span> {% translate "Описание и опыт работы" context "owner specialist form" %} {% include "pages/includes/specialist_field_badge.html" %}</h2>
             </div>
-            <p class="km-step-desc" data-bio-general-hint>{% if CURRENT_LANGUAGE == 'az' %}Kimlərlə işlədiyinizi və görüşün necə keçdiyini yazın. Bir dil kifayətdir.{% elif CURRENT_LANGUAGE == 'en' %}Describe whom you work with and what a session is like. One language is enough.{% else %}Расскажите, с кем вы работаете и как проходит занятие. Достаточно описания на одном языке.{% endif %}</p>
-            <p class="km-step-desc" data-bio-teacher-hint hidden>{% if CURRENT_LANGUAGE == 'az' %}Hansı siniflərlə işləyirsiniz və şagirdlər hansı bacarıqları qazanır? Dərsinizdən bir nümunə verin. Bir dil kifayətdir.{% elif CURRENT_LANGUAGE == 'en' %}Which grades do you teach and what will pupils learn? Give an example from a lesson. One language is enough.{% else %}С какими классами вы работаете и чему учите? Приведите пример занятия. Достаточно описания на одном языке.{% endif %}</p>
+            <p class="km-step-desc" data-bio-general-hint>{% translate "Расскажите, с кем вы работаете и как проходит занятие. Достаточно описания на одном языке." context "owner specialist form" %}</p>
+            <p class="km-step-desc" data-bio-teacher-hint hidden>{% translate "С какими классами вы работаете и чему учите? Приведите пример занятия. Достаточно описания на одном языке." context "owner specialist form" %}</p>
           </div>
 
           <div class="km-bio-section">
@@ -595,18 +594,18 @@
             <!-- Panel AZ -->
             <div class="owner-specialist-lang-panel is-active" data-owner-lang-panel="az">
               <label class="owner-event-full km-input-wrapper">
-                <span class="km-label-text">{% if CURRENT_LANGUAGE == "az" %}Azərbaycanca təsvir (bio){% elif CURRENT_LANGUAGE == "en" %}Bio in Azerbaijani{% else %}Описание на азербайджанском{% endif %}</span>
+                <span class="km-label-text">{% translate "Описание на азербайджанском" context "owner specialist form" %}</span>
                 {{ form.bio_az }}
                 {% for e in form.bio_az.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
               </label>
 
-              <details class="km-bio-optional"><summary>{% if CURRENT_LANGUAGE == 'az' %}Təhsil və iş təcrübəsi{% elif CURRENT_LANGUAGE == 'en' %}Education and experience{% else %}Образование и опыт{% endif %} {% include "pages/includes/specialist_field_badge.html" with recommended=True %}</summary><div class="km-owner-edu-cards-grid">
+              <details class="km-bio-optional"><summary>{% translate "Образование и опыт" context "owner specialist form" %} {% include "pages/includes/specialist_field_badge.html" with recommended=True %}</summary><div class="km-owner-edu-cards-grid">
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">school</span>
-                    <label for="{{ form.education_az.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}Təhsil, kurslar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Education & certificates{% else %}Образование, курсы и сертификаты{% endif %}</strong></label>
+                    <label for="{{ form.education_az.id_for_label }}"><strong>{% translate "Образование, курсы и сертификаты" context "owner specialist form" %}</strong></label>
                   </div>
-                  <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}Ali məktəb, fakültə, ixtisasartırma kursları{% elif CURRENT_LANGUAGE == "en" %}University, degree, certified trainings{% else %}ВУЗ, факультет, специальность, курсы повышения квалификации{% endif %}</small>
+                  <small class="km-edu-hint">{% translate "ВУЗ, факультет, специальность, курсы повышения квалификации" context "owner specialist form" %}</small>
                   {{ form.education_az }}
                   {% for e in form.education_az.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
                 </div>
@@ -614,9 +613,9 @@
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">work</span>
-                    <label for="{{ form.experience_info_az.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}İş təcrübəsi və metodikalar{% elif CURRENT_LANGUAGE == "en" %}Work experience & methods{% else %}Опыт работы и практика{% endif %}</strong></label>
+                    <label for="{{ form.experience_info_az.id_for_label }}"><strong>{% translate "Опыт работы и практика" context "owner specialist form" %}</strong></label>
                   </div>
-                  <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}İşlədiyi yerlər, metodlar və əsas yanaşmalar{% elif CURRENT_LANGUAGE == "en" %}Key practice places, methods, specialization{% else %}Места работы, специализация, ключевые методики{% endif %}</small>
+                  <small class="km-edu-hint">{% translate "Места работы, специализация, ключевые методики" context "owner specialist form" %}</small>
                   {{ form.experience_info_az }}
                   {% for e in form.experience_info_az.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
                 </div>
@@ -626,18 +625,18 @@
             <!-- Panel RU -->
             <div class="owner-specialist-lang-panel" data-owner-lang-panel="ru">
               <label class="owner-event-full km-input-wrapper">
-                <span class="km-label-text">{% if CURRENT_LANGUAGE == "az" %}Rusca təsvir (bio){% elif CURRENT_LANGUAGE == "en" %}Bio in Russian{% else %}Описание на русском{% endif %}</span>
+                <span class="km-label-text">{% translate "Описание на русском" context "owner specialist form" %}</span>
                 {{ form.bio_ru }}
                 {% for e in form.bio_ru.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
               </label>
 
-              <details class="km-bio-optional"><summary>{% if CURRENT_LANGUAGE == 'az' %}Təhsil və iş təcrübəsi{% elif CURRENT_LANGUAGE == 'en' %}Education and experience{% else %}Образование и опыт{% endif %} {% include "pages/includes/specialist_field_badge.html" with recommended=True %}</summary><div class="km-owner-edu-cards-grid">
+              <details class="km-bio-optional"><summary>{% translate "Образование и опыт" context "owner specialist form" %} {% include "pages/includes/specialist_field_badge.html" with recommended=True %}</summary><div class="km-owner-edu-cards-grid">
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">school</span>
-                    <label for="{{ form.education_ru.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}Təhsil, kurslar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Education & certificates{% else %}Образование, курсы и сертификаты{% endif %}</strong></label>
+                    <label for="{{ form.education_ru.id_for_label }}"><strong>{% translate "Образование, курсы и сертификаты" context "owner specialist form" %}</strong></label>
                   </div>
-                  <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}Ali məktəb, fakültə, ixtisasartırma kursları{% elif CURRENT_LANGUAGE == "en" %}University, degree, certified trainings{% else %}ВУЗ, факультет, специальность, курсы повышения квалификации{% endif %}</small>
+                  <small class="km-edu-hint">{% translate "ВУЗ, факультет, специальность, курсы повышения квалификации" context "owner specialist form" %}</small>
                   {{ form.education_ru }}
                   {% for e in form.education_ru.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
                 </div>
@@ -645,9 +644,9 @@
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">work</span>
-                    <label for="{{ form.experience_info_ru.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}İş təcrübəsi və metodikalar{% elif CURRENT_LANGUAGE == "en" %}Work experience & methods{% else %}Опыт работы и практика{% endif %}</strong></label>
+                    <label for="{{ form.experience_info_ru.id_for_label }}"><strong>{% translate "Опыт работы и практика" context "owner specialist form" %}</strong></label>
                   </div>
-                  <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}İşlədiyi yerlər, metodlar və əsas yanaşmalar{% elif CURRENT_LANGUAGE == "en" %}Key practice places, methods, specialization{% else %}Места работы, специализация, ключевые методики{% endif %}</small>
+                  <small class="km-edu-hint">{% translate "Места работы, специализация, ключевые методики" context "owner specialist form" %}</small>
                   {{ form.experience_info_ru }}
                   {% for e in form.experience_info_ru.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
                 </div>
@@ -657,18 +656,18 @@
             <!-- Panel EN -->
             <div class="owner-specialist-lang-panel" data-owner-lang-panel="en">
               <label class="owner-event-full km-input-wrapper">
-                <span class="km-label-text">{% if CURRENT_LANGUAGE == "az" %}İngiliscə təsvir (bio){% elif CURRENT_LANGUAGE == "en" %}Bio in English{% else %}Описание на английском{% endif %}</span>
+                <span class="km-label-text">{% translate "Описание на английском" context "owner specialist form" %}</span>
                 {{ form.bio_en }}
                 {% for e in form.bio_en.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
               </label>
 
-              <details class="km-bio-optional"><summary>{% if CURRENT_LANGUAGE == 'az' %}Təhsil və iş təcrübəsi{% elif CURRENT_LANGUAGE == 'en' %}Education and experience{% else %}Образование и опыт{% endif %} {% include "pages/includes/specialist_field_badge.html" with recommended=True %}</summary><div class="km-owner-edu-cards-grid">
+              <details class="km-bio-optional"><summary>{% translate "Образование и опыт" context "owner specialist form" %} {% include "pages/includes/specialist_field_badge.html" with recommended=True %}</summary><div class="km-owner-edu-cards-grid">
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">school</span>
-                    <label for="{{ form.education_en.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}Təhsil, kurslar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Education & certificates{% else %}Образование, курсы и сертификаты{% endif %}</strong></label>
+                    <label for="{{ form.education_en.id_for_label }}"><strong>{% translate "Образование, курсы и сертификаты" context "owner specialist form" %}</strong></label>
                   </div>
-                  <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}Ali məktəb, fakültə, ixtisasartırma kursları{% elif CURRENT_LANGUAGE == "en" %}University, degree, certified trainings{% else %}ВУЗ, факультет, специальность, курсы повышения квалификации{% endif %}</small>
+                  <small class="km-edu-hint">{% translate "ВУЗ, факультет, специальность, курсы повышения квалификации" context "owner specialist form" %}</small>
                   {{ form.education_en }}
                   {% for e in form.education_en.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
                 </div>
@@ -676,9 +675,9 @@
                 <div class="km-owner-edu-card">
                   <div class="km-edu-card-head">
                     <span class="material-symbols-rounded" aria-hidden="true">work</span>
-                    <label for="{{ form.experience_info_en.id_for_label }}"><strong>{% if CURRENT_LANGUAGE == "az" %}İş təcrübəsi və metodikalar{% elif CURRENT_LANGUAGE == "en" %}Work experience & methods{% else %}Опыт работы и практика{% endif %}</strong></label>
+                    <label for="{{ form.experience_info_en.id_for_label }}"><strong>{% translate "Опыт работы и практика" context "owner specialist form" %}</strong></label>
                   </div>
-                  <small class="km-edu-hint">{% if CURRENT_LANGUAGE == "az" %}İşlədiyi yerlər, metodlar və əsas yanaşmalar{% elif CURRENT_LANGUAGE == "en" %}Key practice places, methods, specialization{% else %}Места работы, специализация, ключевые методики{% endif %}</small>
+                  <small class="km-edu-hint">{% translate "Места работы, специализация, ключевые методики" context "owner specialist form" %}</small>
                   {{ form.experience_info_en }}
                   {% for e in form.experience_info_en.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
                 </div>
@@ -695,33 +694,33 @@
           <div class="km-step-header">
             <div class="km-section-title-wrap">
               <span class="km-section-num-pill">6</span>
-              <h2><span class="material-symbols-rounded" aria-hidden="true">workspace_premium</span> {% if CURRENT_LANGUAGE == "az" %}Diplomlar və sertifikatlar{% elif CURRENT_LANGUAGE == "en" %}Diplomas & certificates{% else %}Дипломы и подтверждение квалификации{% endif %}</h2>
+              <h2><span class="material-symbols-rounded" aria-hidden="true">workspace_premium</span> {% translate "Дипломы и подтверждение квалификации" context "owner specialist form" %}</h2>
               {% include "pages/includes/specialist_field_badge.html" with recommended=True %}
             </div>
-            <p class="km-step-desc">{% if CURRENT_LANGUAGE == "az" %}Yüklənən sənədlər əvvəlcə gizlidir. Hər birinin profildə göstərilməsinə özünüz qərar verirsiniz.{% elif CURRENT_LANGUAGE == "en" %}New files are private. You choose which documents to show in your profile.{% else %}После загрузки документы приватны. Вы сами выбираете, какие из них показать в профиле.{% endif %}</p>
+            <p class="km-step-desc">{% translate "После загрузки документы приватны. Вы сами выбираете, какие из них показать в профиле." context "owner specialist form" %}</p>
           </div>
 
           <div class="km-documents-block">
               {% if can_manage_specialist and specialist.pk %}
                 <a data-qualification-manage href="{% url 'specialist_workspace_certificates' specialist.pk %}">
-                  {% if CURRENT_LANGUAGE == 'az' %}Diplom əlavə et və sənədlərin göstərilməsini idarə et{% elif CURRENT_LANGUAGE == 'en' %}Add a diploma or manage document visibility{% else %}Добавить диплом и настроить показ документов{% endif %}
+                  {% translate "Добавить диплом и настроить показ документов" context "owner specialist form" %}
                 </a>
               {% endif %}
               <!-- File upload for verified person -->
               <div class="km-owner-privacy-card">
                 <div class="privacy-header">
                   <span class="material-symbols-rounded" aria-hidden="true">shield</span>
-                  <h4>{% if CURRENT_LANGUAGE == "az" %}Sənədlərin məxfiliyi və təhlükəsizliyi{% elif CURRENT_LANGUAGE == "en" %}Document privacy & security{% else %}Политика конфиденциальности документов{% endif %}</h4>
+                  <h4>{% translate "Политика конфиденциальности документов" context "owner specialist form" %}</h4>
                 </div>
                 <ul>
-                  <li>{% if CURRENT_LANGUAGE == "az" %}Yüklənmiş bütün sənədlər susmaya görə <strong>tam məxfidir</strong> və sizin və xüsusi səlahiyyətli KidsMap yoxlayıcıları tərəfindən yoxlanılır.{% elif CURRENT_LANGUAGE == "en" %}All uploaded documents are <strong>strictly private by default</strong> and accessible to you and authorized KidsMap document reviewers.{% else %}Все загруженные документы по умолчанию <strong>строго приватны</strong> и доступны вам и специально уполномоченным проверяющим KidsMap.{% endif %}</li>
-                  <li>{% if CURRENT_LANGUAGE == "az" %}Hansı diplom və ya sertifikatın ictimai profilinizdə görünəcəyini kabinetdə özünüz sərbəst seçirsiniz.{% elif CURRENT_LANGUAGE == "en" %}You can independently choose which certificates to display publicly in your profile via workspace.{% else %}Вы сможете самостоятельно выбрать, какие дипломы показывать родителям в публичной анкете.{% endif %}</li>
-                  <li>{% if CURRENT_LANGUAGE == "az" %}Şəxsiyyət vəsiqəsi heç vaxt saytda dərc olunmur və yalnız hüquqların təsdiqi üçün istifadə edilir.{% elif CURRENT_LANGUAGE == "en" %}Identity documents are never published and are used strictly for rights verification.{% else %}Удостоверения личности никогда не публикуются и служат только для подтверждения прав.{% endif %}</li>
+                  <li>{% blocktranslate context "owner specialist form section or action" %}Все загруженные документы по умолчанию <strong>строго приватны</strong> и доступны вам и специально уполномоченным проверяющим KidsMap.{% endblocktranslate %}</li>
+                  <li>{% translate "Вы сможете самостоятельно выбрать, какие дипломы показывать родителям в публичной анкете." context "owner specialist form" %}</li>
+                  <li>{% translate "Удостоверения личности никогда не публикуются и служат только для подтверждения прав." context "owner specialist form" %}</li>
                 </ul>
               </div>
 
               <label class="owner-event-full km-input-wrapper">
-                <span class="km-label-text">{% if CURRENT_LANGUAGE == "az" %}Sertifikat faylları (PDF, JPG, PNG){% elif CURRENT_LANGUAGE == "en" %}Certificate files (PDF, JPG, PNG){% else %}Файлы сертификатов (PDF, JPG, PNG){% endif %}</span>
+                <span class="km-label-text">{% translate "Файлы сертификатов (PDF, JPG, PNG)" context "owner specialist form" %}</span>
                 {{ form.documents }}
                 {% for e in form.documents.errors %}<small class="auth-field-error">{{ e }}</small>{% endfor %}
               </label>
@@ -732,15 +731,15 @@
 
         <!-- ─── Unified Form Actions Card ─── -->
         <div class="km-unified-actions-card" id="specialist-form-actions">
-          <p class="km-review-note">{% if CURRENT_LANGUAGE == 'az' %}Nəticəni şəxsi kabinetdə görəcəksiniz.{% elif CURRENT_LANGUAGE == 'en' %}You can find the review result in your dashboard.{% else %}Результат проверки появится в личном кабинете.{% endif %}</p>
+          <p class="km-review-note">{% translate "Результат проверки появится в личном кабинете." context "owner specialist form" %}</p>
           <div class="km-actions-buttons-row">
             <button type="submit" name="form_action" value="save_draft" class="btn-save-draft" formnovalidate title="{% trans 'Сохранить черновик' %}">
               <span class="material-symbols-rounded" aria-hidden="true">bookmark</span>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Qaralama saxla{% elif CURRENT_LANGUAGE == "en" %}Save draft{% else %}Сохранить черновик{% endif %}</span>
+              <span>{% translate "Сохранить черновик" context "owner specialist form" %}</span>
             </button>
             <button type="submit" name="form_action" value="submit" class="btn-submit" data-loading-button title="{% trans 'Отправить анкету на проверку' %}">
               <span class="material-symbols-rounded" aria-hidden="true">send</span>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Yoxlamaya göndər{% elif CURRENT_LANGUAGE == "en" %}Send for review{% else %}На проверку{% endif %}</span>
+              <span>{% translate "На проверку" context "owner specialist form" %}</span>
             </button>
           </div>
         </div>
@@ -752,11 +751,11 @@
     <div class="km-mobile-submit-bar" data-mobile-submit-bar>
       <button type="submit" name="form_action" value="save_draft" class="btn-save-draft" formnovalidate>
         <span class="material-symbols-rounded" aria-hidden="true">bookmark</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Qaralamanı saxla{% elif CURRENT_LANGUAGE == "en" %}Save draft{% else %}Сохранить черновик{% endif %}</span>
+        <span>{% translate "Сохранить черновик" context "owner specialist form section or action" %}</span>
       </button>
       <button type="submit" name="form_action" value="submit" class="btn-submit" data-loading-button>
         <span class="material-symbols-rounded" aria-hidden="true">send</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Yoxlamaya göndər{% elif CURRENT_LANGUAGE == "en" %}Send for review{% else %}На проверку{% endif %}</span>
+        <span>{% translate "На проверку" context "owner specialist form" %}</span>
       </button>
     </div>
   </form>
