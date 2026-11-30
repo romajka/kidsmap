@@ -3967,13 +3967,10 @@ body.km-filter-lock {
   }
 }
 
-@media (max-width: 480px) {
-}
 
 /* Specialist editor additions, scoped away from the public directory. */
 .km-specialist-owner-page .spec-practice-field input:not([type=checkbox]),.km-specialist-owner-page .spec-practice-field select,.km-specialist-owner-page .spec-practice-field textarea{width:100%;max-width:100%;box-sizing:border-box}
 .km-specialist-owner-page [hidden]{display:none!important}
-@media(max-width:600px){}
 .km-specialist-owner-page .spec-practice-field:has(input[type=checkbox]){display:flex;align-items:center;gap:12px;min-height:44px}
 .km-specialist-owner-page .spec-practice-field:has(input[type=checkbox]) label{margin:0;flex:1;cursor:pointer}
 .km-specialist-owner-page .spec-practice-field input[type=checkbox]{width:20px;height:20px;min-width:20px;min-height:20px;padding:0;margin:0;flex:none;cursor:pointer}

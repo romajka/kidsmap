@@ -383,8 +383,6 @@
 
 /* ─── AFISHA HEADER ─────────────────────────────────────────── */
 /* Keep the hub's permanent illustration visible behind its title and counts. */
-@media (max-width: 768px) {
-}
 .km-afisha-eyebrow {
   display: inline-flex;
   align-items: center;
@@ -416,17 +414,12 @@
 .events-results-count { font-weight: 800; color: var(--ev-deep); }
 
 /* ─── COMPACT CALENDAR ─────────────────────────────────────── */
-@media (min-width: 900px) {
-}
 a.km-cal__day { background: #f7f9f8; }
 a.km-cal__day:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -10px rgba(13, 73, 36, 0.6); background: var(--km-color-surface); outline: 1.5px solid rgba(19, 111, 56, 0.3); }
 a.km-cal__day:focus-visible { outline: 3px solid var(--ev-leaf); outline-offset: 1px; }
 @keyframes km-today { 0% { opacity: 0.7; transform: scale(0.96); } 100% { opacity: 0; transform: scale(1.12); } }
 @keyframes km-pop { 0% { transform: scale(0.86); } 100% { transform: scale(1.04); } }
 /* hover popover (desktop with a mouse) */
-@media (hover: hover) and (pointer: fine) {
-}
-@media (hover: none), (pointer: coarse) {  }
 
 /* compact card variant (calendar agenda + home rail) */
 .km-ev-card--compact .km-ev-card__media { aspect-ratio: 16 / 9; }
@@ -436,8 +429,6 @@ a.km-cal__day:focus-visible { outline: 3px solid var(--ev-leaf); outline-offset:
 
 @media (max-width: 640px) {
   .km-ev-grid.events-list-v2 { gap: 14px; }
-}
-@media (max-width: 359px) {
 }
 
 /* ─── HOME AFISHA BLOCK (light) ────────────────────────────── */
@@ -574,8 +565,6 @@ a.km-cal__day:focus-visible { outline: 3px solid var(--ev-leaf); outline-offset:
 }
 
 /* neutralise the previous calendar skin (events_landing.css) inside the new calendar */
-@media (max-width: 640px) {
-}
 .km-timer--mini .km-timer__label { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .km-timer--mini .km-timer__label > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 

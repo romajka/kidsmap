@@ -264,10 +264,6 @@
 
 /* Keep the main catalog hero aligned with the specialist catalog hero. */
 
-@media (max-width: 760px) {
-
-
-}
 
 /* Desktop hero baseline: 1300 x 455 for the main visual sections. */
 @media (min-width: 821px) {
@@ -7816,9 +7812,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   box-shadow: none;
 }
 
-@media (max-width: 1100px) {
-
-}
 
 @media (max-width: 820px) {
   .owner-places-dashboard {
@@ -13089,8 +13082,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   scroll-margin-top: 96px;
 }
 
-@media (min-width: 761px) {
-}
 
 @media (max-width: 760px) {
   .mobile-nav-menu {
@@ -13458,18 +13449,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 }
 
-@media (max-width: 640px) {
-
-
-
-
-
-
-
-
-
-
-}
 
 @media (max-width: 520px) {
 
@@ -15203,8 +15182,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 /* The site editor has two fields; zero track minimums prevent page expansion. */
 
-@media (max-width: 760px) {
-}
 
 /* Public reviews of catalog listings */
 
@@ -16057,10 +16034,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 /* ── Status Cards for Done & Complete pages ── */
 
-@media (max-width: 1120px) {
-
-
-}
 
 @media (max-width: 900px) {
 
@@ -16932,11 +16905,7 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   transform: none;
 }
 
-@media (max-width: 1200px) {
-}
 
-@media (max-width: 640px) {
-}
 
 .owner-listing-choice-card__note {
   padding: 10px 12px;
@@ -17468,8 +17437,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   }
 
 
-  @media (max-width: 640px) {
-  }
 
   .owner-listing-choice-card__button,
   .owner-listing-choice-card__btn {
@@ -17518,9 +17485,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 
 
-@media (max-width: 768px) {
-
-}
 
 @media (max-width: 760px) {
 
@@ -20675,8 +20639,6 @@ form[data-review-submission][hidden],
 
 
 /* Mobile auth: one heading; preserve intent notes, validation and consent. */
-@media(max-width:767px) {
-}
 
 /* Phones: legal links wrap, so the "·" separators ended up dangling at line
    ends. Drop them and let spacing separate the links. */
