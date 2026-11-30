@@ -17,4 +17,4 @@
 <p class="helptext">{% trans "Проверьте причину и даты. Подтвердите действие отдельной кнопкой." %}</p>
 <div class="km-event-step-actions"><button type="submit" class="btn-secondary" formaction="{% url 'owner_event_cancel' event.pk %}" {% if event.occurrence_state == 'cancelled' %}disabled{% endif %}>{% trans "Подтвердить отмену" %}</button><button type="submit" class="btn" formaction="{% url 'owner_event_reschedule' event.pk %}" {% if not can_reschedule %}disabled{% endif %}>{% trans "Подтвердить перенос" %}</button></div><p data-occurrence-status role="status"></p></form>
 </section>{% endblock %}
-{% block extra_body %}<script src="{% static 'js/owner_event_form.js' %}?v=20261026event1" defer></script>{% endblock %}
+{% block extra_body %}<script src="{% static 'js/owner_event_form.js' %}" defer></script>{% endblock %}

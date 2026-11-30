@@ -240,13 +240,13 @@
 {% endblock %}
 
 {% block extra_body %}
-  {% if visible_documents %}<script src="{% static 'js/specialist_document_gallery.js' %}?v=20261120_gallery3" defer></script>{% endif %}
+  {% if visible_documents %}<script src="{% static 'js/specialist_document_gallery.js' %}" defer></script>{% endif %}
   {% if specialist_public.phone_href or specialist_public.whatsapp_url %}<nav class="sp-mobile-contact" aria-label="{% if language == 'az' %}Mütəxəssislə əlaqə{% elif language == 'en' %}Contact the specialist{% else %}Связь со специалистом{% endif %}">
     {% if specialist_public.phone_href %}<a href="{{ specialist_public.phone_href }}" class="sp-button sp-button--primary"><span class="material-symbols-rounded" aria-hidden="true">call</span>{% if language == 'az' %}Zəng et{% elif language == 'en' %}Call{% else %}Позвонить{% endif %}</a>{% endif %}
     {% if specialist_public.whatsapp_url %}<a href="{{ specialist_public.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="sp-button"><span class="material-symbols-rounded" aria-hidden="true">chat</span>WhatsApp</a>{% endif %}
   </nav>{% endif %}
   {{ specialist_map_locations|json_script:'specialist-map-locations' }}
-  {% if has_coords %}<script src="{% static 'js/google_maps_markers.js' %}?v=20261104_mobile_r1"></script>{% endif %}
-  <script src="{% static 'js/specialist_detail.js' %}?v=20261125_portrait"></script>
+  {% if has_coords %}<script src="{% static 'js/google_maps_markers.js' %}"></script>{% endif %}
+  <script src="{% static 'js/specialist_detail.js' %}"></script>
   {% if has_coords and google_maps_api_key %}<script async src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&loading=async&libraries=marker&callback=kidsMapInitSpecialistMap"></script>{% endif %}
 {% endblock %}

@@ -534,9 +534,9 @@
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="{% static 'js/kidsmap_datetime_picker.js' %}"></script>
   <script src="{% static 'js/temporary_event_timer.js' %}"></script>
-  <script src="{% static 'js/owner_event_form.js' %}?v=20261026event1" defer></script>
-  <script src="{% static 'js/focus_picker.js' %}?v=20261123" defer></script>
-  <script src="{% static 'js/owner_event_recovery.js' %}?v=20261026event1" defer></script>
+  <script src="{% static 'js/owner_event_form.js' %}" defer></script>
+  <script src="{% static 'js/focus_picker.js' %}" defer></script>
+  <script src="{% static 'js/owner_event_recovery.js' %}" defer></script>
   <script src="{% static 'js/owner_place_map_picker.js' %}"></script>
   {% if google_maps_api_key %}
     <script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places&callback=kidsMapInitOwnerMapPickers"></script>

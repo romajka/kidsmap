@@ -623,6 +623,6 @@
   </div>
 </div>
 {% if organization_create_confirmation %}{{ organization_create_confirmation|json_script:"org-create-confirmation" }}{% endif %}
-<script src="{% static 'js/organization_workspace.js' %}?v=20261130_pagination" defer></script>
-<script src="{% static 'js/organization_cockpit.js' %}?v=20261121_org_v2" defer></script>
+<script src="{% static 'js/organization_workspace.js' %}" defer></script>
+<script src="{% static 'js/organization_cockpit.js' %}" defer></script>
 {% endblock %}

@@ -21,8 +21,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_changelist.css' %}">
   <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_home_recommendations.css' %}">
-  <script src="{% static 'admin/js/kidsmap_place_changelist.js' %}?v=20261121_place_filters" defer></script>
-  <script src="{% static 'admin/js/kidsmap_home_recommendations.js' %}?v=3" defer></script>
+  <script src="{% static 'admin/js/kidsmap_place_changelist.js' %}" defer></script>
+  <script src="{% static 'admin/js/kidsmap_home_recommendations.js' %}" defer></script>
 {% endblock %}
 
 {% block bodyclass %}{{ block.super }} km-custom-changelist{% if km_is_trash_changelist %} km-place-trash-changelist{% endif %}{% endblock %}

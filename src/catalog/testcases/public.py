@@ -1033,7 +1033,7 @@ class TestPublicPagesSmoke(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "css/components/header.css", html=False)
-        self.assertContains(response, "js/place_phone_reveal.js?v=20261129_org_phone", html=False)
+        self.assertContains(response, 'src="/static/js/place_phone_reveal.js"', html=False)
 
     @override_settings(
         DEBUG=False,

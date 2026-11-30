@@ -668,11 +668,11 @@
 
   {% if not is_new_page %}
     <template data-catalog-map-styles="{% static 'css/components/google_maps.css' %}"></template>
-    <script src="{% static 'js/kidsmap_map_pins.js' %}?v=20261105_pins_r2"></script>
-    <script src="{% static 'js/google_maps_motion.js' %}?v=20261105_pins_r2"></script>
-    <script src="{% static 'js/google_maps_markers.js' %}?v=20261105_pins_r2"></script>
-    <script src="{% static 'js/map_paging.js' %}?v=20261019_r15"></script>
-    <script src="{% static 'js/catalog_map.js' %}?v=20261120_catalog_view"></script>
+    <script src="{% static 'js/kidsmap_map_pins.js' %}"></script>
+    <script src="{% static 'js/google_maps_motion.js' %}"></script>
+    <script src="{% static 'js/google_maps_markers.js' %}"></script>
+    <script src="{% static 'js/map_paging.js' %}"></script>
+    <script src="{% static 'js/catalog_map.js' %}"></script>
     {% if google_maps_api_key %}
       <script
         data-catalog-google-sdk
@@ -685,8 +685,8 @@
   {% if is_events_section_enabled %}
     <script src="{% static 'js/temporary_event_timer.js' %}"></script>
   {% endif %}
-  <script defer src="{% static 'js/catalog_search.js' %}?v=20261130_loading"></script>
-  <script src="{% static 'js/catalog_category_strip.js' %}?v=20261118_category_filter"></script>
+  <script defer src="{% static 'js/catalog_search.js' %}"></script>
+  <script src="{% static 'js/catalog_category_strip.js' %}"></script>
 {% endfilter %}
-  <script defer src="{% static 'js/catalog_filters.js' %}?v=20261130_loading"></script>
+  <script defer src="{% static 'js/catalog_filters.js' %}"></script>
 {% endblock %}

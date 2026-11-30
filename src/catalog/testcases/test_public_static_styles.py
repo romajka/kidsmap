@@ -1,13 +1,26 @@
+import re
 from gzip import decompress
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from django.conf import settings
 from django.core.management import call_command
 from django.templatetags.static import static
 from django.test import SimpleTestCase, override_settings
 
 
 class PublicStaticStylesTests(SimpleTestCase):
+    def test_template_static_urls_rely_on_manifest_versioning(self):
+        template_dirs = ("templates", "src/templates", "src/catalog/templates", "src/moderation_appeals/templates")
+        manual_version = re.compile(r"{%\s*static\s+[^%]+%}\?v=")
+        offenders = [
+            path.relative_to(settings.BASE_DIR).as_posix()
+            for directory in template_dirs
+            for path in sorted((settings.BASE_DIR / directory).rglob("*.html"))
+            if manual_version.search(path.read_text(encoding="utf-8"))
+        ]
+        self.assertEqual(offenders, [])
+
     def test_collectstatic_minifies_public_css_before_hashing(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

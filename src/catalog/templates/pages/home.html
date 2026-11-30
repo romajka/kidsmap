@@ -21,7 +21,7 @@
 {% endwith %}
 {% endblock %}
 {% block extra_head %}
-<template data-scripts-near="[data-guide-slider]"><script defer src="{% static 'js/home_guide_slider.js' %}?v=20261119_manual"></script></template>
+<template data-scripts-near="[data-guide-slider]"><script defer src="{% static 'js/home_guide_slider.js' %}"></script></template>
 <link rel="stylesheet" href="{% static 'css/pages/home_redesign.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/home_search.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/home_layout.css' %}" />
@@ -31,7 +31,7 @@
 {% if home_specialists.mode == "featured" %}<link rel="stylesheet" href="{% static 'css/pages/home_specialists_featured.css' %}" />{% elif home_specialists %}<link rel="stylesheet" href="{% static 'css/pages/home_specialists.css' %}" />{% endif %}
 <link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}" />
-<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}?v=20261119_specialists"></script></template>
+<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}"></script></template>
 {% if hero_gallery_photos %}<link rel="stylesheet" href="{% static 'css/components/photo_stack.css' %}" />{% endif %}
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}" />
 {% if hero_gallery_photos %}<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>{% endif %}
@@ -732,15 +732,15 @@
   })();
 </script>
 
-<script defer src="{% static 'js/home_sections.js' %}?v=20261130_filter_popover"></script>
+<script defer src="{% static 'js/home_sections.js' %}"></script>
 {% endblock %}
 
 {% block extra_body %}
-{% if hero_topics %}<template data-scripts-near="[data-km-rot]"><script src="{% static 'js/home_hero_rotator.js' %}?v=20261119_stage2" defer></script></template>{% endif %}
-{% if home_specialists.mode == 'featured' %}<template data-scripts-near="[data-spx]"><script src="{% static 'js/home_specialists.js' %}?v=20261124_spx3" defer></script></template>{% endif %}
-{% if home_rail_places %}<template data-scripts-near="[data-places-rail]"><script src="{% static 'js/home_places_rail.js' %}?v=20261127_overflow" defer></script></template>{% endif %}
-{% if upcoming_events or home_map_events %}<template data-scripts-near="[data-km-timer], [data-km-home-afisha]"><script src="{% static 'js/event_timer.js' %}?v=20261123_budget" defer></script></template>{% endif %}
-{% if upcoming_events %}<template data-scripts-near="[data-km-home-afisha], [data-event-suggest-form]"><script src="{% static 'js/home_afisha.js' %}?v=20261120_r3" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script></template>{% endif %}
+{% if hero_topics %}<template data-scripts-near="[data-km-rot]"><script src="{% static 'js/home_hero_rotator.js' %}" defer></script></template>{% endif %}
+{% if home_specialists.mode == 'featured' %}<template data-scripts-near="[data-spx]"><script src="{% static 'js/home_specialists.js' %}" defer></script></template>{% endif %}
+{% if home_rail_places %}<template data-scripts-near="[data-places-rail]"><script src="{% static 'js/home_places_rail.js' %}" defer></script></template>{% endif %}
+{% if upcoming_events or home_map_events %}<template data-scripts-near="[data-km-timer], [data-km-home-afisha]"><script src="{% static 'js/event_timer.js' %}" defer></script></template>{% endif %}
+{% if upcoming_events %}<template data-scripts-near="[data-km-home-afisha], [data-event-suggest-form]"><script src="{% static 'js/home_afisha.js' %}" defer></script><script src="{% static 'js/event_suggest.js' %}" defer></script></template>{% endif %}
 
 
 

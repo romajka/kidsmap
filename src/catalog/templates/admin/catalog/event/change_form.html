@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_event_form.css' %}">
   <link rel="stylesheet" href="{% static 'css/components/focus_picker.css' %}">
-  <script src="{% static 'js/focus_picker.js' %}?v=20261123" defer></script>
-  <script src="{% static 'admin/js/kidsmap_admin_form_shell.js' %}?v=16" defer></script>
+  <script src="{% static 'js/focus_picker.js' %}" defer></script>
+  <script src="{% static 'admin/js/kidsmap_admin_form_shell.js' %}" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
-  <script src="{% static 'js/kidsmap_datetime_picker.js' %}?v=2" defer></script>
-  <script src="{% static 'admin/js/kidsmap_event_datetime.js' %}?v=1" defer></script>
-  <script src="{% static 'admin/js/kidsmap_event_editor.js' %}?v=20261026" defer></script>
-  {% if google_maps_api_key %}<script src="{% static 'admin/js/kidsmap_place_location.js' %}?v=20261120_geocoding" defer></script><script defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places&callback=kidsMapInitAdminPlaceLocation"></script>{% endif %}
+  <script src="{% static 'js/kidsmap_datetime_picker.js' %}" defer></script>
+  <script src="{% static 'admin/js/kidsmap_event_datetime.js' %}" defer></script>
+  <script src="{% static 'admin/js/kidsmap_event_editor.js' %}" defer></script>
+  {% if google_maps_api_key %}<script src="{% static 'admin/js/kidsmap_place_location.js' %}" defer></script><script defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places&callback=kidsMapInitAdminPlaceLocation"></script>{% endif %}
 {% endblock %}
 {% block content_title %}{% endblock %}
 {% block submit_buttons_top %}{% endblock %}

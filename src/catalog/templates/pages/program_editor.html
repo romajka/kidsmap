@@ -41,4 +41,4 @@
 <div class="org-action-panel"><h3>{% translate "Влияние на филиалы" context "Program editor" %}</h3>{% if impact_branches %}<ul>{% for place_id, place_name in impact_branches %}<li>{{ place_name }}</li>{% endfor %}</ul><label class="org-check">{{ form.impact_confirmed }} {% translate "Я проверил эти филиалы" context "Program editor" %}</label>{{ form.impact_confirmed.errors }}{% else %}<p class="org-muted">{% translate "Связанных филиалов пока нет." context "Program editor" %}</p>{% endif %}</div>
 <button class="account-btn-action" type="submit" name="submit" value="1">{% if program_conflict %}{% translate "Отправить мой вариант" context "Program editor" %}{% elif revision.status == 'declined' %}{% translate "Отправить новое предложение" context "Program editor" %}{% else %}{% translate "Отправить на проверку" context "Program editor" %}{% endif %}</button></form></section>
 </div></div></div>{% endblock %}
-{% block extra_body %}<script src="{% static 'js/kidsmap_dependent_subcategory.js' %}?v=20261004"></script>{% endblock %}
+{% block extra_body %}<script src="{% static 'js/kidsmap_dependent_subcategory.js' %}"></script>{% endblock %}

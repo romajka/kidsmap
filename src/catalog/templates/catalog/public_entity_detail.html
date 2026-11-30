@@ -10,8 +10,8 @@
 {% block structured_data %}{% if not organization_preview %}<script type="application/ld+json">{{ entity_schema_json|safe }}</script>{% endif %}{% endblock %}
 {% block extra_head %}{% if organization_preview %}
 <link rel="stylesheet" href="{% static 'css/pages/place_site_preview.css' %}">
-<script src="{% static 'js/organization_site_preview.js' %}?v=1" defer></script>
-{% endif %}<link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}">{% if presentation.kind == "organization" %}<link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}"><script src="{% static 'js/organization_public.js' %}?v=20261129_org_map" defer></script>{% endif %}{% endblock %}
+<script src="{% static 'js/organization_site_preview.js' %}" defer></script>
+{% endif %}<link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}">{% if presentation.kind == "organization" %}<link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}"><script src="{% static 'js/organization_public.js' %}" defer></script>{% endif %}{% endblock %}
 {% block content %}
 {% get_current_language as language %}
 {% if presentation.kind == "organization" %}
@@ -770,5 +770,5 @@
 {% endif %}
 {% endblock %}
 {% block extra_body %}
-<script src="{% static 'js/public_organization.js' %}?v=20261104_public_mobile_r4" defer></script>
+<script src="{% static 'js/public_organization.js' %}" defer></script>
 {% endblock %}
