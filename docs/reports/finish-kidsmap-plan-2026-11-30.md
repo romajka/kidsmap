@@ -89,6 +89,28 @@ GitHub `main` обновился до `fc07a35d` с WebP и превью для 
   Хеш каждого языка совпал. Тест дополнительно проверяет три разных
   локализованных заголовка и снятие подборки при уменьшении её состава
   с пяти публичных мест до четырёх. Прошли 33 целевых теста.
+- Пакет публичных карточек загружает строки расписаний одним SQL-запросом
+  вместо двух. Он берёт только дни и интервалы, необходимые для вывода.
+  Порядок интервалов, закрытые дни, круглосуточный режим и старое
+  текстовое расписание сохраняются. На одном изолированном PostgreSQL 17
+  с 200 местами проведено девять парных холодных запросов Django Client
+  для каждого маршрута. Порядок вариантов чередовался. Перед каждым
+  запросом очищался локальный кеш. В каждой паре совпали размер и хеш
+  ответа после нормализации CSRF и nonce.
+
+  | Маршрут | Медиана до, мс | Медиана после, мс | Парное сокращение, мс | SQL |
+  | --- | ---: | ---: | ---: | ---: |
+  | Главная AZ | 363,87 | 290,33 | 84,48 | 24 → 23 |
+  | Главная RU | 432,71 | 284,32 | 146,16 | 24 → 23 |
+  | Главная EN | 387,25 | 272,15 | 122,10 | 24 → 23 |
+  | Каталог RU | 212,96 | 201,13 | 9,46 | 19 → 18 |
+  | API карты с поиском, EN | 106,45 | 104,56 | 1,36 | 6 → 5 |
+
+  В каталоге и API разброс времени заметнее разницы медиан. У главной
+  парное сокращение составило 84–146 мс. Прошёл 31 целевой тест,
+  совпали все 23 контрольных снимка. В шести сценариях Chromium на
+  AZ, RU и EN при 390 и 1 440 пикселях расписания в HTML карты совпали
+  с локальным API, поиск сузил список мест.
 - В том же замере заголовок `HIT` получен на главных страницах AZ/RU/EN
   и на каталоге после прогрева. Медиана трёх ответов главной AZ — 325 мс,
   остальные главные страницы и каталог — 120–227 мс. В изолированном PostgreSQL
@@ -131,6 +153,36 @@ GitHub `main` обновился до `fc07a35d` с WebP и превью для 
   15 запусков в Chromium. Ещё 16 Django-тестов проверили разметку трёх
   языков, подписи полей, публичные шаблоны и навигацию. Скрытая через CSS
   ссылка провалила браузерную проверку видимости, как ожидалось.
+
+### Профиль холодной главной и каталога на 200 местах
+
+Один холодный запрос каждого маршрута к изолированному PostgreSQL 17.
+Профиль `cProfile` показывает 20 функций проекта по времени с учётом
+их вызовов. Перед изменением использованы определения из `9e2f012a`.
+Время профилированного запроса включает накладные расходы измерения.
+
+| № | Главная EN | мс | Каталог RU | мс |
+| ---: | --- | ---: | --- | ---: |
+| 1 | `middleware.py:32 __call__` | 751.50 | `middleware.py:32 __call__` | 396.72 |
+| 2 | `middleware.py:19 middleware` | 751.41 | `middleware.py:19 middleware` | 396.67 |
+| 3 | `middleware.py:53 __call__` | 751.26 | `middleware.py:53 __call__` | 396.56 |
+| 4 | `middleware.py:80 __call__` | 751.12 | `middleware.py:80 __call__` | 396.46 |
+| 5 | `r1_middleware.py:20 __call__` | 750.86 | `r1_middleware.py:20 __call__` | 396.24 |
+| 6 | `views/public.py:132 home` | 747.97 | `views/public.py:145 place_list` | 394.58 |
+| 7 | `controllers/home_controller.py:44 build_context` | 642.16 | `views/public.py:272 _render_place_list` | 394.54 |
+| 8 | `services/public_cache.py:48 cached` | 551.39 | `controllers/place_controller.py:65 build_list_context` | 298.49 |
+| 9 | `controllers/home_controller.py:83 build_map` | 522.25 | `services/public_cache.py:48 cached` | 214.93 |
+| 10 | `services/public_presentation.py:364 prepare_cards` | 457.77 | `controllers/place_controller.py:188 <lambda>` | 106.01 |
+| 11 | `services/public_presentation.py:295 present` | 152.55 | `services/seo_landing_visibility.py:110 build_seo_landing_visibility` | 104.98 |
+| 12 | `services/public_presentation.py:210 schema_offers` | 65.75 | `services/seo_landing_visibility.py:66 _matching_counts` | 104.03 |
+| 13 | `services/map_payload.py:45 prepared_map_points` | 52.04 | `services/public_presentation.py:364 prepare_cards` | 58.78 |
+| 14 | `models/pricing_plan.py:253 title_i18n` | 43.91 | `controllers/place_controller.py:173 <lambda>` | 43.04 |
+| 15 | `models/place.py:591 schedule_summary` | 40.81 | `services/public_filter_options.py:86 build_public_place_filter_options` | 43.03 |
+| 16 | `services/place_schedule.py:623 build_public_schedule_summary` | 38.34 | `services/filtering.py:347 apply` | 36.40 |
+| 17 | `services/place_schedule.py:572 build_public_schedule_rows` | 37.03 | `services/catalog_search.py:101 apply_offer_matching` | 35.82 |
+| 18 | `services/public_presentation.py:148 public_url` | 28.97 | `services/catalog_aggregate_scope.py:55 public_place_count` | 29.82 |
+| 19 | `controllers/home_controller.py:140 <lambda>` | 27.99 | `services/catalog_aggregate_scope.py:15 _public_ids` | 29.68 |
+| 20 | `services/public_filter_options.py:86 build_public_place_filter_options` | 27.97 | `services/content_quality.py:257 public_place_queryset` | 23.55 |
 
 ## Этап 3
 

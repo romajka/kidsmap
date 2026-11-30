@@ -566,6 +566,9 @@ class Place(models.Model):
     def has_structured_schedule(self) -> bool:
         if not getattr(self, "pk", None):
             return False
+        rows = getattr(self, "_public_schedule_rows", None)
+        if rows is not None:
+            return bool(rows)
         return self.schedule_days.exists()
 
     @property

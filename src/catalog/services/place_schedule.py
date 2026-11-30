@@ -410,30 +410,59 @@ def validate_schedule_payload(raw_value) -> ScheduleValidationResult:
     return ScheduleValidationResult(days=normalized_days, errors=errors)
 
 
+def load_public_schedule_rows(places):
+    """Load weekly schedules on the read-only card snapshot without model hydration."""
+    from catalog.models import PlaceScheduleDay
+
+    by_place = {place.pk: [] for place in places}
+    # The outer join retains closed and all-day rows with no intervals.
+    rows = PlaceScheduleDay.objects.filter(place_id__in=by_place).order_by(
+        "order", "pk", "intervals__order", "intervals__pk",
+    ).values_list(
+        "place_id", "weekday", "is_closed", "is_24_hours", "intervals__start_time", "intervals__end_time",
+    )
+    for place_id, *row in rows:
+        by_place[place_id].append(row)
+    for place in places:
+        place._public_schedule_rows = by_place[place.pk]
+
+
+def _related_schedule_rows(days):
+    for day in days:
+        identity = (day.weekday, day.is_closed, day.is_24_hours)
+        intervals = day.intervals.all()
+        if not intervals:
+            yield (*identity, None, None)
+        for interval in intervals:
+            yield (*identity, interval.start_time, interval.end_time)
+
+
 def serialize_place_schedule(place) -> list[dict[str, object]]:
-    if not getattr(place, "pk", None) or not getattr(place, "schedule_days", None):
+    if not getattr(place, "pk", None):
         return []
 
+    rows = getattr(place, "_public_schedule_rows", None)
+    if rows is None:
+        manager = getattr(place, "schedule_days", None)
+        if manager is None:
+            return []
+        rows = _related_schedule_rows(manager.all())
+
     days_by_weekday = {}
-    for day in place.schedule_days.all():
-        intervals = [
-            {
-                "start": interval.start_time.strftime("%H:%M"),
-                "end": interval.end_time.strftime("%H:%M"),
-            }
-            for interval in day.intervals.all()
-        ]
-        days_by_weekday[day.weekday] = {
-            "weekday": day.weekday,
-            "is_closed": day.is_closed,
-            "is_24_hours": day.is_24_hours,
-            "intervals": intervals,
-        }
+    for weekday, is_closed, is_24_hours, start, end in rows:
+        day = days_by_weekday.setdefault(weekday, {
+            "weekday": weekday,
+            "is_closed": is_closed,
+            "is_24_hours": is_24_hours,
+            "intervals": [],
+        })
+        if start is not None:
+            day["intervals"].append({"start": start.strftime("%H:%M"), "end": end.strftime("%H:%M")})
 
     if not days_by_weekday:
         return []
 
-    return [days_by_weekday.get(weekday, build_default_schedule_payload()[index]) for index, weekday in enumerate(WEEKDAY_ORDER)]
+    return [days_by_weekday.get(day["weekday"], day) for day in build_default_schedule_payload()]
 
 
 @transaction.atomic

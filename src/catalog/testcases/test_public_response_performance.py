@@ -1,5 +1,6 @@
 """Performance contracts for initial public page rendering."""
 import re
+from datetime import time
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,8 +11,10 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
-from catalog.models import Place, SiteSettings
+from catalog.models import Place, PlaceScheduleDay, PlaceScheduleInterval, SiteSettings
 from catalog.repositories.django_repositories import DjangoPlaceRepository
+from catalog.services.place_schedule import serialize_place_schedule
+from catalog.services.public_presentation import prepare_cards
 from catalog.testcases.utils import create_ready_place
 
 
@@ -55,6 +58,32 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertEqual(point["name"], "Детский парк")
         self.assertNotIn("members", point)
         self.assertContains(response, "Детский парк")
+
+    def test_card_batch_reads_weekly_schedules_with_one_query(self):
+        structured = self.place
+        legacy = create_ready_place(schedule="On request", with_schedule_days=False)
+        structured.schedule_days.all().delete()
+        monday = PlaceScheduleDay.objects.create(place=structured, weekday="mon", is_closed=False)
+        PlaceScheduleDay.objects.create(place=structured, weekday="sun", is_closed=False, is_24_hours=True)
+        PlaceScheduleInterval.objects.create(schedule_day=monday, start_time=time(14), end_time=time(17), order=2)
+        PlaceScheduleInterval.objects.create(schedule_day=monday, start_time=time(9), end_time=time(12), order=1)
+
+        expected = {
+            place.pk: (serialize_place_schedule(place), place.schedule_summary)
+            for place in (structured, legacy)
+        }
+        self.assertEqual(expected[legacy.pk], ([], "On request"))
+        with CaptureQueriesContext(connection) as queries:
+            cards = prepare_cards(Place.objects.filter(pk__in=expected), "en")
+        schedule_queries = [
+            query["sql"] for query in queries
+            if 'FROM "catalog_placescheduleday"' in query["sql"]
+            or 'FROM "catalog_placescheduleinterval"' in query["sql"]
+        ]
+        self.assertEqual(len(schedule_queries), 1)
+        with self.assertNumQueries(0):
+            actual = {card.pk: (serialize_place_schedule(card), card.schedule_summary) for card in cards}
+        self.assertEqual(actual, expected)
 
     def test_newest_catalog_selects_public_page_ids_before_loading_cards(self):
         published = [self.place]

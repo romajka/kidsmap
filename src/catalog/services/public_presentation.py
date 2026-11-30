@@ -371,6 +371,7 @@ def prepare_cards(places, language=None, *, filters=None):
     from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Prefetch, Q, QuerySet
     from catalog.models import OfferingGroup, PricingPlan
     from catalog.services.catalog_search import matching_groups, has_offer_filters, place_audience_q
+    from catalog.services.place_schedule import load_public_schedule_rows
     from catalog.services.pricing_plans import prefetch_place_pricing_records
     # Re-evaluate QuerySets directly: materializing their old prefetches and then
     # fetching the same rows again doubles schedule work. Lists still need a
@@ -386,13 +387,13 @@ def prepare_cards(places, language=None, *, filters=None):
     live_activities = Activity.objects.filter(place_id=OuterRef('pk'), status='published', archived_at__isnull=True)
     fresh = {p.pk:p for p in lookup
         .select_related('organization', 'category', 'subcategory', 'confirmed_location')
-        .annotate(_has_public_activities=Exists(live_activities))
-        .prefetch_related('schedule_days__intervals')}
+        .annotate(_has_public_activities=Exists(live_activities))}
     if source is None:
         source = list(fresh.values())
     if not source:
         return []
     batch = [fresh[p.pk] for p in source if p.pk in fresh]
+    load_public_schedule_rows(batch)
     # Keep dated canonical records for summary fallback guards; price_rows and
     # the canonical summary apply current-date eligibility when displaying them.
     plans = PricingPlan.objects.filter(is_active=True).order_by('sort_order','pk')
