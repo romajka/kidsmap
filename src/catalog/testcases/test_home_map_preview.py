@@ -39,8 +39,8 @@ class HomeMapPreviewTests(TestCase):
                 self.assertContains(response, 'id="home-map-base-styles"')
                 self.assertIn('data-home-map-overlay-css="/static/css/pages/home_map_overlays.css"', map_template)
                 self.assertEqual(html.count("css/pages/home_map_overlays.css"), 1)
-                self.assertIn('data-home-map-provider-css="/static/css/components/google_maps.css"', map_template)
-                self.assertEqual(html.count("css/components/google_maps.css"), 1)
+                self.assertIn('data-home-map-provider-css="/static/css/components/public_interactive_maps.css"', map_template)
+                self.assertEqual(html.count("css/components/public_interactive_maps.css"), 1)
                 self.assertNotContains(response, "output=embed")
 
     @override_settings(GOOGLE_MAPS_API_KEY="")
@@ -65,3 +65,13 @@ class HomeMapPreviewTests(TestCase):
             with self.subTest(selector=selector):
                 self.assertNotIn(f"{selector} {{", shared_css)
                 self.assertIn(f"{selector} {{", overlay_css)
+
+    def test_leaflet_pin_and_cluster_styles_load_with_the_interactive_map(self):
+        shared_css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        bundle = finders.find("css/components/public_interactive_maps.css")
+        self.assertIsNotNone(bundle)
+        provider_css = Path(bundle).read_text(encoding="utf-8")
+        for selector in (".custom-map-pin", ".kidsmap-map-cluster"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(f"{selector} {{", shared_css)
+                self.assertIn(f"{selector} {{", provider_css)

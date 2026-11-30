@@ -21,6 +21,9 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/components/km_controls_catalog_bundle.css": (
             *FILTER_CONTROL_STYLES, "components/km_catalog_controls.css", FILTER_RANGE_STYLES,
         ),
+        "css/components/public_interactive_maps.css": (
+            "components/leaflet_public_markers.css", "components/google_maps.css",
+        ),
         "css/pages/afisha_home.css": HOME_AFISHA_STYLES,
         "css/pages/afisha.css": (*HOME_AFISHA_STYLES, "pages/afisha_routes.css"),
         "css/pages/afisha-calendar-bundle.css": ("pages/afisha-collections.css", "pages/afisha-calendar.css"),

@@ -13,7 +13,7 @@ module.exports = async (page, url, width) => {
 
   const providerRoute = /maps\.googleapis\.com\/maps\/api\/js|unpkg\.com\/leaflet@[^/]+\/dist\/leaflet\.css/;
   const overlayStyles = /\/home_map_overlays(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
-  const providerStyles = /\/google_maps(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
+  const providerStyles = /\/public_interactive_maps(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
   let overlayRequests = 0;
   let providerStyleRequests = 0;
   let providerRequests = 0;
