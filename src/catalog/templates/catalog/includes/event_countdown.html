@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n %}{% language language|default:"ru" %}
 {% if event.occurrence_state == 'cancelled' or event.occurrence_state == 'rescheduled' or event.occurrence_status == 'completed' %}
 <p class="temporary-event-badge{% if variant %} temporary-event-badge--{{ variant }}{% endif %}">{% include 'catalog/includes/event_occurrence_state.html' %}</p>
 {% else %}
@@ -37,4 +37,4 @@
     </span>
   </span>
 </div>
-{% endif %}
+{% endif %}{% endlanguage %}

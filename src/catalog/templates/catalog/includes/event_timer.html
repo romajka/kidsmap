@@ -1,4 +1,4 @@
-{% load i18n tz event_editorial %}{% if not facts %}{% event_card_facts event as facts %}{% endif %}{% comment %}
+{% load i18n tz event_editorial %}{% language language|default:"ru" %}{% if not facts %}{% event_card_facts event as facts %}{% endif %}{% comment %}
 Live countdown for one Event. Server renders the current numbers (works without JS);
 static/js/event_timer.js keeps them ticking. variant: card | poster | mini.
 {% endcomment %}{% if facts.timer %}{% timezone 'Asia/Baku' %}
@@ -21,4 +21,4 @@ static/js/event_timer.js keeps them ticking. variant: card | poster | mini.
     <span class="km-timer__seg" data-unit="s"><span class="km-timer__num">{{ facts.remaining.s|stringformat:'02d' }}</span><span class="km-timer__unit">{% translate "сек" context "Event timing labels" %}</span></span>
   </span>
 </div>
-{% endtimezone %}{% endif %}
+{% endtimezone %}{% endif %}{% endlanguage %}

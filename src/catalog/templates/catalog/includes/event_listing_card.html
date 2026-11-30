@@ -1,4 +1,4 @@
-{% load i18n static tz event_editorial %}{% event_card_facts event as facts %}{% event_poster event as poster %}{% timezone 'Asia/Baku' %}
+{% load i18n static tz event_editorial %}{% language language|default:"ru" %}{% event_card_facts event as facts %}{% event_poster event as poster %}{% timezone 'Asia/Baku' %}
 <article class="km-ev-card panel{% if compact %} km-ev-card--compact{% endif %}{% if group.multi %} km-ev-card--sessions{% endif %}{% if poster %} km-ev-card--{{ poster.orientation }}{% endif %}" id="event-card-{{ event.pk }}" data-event-id="{{ event.pk }}" data-event-card data-phase="{{ facts.phase }}">
   <a class="km-ev-card__media" href="{{ event.get_absolute_url }}" tabindex="-1" aria-hidden="true">
     {% if poster %}
@@ -75,4 +75,4 @@
     </div>
   </div>
 </article>
-{% endtimezone %}
+{% endtimezone %}{% endlanguage %}

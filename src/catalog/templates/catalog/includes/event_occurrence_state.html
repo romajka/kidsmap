@@ -1,7 +1,7 @@
-{% load i18n %}{% if event.occurrence_state == 'cancelled' %}
+{% load i18n %}{% language language|default:"ru" %}{% if event.occurrence_state == 'cancelled' %}
   {% translate "Отменено" context "Event occurrence status" %}
 {% elif event.occurrence_state == 'rescheduled' %}
   {% translate "Перенесено" context "Event occurrence status" %}
 {% elif event.occurrence_status == 'completed' %}
   {% translate "Завершено" context "Event occurrence status" %}
-{% endif %}
+{% endif %}{% endlanguage %}
