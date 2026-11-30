@@ -1,4 +1,15 @@
 (function () {
+  const map = document.querySelector("#detail-map[data-map-embed-url]");
+  if (map) {
+    const iframe = document.createElement("iframe");
+    iframe.className = "detail-map";
+    iframe.src = map.dataset.mapEmbedUrl;
+    iframe.loading = "lazy";
+    iframe.referrerPolicy = "no-referrer-when-downgrade";
+    iframe.title = map.dataset.mapEmbedTitle;
+    map.replaceWith(iframe);
+  }
+
   // Tariff list: reveal the rows past the third one.
   const plansToggle = document.getElementById("pricing-plans-toggle");
   const plansContainer = document.getElementById("pricing-plans-container");

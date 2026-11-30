@@ -23,6 +23,7 @@ BUNDLES = {
     "js/home_hero_bundle.js": ("place_stack.js", "home_hero_stack.js"),
     "js/home_map_bundle.js": ("home_map.js", "home_map_fx.js"),
     "js/place_detail_bundle.js": ("place_detail_ui.js", "place_stack.js"),
+    "js/place_detail_map_bundle.js": ("kidsmap_map_pins.js", "google_maps_markers.js", "place_detail_map.js"),
 }
 
 

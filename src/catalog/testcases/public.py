@@ -1194,9 +1194,26 @@ class TestPublicPagesSmoke(TestCase):
             f'data-map-open-url="{directions_url.replace("&", "&amp;")}"',
             html=False,
         )
-        self.assertContains(response, "marker.addListener('click'", html=False)
-        self.assertContains(response, "window.location.assign(mapOpenUrl)", html=False)
+        from django.contrib.staticfiles import finders
+
+        asset_path = "js/place_detail_map_bundle.js"
+        html = response.content.decode()
+        self.assertLess(html.index(asset_path), html.index("callback=kidsMapInitDetailMap"))
+        marker_source = Path(finders.find(asset_path)).read_text()
+        self.assertIn("marker.addListener('click'", marker_source)
+        self.assertIn("window.location.assign(mapOpenUrl)", marker_source)
+        self.assertNotContains(response, "marker.addListener('click'", html=False)
         self.assertContains(response, "Проложить маршрут")
+
+    @override_settings(GOOGLE_MAPS_API_KEY="")
+    def test_place_detail_map_embed_url_and_title_are_passed_as_data(self):
+        place = create_quality_place(name="Embedded map place", name_ru="Место на карте",
+                                     lat=40.4093, lng=49.8671)
+        response = self.client.get(place_path_for_language(place, "ru"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-map-embed-title="Карта места"')
+        self.assertContains(response, 'data-map-embed-url="https://maps.google.com/')
+        self.assertNotContains(response, "callback=kidsMapInitDetailMap")
 
     def test_place_detail_page_reveals_all_phone_numbers_on_demand(self):
         place = create_quality_place(
@@ -1530,6 +1547,7 @@ class TestPublicPagesSmoke(TestCase):
                 "css/site.css", "css/core.css", "css/tokens.css", "css/components/header.css",
                 "css/pages/faq.css", "img/icon/public-card-symbols.svg",
                 "js/home_hero_bundle.js", "js/home_map_bundle.js", "js/place_detail_bundle.js",
+                "js/place_detail_map_bundle.js",
             ):
                 with self.subTest(asset=asset):
                     self.assertIn(asset, paths)
