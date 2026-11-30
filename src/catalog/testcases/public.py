@@ -104,6 +104,7 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, '<html lang="az">', html=False)
         self.assertNotContains(response, "total_place_reviews_count")
         self.assertNotContains(response, "data-count-target")
+        self.assertNotContains(response, "css/pages/home_map_fx.css")
 
     def test_home_hero_statistics_do_not_add_plus_to_exact_counts(self):
         template_source = (settings.BASE_DIR / "src/catalog/templates/pages/home.html").read_text(encoding="utf-8")
@@ -822,6 +823,7 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, "leaflet@1.9.4/dist/leaflet.css")
         self.assertContains(response, "leaflet@1.9.4/dist/leaflet.js")
         self.assertContains(response, "home-map-data")
+        self.assertContains(response, "css/pages/home_map_fx.css")
 
     def test_home_page_limits_recommended_places_to_four_cards(self):
         for idx in range(4):
@@ -1207,6 +1209,8 @@ class TestPublicPagesSmoke(TestCase):
 
     @override_settings(GOOGLE_MAPS_API_KEY="")
     def test_place_detail_map_embed_url_and_title_are_passed_as_data(self):
+        from catalog.testcases.utils import create_quality_place
+
         place = create_quality_place(name="Embedded map place", name_ru="Место на карте",
                                      lat=40.4093, lng=49.8671)
         response = self.client.get(place_path_for_language(place, "ru"))
