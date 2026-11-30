@@ -1,6 +1,7 @@
 from django.contrib.auth.models import Permission
 from django.core.files.storage import default_storage
 from django.urls import reverse
+from PIL import Image
 
 from catalog.models import Organization, VolunteerPlaceRevision
 from catalog.testcases.test_organization_lifecycle_v2 import OrganizationV2Base, image_upload
@@ -38,7 +39,7 @@ class OrganizationAdminPreviewTests(OrganizationV2Base):
         })
         self.assertContains(page, 'Unsaved organization')
         self.assertContains(page, 'Unsaved description')
-        self.assertContains(page, 'data:image/png;base64,')
+        self.assertContains(page, 'data:image/webp;base64,')
         self.org.refresh_from_db()
         self.assertEqual(self.org.name_az, 'Günəş Akademiyası')
         self.assertFalse(self.org.logo)
@@ -88,6 +89,17 @@ class OrganizationAdminEditorTests(OrganizationV2Base):
         self.client.cookies['django_language'] = 'ru'
         self.add = reverse('admin:catalog_organization_add')
         self.change = reverse('admin:catalog_organization_change', args=[self.org.pk])
+
+    def test_new_logo_is_saved_as_webp(self):
+        page = self.client.post(self.add, {
+            'source_version': 0, 'candidate_version': 0, 'name_az': 'WebP təşkilatı',
+            'logo': image_upload(), '_save_and_publish': '1',
+        })
+        self.assertEqual(page.status_code, 302)
+        organization = Organization.objects.get(name_az='WebP təşkilatı')
+        self.assertTrue(organization.logo.name.endswith('.webp'))
+        with organization.logo.open() as uploaded, Image.open(uploaded) as decoded:
+            self.assertEqual(decoded.format, 'WEBP')
 
     def test_add_and_edit_share_required_fields_and_optional_sections(self):
         for url in (self.add, self.change):

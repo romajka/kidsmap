@@ -1526,6 +1526,8 @@ class TestPublicPagesSmoke(TestCase):
             paths = manifest.get("paths", {})
 
             self.assertIn("css/site.css", paths)
+            auth_hero = paths["img/auth/auth-hero-baku.webp"]
+            self.assertIn(auth_hero.removeprefix("img/"), (manifest_root / paths["css/site.css"]).read_text())
             self.assertIn("img/logo.svg", paths)
             self.assertIn("fonts/chiron/ChironGoRoundTC-PublicSubset.woff2", paths)
             self.assertIn("js/doodle_background.js", paths)
@@ -1554,9 +1556,9 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, 'id="km-site-header"')
         self.assertContains(response, "km-login-btn")
         self.assertContains(response, "lang-flag-icon")
-        self.assertContains(response, "img/flags/ru.png")
-        self.assertContains(response, "img/flags/az.png")
-        self.assertContains(response, "img/flags/en.png")
+        self.assertContains(response, "img/flags/ru.webp")
+        self.assertContains(response, "img/flags/az.webp")
+        self.assertContains(response, "img/flags/en.webp")
         self.assertContains(response, "km-lang-btn")
         for language in ("az", "ru", "en"):
             self.assertContains(response, f'hreflang="{language}"')
