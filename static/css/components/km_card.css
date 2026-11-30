@@ -17,7 +17,7 @@ html body .card.place-card:not(#kc-a):not(#kc-b) {
   padding: 0 !important;
   border: 1px solid #e4ece6 !important;
   border-radius: 22px !important;
-  background: #fff !important;
+  background: var(--km-color-surface) !important;
   box-shadow: 0 1px 2px rgba(17, 54, 33, 0.05), 0 12px 30px -24px rgba(17, 54, 33, 0.4) !important;
   transition: transform 0.35s var(--kc-out), box-shadow 0.35s var(--kc-out), border-color 0.2s ease !important;
 }
@@ -139,7 +139,7 @@ html body .place-card .card-category-overlay:not(#kc-a):not(#kc-b) {
   margin: 0 !important;
   padding: 0 9px 0 6px !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--km-radius-pill) !important;
   background: rgba(255, 255, 255, 0.86) !important;
   color: var(--kc-ink) !important;
   box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.18) !important;
@@ -204,7 +204,7 @@ html body .place-card .like-btn:not(#kc-a):not(#kc-b) {
 }
 
 html body .place-card .like-btn:not(#kc-a):not(#kc-b):hover {
-  background: #fff !important;
+  background: var(--km-color-surface) !important;
   color: #e5484d !important;
   transform: scale(1.08) !important;
 }
@@ -245,8 +245,8 @@ html body .place-card .card-price-pill:not(#kc-a):not(#kc-b) {
   margin: 0 !important;
   padding: 0 11px !important;
   border: 0 !important;
-  border-radius: 999px !important;
-  background: #fff !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: var(--km-color-surface) !important;
   color: var(--kc-green-deep) !important;
   box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.3) !important;
   font-size: 13px !important;
@@ -313,7 +313,7 @@ html body .place-card .card-meta-chip:not(#kc-a):not(#kc-b) {
   height: 24px !important;
   padding: 0 9px !important;
   border: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--km-radius-sm) !important;
   font-size: 12.5px !important;
   font-weight: 700 !important;
   line-height: 1 !important;
@@ -485,7 +485,7 @@ html body .place-card .card-go-btn:not(#kc-a):not(#kc-b) {
   border: 0 !important;
   border-radius: 14px !important;
   background: linear-gradient(180deg, #1f8f4c, var(--kc-green)) !important;
-  color: #fff !important;
+  color: var(--km-color-surface) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 14px -8px rgba(22, 122, 63, 0.7) !important;
   font-size: 14.5px !important;
   font-weight: 800 !important;
@@ -524,7 +524,7 @@ html body .place-card .card-bottom-row > :not(.card-go-btn):not(#kc-a) :is(a, bu
 html body .place-card .card-bottom-row > :not(.card-go-btn):not(#kc-a) :is(a, button),
 html body .place-card .card-bottom-row > :is(a, button):not(.card-go-btn):not(#kc-a):not(#kc-b) {
   border: 1.5px solid #dbe7df !important;
-  background: #fff !important;
+  background: var(--km-color-surface) !important;
   color: var(--kc-green) !important;
   box-shadow: none !important;
   transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.25s var(--kc-spring) !important;
@@ -651,7 +651,7 @@ html body .place-card .image-placeholder-icon:not(#kc-a):not(#kc-b) {
   width: 52px !important;
   height: 52px !important;
   padding: 12px !important;
-  border-radius: 16px !important;
+  border-radius: var(--km-radius-lg) !important;
   background: rgba(255, 255, 255, 0.8) !important;
   box-shadow: 0 8px 18px -12px rgba(17, 54, 33, 0.5) !important;
   color: #4f9a6e !important;

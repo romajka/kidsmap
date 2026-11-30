@@ -20,7 +20,7 @@ html body .catalog-search-dropdown.kms:not(#kms-a):not(#kms-b) {
   overflow: hidden !important;
   border: 1px solid rgba(22, 122, 63, 0.14) !important;
   border-radius: 22px !important;
-  background: #fff !important;
+  background: var(--km-color-surface) !important;
   box-shadow: 0 1px 2px rgba(17, 54, 33, 0.06), 0 18px 40px -12px rgba(17, 54, 33, 0.22), 0 40px 70px -40px rgba(17, 54, 33, 0.3) !important;
   z-index: 9999 !important;
   animation: none !important;
@@ -75,8 +75,8 @@ html body .kms .kms-chip {
   max-width: 100%;
   padding: 0 13px 0 11px;
   border: 1.5px solid #dbe7df;
-  border-radius: 999px;
-  background: #fff;
+  border-radius: var(--km-radius-pill);
+  background: var(--km-color-surface);
   color: #2a3d31;
   font-size: 13px;
   font-weight: 700;
@@ -122,8 +122,8 @@ html body .kms .kms-tile {
   min-width: 0;
   padding: 8px 10px 8px 8px;
   border: 1px solid #edf2ee;
-  border-radius: 16px;
-  background: #fff;
+  border-radius: var(--km-radius-lg);
+  background: var(--km-color-surface);
   color: inherit;
   text-decoration: none;
   animation: kms-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -232,7 +232,7 @@ html body .kms .kms-rating {
   gap: 3px;
   height: 20px;
   padding: 0 7px;
-  border-radius: 999px;
+  border-radius: var(--km-radius-pill);
   font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
@@ -356,9 +356,9 @@ html body .kms .kms-retry {
   margin-top: 8px;
   padding: 8px 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--km-radius-pill);
   background: #167a3f;
-  color: #fff;
+  color: var(--km-color-surface);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -397,7 +397,7 @@ html body .kms .kms-retry {
     flex-basis: 56px;
     width: 56px;
     height: 56px;
-    border-radius: 12px;
+    border-radius: var(--km-radius-md);
   }
 
   html body .kms .kms-go {
@@ -418,7 +418,7 @@ html body .home-search-autocomplete:not(#kms-a) .hs-ac-header {
 html body .home-search-autocomplete:not(#kms-a):not(#kms-b) {
   border: 1px solid rgba(22, 122, 63, 0.14) !important;
   border-radius: 22px !important;
-  background: #fff !important;
+  background: var(--km-color-surface) !important;
   box-shadow: 0 1px 2px rgba(17, 54, 33, 0.06), 0 18px 40px -12px rgba(17, 54, 33, 0.22) !important;
   padding: 10px !important;
   max-height: min(600px, var(--suggestions-available-height, 600px)) !important;
@@ -453,8 +453,8 @@ html body .home-search-autocomplete:not(#kms-a):not(#kms-b) .hs-ac-item {
   padding: 8px 10px 8px 8px !important;
   text-align: left !important;
   border: 1px solid #edf2ee !important;
-  border-radius: 16px !important;
-  background: #fff !important;
+  border-radius: var(--km-radius-lg) !important;
+  background: var(--km-color-surface) !important;
   cursor: pointer !important;
   animation: kms-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
   transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -535,7 +535,7 @@ html body .home-search-autocomplete:not(#kms-a) .hs-ac-item-price {
   align-items: center !important;
   height: 20px !important;
   padding: 0 7px !important;
-  border-radius: 999px !important;
+  border-radius: var(--km-radius-pill) !important;
   background: #e9f6ee !important;
   color: #0e5f30 !important;
   font-size: 11px !important;

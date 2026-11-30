@@ -39,12 +39,14 @@ def wait_for_server(origin, server):
     raise RuntimeError('The disposable Django server did not become ready. See server.log.')
 
 
-def capture(output):
+def capture(output, mode, measure_lighthouse):
     from dev_checks import disposable_django
 
     module = ROOT / '.tmp/place-e2e-runtime/node_modules/playwright'
     if not module.is_dir():
         raise RuntimeError('Install Playwright 1.62.1 under .tmp/place-e2e-runtime (see README).')
+    if not (ROOT / 'node_modules/@axe-core/playwright').is_dir():
+        raise RuntimeError('Run npm ci to install the browser accessibility checker.')
     with socket.socket() as listener:
         listener.bind(('127.0.0.1', 0))
         port = listener.getsockname()[1]
@@ -59,16 +61,25 @@ def capture(output):
         with subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT) as server:
             try:
                 wait_for_server(origin, server)
-                subprocess.run([
+                container = [
                     'docker', 'run', '--rm', '--platform', 'linux/amd64', '--network', 'host',
                     '--user', f'{os.getuid()}:{os.getgid()}', '--env', 'HOME=/tmp',
                     '--env', f'KIDSMAP_PLAYWRIGHT_MODULE={module}', '--workdir', str(ROOT),
                     '--mount', f'type=bind,src={ROOT},dst={ROOT},readonly',
                     '--mount', f'type=bind,src={manifest},dst=/tmp/visual-fixture.json,readonly',
                     '--mount', f'type=bind,src={output},dst={output}',
-                    PLAYWRIGHT_IMAGE, 'node', str(HERE / 'capture.cjs'), '/tmp/visual-fixture.json',
-                    origin, str(output / 'actual'),
-                ], check=True)
+                    PLAYWRIGHT_IMAGE, 'node',
+                ]
+                fixture_args = ['/tmp/visual-fixture.json', origin]
+                if mode != 'lighthouse-only':
+                    subprocess.run([
+                        *container, str(HERE / 'capture.cjs'), *fixture_args, str(output / 'actual'), mode,
+                    ], check=True)
+                if mode in ('all', 'lighthouse-only'):
+                    args = ['--measure'] if measure_lighthouse else []
+                    subprocess.run([
+                        *container, str(HERE / 'lighthouse.cjs'), *fixture_args, str(output), *args,
+                    ], check=True)
             finally:
                 server.terminate()
                 try:
@@ -113,10 +124,19 @@ def compare(output, update):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--update', action='store_true', help='Manually refresh reviewed reference PNGs.')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--axe-only', action='store_true', help='Run the mobile accessibility checks.')
+    mode.add_argument('--lighthouse-only', action='store_true', help='Run mobile Lighthouse without screenshots.')
+    mode.add_argument('--css-coverage', action='store_true', help='Record public styles not exercised by the browser fixtures.')
+    parser.add_argument('--measure-lighthouse', action='store_true', help='Measure Lighthouse before setting limits.')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.update and os.getenv('CI'):
         parser.error('Snapshot updates are disabled in CI.')
+    if args.update and (args.axe_only or args.lighthouse_only or args.css_coverage):
+        parser.error('--update requires screenshot captures.')
+    if args.measure_lighthouse and (not args.lighthouse_only or os.getenv('CI')):
+        parser.error('--measure-lighthouse requires a local --lighthouse-only run.')
     if args.output:
         output = args.output.resolve()
         output.mkdir(parents=True)
@@ -124,7 +144,13 @@ def main():
         (ROOT / '.tmp').mkdir(exist_ok=True)
         output = Path(mkdtemp(prefix='public-visual-', dir=ROOT / '.tmp'))
     print(f'Visual evidence: {output}', flush=True)
-    capture(output)
+    selected_mode = (
+        'axe-only' if args.axe_only else 'lighthouse-only' if args.lighthouse_only
+        else 'css-coverage' if args.css_coverage else 'all'
+    )
+    capture(output, selected_mode, args.measure_lighthouse)
+    if selected_mode != 'all':
+        return 0
     return 0 if compare(output, args.update) else 1
 
 

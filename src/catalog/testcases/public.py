@@ -964,7 +964,7 @@ class TestPublicPagesSmoke(TestCase):
         response = self.client.get("/", follow=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "static/js/home_map.js")
+        self.assertContains(response, "static/js/home_map_bundle.js")
         self.assertNotContains(response, 'id="home-map-sdk"')
         self.assertContains(response, 'data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key=test-key')
         self.assertNotContains(response, "kidsMapInitHomeMap")
@@ -985,11 +985,11 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(ru_response, "&amp;language=ru&amp;region=AZ")
         self.assertContains(en_response, "&amp;language=en&amp;region=AZ")
 
-    def test_home_page_versions_interactive_static_assets(self):
+    def test_home_page_links_shared_styles_and_the_phone_control(self):
         response = self.client.get("/", follow=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "css/components/header.css?v=2", html=False)
+        self.assertContains(response, "css/components/header.css", html=False)
         self.assertContains(response, "js/place_phone_reveal.js?v=20261129_org_phone", html=False)
 
     @override_settings(
@@ -1501,7 +1501,7 @@ class TestPublicPagesSmoke(TestCase):
         self.assertEqual(wrong.json()['points'], [])
 
     def test_public_site_css_uses_subset_font_without_heavy_ttf(self):
-        css_path = Path(settings.BASE_DIR) / "static" / "css" / "site.css"
+        css_path = Path(settings.BASE_DIR) / "static" / "css" / "core.css"
         self.assertTrue(css_path.exists())
         css = css_path.read_text(encoding="utf-8")
         self.assertIn("ChironGoRoundTC-PublicSubset.woff2", css)
@@ -1525,7 +1525,15 @@ class TestPublicPagesSmoke(TestCase):
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             paths = manifest.get("paths", {})
 
-            self.assertIn("css/site.css", paths)
+            for asset in (
+                "css/site.css", "css/core.css", "css/tokens.css", "css/components/header.css",
+                "css/pages/faq.css", "img/icon/public-card-symbols.svg",
+                "js/home_hero_bundle.js", "js/home_map_bundle.js", "js/place_detail_bundle.js",
+            ):
+                with self.subTest(asset=asset):
+                    self.assertIn(asset, paths)
+                    self.assertNotEqual(asset, paths[asset])
+                    self.assertTrue((manifest_root / paths[asset]).is_file())
             self.assertIn("img/logo.svg", paths)
             self.assertIn("fonts/chiron/ChironGoRoundTC-PublicSubset.woff2", paths)
             self.assertIn("js/doodle_background.js", paths)

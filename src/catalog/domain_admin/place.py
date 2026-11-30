@@ -67,6 +67,7 @@ from catalog.services.place_readiness import (
 from catalog.services.pricing_plans import normalize_pricing_plans, pricing_audit_summary
 from catalog.services.place_schedule import FULL_DAY_LABELS, build_schedule_summary, serialize_place_schedule
 from catalog.services.place_card_validation import validate_place_card
+from catalog.services.analytics_metrics import place_view_count
 from .queue_sorting import QueueSortingAdminMixin, QueueSortParameter
 from .review import PlaceReviewInline
 from .ui_utils import render_primary_action, render_action_menu, render_row_actions_container
@@ -81,6 +82,7 @@ from .place_admin.filters import (
     PlaceMapReadyFilter,
     PlacePublicationFilter,
     PlaceSortFilter,
+    PlaceVerificationFilter,
 )
 from .place_admin.forms import PlaceAdminForm
 from .place_admin.inlines import PlaceChangeAuditInline, PlacePhotoInline
@@ -225,6 +227,7 @@ class PlaceAdmin(PlaceAdminLayoutMixin, PlaceAdminChangelistMixin, PlaceAdminOpe
         "col_state",
         "col_marks",
         "col_updated",
+        "last_verified_at_display",
         "col_actions",
     )
     trash_list_display = (
@@ -243,6 +246,7 @@ class PlaceAdmin(PlaceAdminLayoutMixin, PlaceAdminChangelistMixin, PlaceAdminOpe
         PlaceCreatedByFilter,
         PlaceCreatedDateFilter,
         PlaceSortFilter,
+        PlaceVerificationFilter,
         "category",
         "is_temporary",
         "district",
@@ -356,8 +360,13 @@ class PlaceAdmin(PlaceAdminLayoutMixin, PlaceAdminChangelistMixin, PlaceAdminOpe
             return ["name_ru", "name_az", "id"]
         elif sort_param == "name_desc":
             return ["-name_ru", "-name_az", "-id"]
+        elif sort_param == "popular" and self.show_place_popularity(request):
+            now = timezone.now()
+            return [place_view_count(start=now - timezone.timedelta(days=30), end=now).desc(), "-pk"]
         return super().get_ordering(request)
 
+    def show_place_popularity(self, request):
+        return settings.LOCAL_ANALYTICS_STORAGE_ENABLED and not self._is_trash_changelist(request)
 
     actions = (
         "connect_to_organization",

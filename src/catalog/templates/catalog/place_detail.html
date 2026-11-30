@@ -11,14 +11,14 @@
   <script type="application/ld+json">{{ place_schema_json|safe }}</script>
 {% endblock %}
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'css/pages/detail.css' %}?v=20261123_responsive_schedule" />
-  <link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}?v=20261120_audit" />
-  <link rel="stylesheet" href="{% static 'css/pages/detail_polish.css' %}?v=20261130_cta" />
-  <link rel="stylesheet" href="{% static 'css/pages/detail_refresh.css' %}?v=20261130_cta" />
-  <link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}?v=20261120_threads">
-  <link rel="stylesheet" href="{% static 'css/pages/place_tickets.css' %}?v=20261127_nearby">
-  <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}?v=20261127_bar">
-  <link rel="stylesheet" href="{% static 'css/pages/place_nearby_symmetry.css' %}?v=20261127_controls_r2">
+  <link rel="stylesheet" href="{% static 'css/pages/detail.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/pages/detail_polish.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/pages/detail_refresh.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/place_tickets.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/place_nearby_symmetry.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -36,8 +36,8 @@
         </a>
         {% include "catalog/includes/breadcrumbs.html" with items=place_breadcrumb_items %}
       </div>
-      {% if place.operating_state == 'closed' and place.operating_state_approved_at %}<p class="public-notice" data-operating-state="closed">{% if language == 'ru' %}Это место закрыто. Карточка сохранена для истории; расписание и цены больше не актуальны.{% elif language == 'en' %}This place is closed. This page is kept for its history; schedules and prices are no longer current.{% else %}Bu məkan bağlanıb. Səhifə tarixçə üçün saxlanılır; cədvəl və qiymətlər artıq aktual deyil.{% endif %}</p>{% endif %}
-      {% if presentation.translation_fallback %}<p class="public-notice" data-translation-fallback>{% if language == 'ru' %}Часть текста показана на азербайджанском. Перевод пока не добавлен.{% elif language == 'en' %}Some text is shown in Azerbaijani. A translation is not available yet.{% else %}Mətnin bir hissəsi azərbaycanca göstərilir. Tərcümə hələ yoxdur.{% endif %}</p>{% endif %}
+      {% if place.operating_state == 'closed' and place.operating_state_approved_at %}<p class="public-notice" data-operating-state="closed">{% translate "Это место закрыто. Карточка сохранена для истории; расписание и цены больше не актуальны." context "Place detail" %}</p>{% endif %}
+      {% if presentation.translation_fallback %}<p class="public-notice" data-translation-fallback>{% translate "Часть текста показана на азербайджанском. Перевод пока не добавлен." context "Place detail" %}</p>{% endif %}
 
       {% include "catalog/includes/place_poster.html" %}
 
@@ -47,7 +47,7 @@
 
         <div class="detail-main">
           {% if activities %}<section id="activities" class="detail-card public-place-offers" aria-labelledby="activities-heading">
-            <h2 id="activities-heading" class="detail-card__title">{% if language == 'ru' %}Занятия в этом месте{% elif language == 'en' %}Activities at this place{% else %}Bu məkanda məşğələlər{% endif %}</h2>
+            <h2 id="activities-heading" class="detail-card__title">{% translate "Занятия в этом месте" context "Place detail" %}</h2>
             {% for activity in activities %}<article><h3><a href="{{ activity.url }}">{{ activity.name }}</a></h3>{% if activity.description %}<p>{{ activity.description|truncatechars:180 }}</p>{% endif %}{% include "catalog/includes/public_offerings.html" with groups=activity.groups %}</article>{% endfor %}
           </section>{% endif %}
 
@@ -59,216 +59,11 @@
           {% endif %}
 
           {% if pricing_summary.has_price or pricing_summary.plans or pricing_summary.schedule_rows or place.extra_conditions_i18n or place.additional_info_i18n %}
-            <section id="pricing" class="detail-card detail-card--pricing">
-              <div class="detail-card__head">
-                <h2 class="detail-card__title">{{ pricing_summary.strings.title }}</h2>
-                {% if pricing_summary.plans %}
-                  <span class="detail-card__aside">{{ pricing_summary.tariff_count|tariff_count }}</span>
-                {% endif %}
-              </div>
-
-              {% if not pricing_summary.plans and pricing_summary.strings.subtitle %}
-                <p class="detail-note">{{ pricing_summary.strings.subtitle }}</p>
-              {% endif %}
-
-              {% if not pricing_summary.plans and pricing_summary.format_label %}
-                <div class="detail-pricing-meta">
-                  <span class="detail-pricing-meta__item">
-                    <span class="detail-label">{% trans "Формат" %}:</span>
-                    <strong>{{ pricing_summary.format_label }}</strong>
-                  </span>
-                  {% if place.lesson_duration_display %}
-                    <span class="detail-pricing-meta__item">
-                      <span class="detail-label">{% trans "Длительность" %}:</span>
-                      <strong>{{ place.lesson_duration_display }}</strong>
-                    </span>
-                  {% endif %}
-                </div>
-              {% endif %}
-
-              {% if pricing_summary.plans %}
-                <div class="detail-plans" id="pricing-plans-container">
-                  {% for plan in pricing_summary.plans %}
-                    {% if plan.group_label %}{% ifchanged plan.group_key %}
-                      <h3 class="detail-plans__group{% if forloop.counter > 3 %} detail-plans__row--hidden{% endif %}"{% if forloop.counter > 3 %} hidden{% endif %}>{{ plan.group_label }}</h3>
-                    {% endifchanged %}{% endif %}
-                    <div class="detail-plans__row{% if forloop.counter > 3 %} detail-plans__row--hidden{% endif %}"{% if forloop.counter > 3 %} hidden{% endif %}>
-                      <span class="detail-plans__body">
-                        <span class="detail-plans__title-row">
-                          <strong class="detail-plans__name">{{ plan.title|capfirst }}</strong>
-                          {% if plan.lesson_format %}
-                            <span class="detail-plans__badge">
-                              {% if plan.lesson_format == 'individual' %}{% trans "Индивидуальные" %}
-                              {% elif plan.lesson_format == 'group' %}{% trans "Групповые" %}
-                              {% elif plan.lesson_format == 'open_visit' %}{% trans "Свободное посещение" %}
-                              {% else %}{{ plan.lesson_format }}{% endif %}
-                            </span>
-                          {% endif %}
-                        </span>
-                        {% if plan.details %}<span class="detail-plans__details">{{ plan.details }}</span>{% endif %}
-                        {% if plan.options or plan.required_fees %}
-                          <span class="detail-plans__options">
-                            {% for option in plan.options %}<span>{{ option.title }} · {{ option.price_str|money }}{% if option.details %} · {{ option.details }}{% endif %}{% if option.age_from != None or option.age_to != None %} · {% age_range option.age_from option.age_to %}{% if language == 'ru' %} лет{% elif language == 'en' %} yrs{% else %} yaş{% endif %}{% endif %}</span>{% endfor %}
-                            {% for fee in plan.required_fees %}<span class="detail-plans__required-fee">{{ fee.title }} · {{ fee.price_str|money }}{% if fee.details %} · {{ fee.details }}{% endif %}</span>{% endfor %}
-                          </span>
-                        {% endif %}
-                      </span>
-                      <strong class="detail-plans__price">{{ plan.price_str|money }}</strong>
-                    </div>
-                  {% endfor %}
-                </div>
-
-                {% if pricing_summary.plans|length > 3 %}
-                  {% with extra_count=pricing_summary.plans|length|add:"-3" %}
-                    <button
-                      type="button"
-                      class="detail-toggle"
-                      id="pricing-plans-toggle"
-                      aria-expanded="false"
-                      aria-controls="pricing-plans-container"
-                      data-show-text="{{ pricing_summary.strings.show_all }} · +{{ extra_count }}"
-                      data-hide-text="{{ pricing_summary.strings.hide_all }}"
-                    >
-                      <span class="detail-toggle__text">{{ pricing_summary.strings.show_all }} · +{{ extra_count }}</span>
-                      <svg class="detail-toggle__chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="m6 9.5 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </button>
-                  {% endwith %}
-                {% endif %}
-              {% endif %}
-
-              {% include "catalog/includes/pricing_notes.html" %}
-            </section>
+            {% include "catalog/includes/detail_pricing.html" %}
           {% endif %}
 
           {% if pricing_summary.schedule_week or pricing_summary.schedule_rows or place.schedule_mode == 'always_open' or place.schedule_mode == 'by_appointment' or place.schedule_mode == 'variable' %}
-            <section id="schedule" class="detail-card detail-card--schedule">
-              <div class="detail-card__head">
-                <h2 class="detail-card__title">{% trans "Расписание" %}</h2>
-                <div class="detail-schedule__badges">
-                  {% if pricing_summary.open_status and pricing_summary.open_status.label %}
-                    <span class="detail-schedule__status{% if pricing_summary.open_status.is_open %} detail-schedule__status--open{% else %} detail-schedule__status--closed{% endif %}">
-                      <span class="detail-schedule__status-dot" aria-hidden="true"></span>
-                      {{ pricing_summary.open_status.label }}
-                    </span>
-                  {% endif %}
-                  {% if pricing_summary.schedule_type_label and place.schedule_mode != 'always_open' and place.schedule_mode != 'by_appointment' and place.schedule_mode != 'variable' %}
-                    <span class="detail-card__aside">{{ pricing_summary.schedule_type_label }}</span>
-                  {% endif %}
-                </div>
-              </div>
-
-              {% if place.schedule_mode == 'always_open' %}
-                <div class="detail-schedule-247">
-                  <div class="detail-schedule-247__main">
-                    <div class="detail-schedule-247__icon-wrap" aria-hidden="true">
-                      <svg class="detail-schedule-247__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                      </svg>
-                    </div>
-                    <div class="detail-schedule-247__info">
-                      <strong class="detail-schedule-247__title">
-                        {% if language == 'az' %}Günün 24 saatı açıqdır · 7/24{% elif language == 'en' %}Open 24/7 · Round the clock{% else %}Открыто круглосуточно · 24/7{% endif %}
-                      </strong>
-                      <p class="detail-schedule-247__desc">
-                        {% if language == 'az' %}Fasiləsiz və istirahət günləri olmadan · Bazar ertəsi — Bazar{% elif language == 'en' %}Open daily, no days off · Monday to Sunday{% else %}Каждый день, без выходных · Понедельник — Воскресенье{% endif %}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="detail-schedule-247__week" aria-label="{% trans 'Дни недели' %}">
-                    {% now "w" as current_weekday_num %}
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '1' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}B.e{% elif language == 'en' %}Mon{% else %}Пн{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '2' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}Ç.a{% elif language == 'en' %}Tue{% else %}Вт{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '3' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}Çər{% elif language == 'en' %}Wed{% else %}Ср{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '4' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}C.a{% elif language == 'en' %}Thu{% else %}Чт{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '5' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}Cüm{% elif language == 'en' %}Fri{% else %}Пт{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '6' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}Şən{% elif language == 'en' %}Sat{% else %}Сб{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '0' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}Baz{% elif language == 'en' %}Sun{% else %}Вс{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
-                    </div>
-                  </div>
-                </div>
-              {% elif place.schedule_mode == 'by_appointment' %}
-                <div class="detail-schedule-special detail-schedule-special--appointment">
-                  <div class="detail-schedule-special__icon-wrap" aria-hidden="true">
-                    <svg class="detail-schedule-special__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                      <line x1="16" y1="2" x2="16" y2="6"></line>
-                      <line x1="8" y1="2" x2="8" y2="6"></line>
-                      <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                  </div>
-                  <div class="detail-schedule-special__info">
-                    <strong class="detail-schedule-special__title">
-                      {% if language == 'az' %}Əvvəlcədən qeydiyyatla{% elif language == 'en' %}By prior appointment{% else %}По предварительной записи{% endif %}
-                    </strong>
-                    <p class="detail-schedule-special__desc">
-                      {% if language == 'az' %}Dəqiq vaxt və gün fərdi olaraq razılaşdırılır{% elif language == 'en' %}Exact date and time are arranged individually before visit{% else %}Точное время и дата визита согласовываются индивидуально перед посещением{% endif %}
-                    </p>
-                  </div>
-                </div>
-              {% elif pricing_summary.schedule_week|uniform_week %}
-                <div class="detail-week-uniform">
-                  <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
-                  <span class="detail-week-uniform__days">{% trans "Ежедневно" %}</span>
-                  <strong class="detail-week-uniform__time">{{ pricing_summary.schedule_week|uniform_week }}</strong>
-                </div>
-              {% elif pricing_summary.schedule_week %}
-                <ul class="detail-week">
-                  {% for day in pricing_summary.schedule_week %}
-                    <li class="detail-week__day{% if day.is_today %} detail-week__day--today{% endif %}{% if day.is_closed %} detail-week__day--closed{% endif %}"{% if day.is_today %} aria-current="date"{% endif %}>
-                      <span class="detail-week__label">
-                        {% if day.is_today %}<span class="detail-week__today-dot" aria-hidden="true"></span>{% endif %}
-                        <abbr title="{{ day.full_label }}"><span aria-hidden="true">{{ day.label }}</span><span class="visually-hidden">{{ day.full_label }}</span></abbr>{% if day.is_today %} · {% trans "сегодня" %}{% endif %}
-                      </span>
-                      <span class="detail-week__time">
-                        {% for line in day.lines %}{{ line }}{% if not forloop.last %}<br />{% endif %}{% endfor %}
-                      </span>
-                    </li>
-                  {% endfor %}
-                </ul>
-              {% else %}
-                <ul class="detail-schedule-rows">
-                  {% for row in pricing_summary.schedule_rows %}
-                    <li class="detail-schedule-rows__item{% if row.is_closed %} detail-schedule-rows__item--closed{% endif %}">
-                      {% if row.days %}<span class="detail-schedule-rows__days">{{ row.days }}</span>{% endif %}
-                      <strong class="detail-schedule-rows__time">{% if row.url %}<a href="{{ row.url }}">{{ row.time }}</a>{% else %}{{ row.time }}{% endif %}</strong>
-                    </li>
-                  {% endfor %}
-                </ul>
-              {% endif %}
-
-              {% if pricing_summary.schedule_note %}
-                <p class="detail-schedule__note">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                  </svg>
-                  <span>{{ pricing_summary.schedule_note }}</span>
-                </p>
-              {% endif %}
-            </section>
+            {% include "catalog/includes/detail_schedule.html" %}
           {% endif %}
 
           {% if place.age_program_note or place.offers_adult_classes or place.is_temporary or place.lesson_duration_display %}
@@ -326,12 +121,12 @@
               <div class="detail-card__head">
                 <h2 class="detail-card__title">
                   <span class="material-symbols-rounded" aria-hidden="true">person</span>
-                  <span>{% if language == 'az' %}Filial mütəxəssisləri{% elif language == 'en' %}Branch specialists{% else %}Специалисты филиала{% endif %}</span>
+                  <span>{% translate "Специалисты филиала" context "Place detail" %}</span>
                 </h2>
                 <span class="detail-card__aside">{{ place_specialists|length }}</span>
               </div>
               <p class="detail-section-subtitle">
-                {% if language == 'az' %}Bu məkanda qəbul aparan təsdiqlənmiş mütəxəssislər{% elif language == 'en' %}Verified specialists practicing at this location{% else %}Подтверждённые специалисты, ведущие приём в этом филиале{% endif %}
+                {% translate "Подтверждённые специалисты, ведущие приём в этом филиале" context "Place detail" %}
               </p>
               <div class="detail-related-grid">
                 {% for item in place_specialists %}
@@ -350,7 +145,7 @@
                         {% if item.specializations %}
                           {{ item.specializations|join:", " }}
                         {% else %}
-                          {% if language == 'az' %}Mütəxəssis{% elif language == 'en' %}Specialist{% else %}Специалист{% endif %}
+                          {% translate "Специалист" context "Place detail" %}
                         {% endif %}
                       </div>
                       <h3 class="detail-entity-card__title">
@@ -363,7 +158,7 @@
                       {% if item.schedule %}
                         <p class="detail-entity-card__schedule">
                           <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
-                          <span><strong>{% if language == 'az' %}Qəbul: {% elif language == 'en' %}Hours: {% else %}Приём: {% endif %}</strong>{{ item.schedule }}</span>
+                          <span><strong>{% translate "Приём:" context "Place detail" %} </strong>{{ item.schedule }}</span>
                         </p>
                       {% endif %}
                       <div class="detail-entity-card__footer">
@@ -372,7 +167,7 @@
                         {% endif %}
                         {% if specialists_section_enabled and item.url %}
                           <a href="{{ item.url }}" class="detail-entity-card__action">
-                            <span>{% if language == 'az' %}Profilə bax{% elif language == 'en' %}View profile{% else %}В профиль{% endif %}</span>
+                            <span>{% translate "В профиль" context "Place detail" %}</span>
                             <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
                           </a>
                         {% endif %}
@@ -389,7 +184,7 @@
               <div class="detail-card__head">
                 <h2 class="detail-card__title">
                   <span class="material-symbols-rounded" aria-hidden="true">event</span>
-                  <span>{% if language == 'az' %}Məkanda tədbirlər{% elif language == 'en' %}Events at this venue{% else %}Мероприятия на этой площадке{% endif %}</span>
+                  <span>{% translate "Мероприятия на этой площадке" context "Place detail" %}</span>
                 </h2>
                 <span class="detail-card__aside">{{ place_events|length }}</span>
               </div>
@@ -415,7 +210,7 @@
                         {% endif %}
                         {% if events_section_enabled and item.url %}
                           <a href="{{ item.url }}" class="detail-entity-card__action">
-                            <span>{% if language == 'az' %}Tədbirə bax{% elif language == 'en' %}View event{% else %}Подробнее{% endif %}</span>
+                            <span>{% translate "Подробнее" context "Place detail" %}</span>
                             <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
                           </a>
                         {% endif %}
@@ -427,172 +222,7 @@
             </section>
           {% endif %}
 
-          <section id="reviews" class="detail-card detail-reviews">
-            {% include "catalog/includes/review_submission_notice.html" %}
-            {% include "catalog/includes/review_cooldown.html" %}
-            <div class="detail-card__head">
-              <h2 class="detail-card__title">{% trans "Отзывы" %}</h2>
-              {% if place.rating_count %}<span class="detail-card__aside">{{ place.rating_count|review_count }}</span>{% endif %}
-            </div>
-
-            {% if messages %}
-              <div class="detail-messages">
-                {% for message in messages %}
-                  <p class="detail-messages__item detail-messages__item--{{ message.tags }}">{{ message }}</p>
-                {% endfor %}
-              </div>
-            {% endif %}
-
-            {% if not place_reviews %}
-              <h3 class="detail-reviews__subtitle">{% trans "Последние отзывы" %}</h3>
-            {% endif %}
-
-            {% if place_reviews %}
-              <div class="detail-rating-summary">
-                <div class="detail-rating-summary__score">
-                  <strong class="detail-rating-summary__value">{{ place.rating_avg|floatformat:1 }}</strong>
-                  <span class="detail-rating-summary__meta">
-                    <span class="rating-stars small" style="--rating: {{ place.rating_avg|stringformat:'.2f' }};" aria-hidden="true"></span>
-                    <span>{{ place.rating_count|review_count }}</span>
-                  </span>
-                </div>
-                <ul class="detail-histogram">
-                  {% for bar in review_histogram %}
-                    <li class="detail-histogram__row">
-                      <span class="detail-histogram__star">{{ bar.star }}</span>
-                      <span class="detail-histogram__track">
-                        <span class="detail-histogram__fill" style="--bar: {{ bar.percent }}%"></span>
-                      </span>
-                      <span class="detail-histogram__count">{{ bar.count }}</span>
-                    </li>
-                  {% endfor %}
-                </ul>
-              </div>
-
-              <div class="detail-reviews__listhead">
-                <div class="detail-reviews__title-group">
-                  <h3 class="detail-reviews__subtitle">{% trans "Последние отзывы" %}</h3>
-                  {% include 'catalog/includes/typed_review_link.html' with review_kind='place' review_target=place %}
-                </div>
-                <form method="get" class="detail-reviews__sort">
-                  <label class="detail-reviews__sort-label" for="review-sort">{% trans "Сортировка" %}</label>
-                  <select class="detail-select" id="review-sort" name="review_sort" onchange="this.form.submit()">
-                    {% for value, label in review_sort_choices %}
-                      <option value="{{ value }}" {% if review_sort == value %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                  </select>
-                </form>
-              </div>
-
-              <div class="reviews-list detail-reviews-list">
-                {% for review in place_reviews %}
-                  {% include "catalog/includes/review_item.html" with review=review vote_url_name="vote_place_review" show_place_link=False next_url=place.get_absolute_url|add:'#reviews' %}
-                {% endfor %}
-              </div>
-            {% else %}
-              <p class="detail-reviews__empty">
-                <span class="detail-reviews__empty-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none"><path d="M5 5.75h14v9.5H9.5L5 18.75V5.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                </span>
-                {% trans "Пока нет опубликованных отзывов." %} {% trans "Напишите первый и помогите другим родителям." %}
-              </p>
-            {% endif %}
-
-            <div class="detail-compose" id="review-form" data-review-composer {% if review_cooldown.active %}hidden{% endif %}>
-              {% if request.user.is_authenticated %}
-                <div class="detail-compose__head">
-                  <h3 class="detail-compose__title">{% trans "Оставить отзыв" %}</h3>
-                  <span class="detail-compose__hint">{% trans "Новый отзыв можно оставить после окончания таймера · публикация после модерации" %}</span>
-                </div>
-
-                <form method="post" action="{% url 'add_place_review' place.id %}" class="detail-compose__form" data-loading-form data-review-form data-review-submission>
-                  {% csrf_token %}
-
-                  <div class="detail-stars" data-review-stars
-                    data-hint-empty="{% trans 'Выберите оценку звёздами, чтобы отправить отзыв.' %}"
-                    data-hint-1="{% trans 'Очень плохо' %}"
-                    data-hint-2="{% trans 'Плохо' %}"
-                    data-hint-3="{% trans 'Нормально' %}"
-                    data-hint-4="{% trans 'Хорошо' %}"
-                    data-hint-5="{% trans 'Отлично!' %}"
-                  >
-                    <div class="detail-stars__row" role="radiogroup" aria-required="true" aria-describedby="review-rating-hint" aria-label="{% trans 'Ваша оценка' %}">
-                      {% for value in "12345" %}
-                        <button type="button" class="detail-stars__btn" data-value="{{ value }}" role="radio" aria-checked="false" aria-label="{% blocktrans with number=value %}{{ number }} из 5 звёзд{% endblocktrans %}">
-                          <span aria-hidden="true">★</span>
-                        </button>
-                      {% endfor %}
-                    </div>
-                    <span class="detail-stars__hint" id="review-rating-hint" data-review-star-hint>{% trans "Выберите оценку звёздами, чтобы отправить отзыв." %}</span>
-                    <input type="hidden" name="rating" value="" data-review-rating-input required />
-                  </div>
-
-                  <div class="detail-chips" aria-label="{% trans 'Подсказки для отзыва' %}">
-                    {% for chip in review_prompt_chips %}
-                      <button type="button" class="detail-chips__item" data-review-chip="{{ chip }}">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                        {{ chip }}
-                      </button>
-                    {% endfor %}
-                  </div>
-
-                  <div class="detail-compose__field">
-                    <textarea
-                      class="detail-textarea"
-                      name="text"
-                      rows="4"
-                      maxlength="1000"
-                      required
-                      data-review-text
-                      aria-label="{% trans 'Текст отзыва' %}"
-                      aria-describedby="review-submit-hint"
-                      data-min-length="3"
-                      placeholder="{% trans 'Что понравилось? Что оказалось полезным для детей? Чего не хватило?' %}"
-                    ></textarea>
-                    <div class="detail-compose__meter">
-                      <span class="detail-compose__meter-hint" id="review-submit-hint" data-review-length-hint role="status" aria-live="polite"
-                        data-need-text="{% trans 'Напишите минимум 3 символа' %}"
-                        data-more-text="{% trans 'Осталось символов:' %}"
-                        data-need-rating="{% trans 'Выберите оценку звёздами, чтобы отправить отзыв.' %}"
-                        data-too-long="{% trans 'Сократите отзыв до 1000 символов.' %}"
-                        data-sending="{% trans 'Отправляем отзыв…' %}"
-                        data-ready-text="{% trans 'Можно отправлять — готово' %}"
-                      >{% trans "Напишите минимум 3 символа" %}</span>
-                      <span class="detail-compose__meter-count" data-review-counter>0 / 1000</span>
-                    </div>
-                  </div>
-
-                  <div class="detail-compose__actions">
-                    <span class="detail-compose__hint">{% trans "Отзыв будет опубликован под именем из вашего аккаунта." %}</span>
-
-                    <button type="submit" class="detail-cta detail-cta--primary detail-compose__submit" data-loading-button data-review-submit aria-describedby="review-submit-hint" disabled>
-                      <span class="detail-cta__icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none"><path d="m5 12 14-7-4.5 14-2.5-5-7-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                      </span>
-                      <span class="detail-cta__label">{% trans "Отправить отзыв" %}</span>
-                    </button>
-                  </div>
-                </form>
-              {% else %}
-                <div class="detail-compose__auth">
-                  <span class="detail-compose__auth-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none"><rect x="5.25" y="10.5" width="13.5" height="8.25" rx="2.25" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8.25a3.5 3.5 0 1 1 7 0v2.25" stroke="currentColor" stroke-width="1.8"/></svg>
-                  </span>
-                  <p class="detail-compose__auth-copy">{% trans "Чтобы оставить отзыв, войдите или зарегистрируйтесь." %}</p>
-                  <div class="detail-compose__auth-actions">
-                    <form method="post" action="{% url 'account_login' %}" class="auth-navigation-form" data-auth-navigation>
-                      {% include "includes/auth_navigation_fields.html" with auth_next=place.get_absolute_url|add:'#reviews' %}
-                      <button type="submit" class="auth-navigation-button detail-cta detail-cta--primary">{% trans "Войти" %}</button>
-                    </form>
-                    <form method="post" action="{% url 'account_register' %}" class="auth-navigation-form" data-auth-navigation>
-                      {% include "includes/auth_navigation_fields.html" with auth_next=place.get_absolute_url|add:'#reviews' %}
-                      <button type="submit" class="auth-navigation-button detail-cta detail-cta--ghost">{% trans "Регистрация" %}</button>
-                    </form>
-                  </div>
-                </div>
-              {% endif %}
-            </div>
-          </section>
+          {% include "catalog/includes/detail_reviews.html" %}
 
           {% if map_embed_url %}
             <section id="map" class="detail-card detail-card--map">
@@ -621,7 +251,7 @@
                       </span>
                     {% endif %}
                   </div>
-                  <button type="button" class="detail-map__copy-btn" data-copy-address="{{ place.address_i18n }}" title="{% trans 'Скопировать адрес' %}">
+                  <button type="button" class="detail-map__copy-btn" data-copy-address="{{ place.address_i18n }}" data-copied-label="{% trans 'Скопировано!' %}" title="{% trans 'Скопировать адрес' %}">
                     <svg class="km-copy-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     <span class="km-copy-text">{% trans "Скопировать" %}</span>
                   </button>
@@ -668,10 +298,10 @@
               <div class="km-map-fallback-card">
                 <span class="material-symbols-rounded km-map-fallback-icon" aria-hidden="true">location_off</span>
                 <h3 class="km-map-fallback-title">
-                  {% if language == 'az' %}İnteraktiv xəritə əlçatan deyil{% elif language == 'en' %}Interactive map is unavailable{% else %}Интерактивная карта недоступна{% endif %}
+                  {% translate "Интерактивная карта недоступна" context "Place detail" %}
                 </h3>
                 <p class="km-map-fallback-address">
-                  {% if place.address %}{{ place.address_i18n }}{% else %}{% if language == 'az' %}Dəqiq ünvan dəqiqləşdirilir{% elif language == 'en' %}Exact address being updated{% else %}Точный адрес уточняется организатором{% endif %}{% endif %}
+                  {% if place.address %}{{ place.address_i18n }}{% else %}{% translate "Точный адрес уточняется организатором" context "Place detail" %}{% endif %}
                 </p>
                 <div class="km-map-fallback-links">
                   {% if place.address %}
@@ -693,9 +323,9 @@
                   <h2 class="detail-card__title" id="detail-nearby-title">
                     <span class="detail-nearby__icon material-symbols-rounded" aria-hidden="true">{% if first.nearby_km is None %}category{% else %}near_me{% endif %}</span>
                     {% if first.nearby_km is None %}
-                      <span>{% if language == 'az' %}Eyni kateqoriyadan digər məkanlar{% elif language == 'en' %}Other places in this category{% else %}Другие места той же категории{% endif %}</span>
+                      <span>{% translate "Другие места той же категории" context "Place detail" %}</span>
                     {% else %}
-                      <span>{% if language == 'az' %}Yaxınlıqda daha nə var{% elif language == 'en' %}More places nearby{% else %}Что ещё рядом{% endif %}</span>
+                      <span>{% translate "Что ещё рядом" context "Place detail" %}</span>
                     {% endif %}
                   </h2>
                   {% if first.nearby_km is not None and last.nearby_km is not None %}
@@ -709,15 +339,15 @@
                 <div class="detail-nearby__actions">
                   {% if place.category_code %}
                     <a class="detail-nearby__all" href="{% url 'place_list' %}?category={{ place.category_code|urlencode }}">
-                      {% if language == 'az' %}Kateqoriyaya bax{% elif language == 'en' %}View category{% else %}Вся категория{% endif %}
+                      {% translate "Вся категория" context "Place detail" %}
                     </a>
                   {% endif %}
                   <div class="detail-nearby__controls" data-nearby-controls hidden>
-                    <button type="button" class="detail-nearby__arrow" data-nearby-prev aria-controls="detail-nearby-rail" aria-disabled="true" aria-label="{% if language == 'az' %}Əvvəlki{% elif language == 'en' %}Previous{% else %}Назад{% endif %}">
+                    <button type="button" class="detail-nearby__arrow" data-nearby-prev aria-controls="detail-nearby-rail" aria-disabled="true" aria-label="{% translate "Назад" context "Place detail" %}">
                       <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
                     </button>
                     <button type="button" class="detail-nearby__arrow detail-nearby__arrow--next" data-nearby-next aria-controls="detail-nearby-rail" aria-disabled="true">
-                      {% if language == 'az' %}Növbəti{% elif language == 'en' %}Next{% else %}Дальше{% endif %}
+                      {% translate "Дальше" context "Place detail" %}
                       <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
                     </button>
                   </div>
@@ -732,8 +362,8 @@
                           <span class="detail-nearby__route" aria-hidden="true"><i></i></span>
                           <span class="material-symbols-rounded" aria-hidden="true">{% if place.nearby_km < 2.5 %}directions_walk{% else %}directions_car{% endif %}</span>
                           <b>{% if place.nearby_km < 1 %}{% widthratio place.nearby_km 1 1000 %} {% if language == 'ru' %}м{% else %}m{% endif %}{% else %}{{ place.nearby_km|floatformat:"-1" }} {% if language == 'ru' %}км{% else %}km{% endif %}{% endif %}</b>
-                          {% if place.nearby_km < 2.5 %}<span class="detail-nearby__time">· {% widthratio place.nearby_km 1 12 as walk %}{% if walk == '0' %}1{% else %}{{ walk }}{% endif %} {% if language == 'az' %}dəq piyada{% elif language == 'en' %}min walk{% else %}мин пешком{% endif %}</span>{% endif %}
-                          {% if forloop.first %}<span class="detail-nearby__badge">{% if language == 'az' %}Ən yaxın{% elif language == 'en' %}Closest{% else %}Ближе всех{% endif %}</span>{% endif %}
+                          {% if place.nearby_km < 2.5 %}<span class="detail-nearby__time">· {% widthratio place.nearby_km 1 12 as walk %}{% if walk == '0' %}1{% else %}{{ walk }}{% endif %} {% translate "мин пешком" context "Place detail" %}</span>{% endif %}
+                          {% if forloop.first %}<span class="detail-nearby__badge">{% translate "Ближе всех" context "Place detail" %}</span>{% endif %}
                         </span>
                       {% endif %}
                       {% include "catalog/includes/place_card.html" with place=place %}
@@ -913,9 +543,9 @@
             <section class="detail-contacts__secondary" data-administration-contact aria-labelledby="administration-contact-label administration-contact-name">
               <span class="detail-contacts__secondary-label" id="administration-contact-label">
                 {% if presentation.contacts.has_administration_phone %}
-                  {% if language == 'ru' %}Контакт администрации{% elif language == 'en' %}Administration contact{% else %}Administrasiya ilə əlaqə{% endif %}
+                  {% translate "Контакт администрации" context "Place detail" %}
                 {% else %}
-                  {% if language == 'ru' %}Ответственная организация{% elif language == 'en' %}Responsible organization{% else %}Məsul təşkilat{% endif %}
+                  {% translate "Ответственная организация" context "Place detail" %}
                 {% endif %}
               </span>
               <strong id="administration-contact-name">{{ presentation.contacts.administration_name }}</strong>
@@ -934,7 +564,7 @@
                     <span class="material-symbols-rounded" aria-hidden="true">corporate_fare</span>
                   </span>
                   <div class="detail-org-badge__text">
-                    <span class="detail-org-badge__label">{% if language == 'az' %}Şəbəkə filialı{% elif language == 'en' %}Network branch{% else %}Филиал сети{% endif %}</span>
+                    <span class="detail-org-badge__label">{% translate "Филиал сети" context "Place detail" %}</span>
                     <strong class="detail-org-badge__name">{{ presentation.organization.name }}</strong>
                   </div>
                 </div>
@@ -947,7 +577,7 @@
                     <span class="material-symbols-rounded" aria-hidden="true">corporate_fare</span>
                   </span>
                   <div class="detail-org-badge__text">
-                    <span class="detail-org-badge__label">{% if language == 'az' %}Şəbəkə filialı{% elif language == 'en' %}Network branch{% else %}Филиал сети{% endif %}</span>
+                    <span class="detail-org-badge__label">{% translate "Филиал сети" context "Place detail" %}</span>
                     <strong class="detail-org-badge__name">{{ presentation.organization.name }}</strong>
                   </div>
                 </div>
@@ -1003,200 +633,14 @@
   </section>
   {% endwith %}
 
-  <script>
-    (function () {
-      // Tariff list: reveal the rows past the third one.
-      const plansToggle = document.getElementById("pricing-plans-toggle");
-      const plansContainer = document.getElementById("pricing-plans-container");
-      if (plansToggle && plansContainer) {
-        const label = plansToggle.querySelector(".detail-toggle__text");
-        plansToggle.addEventListener("click", function () {
-          const expanded = plansToggle.getAttribute("aria-expanded") !== "true";
-          plansToggle.setAttribute("aria-expanded", String(expanded));
-          plansContainer.querySelectorAll(".detail-plans__row--hidden").forEach(function (row) {
-            row.hidden = !expanded;
-          });
-          if (label) {
-            label.textContent = expanded
-              ? plansToggle.getAttribute("data-hide-text")
-              : plansToggle.getAttribute("data-show-text");
-          }
-        });
-      }
-
-      // Smooth scroll to map from contacts address card
-      document.addEventListener('click', function(e) {
-        const addressLink = e.target.closest('a.detail-contacts__row--address[href="#map"]');
-        if (!addressLink) return;
-        const target = document.getElementById('map');
-        if (target) {
-          e.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          history.pushState(null, '', '#map');
-        }
-      });
-
-      // Copy address handler
-      document.addEventListener('click', function(e) {
-        const btn = e.target.closest('[data-copy-address]');
-        if (!btn) return;
-        e.preventDefault();
-        const text = btn.getAttribute('data-copy-address');
-        if (!text) return;
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
-        btn.classList.add('is-copied');
-        const textSpan = btn.querySelector('.km-copy-text');
-        const originalText = textSpan ? textSpan.textContent : '';
-        if (textSpan) textSpan.textContent = '{% trans "Скопировано!" %}';
-        setTimeout(function() {
-          btn.classList.remove('is-copied');
-          if (textSpan) textSpan.textContent = originalText;
-        }, 2000);
-      });
-
-      // Review composer: rating, prompt chips, length meter and submit gating.
-      const form = document.querySelector("[data-review-form]");
-      if (form) {
-        const starsBox = form.querySelector("[data-review-stars]");
-        const starButtons = Array.from(form.querySelectorAll(".detail-stars__btn"));
-        const ratingInput = form.querySelector("[data-review-rating-input]");
-        const starHint = form.querySelector("[data-review-star-hint]");
-        const textarea = form.querySelector("[data-review-text]");
-        const counter = form.querySelector("[data-review-counter]");
-        const lengthHint = form.querySelector("[data-review-length-hint]");
-        const submit = form.querySelector("[data-review-submit]");
-        const minLength = parseInt((textarea && textarea.getAttribute("data-min-length")) || "3", 10);
-        const maxLength = parseInt((textarea && textarea.getAttribute("maxlength")) || "1000", 10);
-
-        function paintStars(value) {
-          starButtons.forEach(function (button, index) {
-            const filled = index < value;
-            button.classList.toggle("is-filled", filled);
-            button.setAttribute("aria-checked", String(index + 1 === value));
-          });
-          if (starHint) {
-            starHint.textContent = value
-              ? starsBox.getAttribute("data-hint-" + value)
-              : starsBox.getAttribute("data-hint-empty");
-            starHint.classList.toggle("is-set", Boolean(value));
-          }
-        }
-
-        function refresh() {
-          const value = parseInt(ratingInput.value || "0", 10);
-          const length = textarea ? textarea.value.trim().length : 0;
-          const hasRating = value >= 1 && value <= 5;
-          const isSending = form.getAttribute("aria-busy") === "true";
-          const ready = hasRating && length >= minLength && length <= maxLength && !isSending;
-          if (counter) counter.textContent = length + " / " + maxLength;
-          if (lengthHint) {
-            if (isSending) {
-              lengthHint.textContent = lengthHint.getAttribute("data-sending");
-            } else if (length === 0) {
-              lengthHint.textContent = lengthHint.getAttribute("data-need-text");
-            } else if (length < minLength) {
-              lengthHint.textContent = lengthHint.getAttribute("data-more-text") + " " + (minLength - length);
-            } else if (length > maxLength) {
-              lengthHint.textContent = lengthHint.getAttribute("data-too-long");
-            } else if (!hasRating) {
-              lengthHint.textContent = lengthHint.getAttribute("data-need-rating");
-            } else {
-              lengthHint.textContent = lengthHint.getAttribute("data-ready-text");
-            }
-            lengthHint.classList.toggle("is-ready", ready);
-          }
-          if (submit) submit.disabled = isSending || length < minLength || length > maxLength;
-        }
-
-        starButtons.forEach(function (button, index) {
-          const value = index + 1;
-          button.addEventListener("click", function () {
-            ratingInput.value = String(value);
-            ratingInput.dispatchEvent(new Event("change", { bubbles: true }));
-            paintStars(value);
-            refresh();
-          });
-          button.addEventListener("keydown", function (event) {
-            let next = null;
-            if (event.key === "ArrowRight" || event.key === "ArrowUp") next = Math.min(5, value + 1);
-            if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = Math.max(1, value - 1);
-            if (next === null) return;
-            event.preventDefault();
-            starButtons[next - 1].focus();
-            ratingInput.value = String(next);
-            ratingInput.dispatchEvent(new Event("change", { bubbles: true }));
-            paintStars(next);
-            refresh();
-          });
-        });
-
-        form.querySelectorAll("[data-review-chip]").forEach(function (chip) {
-          chip.addEventListener("click", function () {
-            if (!textarea) return;
-            const phrase = chip.getAttribute("data-review-chip") || "";
-            const current = textarea.value.trim();
-            textarea.value = (current ? current + " " + phrase : phrase).slice(0, maxLength);
-            textarea.focus();
-            refresh();
-          });
-        });
-
-        if (textarea) textarea.addEventListener("input", refresh);
-        form.addEventListener("review:state-change", refresh);
-        form.addEventListener("reset", function () {
-          window.setTimeout(function () { paintStars(parseInt(ratingInput.value || "0", 10)); refresh(); }, 0);
-        });
-        window.addEventListener("pageshow", function () {
-          paintStars(parseInt(ratingInput.value || "0", 10));
-          refresh();
-        });
-        paintStars(parseInt(ratingInput.value || "0", 10));
-        refresh();
-      }
-
-      // Share panel: copy the canonical page URL.
-      const sharePanel = document.querySelector("[data-share-panel]");
-      if (sharePanel) {
-        const copyButton = sharePanel.querySelector("[data-share-copy]");
-        const copyLabel = sharePanel.querySelector("[data-share-copy-label]");
-        if (copyButton && copyLabel) {
-          let resetTimer = null;
-          copyButton.addEventListener("click", function () {
-            const url = sharePanel.getAttribute("data-share-url") || window.location.href;
-            const done = function () {
-              copyButton.classList.add("is-copied");
-              copyLabel.textContent = copyButton.getAttribute("data-copied-label");
-              clearTimeout(resetTimer);
-              resetTimer = setTimeout(function () {
-                copyButton.classList.remove("is-copied");
-                copyLabel.textContent = copyButton.getAttribute("data-copy-label");
-              }, 1800);
-            };
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(url).then(done).catch(function () {});
-            }
-          });
-        }
-      }
-    })();
-  </script>
 {% endblock %}
 {% block extra_body %}
-  <script src="{% static 'js/place_stack.js' %}?v=20261126_stack" defer></script>
-  <script src="{% static 'js/temporary_event_timer.js' %}"></script>
+  <script src="{% static 'js/place_detail_bundle.js' %}" defer></script>
+  {% if place.is_temporary %}
+    <script src="{% static 'js/temporary_event_timer.js' %}" defer></script>
+  {% endif %}
   {% if google_maps_api_key %}
-    <link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}?v=20261105_all_r1" />
+    <link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}" />
     <script src="{% static 'js/kidsmap_map_pins.js' %}?v=20261105_pins_r2"></script>
     <script src="{% static 'js/google_maps_markers.js' %}?v=20261105_pins_r2"></script>
     <script>

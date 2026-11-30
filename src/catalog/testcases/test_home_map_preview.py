@@ -29,7 +29,11 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotContains(response, 'rel="preconnect" href="https://maps.gstatic.com"')
                 self.assertContains(response, 'data-home-map-google-src="https://maps.googleapis.com/maps/api/js?')
                 self.assertLess(html.index('id="home-map-section"'), html.index("data-places-rail"))
-                self.assertLess(html.index("js/home_map"), html.index("</head>"))
+                self.assertLess(html.index("js/home_map_bundle.js"), html.index("</head>"))
+                _, _, map_template = html.partition('<template data-scripts-near=".home-map-toolbar">')
+                map_template = map_template.partition("</template>")[0]
+                self.assertIn("js/map_tools.js", map_template)
+                self.assertIn("js/home_map_bundle.js", map_template)
                 self.assertNotContains(response, "output=embed")
 
     def test_preview_image_matches_intrinsic_dimensions_and_budget(self):

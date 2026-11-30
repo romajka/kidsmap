@@ -8,9 +8,9 @@
 {% block googlebot_meta %}{% if organization_preview %}noindex,nofollow{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block structured_data %}{% if not organization_preview %}<script type="application/ld+json">{{ entity_schema_json|safe }}</script>{% endif %}{% endblock %}
 {% block extra_head %}{% if organization_preview %}
-<link rel="stylesheet" href="{% static 'css/pages/place_site_preview.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/pages/place_site_preview.css' %}">
 <script src="{% static 'js/organization_site_preview.js' %}?v=1" defer></script>
-{% endif %}<link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}?v=20261120_audit">{% if presentation.kind == "organization" %}<link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}?v=20261123_org_editor"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}?v=20261129_org_map"><script src="{% static 'js/organization_public.js' %}?v=20261129_org_map" defer></script>{% endif %}{% endblock %}
+{% endif %}<link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}">{% if presentation.kind == "organization" %}<link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}"><script src="{% static 'js/organization_public.js' %}?v=20261129_org_map" defer></script>{% endif %}{% endblock %}
 {% block content %}
 {% get_current_language as language %}
 {% if presentation.kind == "organization" %}

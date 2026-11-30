@@ -46,8 +46,14 @@ test('empty, error and retry states are distinct, with no stale keyboard target'
   assert.match(t.panel.querySelector('[role="status"]').textContent, /Ничего не нашли/);
   assert.equal(t.panel.querySelector('button'), null);
   t.type('studio'); t.flush(); t.requests[1].resolve({places: [{name: 'Studio', url: '/ru/place/art/'}]}); await tick();
+  assert.equal(t.input.getAttribute('role'), 'combobox');
+  assert.equal(t.input.getAttribute('aria-expanded'), 'true');
+  const list = t.w.document.getElementById(t.input.getAttribute('aria-controls'));
+  assert.equal(list.getAttribute('role'), 'listbox');
   t.input.dispatchEvent(new t.w.KeyboardEvent('keydown', {key: 'ArrowDown'}));
-  assert.ok(t.input.getAttribute('aria-activedescendant'));
+  const selected = t.w.document.getElementById(t.input.getAttribute('aria-activedescendant'));
+  assert.equal(selected.getAttribute('role'), 'option');
+  assert.equal(selected.getAttribute('aria-selected'), 'true');
   t.type('offline'); t.flush(); t.requests[2].reject(new Error('offline')); await tick();
   assert.match(t.panel.querySelector('[role="status"]').textContent, /Не удалось загрузить/);
   assert.equal(t.input.hasAttribute('aria-activedescendant'), false);

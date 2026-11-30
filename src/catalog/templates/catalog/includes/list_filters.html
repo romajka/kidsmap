@@ -1,0 +1,338 @@
+{% load i18n static catalog_i18n l10n %}  <section class="panel filter-panel {% if is_new_page %}filter-panel-new{% else %}filter-panel-catalog{% endif %}">
+    {% if not is_new_page %}
+      <div class="mobile-filter-toolbar">
+        <div class="mobile-filter-summary">
+          <strong>{% translate "Выберите фильтры" context "Place catalog" %}</strong>
+          <span>{% translate "Категория, регион и возраст ребёнка." context "Place catalog" %}</span>
+        </div>
+        <button
+          type="button"
+          class="btn mobile-filters-toggle"
+          data-filters-open
+          aria-controls="filters-form"
+          aria-expanded="false"
+          aria-label="{% translate "Открыть фильтры" context "Place catalog" %}"
+        >
+          <span>{% translate "Фильтры" context "Place catalog" %}</span>
+        </button>
+      </div>
+      <div class="mobile-filters-backdrop" data-filters-backdrop hidden></div>
+    {% endif %}
+    <form
+      method="get"
+      id="filters-form"
+      class="filters {% if is_new_page %}filters-new{% else %}filters-catalog{% endif %}"
+      {% if not is_new_page %}data-filters-drawer aria-hidden="false"{% endif %}
+    >
+      <input type="hidden" name="q" id="filters-form-q" value="{{ selected.q }}" />
+      {% if is_new_page %}
+        {% if selected.age_from %}<input type="hidden" name="age_from" value="{{ selected.age_from }}" />{% endif %}
+        {% if selected.age_to %}<input type="hidden" name="age_to" value="{{ selected.age_to }}" />{% endif %}
+        {% if selected.metro %}<input type="hidden" name="metro" value="{{ selected.metro }}" />{% endif %}
+      {% endif %}
+      {% if not is_new_page %}
+        <div class="mobile-filters-head">
+          <span class="mobile-filters-handle" aria-hidden="true"></span>
+          <h2 id="mobile-filters-title">{% translate "Фильтры" context "Place catalog" %}</h2>
+          <button type="button" class="mobile-filters-close" data-filters-close aria-label="{% translate "Закрыть" context "Place catalog" %}">×</button>
+        </div>
+        <div class="km-filter-title catalog-filter-title">
+          <h2>{% include "catalog/includes/km_icon.html" with name="sliders" %} {% translate "Фильтры" context "Place catalog" %}</h2>
+          <a href="{% url 'place_list' %}" class="km-filter-head-reset" data-km-head-reset{% if not selected.category and not selected.subcategory and not selected.district and not selected.age_from and not selected.age_to and not selected.price_from and not selected.price_to and not selected.min_rating and not selected.event_type %} hidden{% endif %}>
+              {% translate "Сбросить" context "Place catalog" %}
+            </a>
+        </div>
+      {% endif %}
+
+      {% if not is_new_page %}
+        {# Desktop: what is currently applied, mirrored from the results header by km_controls.js. #}
+        <div class="km-side-chips" data-km-side-chips hidden></div>
+
+        {% if categories %}
+        <div class="km-filter-group km-cat-list" data-km-cat-list>
+          <span class="km-cat-list__title" id="km-cat-list-title">{% include "catalog/includes/km_icon.html" with name="grid" %} {% translate "Категория" context "Place catalog" %}</span>
+          <div class="km-cat-list__items" role="radiogroup" aria-labelledby="km-cat-list-title">
+            <button type="button" role="radio" class="km-cat-item{% if not selected.category %} is-active{% endif %}" data-select-target="category" data-select-value="" aria-checked="{% if not selected.category %}true{% else %}false{% endif %}">
+              <span class="km-cat-item__icon km-cat-item__icon--all" aria-hidden="true">{% include "catalog/includes/km_icon.html" with name="grid" %}</span>
+              <span class="km-cat-item__label">{% translate "Все категории" context "Place catalog" %}</span>
+            </button>
+            {% for category in categories %}
+              <button type="button" role="radio" class="km-cat-item{% if selected.category == category.value %} is-active{% endif %}{% if forloop.counter > 7 %} is-extra{% endif %}" data-select-target="category" data-select-value="{{ category.value }}" aria-checked="{% if selected.category == category.value %}true{% else %}false{% endif %}">
+                <span class="km-cat-item__icon" style="--cat-bg: {{ category.color_bg|default:'#f0f5f2' }}; --cat-fg: {{ category.color_text|default:'#47584d' }};" aria-hidden="true">
+                  {% include "catalog/includes/category_visual_icon.html" with code=category.value icon_file_url=category.icon_file_url icon_is_svg=category.icon_is_svg icon_is_font=category.icon_is_font icon_name=category.icon_name %}
+                </span>
+                <span class="km-cat-item__label">{{ category.label }}</span>
+                {% if category.count %}<span class="km-cat-item__count">{{ category.count }}</span>{% endif %}
+              </button>
+            {% endfor %}
+          </div>
+          {% if categories|length > 7 %}
+            <button type="button" class="km-cat-list__more" data-km-cat-more aria-expanded="false">
+              <span data-more-label>{% translate "Показать ещё" context "Place catalog" %} ({{ categories|length|add:"-7" }})</span>
+              <span data-less-label hidden>{% translate "Свернуть" context "Place catalog" %}</span>
+              {% include "catalog/includes/km_icon.html" with name="chevron-down" %}
+            </button>
+          {% endif %}
+        </div>
+        {% endif %}
+      {% endif %}
+
+      <!-- Category (Custom Select matching Specialists) -->
+      <div class="km-filter-group filter-item filter-category" data-cat-custom-select-wrap>
+        <label id="cat-select-label">{% include "catalog/includes/km_icon.html" with name="grid" %} {% translate "Категория" context "Place catalog" %}</label>
+        <div class="km-custom-select km-filter-custom-select" id="custom-select-category">
+          <button type="button" class="km-custom-select__trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cat-select-label custom-select-cat-val">
+            <span class="km-custom-select__value" id="custom-select-cat-val">
+              {% if selected.category %}
+                {% for category in categories %}{% if selected.category == category.value %}
+                  <span class="km-custom-select__opt-icon km-custom-select__trigger-icon" style="background-color: {{ category.color_bg|default:'#F3F4F6' }}; color: {{ category.color_text|default:'#6B7280' }};" aria-hidden="true">
+                    {% include "catalog/includes/category_visual_icon.html" with code=category.value icon_file_url=category.icon_file_url icon_is_svg=category.icon_is_svg icon_is_font=category.icon_is_font icon_name=category.icon_name %}
+                  </span>
+                  <span class="km-custom-select__trigger-text">{{ category.label }}</span>
+                  {% if category.count %}<span class="km-custom-select__opt-count">{{ category.count }}</span>{% endif %}
+                {% endif %}{% endfor %}
+              {% else %}
+                <span class="km-custom-select__trigger-text">{% translate "Все категории" context "Place catalog" %}</span>
+              {% endif %}
+            </span>
+            <span class="km-custom-select__arrow" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+            </span>
+          </button>
+          <div class="km-custom-select__menu" role="listbox" aria-labelledby="cat-select-label" tabindex="-1">
+            <div class="km-custom-select__option desktop-category-chip mobile-category-chip{% if not selected.category %} is-selected is-active{% endif %}" role="option" aria-selected="{% if not selected.category %}true{% else %}false{% endif %}" data-select-target="category" data-select-value="" data-category-code="ALL" data-value="">
+              <span class="km-custom-select__opt-text">{% translate "Все категории" context "Place catalog" %}</span>
+            </div>
+            {% for category in categories %}
+              <div class="km-custom-select__option desktop-category-chip mobile-category-chip{% if selected.category == category.value %} is-selected is-active{% endif %}" role="option" aria-selected="{% if selected.category == category.value %}true{% else %}false{% endif %}" data-select-target="category" data-select-value="{{ category.value }}" data-category-code="{{ category.value }}" data-value="{{ category.value }}">
+                <span class="km-custom-select__opt-icon" style="background-color: {{ category.color_bg|default:'#F3F4F6' }}; color: {{ category.color_text|default:'#6B7280' }};" aria-hidden="true">
+                  {% include "catalog/includes/category_visual_icon.html" with code=category.value icon_file_url=category.icon_file_url icon_is_svg=category.icon_is_svg icon_is_font=category.icon_is_font icon_name=category.icon_name %}
+                </span>
+                <span class="km-custom-select__opt-text">{{ category.label }}</span>
+                {% if category.count %}<span class="km-custom-select__opt-count">{{ category.count }}</span>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <select class="filter-select km-visually-hidden" name="category" aria-label="{% trans 'Категория' %}" tabindex="-1" aria-hidden="true">
+            <option value="">{% translate "Все категории" context "Place catalog" %}</option>
+            {% for category in categories %}
+              <option value="{{ category.value }}" {% if selected.category == category.value %}selected{% endif %}>{% firstof category.label_with_count category.label %}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      {% if subcategory_options_for_category %}
+        <div class="km-filter-group filter-item filter-subcategory" data-subcategory-filter>
+          <label id="subcat-select-label">
+            {% include "catalog/includes/km_icon.html" with name="layers" %}
+            {% translate "Подкатегория" context "Place catalog" %}
+            {% if selected_category_label %}<span class="filter-subcategory__parent">({{ selected_category_label }})</span>{% endif %}
+          </label>
+          <div class="km-custom-select km-filter-custom-select" id="custom-select-subcategory">
+            <button type="button" class="km-custom-select__trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="subcat-select-label custom-select-subcat-val">
+              <span class="km-custom-select__value" id="custom-select-subcat-val">
+                {% if selected.subcategory %}
+                  {% for subcategory in subcategory_options_for_category %}{% if selected.subcategory == subcategory.value %}{{ subcategory.label }}{% if subcategory.count %} ({{ subcategory.count }}){% endif %}{% endif %}{% endfor %}
+                {% else %}
+                  {% translate "Все" context "Place catalog" %}
+                {% endif %}
+              </span>
+              <span class="km-custom-select__arrow" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+              </span>
+            </button>
+            <div class="km-custom-select__menu" role="listbox" aria-labelledby="subcat-select-label" tabindex="-1">
+              <div class="km-custom-select__option subcategory-chip{% if not selected.subcategory %} is-selected is-active{% endif %}" role="option" aria-selected="{% if not selected.subcategory %}true{% else %}false{% endif %}" data-select-target="subcategory" data-select-value="" data-value="">
+                <span class="km-custom-select__opt-text">{% translate "Все" context "Place catalog" %}</span>
+              </div>
+              {% for subcategory in subcategory_options_for_category %}
+                <div class="km-custom-select__option subcategory-chip{% if selected.subcategory == subcategory.value %} is-selected is-active{% endif %}" role="option" aria-selected="{% if selected.subcategory == subcategory.value %}true{% else %}false{% endif %}" data-select-target="subcategory" data-select-value="{{ subcategory.value }}" data-value="{{ subcategory.value }}">
+                  <span class="km-custom-select__opt-text">{{ subcategory.label }}</span>
+                  {% if subcategory.count %}<span class="km-custom-select__opt-count">{{ subcategory.count }}</span>{% endif %}
+                </div>
+              {% endfor %}
+            </div>
+            <select class="filter-select km-visually-hidden" name="subcategory" aria-label="{% trans 'Подкатегория' %}" tabindex="-1" aria-hidden="true">
+              <option value="">{% translate "Все" context "Place catalog" %}</option>
+              {% for subcategory in subcategory_options_for_category %}
+                <option value="{{ subcategory.value }}" {% if selected.subcategory == subcategory.value %}selected{% endif %}>{% firstof subcategory.label_with_count subcategory.label %}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if not is_new_page %}
+        {% if is_events_section_enabled %}
+        <fieldset class="filter-item filter-event-type">
+          <legend>{% include "catalog/includes/km_icon.html" with name="shapes" %} {% translate "Тип места" context "Place catalog" %}</legend>
+          <div class="event-type-filter" role="radiogroup" aria-label="{% translate "Тип места" context "Place catalog" %}">
+            <label class="event-type-option{% if not selected.event_type %} is-active{% endif %}">
+              <input type="radio" name="event_type" value="" {% if not selected.event_type %}checked{% endif %} />
+              <svg class="km-seg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+              <span>{% translate "Все" context "Place catalog" %}</span>
+            </label>
+            <label class="event-type-option{% if selected.event_type == 'temporary' %} is-active{% endif %}">
+              <input type="radio" name="event_type" value="temporary" {% if selected.event_type == "temporary" %}checked{% endif %} />
+              <svg class="km-seg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"></path><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h5"></path><circle cx="16" cy="16" r="6"></circle><path d="M16 14v2.2l1.4 1"></path></svg>
+              <span>{% translate "Временные" context "Place catalog" %}</span>
+            </label>
+            <label class="event-type-option{% if selected.event_type == 'permanent' %} is-active{% endif %}">
+              <input type="radio" name="event_type" value="permanent" {% if selected.event_type == "permanent" %}checked{% endif %} />
+              <svg class="km-seg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span>{% translate "Постоянные" context "Place catalog" %}</span>
+            </label>
+          </div>
+        </fieldset>
+        {% endif %}
+      {% endif %}
+
+      <div class="filter-item filter-district km-filter-group" data-mobile-filter-section="district">
+        <label id="district-select-label">{% include "catalog/includes/km_icon.html" with name="pin" %} {% translate "Регион / район" context "Place catalog" %}</label>
+        {% if not is_new_page %}
+          <div class="filter-mobile-tools">
+            <div class="km-location-tree" data-tree-select="district">
+              <button
+                type="button"
+                class="km-tree-trigger"
+                id="district-tree-trigger"
+                aria-haspopup="tree"
+                aria-expanded="false"
+                aria-controls="district-tree-dropdown"
+              >
+                <span class="km-tree-trigger-text">
+                  {% if language == "az" %}Region / rayon{% elif language == "en" %}Region / district{% else %}{% trans "Регион / район" %}{% endif %}
+                </span>
+              </button>
+              <div
+                id="district-tree-dropdown"
+                class="km-tree-dropdown"
+                role="tree"
+                tabindex="-1"
+                hidden
+              ></div>
+            </div>
+            {% if popular_districts %}
+              <div class="filter-popular-options" aria-label="{% translate "Популярные регионы" context "Place catalog" %}">
+                {% for district in popular_districts|slice:":3" %}
+                  <button
+                    type="button"
+                    class="filter-popular-chip"
+                    data-select-target="district"
+                    data-select-value="{{ district.value }}"
+                  >
+                    {% firstof district.label_with_count district.label %}
+                  </button>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+        <select class="filter-select filter-select-fallback" name="district" aria-label="{% trans 'Регион / район' %}" aria-hidden="true" tabindex="-1">
+          <option value="">{% translate "Все" context "Place catalog" %}</option>
+          {% for district in district_options %}
+            <option
+              value="{{ district.value }}"
+              data-label-current="{{ district.label }}"
+              data-label-az="{{ district.label_az }}"
+              data-label-ru="{{ district.label_ru }}"
+              data-label-en="{{ district.label_en }}"
+              {% if selected.district == district.value %}selected{% endif %}
+            >{% firstof district.label_with_count district.label %}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      {% if not is_new_page %}
+        <div class="range-filter filter-age-range km-filter-group kmr-root" data-range data-min="0" data-max="18" data-mobile-filter-section="age">
+          <div class="range-filter-head">
+            <label>{% include "catalog/includes/km_icon.html" with name="baby" %} {% translate "Возраст" context "Place catalog" %}</label>
+            <strong class="range-filter-current" data-range-caption>{{ selected.age_from|default:'0' }}–{{ selected.age_to|default:'18' }}</strong>
+          </div>
+          <input type="hidden" name="age_from" value="{{ selected.age_from|default:'0' }}" data-range-from-input />
+          <input type="hidden" name="age_to" value="{{ selected.age_to|default:'18' }}" data-range-to-input />
+          <div class="range-filter-track kmr-host" data-kmr-ssr>
+            <input class="range-slider range-slider-from" type="range" min="0" max="18" aria-label="{% translate "Минимальный возраст" context "Place catalog" %}" value="{{ selected.age_from|default:'0' }}" data-range-from-range />
+            <input class="range-slider range-slider-to" type="range" min="0" max="18" aria-label="{% translate "Максимальный возраст" context "Place catalog" %}" value="{{ selected.age_to|default:'18' }}" data-range-to-range />
+            {% if language == "az" %}{% include "catalog/includes/km_range_layer.html" with from=selected.age_from|default:'0' to=selected.age_to|default:'18' max=18 steps=18 suffix=" yaş" %}{% elif language == "en" %}{% include "catalog/includes/km_range_layer.html" with from=selected.age_from|default:'0' to=selected.age_to|default:'18' max=18 steps=18 suffix="" %}{% else %}{% include "catalog/includes/km_range_layer.html" with from=selected.age_from|default:'0' to=selected.age_to|default:'18' max=18 steps=18 suffix=" лет" %}{% endif %}
+          </div>
+        </div>
+
+        <div data-price-filter-slot>
+        {% if catalog_price_max %}
+        <div class="range-filter filter-price-range km-filter-group kmr-root" data-range data-min="0" data-max="{{ catalog_price_max|unlocalize }}" data-price-range data-from-label="{% translate "от" context "Place catalog" %} " data-from-suffix="{% if language == 'az' %}-dən{% endif %}" data-step="{{ catalog_price_step }}" data-unit="₼" data-mobile-filter-section="price">
+          <div class="range-filter-head">
+            <label>{% include "catalog/includes/km_icon.html" with name="wallet" %} {% translate "Цена" context "Place catalog" %}</label>
+            <strong class="range-filter-current" data-range-caption>{{ selected.price_from|default:'0' }}–{% firstof selected.price_to catalog_price_max|unlocalize %} ₼</strong>
+          </div>
+          <input type="hidden" name="price_from" value="{{ selected.price_from|default:'0' }}" data-range-from-input />
+          <input type="hidden" name="price_to" value="{{ selected.price_to|default:catalog_price_max|unlocalize }}" data-range-to-input />
+          <div class="range-filter-track kmr-host" data-kmr-ssr>
+            <input class="range-slider range-slider-from" type="range" min="0" max="{{ catalog_price_max|unlocalize }}" step="{{ catalog_price_step }}" aria-label="{% translate "Минимальная цена" context "Place catalog" %}" value="{{ selected.price_from|default:'0' }}" data-range-from-range />
+            <input class="range-slider range-slider-to" type="range" min="0" max="{{ catalog_price_max|unlocalize }}" step="{{ catalog_price_step }}" aria-label="{% translate "Максимальная цена" context "Place catalog" %}" value="{{ selected.price_to|default:catalog_price_max|unlocalize }}" data-range-to-range />
+            {% include "catalog/includes/km_range_layer.html" with from=selected.price_from|default:'0' to=selected.price_to|default:catalog_price_max|unlocalize max=catalog_price_max|unlocalize steps=6 suffix=" ₼" %}
+          </div>
+        </div>
+
+        {% endif %}
+        </div>
+
+        <div class="filter-item filter-rating km-filter-group" data-mobile-filter-section="min_rating">
+          <div class="filter-rating-head">
+            <label>{% include "catalog/includes/km_icon.html" with name="star" %} {% translate "Рейтинг не ниже" context "Place catalog" %}</label>
+          </div>
+          <div class="rating-filter-pills" aria-label="{% translate "Рейтинг не ниже" context "Place catalog" %}">
+            <button type="button" class="rating-filter-pill{% if not selected.min_rating %} is-active{% endif %}" data-select-target="min_rating" data-select-value="">
+              <span class="rating-filter-pill-label">{% translate "Все" context "Place catalog" %}</span>
+            </button>
+            <button type="button" class="rating-filter-pill{% if selected.min_rating == '4.5' %} is-active{% endif %}" data-select-target="min_rating" data-select-value="4.5">
+              <svg class="rating-star-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+              <span class="rating-filter-pill-label">4.5+</span>
+            </button>
+            <button type="button" class="rating-filter-pill{% if selected.min_rating == '4' %} is-active{% endif %}" data-select-target="min_rating" data-select-value="4">
+              <svg class="rating-star-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+              <span class="rating-filter-pill-label">4.0+</span>
+            </button>
+            <button type="button" class="rating-filter-pill{% if selected.min_rating == '3.5' %} is-active{% endif %}" data-select-target="min_rating" data-select-value="3.5">
+              <svg class="rating-star-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+              <span class="rating-filter-pill-label">3.5+</span>
+            </button>
+          </div>
+          <input class="filter-select" type="hidden" name="min_rating" value="{{ selected.min_rating }}" />
+        </div>
+      {% endif %}
+
+      {% if is_new_page %}
+        <label class="filter-item filter-days">
+          {% trans "Период" %}
+          <select class="filter-select" name="days">
+            <option value="7" {% if selected.days == "7" %}selected{% endif %}>{% trans "За 7 дней" %}</option>
+            <option value="14" {% if selected.days == "14" %}selected{% endif %}>{% trans "За 14 дней" %}</option>
+            <option value="30" {% if selected.days == "30" %}selected{% endif %}>{% trans "За 30 дней" %}</option>
+          </select>
+        </label>
+
+        <label class="filter-item filter-photo">
+          {% trans "Только с фото" %}
+          <select class="filter-select" name="with_photo">
+            <option value="">{% trans "Все" %}</option>
+            <option value="1" {% if selected.with_photo == "1" %}selected{% endif %}>{% trans "Да" %}</option>
+          </select>
+        </label>
+
+      {% endif %}
+
+      <div class="km-filter-actions">
+        <button class="km-btn-apply btn icon-btn icon-search icon-only-btn" type="submit" aria-label="{% translate "Применить" context "Place catalog" %}">
+          {% include "catalog/includes/km_icon.html" with name="check" %}
+          <span class="filter-submit-label">{% translate "Применить" context "Place catalog" %}</span>
+          <span class="visually-hidden">{% if language == "az" %}Axtar{% elif language == "en" %}Search{% else %}{% trans "Поиск" %}{% endif %}</span>
+        </button>
+        <a class="km-btn-reset link-btn icon-btn icon-reset" href="{% if is_new_page %}{% url 'place_new' %}{% else %}{% url 'place_list' %}{% endif %}">
+          <span class="km-ico-reset" aria-hidden="true"></span>
+          <span>{% translate "Сброс" context "Place catalog" %}</span>
+        </a>
+      </div>
+    </form>
+  </section>

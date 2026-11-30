@@ -205,6 +205,23 @@
                   {% endif %}
                 </span>
               </a>
+
+              {% if km_show_place_popularity %}
+                <a href="{% cl_sort_url cl 'popular' %}" class="km-sort-option{% if km_current_sort == 'popular' %} is-active{% endif %}">
+                  <span class="km-sort-option__icon-wrap">
+                    <svg class="km-i" viewBox="0 0 960 960" aria-hidden="true"><use href="#kmi-visibility"></use></svg>
+                  </span>
+                  <span class="km-sort-option__body">
+                    <span class="km-sort-option__title">{% translate "Просмотры за 30 дней" %}</span>
+                    <span class="km-sort-option__desc">{% translate "Сначала популярные места" %}</span>
+                  </span>
+                  <span class="km-sort-option__check-wrap">
+                    {% if km_current_sort == 'popular' %}
+                      <svg class="km-i km-sort-option__check" viewBox="0 0 960 960" aria-hidden="true"><use href="#kmi-check"></use></svg>
+                    {% endif %}
+                  </span>
+                </a>
+              {% endif %}
             </div>
           </div>
         </details>

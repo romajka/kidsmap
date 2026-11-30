@@ -201,7 +201,12 @@
                   {% include "admin/catalog/place/form/section_location.html" %}
                 {% elif section.id == "media" %}
                   {% include "admin/catalog/place/form/section_media.html" with gallery_inline=km_place_gallery_inline %}
-                  <div id="verification">{% include "admin/catalog/place/form/section_verification.html" %}</div>
+                  <div id="verification">
+                    {% include "admin/catalog/place/form/section_verification.html" %}
+                    {% if km_place_info_verification %}
+                      {% include "admin/catalog/place/form/info_verification_checklist.html" with verification=km_place_info_verification only %}
+                    {% endif %}
+                  </div>
                 {% endif %}
                 {% include "admin/catalog/place/form/_section_close.html" %}
               {% endwith %}
@@ -282,5 +287,11 @@
         </div>
       </div>
     </form>
+    {% if km_place_info_verification %}
+      <form id="km-mark-info-verified-form" method="post" action="{% url 'admin:catalog_place_mark_info_verified' original.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="content_version" value="{{ km_place_info_verification.place.content_version }}">
+      </form>
+    {% endif %}
   </div>
 {% endblock %}

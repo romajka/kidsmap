@@ -12,6 +12,8 @@ class PublicScriptDeliveryTests(SimpleTestCase):
         for name, markers in {
             "js/public_shell.js": (b"kidsMapEmitAnalyticsEvent", b"IntersectionObserver", b"km-ripple-dot"),
             "js/map_tools.js": (b"KidsMapPaging", b"KidsMap"),
+            "js/home_hero_bundle.js": (b"km-pstack__deck", b".home-hero-stack .km-pstack"),
+            "js/home_map_bundle.js": (b"startMapBootstrap", b"kmfxReady"),
         }.items():
             with self.subTest(name=name):
                 path = finders.find(name)

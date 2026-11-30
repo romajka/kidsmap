@@ -11,10 +11,10 @@
 {% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261117_sleep" />
-  <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}?v=20261130_loading" />
-  {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_polish.css' %}?v=20261106_card_height" />{% endif %}
-  {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_layout.css' %}?v=20261130_place_type" />{% endif %}
+<link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}" />
+  {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_polish.css' %}" />{% endif %}
+  {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_layout.css' %}" />{% endif %}
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
@@ -61,10 +61,10 @@
       {% else %}
         <div class="faq-hero-badge">
           <span class="faq-hero-badge-dot" aria-hidden="true"></span>
-          <span>{% if language == "az" %}UŞAQ DƏRNƏKLƏRİ VƏ BÖLMƏLƏRİ{% elif language == "en" %}KIDS CLUBS & ACTIVITIES{% else %}КАТАЛОГ КРУЖКОВ И СЕКЦИЙ{% endif %}</span>
+          <span>{% translate "КАТАЛОГ КРУЖКОВ И СЕКЦИЙ" context "Place catalog" %}</span>
         </div>
         <h1>{{ catalog_heading }}</h1>
-        <p class="hero-intro-text">{% if language == "az" %}Uşağınız üçün ən yaxşı dərnək və bölmələri asanlıqla tapın{% elif language == "en" %}Find the best clubs and activities for your child{% else %}Подберите лучшие кружки и секции для развития вашего ребёнка{% endif %}</p>
+        <p class="hero-intro-text">{% translate "Подберите лучшие кружки и секции для развития вашего ребёнка" context "Place catalog" %}</p>
       {% endif %}
       {% if not is_new_page %}
         <div class="catalog-hero-search-wrap">
@@ -73,7 +73,7 @@
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             </span>
             <label class="visually-hidden" for="catalog-hero-search-input">
-              {% if language == "az" %}Axtarış{% elif language == "en" %}Search{% else %}Поиск{% endif %}
+              {% translate "Поиск" context "Place catalog" %}
             </label>
             <input
               id="catalog-hero-search-input"
@@ -82,14 +82,14 @@
               value="{{ selected.q }}"
               data-search-input
               autocomplete="off"
-              placeholder="{% if language == 'az' %}Dərnək, kurs və ya açar söz... məsələn robototexnika{% elif language == 'en' %}Search for a club or keyword... e.g., robotics{% else %}Искать кружок или ключевое слово... например робототехника{% endif %}"
+              placeholder="{% translate "Искать кружок или ключевое слово... например робототехника" context "Place catalog" %}"
             />
             <button
               class="catalog-search-clear"
               type="button"
               data-search-clear
               data-search-target="catalog-hero-search-input"
-              aria-label="{% if language == 'az' %}Axtarışı təmizlə{% elif language == 'en' %}Clear search{% else %}Очистить поиск{% endif %}"
+              aria-label="{% translate "Очистить поиск" context "Place catalog" %}"
               {% if not selected.q %}hidden{% endif %}
             >×</button>
             {% if selected.category %}<input type="hidden" name="category" value="{{ selected.category }}" />{% endif %}
@@ -101,7 +101,7 @@
             {% if selected.min_rating %}<input type="hidden" name="min_rating" value="{{ selected.min_rating }}" />{% endif %}
             {% if selected.sort %}<input type="hidden" name="sort" value="{{ selected.sort }}" />{% endif %}
             <button type="submit" class="hero-search-submit">
-              <span>{% if language == "az" %}Axtar{% elif language == "en" %}Search{% else %}Найти{% endif %}</span>
+              <span>{% translate "Найти" context "Place catalog" %}</span>
             </button>
           </form>
           <div id="catalog-search-dropdown" class="catalog-search-dropdown" hidden></div>
@@ -110,14 +110,14 @@
     </div>
 
     {% if not is_new_page %}
-      <div class="catalog-hero-stats" aria-label="{% if language == 'az' %}Kataloq statistikası{% elif language == 'en' %}Catalog statistics{% else %}Статистика каталога{% endif %}">
+      <div class="catalog-hero-stats" aria-label="{% translate "Статистика каталога" context "Place catalog" %}">
         <div class="faq-hero-stat">
           <div class="faq-hero-stat-icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
           </div>
           <div>
             <div class="faq-hero-stat-val">{{ catalog_places_total }} {% if language == "az" %}məkan{% elif language == "en" %}places{% else %}{{ catalog_places_total|ru_plural:"место,места,мест" }}{% endif %}</div>
-            <div class="faq-hero-stat-label">{% if language == "az" %}xəritədə və kataloqda{% elif language == "en" %}on map & catalog{% else %}на карте и в каталоге{% endif %}</div>
+            <div class="faq-hero-stat-label">{% translate "на карте и в каталоге" context "Place catalog" %}</div>
           </div>
         </div>
         <div class="faq-hero-stat">
@@ -126,7 +126,7 @@
           </div>
           <div>
             <div class="faq-hero-stat-val">{{ catalog_categories_total }} {% if language == "az" %}kateqoriya{% elif language == "en" %}categories{% else %}{{ catalog_categories_total|ru_plural:"категория,категории,категорий" }}{% endif %}</div>
-            <div class="faq-hero-stat-label">{% if language == "az" %}idmandan elmə qədər{% elif language == "en" %}sports to robotics{% else %}от спорта до науки{% endif %}</div>
+            <div class="faq-hero-stat-label">{% translate "от спорта до науки" context "Place catalog" %}</div>
           </div>
         </div>
         <div class="faq-hero-stat">
@@ -134,8 +134,8 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
           </div>
           <div>
-            <div class="faq-hero-stat-val">{% if language == "az" %}Əlaqələr{% elif language == "en" %}Contacts{% else %}Контакты{% endif %}</div>
-            <div class="faq-hero-stat-label">{% if language == "az" %}məkanla birbaşa əlaqə{% elif language == "en" %}reach the venue directly{% else %}связь с местом напрямую{% endif %}</div>
+            <div class="faq-hero-stat-val">{% translate "Контакты" context "Place catalog" %}</div>
+            <div class="faq-hero-stat-label">{% translate "связь с местом напрямую" context "Place catalog" %}</div>
           </div>
         </div>
       </div>
@@ -144,7 +144,7 @@
 
   {% if not is_new_page %}
     <div class="catalog-layout">
-      <section class="mobile-catalog-controls" aria-label="{% if language == 'az' %}Kataloq filtrləri{% elif language == 'en' %}Catalog filters{% else %}Фильтры каталога{% endif %}">
+      <section class="mobile-catalog-controls" aria-label="{% translate "Фильтры каталога" context "Place catalog" %}">
         <form class="mobile-catalog-search" method="get" action="{% url 'place_list' %}">
           {% if selected.category %}<input type="hidden" name="category" value="{{ selected.category }}" />{% endif %}
           {% if selected.district %}<input type="hidden" name="district" value="{{ selected.district }}" />{% endif %}
@@ -155,27 +155,27 @@
           {% if selected.min_rating %}<input type="hidden" name="min_rating" value="{{ selected.min_rating }}" />{% endif %}
           {% if selected.sort %}<input type="hidden" name="sort" value="{{ selected.sort }}" />{% endif %}
           <div class="mobile-search-field">
-            <label class="visually-hidden" for="catalog-mobile-search">{% if language == "az" %}Axtarış{% elif language == "en" %}Search{% else %}Поиск{% endif %}</label>
+            <label class="visually-hidden" for="catalog-mobile-search">{% translate "Поиск" context "Place catalog" %}</label>
             <input
               id="catalog-mobile-search"
               type="search"
               name="q"
               value="{{ selected.q }}"
               data-search-input
-              placeholder="{% if language == 'az' %}Məkan, məşğələ və ya açar söz...{% elif language == 'en' %}Place, class, or keyword...{% else %}Место, занятие или ключевое слово...{% endif %}"
+              placeholder="{% translate "Место, занятие или ключевое слово..." context "Place catalog" %}"
             />
             <button
               class="catalog-search-clear"
               type="button"
               data-search-clear
               data-search-target="catalog-mobile-search"
-              aria-label="{% if language == 'az' %}Axtarışı təmizlə{% elif language == 'en' %}Clear search{% else %}Очистить поиск{% endif %}"
+              aria-label="{% translate "Очистить поиск" context "Place catalog" %}"
               {% if not selected.q %}hidden{% endif %}
             ></button>
           </div>
           <button type="button" class="mobile-search-filter" data-filters-open aria-controls="filters-form" aria-expanded="false">
             <span class="mobile-search-filter__icon" aria-hidden="true"></span>
-            <span class="mobile-search-filter__label">{% if language == "az" %}Filtrlər{% elif language == "en" %}Filters{% else %}Фильтры{% endif %}</span>
+            <span class="mobile-search-filter__label">{% translate "Фильтры" context "Place catalog" %}</span>
             {% if active_filter_chips %}
               <span class="mobile-search-filter__count" aria-label="{% if language == 'az' %}{{ active_filter_chips|length }} filtr seçilib{% elif language == 'en' %}{{ active_filter_chips|length }} filters selected{% else %}Выбрано фильтров: {{ active_filter_chips|length }}{% endif %}">{{ active_filter_chips|length }}</span>
             {% endif %}
@@ -183,35 +183,35 @@
         </form>
         <div id="catalog-mobile-search-dropdown" class="catalog-search-dropdown" hidden></div>
 
-        <div class="mobile-quick-filters" aria-label="{% if language == 'az' %}Sürətli filtrlər{% elif language == 'en' %}Quick filters{% else %}Быстрые фильтры{% endif %}">
-          <button type="button" class="mobile-quick-filter{% if selected.district %} is-active{% endif %}" data-quick-filter-toggle data-quick-menu-target="district" data-filter-focus="district" aria-expanded="false" aria-controls="quick-menu-district">{% if language == "az" %}Rayon{% elif language == "en" %}District{% else %}Район{% endif %}</button>
-          <button type="button" class="mobile-quick-filter{% if selected.age_from or selected.age_to %}{% if selected.age_from != '0' or selected.age_to != '18' %} is-active{% endif %}{% endif %}" data-filters-open data-filter-focus="age">{% if language == "az" %}Yaş{% elif language == "en" %}Age{% else %}Возраст{% endif %}</button>
-          <button type="button" {% if not catalog_price_max %}hidden{% endif %} class="mobile-quick-filter{% if selected.price_from or selected.price_to %} is-active{% endif %}" data-filters-open data-filter-focus="price">{% if language == "az" %}Qiymət{% elif language == "en" %}Price{% else %}Цена{% endif %}</button>
-          <button type="button" class="mobile-quick-filter{% if selected.min_rating %} is-active{% endif %}" data-quick-filter-toggle data-quick-menu-target="min_rating" data-filter-focus="min_rating" aria-expanded="false" aria-controls="quick-menu-min_rating">{% if language == "az" %}Reytinq{% elif language == "en" %}Rating{% else %}Рейтинг{% endif %}</button>
+        <div class="mobile-quick-filters" aria-label="{% translate "Быстрые фильтры" context "Place catalog" %}">
+          <button type="button" class="mobile-quick-filter{% if selected.district %} is-active{% endif %}" data-quick-filter-toggle data-quick-menu-target="district" data-filter-focus="district" aria-expanded="false" aria-controls="quick-menu-district">{% translate "Район" context "Place catalog" %}</button>
+          <button type="button" class="mobile-quick-filter{% if selected.age_from or selected.age_to %}{% if selected.age_from != '0' or selected.age_to != '18' %} is-active{% endif %}{% endif %}" data-filters-open data-filter-focus="age">{% translate "Возраст" context "Place catalog" %}</button>
+          <button type="button" {% if not catalog_price_max %}hidden{% endif %} class="mobile-quick-filter{% if selected.price_from or selected.price_to %} is-active{% endif %}" data-filters-open data-filter-focus="price">{% translate "Цена" context "Place catalog" %}</button>
+          <button type="button" class="mobile-quick-filter{% if selected.min_rating %} is-active{% endif %}" data-quick-filter-toggle data-quick-menu-target="min_rating" data-filter-focus="min_rating" aria-expanded="false" aria-controls="quick-menu-min_rating">{% translate "Рейтинг" context "Place catalog" %}</button>
         </div>
 
         <div class="mobile-quick-menus" data-quick-menus>
           <section class="mobile-quick-menu" id="quick-menu-district" data-quick-menu="district" hidden>
             <div class="mobile-quick-menu-head">
-              <strong>{% if language == "az" %}Rayon{% elif language == "en" %}District{% else %}Район{% endif %}</strong>
-              <button type="button" class="mobile-quick-menu-close" data-quick-menu-close aria-label="{% if language == 'az' %}Bağla{% elif language == 'en' %}Close{% else %}Закрыть{% endif %}">×</button>
+              <strong>{% translate "Район" context "Place catalog" %}</strong>
+              <button type="button" class="mobile-quick-menu-close" data-quick-menu-close aria-label="{% translate "Закрыть" context "Place catalog" %}">×</button>
             </div>
             <div class="mobile-quick-menu-options">
-              <button type="button" class="mobile-quick-option{% if not selected.district %} is-active{% endif %}" data-select-target="district" data-select-value="">{% if language == "az" %}Hamısı{% elif language == "en" %}All{% else %}Все{% endif %}</button>
+              <button type="button" class="mobile-quick-option{% if not selected.district %} is-active{% endif %}" data-select-target="district" data-select-value="">{% translate "Все" context "Place catalog" %}</button>
               {% for district in popular_districts|slice:":5" %}
                 <button type="button" class="mobile-quick-option{% if selected.district == district.value %} is-active{% endif %}" data-select-target="district" data-select-value="{{ district.value }}">{% firstof district.label_with_count district.label %}</button>
               {% endfor %}
             </div>
-            <button type="button" class="mobile-quick-menu-more" data-filters-open data-filter-focus="district">{% if language == "az" %}Bütün rayonlar{% elif language == "en" %}All districts{% else %}Все районы{% endif %}</button>
+            <button type="button" class="mobile-quick-menu-more" data-filters-open data-filter-focus="district">{% translate "Все районы" context "Place catalog" %}</button>
           </section>
 
           <section class="mobile-quick-menu" id="quick-menu-min_rating" data-quick-menu="min_rating" hidden>
             <div class="mobile-quick-menu-head">
-              <strong>{% if language == "az" %}Reytinq{% elif language == "en" %}Rating{% else %}Рейтинг{% endif %}</strong>
-              <button type="button" class="mobile-quick-menu-close" data-quick-menu-close aria-label="{% if language == 'az' %}Bağla{% elif language == 'en' %}Close{% else %}Закрыть{% endif %}">×</button>
+              <strong>{% translate "Рейтинг" context "Place catalog" %}</strong>
+              <button type="button" class="mobile-quick-menu-close" data-quick-menu-close aria-label="{% translate "Закрыть" context "Place catalog" %}">×</button>
             </div>
             <div class="mobile-quick-menu-options mobile-quick-menu-options-rating">
-              <button type="button" class="rating-filter-pill{% if not selected.min_rating %} is-active{% endif %}" data-select-target="min_rating" data-select-value=""><span class="rating-filter-pill-label">{% if language == "az" %}Hamısı{% elif language == "en" %}All{% else %}Все{% endif %}</span></button>
+              <button type="button" class="rating-filter-pill{% if not selected.min_rating %} is-active{% endif %}" data-select-target="min_rating" data-select-value=""><span class="rating-filter-pill-label">{% translate "Все" context "Place catalog" %}</span></button>
               <button type="button" class="rating-filter-pill{% if selected.min_rating == '4.5' %} is-active{% endif %}" data-select-target="min_rating" data-select-value="4.5"><span class="rating-filter-pill-label">4.5+</span></button>
               <button type="button" class="rating-filter-pill{% if selected.min_rating == '4' %} is-active{% endif %}" data-select-target="min_rating" data-select-value="4"><span class="rating-filter-pill-label">4.0+</span></button>
               <button type="button" class="rating-filter-pill{% if selected.min_rating == '3.5' %} is-active{% endif %}" data-select-target="min_rating" data-select-value="3.5"><span class="rating-filter-pill-label">3.5+</span></button>
@@ -222,7 +222,7 @@
         </div>
 
         {% if active_filter_chips %}
-          <div class="mobile-active-chips" aria-label="{% if language == 'az' %}Seçilmiş filtrlər{% elif language == 'en' %}Selected filters{% else %}Выбранные фильтры{% endif %}">
+          <div class="mobile-active-chips" aria-label="{% translate "Выбранные фильтры" context "Place catalog" %}">
             {% for chip in active_filter_chips %}
               <a class="mobile-active-chip" href="{{ chip.remove_url }}">
                 <span>{{ chip.label }}</span>
@@ -230,351 +230,14 @@
               </a>
             {% endfor %}
             <a class="mobile-active-chip mobile-active-chip-reset" href="{{ reset_filters_url }}">
-              <span>{% if language == "az" %}Sıfırla{% elif language == "en" %}Reset{% else %}Сбросить{% endif %}</span>
+              <span>{% translate "Сбросить" context "Place catalog" %}</span>
             </a>
           </div>
         {% endif %}
       </section>
   {% endif %}
 
-  <section class="panel filter-panel {% if is_new_page %}filter-panel-new{% else %}filter-panel-catalog{% endif %}">
-    {% if not is_new_page %}
-      <div class="mobile-filter-toolbar">
-        <div class="mobile-filter-summary">
-          <strong>{% if language == "az" %}Filtrləri seçin{% elif language == "en" %}Choose filters{% else %}Выберите фильтры{% endif %}</strong>
-          <span>{% if language == "az" %}Kateqoriya, region və uşağın yaşı.{% elif language == "en" %}Category, district, and child's age.{% else %}Категория, регион и возраст ребёнка.{% endif %}</span>
-        </div>
-        <button
-          type="button"
-          class="btn mobile-filters-toggle"
-          data-filters-open
-          aria-controls="filters-form"
-          aria-expanded="false"
-          aria-label="{% if language == 'az' %}Filtrləri aç{% elif language == 'en' %}Open filters{% else %}Открыть фильтры{% endif %}"
-        >
-          <span>{% if language == "az" %}Filtrlər{% elif language == "en" %}Filters{% else %}Фильтры{% endif %}</span>
-        </button>
-      </div>
-      <div class="mobile-filters-backdrop" data-filters-backdrop hidden></div>
-    {% endif %}
-    <form
-      method="get"
-      id="filters-form"
-      class="filters {% if is_new_page %}filters-new{% else %}filters-catalog{% endif %}"
-      {% if not is_new_page %}data-filters-drawer aria-hidden="false"{% endif %}
-    >
-      <input type="hidden" name="q" id="filters-form-q" value="{{ selected.q }}" />
-      {% if is_new_page %}
-        {% if selected.age_from %}<input type="hidden" name="age_from" value="{{ selected.age_from }}" />{% endif %}
-        {% if selected.age_to %}<input type="hidden" name="age_to" value="{{ selected.age_to }}" />{% endif %}
-        {% if selected.metro %}<input type="hidden" name="metro" value="{{ selected.metro }}" />{% endif %}
-      {% endif %}
-      {% if not is_new_page %}
-        <div class="mobile-filters-head">
-          <span class="mobile-filters-handle" aria-hidden="true"></span>
-          <h2 id="mobile-filters-title">{% if language == "az" %}Filtrlər{% elif language == "en" %}Filters{% else %}Фильтры{% endif %}</h2>
-          <button type="button" class="mobile-filters-close" data-filters-close aria-label="{% if language == 'az' %}Bağla{% elif language == 'en' %}Close{% else %}Закрыть{% endif %}">×</button>
-        </div>
-        <div class="km-filter-title catalog-filter-title">
-          <h2>{% include "catalog/includes/km_icon.html" with name="sliders" %} {% if language == "az" %}Filtrlər{% elif language == "en" %}Filters{% else %}Фильтры{% endif %}</h2>
-          <a href="{% url 'place_list' %}" class="km-filter-head-reset" data-km-head-reset{% if not selected.category and not selected.subcategory and not selected.district and not selected.age_from and not selected.age_to and not selected.price_from and not selected.price_to and not selected.min_rating and not selected.event_type %} hidden{% endif %}>
-              {% if language == "az" %}Sıfırla{% elif language == "en" %}Reset{% else %}Сбросить{% endif %}
-            </a>
-        </div>
-      {% endif %}
-
-      {% if not is_new_page %}
-        {# Desktop: what is currently applied, mirrored from the results header by km_controls.js. #}
-        <div class="km-side-chips" data-km-side-chips hidden></div>
-
-        {% if categories %}
-        <div class="km-filter-group km-cat-list" data-km-cat-list>
-          <span class="km-cat-list__title" id="km-cat-list-title">{% include "catalog/includes/km_icon.html" with name="grid" %} {% if language == "az" %}Kateqoriya{% elif language == "en" %}Category{% else %}{% trans "Категория" %}{% endif %}</span>
-          <div class="km-cat-list__items" role="radiogroup" aria-labelledby="km-cat-list-title">
-            <button type="button" role="radio" class="km-cat-item{% if not selected.category %} is-active{% endif %}" data-select-target="category" data-select-value="" aria-checked="{% if not selected.category %}true{% else %}false{% endif %}">
-              <span class="km-cat-item__icon km-cat-item__icon--all" aria-hidden="true">{% include "catalog/includes/km_icon.html" with name="grid" %}</span>
-              <span class="km-cat-item__label">{% if language == "az" %}Bütün kateqoriyalar{% elif language == "en" %}All categories{% else %}{% trans "Все категории" %}{% endif %}</span>
-            </button>
-            {% for category in categories %}
-              <button type="button" role="radio" class="km-cat-item{% if selected.category == category.value %} is-active{% endif %}{% if forloop.counter > 7 %} is-extra{% endif %}" data-select-target="category" data-select-value="{{ category.value }}" aria-checked="{% if selected.category == category.value %}true{% else %}false{% endif %}">
-                <span class="km-cat-item__icon" style="--cat-bg: {{ category.color_bg|default:'#f0f5f2' }}; --cat-fg: {{ category.color_text|default:'#47584d' }};" aria-hidden="true">
-                  {% include "catalog/includes/category_visual_icon.html" with code=category.value icon_file_url=category.icon_file_url icon_is_svg=category.icon_is_svg icon_is_font=category.icon_is_font icon_name=category.icon_name %}
-                </span>
-                <span class="km-cat-item__label">{{ category.label }}</span>
-                {% if category.count %}<span class="km-cat-item__count">{{ category.count }}</span>{% endif %}
-              </button>
-            {% endfor %}
-          </div>
-          {% if categories|length > 7 %}
-            <button type="button" class="km-cat-list__more" data-km-cat-more aria-expanded="false">
-              <span data-more-label>{% if language == "az" %}Daha çox{% elif language == "en" %}Show more{% else %}Показать ещё{% endif %} ({{ categories|length|add:"-7" }})</span>
-              <span data-less-label hidden>{% if language == "az" %}Daha az{% elif language == "en" %}Show less{% else %}Свернуть{% endif %}</span>
-              {% include "catalog/includes/km_icon.html" with name="chevron-down" %}
-            </button>
-          {% endif %}
-        </div>
-        {% endif %}
-      {% endif %}
-
-      <!-- Category (Custom Select matching Specialists) -->
-      <div class="km-filter-group filter-item filter-category" data-cat-custom-select-wrap>
-        <label id="cat-select-label">{% include "catalog/includes/km_icon.html" with name="grid" %} {% if language == "az" %}Kateqoriya{% elif language == "en" %}Category{% else %}{% trans "Категория" %}{% endif %}</label>
-        <div class="km-custom-select km-filter-custom-select" id="custom-select-category">
-          <button type="button" class="km-custom-select__trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cat-select-label custom-select-cat-val">
-            <span class="km-custom-select__value" id="custom-select-cat-val">
-              {% if selected.category %}
-                {% for category in categories %}{% if selected.category == category.value %}
-                  <span class="km-custom-select__opt-icon km-custom-select__trigger-icon" style="background-color: {{ category.color_bg|default:'#F3F4F6' }}; color: {{ category.color_text|default:'#6B7280' }};" aria-hidden="true">
-                    {% include "catalog/includes/category_visual_icon.html" with code=category.value icon_file_url=category.icon_file_url icon_is_svg=category.icon_is_svg icon_is_font=category.icon_is_font icon_name=category.icon_name %}
-                  </span>
-                  <span class="km-custom-select__trigger-text">{{ category.label }}</span>
-                  {% if category.count %}<span class="km-custom-select__opt-count">{{ category.count }}</span>{% endif %}
-                {% endif %}{% endfor %}
-              {% else %}
-                <span class="km-custom-select__trigger-text">{% if language == "az" %}Bütün kateqoriyalar{% elif language == "en" %}All categories{% else %}Все категории{% endif %}</span>
-              {% endif %}
-            </span>
-            <span class="km-custom-select__arrow" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
-            </span>
-          </button>
-          <div class="km-custom-select__menu" role="listbox" aria-labelledby="cat-select-label" tabindex="-1">
-            <div class="km-custom-select__option desktop-category-chip mobile-category-chip{% if not selected.category %} is-selected is-active{% endif %}" role="option" aria-selected="{% if not selected.category %}true{% else %}false{% endif %}" data-select-target="category" data-select-value="" data-category-code="ALL" data-value="">
-              <span class="km-custom-select__opt-text">{% if language == "az" %}Bütün kateqoriyalar{% elif language == "en" %}All categories{% else %}Все категории{% endif %}</span>
-            </div>
-            {% for category in categories %}
-              <div class="km-custom-select__option desktop-category-chip mobile-category-chip{% if selected.category == category.value %} is-selected is-active{% endif %}" role="option" aria-selected="{% if selected.category == category.value %}true{% else %}false{% endif %}" data-select-target="category" data-select-value="{{ category.value }}" data-category-code="{{ category.value }}" data-value="{{ category.value }}">
-                <span class="km-custom-select__opt-icon" style="background-color: {{ category.color_bg|default:'#F3F4F6' }}; color: {{ category.color_text|default:'#6B7280' }};" aria-hidden="true">
-                  {% include "catalog/includes/category_visual_icon.html" with code=category.value icon_file_url=category.icon_file_url icon_is_svg=category.icon_is_svg icon_is_font=category.icon_is_font icon_name=category.icon_name %}
-                </span>
-                <span class="km-custom-select__opt-text">{{ category.label }}</span>
-                {% if category.count %}<span class="km-custom-select__opt-count">{{ category.count }}</span>{% endif %}
-              </div>
-            {% endfor %}
-          </div>
-          <select class="filter-select km-visually-hidden" name="category" aria-label="{% trans 'Категория' %}" tabindex="-1" aria-hidden="true">
-            <option value="">{% if language == "az" %}Bütün kateqoriyalar{% elif language == "en" %}All categories{% else %}Все категории{% endif %}</option>
-            {% for category in categories %}
-              <option value="{{ category.value }}" {% if selected.category == category.value %}selected{% endif %}>{% firstof category.label_with_count category.label %}</option>
-            {% endfor %}
-          </select>
-        </div>
-      </div>
-
-      {% if subcategory_options_for_category %}
-        <div class="km-filter-group filter-item filter-subcategory" data-subcategory-filter>
-          <label id="subcat-select-label">
-            {% include "catalog/includes/km_icon.html" with name="layers" %}
-            {% if language == "az" %}Alt kateqoriya{% elif language == "en" %}Subcategory{% else %}{% trans "Подкатегория" %}{% endif %}
-            {% if selected_category_label %}<span class="filter-subcategory__parent">({{ selected_category_label }})</span>{% endif %}
-          </label>
-          <div class="km-custom-select km-filter-custom-select" id="custom-select-subcategory">
-            <button type="button" class="km-custom-select__trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="subcat-select-label custom-select-subcat-val">
-              <span class="km-custom-select__value" id="custom-select-subcat-val">
-                {% if selected.subcategory %}
-                  {% for subcategory in subcategory_options_for_category %}{% if selected.subcategory == subcategory.value %}{{ subcategory.label }}{% if subcategory.count %} ({{ subcategory.count }}){% endif %}{% endif %}{% endfor %}
-                {% else %}
-                  {% if language == "az" %}Hamısı{% elif language == "en" %}All{% else %}{% trans "Все" %}{% endif %}
-                {% endif %}
-              </span>
-              <span class="km-custom-select__arrow" aria-hidden="true">
-                <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
-              </span>
-            </button>
-            <div class="km-custom-select__menu" role="listbox" aria-labelledby="subcat-select-label" tabindex="-1">
-              <div class="km-custom-select__option subcategory-chip{% if not selected.subcategory %} is-selected is-active{% endif %}" role="option" aria-selected="{% if not selected.subcategory %}true{% else %}false{% endif %}" data-select-target="subcategory" data-select-value="" data-value="">
-                <span class="km-custom-select__opt-text">{% if language == "az" %}Hamısı{% elif language == "en" %}All{% else %}{% trans "Все" %}{% endif %}</span>
-              </div>
-              {% for subcategory in subcategory_options_for_category %}
-                <div class="km-custom-select__option subcategory-chip{% if selected.subcategory == subcategory.value %} is-selected is-active{% endif %}" role="option" aria-selected="{% if selected.subcategory == subcategory.value %}true{% else %}false{% endif %}" data-select-target="subcategory" data-select-value="{{ subcategory.value }}" data-value="{{ subcategory.value }}">
-                  <span class="km-custom-select__opt-text">{{ subcategory.label }}</span>
-                  {% if subcategory.count %}<span class="km-custom-select__opt-count">{{ subcategory.count }}</span>{% endif %}
-                </div>
-              {% endfor %}
-            </div>
-            <select class="filter-select km-visually-hidden" name="subcategory" aria-label="{% trans 'Подкатегория' %}" tabindex="-1" aria-hidden="true">
-              <option value="">{% if language == "az" %}Hamısı{% elif language == "en" %}All{% else %}{% trans "Все" %}{% endif %}</option>
-              {% for subcategory in subcategory_options_for_category %}
-                <option value="{{ subcategory.value }}" {% if selected.subcategory == subcategory.value %}selected{% endif %}>{% firstof subcategory.label_with_count subcategory.label %}</option>
-              {% endfor %}
-            </select>
-          </div>
-        </div>
-      {% endif %}
-
-      {% if not is_new_page %}
-        {% if is_events_section_enabled %}
-        <fieldset class="filter-item filter-event-type">
-          <legend>{% include "catalog/includes/km_icon.html" with name="shapes" %} {% if language == "az" %}Məkan növü{% elif language == "en" %}Place type{% else %}{% trans "Тип места" %}{% endif %}</legend>
-          <div class="event-type-filter" role="radiogroup" aria-label="{% if language == 'az' %}Məkan növü{% elif language == 'en' %}Place type{% else %}{% trans 'Тип места' %}{% endif %}">
-            <label class="event-type-option{% if not selected.event_type %} is-active{% endif %}">
-              <input type="radio" name="event_type" value="" {% if not selected.event_type %}checked{% endif %} />
-              <svg class="km-seg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
-              <span>{% if language == "az" %}Hamısı{% elif language == "en" %}All{% else %}{% trans "Все" %}{% endif %}</span>
-            </label>
-            <label class="event-type-option{% if selected.event_type == 'temporary' %} is-active{% endif %}">
-              <input type="radio" name="event_type" value="temporary" {% if selected.event_type == "temporary" %}checked{% endif %} />
-              <svg class="km-seg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"></path><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h5"></path><circle cx="16" cy="16" r="6"></circle><path d="M16 14v2.2l1.4 1"></path></svg>
-              <span>{% if language == "az" %}Müvəqqəti{% elif language == "en" %}Temporary{% else %}{% trans "Временные" %}{% endif %}</span>
-            </label>
-            <label class="event-type-option{% if selected.event_type == 'permanent' %} is-active{% endif %}">
-              <input type="radio" name="event_type" value="permanent" {% if selected.event_type == "permanent" %}checked{% endif %} />
-              <svg class="km-seg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>{% if language == "az" %}Daimi{% elif language == "en" %}Permanent{% else %}{% trans "Постоянные" %}{% endif %}</span>
-            </label>
-          </div>
-        </fieldset>
-        {% endif %}
-      {% endif %}
-
-      <div class="filter-item filter-district km-filter-group" data-mobile-filter-section="district">
-        <label id="district-select-label">{% include "catalog/includes/km_icon.html" with name="pin" %} {% if language == "az" %}Rayon{% elif language == "en" %}District{% else %}{% trans "Регион / район" %}{% endif %}</label>
-        {% if not is_new_page %}
-          <div class="filter-mobile-tools">
-            <div class="km-location-tree" data-tree-select="district">
-              <button
-                type="button"
-                class="km-tree-trigger"
-                id="district-tree-trigger"
-                aria-haspopup="tree"
-                aria-expanded="false"
-                aria-controls="district-tree-dropdown"
-              >
-                <span class="km-tree-trigger-text">
-                  {% if language == "az" %}Region / rayon{% elif language == "en" %}Region / district{% else %}{% trans "Регион / район" %}{% endif %}
-                </span>
-              </button>
-              <div
-                id="district-tree-dropdown"
-                class="km-tree-dropdown"
-                role="tree"
-                tabindex="-1"
-                hidden
-              ></div>
-            </div>
-            {% if popular_districts %}
-              <div class="filter-popular-options" aria-label="{% if language == 'az' %}Populyar regionlar{% elif language == 'en' %}Popular regions{% else %}{% trans 'Популярные регионы' %}{% endif %}">
-                {% for district in popular_districts|slice:":3" %}
-                  <button
-                    type="button"
-                    class="filter-popular-chip"
-                    data-select-target="district"
-                    data-select-value="{{ district.value }}"
-                  >
-                    {% firstof district.label_with_count district.label %}
-                  </button>
-                {% endfor %}
-              </div>
-            {% endif %}
-          </div>
-        {% endif %}
-        <select class="filter-select filter-select-fallback" name="district" aria-label="{% trans 'Регион / район' %}" aria-hidden="true" tabindex="-1">
-          <option value="">{% if language == "az" %}Hamısı{% elif language == "en" %}All{% else %}{% trans "Все" %}{% endif %}</option>
-          {% for district in district_options %}
-            <option
-              value="{{ district.value }}"
-              data-label-current="{{ district.label }}"
-              data-label-az="{{ district.label_az }}"
-              data-label-ru="{{ district.label_ru }}"
-              data-label-en="{{ district.label_en }}"
-              {% if selected.district == district.value %}selected{% endif %}
-            >{% firstof district.label_with_count district.label %}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      {% if not is_new_page %}
-        <div class="range-filter filter-age-range km-filter-group kmr-root" data-range data-min="0" data-max="18" data-mobile-filter-section="age">
-          <div class="range-filter-head">
-            <label>{% include "catalog/includes/km_icon.html" with name="baby" %} {% if language == "az" %}Yaş{% elif language == "en" %}Age{% else %}{% trans "Возраст" %}{% endif %}</label>
-            <strong class="range-filter-current" data-range-caption>{{ selected.age_from|default:'0' }}–{{ selected.age_to|default:'18' }}</strong>
-          </div>
-          <input type="hidden" name="age_from" value="{{ selected.age_from|default:'0' }}" data-range-from-input />
-          <input type="hidden" name="age_to" value="{{ selected.age_to|default:'18' }}" data-range-to-input />
-          <div class="range-filter-track kmr-host" data-kmr-ssr>
-            <input class="range-slider range-slider-from" type="range" min="0" max="18" aria-label="{% if language == 'az' %}Minimum yaş{% elif language == 'en' %}Minimum age{% else %}Минимальный возраст{% endif %}" value="{{ selected.age_from|default:'0' }}" data-range-from-range />
-            <input class="range-slider range-slider-to" type="range" min="0" max="18" aria-label="{% if language == 'az' %}Maksimum yaş{% elif language == 'en' %}Maximum age{% else %}Максимальный возраст{% endif %}" value="{{ selected.age_to|default:'18' }}" data-range-to-range />
-            {% if language == "az" %}{% include "catalog/includes/km_range_layer.html" with from=selected.age_from|default:'0' to=selected.age_to|default:'18' max=18 steps=18 suffix=" yaş" %}{% elif language == "en" %}{% include "catalog/includes/km_range_layer.html" with from=selected.age_from|default:'0' to=selected.age_to|default:'18' max=18 steps=18 suffix="" %}{% else %}{% include "catalog/includes/km_range_layer.html" with from=selected.age_from|default:'0' to=selected.age_to|default:'18' max=18 steps=18 suffix=" лет" %}{% endif %}
-          </div>
-        </div>
-
-        <div data-price-filter-slot>
-        {% if catalog_price_max %}
-        <div class="range-filter filter-price-range km-filter-group kmr-root" data-range data-min="0" data-max="{{ catalog_price_max|unlocalize }}" data-price-range data-from-label="{% if language == 'az' %}Qiymət: {% elif language == 'en' %}from {% else %}от {% endif %}" data-from-suffix="{% if language == 'az' %}-dən{% endif %}" data-step="{{ catalog_price_step }}" data-unit="₼" data-mobile-filter-section="price">
-          <div class="range-filter-head">
-            <label>{% include "catalog/includes/km_icon.html" with name="wallet" %} {% if language == "az" %}Qiymət{% elif language == "en" %}Price{% else %}{% trans "Цена" %}{% endif %}</label>
-            <strong class="range-filter-current" data-range-caption>{{ selected.price_from|default:'0' }}–{% firstof selected.price_to catalog_price_max|unlocalize %} ₼</strong>
-          </div>
-          <input type="hidden" name="price_from" value="{{ selected.price_from|default:'0' }}" data-range-from-input />
-          <input type="hidden" name="price_to" value="{{ selected.price_to|default:catalog_price_max|unlocalize }}" data-range-to-input />
-          <div class="range-filter-track kmr-host" data-kmr-ssr>
-            <input class="range-slider range-slider-from" type="range" min="0" max="{{ catalog_price_max|unlocalize }}" step="{{ catalog_price_step }}" aria-label="{% if language == 'az' %}Minimum qiymət{% elif language == 'en' %}Minimum price{% else %}Минимальная цена{% endif %}" value="{{ selected.price_from|default:'0' }}" data-range-from-range />
-            <input class="range-slider range-slider-to" type="range" min="0" max="{{ catalog_price_max|unlocalize }}" step="{{ catalog_price_step }}" aria-label="{% if language == 'az' %}Maksimum qiymət{% elif language == 'en' %}Maximum price{% else %}Максимальная цена{% endif %}" value="{{ selected.price_to|default:catalog_price_max|unlocalize }}" data-range-to-range />
-            {% include "catalog/includes/km_range_layer.html" with from=selected.price_from|default:'0' to=selected.price_to|default:catalog_price_max|unlocalize max=catalog_price_max|unlocalize steps=6 suffix=" ₼" %}
-          </div>
-        </div>
-
-        {% endif %}
-        </div>
-
-        <div class="filter-item filter-rating km-filter-group" data-mobile-filter-section="min_rating">
-          <div class="filter-rating-head">
-            <label>{% include "catalog/includes/km_icon.html" with name="star" %} {% if language == "az" %}Reytinq ən azı{% elif language == "en" %}Minimum rating{% else %}{% trans "Рейтинг не ниже" %}{% endif %}</label>
-          </div>
-          <div class="rating-filter-pills" aria-label="{% if language == 'az' %}Reytinq ən azı{% elif language == 'en' %}Minimum rating{% else %}{% trans 'Рейтинг не ниже' %}{% endif %}">
-            <button type="button" class="rating-filter-pill{% if not selected.min_rating %} is-active{% endif %}" data-select-target="min_rating" data-select-value="">
-              <span class="rating-filter-pill-label">{% if language == "az" %}Hamısı{% elif language == "en" %}All{% else %}{% trans "Все" %}{% endif %}</span>
-            </button>
-            <button type="button" class="rating-filter-pill{% if selected.min_rating == '4.5' %} is-active{% endif %}" data-select-target="min_rating" data-select-value="4.5">
-              <svg class="rating-star-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
-              <span class="rating-filter-pill-label">4.5+</span>
-            </button>
-            <button type="button" class="rating-filter-pill{% if selected.min_rating == '4' %} is-active{% endif %}" data-select-target="min_rating" data-select-value="4">
-              <svg class="rating-star-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
-              <span class="rating-filter-pill-label">4.0+</span>
-            </button>
-            <button type="button" class="rating-filter-pill{% if selected.min_rating == '3.5' %} is-active{% endif %}" data-select-target="min_rating" data-select-value="3.5">
-              <svg class="rating-star-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
-              <span class="rating-filter-pill-label">3.5+</span>
-            </button>
-          </div>
-          <input class="filter-select" type="hidden" name="min_rating" value="{{ selected.min_rating }}" />
-        </div>
-      {% endif %}
-
-      {% if is_new_page %}
-        <label class="filter-item filter-days">
-          {% trans "Период" %}
-          <select class="filter-select" name="days">
-            <option value="7" {% if selected.days == "7" %}selected{% endif %}>{% trans "За 7 дней" %}</option>
-            <option value="14" {% if selected.days == "14" %}selected{% endif %}>{% trans "За 14 дней" %}</option>
-            <option value="30" {% if selected.days == "30" %}selected{% endif %}>{% trans "За 30 дней" %}</option>
-          </select>
-        </label>
-
-        <label class="filter-item filter-photo">
-          {% trans "Только с фото" %}
-          <select class="filter-select" name="with_photo">
-            <option value="">{% trans "Все" %}</option>
-            <option value="1" {% if selected.with_photo == "1" %}selected{% endif %}>{% trans "Да" %}</option>
-          </select>
-        </label>
-
-      {% endif %}
-
-      <div class="km-filter-actions">
-        <button class="km-btn-apply btn icon-btn icon-search icon-only-btn" type="submit" aria-label="{% if language == 'az' %}Tətbiq et{% elif language == 'en' %}Apply{% else %}{% trans 'Применить' %}{% endif %}">
-          {% include "catalog/includes/km_icon.html" with name="check" %}
-          <span class="filter-submit-label">{% if language == "az" %}Tətbiq et{% elif language == "en" %}Apply{% else %}{% trans "Применить" %}{% endif %}</span>
-          <span class="visually-hidden">{% if language == "az" %}Axtar{% elif language == "en" %}Search{% else %}{% trans "Поиск" %}{% endif %}</span>
-        </button>
-        <a class="km-btn-reset link-btn icon-btn icon-reset" href="{% if is_new_page %}{% url 'place_new' %}{% else %}{% url 'place_list' %}{% endif %}">
-          <span class="km-ico-reset" aria-hidden="true"></span>
-          <span>{% if language == "az" %}Sıfırla{% elif language == "en" %}Reset{% else %}{% trans "Сброс" %}{% endif %}</span>
-        </a>
-      </div>
-    </form>
-  </section>
+  {% include "catalog/includes/list_filters.html" %}
 
   {% if not is_new_page %}
     <div class="catalog-content-column">
@@ -585,7 +248,7 @@
     <section class="catalog-category-picker" aria-labelledby="catalog-category-title">
       <h2 class="catalog-category-title" id="catalog-category-title">{% trans "Категории" %}</h2>
       <div class="catalog-category-strip-wrap" data-catalog-categories-scroll>
-        <button type="button" class="catalog-category-strip__arrow catalog-category-strip__arrow--prev km-nav km-nav--prev" data-strip-prev aria-label="{% if language == 'az' %}Əvvəlki kateqoriyalar{% elif language == 'en' %}Previous categories{% else %}{% trans 'Предыдущие категории' %}{% endif %}" tabindex="-1" hidden>
+        <button type="button" class="catalog-category-strip__arrow catalog-category-strip__arrow--prev km-nav km-nav--prev" data-strip-prev aria-label="{% translate "Предыдущие категории" context "Place catalog" %}" tabindex="-1" hidden>
           {% include 'includes/km_nav_icon.html' with icon='arrow' %}
         </button>
         <div class="catalog-category-strip" role="tablist" aria-labelledby="catalog-category-title">
@@ -600,7 +263,7 @@
             <span class="catalog-category-chip__icon catalog-category-chip__icon--all" aria-hidden="true">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
             </span>
-            <span class="catalog-category-chip__label">{% if language == "az" %}Hamısı{% elif language == "en" %}All{% else %}{% trans "Все" %}{% endif %}</span>
+            <span class="catalog-category-chip__label">{% translate "Все" context "Place catalog" %}</span>
           </button>
           {% for category in categories %}
             <button
@@ -622,7 +285,7 @@
             </button>
           {% endfor %}
         </div>
-        <button type="button" class="catalog-category-strip__arrow catalog-category-strip__arrow--next km-nav km-nav--next" data-strip-next aria-label="{% if language == 'az' %}Növbəti kateqoriyalar{% elif language == 'en' %}Next categories{% else %}{% trans 'Следующие категории' %}{% endif %}" tabindex="-1">
+        <button type="button" class="catalog-category-strip__arrow catalog-category-strip__arrow--next km-nav km-nav--next" data-strip-next aria-label="{% translate "Следующие категории" context "Place catalog" %}" tabindex="-1">
           {% include 'includes/km_nav_icon.html' with icon='arrow' %}
         </button>
       </div>
@@ -630,16 +293,16 @@
     {% endif %}
 
     {% if active_filter_chips %}
-      <div class="active-filter-bar" role="group" aria-label="{% if language == 'az' %}Seçilmiş filtrlər{% elif language == 'en' %}Selected filters{% else %}{% trans 'Выбранные фильтры' %}{% endif %}">
+      <div class="active-filter-bar" role="group" aria-label="{% translate "Выбранные фильтры" context "Place catalog" %}">
         <div class="active-filter-chips">
           {% for chip in active_filter_chips %}
-            <a class="active-filter-chip" href="{{ chip.remove_url }}" aria-label="{% if language == 'az' %}Filtri sil{% elif language == 'en' %}Remove filter{% else %}Снять фильтр{% endif %} — {{ chip.label }}">
+            <a class="active-filter-chip" href="{{ chip.remove_url }}" aria-label="{% translate "Снять фильтр" context "Place catalog" %} — {{ chip.label }}">
               <span>{% if is_new_page %}{{ chip.label }}{% else %}{% firstof chip.compact_label chip.label %}{% endif %}</span>
               <span class="active-filter-chip-remove" aria-hidden="true">×</span>
             </a>
           {% endfor %}
         </div>
-        <a class="link-btn icon-btn icon-reset active-filter-reset" href="{{ reset_filters_url }}"><span>{% if language == "az" %}Sıfırla{% elif language == "en" %}Reset all{% else %}{% trans "Сбросить всё" %}{% endif %}</span></a>
+        <a class="link-btn icon-btn icon-reset active-filter-reset" href="{{ reset_filters_url }}"><span>{% translate "Сбросить всё" context "Place catalog" %}</span></a>
       </div>
     {% endif %}
 
@@ -649,19 +312,19 @@
           <span class="results-count-dot" aria-hidden="true"></span>
           <span class="results-count-text">{{ results_count_label }}</span>
         </p>
-        <span class="km-load-status catalog-results-status" role="status" data-catalog-loading="{% if language == 'az' %}Məkanlar yenilənir…{% elif language == 'en' %}Updating places…{% else %}Обновляем места…{% endif %}"></span>
+        <span class="km-load-status catalog-results-status" role="status" data-catalog-loading="{% translate "Обновляем места…" context "Place catalog" %}"></span>
       </div>
       {% if is_new_page %}
-        <p class="results-order-label">{% if language == "az" %}Əvvəlcə yenilər{% elif language == "en" %}Newest first{% else %}{% trans "Сначала новые" %}{% endif %}</p>
+        <p class="results-order-label">{% translate "Сначала новые" context "Place catalog" %}</p>
       {% else %}
       <div class="results-toolbar-actions">
-        <div class="results-view-mode" role="group" aria-label="{% if language == 'az' %}Görünüş rejimi{% elif language == 'en' %}View mode{% else %}{% trans 'Режим отображения' %}{% endif %}">
+        <div class="results-view-mode" role="group" aria-label="{% translate "Режим отображения" context "Place catalog" %}">
           <button
             type="button"
             class="results-view-btn results-view-btn--list is-active"
             data-catalog-list-view
             aria-pressed="true"
-            aria-label="{% if language == 'az' %}Siyahı görünüşü{% elif language == 'en' %}List view{% else %}{% trans 'Список' %}{% endif %}"
+            aria-label="{% translate "Список" context "Place catalog" %}"
           >
             <svg class="results-view-btn__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="8" y1="6" x2="21" y2="6"></line>
@@ -680,10 +343,10 @@
             aria-controls="catalog-map-panel"
             aria-expanded="false"
             aria-pressed="false"
-            aria-label="{% if language == 'az' %}Nəticələri xəritədə göstər{% elif language == 'en' %}Show results on map{% else %}{% trans 'Показать результаты на карте' %}{% endif %}"
+            aria-label="{% translate "Показать результаты на карте" context "Place catalog" %}"
           >
             <svg class="results-map-toggle-icon results-view-btn__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
-            <span class="results-map-toggle-label results-view-btn__label">{% if language == "az" %}Xəritə{% elif language == "en" %}Map{% else %}{% trans "Карта" %}{% endif %}</span>
+            <span class="results-map-toggle-label results-view-btn__label">{% translate "Карта" context "Place catalog" %}</span>
             <span class="results-map-count">{{ catalog_map_places_count }}</span>
           </button>
         </div>
@@ -693,23 +356,23 @@
           data-filters-open
           aria-controls="filters-form"
           aria-expanded="false"
-          aria-label="{% if language == 'az' %}Filtrlər{% elif language == 'en' %}Filters{% else %}Фильтры{% endif %}"
+          aria-label="{% translate "Фильтры" context "Place catalog" %}"
         >
           <span class="mobile-search-filter__icon" aria-hidden="true">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
           </span>
-          <span class="mobile-search-filter__label">{% if language == "az" %}Filtrlər{% elif language == "en" %}Filters{% else %}Фильтры{% endif %}</span>
+          <span class="mobile-search-filter__label">{% translate "Фильтры" context "Place catalog" %}</span>
           {% if active_filter_chips %}
             <span class="mobile-search-filter__count">{{ active_filter_chips|length }}</span>
           {% endif %}
         </button>
         <div class="results-toolbar-sort" data-catalog-sort-wrap>
-          <span class="results-toolbar-sort-label">{% if language == "az" %}Sıralama{% elif language == "en" %}Sort{% else %}{% trans "Сортировка" %}{% endif %}</span>
+          <span class="results-toolbar-sort-label">{% translate "Сортировка" context "Place catalog" %}</span>
 
           <select class="filter-select results-toolbar-sort-select visually-hidden" name="sort" aria-label="{% trans 'Сортировка' %}" form="filters-form" data-sort-submit id="catalog-sort-select" tabindex="-1" aria-hidden="true">
-            <option value="new" {% if selected.sort == "new" or not selected.sort %}selected{% endif %}>{% if language == "az" %}Əvvəlcə yenilər{% elif language == "en" %}Newest first{% else %}{% trans "Сначала новые" %}{% endif %}</option>
-            {% if rating_sort_available %}<option value="rating" {% if selected.sort == "rating" %}selected{% endif %}>{% if language == "az" %}Reytinq üzrə{% elif language == "en" %}Highest rated{% else %}{% trans "По рейтингу" %}{% endif %}</option>{% endif %}
-            <option value="reviews_desc" {% if selected.sort == "reviews_desc" %}selected{% endif %}>{% if language == "az" %}Ən çox rəy alanlar{% elif language == "en" %}Most reviewed{% else %}{% trans "По количеству отзывов" %}{% endif %}</option>
+            <option value="new" {% if selected.sort == "new" or not selected.sort %}selected{% endif %}>{% translate "Сначала новые" context "Place catalog" %}</option>
+            {% if rating_sort_available %}<option value="rating" {% if selected.sort == "rating" %}selected{% endif %}>{% translate "По рейтингу" context "Place catalog" %}</option>{% endif %}
+            <option value="reviews_desc" {% if selected.sort == "reviews_desc" %}selected{% endif %}>{% translate "По количеству отзывов" context "Place catalog" %}</option>
           </select>
 
           <button
@@ -722,9 +385,9 @@
             aria-controls="catalog-sort-menu"
           >
             <span class="km-sort-trigger-label" data-sort-label>
-              {% if selected.sort == "rating" %}{% if language == "az" %}Reytinq üzrə{% elif language == "en" %}Highest rated{% else %}{% trans "По рейтингу" %}{% endif %}
-              {% elif selected.sort == "reviews_desc" %}{% if language == "az" %}Ən çox rəy alanlar{% elif language == "en" %}Most reviewed{% else %}{% trans "По количеству отзывов" %}{% endif %}
-              {% else %}{% if language == "az" %}Əvvəlcə yenilər{% elif language == "en" %}Newest first{% else %}{% trans "Сначала новые" %}{% endif %}
+              {% if selected.sort == "rating" %}{% translate "По рейтингу" context "Place catalog" %}
+              {% elif selected.sort == "reviews_desc" %}{% translate "По количеству отзывов" context "Place catalog" %}
+              {% else %}{% translate "Сначала новые" context "Place catalog" %}
               {% endif %}
             </span>
             <svg class="km-sort-trigger-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -738,7 +401,7 @@
               data-sort-value="new"
               aria-selected="{% if selected.sort == 'new' or not selected.sort %}true{% else %}false{% endif %}"
             >
-              <span class="km-sort-option-text">{% if language == "az" %}Əvvəlcə yenilər{% elif language == "en" %}Newest first{% else %}{% trans "Сначала новые" %}{% endif %}</span>
+              <span class="km-sort-option-text">{% translate "Сначала новые" context "Place catalog" %}</span>
               <svg class="km-sort-option-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </button>
 
@@ -752,7 +415,7 @@
               data-sort-value="rating"
               aria-selected="{% if selected.sort == 'rating' %}true{% else %}false{% endif %}"
             >
-              <span class="km-sort-option-text">{% if language == "az" %}Reytinq üzrə{% elif language == "en" %}Highest rated{% else %}{% trans "По рейтингу" %}{% endif %}</span>
+              <span class="km-sort-option-text">{% translate "По рейтингу" context "Place catalog" %}</span>
               <svg class="km-sort-option-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </button>
             {% endif %}
@@ -764,7 +427,7 @@
               data-sort-value="reviews_desc"
               aria-selected="{% if selected.sort == 'reviews_desc' %}true{% else %}false{% endif %}"
             >
-              <span class="km-sort-option-text">{% if language == "az" %}Ən çox rəy alanlar{% elif language == "en" %}Most reviewed{% else %}{% trans "По количеству отзывов" %}{% endif %}</span>
+              <span class="km-sort-option-text">{% translate "По количеству отзывов" context "Place catalog" %}</span>
               <svg class="km-sort-option-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </button>
           </div>
@@ -778,60 +441,11 @@
     <div class="catalog-main-column">
       {% if organization_matches %}
       <section class="catalog-organization-matches" aria-labelledby="catalog-organization-heading">
-        <h2 id="catalog-organization-heading">{% if language == 'ru' %}Организации{% elif language == 'en' %}Organizations{% else %}Təşkilatlar{% endif %}</h2>
+        <h2 id="catalog-organization-heading">{% translate "Организации" context "Place catalog" %}</h2>
         <ul>{% for organization in organization_matches %}<li><a href="{{ organization.url }}">{{ organization.name }}</a></li>{% endfor %}</ul>
       </section>
       {% endif %}
-      <section
-        id="catalog-map-panel"
-        class="panel catalog-map-panel"
-        data-catalog-map-panel
-        data-map-provider="{% if google_maps_api_key %}google{% else %}fallback{% endif %}"
-        data-google-map-id="{{ google_maps_map_id|default:''|escape }}"
-        data-details-label="{% if language == 'az' %}Ətraflı{% elif language == 'en' %}Details{% else %}Подробнее{% endif %}"
-        data-route-label="{% if language == 'az' %}Marşrut{% elif language == 'en' %}Route{% else %}Маршрут{% endif %}"
-        data-call-label="{% if language == 'az' %}Zəng et{% elif language == 'en' %}Call{% else %}Позвонить{% endif %}"
-        data-close-label="{% if language == 'az' %}Bağla{% elif language == 'en' %}Close{% else %}Закрыть{% endif %}"
-        data-no-rating-label="{% if language == 'az' %}Rəy yoxdur{% elif language == 'en' %}No reviews{% else %}Нет отзывов{% endif %}"
-        data-no-address-label="{% if language == 'az' %}Ünvan dəqiqləşdirilir{% elif language == 'en' %}Address is being confirmed{% else %}Адрес уточняется{% endif %}"
-        data-no-image-label="{% if language == 'az' %}Şəkil yoxdur{% elif language == 'en' %}No image{% else %}Нет фото{% endif %}"
-        data-marker-label="{% if language == 'az' %}Xəritədə məkanı aç: {name}{% elif language == 'en' %}Open place on map: {name}{% else %}Открыть место на карте: {name}{% endif %}"
-        data-empty-message="{% if language == 'az' %}Cari filtrlərə uyğun koordinatlı məkan tapılmadı.{% elif language == 'en' %}No places with coordinates match the current filters yet.{% else %}По текущим фильтрам пока нет карточек с координатами.{% endif %}"
-        data-fallback-message="{% if language == 'az' %}Google Maps qoşulduqdan sonra interaktiv xəritə açılacaq.{% elif language == 'en' %}The interactive map will be available after Google Maps is configured.{% else %}Интерактивная карта станет доступна после настройки Google Maps.{% endif %}"
-        data-loading-message="{% if language == 'az' %}Xəritə yüklənir…{% elif language == 'en' %}Loading map…{% else %}Загружаем карту…{% endif %}"
-        data-error-message="{% if language == 'az' %}Xəritəni yükləmək mümkün olmadı. Məkanların siyahısından istifadə edə bilərsiniz.{% elif language == 'en' %}Could not load the map. You can still use the list of places.{% else %}Не удалось загрузить карту. Список мест остаётся доступен.{% endif %}"
-        data-retry-label="{% if language == 'az' %}Yenidən cəhd et{% elif language == 'en' %}Try again{% else %}Попробовать снова{% endif %}"
-        hidden
-      >
-        <div class="catalog-map-head">
-          <div class="catalog-map-copy">
-            <h2>{% if language == "az" %}Xəritədə nəticələr{% elif language == "en" %}Results on the map{% else %}Результаты на карте{% endif %}</h2>
-            <p class="meta">{% if language == "az" %}Yalnız cari filtrlərə uyğun məkanlar göstərilir.{% elif language == "en" %}Only places matching the current filters are shown.{% else %}Показаны только кружки, которые соответствуют текущим фильтрам.{% endif %}</p>
-          </div>
-          <button type="button" class="catalog-map-close" data-catalog-map-close aria-label="{% if language == 'az' %}Xəritəni bağla{% elif language == 'en' %}Close map{% else %}{% trans 'Закрыть карту' %}{% endif %}">×</button>
-        </div>
-
-        <div class="catalog-map-meta">
-          {% if catalog_map_missing_count %}
-            <span class="catalog-map-note">
-              {% if language == "az" %}
-                {{ catalog_map_missing_count }} məkan yalnız siyahıda göstərilir: xəritə koordinatları yoxdur.
-              {% elif language == "en" %}
-                {{ catalog_map_missing_count }} places remain in the list without map coordinates.
-              {% else %}
-                {% blocktrans count total=catalog_map_missing_count %}{{ total }} карточка остаётся в списке без координат карты.{% plural %}{{ total }} карточки остаются в списке без координат карты.{% endblocktrans %}
-              {% endif %}
-            </span>
-          {% endif %}
-        </div>
-
-        <div
-          id="catalog-results-map"
-          class="home-map catalog-results-map"
-          data-catalog-map
-        ></div>
-        {% include "catalog/includes/map_pagination.html" with map_kind="catalog" %}
-      </section>
+    {% include "catalog/includes/list_map_panel.html" %}
   {% endif %}
 
   {% if is_new_page %}
@@ -883,21 +497,21 @@
                 {% endwith %}
                 {% endif %}
                 <div class="new-badge-row">
-                  <span class="new-badge">{% if language == "az" %}Yeni{% elif language == "en" %}New{% else %}{% trans "Новое" %}{% endif %}</span>
-                  <span class="new-badge-meta">{% if language == "az" %}Əlavə olunub{% elif language == "en" %}Added{% else %}{% trans "Добавлено" %}{% endif %} {{ place.days_since_added }} {% if language == "az" %}gün əvvəl{% elif language == "en" %}days ago{% else %}{% trans "дн. назад" %}{% endif %}</span>
+                  <span class="new-badge">{% translate "Новое" context "Place catalog" %}</span>
+                  <span class="new-badge-meta">{% translate "Добавлено" context "Place catalog" %} {{ place.days_since_added }} {% translate "дн. назад" context "Place catalog" %}</span>
                 </div>
-                <div class="card-trust-badges" aria-label="{% if language == 'az' %}Məkan üstünlükləri{% elif language == 'en' %}Place highlights{% else %}Преимущества места{% endif %}">
+                <div class="card-trust-badges" aria-label="{% translate "Преимущества места" context "Place catalog" %}">
 
-                  {% if place.has_public_image %}<span class="card-trust-icon card-trust-icon--photo" title="{% if language == 'az' %}Foto var{% elif language == 'en' %}Has photos{% else %}Есть фото{% endif %}" aria-label="{% if language == 'az' %}Foto var{% elif language == 'en' %}Has photos{% else %}Есть фото{% endif %}"></span>{% endif %}
+                  {% if place.has_public_image %}<span class="card-trust-icon card-trust-icon--photo" title="{% translate "Есть фото" context "Place catalog" %}" aria-label="{% translate "Есть фото" context "Place catalog" %}"></span>{% endif %}
                   {% if place.phone1 %}<span class="card-trust-icon card-trust-icon--whatsapp" title="WhatsApp" aria-label="WhatsApp"></span>{% endif %}
-                  {% if place.has_coordinates %}<span class="card-trust-icon card-trust-icon--map" title="{% if language == 'az' %}Xəritədə{% elif language == 'en' %}On map{% else %}На карте{% endif %}" aria-label="{% if language == 'az' %}Xəritədə{% elif language == 'en' %}On map{% else %}На карте{% endif %}"></span>{% endif %}
+                  {% if place.has_coordinates %}<span class="card-trust-icon card-trust-icon--map" title="{% translate "На карте" context "Place catalog" %}" aria-label="{% translate "На карте" context "Place catalog" %}"></span>{% endif %}
                 </div>
                 <div class="chip">{{ place.get_category_display }}</div>
                 <div class="event-badge-row">
                   {% if place.is_temporary %}
                     {% include "catalog/includes/temporary_event_badge.html" with place=place language=language variant="compact" %}
                   {% else %}
-                    <span class="event-badge permanent">{% if language == "az" %}Daimi məkan{% elif language == "en" %}Permanent place{% else %}{% trans "Постоянное место" %}{% endif %}</span>
+                    <span class="event-badge permanent">{% translate "Постоянное место" context "Place catalog" %}</span>
                   {% endif %}
                 </div>
                 {% if place.rating_count %}
@@ -908,7 +522,7 @@
                     </span>
                   </div>
                 {% else %}
-                  <p class="meta card-no-reviews">{% if language == "az" %}Hələ rəy yoxdur{% elif language == "en" %}No reviews yet{% else %}Пока нет отзывов{% endif %}</p>
+                  <p class="meta card-no-reviews">{% translate "Пока нет отзывов" context "Place catalog" %}</p>
                 {% endif %}
                 <p class="meta card-location{% if not place.district and not place.metro and not place.address %} is-empty{% endif %}">
                   {% if place.district %}
@@ -932,7 +546,7 @@
                   {% if not place.district and not place.metro and not place.address %}&nbsp;{% endif %}
                 </p>
                 {% if place.age_display and not timeline_presentation.exact_filtered %}
-                  <p class="meta card-age-audience"><b>{% trans "Возраст" %}:</b> {{ place.age_display }} {% if language == "az" %}yaş{% elif language == "en" %}years{% else %}лет{% endif %}{% if place.offers_adult_classes %}<span class="card-age-audience__separator" aria-hidden="true">·</span><span class="card-age-audience__adult">{% if language == "az" %}Böyüklər üçün qruplar{% elif language == "en" %}Adult groups{% else %}Взрослые группы{% endif %}</span>{% endif %}</p>
+                  <p class="meta card-age-audience"><b>{% trans "Возраст" %}:</b> {{ place.age_display }} {% translate "лет" context "Place catalog" %}{% if place.offers_adult_classes %}<span class="card-age-audience__separator" aria-hidden="true">·</span><span class="card-age-audience__adult">{% translate "Взрослые группы" context "Place catalog" %}</span>{% endif %}</p>
                 {% endif %}
                 {% if timeline_presentation.prices.label %}
                   <p class="meta meta-price">
@@ -952,7 +566,7 @@
                       {% for group in offer.groups %}
                       <li data-offering-group-id="{{ group.id }}" data-matched-group="{{ group.id }}">
                         <span class="card-offer-group-name">{{ group.name }}</span>
-                        {% if group.age %}<span class="meta">{{ group.age }} {% if language == 'ru' %}лет{% elif language == 'en' %}years{% else %}yaş{% endif %}</span>{% endif %}
+                        {% if group.age %}<span class="meta">{{ group.age }} {% translate "лет" context "Place catalog" %}</span>{% endif %}
                         {% for price in group.prices %}<span class="meta card-offer-price">{{ price.label }}</span>{% endfor %}
                       </li>
                       {% endfor %}
@@ -971,7 +585,7 @@
                   {% endif %}
                 </div>
                 <div class="card-action-stack">
-                  <a class="details-btn card-go-btn" href="{{ place.get_absolute_url }}">{% if language == "az" %}Bax{% elif language == "en" %}Open{% else %}{% trans "Перейти" %}{% endif %}</a>
+                  <a class="details-btn card-go-btn" href="{{ place.get_absolute_url }}">{% translate "Перейти" context "Place catalog" %}</a>
                 </div>
               </div>
             </article>
@@ -1008,12 +622,12 @@
             {% endwith %}
             <div class="card-headline">
               <span class="chip">{{ event.get_category_display }}</span>
-              <span class="event-badge temporary">{% if language == "az" %}Tədbir{% elif language == "en" %}Event{% else %}{% trans "Мероприятие" %}{% endif %}</span>
+              <span class="event-badge temporary">{% translate "Мероприятие" context "Place catalog" %}</span>
             </div>
             <p class="meta card-location">{{ event.start_datetime|date:"d.m.Y H:i" }}{% if event.address %} · {{ event.address_i18n|truncatechars:56 }}{% endif %}</p>
             {% include "catalog/includes/event_countdown.html" with event=event language=language variant="compact" %}
             <div class="card-action-stack">
-              <a class="details-btn card-go-btn" href="{{ event.get_absolute_url }}">{% if language == "az" %}Bax{% elif language == "en" %}Open{% else %}{% trans "Перейти" %}{% endif %}</a>
+              <a class="details-btn card-go-btn" href="{{ event.get_absolute_url }}">{% translate "Перейти" context "Place catalog" %}</a>
             </div>
           </div>
         </article>
@@ -1032,37 +646,7 @@
       {% endfor %}
     </section>
   {% else %}
-    <section class="empty-state catalog-empty-state{% if not site_settings.empty_results_image %} mappy-empty-state{% endif %}">
-      {% if site_settings.empty_results_image %}
-        <img class="empty-custom-image" src="{{ site_settings.empty_results_image.url }}" alt="{% if language == 'az' %}Hələ uyğun məkan tapılmadı{% else %}{% trans 'Ничего не найдено.' %}{% endif %}" loading="lazy" decoding="async" />
-      {% else %}
-        {% include "includes/mappy_context.html" with mappy_mood="empty" %}
-      {% endif %}
-      <div class="mappy-empty-copy">
-      {% if site_empty_results_text %}
-        <h2>{{ site_empty_results_text }}</h2>
-      {% elif language == "az" %}
-        <h2>Uyğun məkan tapılmadı</h2>
-      {% elif language == "en" %}
-        <h2>No matching places yet</h2>
-      {% else %}
-        <h2>{% trans "Ничего не найдено." %}</h2>
-      {% endif %}
-      <p>{% if language == 'ru' %}Попробуйте другое название или уберите часть фильтров. Можно начать заново со всех мест.{% elif language == 'en' %}Try a different name or fewer filters. You can also start again with all places.{% else %}Başqa ad yoxlayın və ya filtrləri azaldın. Bütün məkanlardan yenidən başlaya bilərsiniz.{% endif %}</p>
-      <div class="empty-actions">
-        <a class="btn catalog-empty-reset" href="{% if is_new_page %}{% url 'place_new' %}{% else %}{% url 'place_list' %}{% endif %}">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          <span>{% if language == "az" %}Filtrləri sıfırla{% elif language == "en" %}Reset filters{% else %}{% trans "Сбросить всё" %}{% endif %}</span>
-        </a>
-        {% if is_new_page %}
-        <a class="link-btn catalog-empty-back" href="{% url 'place_list' %}">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
-          <span>{% if language == "az" %}Əsas kataloqa qayıt{% elif language == "en" %}Back to catalog{% else %}Вернуться в каталог{% endif %}</span>
-        </a>
-        {% endif %}
-      </div>
-      </div>
-    </section>
+    {% include "catalog/includes/list_empty_results.html" %}
   {% endif %}
 
   {% catalog_pagination page_obj query=query_without_page first_page="clean" %}
@@ -1077,170 +661,10 @@
     </div>
   {% endif %}
 
-  <section class="catalog-seo-queries-section" aria-labelledby="catalog-seo-title">
-    <div class="catalog-seo-header">
-      <div class="catalog-seo-badge">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><polygon points="11 8 12.5 11 15.5 11 13 13 14 16 11 14 8 16 9 13 6.5 11 9.5 11 11 8"></polygon></svg>
-        <span>{% if language == 'az' %}Populyar axtarışlar{% elif language == 'en' %}Popular Searches{% else %}Популярные запросы{% endif %}</span>
-      </div>
-      <h2 id="catalog-seo-title" class="catalog-seo-title">
-        {% if language == 'az' %}Tez-tez axtarılanlar{% elif language == 'en' %}Popular Searches{% else %}{% trans "Часто ищут" %}{% endif %}
-      </h2>
-      <p class="catalog-seo-subtitle">
-        {% if language == 'az' %}
-          Uşaqlar üçün dərnəklər, idman bölmələri və rayonlar üzrə inkişaf kursları
-        {% elif language == 'en' %}
-          Find children's clubs, sports activities, and development courses by direction and district
-        {% else %}
-          Подборка детских кружков, спортивных секций и развивающих курсов по направлениям и районам
-        {% endif %}
-      </p>
-    </div>
-
-    <div class="catalog-seo-grid">
-      <!-- Блок 1: Основные направления -->
-      <div class="catalog-seo-column">
-        <h3 class="catalog-seo-column-title">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-          <span>{% if language == 'az' %}Məkan seçimləri{% elif language == 'en' %}Place collections{% else %}Подборки мест{% endif %}</span>
-        </h3>
-        <ul class="catalog-seo-links-list">
-          {% for slug, collection in catalog_seo_pages.items %}
-          <li>
-            <a class="catalog-seo-link-item" href="{% url 'seo_landing' seo_slug=slug %}">
-              <span class="catalog-seo-link-text">{{ collection.title }}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </a>
-          </li>
-          {% empty %}
-          <li><a class="catalog-seo-link-item" href="{% url 'place_list' %}">{% if language == 'az' %}Bütün məkanlar{% elif language == 'en' %}All places{% else %}Все места{% endif %}</a></li>
-          {% endfor %}
-        </ul>
-      </div>
-
-      <!-- Блок 2: Популярные занятия и навыки -->
-      <div class="catalog-seo-column">
-        <h3 class="catalog-seo-column-title">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-          <span>{% if language == 'az' %}Populyar məşğələlər{% elif language == 'en' %}Popular Subjects{% else %}Популярные занятия{% endif %}</span>
-        </h3>
-        <ul class="catalog-seo-links-list">
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="category" value="EDU"><input type="hidden" name="q" value="{% if language == 'az' %}ingilis{% elif language == 'en' %}english{% else %}английский{% endif %}">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Uşaqlar üçün ingilis dili{% elif language == 'en' %}English for kids{% else %}Английский язык для детей{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="category" value="SPRT"><input type="hidden" name="q" value="{% if language == 'az' %}üzgüçülük{% elif language == 'en' %}swimming{% else %}плавание{% endif %}">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Uşaqlar üçün üzgüçülük{% elif language == 'en' %}Swimming for kids{% else %}Плавание для детей{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="category" value="TECH"><input type="hidden" name="q" value="{% if language == 'az' %}robototexnika{% elif language == 'en' %}robotics{% else %}робототехника{% endif %}">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Robototexnika və STEM{% elif language == 'en' %}Robotics and STEM{% else %}Робототехника и STEM{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="q" value="{% if language == 'az' %}şahmat{% elif language == 'en' %}chess{% else %}шахматы{% endif %}">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Uşaqlar üçün şahmat məktəbləri{% elif language == 'en' %}Chess clubs for kids{% else %}Шахматы для детей{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="category" value="EDU"><input type="hidden" name="q" value="{% if language == 'az' %}mental{% elif language == 'en' %}mental arithmetic{% else %}ментальная арифметика{% endif %}">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Mental hesab dərsləri{% elif language == 'en' %}Mental arithmetic{% else %}Ментальная арифметика{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="category" value="ART"><input type="hidden" name="q" value="{% if language == 'az' %}rəsm{% elif language == 'en' %}drawing{% else %}рисование{% endif %}">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Rəsm və boyakarlıq dərnəkləri{% elif language == 'en' %}Art and drawing classes{% else %}Рисование и живопись{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Блок 3: По районам и округам -->
-      <div class="catalog-seo-column">
-        <h3 class="catalog-seo-column-title">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-          <span>{% if language == 'az' %}Rayonlar üzrə dərnəklər{% elif language == 'en' %}By District{% else %}Кружки по районам{% endif %}</span>
-        </h3>
-        <ul class="catalog-seo-links-list">
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="district" value="baku_yasamal">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Yasamal rayonunda dərnəklər{% elif language == 'en' %}Clubs in Yasamal district{% else %}Кружки в Ясамальском районе{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="district" value="baku_narimanov">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Nərimanov rayonunda dərnəklər{% elif language == 'en' %}Clubs in Narimanov district{% else %}Кружки в Наримановском районе{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="district" value="baku_nasimi">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Nəsimi rayonunda dərnəklər{% elif language == 'en' %}Clubs in Nasimi district{% else %}Кружки в Насиминском районе{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="district" value="baku_sabail">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Səbail rayonunda dərnəklər{% elif language == 'en' %}Clubs in Sabail district{% else %}Кружки в Сабаильском районе{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-          <li>
-            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
-              <input type="hidden" name="district" value="baku_khatai">
-              <button class="catalog-seo-link-item" type="submit">
-              <span class="catalog-seo-link-text">{% if language == 'az' %}Xətai rayonunda dərnəklər{% elif language == 'en' %}Clubs in Khatai district{% else %}Кружки в Хатаинском районе{% endif %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            </form>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
+  {% include "catalog/includes/list_seo_queries.html" %}
 
   {% if not is_new_page %}
-    <link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}?v=20261105_all_r1" />
+    <link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}" />
     <script src="{% static 'js/kidsmap_map_pins.js' %}?v=20261105_pins_r2"></script>
     <script src="{% static 'js/google_maps_motion.js' %}?v=20261105_pins_r2"></script>
     <script src="{% static 'js/google_maps_markers.js' %}?v=20261105_pins_r2"></script>

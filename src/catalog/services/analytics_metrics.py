@@ -7,7 +7,8 @@ from typing import Collection
 
 from django.conf import settings
 from django.db import DatabaseError, transaction
-from django.db.models import Count, Q
+from django.db.models import Count, OuterRef, Q, Subquery, Value
+from django.db.models.functions import Coalesce
 
 from catalog.models import FunnelEvent
 from catalog.services.favorite_metrics import active_excluded_user_ids, eligible_favorites_queryset
@@ -30,10 +31,9 @@ class AnalyticsSummary:
     contact_actions_change_percent: float | None = None
 
 
-def _base_events(*, subject_ids: Collection[int], start: datetime, end: datetime):
-    ids = list(subject_ids)
-    v2 = Q(schema_version=2, subject_type="place", subject_id__in=ids, occurred_at__gte=start, occurred_at__lt=end)
-    v1 = Q(schema_version=1, place_id__in=ids, created_at__gte=start, created_at__lt=end)
+def _eligible_place_events(*, start: datetime, end: datetime):
+    v2 = Q(schema_version=2, subject_type="place", occurred_at__gte=start, occurred_at__lt=end)
+    v1 = Q(schema_version=1, created_at__gte=start, created_at__lt=end)
     return (
         FunnelEvent.objects.filter(v2 | v1)
         .exclude(device_class="bot")
@@ -42,9 +42,25 @@ def _base_events(*, subject_ids: Collection[int], start: datetime, end: datetime
     )
 
 
+def _place_views(events):
+    return events.filter(event_type__in=(FunnelEvent.EVENT_PLACE_VIEW, FunnelEvent.EVENT_PLACE_OPEN))
+
+
+def place_view_count(*, start: datetime, end: datetime):
+    """View count for the outer Place row, using the owner analytics rules."""
+    matching = _place_views(_eligible_place_events(start=start, end=end)).filter(
+        Q(schema_version=2, subject_id=OuterRef("pk")) | Q(schema_version=1, place_id=OuterRef("pk")),
+    )
+    counts = matching.order_by().annotate(bucket=Value(1)).values("bucket").annotate(count=Count("pk"))
+    return Coalesce(Subquery(counts.values("count")[:1]), Value(0))
+
+
 def _period_values(*, subject_ids, start, end):
-    events = _base_events(subject_ids=subject_ids, start=start, end=end)
-    views = events.filter(event_type__in=[FunnelEvent.EVENT_PLACE_VIEW, FunnelEvent.EVENT_PLACE_OPEN]).count()
+    ids = list(subject_ids)
+    events = _eligible_place_events(start=start, end=end).filter(
+        Q(schema_version=2, subject_id__in=ids) | Q(schema_version=1, place_id__in=ids),
+    )
+    views = _place_views(events).count()
     contact_types = [
         FunnelEvent.EVENT_PHONE_CLICK, FunnelEvent.EVENT_WHATSAPP_CLICK,
         FunnelEvent.EVENT_WEBSITE_CLICK, FunnelEvent.EVENT_SOCIAL_CLICK,

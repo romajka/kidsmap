@@ -1,0 +1,31 @@
+{% load i18n static %}    <section class="empty-state catalog-empty-state{% if not site_settings.empty_results_image %} mappy-empty-state{% endif %}">
+      {% if site_settings.empty_results_image %}
+        <img class="empty-custom-image" src="{{ site_settings.empty_results_image.url }}" alt="{% if language == 'az' %}Hələ uyğun məkan tapılmadı{% else %}{% trans 'Ничего не найдено.' %}{% endif %}" loading="lazy" decoding="async" />
+      {% else %}
+        {% include "includes/mappy_context.html" with mappy_mood="empty" %}
+      {% endif %}
+      <div class="mappy-empty-copy">
+      {% if site_empty_results_text %}
+        <h2>{{ site_empty_results_text }}</h2>
+      {% elif language == "az" %}
+        <h2>Uyğun məkan tapılmadı</h2>
+      {% elif language == "en" %}
+        <h2>No matching places yet</h2>
+      {% else %}
+        <h2>{% trans "Ничего не найдено." %}</h2>
+      {% endif %}
+      <p>{% translate "Попробуйте другое название или уберите часть фильтров. Можно начать заново со всех мест." context "Place catalog" %}</p>
+      <div class="empty-actions">
+        <a class="btn catalog-empty-reset" href="{% if is_new_page %}{% url 'place_new' %}{% else %}{% url 'place_list' %}{% endif %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>{% if language == "az" %}Filtrləri sıfırla{% elif language == "en" %}Reset filters{% else %}{% trans "Сбросить всё" %}{% endif %}</span>
+        </a>
+        {% if is_new_page %}
+        <a class="link-btn catalog-empty-back" href="{% url 'place_list' %}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
+          <span>{% translate "Вернуться в каталог" context "Place catalog" %}</span>
+        </a>
+        {% endif %}
+      </div>
+      </div>
+    </section>

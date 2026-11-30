@@ -17,7 +17,7 @@
 .km-nav { --nav-size: 52px; --nav-bg: rgb(255 255 255 / 88%); --nav-ink: var(--brand-spruce, #0d4924); --nav-fill: var(--brand-spruce, #0d4924); --nav-on-fill: #fff; --dir: 1; }
 .km-nav--prev { --dir: -1; }
 .km-nav--dark { --nav-ink: #fff; --nav-fill: #fff; --nav-on-fill: #0f1a14; }
-@media (max-width: 600px) { .km-nav { --nav-size: 44px; } }
+@media (max-width: 600px) { .km-nav { --nav-size: var(--km-touch-size); } }
 
 .km-nav:not(#km-a):not(#km-b):not(#km-c) {
   isolation: isolate !important;
@@ -90,7 +90,7 @@
 }
 .km-nav:active:not(:disabled) { scale: .88; }
 .km-nav:not(#km-a):not(#km-b):not(#km-c):focus-visible { outline: 3px solid var(--brand-turf, #17a34a) !important; outline-offset: 3px !important; }
-.km-nav--dark:not(#km-a):not(#km-b):not(#km-c):focus-visible { outline-color: #fff !important; }
+.km-nav--dark:not(#km-a):not(#km-b):not(#km-c):focus-visible { outline-color: var(--km-color-surface) !important; }
 .km-nav:disabled { opacity: .32; cursor: default; }
 
 /* autoplay countdown: a thin ring round the "next" button while it counts */

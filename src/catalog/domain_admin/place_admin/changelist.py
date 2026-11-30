@@ -708,6 +708,7 @@ class PlaceAdminChangelistMixin:
             "can_publish": can_pub,
             "pub_reason": pub_reason,
             "updated_label": updated_str,
+            "last_verified_label": self.last_verified_at_display(obj),
         }
 
     @admin.display(description=_("Название"))
@@ -799,7 +800,7 @@ class PlaceAdminChangelistMixin:
             details,
         )
 
-    @admin.display(description=_("Проверено модератором"))
+    @admin.display(description=_("Проверка сведений"), ordering="last_verified_at")
     def last_verified_at_display(self, obj):
         if not obj or not obj.last_verified_at:
             return _("Ещё не отмечено")
@@ -1394,6 +1395,9 @@ class PlaceAdminChangelistMixin:
             "name_asc": _("По названию (А → Я)"),
             "name_desc": _("По названию (Я → А)"),
         }
+        show_place_popularity = self.show_place_popularity(request)
+        if show_place_popularity:
+            sort_labels["popular"] = _("Просмотры за 30 дней")
         km_current_sort = sort_val if sort_val in sort_labels else "updated_desc"
         km_current_sort_label = sort_labels[km_current_sort]
 
@@ -1403,6 +1407,7 @@ class PlaceAdminChangelistMixin:
             "km_secondary_quick_filters": secondary_quick_filters,
             "km_current_sort": km_current_sort,
             "km_current_sort_label": km_current_sort_label,
+            "km_show_place_popularity": show_place_popularity,
             "km_total_places_count": dashboard_counts.get("quick_all", 0),
             "km_total_trash_count": dashboard_counts.get("quick_deleted", 0),
             "place_bulk_actions": self._place_trash_bulk_actions() if is_trash else self._place_bulk_actions(),

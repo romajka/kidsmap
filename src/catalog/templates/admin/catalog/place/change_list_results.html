@@ -105,6 +105,9 @@
               <svg class="km-i" viewBox="0 0 960 960" aria-hidden="true"><use href="#kmi-schedule"></use></svg>
               <span>{{ card.updated_label }}</span>
             </span>
+            {% if not card.is_deleted %}
+              <span class="km-meta-tag">{% translate "Проверка сведений" %} · {{ card.last_verified_label }}</span>
+            {% endif %}
           </div>
 
           <!-- Location Row -->

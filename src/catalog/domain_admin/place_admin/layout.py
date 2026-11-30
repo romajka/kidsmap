@@ -374,6 +374,17 @@ class PlaceAdminLayoutMixin:
             # ModelForm rendering may have projected a candidate onto obj.
             # Recovery must confirm the actual current record, never that projection.
             current = self.get_object(request, str(obj.pk))
+            if current is not None and self.has_mark_place_info_permission(request, current):
+                from catalog.services.organization_ownership import effective_contacts
+                from catalog.services.pricing_plans import build_pricing_summary
+
+                context["km_place_info_verification"] = {
+                    "place": current,
+                    "price": build_pricing_summary(current, request.LANGUAGE_CODE)["formatted_price"],
+                    "inherited_contacts": effective_contacts(place_id=current.pk),
+                    "photo_count": len(current.gallery_files()),
+                    "date_label": self.last_verified_at_display(current),
+                }
             revision = VolunteerPlaceRevision.objects.filter(place=current).exclude(
                 status=VolunteerPlaceRevision.Status.APPROVED).first() if current is not None else None
             if revision is not None and revision.status == 'pending':

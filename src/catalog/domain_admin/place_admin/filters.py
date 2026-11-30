@@ -175,6 +175,30 @@ class PlaceSortFilter(admin.SimpleListFilter):
     def queryset(self, request, queryset):
         return queryset
 
+
+class PlaceVerificationFilter(admin.SimpleListFilter):
+    title = _("Проверка сведений")
+    parameter_name = "verification_status"
+    field_path = parameter_name
+
+    def lookups(self, request, model_admin):
+        return (
+            ("never", _("Никогда не проверяли")),
+            ("older_90d", _("Проверено более 90 дней назад")),
+            ("fresh", _("Проверено за последние 90 дней")),
+        )
+
+    def queryset(self, request, queryset):
+        value = self.value()
+        boundary = timezone.now() - timezone.timedelta(days=90)
+        if value == "never":
+            return queryset.filter(last_verified_at__isnull=True)
+        if value == "older_90d":
+            return queryset.filter(last_verified_at__lt=boundary)
+        if value == "fresh":
+            return queryset.filter(last_verified_at__gte=boundary)
+        return queryset
+
 class EventDeletedFilter(admin.SimpleListFilter):
     title = _("Удаление")
     parameter_name = "deleted_at__isnull"

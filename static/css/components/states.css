@@ -113,7 +113,7 @@
 .km-event-stepper button.has-step-error .step-num,
 .km-stepper-btn.has-step-error .step-num {
   background: #dc2626 !important;
-  color: #fff !important;
+  color: var(--km-color-surface) !important;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
 }
 
@@ -126,7 +126,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.2;
-  color: #fff;
+  color: var(--km-color-surface);
   background-color: #dc2626;
   border-radius: var(--radius-pill, 999px);
   vertical-align: middle;
@@ -163,7 +163,7 @@
   padding: 44px 28px;
   margin: 32px auto;
   max-width: 580px;
-  background: #ffffff;
+  background: var(--km-color-surface);
   border: 1px solid #e0e9e3;
   border-radius: var(--radius-xl, 24px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
@@ -247,7 +247,7 @@
 
 .km-state-btn--primary {
   background-color: #136f38;
-  color: #ffffff;
+  color: var(--km-color-surface);
 }
 
 .km-state-btn--primary:hover {
@@ -356,7 +356,7 @@
   padding: 8px 16px;
   font-size: 0.88rem;
   font-weight: 600;
-  background: #ffffff;
+  background: var(--km-color-surface);
   color: #1e2b23;
   border: 1px solid #cad7ce;
   border-radius: var(--radius-md, 12px);
@@ -389,7 +389,7 @@
 }
 
 .km-save-status-bar--saved {
-  color: #136f38;
+  color: var(--km-color-primary);
   background: #f3f9f2;
   border: 1px solid #cde7c5;
 }
@@ -414,7 +414,7 @@
 }
 
 .km-concurrency-dialog {
-  background: #ffffff;
+  background: var(--km-color-surface);
   border-radius: var(--radius-xl, 24px);
   max-width: 520px;
   width: 100%;

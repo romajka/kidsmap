@@ -48,7 +48,11 @@ test('photo tiles reject unsafe URLs and keep a fallback when a photo fails',asy
  const photos=t.panel.querySelectorAll('.hs-ac-item-photo');assert.equal(photos.length,1);assert.equal(photos[0].src,'http://localhost/media/art.jpg');
  photos[0].dispatchEvent(new t.w.Event('error'));assert.equal(photos[0].hidden,true);assert.equal(t.panel.querySelectorAll('.hs-ac-item-icon').length,2);
  assert.match(t.panel.textContent,/5–12/);assert.equal(t.panel.querySelector('[data-hs-ac-footer]').hidden,false);assert.equal(t.panel.querySelectorAll('.hs-ac-item-badge').length,0);
+ assert.equal(t.input.getAttribute('role'),'combobox');
+ assert.equal(t.input.getAttribute('aria-controls'),'home-search-options');
+ assert.equal(t.input.getAttribute('aria-expanded'),'true');
  t.input.dispatchEvent(new t.w.KeyboardEvent('keydown',{key:'ArrowDown'}));assert.equal(t.input.getAttribute('aria-activedescendant'),'home-search-option-0');
+ assert.equal(t.panel.querySelector('#home-search-option-0').getAttribute('aria-selected'),'true');
  t.input.dispatchEvent(new t.w.KeyboardEvent('keydown',{key:'Enter'}));assert.equal(t.input.value,'Art studio');assert.equal(t.panel.hidden,true);assert.equal(t.w.pendingFocusPlaceId,1);
  }finally{t.close();}
 });

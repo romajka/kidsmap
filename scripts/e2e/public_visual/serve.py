@@ -66,8 +66,25 @@ def seed(output):
         ]
     with override('az'):
         routes.extend([['home-az', reverse('home')], ['catalog-az', reverse('place_list')]])
+    coverage_routes = []
+    for language in ('az', 'ru', 'en'):
+        with override(language):
+            coverage_routes.append([f'catalog-empty-{language}', reverse('place_list') + '?q=empty-coverage-fixture'])
+            if language == 'ru':
+                continue
+            coverage_routes.extend([
+                [f'place-{language}', place.get_absolute_url()],
+                [f'events-{language}', reverse('events_landing')],
+                [f'specialists-{language}', reverse('specialist_list')],
+                [f'faq-{language}', reverse('faq_page')],
+                [f'place-add-{language}', reverse('owner_place_create') + '?type=permanent&fresh=1'],
+                [f'account-{language}', reverse('account_dashboard')],
+                [f'login-{language}', reverse('account_login')],
+            ])
+            if language == 'en':
+                coverage_routes.extend([['home-en', reverse('home')], ['catalog-en', reverse('place_list')]])
     output.write_text(json.dumps({
-        'now': NOW.isoformat(), 'routes': routes,
+        'now': NOW.isoformat(), 'routes': routes, 'coverage_routes': coverage_routes,
         'markers': {'catalog-filtered-ru': 'Дзюдо для детей', 'place-ru': 'Дзюдо для детей',
                     'events-ru': 'Семейный фестиваль', 'specialists-ru': 'Лейла Агаева'},
         'session': {'name': settings.SESSION_COOKIE_NAME,

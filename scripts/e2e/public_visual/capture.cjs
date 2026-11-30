@@ -3,9 +3,28 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
+const { ROUTES, scan, proveImageAltGate, gatedFindings } = require('./accessibility.cjs');
+const { collect, writeCoverage } = require('./css_coverage.cjs');
 
-async function capture(browser, fixture, origin, name, route, width, output, menu) {
-  const authenticated = ['account-ru', 'place-add-ru'].includes(name);
+async function recordInteractiveStyles(page, name, width) {
+  if (name.startsWith('catalog-') && width === 390) {
+    await page.locator('.mobile-search-filter[data-filters-open]:visible').first().click();
+    await page.locator('body.filters-drawer-open').waitFor();
+  } else if (name.startsWith('home-') && width === 390) {
+    const list = page.locator('[data-home-explorer-tab="list"]');
+    if (await list.isVisible()) await list.click();
+  } else if (name.startsWith('place-') && !name.startsWith('place-add-')) {
+    const photos = page.locator('[data-km-pstack-card]').first();
+    if (await photos.isVisible()) await photos.click();
+  } else if (name.startsWith('faq-')) {
+    const accordion = page.locator('.faq-accordion-item').nth(1);
+    await accordion.locator('summary').click();
+    assert.notEqual(await accordion.getAttribute('open'), null);
+  }
+}
+
+async function capture(browser, fixture, origin, name, route, width, output, menu, options) {
+  const authenticated = name.startsWith('account-') || name.startsWith('place-add-');
   const viewport = { width, height: width === 390 ? 844 : 900 };
   const browserContext = await context(browser, origin, width);
   try {
@@ -15,6 +34,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     }
     const page = await browserContext.newPage();
     await page.setViewportSize(viewport);
+    if (options.cssCoverage) await page.coverage.startCSSCoverage();
     const time = Date.parse(fixture.now);
     await page.clock.install({ time: new Date(time - 2000) });
     await page.clock.pauseAt(new Date(time));
@@ -50,7 +70,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     const response = await page.goto(destination.href, { waitUntil: 'load' });
     assert.equal(response?.status(), 200);
     assert.equal(new URL(page.url()).pathname, destination.pathname);
-    assert.equal(await page.locator('html').getAttribute('lang'), name.endsWith('-az') ? 'az' : 'ru');
+    assert.equal(await page.locator('html').getAttribute('lang'), name.slice(-2));
     const heading = fixture.markers[name];
     if (heading) {
       assert(await page.getByText(heading, { exact: false }).first().isVisible(), `Missing fixture: ${heading}`);
@@ -60,6 +80,13 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       await toggle.click();
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
       await page.locator('#km-mobile-drawer').waitFor({ state: 'visible' });
+    }
+    // Capture the hydrated below-fold map in full-page screenshots without altering
+    // the page's initial request timing in the separate Lighthouse run.
+    const toolbar = page.locator('.home-map-toolbar');
+    if (await toolbar.count()) {
+      await toolbar.dispatchEvent('focusin');
+      await page.locator('[data-home-map-explorer][data-kmfx-ready="1"]').waitFor({ state: 'attached' });
     }
     // Freeze decorative CSS as well as the JS clock before layout is sampled.
     await page.addStyleTag({
@@ -71,7 +98,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       if (new URL(image.src).origin !== location.origin) return true;
       return image.complete && image.naturalWidth > 0;
     }), null, { polling: 50 });
-    await page.waitForLoadState('networkidle');
+    if (!options.cssCoverage) await page.waitForLoadState('networkidle');
     await page.evaluate(async () => {
       const images = [...document.images].filter(image => image.naturalWidth && image.getClientRects().length);
       await Promise.all(images.map(image => image.decode()));
@@ -83,15 +110,33 @@ async function capture(browser, fixture, origin, name, route, width, output, men
         document.body.offsetHeight, document.documentElement.offsetHeight, document.documentElement.clientHeight),
     }));
     assert(overflow.width <= overflow.viewport, `Horizontal overflow (${overflow.width} > ${overflow.viewport}px)`);
-    const filename = `${name}${menu ? '-menu' : ''}-${width}.png`;
-    await page.screenshot({
-      path: path.join(output, filename), fullPage: !menu, animations: 'disabled',
-      caret: 'hide', scale: 'css',
-      // Invisible off-canvas descendants can enlarge Playwright's full-page rectangle.
-      clip: menu ? undefined : { x: 0, y: 0, width, height: overflow.height },
-    });
+    if (!options.axeOnly && !options.cssCoverage && name !== 'login-ru') {
+      const filename = `${name}${menu ? '-menu' : ''}-${width}.png`;
+      await page.screenshot({
+        path: path.join(output, filename), fullPage: !menu, animations: 'disabled',
+        caret: 'hide', scale: 'css',
+        // Invisible off-canvas descendants can enlarge Playwright's full-page rectangle.
+        clip: menu ? undefined : { x: 0, y: 0, width, height: overflow.height },
+      });
+      console.log(`Captured ${filename}`);
+    }
+    if (options.cssCoverage) {
+      if (!menu) {
+        try {
+          await recordInteractiveStyles(page, name, width);
+        } catch (error) {
+          options.coverageErrors.push(`${name} ${width}px: ${error.message}`);
+        }
+      }
+      collect(options.cssCoverage, await page.coverage.stopCSSCoverage(), origin);
+      console.log(`Covered ${name}${menu ? ' menu' : ''} ${width}px`);
+    } else if (width === 390 && !menu && ROUTES.has(name)) {
+      await page.clock.resume();
+      options.accessibility.push({ name, width, violations: await scan(page) });
+      console.log(`Checked accessibility for ${name}`);
+      if (name === 'place-ru') await proveImageAltGate(page);
+    }
     assert.deepEqual([...failures], [], 'Browser console, exceptions and same-origin HTTP errors');
-    console.log(`Captured ${filename}`);
   } catch (error) {
     throw new Error(`${name} at ${width}px: ${error.message}`, { cause: error });
   } finally {
@@ -100,19 +145,35 @@ async function capture(browser, fixture, origin, name, route, width, output, men
 }
 
 async function main() {
-  const [manifest, origin, output] = process.argv.slice(2);
+  const [manifest, origin, output, mode] = process.argv.slice(2);
   const fixture = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  const options = {
+    axeOnly: mode === 'axe-only', accessibility: [], coverageErrors: [],
+    cssCoverage: mode === 'css-coverage' ? new Map() : null,
+  };
   const browser = await chromium.launch({ headless: true, args: ['--disable-webgl', '--disable-gpu', '--force-color-profile=srgb'] });
   try {
-    for (const [name, route] of fixture.routes) {
-      for (const width of [390, 1366]) {
-        await capture(browser, fixture, origin, name, route, width, output, false);
+    const routes = options.cssCoverage ? [...fixture.routes, ...fixture.coverage_routes] : fixture.routes;
+    for (const [name, route] of routes) {
+      if (options.axeOnly && !ROUTES.has(name)) continue;
+      for (const width of options.axeOnly ? [390] : [390, 1366]) {
+        await capture(browser, fixture, origin, name, route, width, output, false, options);
       }
     }
-    await capture(browser, fixture, origin, 'home-ru', '/ru/', 390, output, true);
+    if (!options.axeOnly) {
+      await capture(browser, fixture, origin, 'home-ru', '/ru/', 390, output, true, options);
+    }
+    await capture(browser, fixture, origin, 'login-ru', '/ru/auth/login/', 390, output, false, options);
   } finally {
     await browser.close();
+    if (options.cssCoverage) {
+      writeCoverage(output, options.cssCoverage);
+    } else {
+      fs.writeFileSync(path.join(output, '..', 'accessibility.json'), JSON.stringify(options.accessibility, null, 2) + '\n');
+    }
   }
+  assert.deepEqual(options.coverageErrors, [], 'CSS coverage interactions');
+  assert.deepEqual(gatedFindings(options.accessibility), [], 'serious/critical axe violations');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

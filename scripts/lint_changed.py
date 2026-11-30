@@ -1,4 +1,4 @@
-"""Gate new findings in changed Python and public JavaScript files."""
+"""Gate new Python and JavaScript findings and warn about new public CSS findings."""
 import argparse
 import json
 import os
@@ -94,6 +94,12 @@ def js_diagnostics(name, source):
                              item.get('column', 1), item['severity'] == 2)
 
 
+def css_diagnostics(name, source):
+    script = ROOT / 'scripts/lint_css.cjs'
+    for item in check_json(['node', str(script), name], source):
+        yield Diagnostic(item['code'], item['message'], item['line'], item['column'], False)
+
+
 def lint_paths(paths, base, staged, python_only):
     blocking = 0
     checked = 0
@@ -105,6 +111,8 @@ def lint_paths(paths, base, staged, python_only):
             analyze = python_diagnostics
         elif not python_only and name.startswith('static/js/') and name.endswith('.js'):
             analyze = js_diagnostics
+        elif not python_only and name.startswith('static/css/') and name.endswith('.css'):
+            analyze = css_diagnostics
         else:
             continue
         source = git('show', f':{name}') if staged else file.read_bytes()

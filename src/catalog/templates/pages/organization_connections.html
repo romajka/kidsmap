@@ -1,8 +1,8 @@
 {% extends base_template|default:'base.html' %}
 {% load i18n static %}
 {% block title %}{% if result.action == 'detach' %}{% translate 'Отсоединить место' %}{% else %}{% translate 'Подключение мест' %}{% endif %}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/organization_connections.css' %}?v=20261123"><script src="{% static 'js/organization_connections.js' %}?v=20261123" defer></script>{% endblock %}
-{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/organization_connections.css' %}?v=20261123"><script src="{% static 'js/organization_connections.js' %}?v=20261123" defer></script>{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/organization_connections.css' %}"><script src="{% static 'js/organization_connections.js' %}?v=20261123" defer></script>{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/organization_connections.css' %}"><script src="{% static 'js/organization_connections.js' %}?v=20261123" defer></script>{% endblock %}
 {% block content %}
 {% get_current_language as relationship_language %}
 <div class="org-connect{% if admin_mode %} org-connect--admin{% endif %}" id="organization-connection-main">

@@ -2,16 +2,16 @@
 {% load i18n static %}
 {% block navigation_motion %}<style>@view-transition{navigation:none}</style>{% endblock %}
 {% block title %}{% if workspace_mode == 'index' and claims and not my_specialist %}{% trans 'Мои заявки' %}{% elif workspace_mode == 'index' and not my_specialist %}{% trans 'Анкеты специалистов' %}{% elif workspace_mode == 'claims' %}{% trans 'Подтверждение личности' %}{% elif workspace_mode == 'review' %}{% trans 'Проверка KidsMap' %}{% elif workspace_mode == 'organization' %}{% trans 'Специалисты организации' %}{% else %}{% trans 'Кабинет специалиста' %}{% endif %}{% endblock %}
-{% block extra_head %}<script src="{% static 'js/specialist_recovery.js' %}?v=20261020_release_r1" defer></script>{{ block.super }}<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="{% static 'css/pages/specialist_workspace.css' %}?v=20261120_application_waiting">
+{% block extra_head %}<script src="{% static 'js/specialist_recovery.js' %}?v=20261020_release_r1" defer></script>{{ block.super }}<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="{% static 'css/pages/specialist_workspace.css' %}">
   {% if workspace_mode == 'add_photo' %}
-    <link rel="stylesheet" href="{% static 'css/components/specialist_portrait.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/components/specialist_portrait.css' %}">
     <script src="{% static 'js/specialist_portrait.js' %}?v=1" defer></script>
   {% endif %}
   {% if workspace_mode == 'claims' or workspace_mode == 'index' or workspace_mode == 'review' %}
-    <link rel="stylesheet" href="{% static 'css/components/specialist_review_state.css' %}?v=20261120_wait1">
+    <link rel="stylesheet" href="{% static 'css/components/specialist_review_state.css' %}">
     <script src="{% static 'js/specialist_wait_time.js' %}?v=20261120_wait1" defer></script>
   {% endif %}
-  {% if workspace_mode == 'review' %}<link rel="stylesheet" href="{% static 'css/components/specialist_moderator_review.css' %}?v=20261120_review2">{% endif %}
+  {% if workspace_mode == 'review' %}<link rel="stylesheet" href="{% static 'css/components/specialist_moderator_review.css' %}">{% endif %}
 {% endblock %}
 {% block account_content %}
 {{ clear_specialist_recovery|json_script:'specialist-clear-recovery' }}

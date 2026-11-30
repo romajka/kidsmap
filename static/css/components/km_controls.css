@@ -75,7 +75,7 @@ html body .kmr__rail {
   top: 50%;
   height: 8px;
   margin-top: -4px;
-  border-radius: 999px;
+  border-radius: var(--km-radius-pill);
   background: var(--kmc-rail);
   box-shadow: inset 0 1px 2px rgba(17, 54, 33, 0.1);
 }
@@ -100,7 +100,7 @@ html body .kmr__fill {
   bottom: 0;
   left: var(--kmr-a);
   right: calc(100% - var(--kmr-b));
-  border-radius: 999px;
+  border-radius: var(--km-radius-pill);
   background: linear-gradient(90deg, var(--kmc-mint), var(--kmc-green) 70%);
   box-shadow: 0 2px 8px -2px rgba(22, 122, 63, 0.45);
   overflow: hidden;
@@ -139,7 +139,7 @@ html body .kmr__thumb {
   height: 26px;
   margin: -13px 0 0 -13px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--km-color-surface);
   box-shadow: 0 0 0 1px rgba(17, 54, 33, 0.08), 0 3px 8px rgba(17, 54, 33, 0.2), 0 1px 1px rgba(17, 54, 33, 0.12);
   z-index: 2;
   transition: transform 0.22s var(--kmc-spring), box-shadow 0.2s ease;
@@ -228,9 +228,9 @@ html body .kmr__bubble {
   left: 50%;
   bottom: calc(100% + 9px);
   padding: 4px 9px;
-  border-radius: 999px;
+  border-radius: var(--km-radius-pill);
   background: var(--kmc-ink);
-  color: #fff;
+  color: var(--km-color-surface);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
@@ -294,7 +294,7 @@ html body .kmr-root:not(#kmc-a) .range-filter-current {
   display: inline-flex !important;
   align-items: center !important;
   padding: 3px 10px !important;
-  border-radius: 999px !important;
+  border-radius: var(--km-radius-pill) !important;
   background: var(--kmc-green-soft) !important;
   color: var(--kmc-green-deep) !important;
   font-size: 13px !important;
@@ -310,9 +310,9 @@ html body .kmr-root:has(.kmr.is-dragging) [data-range-caption] {
 /* ============ 2. Dropdown menus ============ */
 
 html body .km-pop:not(.mobile-quick-menu) {
-  border-radius: 16px !important;
+  border-radius: var(--km-radius-lg) !important;
   border: 1px solid rgba(22, 122, 63, 0.14) !important;
-  background: #fff !important;
+  background: var(--km-color-surface) !important;
   box-shadow: var(--kmc-pop-shadow) !important;
   padding: 6px !important;
   transform-origin: top center !important;
@@ -446,7 +446,7 @@ html body .km-pop .km-custom-select__opt-count {
   font-weight: 700 !important;
   color: var(--kmc-muted) !important;
   background: #f2f5f3 !important;
-  border-radius: 999px !important;
+  border-radius: var(--km-radius-pill) !important;
   padding: 1px 7px !important;
   margin-left: auto !important;
 }
@@ -596,7 +596,7 @@ html body .km-seg-ind {
   left: 0;
   width: 0;
   border-radius: 10px;
-  background: #fff;
+  background: var(--km-color-surface);
   box-shadow: 0 1px 2px rgba(17, 54, 33, 0.1), 0 4px 10px -4px rgba(17, 54, 33, 0.25);
   transition: transform 0.38s var(--kmc-spring), width 0.38s var(--kmc-spring);
   pointer-events: none;
@@ -681,7 +681,7 @@ html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > 
 
 /* No indicator yet (JS off): selected item draws its own white pill. */
 html body :is(.event-type-filter, .results-view-mode):not(.has-seg-ind):not(#kmc-a) > :is(.event-type-option, .results-view-btn).is-active {
-  background: #fff !important;
+  background: var(--km-color-surface) !important;
   box-shadow: 0 1px 2px rgba(17, 54, 33, 0.1), 0 4px 10px -4px rgba(17, 54, 33, 0.25) !important;
 }
 
@@ -708,7 +708,7 @@ html body .results-view-btn:not(#kmc-a) .results-map-count {
   min-width: 22px !important;
   height: 20px !important;
   padding: 0 6px !important;
-  border-radius: 999px !important;
+  border-radius: var(--km-radius-pill) !important;
   background: var(--kmc-green-soft) !important;
   color: var(--kmc-green-deep) !important;
   font-size: 11px !important;
@@ -733,8 +733,8 @@ html body .rating-filter-pill:not(#kmc-a):not(#kmc-b) {
   height: auto !important;
   padding: 0 8px !important;
   border: 1.5px solid var(--kmc-line) !important;
-  border-radius: 12px !important;
-  background: #fff !important;
+  border-radius: var(--km-radius-md) !important;
+  background: var(--km-color-surface) !important;
   box-shadow: none !important;
   color: #3d5045 !important;
   font-size: 13px !important;
@@ -797,7 +797,7 @@ html body .km-filter-actions:not(#kmc-a):not(#kmc-b) > :is(.km-btn-apply, .km-bt
 
 html body .km-filter-actions:not(#kmc-a):not(#kmc-b) > .km-btn-apply {
   border: 0 !important;
-  color: #fff !important;
+  color: var(--km-color-surface) !important;
   background: linear-gradient(180deg, #1f8f4c, var(--kmc-green)) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 14px -6px rgba(22, 122, 63, 0.6) !important;
 }
@@ -810,7 +810,7 @@ html body .km-filter-actions:not(#kmc-a):not(#kmc-b) > .km-btn-apply:hover {
 
 html body .km-filter-actions:not(#kmc-a):not(#kmc-b) > .km-btn-reset {
   border: 1.5px solid var(--kmc-line) !important;
-  background: #fff !important;
+  background: var(--km-color-surface) !important;
   color: #3d5045 !important;
   box-shadow: none !important;
 }
@@ -845,7 +845,7 @@ html body .km-filter-head-reset:not(#kmc-a):not(#kmc-b) {
   align-items: center !important;
   min-height: 30px !important;
   padding: 0 12px !important;
-  border-radius: 999px !important;
+  border-radius: var(--km-radius-pill) !important;
   background: var(--kmc-green-soft) !important;
   color: var(--kmc-green-deep) !important;
   font-size: 12.5px !important;
@@ -868,7 +868,7 @@ html body :is(.mobile-search-filter, .mobile-filters-toggle, .km-mobile-filter-b
   min-height: 44px !important;
   border: 1.5px solid var(--kmc-line) !important;
   border-radius: 14px !important;
-  background: #fff !important;
+  background: var(--km-color-surface) !important;
   color: var(--kmc-green-deep) !important;
   font-weight: 800 !important;
   box-shadow: 0 1px 2px rgba(17, 54, 33, 0.06) !important;
@@ -887,9 +887,9 @@ html body :is(.mobile-search-filter__count, .km-badge-count):not(#kmc-a):not(#km
   height: 20px !important;
   padding: 0 5px !important;
   border: 2px solid #fff !important;
-  border-radius: 999px !important;
+  border-radius: var(--km-radius-pill) !important;
   background: var(--kmc-green) !important;
-  color: #fff !important;
+  color: var(--km-color-surface) !important;
   font-size: 11px !important;
   font-weight: 800 !important;
   line-height: 16px !important;
@@ -906,8 +906,8 @@ html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b) {
   min-height: 36px !important;
   padding: 0 14px !important;
   border: 1.5px solid var(--kmc-line) !important;
-  border-radius: 999px !important;
-  background: #fff !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: var(--km-color-surface) !important;
   color: #3d5045 !important;
   font-weight: 700 !important;
   transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.25s var(--kmc-spring) !important;
@@ -931,7 +931,7 @@ html body .mobile-active-chip:not(.mobile-active-chip-reset):not(#kmc-a):not(#km
   min-height: 34px !important;
   padding: 0 8px 0 12px !important;
   border: 1.5px solid #bfe0cb !important;
-  border-radius: 999px !important;
+  border-radius: var(--km-radius-pill) !important;
   background: var(--kmc-green-soft) !important;
   color: var(--kmc-green-deep) !important;
   font-size: 13px !important;
@@ -949,7 +949,7 @@ html body :is(.mobile-active-chip-reset, .km-mobile-reset-btn, .active-filter-re
   min-height: 34px !important;
   padding: 0 12px !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--km-radius-pill) !important;
   background: transparent !important;
   box-shadow: none !important;
   color: #5b6f62 !important;
@@ -973,7 +973,7 @@ html body :is(.mobile-active-chip-reset, .km-mobile-reset-btn, .active-filter-re
 html body :is(.mobile-filters-close, .km-filter-close):not(#kmc-a):not(#kmc-b) {
   box-shadow: none !important;
   border: 1.5px solid var(--kmc-line) !important;
-  background: #fff !important;
+  background: var(--km-color-surface) !important;
   transition: transform 0.3s var(--kmc-spring), background-color 0.18s ease !important;
 }
 
@@ -1208,9 +1208,9 @@ html body .km-dropdown-bottom-bar .btn-dropdown-done:not(#kmc-a):not(#kmc-b) {
   min-height: 40px !important;
   padding: 0 18px !important;
   border: 0 !important;
-  border-radius: 12px !important;
+  border-radius: var(--km-radius-md) !important;
   background: var(--kmc-green) !important;
-  color: #fff !important;
+  color: var(--km-color-surface) !important;
   font: inherit !important;
   font-size: 14px !important;
   font-weight: 800 !important;
@@ -1275,7 +1275,7 @@ html body .km-dropdown-bottom-bar .btn-clear-selection:not(#kmc-a):not(#kmc-b) {
   position: relative;
   display: block;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--km-radius-pill);
   background: var(--kj-off);
   overflow: hidden;
 }
@@ -1301,7 +1301,7 @@ html body .km-dropdown-bottom-bar .btn-clear-selection:not(#kmc-a):not(#kmc-b) {
   white-space: nowrap;
 }
 .km-journey__step.is-done .km-journey__label { color: var(--kj-on); }
-.km-journey__step.is-current .km-journey__label { color: #1f2933; font-weight: 800; }
+.km-journey__step.is-current .km-journey__label { color: var(--km-color-text); font-weight: 800; }
 @media (prefers-reduced-motion: reduce) {
   .km-journey__step.is-current .km-journey__bar::after { animation: none; transform: none; }
 }
@@ -1333,7 +1333,7 @@ body:has(.km-journey) .footer-guides-shelf { display: none !important; }
   margin-left: 6px;
   padding: 2px 9px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--km-radius-pill);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.5;
@@ -1470,9 +1470,9 @@ details > summary .km-rec-badge:not(#kmc-a) { margin-left: 8px; }
   min-height: 30px;
   padding: 4px 11px;
   border: 1px dashed #b9cdc1;
-  border-radius: 999px;
-  background: #fff;
-  color: #1f2933;
+  border-radius: var(--km-radius-pill);
+  background: var(--km-color-surface);
+  color: var(--km-color-text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -1525,9 +1525,9 @@ details > summary .km-rec-badge:not(#kmc-a) { margin-left: 8px; }
   margin-top: 10px;
   padding: 8px 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--km-radius-pill);
   background: var(--brand-turf, #136f38);
-  color: #fff;
+  color: var(--km-color-surface);
   font: inherit;
   font-size: 14px;
   font-weight: 800;
