@@ -49,6 +49,8 @@ def main():
             manage(env, 'check')
             manage(env, 'makemigrations', '--check', '--dry-run')
         elif args.command == 'test-fast':
+            # Smoke uses the current models. test-module and the Postgres gate exercise migration history.
+            env['KIDSMAP_QA_SMOKE'] = '1'
             labels = (ROOT / 'scripts/smoke_tests.txt').read_text(encoding='utf-8').splitlines()
             manage(env, 'test', *labels)
         else:
