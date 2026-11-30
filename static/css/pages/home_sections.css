@@ -19,178 +19,30 @@
     scroll-margin-top: 96px;
   }
 
-  body.page-home .home-owner-banner-grid {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr) !important;
-    align-items: center !important;
-    gap: 40px !important;
-  }
 
-  body.page-home .home-owner-copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    max-width: 540px !important;
-  }
 
-  .home-owner-eyebrow {
-    order: -1 !important;
-    align-self: flex-start !important;
-    margin: 0 0 12px 0 !important;
-    display: inline-flex;
-  }
 
-  .home-owner-copy h2 {
-    margin: 0 0 12px;
-    font-size: clamp(24px, 2.6vw, 34px);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.25;
-    color: var(--home-ink, #1f2933);
-    text-wrap: balance;
-  }
 
-  .home-owner-text {
-    margin: 0 0 14px;
-    font-size: clamp(14px, 1.05vw, 15.5px);
-    line-height: 1.6;
-    color: var(--home-muted, #4b5563);
-    max-width: 520px;
-  }
 
   /* Subtle note about adult courses */
-  .home-owner-adult-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: 12px;
-    background: rgba(31, 138, 76, 0.07);
-    border: 1px solid rgba(31, 138, 76, 0.14);
-    color: #0d4924;
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 1.4;
-    margin-bottom: 20px;
-  }
 
-  .home-owner-adult-note .note-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #1f8a4c;
-    flex-shrink: 0;
-  }
 
   /* Desktop checklist */
-  .home-owner-checklist {
-    list-style: none;
-    margin: 0 0 24px;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
 
-  .home-owner-checklist li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14.5px;
-    font-weight: 600;
-    color: var(--home-ink, #1e2b23);
-  }
 
-  .home-owner-checklist .check-icon {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: rgba(31, 138, 76, 0.14);
-    color: #1f8a4c;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
 
-  .home-owner-checklist .check-icon svg {
-    width: 13px;
-    height: 13px;
-  }
 
   /* CTA actions row */
-  .home-owner-actions-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-top: 4px;
-  }
 
-  .home-owner-cta-new {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 13px 24px;
-    min-height: 50px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #167a3f 0%, #105a30 100%);
-    color: #ffffff;
-    font-size: 15px;
-    font-weight: 700;
-    text-decoration: none;
-    box-shadow: 0 10px 22px -6px rgba(19, 111, 56, 0.38);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease;
-    white-space: nowrap;
-  }
 
-  .home-owner-cta-new:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 28px -6px rgba(19, 111, 56, 0.45);
-    color: #ffffff;
-    background: linear-gradient(135deg, #188645 0%, #0d532b 100%);
-  }
 
-  .home-owner-cta-new:active {
-    transform: scale(0.98);
-  }
 
-  .home-owner-cta-new .cta-plus {
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1;
-  }
 
-  .home-owner-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14.5px;
-    font-weight: 700;
-    color: #167a3f;
-    text-decoration: none;
-    padding: 8px 12px;
-    border-radius: 10px;
-    transition: color 0.2s ease, transform 0.2s ease;
-  }
 
-  .home-owner-link:hover {
-    color: #0d532b;
-  }
 
-  .home-owner-link:hover .arrow {
-    transform: translateX(3px);
-  }
 
-  .home-owner-link .arrow {
-    transition: transform 0.2s ease;
-  }
 
   /* ── Right Column: KidsMap Business Hub Showcase Card ── */
-  .home-owner-right-panel {
-    width: 100%;
-  }
 
   .km-partner-card {
     background: #ffffff;
@@ -423,35 +275,12 @@
       margin: 32px auto;
     }
 
-    body.page-home .home-owner-banner-grid {
-      grid-template-columns: 1fr !important;
-      gap: 20px !important;
-    }
 
-    body.page-home .home-owner-copy {
-      max-width: 100% !important;
-    }
 
-    .home-owner-copy h2 {
-      font-size: clamp(21px, 5.8vw, 26px);
-      margin-bottom: 10px;
-    }
 
-    .home-owner-text {
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
 
-    .home-owner-adult-note {
-      font-size: 12px;
-      padding: 5px 10px;
-      margin-bottom: 14px;
-    }
 
     /* Hide desktop checklist on mobile to avoid duplication with 2x2 grid */
-    .home-owner-checklist.desktop-only {
-      display: none;
-    }
 
     .km-partner-card {
       padding: 16px;
@@ -506,26 +335,8 @@
       font-size: 10px;
     }
 
-    .home-owner-actions-row {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 10px;
-      width: 100%;
-    }
 
-    .home-owner-cta-new {
-      width: 100%;
-      box-sizing: border-box;
-      justify-content: center;
-      min-height: 48px;
-      font-size: 14px;
-      border-radius: 14px;
-    }
 
-    .home-owner-link {
-      justify-content: center;
-      font-size: 13.5px;
-    }
   }
 
   @media (max-width: 380px) {
@@ -556,147 +367,20 @@
   }
 
   /* Home FAQ Hero Header */
-  .home-faq-header-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 28px;
-    background: linear-gradient(140deg, #f2f9f5 0%, #e7f5ec 100%);
-    border: 1px solid #cbe7d8;
-    padding: clamp(28px, 4vw, 38px) clamp(20px, 4vw, 44px);
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 32px;
-    align-items: end;
-    animation: faqRise .6s cubic-bezier(.2,.8,.3,1) both;
-  }
 
-  .home-faq-orb1 {
-    position: absolute;
-    width: 340px;
-    height: 340px;
-    border-radius: 50%;
-    right: -60px;
-    top: -150px;
-    background: radial-gradient(circle, rgba(19,111,56,.12), rgba(19,111,56,0) 70%);
-    animation: faqOrb 9s ease-in-out infinite;
-    pointer-events: none;
-  }
 
-  .home-faq-orb2 {
-    position: absolute;
-    width: 260px;
-    height: 260px;
-    border-radius: 50%;
-    left: 40%;
-    bottom: -170px;
-    background: radial-gradient(circle, rgba(19,111,56,.08), rgba(19,111,56,0) 70%);
-    animation: faqOrb2 11s ease-in-out infinite;
-    pointer-events: none;
-  }
 
-  .home-faq-copy {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
 
-  .home-faq-badge {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: #e2f4ea;
-    border: 1px solid #cbe7d8;
-    color: #0d4924;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-  }
 
-  .home-faq-ping-dot {
-    position: relative;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #136f38;
-    display: inline-block;
-  }
 
-  .home-faq-ping-dot span {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: #136f38;
-    animation: faqPing 1.8s ease-out infinite;
-  }
 
-  .home-faq-copy h2 {
-    margin: 0;
-    color: #12211f;
-    font-size: clamp(1.6rem, 2.8vw, 2.3rem);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -.03em;
-  }
 
-  .home-faq-lead {
-    margin: 0;
-    font-size: 16px;
-    line-height: 1.6;
-    color: #4c5b58;
-    max-width: 560px;
-  }
 
-  .home-faq-header-actions {
-    position: relative;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
 
-  .home-faq-btn {
-    min-height: 50px;
-    padding: 0 20px;
-    border-radius: 13px;
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 15px;
-    font-weight: 800;
-    text-decoration: none;
-    cursor: pointer;
-    transition: all .25s ease;
-  }
 
-  .home-faq-btn--primary {
-    background: #136f38;
-    color: #fff;
-    border: 1px solid #136f38;
-    box-shadow: 0 4px 14px rgba(19,111,56,.2);
-  }
 
-  .home-faq-btn--primary:hover {
-    background: #0d4924;
-    color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 16px 30px -20px rgba(13,73,36,.7);
-  }
 
-  .home-faq-btn--outline {
-    border: 1px solid #cfdcd8;
-    background: #fff;
-    color: #12211f;
-  }
 
-  .home-faq-btn--outline:hover {
-    border-color: #136f38;
-    color: #136f38;
-    transform: translateY(-2px);
-  }
 
   /* List & Cards */
   .home-faq-list {
@@ -912,122 +596,20 @@
   }
 
   /* Bottom CTA Bar */
-  .home-faq-bottom-bar {
-    margin-top: 4px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    padding: 18px 24px;
-    border-radius: 20px;
-    border: 1px solid #cbe7d8;
-    background: linear-gradient(140deg, #fbfdfc, #f2f9f5);
-  }
 
-  .home-faq-bottom-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: #e2f4ea;
-    color: #136f38;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-  }
 
-  .home-faq-bottom-icon svg {
-    width: 22px;
-    height: 22px;
-  }
 
-  .home-faq-bottom-text {
-    font-size: 15.5px;
-    font-weight: 700;
-    line-height: 1.4;
-    color: #12211f;
-  }
 
-  .home-faq-bottom-text span {
-    display: block;
-    font-weight: 600;
-    color: #6b7b78;
-    font-size: 14px;
-  }
 
-  .home-faq-bottom-actions {
-    margin-left: auto;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
 
   /* Popular queries links */
-  .home-faq-popular {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 18px 24px;
-    border-radius: 20px;
-    background: #ffffff;
-    border: 1px solid #e0e9e3;
-    flex-wrap: wrap;
-  }
 
-  .home-faq-popular-title-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #136f38;
-  }
 
-  .home-faq-popular h3 {
-    margin: 0;
-    color: #1f2933;
-    font-size: 0.9rem;
-    font-weight: 800;
-    white-space: nowrap;
-  }
 
-  .home-faq-popular-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
 
-  .home-faq-pill-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 16px;
-    border-radius: 999px;
-    border: 1px solid #cad7ce;
-    background: #ffffff;
-    color: #334439;
-    font-size: 0.84rem;
-    font-weight: 700;
-    line-height: 1.3;
-    text-decoration: none;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  }
 
-  .home-faq-pill-link:hover {
-    background: #136f38;
-    border-color: #136f38;
-    color: #ffffff;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(19, 111, 56, 0.25);
-  }
 
   @media (max-width: 900px) {
-    .home-faq-header-card {
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    .home-faq-bottom-actions {
-      margin-left: 0;
-      width: 100%;
-    }
     .home-faq-answer-inner {
       padding-left: 22px;
     }

@@ -175,27 +175,8 @@ body.page-home .home-join::before { content: none !important; }
 }
 
 /* ---------- How it works: steps arrive one after another; compact on phones ---------- */
-.home-steps-lite-grid .home-step-lite-card {
-  transition: transform .55s cubic-bezier(.22, 1, .36, 1), opacity .45s ease;
-}
-.home-steps-lite-grid .home-step-lite-card:nth-child(2) { transition-delay: .14s; }
-.home-steps-lite-grid .home-step-lite-card:nth-child(3) { transition-delay: .28s; }
-.home-steps-lite-grid.is-waiting .home-step-lite-card { transform: translateY(22px); opacity: 0; }
-.home-step-lite-number { transition: transform .5s cubic-bezier(.34, 1.56, .64, 1) .35s; }
-.home-steps-lite-grid.is-waiting .home-step-lite-number { transform: scale(.2); }
 @media (max-width: 760px) {
   body.page-home .home-steps-lite-grid:not(#kmc-a) { gap: 10px !important; }
-  body.page-home .home-step-lite-card:not(#kmc-a) {
-    display: grid !important;
-    grid-template-columns: 76px minmax(0, 1fr) !important;
-    align-items: center !important;
-    gap: 12px !important;
-    padding: 8px 0 !important;
-  }
-  body.page-home .home-step-lite-visual:not(#kmc-a) { width: 76px !important; height: 60px !important; margin: 0 !important; }
-  body.page-home .home-step-lite-visual img:not(#kmc-a) { width: 76px !important; height: auto !important; }
-  body.page-home .home-step-lite-content h3:not(#kmc-a) { margin: 0 0 2px !important; font-size: 16px !important; }
-  body.page-home .home-step-lite-content p:not(#kmc-a) { margin: 0 !important; font-size: 13.5px !important; line-height: 1.4 !important; }
   body.page-home .home-steps-lite-grid::before,
   body.page-home .home-steps-lite-grid::after,
   body.page-home .home-step-lite-card::before,
@@ -206,7 +187,6 @@ body.page-home .home-join::before { content: none !important; }
   .home-join-card, .home-join-card__art, .home-join-card__cta, .home-join-card__cta::after,
   .home-steps-lite-grid .home-step-lite-card, .home-step-lite-number { transition: none !important; }
   .home-join__cards.is-waiting .home-join-card, .home-steps-lite-grid.is-waiting .home-step-lite-card { transform: none; opacity: 1; }
-  .home-steps-lite-grid.is-waiting .home-step-lite-number { transform: none; }
 }
 
 /* ---------- Map list: full names in up to two lines instead of "…" ---------- */

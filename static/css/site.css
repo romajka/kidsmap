@@ -13570,20 +13570,8 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .home-owner-banner-grid {
-    grid-template-columns: 1fr;
-    gap: 26px;
-  }
 
-  .home-owner-copy {
-    max-width: 720px;
-  }
 
-  .home-owner-visual {
-    max-width: 620px;
-    width: 100%;
-    justify-self: stretch;
-  }
 }
 
 @media (max-width: 760px) {
@@ -13670,111 +13658,32 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     min-height: 48px;
   }
 
-  .home-step-lite-card {
-    padding: 16px;
-    border-radius: var(--radius-xl, 24px);
-  }
-
-  .home-step-lite-card h3 {
-    margin-top: 14px;
-    font-size: 24px;
-  }
-
-  .home-step-lite-card p {
-    font-size: 0.9rem;
-  }
 
 
-  .home-owner-banner-grid {
-    gap: 20px;
-  }
 
 
-  .home-owner-media {
-    aspect-ratio: 16 / 9;
-  }
 
-  .home-owner-benefits {
-    grid-template-columns: 1fr;
-  }
 
-  .home-owner-visual {
-    max-width: 100%;
-  }
 
-  .home-owner-media {
-    justify-self: center;
-  }
 
-  .home-owner-cta {
-    width: auto;
-  }
 
-  .home-query-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 
-  .home-query-card,
-  .home-query-card:nth-child(n + 3) {
-    grid-column: span 1;
-  }
 
-  .home-query-card:nth-child(5) {
-    grid-column: 1 / -1;
-  }
+
+
 }
 
 @media (max-width: 640px) {
-  .home-owner-actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .home-owner-cta {
-    width: 100%;
-  }
-
-  .home-query-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .home-query-card {
-    min-height: 56px;
-    padding: 12px 16px 12px 20px;
-    font-size: 0.9rem;
-  }
-
-  .home-query-card,
-  .home-query-card:nth-child(n + 3),
-  .home-query-card:nth-child(5) {
-    grid-column: auto;
-  }
-
-  .home-faq-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .home-faq-actions {
-    gap: 8px;
-  }
 
 
-  .home-faq-icon {
-    width: 32px;
-    height: 32px;
-    padding-bottom: 2px;
-    font-size: 1.45rem;
-  }
 
-  .home-faq-answer {
-    padding: 0 16px 16px;
-    font-size: 0.92rem;
-  }
 
-  .home-faq-action-wide {
-    flex-basis: auto;
-  }
+
+
+
+
+
+
 }
 
 @media (max-width: 520px) {
