@@ -1,10 +1,12 @@
 """Afisha redesign: shared counters, card phases, compact calendar split, home block."""
 from datetime import datetime, timedelta
 from types import SimpleNamespace
+from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
 from django.test import SimpleTestCase, TestCase
-from django.utils import timezone
+from django.urls import reverse
+from django.utils import timezone, translation
 
 from catalog.models import Category, Event, SiteSettings
 from catalog.services.event_afisha import (
@@ -235,6 +237,20 @@ class EventSuggestTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-event-suggest-form')
         self.assertContains(response, 'noindex,follow')
+
+    def test_suggestion_page_preserves_localized_copy_and_whatsapp_message(self):
+        for language, label, action, whatsapp in (
+            ('az', 'Tədbirin adı', 'Göndər', 'Salam! KidsMap afişasına tədbir əlavə etmək istəyirəm.'),
+            ('ru', 'Название мероприятия', 'Отправить заявку',
+             'Здравствуйте! Хочу добавить мероприятие в афишу KidsMap.'),
+            ('en', 'Event name', 'Send', "Hello! I'd like to add an event to the KidsMap afisha."),
+        ):
+            with self.subTest(language=language), translation.override(language):
+                response = self.client.get(reverse('event_suggest'))
+                self.assertContains(response, f'<span>{label} <em', html=False)
+                self.assertContains(response, f'<span>{action}</span>', html=True)
+                self.assertIn(f'?text={whatsapp}"', unquote(response.content.decode()))
+                self.assertContains(response, 'noindex,follow')
 
     def test_valid_request_becomes_one_email_with_reply_to(self):
         from django.core import mail
