@@ -6,6 +6,17 @@ const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwrigh
 const { ROUTES, scan, proveImageAltGate, gatedFindings } = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
 
+const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 400_000 };
+const iconFontBudgets = {
+  home: { filename: 'MaterialSymbolsRounded-Home.woff2', maxBytes: 100_000 },
+  catalog: publicIconFont,
+  'catalog-filtered': publicIconFont,
+  'catalog-empty': publicIconFont,
+  place: publicIconFont,
+  events: publicIconFont,
+  specialists: publicIconFont,
+};
+
 async function recordInteractiveStyles(page, name, width) {
   if (name.startsWith('catalog-') && width === 390) {
     await page.locator('.mobile-search-filter[data-filters-open]:visible').first().click();
@@ -54,6 +65,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       return route.fulfill({ response, body: html });
     });
     const failures = new Set();
+    const iconFonts = new Map();
     page.on('pageerror', error => failures.add(error.message));
     page.on('console', message => {
       if (message.type() === 'error' && !message.text().includes('net::ERR_BLOCKED_BY_CLIENT')) {
@@ -62,8 +74,11 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     });
     page.on('response', response => {
       const url = new URL(response.url());
-      if (url.origin === origin && response.status() >= 400) {
-        failures.add(`HTTP ${response.status()} ${url.pathname}`);
+      if (url.origin !== origin) return;
+      if (response.status() >= 400) failures.add(`HTTP ${response.status()} ${url.pathname}`);
+      const filename = path.basename(url.pathname);
+      if (/^MaterialSymbolsRounded(?:-(?:Home|Public))?\.woff2$/.test(filename)) {
+        iconFonts.set(filename, Number(response.headers()['content-length']));
       }
     });
     const destination = new URL(route, origin);
@@ -93,6 +108,12 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       content: '*, *::before, *::after { animation: none !important; transition: none !important; }',
     });
     await page.evaluate(() => document.fonts.ready.then(() => {}));
+    const fontBudget = iconFontBudgets[name.slice(0, -3)];
+    if (fontBudget) {
+      assert.deepEqual([...iconFonts.keys()], [fontBudget.filename], 'Only the expected local icon font is loaded');
+      const bytes = iconFonts.get(fontBudget.filename);
+      assert(bytes > 0 && bytes <= fontBudget.maxBytes, `${fontBudget.filename}: ${bytes} bytes`);
+    }
     await page.waitForFunction(() => [...document.images].every(image => {
       if (!image.getClientRects().length || !image.getAttribute('src')) return true;
       if (new URL(image.src).origin !== location.origin) return true;
