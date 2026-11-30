@@ -271,12 +271,11 @@
   background: rgba(255, 255, 255, 0.6);
 }
 
-.events-mode-btn--active,
-.events-mode-btn.events-card-btn--primary {
-  background: #ffffff !important;
-  color: var(--brand-spruce) !important;
+.events-mode-btn--active {
+  background: #ffffff;
+  color: var(--brand-spruce);
   font-weight: 900;
-  box-shadow: 0 2px 8px rgba(13, 73, 36, 0.12) !important;
+  box-shadow: 0 2px 8px rgba(13, 73, 36, 0.12);
 }
 
 /* ── COLLAPSIBLE FILTER ACCORDION ── */
@@ -1401,9 +1400,8 @@
 
 
 /* ═══ Compact hub (2026-11-24): dates, view and filters in one line ═══
-   Desktop: one row — date chips (a single scrolling line), the view switch as
-   two icons, the filters button; the filters open as a panel over the list.
-   Phone: two rows — the date chips as a swipe line, then view + filters. */
+   Desktop: date chips, view switch and filters share one row.
+   Phone: dates scroll in their own row. View and filters wrap when needed. */
 .events-hub {
   position: relative;
   display: grid;
@@ -1432,7 +1430,9 @@
 
 /* view: icon + word, so "Календарь" reads as a calendar at a glance */
 .events-hub .events-mode { grid-column: 2; padding: 3px; gap: 2px; border-radius: 13px; align-self: center; }
-.events-hub .events-mode-btn { min-height: 32px; padding: 5px 11px; gap: 5px; border-radius: 10px; font-size: .82rem; }
+.events-hub .events-mode-btn { min-height: 32px; min-width: 0; padding: 5px 11px; gap: 5px; border-radius: 10px; font-size: .82rem; }
+.events-hub .events-mode-btn > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.events-hub :is(.events-mode-btn, .events-filters__toggle) > .material-symbols-rounded { flex: none; }
 .events-filters__label-short { display: none; }
 @media (max-width: 1439px) {
   .events-hub .events-filters__label { display: none; }
@@ -1454,31 +1454,38 @@
   box-shadow: 0 24px 48px -20px rgba(13, 73, 36, .35), 0 4px 12px rgba(13, 73, 36, .06);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 820px) {
   .events-hub {
-    grid-template-columns: auto minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 8px;
     margin-bottom: 14px;
     border-radius: var(--radius-lg, 16px);
   }
   .events-hub .events-quick-chips {
-    grid-column: 1 / -1;
-    display: flex;                      /* was a 2-column grid of chips: one swipe line instead */
-    margin: -2px -8px;
-    padding: 2px 8px;
-    scroll-padding-inline: 8px;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    flex: 0 0 100%;
+    margin: 0;
+    padding: 4px;
+    scroll-padding-inline: 4px;
   }
   .events-hub .events-chip { min-height: 40px; padding: 6px 12px; flex-wrap: nowrap; white-space: nowrap; }
   .events-hub .events-chip > span:nth-child(2) { flex: none; }
   .events-hub .events-chip-icon { display: none; }   /* the words are enough on a phone */
-  .events-hub .events-mode { grid-column: 1; align-self: stretch; display: inline-flex; }
-  .events-hub .events-mode-btn { flex: none; min-height: 38px; padding: 5px 10px; }
+  .events-hub .events-mode { flex: 1 1 auto; min-width: 0; align-self: stretch; }
+  .events-hub .events-mode-btn { flex: 1 1 auto; min-height: 44px; padding: 5px 8px; white-space: normal; }
   .events-hub .events-filters__label { display: none; }
   .events-hub .events-filters__label-short { display: inline; }
-  .events-hub .events-filters { grid-column: 2; }
-  .events-hub .events-filters__toggle { width: 100%; min-height: 44px; justify-content: center; flex-wrap: nowrap; }
+  .events-hub .events-filters { flex: 1 1 auto; min-width: 0; }
+  .events-hub .events-filters__toggle {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-inline: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .events-hub .events-filters[open] .events-filters__body { padding: 14px; border-radius: var(--radius-lg, 16px); }
 }

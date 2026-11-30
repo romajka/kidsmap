@@ -491,9 +491,33 @@ body.page-home .home-map-explorer .home-map-preview img {
   inset-block-end: 12px;
   font-size: 11px;
 }
-.home-map-preview-status {
+[data-home-map-preview] .home-map-loading,
+[data-home-map-preview] .home-map-preview-status {
   inset-block-start: 12px;
+  inset-inline-start: 12px;
+  max-width: calc(100% - 24px);
   margin: 0;
+  z-index: 1;
+}
+
+[data-home-map-preview] .home-map-loading {
+  position: absolute;
+}
+
+[data-home-map-preview] .home-map-loading:not(:empty) {
+  padding: 6px 9px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--home-paper, #fff);
+}
+
+.home-map-preview-status p {
+  margin: 0 0 3px;
+}
+
+.home-map-preview-status a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 [data-home-map-preview] .home-map {
   position: relative;

@@ -609,7 +609,6 @@ html body .km-seg-ind.no-anim {
 html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn) {
   position: relative !important;
   z-index: 1 !important;
-  flex: 1 1 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -617,7 +616,6 @@ html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > 
   min-height: 36px !important;
   height: auto !important;
   margin: 0 !important;
-  padding: 0 12px !important;
   border: 0 !important;
   border-radius: 10px !important;
   background: transparent !important;
@@ -625,24 +623,43 @@ html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > 
   color: #5b6f62 !important;
   font-size: 13px !important;
   font-weight: 700 !important;
-  white-space: nowrap !important;
   cursor: pointer !important;
   transform: none !important;
   transition: color 0.2s ease, transform 0.2s var(--kmc-spring) !important;
 }
 
+html body .results-view-mode:not(#kmc-a):not(#kmc-b) > .results-view-btn {
+  flex: 1 1 0 !important;
+  padding: 0 12px !important;
+  white-space: nowrap !important;
+}
+
+html body .event-type-filter {
+  container-type: inline-size;
+}
+
 html body .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option {
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 4px !important;
-  padding: 0 6px !important;
-  font-size: 12.5px !important;
+  padding: 4px 6px;
+  font-size: var(--place-type-label-size, 0.78125rem) !important;
   overflow: visible !important;
   text-overflow: clip !important;
 }
 
 html body .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option span {
+  white-space: normal;
+  overflow-wrap: anywhere;
   overflow: visible !important;
   text-overflow: clip !important;
   max-width: none !important;
+}
+
+@container (max-width: 18rem) {
+  html body .event-type-filter > .event-type-option {
+    flex-direction: column;
+  }
 }
 
 html body .event-type-option:not(#kmc-a):not(#kmc-b) svg {

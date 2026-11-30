@@ -921,11 +921,10 @@
 
     (function() {
       const filtersForm = document.getElementById("filters-form");
-      let resultsGrid = document.querySelector(".grid");
-      const isListMode = document.body.classList.contains("results-list-mode") || (resultsGrid && resultsGrid.classList.contains("results-list-mode"));
       const mobileMedia = window.matchMedia("(max-width: 820px)");
       let activeRequest = null;
       let requestSequence = 0;
+      let resultsLoadingTimer = null;
 
       const phoneCards = window.matchMedia("(max-width: 820px)");
       const cardMotion = window.matchMedia("(max-width: 820px) and (prefers-reduced-motion: no-preference)");
@@ -1004,18 +1003,24 @@
 
       window.kidsMapBuildCatalogFiltersUrl = buildFormUrl;
 
-      function showResultsLoading() {
-        const grid = document.querySelector(".grid");
-        if (!grid || isListMode) return;
-        const skeletonHtml = Array(6).fill().map(function() {
-          return '<div class="skeleton-card">' +
-                   '<div class="skeleton-img"></div>' +
-                   '<div class="skeleton-text"></div>' +
-                   '<div class="skeleton-text short"></div>' +
-                 '</div>';
-        }).join("");
-        grid.innerHTML = skeletonHtml;
+      function startResultsLoading() {
+        window.clearTimeout(resultsLoadingTimer);
+        const status = document.querySelector("[data-catalog-loading]");
+        if (!status || status.textContent) return;
+        resultsLoadingTimer = window.setTimeout(function () {
+          status.textContent = status.dataset.catalogLoading;
+          document.querySelector(".catalog-main-column .grid")?.setAttribute("aria-busy", "true");
+        }, 200);
       }
+
+      function stopResultsLoading() {
+        window.clearTimeout(resultsLoadingTimer);
+        const status = document.querySelector("[data-catalog-loading]");
+        if (status) status.textContent = "";
+        document.querySelector(".catalog-main-column .grid")?.removeAttribute("aria-busy");
+      }
+
+      window.addEventListener("pagehide", stopResultsLoading);
 
       function syncSubcategoryFilter(nextDocument) {
         const current = document.querySelector("[data-subcategory-filter]");
@@ -1139,7 +1144,6 @@
           if (panel) panel.hidden = false;
         }
 
-        resultsGrid = document.querySelector(".grid");
         bindDynamicCatalogControls();
         window.history.pushState({ catalogUrl: url.href }, "", url.href);
         if (window.kidsMapRefreshCatalogResultsMap) {
@@ -1162,7 +1166,7 @@
         const controller = new AbortController();
         activeRequest = controller;
         if (window.kidsMapCancelCatalogMapTransition) window.kidsMapCancelCatalogMapTransition();
-        showResultsLoading();
+        startResultsLoading();
 
         fetch(url.href, {
           headers: { "X-Requested-With": "XMLHttpRequest" },
@@ -1182,7 +1186,10 @@
             window.location.href = url.href;
           })
           .finally(function () {
-            if (requestId === requestSequence) activeRequest = null;
+            if (requestId === requestSequence) {
+              activeRequest = null;
+              stopResultsLoading();
+            }
           });
 
         return true;
@@ -1278,6 +1285,7 @@
         filtersForm.addEventListener("submit", function (event) {
           event.preventDefault();
           if (!submitFiltersAjax()) {
+            startResultsLoading();
             window.location.assign(buildFiltersUrl().href);
           }
         });
@@ -1291,7 +1299,7 @@
         mobileMedia.addEventListener("change", syncLiveFilterMode);
         filtersForm.addEventListener("change", function (event) {
           if (mobileMedia.matches) return;
-          if (event.target && event.target.name === "q") return;
+          if (event.target?.matches('[name="q"], [data-sort-submit]')) return;
           window.clearTimeout(liveFilterTimer);
           liveFilterTimer = window.setTimeout(triggerSubmit, 220);
         });
@@ -1300,7 +1308,11 @@
       const heroSearchForm = document.querySelector(".catalog-hero-search");
       if (heroSearchForm) {
         heroSearchForm.addEventListener("submit", function (event) {
-          if (mobileMedia.matches || !filtersForm) return;
+          if (!filtersForm) return;
+          if (mobileMedia.matches) {
+            startResultsLoading();
+            return;
+          }
           const heroQuery = heroSearchForm.querySelector('[name="q"]');
           const filtersQuery = document.querySelector('.top-search-field[name="q"][form="filters-form"]');
           if (heroQuery && filtersQuery) {

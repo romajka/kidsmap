@@ -10,7 +10,7 @@ register = template.Library()
 @register.inclusion_tag("catalog/includes/pagination.html", takes_context=True)
 def catalog_pagination(context, page, query=None, path="", page_key="page", anchor="",
                        first_page="", labelledby=""):
-    if page is None or not page.has_other_pages():
+    if not page or not page.has_other_pages():
         return {}
 
     request = context["request"]

@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="{% static 'css/pages/home_redesign.css' %}?v=20261127_rail" />
 <link rel="stylesheet" href="{% static 'css/pages/home_search.css' %}?v=20261103_mobile_compact" />
 <link rel="stylesheet" href="{% static 'css/pages/home_layout.css' %}?v=20261117_desktop_search_cards" />
-<link rel="stylesheet" href="{% static 'css/pages/home_map_explorer.css' %}?v=20261130_filter_popover" />
+<link rel="stylesheet" href="{% static 'css/pages/home_map_explorer.css' %}?v=20261130_loading" />
 <link rel="stylesheet" href="{% static 'css/pages/home_map_fx.css' %}?v=20261127_map_preview" />
 <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261117_mobile_intro" />
 <link rel="stylesheet" href="{% static 'css/pages/home_specialists.css' %}?v=20261124_spx3" />
@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}?v=20261127_stack" />
 <script defer src="{% static 'js/place_stack.js' %}?v=20261126_poster"></script>
 <script defer src="{% static 'js/home_hero_stack.js' %}?v=20261127_stack"></script>
-{% if upcoming_events or home_map_events or map_places %}<link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_cta" />{% endif %}
+{% if upcoming_events or home_map_events or map_places %}<link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_calendar_status" />{% endif %}
 {% include "pages/includes/editorial_styles.html" %}
 <link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}?v=20261125_hiw" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}?v=20261125_hiw" /></noscript>
@@ -43,7 +43,7 @@
 {% if map_places %}
 <link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}?v=20261120_popup_anchor" />
 <script defer src="{% static 'js/map_tools.js' %}"></script>
-<script defer src="{% static 'js/home_map.js' %}?v=20261130_filter_popover"
+<script defer src="{% static 'js/home_map.js' %}?v=20261130_loading"
   {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded"{% endif %}
   data-home-map-google-map-id="{{ google_maps_map_id|default:''|escape }}"
   data-home-map-route-label="{% trans 'Маршрут' %}"

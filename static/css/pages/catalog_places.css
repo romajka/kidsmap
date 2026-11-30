@@ -187,6 +187,25 @@
 }
 
 /* Polished counter with active status indicator dot */
+.page-place_list .results-toolbar-left {
+  position: relative;
+}
+
+.page-place_list .catalog-results-status {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  inset-block-start: 100%;
+  width: max-content;
+  max-width: min(210px, 70vw);
+}
+
+.page-place_list .catalog-results-status:not(:empty) {
+  padding: 4px 7px;
+  border-radius: var(--radius-sm, 8px);
+  background: #f1f8f3;
+}
+
 .page-place_list .results-count {
   background: transparent !important;
   border: none !important;

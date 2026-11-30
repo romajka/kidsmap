@@ -478,9 +478,6 @@
 
 /* ─── COMPACT CALENDAR ─────────────────────────────────────── */
 .km-cal.events-calendar { padding: 0; margin: 18px 0 0; background: none; border: 0; box-shadow: none; transition: opacity 0.25s var(--ev-ease), transform 0.35s var(--ev-ease); }
-.km-cal.is-leaving { opacity: 0.35; pointer-events: none; }
-.km-cal.is-leaving.to-left { transform: translateX(-14px); }
-.km-cal.is-leaving.to-right { transform: translateX(14px); }
 .km-cal.is-entering { opacity: 0; transition: none; }
 .km-cal.is-entering.from-right { transform: translateX(22px); }
 .km-cal.is-entering.from-left { transform: translateX(-22px); }
@@ -498,6 +495,17 @@
   box-shadow: 0 18px 40px -30px rgba(13, 73, 36, 0.5);
 }
 .km-cal__head { display: flex; align-items: center; gap: 8px; }
+.km-cal__loading {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.km-cal__loading:empty { position: absolute; }
+.km-cal__loading:not(:empty) {
+  padding: 4px 8px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--ev-mint, #eef7f0);
+}
 .km-cal__head h2 { flex: 1; margin: 0; text-align: center; font-family: var(--font-display, inherit); font-size: 1.3rem; color: var(--ev-ink); text-transform: capitalize; }
 .km-cal__year { color: var(--ev-muted); font-weight: 700; }
 .km-cal__nav {
@@ -628,8 +636,7 @@ a.km-cal__day:focus-visible { outline: 3px solid var(--ev-leaf); outline-offset:
 .km-cal__long-copy small { font-size: 0.72rem; color: var(--ev-muted); font-weight: 700; }
 .km-cal__long-item .events-title-fallback { justify-self: start; font-size: 0.64rem; }
 
-.km-cal__agenda { min-width: 0; transition: opacity 0.2s; }
-.km-cal__agenda.is-loading { opacity: 0.45; }
+.km-cal__agenda { min-width: 0; }
 .km-cal__agenda-head { display: flex; align-items: center; gap: 10px; margin: 2px 2px 14px; }
 .km-cal__agenda-head h2 { margin: 0; font-family: var(--font-display, inherit); font-size: 1.35rem; color: var(--ev-ink); line-height: 1.1; }
 .km-cal__agenda-dow { display: block; font-family: var(--font-body, inherit); font-size: 0.74rem; font-weight: 800; color: var(--ev-green); text-transform: uppercase; letter-spacing: 0.06em; }

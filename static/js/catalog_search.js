@@ -12,6 +12,7 @@
     az: {all: 'Bütün nəticələr', categories: 'Kateqoriyalar', orgs: 'Təşkilatlar', empty: 'Heç nə tapılmadı', emptyHint: 'Başqa söz yoxlayın və ya filtrləri sıfırlayın', error: 'Yüklənmədi. Yenidən cəhd edin.', retry: 'Yenidən', free: 'Pulsuz', label: 'Axtarış nəticələri'},
     en: {all: 'All results', categories: 'Categories', orgs: 'Organizations', empty: 'Nothing found', emptyHint: 'Try another word or reset the filters', error: 'Could not load results.', retry: 'Retry', free: 'Free', label: 'Search results'}
   })[lang] || null;
+  const loadingLabel = {az: 'Nəticələr yüklənir…', ru: 'Загружаем результаты…', en: 'Loading results…'}[lang] || 'Loading results…';
   const labels = L || {all: 'All results', categories: 'Categories', orgs: 'Organizations', empty: 'Nothing found', emptyHint: 'Try another word or reset the filters', error: 'Could not load results.', retry: 'Retry', free: 'Free', label: 'Search results'};
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -54,7 +55,7 @@
     if (!input || !panel) return;
     const form = input.form;
     const cache = new Map();
-    let timer = 0, controller = null, generation = 0, active = -1, options = [];
+    let timer = 0, loadingTimer = 0, controller = null, generation = 0, active = -1, options = [];
 
     panel.classList.add('kms');
     input.setAttribute('role', 'combobox');
@@ -102,23 +103,34 @@
     }
 
     function close() {
-      generation++; clearTimeout(timer); controller?.abort();
-      panel.hidden = true; panel.classList.remove('is-in', 'is-loading');
+      generation++; clearTimeout(timer); clearTimeout(loadingTimer); controller?.abort();
+      panel.hidden = true; panel.classList.remove('is-in');
       panel.replaceChildren();
       resetSelection();
       input.setAttribute('aria-expanded', 'false');
     }
 
     function setLoading(on) {
-      panel.classList.toggle('is-loading', on);
-      panel.setAttribute('aria-busy', String(on));
+      const results = panel.querySelector('.kms-scroll');
+      if (!on) {
+        results?.removeAttribute('aria-busy');
+        panel.querySelector('.kms-loading')?.remove();
+        return;
+      }
+      results?.setAttribute('aria-busy', 'true');
+      if (!panel.querySelector('.kms-loading')) {
+        const status = document.createElement('div');
+        status.className = 'km-load-status kms-loading';
+        status.setAttribute('role', 'status');
+        panel.prepend(status);
+        status.textContent = loadingLabel;
+      }
     }
 
     function skeleton() {
       let tiles = '';
       for (let i = 0; i < 4; i++) tiles += '<div class="kms-tile kms-tile--skeleton" style="--i:' + i + '"><span class="kms-thumb"></span><span class="kms-body"><span class="kms-line"></span><span class="kms-line kms-line--short"></span></span></div>';
-      panel.innerHTML = '<div class="kms-progress" aria-hidden="true"></div><div class="kms-scroll"><div class="kms-grid">' + tiles + '</div></div>';
-      setLoading(true);
+      panel.innerHTML = '<div class="kms-scroll" aria-hidden="true"><div class="kms-grid">' + tiles + '</div></div>';
       open();
     }
 
@@ -136,7 +148,7 @@
       resetSelection();
 
       if (!places.length && !categories.length && !orgs.length) {
-        panel.innerHTML = '<div class="kms-progress" aria-hidden="true"></div><div class="kms-empty" role="status"><span class="kms-empty__icon">' + ICON.search + '</span><strong>' + esc(labels.empty) + '</strong><span>' + esc(labels.emptyHint) + '</span></div>';
+        panel.innerHTML = '<div class="kms-empty" role="status"><span class="kms-empty__icon">' + ICON.search + '</span><strong>' + esc(labels.empty) + '</strong><span>' + esc(labels.emptyHint) + '</span></div>';
         open();
         return;
       }
@@ -165,7 +177,6 @@
       });
 
       panel.innerHTML =
-        '<div class="kms-progress" aria-hidden="true"></div>' +
         '<div class="kms-scroll" id="' + panelId + '-options" role="listbox" aria-label="' + esc(labels.label) + '">' +
           (chips ? '<div class="kms-chips">' + chips + '</div>' : '') +
           (tiles ? '<div class="kms-grid">' + tiles + '</div>' : '') +
@@ -192,6 +203,11 @@
       if (cache.has(key)) { render(cache.get(key), query); return; }
       controller?.abort();
       controller = new AbortController();
+      loadingTimer = setTimeout(() => {
+        if (token !== generation) return;
+        if (panel.hidden || !panel.firstChild) skeleton();
+        setLoading(true);
+      }, 200);
       try {
         const response = await fetch('/api/catalog/suggestions/?' + key, {signal: controller.signal, headers: {'Accept': 'application/json'}});
         if (!response.ok) throw new Error('Suggestions unavailable');
@@ -203,19 +219,20 @@
       } catch (error) {
         if (token !== generation || error.name === 'AbortError') return;
         showError(key);
+      } finally {
+        if (token === generation) clearTimeout(loadingTimer);
       }
     }
 
     function schedule(event) {
       if (event?.isComposing) return;
       clearTimeout(timer);
+      clearTimeout(loadingTimer);
       const query = input.value.trim();
       if (!query) { close(); return; }
       const token = ++generation;
       const q = params(); q.set('lang', lang);
       if (cache.has(q.toString())) { render(cache.get(q.toString()), query); return; }
-      // Keep what is on screen; just show that a new answer is coming.
-      if (panel.hidden || !panel.firstChild) skeleton(); else setLoading(true);
       timer = setTimeout(() => load(query, token), 120);
     }
 
