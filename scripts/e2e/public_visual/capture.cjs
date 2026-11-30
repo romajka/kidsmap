@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
-const { ROUTES, scan, proveImageAltGate, gatedFindings } = require('./accessibility.cjs');
+const { ROUTES, scan, checkSkipLink, proveImageAltGate, gatedFindings } = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
 const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
@@ -164,6 +164,10 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       options.accessibility.push({ name, width, violations: await scan(page) });
       console.log(`Checked accessibility for ${name}`);
       if (name === 'place-ru') await proveImageAltGate(page);
+    }
+    if (!options.cssCoverage && !menu && (ROUTES.has(name) || name.startsWith('home-'))) {
+      await checkSkipLink(page);
+      console.log(`Checked skip link for ${name} at ${width}px`);
     }
     assert.deepEqual([...failures], [], 'Browser console, exceptions and same-origin HTTP errors');
   } catch (error) {
