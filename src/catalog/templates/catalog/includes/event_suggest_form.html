@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n %}{% language language %}
 <form class="km-suggest__form" method="post" action="{% url 'event_suggest' %}" data-event-suggest-form novalidate data-offline="{% translate "Нет связи. Попробуйте ещё раз или напишите нам в WhatsApp." context "Event suggestion" %}">
   {% csrf_token %}
   <input type="hidden" name="started" value="{{ suggest_started|default:'' }}" data-suggest-started>
@@ -55,3 +55,4 @@
     · <a href="{% url 'owner_event_create' %}">{% translate "добавьте сами в личном кабинете" context "Event suggestion" %}</a>
   </p>
 </form>
+{% endlanguage %}
