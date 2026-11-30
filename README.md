@@ -173,38 +173,18 @@ make test-all
 `make lint` проверяет изменения относительно общей базы с `origin/main`.
 `pre-commit install` включает проверки для подготовленных файлов.
 
-## Проверки перед любым push/deploy
+Для скриншотов нужен Docker на Linux. Установите тот же Playwright, что в CI:
 
 ```bash
-cd /home/ramin/kidsmap
-./.venv/bin/python manage.py check
-./.venv/bin/python manage.py makemigrations --check --dry-run
-./.venv/bin/python manage.py test
+npm install --prefix .tmp/place-e2e-runtime --no-save --package-lock=false playwright@1.62.1
+make test-visual
 ```
 
-Для локальной и AI-проверки не обязательно гонять весь набор. Быстрые сьюты:
-
-```bash
-./scripts/run_kidsmap_tests.sh smoke
-./scripts/run_kidsmap_tests.sh auth
-./scripts/run_kidsmap_tests.sh public
-./scripts/run_kidsmap_tests.sh admin
-./scripts/run_kidsmap_tests.sh owner
-./scripts/run_kidsmap_tests.sh catalog
-./scripts/run_kidsmap_tests.sh full
-```
-
-Можно передавать дополнительные флаги дальше в `manage.py test`, например:
-
-```bash
-./scripts/run_kidsmap_tests.sh smoke --keepdb
-```
-
-Если менялись переводы:
-
-```bash
-./.venv/bin/python manage.py compilemessages
-```
+Тест запускает локальный Django с синтетическими данными и Chromium из
+закреплённого Docker-образа. Артефакты с фактическими снимками и отличиями
+сохраняются в `.tmp/public-visual-*`. Если изменение интерфейса ожидаемое,
+запустите `python scripts/e2e/public_visual/run.py --update`, просмотрите PNG и
+добавьте подтверждённые изменения эталонов в коммит.
 
 ## Git flow
 

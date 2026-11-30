@@ -1,0 +1,92 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { context } = require('../place_addition/helpers.cjs');
+const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
+
+async function capture(browser, fixture, origin, name, route, width, output, menu) {
+  const authenticated = ['account-ru', 'place-add-ru'].includes(name);
+  const viewport = { width, height: width === 390 ? 844 : 900 };
+  const browserContext = await context(browser, origin, width);
+  try {
+    // Use the real QA session only for the protected pages.
+    if (authenticated) {
+      await browserContext.addCookies([{ ...fixture.session, url: origin }]);
+    }
+    const page = await browserContext.newPage();
+    await page.setViewportSize(viewport);
+    const time = Date.parse(fixture.now);
+    await page.clock.install({ time: new Date(time - 2000) });
+    await page.clock.pauseAt(new Date(time));
+    const failures = new Set();
+    page.on('pageerror', error => failures.add(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error' && !message.text().includes('net::ERR_BLOCKED_BY_CLIENT')) {
+        failures.add(message.text());
+      }
+    });
+    page.on('response', response => {
+      const url = new URL(response.url());
+      if (url.origin === origin && response.status() >= 400) {
+        failures.add(`HTTP ${response.status()} ${url.pathname}`);
+      }
+    });
+    const destination = new URL(route, origin);
+    const response = await page.goto(destination.href, { waitUntil: 'load' });
+    assert.equal(response?.status(), 200);
+    assert.equal(new URL(page.url()).pathname, destination.pathname);
+    assert.equal(await page.locator('html').getAttribute('lang'), name.endsWith('-az') ? 'az' : 'ru');
+    const heading = fixture.markers[name];
+    if (heading) {
+      assert(await page.getByText(heading, { exact: false }).first().isVisible(), `Missing fixture: ${heading}`);
+    }
+    if (menu) {
+      const toggle = page.locator('button[aria-controls="km-mobile-drawer"]');
+      await toggle.click();
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      await page.locator('#km-mobile-drawer').waitFor({ state: 'visible' });
+    }
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all([...document.images].filter(img => img.getClientRects().length).map(async image => {
+        image.loading = 'eager';
+        await image.decode().catch(() => {});
+      }));
+    });
+    await page.waitForLoadState('networkidle');
+    const overflow = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      width: document.documentElement.scrollWidth,
+    }));
+    assert(overflow.width <= overflow.viewport, `Horizontal overflow (${overflow.width} > ${overflow.viewport}px)`);
+    const filename = `${name}${menu ? '-menu' : ''}-${width}.png`;
+    await page.screenshot({
+      path: path.join(output, filename), fullPage: !menu, animations: 'disabled',
+      caret: 'hide', scale: 'css',
+    });
+    assert.deepEqual([...failures], [], 'Browser console, exceptions and same-origin HTTP errors');
+    console.log(`Captured ${filename}`);
+  } catch (error) {
+    throw new Error(`${name} at ${width}px: ${error.message}`, { cause: error });
+  } finally {
+    await browserContext.close();
+  }
+}
+
+async function main() {
+  const [manifest, origin, output] = process.argv.slice(2);
+  const fixture = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  const browser = await chromium.launch({ headless: true, args: ['--disable-webgl'] });
+  try {
+    for (const [name, route] of fixture.routes) {
+      for (const width of [390, 1366]) {
+        await capture(browser, fixture, origin, name, route, width, output, false);
+      }
+    }
+    await capture(browser, fixture, origin, 'home-ru', '/ru/', 390, output, true);
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

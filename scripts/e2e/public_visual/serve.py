@@ -1,0 +1,100 @@
+"""Seed and serve the real Django pages against an empty local QA database."""
+import argparse
+import json
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+from unittest.mock import patch
+
+from django.utils import timezone
+
+ROOT = Path(__file__).resolve().parents[3]
+NOW = datetime.fromisoformat('2026-11-18T12:00:00+04:00')
+
+
+def seed(output):
+    from django.conf import settings
+    from django.contrib.auth import get_user_model
+    from django.core.files.base import ContentFile
+    from django.test import Client
+    from django.urls import reverse
+    from django.utils.translation import override
+
+    from catalog.models import Event, SiteSettings, Specialist
+    from catalog.testcases.utils import create_ready_place
+
+    def photo(path):
+        return ContentFile((ROOT / 'static/img' / path).read_bytes(), name=Path(path).name)
+
+    user = get_user_model().objects.create_user(
+        username='visual-parent', email='visual-parent@example.invalid', first_name='Анна', last_name='Тестова',
+    )
+    place = create_ready_place(
+        name='KidsMap Visual Judo', name_az='Uşaqlar üçün cüdo', name_ru='Дзюдо для детей',
+        name_en='Judo for children', owner=user, category='SPRT', district='baku_yasamal',
+        address='Yasamal, Bakı', photo=photo('guides/choice-judo.webp'), last_verified_at=NOW,
+    )
+    create_ready_place(
+        name='KidsMap Visual Drawing', name_az='Rəsm studiyası', name_ru='Студия рисования',
+        name_en='Drawing studio', category='ART', district='baku_nasimi',
+        address='Nəsimi, Bakı', photo=photo('guides/choice-gallery.webp'),
+    )
+    Event.objects.create(
+        name='KidsMap Visual Festival', name_ru='Семейный фестиваль', name_az='Ailə festivalı',
+        status=Event.STATUS_PUBLISHED, category_id=place.category_id, related_place=place,
+        start_datetime=NOW + timedelta(days=2), end_datetime=NOW + timedelta(days=2, hours=2),
+        photo=photo('events/family-afisha-small.webp'),
+    )
+    Specialist.objects.create(
+        name='Лейла Агаева', is_active=True, status=Specialist.STATUS_PUBLISHED, lesson_price=35,
+        bio_ru='Педагог по творчеству, занятия для детей от шести лет.',
+        photo=photo('editorial/music.webp'),
+    )
+    settings_row = SiteSettings.get_solo()
+    settings_row.events_section_enabled = settings_row.specialists_section_enabled = True
+    settings_row.save(update_fields=['events_section_enabled', 'specialists_section_enabled'])
+    client = Client()
+    client.force_login(user)
+    with override('ru'):
+        routes = [
+            ['home-ru', reverse('home')], ['catalog-ru', reverse('place_list')],
+            ['catalog-filtered-ru', reverse('place_list') + '?q=Дзюдо'],
+            ['place-ru', place.get_absolute_url()], ['events-ru', reverse('events_landing')],
+            ['specialists-ru', reverse('specialist_list')], ['faq-ru', reverse('faq_page')],
+            ['place-add-ru', reverse('owner_place_create') + '?type=permanent&fresh=1'],
+            ['account-ru', reverse('account_dashboard')],
+        ]
+    with override('az'):
+        routes.extend([['home-az', reverse('home')], ['catalog-az', reverse('place_list')]])
+    output.write_text(json.dumps({
+        'now': NOW.isoformat(), 'routes': routes,
+        'markers': {'catalog-filtered-ru': 'Дзюдо для детей', 'place-ru': 'Дзюдо для детей',
+                    'events-ru': 'Семейный фестиваль', 'specialists-ru': 'Лейла Агаева'},
+        'session': {'name': settings.SESSION_COOKIE_NAME,
+                    'value': client.cookies[settings.SESSION_COOKIE_NAME].value},
+    }, ensure_ascii=False), encoding='utf-8')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('port', type=int)
+    parser.add_argument('manifest', type=Path)
+    args = parser.parse_args()
+    sys.path.insert(0, str(ROOT / 'src'))
+    import django
+    from django.core.management import call_command
+
+    with patch.object(timezone, 'now', return_value=NOW):
+        django.setup()
+        from django.conf import settings
+        from django.db import connection
+
+        if not settings.TESTING or connection.vendor != 'sqlite' or Path(connection.settings_dict['NAME']).exists():
+            raise RuntimeError('A fresh local disposable SQLite database is required.')
+        call_command('migrate', interactive=False, verbosity=0)
+        seed(args.manifest)
+        call_command('runserver', f'127.0.0.1:{args.port}', use_reloader=False, insecure_serving=True)
+
+
+if __name__ == '__main__':
+    main()

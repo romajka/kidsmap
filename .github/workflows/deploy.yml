@@ -113,6 +113,17 @@ jobs:
           npm install --prefix .tmp/place-e2e-runtime --no-save --package-lock=false playwright@1.62.1
           node .tmp/place-e2e-runtime/node_modules/playwright/cli.js install --with-deps chromium
 
+      - name: Public visual regression
+        run: python scripts/e2e/public_visual/run.py --output .tmp/public-visual-ci
+
+      - name: Public visual regression evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-visual
+          path: .tmp/public-visual-ci/
+          if-no-files-found: ignore
+
       - name: Place addition end-to-end acceptance
         shell: bash
         run: |
