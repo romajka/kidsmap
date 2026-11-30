@@ -11454,23 +11454,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 }
 
 /* Global Burger / Mobile Navigation Dropdown & Link Styles */
-.mobile-nav-dropdown {
-  position: absolute !important;
-  right: 0 !important;
-  top: calc(100% + 8px) !important;
-  width: min(280px, calc(100vw - 20px)) !important;
-  min-width: 240px !important;
-  max-width: 280px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 4px !important;
-  padding: 8px !important;
-  border-radius: var(--radius-lg, 16px) !important;
-  background: rgba(255, 255, 255, 0.985) !important;
-  border: 1px solid rgba(19, 111, 56, 0.16) !important;
-  box-shadow: 0 14px 32px rgba(13, 73, 36, 0.16) !important;
-  z-index: 999 !important;
-}
 
 .mobile-nav-link,
 .mobile-nav-link:link,
@@ -11537,39 +11520,11 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   display: none !important;
 }
 
-.account-menu .menu-dropdown {
-  min-width: 186px;
-}
 
-.account-menu .auth-pill {
-  width: 100%;
-  min-height: 34px;
-  border-radius: var(--radius-md, 12px);
-  padding: 8px 10px;
-  justify-content: flex-start;
-  line-height: 1.2;
-}
 
-.account-menu .auth-pill.active,
-.account-menu .auth-pill[aria-current="page"] {
-  border-color: #2a8e4c;
-  box-shadow: inset 0 0 0 1px rgba(26, 120, 56, 0.16), 0 5px 10px rgba(46, 128, 74, 0.16);
-}
 
-.account-menu .auth-role {
-  white-space: normal;
-  font-size: 13px;
-}
 
-.account-menu .auth-logout-form {
-  margin: 0;
-}
 
-.account-menu .auth-logout {
-  width: 100%;
-  text-align: left;
-  background: #fcfcfc;
-}
 
 .lang-menu .menu-dropdown {
   min-width: auto;
@@ -11622,9 +11577,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     font-size: 12px;
   }
 
-  .account-menu .menu-dropdown {
-    min-width: 162px;
-  }
 
   .lang-menu .menu-dropdown {
     min-width: 96px;
@@ -11655,9 +11607,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     font-size: 12px;
   }
 
-  .account-menu .menu-dropdown {
-    min-width: 152px;
-  }
 }
 
 /* Final UI refresh: icon-first header, subtle background motion, review interactions and richer place cards. */
@@ -13364,15 +13313,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     line-height: 1;
   }
 
-  .mobile-nav-dropdown {
-    left: clamp(10px, 3vw, 16px);
-    right: clamp(10px, 3vw, 16px);
-    width: auto;
-    max-width: none;
-    grid-template-columns: 1fr;
-    padding: 10px;
-    box-sizing: border-box;
-  }
 
   .mobile-nav-link {
     display: flex;
@@ -13425,11 +13365,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     font-size: 12px;
   }
 
-  .mobile-nav-dropdown {
-    left: 10px;
-    right: 10px;
-    width: auto;
-  }
 }
 
 /* Panel & Navigation clean surfaces */
@@ -13929,9 +13864,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     0 4px 10px rgba(19, 73, 36, 0.06);
 }
 
-.mobile-nav-dropdown {
-  min-width: 260px;
-}
 
 .mobile-nav-link,
 .account-menu .auth-pill,
@@ -13995,109 +13927,21 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   transform: rotate(180deg) translateX(2px);
 }
 
-.account-menu .menu-dropdown {
-  min-width: 248px;
-}
 
-.account-menu .auth-dropdown {
-  gap: 2px;
-}
 
-.account-menu .auth-dropdown>* {
-  position: relative;
-}
 
-.account-menu .auth-pill {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
-  border-radius: var(--radius-md, 12px);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--brand-spruce);
-  text-decoration: none;
-  background: transparent;
-  border: 1px solid transparent;
-  transition: all 0.16s ease;
-}
 
-.account-menu .auth-pill-icon {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  color: var(--brand-spruce);
-  transition: transform 0.18s ease, color 0.18s ease;
-}
 
-.account-menu .auth-pill:hover .auth-pill-icon,
-.account-menu .auth-pill:focus-visible .auth-pill-icon {
-  transform: scale(1.12);
-  color: #136f38;
-}
 
-.account-menu .auth-dropdown-divider {
-  height: 1px;
-  margin: 6px 4px;
-  background: rgba(19, 111, 56, 0.12);
-  border: none;
-}
 
-.account-menu .auth-pill-logout {
-  color: #c94a4a;
-}
 
-.account-menu .auth-pill-logout .auth-pill-icon {
-  color: #c94a4a;
-}
 
-.account-menu .auth-pill-logout:hover,
-.account-menu .auth-pill-logout:focus-visible {
-  background: rgba(201, 74, 74, 0.08);
-  border-color: rgba(201, 74, 74, 0.16);
-  color: #b03a3a;
-}
 
-.account-menu .auth-pill-logout:hover .auth-pill-icon,
-.account-menu .auth-pill-logout:focus-visible .auth-pill-icon {
-  color: #b03a3a;
-  transform: translateX(1.5px);
-}
 
-.account-menu .auth-dropdown>*+* {
-  margin-top: 6px;
-  padding-top: 6px;
-}
 
-.account-menu .auth-dropdown>*+*::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 10px;
-  right: 10px;
-  height: 1px;
-  background: linear-gradient(90deg,
-      rgba(19, 111, 56, 0),
-      rgba(19, 111, 56, 0.14),
-      rgba(19, 111, 56, 0));
-}
 
-.account-menu .auth-pill {
-  width: 100%;
-  justify-content: space-between;
-  text-align: left;
-  line-height: 1.3;
-}
 
-.account-menu .auth-role {
-  color: rgba(31, 41, 51, 0.72);
-}
 
-.account-menu .auth-logout {
-  background: transparent;
-}
 
 .lang-menu .menu-dropdown {
   min-width: 216px;
@@ -14141,11 +13985,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     padding: 8px;
   }
 
-  .mobile-nav-dropdown {
-    left: clamp(10px, 3vw, 16px);
-    right: clamp(10px, 3vw, 16px);
-    width: auto;
-  }
 }
 
 @media (max-width: 640px) {
@@ -14720,23 +14559,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     max-width: calc(100vw - 20px);
   }
 
-  .mobile-nav-dropdown {
-    left: auto !important;
-    right: 0 !important;
-    top: calc(100% + 8px) !important;
-    width: min(260px, calc(100vw - 20px)) !important;
-    min-width: 240px !important;
-    max-width: 260px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px !important;
-    padding: 8px !important;
-    border-radius: var(--radius-lg, 16px) !important;
-    background: rgba(255, 255, 255, 0.985) !important;
-    border: 1px solid rgba(19, 111, 56, 0.16) !important;
-    box-shadow: 0 14px 32px rgba(13, 73, 36, 0.16) !important;
-    z-index: 999 !important;
-  }
 
   .mobile-nav-link {
     min-height: 42px !important;
@@ -18511,145 +18333,32 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 @media (max-width: 640px) {
 
   /* Scoped to account-menu and its elements on mobile only */
-  .account-menu .menu-dropdown {
-    width: 230px !important;
-    min-width: 230px !important;
-    max-width: 230px !important;
-    padding: 6px !important;
-    border-radius: var(--radius-lg, 16px) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px !important;
-    right: 0 !important;
-    left: auto !important;
-    top: calc(100% + 8px) !important;
-    background: rgba(255, 255, 255, 0.985) !important;
-    border: 1px solid rgba(19, 111, 56, 0.12) !important;
-    box-shadow: 0 10px 24px rgba(13, 73, 36, 0.12) !important;
-    z-index: 1000 !important;
-  }
 
   /* Triangle Pointer pointing to profile trigger button */
-  .account-menu .menu-dropdown::after {
-    content: "" !important;
-    position: absolute !important;
-    top: -6px !important;
-    right: 14px !important;
-    width: 10px !important;
-    height: 10px !important;
-    background: rgba(255, 255, 255, 0.985) !important;
-    border-left: 1px solid rgba(19, 111, 56, 0.12) !important;
-    border-top: 1px solid rgba(19, 111, 56, 0.12) !important;
-    transform: rotate(45deg) !important;
-    z-index: 1 !important;
-  }
 
   /* Hide default arrows on mobile auth pills if any */
-  .account-menu .auth-pill::after {
-    content: none !important;
-    display: none !important;
-  }
 
   /* Compact button styling on mobile */
-  .account-menu .auth-pill {
-    min-height: 44px !important;
-    height: 44px !important;
-    line-height: 1 !important;
-    padding: 0 12px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    color: var(--brand-spruce) !important;
-    border-radius: var(--radius-md, 12px) !important;
-    width: 100% !important;
-    justify-content: flex-start !important;
-    border: none !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    transition: all 0.15s ease !important;
-    box-sizing: border-box !important;
-  }
 
   /* Hover and active states */
-  .account-menu .auth-pill:hover,
-  .account-menu .auth-pill:focus-visible {
-    background: rgba(76, 175, 80, 0.08) !important;
-    color: var(--green-dark) !important;
-    outline: none !important;
-  }
 
-  .account-menu .auth-pill.active,
-  .account-menu .auth-pill[aria-current="page"] {
-    background: rgba(76, 175, 80, 0.12) !important;
-    color: var(--green-dark) !important;
-  }
 
   /* Red Exit Accent */
-  .account-menu .auth-pill-logout {
-    color: #c94a4a !important;
-  }
 
-  .account-menu .auth-pill-logout:hover,
-  .account-menu .auth-pill-logout:focus-visible {
-    background: rgba(201, 74, 74, 0.08) !important;
-    color: #b03a3a !important;
-  }
 
   /* Hide legacy pseudo-element icon masks to favor explicit SVG icons */
-  .account-menu .auth-pill::before {
-    content: none !important;
-    display: none !important;
-  }
 
   /* Thin Divider styling */
-  .account-menu .auth-dropdown-divider {
-    margin: 4px 6px !important;
-    padding: 0 !important;
-    border: none !important;
-    height: 1px !important;
-    background: rgba(19, 111, 56, 0.08) !important;
-    display: block !important;
-    width: auto !important;
-  }
 
   /* Reset default border-top/padding overrides from main list */
-  .account-menu .auth-dropdown>*+* {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-  }
 
-  .account-menu .auth-dropdown>*+*::before {
-    content: none !important;
-  }
 
   /* Ensure details menu-dropdown is visible on details open */
-  .account-menu[open] .menu-dropdown {
-    display: flex !important;
-  }
 }
 
-.account-menu .auth-dropdown {
-  gap: 4px;
-}
 
-.account-menu .auth-dropdown>*+* {
-  margin-top: 0;
-  padding-top: 0;
-}
 
-.account-menu .auth-dropdown>*+*::before,
-.account-menu .auth-dropdown-divider {
-  content: none;
-  display: none;
-}
 
-.account-menu .auth-logout-form {
-  margin: 6px 0 0;
-  padding-top: 6px;
-  border-top: 1px solid rgba(19, 111, 56, 0.1);
-}
 
 /* Location Tree-select styles */
 .km-location-tree {
