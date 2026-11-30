@@ -1,4 +1,4 @@
-{% load i18n static %}        <footer class="site-footer panel">
+{% load i18n static kidsmap_map %}{% filter compact_catalog_layout %}        <footer class="site-footer panel">
           {% if request.resolver_match.url_name != "home" %}{# the home page already shows these guides above #}
           <!-- Dedicated Parent Guides Shelf -->
           <section class="footer-guides-shelf" aria-labelledby="footer-guides-title">
@@ -240,4 +240,4 @@
               </div>
             </div>
           </div>
-        </footer>
+        </footer>{% endfilter %}
