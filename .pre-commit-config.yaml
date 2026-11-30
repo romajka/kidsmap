@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+  - repo: local
+    hooks:
+      - id: kidsmap-protected-filenames
+        name: Block environment, database and key filenames
+        entry: python3 scripts/lint_changed.py --staged --check-files-only
+        language: system
+        pass_filenames: false
+      - id: kidsmap-ruff
+        name: Ruff on changed Python
+        entry: python3 scripts/lint_changed.py --staged --python-only
+        language: python
+        additional_dependencies: [ruff==0.17.6]
+        types: [python]
+        pass_filenames: false

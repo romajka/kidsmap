@@ -272,3 +272,7 @@ kidsmap-*.json
 
 # Local cleanup bin (review, then delete)
 /_to_delete/
+
+# Local development dependencies and lint cache.
+/node_modules/
+/.ruff_cache/
