@@ -1,3 +1,4 @@
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase
 
 from catalog.templatetags.kidsmap_map import compact_catalog_layout
@@ -20,3 +21,16 @@ class CompactCatalogLayoutTests(SimpleTestCase):
             with self.subTest(fragment=fragment):
                 self.assertEqual(compact_catalog_layout(f'<section>\n{fragment}\n</section>'),
                                  f'<section> {fragment} </section>')
+
+
+
+class CategoryVisualIconDeliveryTests(SimpleTestCase):
+    def test_svg_reference_is_emitted_once(self):
+        url = "/media/category_icons/art.svg"
+        html = render_to_string("catalog/includes/category_visual_icon.html", {
+            "icon_file_url": url,
+            "icon_is_svg": True,
+        })
+        self.assertEqual(html.count(url), 1)
+        self.assertIn('class="category-visual-icon category-visual-icon--mask"', html)
+        self.assertNotIn("<img", html)

@@ -23526,6 +23526,8 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 
 .category-visual-icon--mask {
   background: currentColor;
+  -webkit-mask-image: var(--km-category-mask);
+  mask-image: var(--km-category-mask);
   -webkit-mask-position: center;
   mask-position: center;
   -webkit-mask-repeat: no-repeat;
