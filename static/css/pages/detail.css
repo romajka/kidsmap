@@ -117,11 +117,6 @@
   display: block;
 }
 
-.detail-page .place-gallery__main {
-  height: auto;
-  border: 0;
-  box-shadow: none;
-}
 
 /* The 4:3 frame is driven by the slide image itself. Putting aspect-ratio on
    the frame instead deadlocks against site.css's `height: 100%` slides: the
@@ -138,42 +133,11 @@
   aspect-ratio: 4 / 3;
 }
 
-.detail-page .place-gallery__nav {
-  min-width: 0;
-  min-height: 0;
-  width: 46px;
-  height: 46px;
-  margin: 0;
-  padding: 0;
-}
 
-.detail-page .place-gallery__counter {
-  top: auto;
-  left: auto;
-}
 
-.detail-page .place-gallery__thumbs-track {
-  padding: 0;
-  min-width: 0;
-}
 
-.detail-page .place-gallery__thumb {
-  box-shadow: none;
-}
 
-.place-gallery__frame {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
 
-.place-gallery__main {
-  position: relative;
-  border-radius: var(--detail-card-radius);
-  overflow: hidden;
-  background: var(--tint-line-100);
-}
 
 .place-gallery__slide {
   position: relative;
@@ -182,15 +146,6 @@
   overflow: hidden;
 }
 
-.place-gallery__backdrop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(26px) saturate(1.1);
-  transform: scale(1.12);
-}
 
 .place-gallery__image {
   display: block;
@@ -199,93 +154,15 @@
   transition: opacity .42s var(--detail-ease);
 }
 
-.place-gallery__nav {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  width: 46px;
-  height: 46px;
-  border: 0;
-  border-radius: var(--radius-pill, 999px);
-  background: rgba(255, 255, 255, .94);
-  color: var(--detail-ink);
-  box-shadow: 0 6px 18px rgba(12, 40, 26, .18);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transform: translateY(-50%);
-  transition: transform .2s var(--detail-ease), box-shadow .2s, background .2s;
-}
 
-.place-gallery__nav svg {
-  width: 24px;
-  height: 24px;
-}
 
-.place-gallery__nav--prev { left: 12px; }
-.place-gallery__nav--next { right: 12px; }
 
-.place-gallery__nav:hover {
-  background: #fff;
-  transform: translateY(-50%) scale(1.08);
-  box-shadow: 0 10px 26px rgba(12, 40, 26, .26);
-}
 
-.place-gallery__counter {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 2;
-  display: inline-flex;
-  gap: 4px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill, 999px);
-  background: rgba(10, 26, 17, .66);
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 700;
-  backdrop-filter: blur(6px);
-}
 
-.place-gallery__thumbs-track {
-  display: flex;
-  gap: 8px;
-}
 
-.place-gallery__thumb {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 132px;
-  height: 74px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: var(--radius-md, 12px);
-  background: var(--tint-line-100);
-  overflow: hidden;
-  cursor: pointer;
-  opacity: .66;
-  transform: scale(.98);
-  transition: opacity .2s, border-color .2s, transform .2s var(--detail-ease), box-shadow .2s;
-}
 
-.place-gallery__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
 
-.place-gallery__thumb:hover {
-  opacity: 1;
-  transform: translateY(-3px);
-  box-shadow: 0 10px 20px -12px rgba(12, 40, 26, .5);
-}
 
-.place-gallery__thumb.is-active {
-  border-color: var(--brand-turf);
-  opacity: 1;
-  transform: none;
-}
 
 .detail-photo-placeholder {
   position: relative;
@@ -2170,60 +2047,12 @@ a.public-place-org.detail-org-badge {
   flex-wrap: wrap;
 }
 
-.detail-checkbox {
-  min-height: 44px;
-  padding: 0 12px 0 8px;
-  border-radius: var(--radius-md, 12px);
-  border: 1px solid var(--tint-line-200);
-  background: #fff;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--detail-ink);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  transition: background .2s, color .2s, border-color .2s;
-}
 
-.detail-checkbox input {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
 
-.detail-checkbox__box {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  border-radius: var(--radius-sm, 8px);
-  border: 1.5px solid var(--tint-line-200);
-  background: #fff;
-  display: grid;
-  place-items: center;
-  color: transparent;
-  transition: background .2s, border-color .2s, color .2s;
-}
 
-.detail-checkbox__box svg { width: 15px; height: 15px; }
 
-.detail-checkbox:has(input:checked) {
-  background: var(--tint-turf-050);
-  border-color: var(--brand-celadon);
-  color: var(--brand-turf);
-}
 
-.detail-checkbox:has(input:checked) .detail-checkbox__box {
-  background: var(--brand-turf);
-  border-color: var(--brand-turf);
-  color: #fff;
-}
 
-.detail-checkbox:has(input:focus-visible) {
-  outline: 3px solid var(--brand-celadon);
-  outline-offset: 2px;
-}
 
 .detail-compose__submit {
   min-height: 50px;
@@ -2480,40 +2309,10 @@ a.public-place-org.detail-org-badge {
 }
 
 /* Header */
-.detail-contacts__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 2px;
-}
 
-.detail-contacts__title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 
-.detail-contacts__title-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-md, 12px);
-  background: var(--tint-turf-100, #EAF4EC);
-  color: var(--brand-turf, #136F38);
-  flex-shrink: 0;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
 
-.detail-card--contacts:hover .detail-contacts__title-icon {
-  transform: rotate(6deg) scale(1.05);
-}
 
-.detail-contacts__title-icon svg {
-  width: 18px;
-  height: 18px;
-}
 
 .detail-card--contacts .detail-card__title {
   margin: 0;
@@ -2523,25 +2322,7 @@ a.public-place-org.detail-org-badge {
   color: var(--detail-ink, #1F2937);
 }
 
-.detail-contacts__source-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill, 999px);
-  background: #F3F4F6;
-  color: #4B5563;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
 
-.detail-contacts__source-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #1F8A4C;
-}
 
 /* Contacts body */
 .detail-contacts {
@@ -2551,11 +2332,6 @@ a.public-place-org.detail-org-badge {
 }
 
 /* Primary actions hub */
-.detail-contacts__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 
 /* Primary phone button */
 button.detail-contacts__row {
@@ -2569,69 +2345,13 @@ button.detail-contacts__row {
   text-align: inherit;
 }
 
-button.detail-contacts__row--primary:not(.km-phone-group--revealed) {
-  margin: 0;
-  padding: 12px 18px;
-  min-height: 52px;
-  border-radius: var(--radius-lg, 16px);
-  border: 1px solid #136F38;
-  background: linear-gradient(135deg, #136F38 0%, #0D542A 100%);
-  color: #ffffff !important;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.01em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  box-shadow: 0 10px 24px -10px rgba(19, 111, 56, 0.65);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
-  overflow: hidden;
-}
 
-button.detail-contacts__row--primary:not(.km-phone-group--revealed)::before {
-  content: '';
-  position: absolute;
-  top: 0; left: -100%; width: 50%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transform: skewX(-20deg);
-  transition: none;
-}
 
-button.detail-contacts__row--primary:not(.km-phone-group--revealed):hover::before {
-  left: 150%;
-  transition: all 0.75s ease;
-}
 
-button.detail-contacts__row--primary:not(.km-phone-group--revealed):hover {
-  background: linear-gradient(135deg, #168242 0%, #106332 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -10px rgba(19, 111, 56, 0.75);
-}
 
-button.detail-contacts__row--primary:not(.km-phone-group--revealed):active {
-  transform: scale(0.98);
-}
 
-button.detail-contacts__row--primary:not(.km-phone-group--revealed) .km-phone-icon {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  color: #ffffff;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
 
-button.detail-contacts__row--primary:not(.km-phone-group--revealed):hover .km-phone-icon {
-  transform: scale(1.15) rotate(-8deg);
-}
 
-button.detail-contacts__row--primary:not(.km-phone-group--revealed) .km-phone-icon svg {
-  width: 20px;
-  height: 20px;
-  stroke: #ffffff;
-}
 
 /* Revealed primary phone container overrides */
 .detail-contacts__row.km-phone-group--contacts {
@@ -2670,11 +2390,6 @@ button.detail-contacts__row--primary:not(.km-phone-group--revealed) .km-phone-ic
   background: #F1F8F3;
 }
 
-.detail-contacts__secondary-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
 
 .detail-contacts__secondary-label {
   color: #55725D;
@@ -2684,17 +2399,6 @@ button.detail-contacts__row--primary:not(.km-phone-group--revealed) .km-phone-ic
   text-transform: uppercase;
 }
 
-.detail-contacts__secondary-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 7px;
-  border-radius: var(--radius-pill, 999px);
-  background: #E0EFE3;
-  color: #136F38;
-  font-size: 11px;
-  font-weight: 800;
-}
 
 .detail-contacts__secondary-items {
   display: flex;
@@ -2726,86 +2430,15 @@ button.detail-contacts__row--primary:not(.km-phone-group--revealed) .km-phone-ic
 }
 
 /* WhatsApp button */
-:is(button, a).detail-contacts__row--whatsapp {
-  appearance: none;
-  -webkit-appearance: none;
-  margin: 0;
-  padding: 12px 18px;
-  min-height: 50px;
-  border-radius: var(--radius-lg, 16px);
-  border: 1px solid #1F8A4C !important;
-  background: linear-gradient(135deg, #25D366 0%, #1F8A4C 100%) !important;
-  color: #ffffff !important;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.01em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  box-shadow: 0 10px 24px -10px rgba(37, 211, 102, 0.65);
-  cursor: pointer;
-  text-decoration: none;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
-  overflow: hidden;
-}
 
-:is(button, a).detail-contacts__row--whatsapp::before {
-  content: '';
-  position: absolute;
-  top: 0; left: -100%; width: 50%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-  transform: skewX(-20deg);
-  transition: none;
-}
 
-:is(button, a).detail-contacts__row--whatsapp:hover::before {
-  left: 150%;
-  transition: all 0.75s ease;
-}
 
-:is(button, a).detail-contacts__row--whatsapp:hover {
-  background: linear-gradient(135deg, #2EE06E 0%, #136F38 100%) !important;
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -10px rgba(37, 211, 102, 0.8);
-  color: #ffffff !important;
-}
 
-:is(button, a).detail-contacts__row--whatsapp:active {
-  transform: scale(0.98);
-}
 
-.detail-contacts__row--whatsapp .km-phone-icon,
-.detail-contacts__row--whatsapp .km-phone-icon--whatsapp {
-  color: #ffffff !important;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  display: grid;
-  place-items: center;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
 
-.detail-contacts__row--whatsapp:hover .km-phone-icon {
-  transform: scale(1.15) rotate(6deg);
-}
 
-.detail-contacts__row--whatsapp .km-phone-icon svg {
-  width: 22px;
-  height: 22px;
-  fill: #ffffff;
-}
 
 /* Contacts Info List */
-.detail-contacts__list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 4px;
-  padding-top: 12px;
-  border-top: 1px solid #EEF3EF;
-}
 
 .detail-contacts__row {
   display: flex;
@@ -2821,18 +2454,7 @@ button.detail-contacts__row--primary:not(.km-phone-group--revealed) .km-phone-ic
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-a.detail-contacts__row--link:hover {
-  background: #ffffff;
-  border-color: #B2D8BD;
-  transform: translateX(4px);
-  box-shadow: 0 4px 16px -4px rgba(19, 111, 56, 0.12);
-}
 
-a.detail-contacts__row--link:hover .detail-contacts__chevron {
-  opacity: 1;
-  transform: translate(2px, -2px);
-  color: var(--brand-turf, #136F38);
-}
 
 .detail-contacts__icon {
   width: 40px;
@@ -2844,9 +2466,6 @@ a.detail-contacts__row--link:hover .detail-contacts__chevron {
   transition: transform 0.2s ease;
 }
 
-a.detail-contacts__row--link:hover .detail-contacts__icon {
-  transform: scale(1.06);
-}
 
 .detail-contacts__icon svg {
   width: 20px;
@@ -2854,29 +2473,9 @@ a.detail-contacts__row--link:hover .detail-contacts__icon {
 }
 
 /* Specific icon styles */
-.detail-contacts__icon--instagram {
-  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
-  color: #ffffff;
-  box-shadow: 0 4px 12px -2px rgba(214, 36, 159, 0.35);
-}
 
-.detail-contacts__icon--website {
-  background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 12px -2px rgba(59, 130, 246, 0.35);
-}
 
-.detail-contacts__icon--address {
-  background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 12px -2px rgba(139, 92, 246, 0.35);
-}
 
-.detail-contacts__icon--link {
-  background: linear-gradient(135deg, #64776A 0%, #47584d 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 12px -2px rgba(100, 119, 106, 0.3);
-}
 
 .detail-contacts__body {
   display: flex;
@@ -2894,37 +2493,9 @@ a.detail-contacts__row--link:hover .detail-contacts__icon {
   color: #718276;
 }
 
-.detail-contacts__value {
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: #1F2937;
-  overflow-wrap: anywhere;
-}
 
-.detail-contacts__website {
-  display: block;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
-.detail-contacts__chevron {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  color: #9CA3AF;
-  opacity: 0.5;
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-}
 
-.detail-contacts__chevron svg {
-  width: 16px;
-  height: 16px;
-}
 
 /* Address link row */
 a.detail-contacts__row--address:hover {
@@ -2934,11 +2505,6 @@ a.detail-contacts__row--address:hover {
   box-shadow: 0 4px 16px -4px rgba(139, 92, 246, 0.16);
 }
 
-a.detail-contacts__row--address:hover .detail-contacts__chevron--down {
-  opacity: 1;
-  transform: translateY(3px);
-  color: #7C3AED;
-}
 
 html:has(.detail-page) {
   scroll-behavior: smooth;
@@ -2960,18 +2526,7 @@ html:has(.detail-page) {
   100% { box-shadow: 0 0 0 0 rgba(19, 111, 56, 0); }
 }
 
-.detail-contacts__pill-btn--copy.is-copied {
-  background: #136F38 !important;
-  color: #ffffff !important;
-  border-color: #136F38 !important;
-}
 
-.detail-contacts__empty {
-  margin: 0;
-  padding: 12px 0;
-  font-size: 13.5px;
-  color: var(--detail-ink-muted);
-}
 
 /* ----------------------------------------------------------------- share */
 
@@ -3172,18 +2727,7 @@ html:has(.detail-page) {
 
   .place-gallery__thumbs::-webkit-scrollbar { display: none; }
 
-  .place-gallery__thumbs-track {
-    display: flex;
-    gap: 8px;
-    width: max-content;
-  }
 
-  .place-gallery__thumb {
-    width: 74px;
-    height: 58px;
-    flex: 0 0 74px;
-    scroll-snap-align: start;
-  }
 
   .detail-week {
     grid-template-columns: repeat(4, 1fr);

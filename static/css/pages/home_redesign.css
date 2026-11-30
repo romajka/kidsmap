@@ -1898,158 +1898,28 @@ body.page-home .home-hero-copy p:not(.home-hero-eyebrow) {
   margin: 23px 0 0; max-width: 34em; font-size: 17px;
   line-height: 1.7; color: var(--home-muted);
 }
-body.page-home .home-redesign-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
 
 /* Primary Button - Deep Emerald with Inner Highlight and Floating Shadow */
-body.page-home .home-redesign-actions .home-redesign-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 13px 26px;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  color: #ffffff;
-  background: linear-gradient(135deg, #136f38 0%, #0d542a 100%);
-  border-radius: var(--radius-lg, 16px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8px 24px -6px rgba(19, 111, 56, 0.42), 0 2px 6px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.22s ease;
-  position: relative;
-  overflow: hidden;
-}
 
-body.page-home .home-redesign-actions .home-redesign-primary::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 50%;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), transparent);
-  pointer-events: none;
-  border-radius: 16px 16px 0 0;
-}
 
 @keyframes km-button-gleam {
   0%, 70% { transform: translateX(-140%) skewX(-20deg); }
   100% { transform: translateX(280%) skewX(-20deg); }
 }
 
-body.page-home .home-redesign-actions .home-redesign-primary::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -20%;
-  width: 35%;
-  height: 200%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-  transform: translateX(-140%) skewX(-20deg);
-  pointer-events: none;
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  body.page-home .home-redesign-actions .home-redesign-primary::after {
-    animation: km-button-gleam 4.8s infinite ease-in-out;
-  }
-}
 
-body.page-home .home-redesign-actions .home-redesign-primary:hover {
-  background: linear-gradient(135deg, #168242 0%, #0f6231 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -8px rgba(19, 111, 56, 0.55), 0 4px 10px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  color: #ffffff;
-}
 
-body.page-home .home-redesign-actions .home-redesign-primary:active {
-  transform: translateY(0) scale(0.985);
-  box-shadow: 0 4px 14px -4px rgba(19, 111, 56, 0.4);
-}
 
-body.page-home .home-redesign-actions .home-redesign-primary .home-btn-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  flex-shrink: 0;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease;
-}
 
-body.page-home .home-redesign-actions .home-redesign-primary:hover .home-btn-icon {
-  transform: translate(2px, -2px);
-  background: rgba(255, 255, 255, 0.3);
-}
 
 /* Secondary Button - Glassmorphic Pill */
-body.page-home .home-redesign-actions .home-redesign-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 13px 24px;
-  font-weight: 650;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  color: #155e32;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(19, 111, 56, 0.22);
-  border-radius: var(--radius-lg, 16px);
-  box-shadow: 0 4px 16px -6px rgba(24, 50, 32, 0.08);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, background 0.22s ease, color 0.22s ease;
-}
 
-body.page-home .home-redesign-actions .home-redesign-secondary:hover {
-  background: #ffffff;
-  border-color: #136f38;
-  color: #0c562a;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px -8px rgba(19, 111, 56, 0.22), 0 2px 6px rgba(0, 0, 0, 0.04);
-}
 
-body.page-home .home-redesign-actions .home-redesign-secondary:active {
-  transform: translateY(0) scale(0.985);
-  box-shadow: 0 2px 8px -4px rgba(19, 111, 56, 0.15);
-}
 
-body.page-home .home-redesign-actions .home-redesign-secondary .home-btn-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(19, 111, 56, 0.08);
-  flex-shrink: 0;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, color 0.2s ease;
-}
 
-body.page-home .home-redesign-actions .home-redesign-secondary:hover .home-btn-icon {
-  transform: translateX(3px);
-  background: rgba(19, 111, 56, 0.15);
-}
 
 /* Base style for section headers (.home-discover-head, .home-rail-controls) */
-body.page-home .home-discover-head .home-redesign-secondary,
-body.page-home .home-rail-controls .home-redesign-secondary {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font-weight: 650; font-size: 14px; text-decoration: none; color: var(--home-green);
-  transition: transform .2s ease, color .2s ease;
-}
-body.page-home .home-discover-head .home-redesign-secondary:hover,
-body.page-home .home-rail-controls .home-redesign-secondary:hover {
-  transform: translateX(2px);
-  color: #0c562a;
-}
 body.page-home .home-hero-stats {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px;
   border-top: 1px solid var(--home-line); padding-top: 22px; margin: 28px 0 0;
@@ -2480,7 +2350,6 @@ body.page-home .home-search-reset-btn:hover {
 }
 
 /* ─── Discover section ─── */
-body.page-home .home-redesign-kicker { font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--home-green); }
 body.page-home .home-discover h2, body.page-home .home-map-head h2, body.page-home .home-recommended > h2 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; letter-spacing: -.02em; color: var(--home-ink); }
 
 
@@ -3036,34 +2905,6 @@ body.page-home :is(.home-discover-category,.home-redesign-primary,.home-redesign
 
 
   /* 5. Action Buttons: Centered, comfortable touch targets */
-  body.page-home .home-redesign-actions {
-    order: 5;
-    width: 100%;
-    max-width: 380px;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    margin: 0 auto;
-  }
-  body.page-home .home-redesign-actions .home-redesign-primary {
-    width: 100%;
-    min-height: 50px;
-    padding: 12px 22px;
-    font-size: 15px;
-    justify-content: center;
-    border-radius: var(--radius-lg, 16px);
-    box-shadow: 0 6px 20px -4px rgba(19, 111, 56, 0.42);
-  }
-  body.page-home .home-redesign-actions .home-redesign-secondary {
-    width: 100%;
-    min-height: 48px;
-    padding: 11px 22px;
-    font-size: 14.5px;
-    justify-content: center;
-    border-radius: var(--radius-lg, 16px);
-    background: rgba(255, 255, 255, 0.9);
-  }
 
   /* 6. Hero Stats: Horizontal compact badge cards */
   body.page-home .home-hero-stats {
@@ -3153,7 +2994,6 @@ body.page-home :is(.home-discover-category,.home-redesign-primary,.home-redesign
   body.page-home .home-hero-visual {
     animation: home-redesign-enter 0.6s 0.2s ease-out both, km-hero-float 5.5s 0.8s ease-in-out infinite;
   }
-  body.page-home .home-redesign-actions { animation: home-redesign-enter 0.6s 0.28s ease-out both; }
   body.page-home .home-hero-stats { animation: home-redesign-enter 0.6s 0.34s ease-out both; }
 }
 
@@ -3931,16 +3771,6 @@ body.page-home .home-map-mobile-label { display: none; }
   body.page-home .home-hero-visual::before {
     inset: -6px -2px 8px; border-radius: var(--radius-xl, 24px); animation: none;
   }
-  body.page-home .home-redesign-actions { gap: 8px; max-width: none; margin-top: 4px; margin-bottom: 6px; }
-  body.page-home .home-redesign-actions .home-redesign-primary {
-    min-height: 42px; height: 42px; padding: 0 16px; border-radius: var(--radius-md, 12px); font-size: 13.5px;
-    background: var(--home-green); box-shadow: 0 3px 10px rgba(19, 111, 56, .16);
-  }
-  body.page-home .home-redesign-actions .home-redesign-primary::after { display: none; }
-  body.page-home .home-redesign-actions .home-redesign-secondary {
-    min-height: 42px; height: 42px; padding: 0 10px; border: 0; background: transparent;
-    box-shadow: none; backdrop-filter: none; font-size: 13px;
-  }
   body.page-home .home-hero-stats {
     max-width: none; margin-top: 4px; gap: 0; padding: 6px 0;
     border-top: 1px solid var(--home-line); border-bottom: 1px solid var(--home-line);
@@ -3971,18 +3801,6 @@ body.page-home .home-hero-background img {
 /* Search-first hero: the existing form is available before the map provider. */
 body.page-home .home-hero-grid { align-items: start; }
 body.page-home .home-search-refine[open] { padding-bottom: 8px; }
-body.page-home .home-hero .home-redesign-actions {
-  flex-direction: row; flex-wrap: wrap; gap: 6px 20px; margin-top: 8px;
-}
-body.page-home .home-hero .home-redesign-actions > a {
-  width: auto; min-height: 44px; padding: 8px 0; border: 0;
-  background: transparent; box-shadow: none; color: var(--home-green);
-  font-size: 13px; font-weight: 650; justify-content: flex-start;
-}
-body.page-home .home-hero .home-redesign-actions > a::before,
-body.page-home .home-hero .home-redesign-actions > a::after { display: none; }
-body.page-home .home-hero .home-redesign-actions > a:hover { transform: none; text-decoration: underline; }
-body.page-home .home-hero .home-redesign-actions .home-btn-icon { display: none; }
 body.page-home .home-hero-visual { margin-top: 12px; }
 @media (max-width: 767px) {
   body.page-home .home-hero-copy { display: flex; flex-direction: column; width: 100%; }
@@ -3992,7 +3810,6 @@ body.page-home .home-hero-visual { margin-top: 12px; }
   body.page-home .home-hero-copy > .home-redesign-actions,
   body.page-home .home-hero-copy > .home-hero-stats { order: 0; }
   body.page-home .home-hero .home-hero-copy > p:not(.home-hero-eyebrow) { order: 0; margin-bottom: 0; }
-  body.page-home .home-hero .home-redesign-actions { margin-top: 0; }
   body.page-home .home-hero-stats { margin-top: 2px; padding: 6px 0; }
   body.page-home .home-hero-visual { margin: 8px auto 0; }
 
