@@ -31,6 +31,13 @@ async function recordInteractiveStyles(page, name, width) {
     const accordion = page.locator('.faq-accordion-item').nth(1);
     await accordion.locator('summary').click();
     assert.notEqual(await accordion.getAttribute('open'), null);
+  } else if (name.startsWith('password-reset-') && width === (name.endsWith('-ru') ? 1366 : 390)) {
+    // Submit once per locale to stay within the empty identity's three-attempt budget.
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'load' }),
+      page.locator('form.register-form').evaluate(form => form.requestSubmit()),
+    ]);
+    await page.locator('form.register-form .auth-field-error').waitFor({ state: 'visible' });
   }
 }
 
@@ -45,7 +52,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     }
     const page = await browserContext.newPage();
     await page.setViewportSize(viewport);
-    if (options.cssCoverage) await page.coverage.startCSSCoverage();
+    if (options.cssCoverage) await page.coverage.startCSSCoverage({ resetOnNavigation: false });
     const time = Date.parse(fixture.now);
     await page.clock.install({ time: new Date(time - 2000) });
     await page.clock.pauseAt(new Date(time));
@@ -184,7 +191,9 @@ async function main() {
     if (!options.axeOnly) {
       await capture(browser, fixture, origin, 'home-ru', '/ru/', 390, output, true, options);
     }
-    await capture(browser, fixture, origin, 'login-ru', '/ru/auth/login/', 390, output, false, options);
+    if (!options.cssCoverage) {
+      await capture(browser, fixture, origin, 'login-ru', '/ru/auth/login/', 390, output, false, options);
+    }
   } finally {
     await browser.close();
     if (options.cssCoverage) {

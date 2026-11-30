@@ -39,13 +39,13 @@ def seed(output):
         name_en='Drawing studio', category='ART', district='baku_nasimi',
         address='Nəsimi, Bakı', photo=photo('guides/choice-gallery.webp'),
     )
-    Event.objects.create(
+    event = Event.objects.create(
         name='KidsMap Visual Festival', name_ru='Семейный фестиваль', name_az='Ailə festivalı',
         status=Event.STATUS_PUBLISHED, category_id=place.category_id, related_place=place,
         start_datetime=NOW + timedelta(days=2), end_datetime=NOW + timedelta(days=2, hours=2),
         photo=photo('events/family-afisha-small.webp'),
     )
-    Specialist.objects.create(
+    specialist = Specialist.objects.create(
         name='Лейла Агаева', is_active=True, status=Specialist.STATUS_PUBLISHED, lesson_price=35,
         bio_ru='Педагог по творчеству, занятия для детей от шести лет.',
         photo=photo('editorial/music.webp'),
@@ -69,7 +69,18 @@ def seed(output):
     coverage_routes = []
     for language in ('az', 'ru', 'en'):
         with override(language):
-            coverage_routes.append([f'catalog-empty-{language}', reverse('place_list') + '?q=empty-coverage-fixture'])
+            coverage_routes.extend([
+                [f'catalog-empty-{language}', reverse('place_list') + '?q=empty-coverage-fixture'],
+                [f'event-detail-{language}', event.get_absolute_url()],
+                [f'specialist-detail-{language}', specialist.get_absolute_url()],
+                [f'login-{language}', reverse('account_login')],
+                [f'register-{language}', reverse('account_register')],
+                [f'password-reset-{language}', reverse('password_reset')],
+                [f'place-add-chooser-{language}', reverse('owner_place_create')],
+                [f'add-place-{language}', reverse('add_place')],
+                [f'guide-{language}', reverse('parent_guide', kwargs={'slug': 'baku-with-kids'})],
+                [f'site-reviews-{language}', reverse('site_reviews')],
+            ])
             if language == 'ru':
                 continue
             coverage_routes.extend([
@@ -79,7 +90,6 @@ def seed(output):
                 [f'faq-{language}', reverse('faq_page')],
                 [f'place-add-{language}', reverse('owner_place_create') + '?type=permanent&fresh=1'],
                 [f'account-{language}', reverse('account_dashboard')],
-                [f'login-{language}', reverse('account_login')],
             ])
             if language == 'en':
                 coverage_routes.extend([['home-en', reverse('home')], ['catalog-en', reverse('place_list')]])
