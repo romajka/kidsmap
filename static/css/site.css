@@ -5055,42 +5055,15 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   top: -18px;
 }
 
-.home-search-label {
-  display: block;
-  font-weight: 800;
-  margin-bottom: 10px;
-  color: #2c6a43;
-}
 
 .home-filter-select {
   min-height: 48px;
   border-radius: var(--radius-md, 12px);
 }
 
-.home-search-input {
-  flex: 1;
-  min-width: 0;
-  padding: 11px 16px;
-  background: #fff;
-  border-radius: var(--radius-pill, 999px);
-}
 
-.home-search-btn {
-  min-height: 48px;
-  min-width: 126px;
-  border-radius: var(--radius-md, 12px);
-  align-self: stretch;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, background-color 0.3s ease;
-}
 
-.home-search-btn:hover {
-  transform: translateY(-2px) scale(1.08) rotate(3deg);
-  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.45);
-}
 
-.home-search-btn:active {
-  transform: translateY(0) scale(0.96);
-}
 
 .home-hero-art {
   position: relative;
@@ -9166,9 +9139,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
 }
 
 
-.home-search-label {
-  color: var(--brand-turf);
-}
 
 
 .home-steps h2,
@@ -9689,9 +9659,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     min-width: 0;
   }
 
-  .home-search-input {
-    border-radius: var(--radius-md, 12px);
-  }
 
   .home-hero-art {
     display: none;
@@ -12208,9 +12175,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     min-height: 40px;
   }
 
-  .home-search-label {
-    margin-bottom: 8px;
-  }
 
 
 }
@@ -12411,10 +12375,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
     box-shadow: none;
   }
 
-  .home-search-label {
-    margin-bottom: 7px;
-    font-size: 14px;
-  }
 
 }
 
@@ -12591,9 +12551,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   display: none;
 }
 
-.home-search-input {
-  min-width: 0;
-}
 
 .owner-request {
   scroll-margin-top: 96px;
@@ -12643,9 +12600,6 @@ fieldset.auth-role-group:has(.auth-field-error)>.auth-role-option>div>label {
   }
 
 
-  .home-search-input {
-    min-height: 48px;
-  }
 }
 
 @media (max-width: 520px) {

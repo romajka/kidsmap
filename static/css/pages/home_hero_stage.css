@@ -167,7 +167,6 @@ body.page-home .home-hero.reveal-item { animation: none; }
 /* ---------- popular chips: wrap instead of scrolling under the photos ------------- */
 @media (min-width: 769px) {
   body.page-home .home-hero .home-search-popular-row:not(#kmc-a) { flex-direction: column; align-items: flex-start; gap: 7px; margin-top: 12px; }
-  body.page-home .home-hero .home-search-popular-lead:not(#kmc-a) { padding: 0; }
   body.page-home .home-hero .home-search-popular-chips:not(#kmc-a) {
     flex-wrap: wrap;
     overflow: visible;
@@ -203,7 +202,4 @@ body.page-home .home-hero.reveal-item { animation: none; }
 
 /* ---------- search on narrow desktops: the field gets its own line -------------- */
 @media (min-width: 961px) and (max-width: 1199px) {
-  body.page-home .home-hero-search-area .home-search-primary-row:not(#kmc-a) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
-  body.page-home .home-hero-search-area .home-search-primary-row > .home-search-input-wrap:not(#kmc-a) { grid-column: 1 / -1; }
-  body.page-home .home-hero-search-area .home-search-primary-row > :is(button, a):not(#kmc-a) { width: 100%; justify-content: center; }
 }
