@@ -173,7 +173,7 @@
 
     {% if place.rating_count %}
     <div class="card-rating-row">
-      <span class="card-score"
+      <span class="card-score" role="img"
         aria-label="{% blocktrans with score=place.rating_avg|floatformat:1 %}Рейтинг {{ score }} из 5{% endblocktrans %}">
         <span aria-hidden="true"><span class="card-score-star">★</span> {{ place.rating_avg|floatformat:1 }}</span>
       </span>

@@ -27,13 +27,12 @@ body.page-home .home-hero-stack .km-pstack__btn { color: var(--pp-ink); }
 
 /* ── motion: the stack arrives, then breathes; autoplay is in home_hero_stack.js ── */
 @media (prefers-reduced-motion: no-preference) {
-  /* the entrance is a finite animation on the wrapper; the endless float lives on another element,
-     because motion_budget.js parks endless animations inside anything transparent */
-  body.page-home .home-hero-stack .km-pstack.is-ready { animation: hh-stack-in .9s var(--pp-ease) both; }
+  /* Keep the leading photo stable while the page paints. Card changes still animate. */
+  body.page-home .home-hero-visual:has(.home-hero-stack),
+  body.page-home .home-hero-stack .km-pstack.is-nudge .km-pstack__card.is-top { animation: none; }
   body.page-home .home-hero-stack .km-pstack.is-ready .km-pstack__bar { animation: hh-bar-in .6s var(--pp-ease) .55s both; }
-  body.page-home .home-hero-stack .km-pstack.is-ready:not(.is-touched) .km-pstack__deck { animation: hh-float 7s ease-in-out 1.2s infinite; }
+  body.page-home .home-hero-stack .km-pstack.is-ready:not(.is-touched):hover .km-pstack__deck { animation: hh-float 7s ease-in-out 1.2s infinite; }
 }
-@keyframes hh-stack-in { from { opacity: 0; transform: translateY(28px) rotate(-3deg) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes hh-bar-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes hh-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 /* a little progress ring around the counter while autoplay runs */

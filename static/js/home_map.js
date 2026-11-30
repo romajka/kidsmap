@@ -8,7 +8,7 @@
     if (!scriptEl) return {};
 
     return {
-      googleMapsSrc: document.getElementById("home-map-sdk")?.href,
+      googleMapsSrc: (scriptEl.dataset.homeMapGoogleSrc || "").trim(),
       googleMapsMapId: (scriptEl.dataset.homeMapGoogleMapId || "").trim(),
       leafletCss: (scriptEl.dataset.homeMapLeafletCss || "").trim(),
       leafletCssIntegrity: (scriptEl.dataset.homeMapLeafletCssIntegrity || "").trim(),
@@ -538,11 +538,13 @@
 
   let pendingFocusPlaceId = null;
   let activeMapFocusHandler = null;
+  let loadMapProvider = null;
 
   function scrollToMap({focus = false} = {}) {
     const mapSection = document.getElementById("home-map-section");
     if (mapSection) {
       if (focus) mapSection.focus({preventScroll: true});
+      loadMapProvider?.();
       mapSection.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "start"
@@ -561,6 +563,7 @@
       activeMapFocusHandler(placeId, generation);
     } else {
       pendingFocusPlaceId = placeId;
+      loadMapProvider?.();
     }
   }
   window.kidsMapFocusPlaceOnHomeMap = requestFocusPlace;
@@ -2271,6 +2274,7 @@
 
     let loadStarted = false;
     let fallbackTimer = null;
+    let observer;
 
     function clearFallbackTimer() {
       if (!fallbackTimer) return;
@@ -2281,6 +2285,7 @@
     function loadAndMount() {
       if (mapEl.dataset.mapInitialized === "1" || loadStarted) return;
       loadStarted = true;
+      observer?.disconnect();
 
       fallbackTimer = window.setTimeout(function () {
         const preview = mapEl.closest("[data-home-map-preview]");
@@ -2303,7 +2308,20 @@
       });
     }
 
-    loadAndMount();
+    loadMapProvider = loadAndMount;
+    // Watch the map frame, since the section heading can already be visible
+    // beneath the hero. The mobile map tab can explicitly reveal a hidden frame.
+    mapEl.addEventListener("kidsmap:home-map-visible", loadAndMount);
+    mapSection.addEventListener("pointerdown", loadAndMount, {once: true, passive: true});
+    if (typeof IntersectionObserver !== "function") {
+      loadAndMount();
+      return;
+    }
+    const visiblePortion = 0.25;
+    observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.intersectionRatio >= visiblePortion)) loadAndMount();
+    }, {threshold: visiblePortion});
+    observer.observe(mapEl.closest("[data-home-map-preview]") || mapEl);
   }
 
   startMapBootstrap();

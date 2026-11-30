@@ -86,7 +86,7 @@
     <div class="home-explorer-map-panel" id="home-explorer-map-panel" data-home-explorer-map role="tabpanel" aria-labelledby="home-explorer-map-tab">
       <div class="home-map-container" data-home-map-preview>
         <div class="home-map-preview">
-          <img src="{% static 'img/baku-map-preview.webp' %}" width="720" height="900" decoding="async"
+          <img src="{% static 'img/baku-map-preview.webp' %}" width="720" height="900" loading="lazy" decoding="async"
             alt="{% if request.LANGUAGE_CODE == 'az' %}Bakı xəritəsi{% elif request.LANGUAGE_CODE == 'en' %}Map of Baku{% else %}Карта Баку{% endif %}">
           <a class="home-map-preview-credit" href="https://opendata.az/en/@azerbaycan-respublikasinin-ekologiya-ve-tebii-servetler-nazirliyi/azerbaycanin-rayonlari">© Open Data Azerbaijan</a>
           <p class="home-map-preview-status" role="status" hidden>{% trans 'Карта временно недоступна.' %}</p>

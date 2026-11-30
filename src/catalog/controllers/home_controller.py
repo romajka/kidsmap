@@ -541,6 +541,7 @@ class HomeController:
         return {
             "image_srcset": image["srcset"],
             "image_responsive_url": image["src"] if image["srcset"] else "",
+            "image_preview_url": image["preview"] if image["srcset"] else "",
             "image_width": image["width"],
             "image_height": image["height"],
         }

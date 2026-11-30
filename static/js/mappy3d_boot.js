@@ -89,14 +89,34 @@
 
   function start() {
     const boxes = document.querySelectorAll('[data-mappy3d]');
-    if (!boxes.length || !hasWebGL2()) return;
+    if (!boxes.length) return;
+    let webgl;
+    const mountIfSupported = el => {
+      webgl ??= hasWebGL2();
+      if (webgl) mount(el);
+    };
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { io.unobserve(e.target); idle(() => mount(e.target)); }
+      if (e.isIntersecting) { io.unobserve(e.target); idle(() => mountIfSupported(e.target)); }
     }), { rootMargin: '200px 0px' });
     boxes.forEach((el) => {
-      // The hero is already visible: do not wait for page idle before starting its model.
-      if (el.closest('[data-mappy-helper]')) mount(el);
-      else io.observe(el);
+      if (el.hasAttribute('data-mappy3d-on-interaction')) {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        function activate() {
+          el.removeEventListener('click', activate);
+          el.removeEventListener('pointerenter', warmOnHover);
+          mountIfSupported(el);
+        }
+        function warmOnHover(event) {
+          if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+          idle(() => {
+            if (el.matches(':hover') && !reducedMotion.matches) activate();
+          });
+        }
+        el.addEventListener('click', activate);
+        el.addEventListener('pointerenter', warmOnHover);
+      } else {
+        io.observe(el);
+      }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

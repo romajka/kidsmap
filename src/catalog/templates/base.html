@@ -59,8 +59,15 @@
         gtag("config", "{{ google_analytics_measurement_id|escapejs }}");
       </script>
     {% endif %}
-    <link rel="stylesheet" href="{% static 'css/components/icons.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/components/icons.css' %}?v=20261130_face" />
     <style>
+      @font-face {
+        font-family: "Material Symbols Rounded";
+        src: url("{% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded.woff2' %}{% endblock %}") format("woff2");
+        font-style: normal;
+        font-weight: 100 700;
+        font-display: swap;
+      }
       /* Icon-font glyphs are ligature words ("tune", "login"…). Until the font is ready,
          keep them invisible and one icon wide, so the words never flash or push the layout. */
       html:not(.km-icons-ready) .material-symbols-rounded,

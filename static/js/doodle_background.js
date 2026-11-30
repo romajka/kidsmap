@@ -25,6 +25,7 @@
   if (!ctx) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const quietStart = document.body.classList.contains('page-home');
   const css = getComputedStyle(document.documentElement);
   const token = (name, fallback) => (css.getPropertyValue(name) || '').trim() || fallback;
   // Outline colours and soft tints; each doodle takes one outline and two tints.
@@ -337,7 +338,7 @@
     w: 0, h: 0, dpr: 1, scroll: 0, pageH: 0, t: 0, raf: 0, awakeUntil: 0,
     items: [], extra: [], trail: [], rects: [], hue: 0, introDone: false, stopped: false,
     p: { x: -1e4, y: -1e4, vx: 0, vy: 0, on: false, moved: 0 },
-    amb: 0, lastAct: 0, drawn: 0,
+    amb: 0, lastAct: -Infinity, drawn: 0,
   };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // Stable random per grid cell: a layout change elsewhere does not move a doodle.
@@ -390,9 +391,13 @@
     const cell = mobile ? 150 : clamp(Math.round(Math.sqrt(S.w * S.h / 16)), 190, 320);
     const cols = Math.max(2, Math.round(S.w / cell)), cw = S.w / cols;
     const rows = Math.ceil(S.pageH / cell);
+    const firstRow = quietStart ? Math.max(0, Math.floor((S.scroll - S.h) / cell)) : 0;
+    const lastRow = quietStart ? Math.min(rows, Math.ceil((S.scroll + S.h * 2) / cell)) : rows;
+    S.placedTop = firstRow * cell;
+    S.placedBottom = lastRow * cell;
     const old = new Map(S.items.map(d => [d.key, d]));
     S.items = [];
-    for (let row = 0; row < rows; row++) {
+    for (let row = firstRow; row < lastRow; row++) {
       for (let col = 0; col < cols; col++) {
         const rnd = cellRandom(col, row);
         const size = (mobile ? 12 : 15) + rnd() * (mobile ? 6 : 11);
@@ -407,12 +412,12 @@
           key, x: spot[0], y: spot[1], s: size, rot: (rnd() - .5) * .7, ph: rnd() * 6.28,
           kind: NAMES[Math.floor(rnd() * NAMES.length)], c: palette(Math.floor(rnd() * 5)),
           sp: .00045 + rnd() * .0005, amp: 3 + rnd() * 4,
-          wig: prev ? prev.wig : 0, ox: 0, oy: 0, vx: 0, vy: 0, pop: prev ? prev.pop : (S.introDone || reduced.matches ? 1 : 0),
+          wig: prev ? prev.wig : 0, ox: 0, oy: 0, vx: 0, vy: 0, pop: prev ? prev.pop : (S.introDone || quietStart || reduced.matches ? 1 : 0),
           delay: prev ? 0 : clamp((spot[1] - S.scroll) / S.h, 0, 1) * 500 + rnd() * 250,
         });
       }
     }
-    if (!S.introDone) { S.introStart = performance.now(); S.introDone = true; wake(1400); }
+    if (!S.introDone) { S.introStart = performance.now(); S.introDone = true; wake(quietStart ? 0 : 1400); }
   }
 
   function step() {
@@ -572,12 +577,17 @@
   function start() {
     measure();
     const opts = { passive: true };
-    activity();
-    addEventListener('scroll', () => { S.scroll = window.scrollY; activity(); wake(60); }, opts);
+    if (!quietStart) activity();
+    addEventListener('scroll', () => {
+      S.scroll = window.scrollY;
+      if (quietStart && (S.scroll < S.placedTop || S.scroll + S.h > S.placedBottom)) scheduleLayout(0);
+      activity();
+      wake(60);
+    }, opts);
     addEventListener('resize', () => scheduleLayout(200), opts);
     if (typeof ResizeObserver === 'function') new ResizeObserver(() => scheduleLayout(400)).observe(document.body);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scheduleLayout(100));
-    addEventListener('load', () => scheduleLayout(300));
+    if (!quietStart) addEventListener('load', () => scheduleLayout(300));
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { cancelAnimationFrame(S.raf); S.raf = 0; } else wake(60);
     });
@@ -618,6 +628,13 @@
 
   // The background never competes with the page's own first paint.
   const go = () => { try { start(); } catch (_) { S.stopped = true; } };
-  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 });
+  if (quietStart) {
+    const startAfterPaint = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if ('requestIdleCallback' in window) requestIdleCallback(go);
+      else go();
+    }));
+    if (document.readyState === 'complete') startAfterPaint();
+    else addEventListener('load', startAfterPaint, {once: true});
+  } else if ('requestIdleCallback' in window) requestIdleCallback(go, {timeout: 1500});
   else setTimeout(go, 300);
 })();

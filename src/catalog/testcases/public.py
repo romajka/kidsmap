@@ -965,8 +965,8 @@ class TestPublicPagesSmoke(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "static/js/home_map.js")
-        self.assertContains(response, 'id="home-map-sdk" rel="preload" as="script"', html=False)
-        self.assertContains(response, "maps.googleapis.com/maps/api/js?key=test-key")
+        self.assertNotContains(response, 'id="home-map-sdk"')
+        self.assertContains(response, 'data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key=test-key')
         self.assertNotContains(response, "kidsMapInitHomeMap")
 
     @override_settings(GOOGLE_MAPS_API_KEY="test-key")
