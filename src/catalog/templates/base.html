@@ -153,9 +153,9 @@
               {% include "includes/mappy_context.html" with mappy_mood="success" %}
               <div class="mappy-success-copy">
                 <span class="mappy-success-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
-                <h2>{% if request.LANGUAGE_CODE == 'az' %}Yoxlamaya göndərildi{% elif request.LANGUAGE_CODE == 'en' %}Sent for review{% else %}Отправлено на проверку{% endif %}</h2>
+                <h2>{% translate "Отправлено на проверку" context "Place submission notice" %}</h2>
                 <p class="flash-message__text">{{ message }}</p>
-                <a class="mappy-success-link" href="#owner-places-list">{% if request.LANGUAGE_CODE == 'az' %}Mənim məkanlarım{% elif request.LANGUAGE_CODE == 'en' %}My places{% else %}Мои места{% endif %}<span aria-hidden="true"> →</span></a>
+                <a class="mappy-success-link" href="#owner-places-list">{% translate "Мои места" context "Place submission notice" %}<span aria-hidden="true"> →</span></a>
               </div>
               <button type="button" class="flash-message__close" aria-label="{% trans 'Закрыть' %}" onclick="this.closest('.flash-message').remove()"><span aria-hidden="true">×</span></button>
             </section>

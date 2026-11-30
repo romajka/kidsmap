@@ -3,7 +3,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from django.contrib.messages import get_messages
 from django.contrib.messages.storage.fallback import FallbackStorage
-from django.test import RequestFactory, SimpleTestCase, TestCase
+from django.test import RequestFactory, TestCase
+from django.utils.translation import override
 from catalog import views
 
 
@@ -49,3 +50,24 @@ class MappySubmissionTests(TestCase):
                 self.assertIn('Original result', html)
                 if tag:
                     self.assertIn('flash-success mappy-submission', html)
+
+    def test_submission_notification_uses_the_active_template_language(self):
+        from django.contrib.messages import SUCCESS
+        from django.contrib.messages.storage.base import Message
+        from django.template.loader import get_template
+
+        request = self.request()
+        request.resolver_match = SimpleNamespace(url_name='owner_places_dashboard')
+        template = get_template('base.html')
+        for language, title, places in (
+            ('az', 'Yoxlamaya göndərildi', 'Mənim məkanlarım'),
+            ('ru', 'Отправлено на проверку', 'Мои места'),
+            ('en', 'Sent for review', 'My places'),
+        ):
+            with self.subTest(language=language), override(language):
+                html = template.render({
+                    'request': request,
+                    'messages': [Message(SUCCESS, 'Original result', extra_tags='mappy-submitted')],
+                })
+                self.assertIn(f'<h2>{title}</h2>', html)
+                self.assertIn(f'href="#owner-places-list">{places}<span', html)
