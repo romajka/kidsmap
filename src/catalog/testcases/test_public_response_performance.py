@@ -251,25 +251,24 @@ class PublicResponsePerformanceTests(TestCase):
             with self.subTest(name=name):
                 self.assertNotContains(self.client.get(reverse(name)), stylesheet.decode())
 
-    def test_auth_page_styles_follow_site_styles_on_auth_pages(self):
-        stylesheet = b"/static/css/pages/auth_layout.css"
-        for name, page_styles in (
-            ("account_login", b"/static/css/components/auth_forms.css"),
-            ("account_register", b"/static/css/components/auth_forms.css"),
-            ("password_reset", b"/static/css/components/auth_forms.css"),
-            ("password_reset_done", b"/static/css/components/auth_forms.css"),
-            ("password_reset_complete", b"/static/css/components/auth_forms.css"),
-            ("account_verify_email", b"/static/css/pages/verify_email.css"),
-        ):
+    def test_auth_page_styles_use_one_bundle_on_each_auth_page(self):
+        form_styles = b"/static/css/components/auth_forms_bundle.css"
+        verify_styles = b"/static/css/pages/auth_verify_bundle.css"
+        form_pages = ("account_login", "account_register", "password_reset", "password_reset_done", "password_reset_complete")
+        auth_styles = dict.fromkeys(form_pages, form_styles)
+        auth_styles["account_verify_email"] = verify_styles
+        for name, stylesheet in auth_styles.items():
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, stylesheet.decode(), count=1)
+                self.assertNotContains(response, "/static/css/pages/auth_layout.css")
                 self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(stylesheet))
-                self.assertLess(response.content.index(stylesheet), response.content.index(page_styles))
 
         for name in ("home", "place_list", "faq_page"):
             with self.subTest(name=name):
-                self.assertNotContains(self.client.get(reverse(name)), stylesheet.decode())
+                response = self.client.get(reverse(name))
+                for stylesheet in (form_styles, verify_styles):
+                    self.assertNotContains(response, stylesheet.decode())
 
     def test_seo_landing_styles_are_scoped_to_the_landing_page(self):
         stylesheet = "/static/css/pages/seo_landing.css"

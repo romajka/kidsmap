@@ -1575,8 +1575,11 @@ class TestPublicPagesSmoke(TestCase):
                     self.assertNotEqual(asset, paths[asset])
                     self.assertTrue((manifest_root / paths[asset]).is_file())
             auth_hero = paths["img/auth/auth-hero-baku.webp"]
-            auth_forms = manifest_root / paths["css/components/auth_forms.css"]
-            self.assertIn(auth_hero, auth_forms.read_text())
+            auth_forms = (manifest_root / paths["css/components/auth_forms_bundle.css"]).read_text()
+            verify = (manifest_root / paths["css/pages/auth_verify_bundle.css"]).read_text()
+            self.assertIn(auth_hero, auth_forms)
+            self.assertLess(auth_forms.index(".page-account_login .auth-panel"), auth_forms.index(".login-actions"))
+            self.assertLess(verify.index(".page-account_verify_email .auth-panel"), verify.index(".verify-page-shell"))
             self.assertIn("img/logo.svg", paths)
             self.assertIn("fonts/chiron/ChironGoRoundTC-PublicSubset.woff2", paths)
             self.assertIn("js/doodle_background.js", paths)

@@ -12,6 +12,8 @@ class PublicStyleFinder(PublicBundleFinder):
     source_dir = "css"
     separator = b"\n"
     bundles = {
+        "css/components/auth_forms_bundle.css": ("pages/auth_layout.css", "components/auth_forms.css"),
+        "css/pages/auth_verify_bundle.css": ("pages/auth_layout.css", "pages/verify_email.css"),
         "css/pages/afisha_home.css": HOME_AFISHA_STYLES,
         "css/pages/afisha.css": (*HOME_AFISHA_STYLES, "pages/afisha_routes.css"),
         "css/pages/place_poster.css": ("components/photo_stack.css", "pages/place_poster_content.css"),
