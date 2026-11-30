@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 python_cmd=$1
 workers=$2
+mkdir -p .tmp
 profile_root=$(mktemp -d /tmp/kidsmap-task33-qa04-dev-XXXXXX)
 socket_root="/var/tmp/${profile_root##*/}"
 socket_dir="$socket_root/socket"
