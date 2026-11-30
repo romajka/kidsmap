@@ -54,7 +54,8 @@ def _require_isolated_database():
     repo_tmp = Path(__file__).resolve().parents[3] / '.tmp'
     checkout_socket = (host.parent.name.startswith('kidsmap-task33-qa04-socket-')
                        and host.parent.parent.resolve() == repo_tmp.resolve())
-    profile_socket = host.parent.resolve() == Path('/var/tmp') / root.resolve().name
+    profile_socket_name = f'kidsmap-task33-qa04-socket-{root.resolve().name}'
+    profile_socket = host.parent.resolve() == Path('/var/tmp') / profile_socket_name
     if (root.is_symlink() or not root.resolve().as_posix().startswith('/tmp/kidsmap-task33-qa04-')
             or host.is_symlink() or host.parent.is_symlink() or host.name != 'socket'
             or not (checkout_socket or profile_socket)):

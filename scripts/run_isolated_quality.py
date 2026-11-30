@@ -105,7 +105,8 @@ def validate_paths(profile, socket, repository=ROOT):
     profile, socket, repository = map(Path, (profile, socket, repository))
     checkout_socket = (socket.parent.name.startswith('kidsmap-task33-qa04-socket-')
                        and socket.parent.parent.resolve() == (repository/'.tmp').resolve())
-    profile_socket = socket.parent.resolve() == Path('/var/tmp') / profile.resolve().name
+    profile_socket_name = f'kidsmap-task33-qa04-socket-{profile.resolve().name}'
+    profile_socket = socket.parent.resolve() == Path('/var/tmp') / profile_socket_name
     if (os.name != 'posix' or profile.is_symlink()
             or not profile.resolve().as_posix().startswith('/tmp/kidsmap-task33-qa04-')
             or socket.is_symlink() or socket.parent.is_symlink()

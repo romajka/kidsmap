@@ -3,13 +3,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 python_cmd=$1
 workers=$2
+shift 2
 if ! "$python_cmd" -c 'import django, psycopg, sentry_sdk, tblib'; then
     printf 'Install the full test dependencies from requirements-test.txt.\n' >&2
     exit 1
 fi
 mkdir -p .tmp
 profile_root=$(mktemp -d /tmp/kidsmap-task33-qa04-dev-XXXXXX)
-socket_root="/var/tmp/${profile_root##*/}"
+socket_root="/var/tmp/kidsmap-task33-qa04-socket-${profile_root##*/}"
 socket_dir="$socket_root/socket"
 container_id=''
 cleanup() {
@@ -36,4 +37,4 @@ for attempt in $(seq 60); do
 done
 ready
 "$python_cmd" scripts/run_isolated_quality.py --profile-root "$profile_root" \
-    --socket-dir "$socket_dir" --execution split --workers "$workers"
+    --socket-dir "$socket_dir" --execution split --workers "$workers" "$@"

@@ -27,7 +27,7 @@ class QualityProfilePathTests(unittest.TestCase):
         self.assertEqual(self.module.validate_paths(self.profile, self.socket, self.repo), (self.profile, self.socket))
 
     def test_socket_in_owned_profile_avoids_long_checkout_path(self):
-        socket_root = Path('/var/tmp') / self.profile.name
+        socket_root = Path('/var/tmp') / f'kidsmap-task33-qa04-socket-{self.profile.name}'
         socket_root.mkdir()
         self.addCleanup(socket_root.rmdir)
         socket = socket_root / 'socket'
@@ -38,7 +38,7 @@ class QualityProfilePathTests(unittest.TestCase):
         )
 
     def test_socket_symlink_in_owned_profile_is_rejected(self):
-        socket_root = Path('/var/tmp') / self.profile.name
+        socket_root = Path('/var/tmp') / f'kidsmap-task33-qa04-socket-{self.profile.name}'
         socket_root.mkdir()
         self.addCleanup(socket_root.rmdir)
         socket = socket_root / 'socket'
