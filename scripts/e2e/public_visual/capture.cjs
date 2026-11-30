@@ -46,6 +46,10 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
       await page.locator('#km-mobile-drawer').waitFor({ state: 'visible' });
     }
+    // Freeze decorative CSS as well as the JS clock before layout is sampled.
+    await page.addStyleTag({
+      content: '*, *::before, *::after { animation: none !important; transition: none !important; }',
+    });
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all([...document.images].filter(img => img.getClientRects().length).map(async image => {
@@ -57,12 +61,16 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     const overflow = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       width: document.documentElement.scrollWidth,
+      height: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight,
+        document.body.offsetHeight, document.documentElement.offsetHeight, document.documentElement.clientHeight),
     }));
     assert(overflow.width <= overflow.viewport, `Horizontal overflow (${overflow.width} > ${overflow.viewport}px)`);
     const filename = `${name}${menu ? '-menu' : ''}-${width}.png`;
     await page.screenshot({
       path: path.join(output, filename), fullPage: !menu, animations: 'disabled',
       caret: 'hide', scale: 'css',
+      // Invisible off-canvas descendants can enlarge Playwright's full-page rectangle.
+      clip: menu ? undefined : { x: 0, y: 0, width, height: overflow.height },
     });
     assert.deepEqual([...failures], [], 'Browser console, exceptions and same-origin HTTP errors');
     console.log(`Captured ${filename}`);
@@ -76,7 +84,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
 async function main() {
   const [manifest, origin, output] = process.argv.slice(2);
   const fixture = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-  const browser = await chromium.launch({ headless: true, args: ['--disable-webgl'] });
+  const browser = await chromium.launch({ headless: true, args: ['--disable-webgl', '--disable-gpu', '--force-color-profile=srgb'] });
   try {
     for (const [name, route] of fixture.routes) {
       for (const width of [390, 1366]) {
