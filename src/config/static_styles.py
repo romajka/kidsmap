@@ -24,6 +24,9 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/afisha_home.css": HOME_AFISHA_STYLES,
         "css/pages/afisha.css": (*HOME_AFISHA_STYLES, "pages/afisha_routes.css"),
         "css/pages/afisha-calendar-bundle.css": ("pages/afisha-collections.css", "pages/afisha-calendar.css"),
+        "css/components/km_card_refine.css": (
+            "components/place_card_layout.css", "components/km_card_refinement.css", "components/km_card_fx.css",
+        ),
         "css/pages/place_poster.css": ("components/photo_stack.css", "pages/place_poster_content.css"),
         "css/pages/public_entities.css": ("components/public_detail_shared.css", "pages/public_entity_layout.css"),
     }

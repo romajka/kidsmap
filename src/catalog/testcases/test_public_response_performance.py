@@ -265,7 +265,6 @@ class PublicResponsePerformanceTests(TestCase):
     def test_place_card_styles_are_loaded_on_pages_that_use_the_cards(self):
         card_styles = (
             "/static/css/components/km_card_refine.css",
-            "/static/css/components/km_card_fx.css",
             "/static/css/components/km_card.css",
         )
         SiteSettings.objects.filter(pk=self.cfg.pk).update(
@@ -286,9 +285,15 @@ class PublicResponsePerformanceTests(TestCase):
                 for stylesheet in card_styles:
                     self.assertContains(response, stylesheet, count=1)
                 html = response.content.decode(response.charset)
-                self.assertLess(html.index(card_styles[0]), html.index(card_styles[1]))
-                self.assertLess(html.index(card_styles[1]), html.index("/static/css/motion.css"))
-                self.assertLess(html.index(styles), html.index(card_styles[2]))
+                self.assertNotContains(response, "/static/css/components/km_card_fx.css")
+                self.assertLess(html.index(card_styles[0]), html.index("/static/css/motion.css"))
+                self.assertLess(html.index(styles), html.index(card_styles[1]))
+
+        layout = Path(finders.find(card_styles[0].removeprefix("/static/"))).read_text(encoding="utf-8")
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        self.assertIn(".card.place-card .card-contact-toggle:hover", layout)
+        self.assertIn("--pc-perf", layout)
+        self.assertNotIn(".card.place-card .card-contact-toggle:hover", shared)
 
         for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
             with self.subTest(name=name):

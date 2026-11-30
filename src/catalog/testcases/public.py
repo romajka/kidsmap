@@ -1568,6 +1568,7 @@ class TestPublicPagesSmoke(TestCase):
                 "css/components/mappy.css", "css/components/mappy_home.css",
                 "css/pages/faq.css", "img/icon/public-card-symbols.svg",
                 "css/components/photo_stack.css", "css/pages/place_poster.css",
+                "css/components/km_card_refine.css",
                 "css/components/public_detail_shared.css", "css/pages/public_entities.css",
                 "css/components/km_controls.css", "css/components/km_native_fields.css",
                 "css/components/km_controls_ranges_bundle.css", "css/components/km_controls_catalog_bundle.css",
