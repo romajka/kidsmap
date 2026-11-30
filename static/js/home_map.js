@@ -73,7 +73,21 @@
     if (!dataEl) return [];
 
     try {
-      return JSON.parse(dataEl.textContent || "[]");
+      const points = JSON.parse(dataEl.textContent || "[]");
+      const iconData = document.getElementById("home-map-data-icons");
+      if (!iconData) return points;
+
+      const icons = JSON.parse(iconData.textContent);
+      function restoreIcon(row) {
+        if (Number.isInteger(row.category_icon_svg)) {
+          row.category_icon_svg = icons[row.category_icon_svg] ?? "";
+        }
+      }
+      for (const point of points) {
+        restoreIcon(point);
+        if (Array.isArray(point.members)) point.members.forEach(restoreIcon);
+      }
+      return points;
     } catch (_error) {
       return [];
     }

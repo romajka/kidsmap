@@ -22,14 +22,35 @@ _TAG_LINE_BREAKS = re.compile(r"""(?P<quoted>"[^"]*"|'[^']*')|[ \t]*(?:\r?\n[ \t
 
 
 @register.filter
-def map_points_json(points, element_id):
-    """Like ``json_script`` but without duplicate members and \\u-escaped letters
-    (Azerbaijani and Russian text stays as UTF-8): about half the bytes."""
-    data = json.dumps([compact_map_point(point) for point in (points or [])], cls=DjangoJSONEncoder,
-                      ensure_ascii=False, separators=(',', ':'))
+def compact_json_script(value, element_id):
+    """Embed compact UTF-8 JSON without allowing data to close its script tag."""
+    data = json.dumps(value, cls=DjangoJSONEncoder, ensure_ascii=False, separators=(',', ':'))
     for char, escaped in _SCRIPT_ESCAPES:
         data = data.replace(char, escaped)
     return format_html('<script id="{}" type="application/json">{}</script>', element_id, mark_safe(data))
+
+
+@register.filter
+def map_points_json(points, element_id):
+    """Embed map points with one copy of each category SVG."""
+    icons = {}
+
+    def share_icon(row):
+        icon = row.get('category_icon_svg')
+        return {**row, 'category_icon_svg': icons.setdefault(icon, len(icons))} if icon else row
+
+    packed = []
+    for point in points or ():
+        row = share_icon(compact_map_point(point))
+        members = row.get('members')
+        if members:
+            row = {**row, 'members': [share_icon(member) for member in members]}
+        packed.append(row)
+
+    data = compact_json_script(packed, element_id)
+    if not icons:
+        return data
+    return format_html('{}{}', data, compact_json_script(list(icons), f'{element_id}-icons'))
 
 
 @register.simple_tag

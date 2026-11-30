@@ -5,6 +5,46 @@ const {JSDOM}=require(process.env.KIDSMAP_JSDOM || '../../.tmp/phone-dom/node_mo
 const source=fs.readFileSync('static/js/home_map.js','utf8');
 const paging=fs.readFileSync('static/js/map_paging.js','utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
+
+test('initial map markers and venue members recover their SVGs', () => {
+  const dom = new JSDOM('', { runScripts: 'outside-only' });
+  const { window } = dom;
+  const art = '<svg data-icon="art"></svg>';
+  const music = '<svg data-icon="music"></svg>';
+  const points = window.document.createElement('script');
+  points.id = 'home-map-data';
+  points.type = 'application/json';
+  points.textContent = JSON.stringify([
+    { id: 1, category_code: 'ART', category_icon_svg: 0, members: [
+      { id: 1, category_code: 'ART' },
+      { id: 2, category_code: 'MUSIC', category_icon_svg: 1 },
+    ] },
+    { id: 3, category_icon_svg: 0 },
+    { id: 4, category_icon_svg: '' },
+    { id: 5, category_icon_svg: 9 },
+  ]);
+  const icons = window.document.createElement('script');
+  icons.id = 'home-map-data-icons';
+  icons.type = 'application/json';
+  icons.textContent = JSON.stringify([art, music]);
+  window.document.body.append(points, icons);
+  try {
+    window.eval(source.slice(source.indexOf('  function parsePlaces('), source.indexOf('  function businessCount(')));
+    const [venue, second, withoutIcon, missingIcon] = window.parsePlaces();
+    assert.equal(venue.category_icon_svg, art);
+    assert.equal(window.pointMembers(venue)[0].category_icon_svg, art);
+    assert.equal(window.pointMembers(venue)[1].category_icon_svg, music);
+    assert.equal(second.category_icon_svg, art);
+    assert.equal(withoutIcon.category_icon_svg, '');
+    assert.equal(missingIcon.category_icon_svg, '');
+    icons.remove();
+    points.textContent = JSON.stringify([{ id: 1, category_icon_svg: music }]);
+    assert.equal(window.parsePlaces()[0].category_icon_svg, music);
+  } finally {
+    window.close();
+  }
+});
+
 function member(id,name='Place '+id){return{id,name,url:'/ru/places/'+id+'/',image_url:'',price:'от 80 ₼ / месяц',age:'6–12 лет',category:'Sport',location:'Baku / Metro',content_language:'ru'};}
 function point(id,members=[member(id)]){return{...members[0],key:'place:'+id,lat:40.4+id/10000,lng:49.8,members};}
 function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc=""}={}){

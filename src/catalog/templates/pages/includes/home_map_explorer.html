@@ -112,7 +112,7 @@
   </div>
 
   {{ map_places|map_points_json:"home-map-data" }}
-  {{ home_map_page|json_script:"home-map-page" }}
-  {% if home_map_events %}{{ home_map_events|json_script:"home-map-events" }}{% endif %}
+  {{ home_map_page|compact_json_script:"home-map-page" }}
+  {% if home_map_events %}{{ home_map_events|compact_json_script:"home-map-events" }}{% endif %}
   {% include "catalog/includes/map_pagination.html" with map_kind="home" map_page=home_map_page %}
 </section>
