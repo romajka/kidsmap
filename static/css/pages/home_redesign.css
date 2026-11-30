@@ -1921,30 +1921,6 @@ body.page-home .home-search-autocomplete[hidden] {
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-body.page-home .hs-ac-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 16px 8px 18px;
-  border-bottom: 1px solid rgba(31, 41, 51, 0.06);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 750;
-  color: #64776a;
-}
-body.page-home .hs-ac-title {
-  color: var(--home-green);
-  font-weight: 750;
-}
-body.page-home .hs-ac-hint {
-  font-size: 11px;
-  font-weight: 500;
-  color: #91a798;
-  text-transform: none;
-  letter-spacing: normal;
-}
-
 body.page-home .hs-ac-list {
   list-style: none;
   margin: 0;
@@ -2459,16 +2435,6 @@ body.page-home :is(.home-discover-category,.home-redesign-primary,.home-redesign
   }
 
   /* Category trigger icon */
-  body.page-home .km-category-trigger-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: var(--radius-md, 12px);
-    background: rgba(19, 111, 56, 0.08);
-    flex-shrink: 0;
-  }
 
   /* Location tree trigger icon */
   body.page-home .km-tree-trigger-icon {
@@ -2698,8 +2664,6 @@ body.page-home :is(.home-discover-category,.home-redesign-primary,.home-redesign
   }
 
   /* Active tap scale micro-animations */
-  body.page-home .home-redesign-actions .home-redesign-primary:active,
-  body.page-home .home-redesign-actions .home-redesign-secondary:active,
   body.page-home .home-hero-stat.km-stat-card:active {
     transform: scale(0.975);
     transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
@@ -3445,11 +3409,6 @@ body.page-home .home-map-mobile-label { display: none; }
   body.page-home :is(.home-map-panel, .home-hero) .km-tree-trigger-icon { margin-right: 0; }
   body.page-home :is(.home-map-panel, .home-hero) :is(.km-tree-trigger-icon, .km-category-trigger-icon) { flex-shrink: 0; }
   body.page-home :is(.home-map-panel, .home-hero) .km-tree-trigger-icon svg { width: 16px; height: 16px; }
-  body.page-home :is(.home-map-panel, .home-hero) .km-category-trigger-icon { width: 16px; height: 16px; min-width: 16px; }
-  body.page-home :is(.home-map-panel, .home-hero) .km-category-trigger-icon > * { max-width: 16px; max-height: 16px; }
-  body.page-home :is(.home-map-panel, .home-hero) .km-category-trigger-icon .km-category-option-icon {
-    width: 20px; height: 20px; min-width: 20px; padding: 0; border-radius: var(--radius-sm, 8px);
-  }
   body.page-home :is(.home-map-panel, .home-hero) :is(.km-tree-trigger-text, .km-category-trigger-text) {
     white-space: normal; overflow-wrap: normal; word-break: normal; text-overflow: clip;
   }
@@ -3530,7 +3489,6 @@ body.page-home .home-hero-visual { margin-top: 12px; }
   body.page-home .home-hero-copy h1,
   body.page-home .home-hero-copy > p,
   body.page-home .home-hero-copy > .home-redesign-eyebrow,
-  body.page-home .home-hero-copy > .home-redesign-actions,
   body.page-home .home-hero-copy > .home-hero-stats { order: 0; }
   body.page-home .home-hero .home-hero-copy > p:not(.home-hero-eyebrow) { order: 0; margin-bottom: 0; }
   body.page-home .home-hero-stats { margin-top: 2px; padding: 6px 0; }

@@ -100,22 +100,12 @@
   align-items: start;
 }
 
-.detail-hero__media {
-  min-width: 0;
-  animation: detailRise .55s var(--detail-ease) both;
-}
-
 /* --------------------------------------------------------------- gallery */
 
 /* site.css ships a standalone .place-gallery skin (fixed height, 1080px cap,
    its own counter anchor). Those declarations survive into this page for every
    property the redesign does not restate, so the ones that fight the new layout
    are reset explicitly here. Scoped to .detail-page to win on specificity. */
-.detail-page .place-gallery {
-  max-width: none;
-  margin: 0;
-  display: block;
-}
 
 
 /* The 4:3 frame is driven by the slide image itself. Putting aspect-ratio on
@@ -279,35 +269,6 @@ a.public-place-org.detail-org-badge {
   font-weight: 700;
 }
 
-.detail-decision__line {
-  margin: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--detail-ink-muted);
-}
-
-.detail-decision__line strong {
-  color: var(--detail-ink);
-  font-weight: 600;
-}
-
-.detail-decision__ico {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  color: var(--brand-turf);
-  margin-top: 1px;
-}
-
-.detail-decision__ico svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 .detail-decision__ico--star { color: #c9a227; }
 
 .detail-fav-btn {
@@ -352,15 +313,6 @@ a.public-place-org.detail-org-badge {
   fill: currentColor;
 }
 
-.detail-decision__facts {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 16px 0;
-  border-top: 1px solid var(--tint-line-100);
-  border-bottom: 1px solid var(--tint-line-100);
-}
-
 .detail-decision__price {
   margin: 0;
   display: flex;
@@ -386,31 +338,6 @@ a.public-place-org.detail-org-badge {
   padding-bottom: 4px;
   font-size: 13.5px;
   color: var(--detail-ink-muted);
-}
-
-.detail-decision__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px 18px;
-}
-
-.detail-decision__cell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.detail-decision__cell-body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.detail-decision__cell-body strong {
-  font-size: 14.5px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
 }
 
 .detail-label {
@@ -477,26 +404,6 @@ a.public-place-org.detail-org-badge {
   font-size: 14px;
 }
 
-.detail-decision__lead {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--detail-ink-soft);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.detail-decision__more {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--brand-turf);
-}
-
 /* ------------------------------------------------------------ CTA buttons */
 
 .detail-cta {
@@ -524,7 +431,6 @@ a.public-place-org.detail-org-badge {
 .detail-contacts__row,
 .detail-contacts__row:hover,
 .detail-contacts__link,
-.detail-decision__more,
 .detail-card__action,
 .detail-sponsor-slot__link {
   text-decoration: none;
@@ -2633,10 +2539,6 @@ html:has(.detail-page) {
 
   .detail-decision {
     gap: 14px;
-  }
-
-  .detail-decision__grid {
-    grid-template-columns: 1fr;
   }
 
   .place-gallery__thumbs {

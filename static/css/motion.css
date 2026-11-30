@@ -142,7 +142,6 @@
 @media (pointer: coarse) {
   .like-btn::after,
   .km-back-button::after,
-  .place-gallery__nav::after,
   .menu-trigger::after {
     content: "";
     position: absolute;

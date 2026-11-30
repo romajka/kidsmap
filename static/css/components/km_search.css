@@ -411,10 +411,6 @@ html body .kms .kms-retry {
 
 /* ============ Home page panel (.hs-ac-*) — same tiles ============ */
 
-html body .home-search-autocomplete:not(#kms-a) .hs-ac-header {
-  display: none !important;
-}
-
 html body .home-search-autocomplete:not(#kms-a):not(#kms-b) {
   border: 1px solid rgba(22, 122, 63, 0.14) !important;
   border-radius: 22px !important;

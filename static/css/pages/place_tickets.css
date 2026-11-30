@@ -76,8 +76,6 @@ body.page-place_detail .detail-side .detail-decision__cta:not(#kd-a):not(#kd-b) 
   margin: 4px -20px 0 !important; padding: 18px 20px 4px !important; border-top: 2px dashed var(--tk-perf) !important;
 }
 body.page-place_detail .detail-side :is(.detail-decision__cell, .detail-decision__grid > *):not(#kd-a) { background: #fff !important; border-color: var(--tk-line) !important; }
-
-body.page-place_detail .detail-side .detail-decision__facts:not(#kd-a):not(#kd-b) { border-bottom: 0 !important; padding-bottom: 0 !important; }
 body.page-place_detail .detail-side > .detail-card:not(#kd-a):not(#kd-b) {
   border: 0 !important; border-radius: 22px !important; background: var(--tk-paper) !important; box-shadow: inset 0 0 0 1px var(--tk-line) !important;
 }

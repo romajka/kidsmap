@@ -218,7 +218,6 @@
 .page-place_list .catalog-empty-state { padding: 28px 20px !important; border-radius: var(--radius-xl, 24px) !important; }
 .page-place_list .catalog-empty-state p { max-width: 42ch !important; margin: 10px auto 18px !important; line-height: 1.55 !important; }
 .page-place_list .catalog-empty-state .empty-actions { margin-top: 0 !important; }
-.page-place_list .catalog-empty-state .empty-icon-glow { display: none !important; }
 @media (max-width: 640px) {
  .page-place_list .catalog-empty-state { padding: 22px 16px !important; }
  .page-place_list .catalog-empty-state h2 { font-size: 23px !important; }

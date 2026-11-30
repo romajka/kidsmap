@@ -248,91 +248,6 @@ body.page-home .home-hero-search-area .home-search {
 
 
 /* Keep the map action legible in every state, overriding historic hover layers. */
-body.page-home .home-hero .home-redesign-actions {
-  margin-top: 20px;
-  gap: 10px;
-}
-
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary,
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary:link,
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary:visited,
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary:hover,
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary:focus-visible,
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary:active {
-  min-height: 48px;
-  padding: 12px 18px;
-  background: var(--brand-turf, #136f38);
-  border: 1px solid var(--brand-turf, #136f38);
-  color: #fff;
-  box-shadow: none;
-  text-decoration: none;
-  transform: none;
-  filter: none;
-}
-
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary:hover,
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary:active {
-  background: var(--brand-spruce, #0d4924);
-  border-color: var(--brand-spruce, #0d4924);
-  color: #fff;
-}
-
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary > span,
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary .home-btn-icon,
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary:hover .home-btn-icon {
-  background: transparent;
-  color: inherit;
-  transform: none;
-}
-
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary .home-btn-icon svg {
-  stroke: currentColor;
-  transform: none;
-}
-
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary::before,
-body.page-home .home-hero .home-redesign-actions .home-redesign-primary::after {
-  content: none;
-  display: none;
-  animation: none;
-}
-
-body.page-home .home-hero .home-redesign-actions .home-redesign-secondary {
-  min-height: 48px;
-  padding: 12px 18px;
-  background: #fff;
-  border: 1px solid var(--home-green);
-  color: var(--home-green);
-  box-shadow: none;
-  text-decoration: none;
-  transform: none;
-}
-
-body.page-home .home-hero .home-redesign-actions > a {
-  justify-content: center;
-  height: auto;
-  border-radius: var(--radius-lg, 16px);
-  line-height: 1.35;
-  text-align: center;
-}
-
-body.page-home .home-hero .home-redesign-actions > a:focus-visible {
-  outline: 3px solid var(--home-green);
-  outline-offset: 4px;
-}
-
-body.page-home .home-hero .home-redesign-actions .home-redesign-secondary:hover {
-  background: #eef7f0;
-  text-decoration: none;
-}
-
-body.page-home .home-hero .home-redesign-actions .home-btn-icon {
-  display: inline-flex;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  background: transparent;
-}
 
 /* Inline #add-place used auto margins that shrink a flex child to its content. */
 body.page-home #add-place.home-owner-banner {
@@ -417,20 +332,6 @@ body.page-home #add-place.home-owner-banner {
     font-size: 13px;
   }
 
-  body.page-home .home-hero .home-redesign-actions {
-    margin-top: 14px;
-    gap: 8px;
-  }
-
-  body.page-home .home-hero .home-redesign-actions > a {
-    flex: 1 1 auto;
-    font-size: 13px;
-  }
-
-  body.page-home .home-hero .home-redesign-actions .home-redesign-primary {
-    padding-inline: 12px;
-  }
-
 
 
 
@@ -481,33 +382,6 @@ body.page-home #add-place.home-owner-banner {
 }
 
 /* Keep both destinations in one compact row before the mobile search. */
-@media (max-width: 620px) {
-  body.page-home .home-hero .home-redesign-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-  }
-
-  body.page-home .home-hero .home-hero-copy .home-redesign-actions > :is(.home-redesign-primary, .home-redesign-secondary) {
-    width: 100%;
-    min-width: 0;
-    min-height: 52px;
-    padding: 10px 8px;
-    box-sizing: border-box;
-    white-space: normal;
-  }
-
-  body.page-home .home-hero .home-redesign-actions > a:only-child {
-    grid-column: 1 / -1;
-  }
-
-  body.page-home .home-hero .home-redesign-actions > a > span:not(.home-btn-icon) {
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: normal;
-  }
-}
 
 /* Desktop counterpart of the playful mobile photo frames. Keep the collage
    stationary so rounded corners move without scaling or clipping the photo. */
@@ -527,8 +401,6 @@ body.page-home .home-search-autocomplete {
   width: 100%; box-sizing: border-box;
   max-height: min(400px, 55dvh, var(--suggestions-available-height, 400px));
 }
-body.page-home .hs-ac-header { display: block; padding: 10px 14px; }
-body.page-home .hs-ac-hint { display: block; margin-top: 4px; }
 body.page-home .hs-ac-list {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: max-content; align-content: start;
@@ -562,7 +434,6 @@ body.page-home .hs-ac-item-price {
   padding: 0; background: transparent; border: 0; color: #64736b;
   font-size: 11px; font-weight: 500; white-space: normal;
 }
-body.page-home .hs-ac-header,
 body.page-home .hs-ac-footer { flex: none; }
 body.page-home .hs-ac-show-all-btn { min-height: 44px; }
 @media (min-width: 768px) {

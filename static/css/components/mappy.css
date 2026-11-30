@@ -401,11 +401,6 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
     margin-top: 4px;
     margin-bottom: 8px;
   }
-  body.page-home .home-hero-grid .home-hero-copy > .home-redesign-actions {
-    order: 5;
-    margin: 0;
-    gap: 8px;
-  }
   body.page-home .home-hero-grid > .home-hero-search-area {
     order: 6;
     margin-top: 8px;
@@ -722,7 +717,6 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
   }
   body.page-home .home-hero-grid .home-hero-visual > .home-hero-slider { order: 4; }
   body.page-home .home-hero-grid .home-hero-copy > .mappy-helper { order: 5; }
-  body.page-home .home-hero-grid .home-hero-copy > .home-redesign-actions { order: 6; }
 }
 
 /* Mobile introduction: search and a compact companion, then useful content. */

@@ -83,7 +83,6 @@ body.page-home .km-age-select.is-open .km-age-trigger::after {
 @keyframes hero-refine-enter { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
  body.page-home :is(.home-hero, .home-map-explorer) :is(.home-search-refine,.home-search-refine *,.home-redesign-actions,.home-redesign-actions *) { animation: none !important; transition: none !important; }
- body.page-home :is(.home-hero, .home-map-explorer) .home-redesign-actions > a:hover { transform: none; }
 }
 
 /* ============================================================
