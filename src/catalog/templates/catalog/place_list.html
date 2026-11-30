@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static catalog_i18n l10n kidsmap_map %}
+{% load i18n static catalog_i18n l10n kidsmap_map catalog_pagination %}
 
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
@@ -12,9 +12,10 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261117_sleep" />
-  <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}?v=20261123_sort_layout" />
+  <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}?v=20261130_pagination" />
   {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_polish.css' %}?v=20261106_card_height" />{% endif %}
   {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_layout.css' %}?v=20261120_mobile_cards" />{% endif %}
+  {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
 {% block content %}{% filter compact_catalog_layout %}
@@ -1063,49 +1064,7 @@
     </section>
   {% endif %}
 
-  {% if page_obj.paginator.num_pages > 1 %}
-    <nav class="catalog-pagination-wrap" aria-label="{% trans 'Пагинация' %}">
-      <div class="catalog-pagination-bar">
-        {% if page_obj.has_previous %}
-          <a class="catalog-pag-btn catalog-pag-nav" href="{% if page_obj.previous_page_number == 1 %}{{ request.path }}{% if query_without_page %}?{{ query_without_page }}{% endif %}{% else %}?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ page_obj.previous_page_number }}{% endif %}" aria-label="{% if language == 'az' %}Əvvəlki səhifə{% elif language == 'en' %}Previous page{% else %}Предыдущая страница{% endif %}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            <span class="catalog-pag-nav-text">{% if language == 'az' %}Geri{% elif language == 'en' %}Back{% else %}Назад{% endif %}</span>
-          </a>
-        {% else %}
-          <span class="catalog-pag-btn catalog-pag-nav is-disabled" aria-disabled="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            <span class="catalog-pag-nav-text">{% if language == 'az' %}Geri{% elif language == 'en' %}Back{% else %}Назад{% endif %}</span>
-          </span>
-        {% endif %}
-
-        <div class="catalog-pag-numbers">
-          {% for num in page_obj.paginator.page_range %}
-            {% if num == page_obj.number %}
-              <span class="catalog-pag-num is-active" aria-current="page">{{ num }}</span>
-            {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
-              <a class="catalog-pag-num" href="{% if num == 1 %}{{ request.path }}{% if query_without_page %}?{{ query_without_page }}{% endif %}{% else %}?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ num }}{% endif %}">{{ num }}</a>
-            {% elif num == 1 or num == page_obj.paginator.num_pages %}
-              <a class="catalog-pag-num" href="{% if num == 1 %}{{ request.path }}{% if query_without_page %}?{{ query_without_page }}{% endif %}{% else %}?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ num }}{% endif %}">{{ num }}</a>
-            {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
-              <span class="catalog-pag-dots" aria-hidden="true">…</span>
-            {% endif %}
-          {% endfor %}
-        </div>
-
-        {% if page_obj.has_next %}
-          <a class="catalog-pag-btn catalog-pag-nav" href="?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ page_obj.next_page_number }}" aria-label="{% if language == 'az' %}Növbəti səhifə{% elif language == 'en' %}Next page{% else %}Следующая страница{% endif %}">
-            <span class="catalog-pag-nav-text">{% if language == 'az' %}İrəli{% elif language == 'en' %}Next{% else %}Вперед{% endif %}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        {% else %}
-          <span class="catalog-pag-btn catalog-pag-nav is-disabled" aria-disabled="true">
-            <span class="catalog-pag-nav-text">{% if language == 'az' %}İrəli{% elif language == 'en' %}Next{% else %}Вперед{% endif %}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </span>
-        {% endif %}
-      </div>
-    </nav>
-  {% endif %}
+  {% catalog_pagination page_obj query=query_without_page first_page="clean" %}
 
   {% include "catalog/includes/catalog_expansion_banner.html" with language=language %}
 

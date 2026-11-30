@@ -701,6 +701,18 @@
   }
 }
 
+.add-place-hero__actions > a,
+.add-place-cta-actions > a {
+  min-width: 0;
+  max-width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+:is(.add-place-hero__actions, .add-place-cta-actions) .material-symbols-rounded {
+  flex: none;
+}
+
 @media (max-width: 600px) {
   .page-add_place .site-shell,
   .page-for_business .site-shell {
@@ -713,7 +725,8 @@
   }
 
   .add-place-hero__content {
-    max-width: 100%;
+    width: 100%;
+    min-width: 0;
     padding: 20px 16px;
   }
 
@@ -731,7 +744,6 @@
     gap: 6px;
     font-size: 14px;
     justify-content: center;
-    white-space: nowrap;
   }
 
   .add-place-stats-grid {
@@ -824,7 +836,6 @@
     gap: 6px;
     font-size: 14px;
     justify-content: center;
-    white-space: nowrap;
   }
 }
 

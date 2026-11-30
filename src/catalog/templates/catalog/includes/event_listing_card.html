@@ -69,7 +69,7 @@
         {% include 'catalog/includes/event_registration.html' with registration_class='km-ev-btn km-ev-btn--primary' %}
         <a class="km-ev-btn km-ev-btn--ghost" href="{{ event.get_absolute_url }}">{% if language == 'az' %}Ətraflı{% elif language == 'en' %}Details{% else %}Подробнее{% endif %}</a>
       {% else %}
-        <a class="km-ev-btn km-ev-btn--primary" href="{{ event.get_absolute_url }}"><span>{% if language == 'az' %}Ətraflı{% elif language == 'en' %}Details{% else %}Подробнее{% endif %}</span><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+        <a class="km-ev-btn km-ev-btn--primary" href="{{ event.get_absolute_url }}">{% if language == 'az' %}Ətraflı{% elif language == 'en' %}Details{% else %}Подробнее{% endif %}</a>
       {% endif %}
       <a class="km-ev-btn km-ev-btn--ghost km-ev-btn--reviews" data-event-reviews="{{ event.pk }}" href="{{ event.get_absolute_url }}#event-reviews">{% if language == 'az' %}Rəylər{% elif language == 'en' %}Reviews{% else %}Отзывы{% endif %}</a>
     </div>

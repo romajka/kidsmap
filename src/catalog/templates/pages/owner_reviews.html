@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static catalog_i18n %}
+{% load i18n static catalog_i18n catalog_pagination %}
 {% get_current_language as CURRENT_LANGUAGE %}
 
 {% block title %}
@@ -15,6 +15,7 @@
 
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}?v=20261120_review_inbox" />
+  {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
 {% block content %}
@@ -54,7 +55,7 @@
               <p class="account-review-empty">{% if unanswered %}{% if CURRENT_LANGUAGE == "az" %}Cavabsız rəy yoxdur.{% elif CURRENT_LANGUAGE == "en" %}No unanswered reviews.{% else %}Отзывов без ответа нет.{% endif %}{% else %}{% if CURRENT_LANGUAGE == "az" %}Kartlarınıza hələ rəy yazılmayıb.{% elif CURRENT_LANGUAGE == "en" %}Your listings have no published reviews yet.{% else %}У ваших карточек пока нет опубликованных отзывов.{% endif %}{% endif %}</p>
             {% endfor %}
           </div>
-          {% include "pages/includes/account_review_pagination.html" with page=owner_reviews query_key="page" section="incoming-reviews" %}
+          {% catalog_pagination owner_reviews anchor="incoming-reviews" labelledby="inbox-heading" %}
         </section>
       {% endif %}
       <section class="account-card-box account-review-section" id="written-reviews" aria-labelledby="written-heading">
@@ -66,7 +67,7 @@
             <p class="account-review-empty">{% if CURRENT_LANGUAGE == "az" %}Hələ rəy yazmamısınız.{% elif CURRENT_LANGUAGE == "en" %}You haven’t written any reviews yet.{% else %}Вы пока не оставили отзывов.{% endif %}</p>
           {% endfor %}
         </div>
-        {% include "pages/includes/account_review_pagination.html" with page=user_written_reviews query_key="written_page" section="written-reviews" %}
+        {% catalog_pagination user_written_reviews page_key="written_page" anchor="written-reviews" labelledby="written-heading" %}
       </section>
     </section>
   </div>

@@ -420,7 +420,6 @@ class PlaceController:
         from catalog.services.event_languages import choices as event_language_choices
         return {
             "events_when": events_when,
-            "event_page_numbers": paginator.get_elided_page_range(page_obj.number, on_each_side=1, on_ends=1),
             "events_quick_stats": build_event_quick_stats(now=now),
             "events": events,
             "event_groups": event_groups,

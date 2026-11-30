@@ -210,12 +210,14 @@
   color: white;
   text-decoration: none;
   font-weight: 750;
+  line-height: 1.25;
   white-space: normal;
+  overflow-wrap: normal;
   text-align: center;
   box-shadow: none;
 }
 .event-registration-btn:hover { background: var(--brand-turf); color: white; }
-.event-registration-btn .material-symbols-rounded { font-size: 21px; }
+.event-registration-btn .material-symbols-rounded { flex: none; font-size: 21px; }
 .event-body {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(260px, .92fr);
@@ -795,10 +797,10 @@
 .event-reviews__btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 18px;
   border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px #d9e5dc;
-  color: var(--poster-ink); font-weight: 750; text-decoration: none;
+  color: var(--poster-ink); font-weight: 750; text-decoration: none; text-align: center; overflow-wrap: normal;
   transition: box-shadow .2s, transform .2s, background .2s;
 }
-.event-reviews__btn .material-symbols-rounded { font-size: 1.15rem; }
+.event-reviews__btn .material-symbols-rounded { flex: none; font-size: 1.15rem; }
 .event-reviews__btn:hover { box-shadow: inset 0 0 0 2px var(--poster-ink); transform: translateY(-1px); }
 .event-reviews__btn--primary { background: var(--poster-ink); color: var(--poster-cream); box-shadow: none; }
 .event-reviews__btn--primary:hover { background: var(--brand-turf, #1f8a4c); color: #fff; box-shadow: none; }
@@ -809,6 +811,10 @@
   .km-rv__head { margin-inline: -16px; padding-inline: 16px; gap: 10px; }
   .km-rv__rating span[aria-hidden="true"]:last-child { display: none; }
   .event-reviews__actions .event-reviews__btn { flex: 1 1 100%; }
+  .event-reviews__empty { --tk-x: 54px; }
+  .event-reviews__empty > .material-symbols-rounded { width: 36px; height: 36px; font-size: 1.1rem; }
+  .event-reviews__empty > div { padding-inline: 12px; }
+  .event-reviews__empty .event-reviews__btn { padding: 6px 8px; }
 }
 
 /* one gallery photo: a polaroid, tilted a touch like the poster above */

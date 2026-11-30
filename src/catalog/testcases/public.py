@@ -213,21 +213,21 @@ class TestPublicPagesSmoke(TestCase):
                 "Əsas yerləşdirmə pulsuzdur",
                 "Foto, ünvan, əlaqə məlumatları, iş qrafiki və qiyməti olan kart yaradın.",
                 "Məkan əlavə et",
-                "Mövcud kartı tap",
+                "Kartı tap",
                 "Moderasiya nəyi yoxlayır",
             ),
             "/ru/add-place/": (
                 "Базовое размещение бесплатно",
                 "Создайте карточку с фото, адресом, контактами, расписанием и ценой.",
                 "Добавить место",
-                "Найти существующую карточку",
+                "Найти карточку",
                 "Что проверяет модерация",
             ),
             "/en/add-place/": (
                 "Basic listing is free",
                 "Create a listing with photos, address, contacts, schedule and price.",
                 "Add a place",
-                "Find an existing listing",
+                "Find a listing",
                 "What moderation checks",
             ),
         }
@@ -3331,6 +3331,24 @@ class PublicLanguageConsistencyTests(TestCase):
 
         self.assertContains(response, 'class="reviews-list detail-reviews-list"', html=False)
         self.assertNotContains(response, 'class="detail-reviews-panel"', html=False)
+
+    def test_home_join_block_uses_the_page_language(self):
+        site_settings = SiteSettings.get_solo()
+        site_settings.specialists_section_enabled = True
+        site_settings.save(update_fields=["specialists_section_enabled"])
+        checks = (
+            ("/", "~5 dəqiqə", "Məkanınızı əlavə edin", "KidsMap tərəfindən yoxlanılıb", "Mütəxəssis profili yaradın"),
+            ("/ru/", "~5 мин", "Добавить свое место", "Проверен KidsMap", "Создать анкету специалиста"),
+            ("/en/", "~5 min", "Add your place", "Verified by KidsMap", "Create a specialist profile"),
+        )
+        for path, duration, place_cta, verified, specialist_cta in checks:
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                section = response.content.decode().split('id="add-place"', 1)[1].split("</section>", 1)[0]
+                self.assertIn(f'<strong class="home-join__stat-val">{duration}</strong>', section)
+                for label in (place_cta, verified, specialist_cta):
+                    self.assertIn(label, section)
 
     def test_home_how_it_works_block_uses_one_language_only(self):
         checks = (

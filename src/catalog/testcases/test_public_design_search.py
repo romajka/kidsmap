@@ -16,14 +16,14 @@ class SearchControlParser(HTMLParser):
 
 
 class HomeDesignSearchFallbackTests(TestCase):
-    def test_empty_map_keeps_one_native_catalog_search_without_dead_map_controls(self):
+    def test_empty_map_offers_catalog_link_without_map_controls(self):
         for prefix in ('/', '/ru/', '/en/'):
             with self.subTest(prefix=prefix):
                 response = self.client.get(prefix)
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.context['map_places'], [])
-                self.assertContains(response, 'id="home-hero-search-input"', count=1)
-                self.assertContains(response, 'method="get" action="'+prefix+'catalog/"')
+                self.assertNotContains(response, 'data-home-map-filter-form')
+                self.assertContains(response, 'class="home-hero-map-link" href="'+prefix+'catalog/"')
                 parser = SearchControlParser()
                 parser.feed(response.content.decode(response.charset))
                 for attrs in parser.elements:
@@ -37,7 +37,7 @@ class HomeDesignSearchFallbackTests(TestCase):
         response = self.client.get('/ru/')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['map_places'], [])
-        self.assertContains(response, 'method="get" action="/ru/catalog/"')
+        self.assertContains(response, 'class="home-hero-map-link" href="/ru/catalog/"')
         result = self.client.get('/ru/catalog/', {'q':'No pin design fixture'}, follow=True)
         self.assertEqual(result.status_code, 200)
         self.assertContains(result, 'No pin design fixture')

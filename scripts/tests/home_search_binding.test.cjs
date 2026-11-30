@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const {test} = require('node:test');
 
-// The map provider mounts after the hero form is usable. Rebinding must update
+// The map provider mounts after the map form is usable. Rebinding must update
 // the live destination without keeping two submit handlers or the old callback.
 test('late provider binding keeps one submit handler and uses the new provider', () => {
   const source = fs.readFileSync('static/js/home_map.js', 'utf8');
@@ -13,8 +13,8 @@ test('late provider binding keeps one submit handler and uses the new provider',
   const applied = [];
   const context = {
     document:{querySelector:()=>form},
-    getDistrictOptions:()=>[], getAgeInput:()=>null, getAgeButtons:()=>[],
-    initHomeSearchAutocomplete:()=>{}, scrollToMap:()=>{},
+    bindHomeMapCategory:()=>null, readHomeMapForm:()=>new URLSearchParams(),
+    window:{clearTimeout(){}}, initHomeSearchAutocomplete:()=>{},
   };
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('  function bindFilterListeners('),
