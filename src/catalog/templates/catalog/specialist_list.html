@@ -23,7 +23,7 @@
 <div class="km-specialists-page km-specialists-catalog{% if not page_obj.paginator.count %} is-empty{% endif %}">
   {% if collection or selected.specialization %}
     <div class="sp-desktop-breadcrumbs">{% include "catalog/includes/breadcrumbs.html" with items=specialist_breadcrumb_items %}</div>
-    <nav class="sp-directory-back" aria-label="{% trans 'Хлебные крошки' %}"><a href="{% url 'specialist_list' %}"><span aria-hidden="true">←</span> {% if language == 'az' %}Bütün mütəxəssislər{% elif language == 'en' %}All specialists{% else %}Все специалисты{% endif %}</a></nav>
+    <nav class="sp-directory-back" aria-label="{% trans 'Хлебные крошки' %}"><a href="{% url 'specialist_list' %}"><span aria-hidden="true">←</span> {% translate "Все специалисты" context "Specialist list" %}</a></nav>
   {% elif request.GET %}
     {% include "catalog/includes/breadcrumbs.html" with items=specialist_breadcrumb_items only %}
   {% else %}
@@ -34,30 +34,30 @@
     <div class="sp-directory-title-row">
       <h1 id="sp-directory-title">{{ directory_heading }}</h1>
       <a class="sp-directory-add" href="{% url 'specialist_landing' %}">
-        <span class="material-symbols-rounded" aria-hidden="true">person_add</span>{% if language == 'az' %}Müəllim və mütəxəssislər üçün{% elif language == 'en' %}For teachers and specialists{% else %}Для педагогов и специалистов{% endif %}
+        <span class="material-symbols-rounded" aria-hidden="true">person_add</span>{% translate "Для педагогов и специалистов" context "Specialist list" %}
       </a>
     </div>
     {% if directory_intro %}<p class="sp-directory-intro">{{ directory_intro }}</p>{% endif %}
     <form method="get" class="sp-directory-search" id="specialists-hero-search-form" action="{% url 'specialist_list' %}" role="search">
       <span class="material-symbols-rounded" aria-hidden="true">search</span>
-      <label class="visually-hidden" for="specialists-hero-search-input">{% if language == 'az' %}Ad və ya fənn{% elif language == 'en' %}Name or subject{% else %}Имя или предмет{% endif %}</label>
-      <input id="specialists-hero-search-input" name="q" type="search" value="{{ selected.q }}" data-search-input placeholder="{% if language == 'az' %}Ad və ya fənn{% elif language == 'en' %}Name or subject{% else %}Имя или предмет{% endif %}">
-      <button class="sp-search-clear" type="button" data-search-clear data-search-target="specialists-hero-search-input" aria-label="{% if language == 'az' %}Axtarışı təmizlə{% elif language == 'en' %}Clear search{% else %}Очистить поиск{% endif %}"{% if not selected.q %} hidden{% endif %}>×</button>
+      <label class="visually-hidden" for="specialists-hero-search-input">{% translate "Имя или предмет" context "Specialist list" %}</label>
+      <input id="specialists-hero-search-input" name="q" type="search" value="{{ selected.q }}" data-search-input placeholder="{% translate "Имя или предмет" context "Specialist list" %}">
+      <button class="sp-search-clear" type="button" data-search-clear data-search-target="specialists-hero-search-input" aria-label="{% translate "Очистить поиск" context "Specialist list" %}"{% if not selected.q %} hidden{% endif %}>×</button>
       {% for key, val in selected.items %}{% if key != 'q' and key != 'sort' and val %}<input type="hidden" name="{{ key }}" value="{{ val }}">{% endif %}{% endfor %}
       {% for code in selected_formats %}<input type="hidden" name="format" value="{{ code }}">{% endfor %}
       {% if selected.sort and selected.sort != 'new' %}<input type="hidden" name="sort" value="{{ selected.sort }}">{% endif %}
-      <button type="submit">{% if language == 'az' %}Axtar{% elif language == 'en' %}Search{% else %}Найти{% endif %}</button>
+      <button type="submit">{% translate "Найти" context "Specialist list" %}</button>
     </form>
     {% if available_subjects or all_tutors_url or has_other_directions %}
-    <nav class="km-subject-discovery" aria-label="{% if language == 'az' %}İstiqamətlər{% elif language == 'en' %}Browse specialties{% else %}Выбрать направление{% endif %}">
-      {% if primary_school.count %}<a class="sp-quick km-subject-quick-link" data-primary-school-link href="{{ primary_school.url }}"{% if primary_school.is_active %} aria-current="true"{% endif %}>{% if language == 'az' %}İbtidai sinif{% elif language == 'en' %}Primary school{% else %}Начальная школа{% endif %}</a>{% endif %}
-      {% if all_tutors_url %}<a class="sp-quick km-subject-quick-link" href="{{ all_tutors_url }}"{% if selected.specialization == 'tutor' and not selected.subject %} aria-current="true"{% endif %}>{% if language == 'az' %}Bütün repetitorlar{% elif language == 'en' %}All tutors{% else %}Все репетиторы{% endif %}</a>{% endif %}
+    <nav class="km-subject-discovery" aria-label="{% translate "Выбрать направление" context "Specialist list" %}">
+      {% if primary_school.count %}<a class="sp-quick km-subject-quick-link" data-primary-school-link href="{{ primary_school.url }}"{% if primary_school.is_active %} aria-current="true"{% endif %}>{% translate "Начальная школа" context "Specialist list" %}</a>{% endif %}
+      {% if all_tutors_url %}<a class="sp-quick km-subject-quick-link" href="{{ all_tutors_url }}"{% if selected.specialization == 'tutor' and not selected.subject %} aria-current="true"{% endif %}>{% translate "Все репетиторы" context "Specialist list" %}</a>{% endif %}
       {% for item in available_subjects|slice:':2' %}<a class="sp-quick sp-quick--subject km-subject-quick-link" href="{{ item.url }}"{% if selected.subject == item.value %} aria-current="true"{% endif %}>{{ item.label }}</a>{% endfor %}
       {% if has_other_directions or available_subjects|length > 2 %}
       <details class="km-other-specialists sp-specialties" id="specialist-categories"{% if selected.specialization and selected.specialization != 'tutor' and selected.specialization != 'primary_teacher' %} data-selected-other open{% endif %}>
-        <summary aria-label="{% if language == 'az' %}Bütün istiqamətlər{% elif language == 'en' %}All specialties{% else %}Все направления{% endif %}"><span class="sp-all-label">{% if language == 'az' %}Bütün istiqamətlər{% elif language == 'en' %}All specialties{% else %}Все направления{% endif %}</span><span class="sp-more-label">{% if language == 'az' %}Digər{% elif language == 'en' %}More{% else %}Ещё{% endif %}</span><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+        <summary aria-label="{% translate "Все направления" context "Specialist list" %}"><span class="sp-all-label">{% translate "Все направления" context "Specialist list" %}</span><span class="sp-more-label">{% translate "Ещё" context "Specialist list" %}</span><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
         <div class="sp-specialties-menu">
-          <a href="{{ all_specializations_url }}">{% if language == 'az' %}Bütün mütəxəssislər{% elif language == 'en' %}All specialists{% else %}Все специалисты{% endif %}</a>
+          <a href="{{ all_specializations_url }}">{% translate "Все специалисты" context "Specialist list" %}</a>
           {% for item in available_subjects %}<a class="km-subject-quick-link" href="{{ item.url }}"{% if selected.subject == item.value %} aria-current="true"{% endif %}>{{ item.label }}</a>{% endfor %}
           {% for chip in specialization_chips %}{% if chip.value != 'tutor' %}<a class="km-subject-quick-link" href="{{ chip.url }}" data-spec-chip="{{ chip.value }}"{% if chip.is_active %} aria-current="true"{% endif %}>{% include "catalog/includes/specialization_icon.html" with code=chip.value only %}{{ chip.label }}</a>{% endif %}{% endfor %}
         </div>
@@ -67,7 +67,7 @@
     {% endif %}
     {% if popular_collections %}
       <nav class="sp-directory-collections" aria-labelledby="sp-collections-title">
-        <h2 id="sp-collections-title">{% if language == 'az' %}Hazır seçimlər{% elif language == 'en' %}Browse by topic{% else %}Подборки специалистов{% endif %}</h2>
+        <h2 id="sp-collections-title">{% translate "Подборки специалистов" context "Specialist list" %}</h2>
         <ul>
           {% for item in popular_collections %}
             <li><a href="{{ item.url }}">{{ item.title }}<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a></li>
@@ -82,17 +82,17 @@
   <div class="km-specialists-layout">
 
     <!-- Filters Sidebar / Mobile Bottom Sheet -->
-    <aside class="km-filters-panel" id="km-specialists-filters" aria-label="{% if language == 'az' %}Filtrlər{% elif language == 'en' %}Filters{% else %}Фильтры{% endif %}">
+    <aside class="km-filters-panel" id="km-specialists-filters" aria-label="{% translate "Фильтры" context "Specialist list" %}">
       <form method="get" id="filters-form" action="{{ directory_url }}">
         <div class="km-filter-title">
-          <h2><span class="material-symbols-rounded" aria-hidden="true">tune</span> {% if language == "az" %}Filtrlər{% elif language == "en" %}Filters{% else %}Фильтры{% endif %}</h2>
+          <h2><span class="material-symbols-rounded" aria-hidden="true">tune</span> {% translate "Фильтры" context "Specialist list" %}</h2>
           <div class="km-filter-title-actions">
             {% if active_filter_chips %}
               <a href="{{ reset_filters_url }}" class="km-filter-head-reset">
-                {% if language == "az" %}Sıfırla{% elif language == "en" %}Reset{% else %}Сбросить{% endif %}
+                {% translate "Сбросить" context "Specialist list" %}
               </a>
             {% endif %}
-            <button type="button" class="km-filter-close" data-km-filter-close aria-label="{% if language == 'az' %}Bağla{% elif language == 'en' %}Close{% else %}Закрыть{% endif %}">
+            <button type="button" class="km-filter-close" data-km-filter-close aria-label="{% translate "Закрыть" context "Specialist list" %}">
               <span class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
@@ -103,23 +103,23 @@
 
         <!-- Specialization (Custom Select) -->
         <div class="km-filter-group" data-spec-custom-select-wrap>
-          <label id="spec-select-label" for="filter-specialization"><span class="material-symbols-rounded" aria-hidden="true">school</span> {% if language == "az" %}Fəaliyyət istiqaməti{% elif language == "en" %}Activity direction{% else %}Направление деятельности{% endif %}</label>
+          <label id="spec-select-label" for="filter-specialization"><span class="material-symbols-rounded" aria-hidden="true">school</span> {% translate "Направление деятельности" context "Specialist list" %}</label>
           <select name="specialization" id="filter-specialization" class="km-filter-select" data-km-select>
-            <option value="">{% if language == "az" %}Bütün istiqamətlər{% elif language == "en" %}All directions{% else %}Все направления{% endif %}</option>
+            <option value="">{% translate "Все направления" context "Specialist direction select" %}</option>
             {% for spec in filter_options.specializations %}<option value="{{ spec.value }}"{% if selected.specialization == spec.value %} selected{% endif %}>{{ spec.label }}{% if spec.count %} ({{ spec.count }}){% endif %}</option>{% endfor %}
           </select>
         </div>
 
         <div class="km-filter-group km-subject-filter">
-          <label for="filter-subject"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span> {% if language == 'az' %}Fənn{% elif language == 'en' %}Subject{% else %}Предмет{% endif %}</label>
+          <label for="filter-subject"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span> {% translate "Предмет" context "Specialist list" %}</label>
           <select name="subject" id="filter-subject" class="km-filter-select" data-km-select>
-            <option value="">{% if language == 'az' %}Bütün fənlər{% elif language == 'en' %}All subjects{% else %}Все предметы{% endif %}</option>
+            <option value="">{% translate "Все предметы" context "Specialist list" %}</option>
             {% for item in subject_options %}<option value="{{ item.value }}" {% if selected.subject == item.value %}selected{% endif %}>{{ item.label }} ({{ item.count }})</option>{% endfor %}
           </select>
         </div>
 
         <fieldset class="km-filter-group km-format-checks">
-          <legend class="km-filter-label">{% if language == "az" %}Qəbul formatı{% elif language == "en" %}Session format{% else %}Формат занятий{% endif %}</legend>
+          <legend class="km-filter-label">{% translate "Формат занятий" context "Specialist list" %}</legend>
           <div class="km-format-chips">
             {% for code, label in format_choices %}
               <label class="km-format-chip"><input type="checkbox" name="format" value="{{ code }}"{% if code in selected_formats %} checked{% endif %}><span class="km-format-chip__icon material-symbols-rounded" aria-hidden="true">{% if code == 'online' %}videocam{% elif code == 'visit' %}home{% else %}meeting_room{% endif %}</span><span>{{ label }}</span><span class="km-format-chip__tick material-symbols-rounded" aria-hidden="true">check</span></label>
@@ -130,24 +130,24 @@
 
         <!-- City / Region (Custom Select) -->
         <div class="km-filter-group" id="location-filters-container"{% if online_only %} hidden{% endif %} data-spec-custom-select-wrap>
-          <label id="region-select-label" for="filter-region"><span class="material-symbols-rounded" aria-hidden="true">location_on</span> {% if language == "az" %}Şəhər / Region{% elif language == "en" %}City / Region{% else %}Город / Регион{% endif %}</label>
+          <label id="region-select-label" for="filter-region"><span class="material-symbols-rounded" aria-hidden="true">location_on</span> {% translate "Город / Регион" context "Specialist list" %}</label>
           <select name="region" id="filter-region" class="km-filter-select" data-km-select>
-            <option value="">{% if language == "az" %}Bütün regionlar{% elif language == "en" %}All regions{% else %}Все регионы{% endif %}</option>
+            <option value="">{% translate "Все регионы" context "Specialist list" %}</option>
             {% for reg in filter_options.regions %}<option value="{{ reg.value }}"{% if selected.region == reg.value %} selected{% endif %}>{{ reg.label }}{% if reg.count %} ({{ reg.count }}){% endif %}</option>{% endfor %}
           </select>
         </div>
 
         <div class="km-filter-group" data-specialist-district{% if online_only %} hidden{% endif %}>
-          <label for="filter-district">{% if language == 'az' %}Rayon{% elif language == 'en' %}District{% else %}Район{% endif %}</label>
+          <label for="filter-district">{% translate "Район" context "Specialist list" %}</label>
           <select class="km-filter-select" name="district" id="filter-district" data-km-select>
-            <option value="">{% if language == 'az' %}Bütün rayonlar{% elif language == 'en' %}All districts{% else %}Все районы{% endif %}</option>
+            <option value="">{% translate "Все районы" context "Specialist list" %}</option>
             {% for item in filter_options.districts %}<option data-region="{{ item.region }}" value="{{ item.value }}"{% if item.value == selected.district %} selected{% endif %}>{{ item.label }}{% if item.count %} ({{ item.count }}){% endif %}</option>{% endfor %}
           </select>
         </div>
         <div class="km-filter-group" data-specialist-metro{% if not office_allowed or selected.region and selected.region != 'baku' %} hidden{% endif %}>
-          <label for="filter-metro">{% if language == 'az' %}Qəbul yerinə yaxın metro{% elif language == 'en' %}Metro near the specialist{% else %}Метро рядом с местом приёма{% endif %}</label>
+          <label for="filter-metro">{% translate "Метро рядом с местом приёма" context "Specialist list" %}</label>
           <select class="km-filter-select" name="metro" id="filter-metro" data-km-select>
-            <option value="">{% if language == 'az' %}Bütün stansiyalar{% elif language == 'en' %}All stations{% else %}Все станции{% endif %}</option>
+            <option value="">{% translate "Все станции" context "Specialist list" %}</option>
             {% for item in filter_options.metro_stations %}<option value="{{ item.value }}"{% if item.value == selected.metro %} selected{% endif %}>{{ item.label }}{% if item.count %} ({{ item.count }}){% endif %}</option>{% endfor %}
           </select>
         </div>
@@ -155,34 +155,34 @@
         <!-- Age of Child (Range Slider matching catalog places) -->
         <div class="km-filter-group range-filter filter-age-range" data-range data-min="0" data-max="18">
           <div class="range-filter-head">
-            <label><span class="material-symbols-rounded" aria-hidden="true">child_care</span> {% if language == "az" %}Uşağın yaşı{% elif language == "en" %}Child age{% else %}Возраст ребёнка{% endif %}</label>
+            <label><span class="material-symbols-rounded" aria-hidden="true">child_care</span> {% translate "Возраст ребёнка" context "Specialist list" %}</label>
             <strong class="range-filter-current" data-range-caption></strong>
           </div>
           <input type="hidden" name="age_from" value="{{ selected.age_from|default:selected.age|default:'0' }}" data-range-from-input />
           <input type="hidden" name="age_to" value="{{ selected.age_to|default:selected.age|default:'18' }}" data-range-to-input />
           <div class="range-filter-track">
-            <input class="range-slider range-slider-from" type="range" min="0" max="18" aria-label="{% if language == 'az' %}Minimum yaş{% elif language == 'en' %}Minimum age{% else %}Минимальный возраст{% endif %}" value="{{ selected.age_from|default:selected.age|default:'0' }}" data-range-from-range />
-            <input class="range-slider range-slider-to" type="range" min="0" max="18" aria-label="{% if language == 'az' %}Maksimum yaş{% elif language == 'en' %}Maximum age{% else %}Максимальный возраст{% endif %}" value="{{ selected.age_to|default:selected.age|default:'18' }}" data-range-to-range />
+            <input class="range-slider range-slider-from" type="range" min="0" max="18" aria-label="{% translate "Минимальный возраст" context "Specialist list" %}" value="{{ selected.age_from|default:selected.age|default:'0' }}" data-range-from-range />
+            <input class="range-slider range-slider-to" type="range" min="0" max="18" aria-label="{% translate "Максимальный возраст" context "Specialist list" %}" value="{{ selected.age_to|default:selected.age|default:'18' }}" data-range-to-range />
           </div>
         </div>
 
         {% if specialist_price_max %}
         <!-- Price Range -->
         <div class="km-filter-group range-filter filter-price-range" data-range data-min="0" data-max="{{ specialist_price_max|unlocalize }}" data-unit="₼"
-             data-from-label="{% if language == 'en' %}from {% elif language == 'ru' %}от {% endif %}"
-             data-from-suffix="{% if language == 'az' %}-dən{% endif %}"
-             data-unlimited-label="{% if language == 'az' %}Yuxarı hədd yoxdur{% elif language == 'en' %}No upper limit{% else %}Без верхней границы{% endif %}">
+             data-from-label="{{ open_price_prefix }}"
+             data-from-suffix="{{ open_price_suffix }}"
+             data-unlimited-label="{% translate "Без верхней границы" context "Specialist list" %}">
           <div class="range-filter-head">
-            <label><span class="material-symbols-rounded" aria-hidden="true">payments</span> {% if language == 'az' %}Bir dərsin qiyməti{% elif language == 'en' %}Single lesson price{% else %}Цена одного занятия{% endif %}</label>
+            <label><span class="material-symbols-rounded" aria-hidden="true">payments</span> {% translate "Цена одного занятия" context "Specialist list" %}</label>
             <strong class="range-filter-current" data-range-caption></strong>
           </div>
           <input type="hidden" name="price_from" value="{{ selected.price_from|default:'0' }}" data-range-from-input />
           <input type="hidden" name="price_to" value="{{ selected.price_to|default:specialist_price_max|unlocalize }}" data-range-to-input />
           <div class="range-filter-track">
             <input class="range-slider range-slider-from" type="range" min="0" max="{{ specialist_price_max|unlocalize }}" step="1" value="{{ selected.price_from|default:'0' }}" data-range-from-range
-                   aria-label="{% if language == 'az' %}Minimum qiymət{% elif language == 'en' %}Minimum price{% else %}Минимальная цена{% endif %}" />
+                   aria-label="{% translate "Минимальная цена" context "Specialist list" %}" />
             <input class="range-slider range-slider-to" type="range" min="0" max="{{ specialist_price_max|unlocalize }}" step="1" value="{{ selected.price_to|default:specialist_price_max|unlocalize }}" data-range-to-range
-                   aria-label="{% if language == 'az' %}Maksimum qiymət{% elif language == 'en' %}Maximum price{% else %}Максимальная цена{% endif %}" />
+                   aria-label="{% translate "Максимальная цена" context "Specialist list" %}" />
           </div>
         </div>
 
@@ -190,9 +190,9 @@
 
         <!-- Consultation Language (Custom Select) -->
         <div class="km-filter-group" data-spec-custom-select-wrap>
-          <label id="lang-select-label" for="filter-language"><span class="material-symbols-rounded" aria-hidden="true">translate</span> {% if language == "az" %}İş dili{% elif language == "en" %}Work language{% else %}Язык работы{% endif %}</label>
+          <label id="lang-select-label" for="filter-language"><span class="material-symbols-rounded" aria-hidden="true">translate</span> {% translate "Язык работы" context "Specialist list" %}</label>
           <select name="language" id="filter-language" class="km-filter-select" data-km-select>
-            <option value="">{% if language == "az" %}Bütün dillər{% elif language == "en" %}All languages{% else %}Все языки{% endif %}</option>
+            <option value="">{% translate "Все языки" context "Specialist list" %}</option>
             <option value="az"{% if selected.language == "az" %} selected{% endif %}>Azərbaycanca</option>
             <option value="ru"{% if selected.language == "ru" %} selected{% endif %}>Русский</option>
             <option value="en"{% if selected.language == "en" %} selected{% endif %}>English</option>
@@ -202,11 +202,11 @@
         <!-- Rating selection (Pills matching catalog places) -->
         <div class="km-filter-group filter-rating">
           <div class="filter-rating-head">
-            <label><span class="material-symbols-rounded" aria-hidden="true">star</span> {% if language == "az" %}Reytinq ən azı{% elif language == "en" %}Minimum rating{% else %}Рейтинг не ниже{% endif %}</label>
+            <label><span class="material-symbols-rounded" aria-hidden="true">star</span> {% translate "Рейтинг не ниже" context "Specialist list" %}</label>
           </div>
-          <div class="rating-filter-pills" aria-label="{% if language == 'az' %}Reytinq ən azı{% elif language == 'en' %}Minimum rating{% else %}Рейтинг не ниже{% endif %}">
+          <div class="rating-filter-pills" aria-label="{% translate "Рейтинг не ниже" context "Specialist list" %}">
             <button type="button" class="rating-filter-pill{% if not selected.min_rating %} is-active{% endif %}" data-select-target="min_rating" data-select-value="">
-              <span class="rating-filter-pill-label">{% if language == "az" %}Hamısı{% elif language == "en" %}All{% else %}Все{% endif %}</span>
+              <span class="rating-filter-pill-label">{% translate "Все" context "Specialist list" %}</span>
             </button>
             <button type="button" class="rating-filter-pill{% if selected.min_rating == '4.5' %} is-active{% endif %}" data-select-target="min_rating" data-select-value="4.5">
               <svg class="rating-star-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
@@ -228,11 +228,11 @@
         <div class="km-filter-actions">
           <button type="submit" class="km-btn-apply">
             <span class="material-symbols-rounded" aria-hidden="true">check</span>
-            <span>{% if language == "az" %}Tətbiq et{% elif language == "en" %}Apply{% else %}Применить{% endif %}</span>
+            <span>{% translate "Применить" context "Specialist list" %}</span>
           </button>
           <a href="{{ reset_filters_url }}" class="km-btn-reset">
             <span class="km-ico-reset" aria-hidden="true"></span>
-            <span>{% if language == "az" %}Sıfırla{% elif language == "en" %}Reset{% else %}Сбросить{% endif %}</span>
+            <span>{% translate "Сбросить" context "Specialist list" %}</span>
           </a>
         </div>
 
@@ -252,10 +252,10 @@
 
       <!-- Active filter chips -->
       {% if active_filter_chips %}
-        <div class="km-chips-bar" aria-label="{% if language == 'az' %}Aktiv filtrlər{% elif language == 'en' %}Active filters{% else %}Активные фильтры{% endif %}">
+        <div class="km-chips-bar" aria-label="{% translate "Активные фильтры" context "Specialist list" %}">
           <div class="km-chips-container">
             {% for chip in active_filter_chips %}
-              <a class="km-chip" href="{{ chip.remove_url }}" title="{% if language == 'az' %}Sil{% elif language == 'en' %}Remove{% else %}Удалить{% endif %}">
+              <a class="km-chip" href="{{ chip.remove_url }}" title="{% translate "Удалить" context "Specialist list" %}">
                 <span>{{ chip.label }}</span>
                 <span class="km-chip-remove" aria-hidden="true">&times;</span>
               </a>
@@ -263,7 +263,7 @@
           </div>
           {% if active_filter_chips|length > 1 %}<a class="km-chips-reset-link" href="{{ reset_filters_url }}">
             <span class="material-symbols-rounded" aria-hidden="true">cancel</span>
-            <span>{% if language == "az" %}Bütün filtrləri təmizlə{% elif language == "en" %}Reset all{% else %}Сбросить всё{% endif %}</span>
+            <span>{% translate "Сбросить всё" context "Specialist list" %}</span>
           </a>{% endif %}
         </div>
       {% endif %}
@@ -271,7 +271,7 @@
         <div class="km-mobile-bar">
     <button type="button" class="km-mobile-filter-button" data-km-filter-open aria-controls="km-specialists-filters" aria-expanded="false">
       <span class="material-symbols-rounded" aria-hidden="true">tune</span>
-      <span class="km-filter-btn-text">{% if language == "az" %}Filtrlər{% elif language == "en" %}Filters{% else %}Фильтры{% endif %}</span>
+      <span class="km-filter-btn-text">{% translate "Фильтры" context "Specialist list" %}</span>
       {% if active_filter_chips %}
         <span class="km-badge-count">{{ active_filter_chips|length }}</span>
       {% endif %}
@@ -279,14 +279,14 @@
         </div>
         <div class="km-sort-wrapper">
           <label id="sort-select-label" for="catalog-sort">
-            {% if language == "az" %}Sıralama:{% elif language == "en" %}Sort by:{% else %}Сортировка:{% endif %}
+            {% translate "Сортировка:" context "Specialist list" %}
           </label>
           <select id="catalog-sort" name="sort" form="filters-form" onchange="this.form.requestSubmit()" class="km-filter-select km-sort-select" data-km-select data-km-select-clear="false" data-km-select-align="end">
-              <option value="new" {% if selected.sort == "new" %}selected{% endif %}>{% if language == "az" %}Əvvəlcə yenilər{% elif language == "en" %}Newest first{% else %}Сначала новые{% endif %}</option>
-              <option value="rating" {% if selected.sort == "rating" %}selected{% endif %}>{% if language == "az" %}Reytinqə görə{% elif language == "en" %}Highest rated{% else %}По рейтингу{% endif %}</option>
-              <option value="experience" {% if selected.sort == "experience" %}selected{% endif %}>{% if language == "az" %}İş təcrübəsinə görə{% elif language == "en" %}Most experienced{% else %}По стажу работы{% endif %}</option>
-              <option value="price_asc" {% if selected.sort == "price_asc" %}selected{% endif %}>{% if language == "az" %}Ucuzdan bahaya{% elif language == "en" %}Price: low to high{% else %}Сначала дешевые{% endif %}</option>
-              <option value="price_desc" {% if selected.sort == "price_desc" %}selected{% endif %}>{% if language == "az" %}Bahadan ucuza{% elif language == "en" %}Price: high to low{% else %}Сначала дорогие{% endif %}</option>
+              <option value="new" {% if selected.sort == "new" %}selected{% endif %}>{% translate "Сначала новые" context "Specialist list" %}</option>
+              <option value="rating" {% if selected.sort == "rating" %}selected{% endif %}>{% translate "По рейтингу" context "Specialist list" %}</option>
+              <option value="experience" {% if selected.sort == "experience" %}selected{% endif %}>{% translate "По стажу работы" context "Specialist list" %}</option>
+              <option value="price_asc" {% if selected.sort == "price_asc" %}selected{% endif %}>{% translate "Сначала дешевые" context "Specialist list" %}</option>
+              <option value="price_desc" {% if selected.sort == "price_desc" %}selected{% endif %}>{% translate "Сначала дорогие" context "Specialist list" %}</option>
             </select>
         </div>
       </div>
@@ -312,33 +312,33 @@
                 {% if specialist.lesson_type %}<li><span class="material-symbols-rounded" aria-hidden="true">school</span>{{ specialist.get_lesson_type_display }}</li>{% endif %}
                 {% if specialist.card_age %}<li><span class="material-symbols-rounded" aria-hidden="true">child_care</span>{{ specialist.card_age }}</li>{% endif %}
                 {% if specialist.card_format_label %}<li><span class="material-symbols-rounded" aria-hidden="true">{{ specialist.card_format_icon }}</span><span>{{ specialist.card_format_label }}</span></li>{% endif %}
-                {% if specialist.online_match_only %}<li>{% if language == 'az' %}Sorğunuza yalnız onlayn format uyğun gəlir{% elif language == 'en' %}Matches your search online only{% else %}По вашему запросу подходит онлайн{% endif %}</li>{% endif %}
+                {% if specialist.online_match_only %}<li>{% translate "По вашему запросу подходит онлайн" context "Specialist list" %}</li>{% endif %}
                 {% if specialist.language_az or specialist.language_ru or specialist.language_en %}<li><span class="material-symbols-rounded" aria-hidden="true">translate</span>{% if specialist.language_az %}AZ{% endif %}{% if specialist.language_ru %}{% if specialist.language_az %} · {% endif %}RU{% endif %}{% if specialist.language_en %}{% if specialist.language_ru or specialist.language_az %} · {% endif %}EN{% endif %}</li>{% endif %}
                 {% if specialist.card_location %}<li><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ specialist.card_location }}</li>{% endif %}
               </ul>
               {% if specialist.bio_i18n %}<p class="sp-card-bio">{{ specialist.bio_i18n|striptags|truncatechars:115 }}</p>{% endif %}
               <p class="sp-card-reputation">
-                {% if specialist.experience_years != None %}<span>{% if language == 'az' %}{{ specialist.experience_years }} il təcrübə{% elif language == 'en' %}{{ specialist.experience_years }} year{{ specialist.experience_years|pluralize }} of experience{% else %}{{ specialist.experience_years }} {{ specialist.experience_years|ru_plural:'год,года,лет' }} опыта{% endif %}</span>{% endif %}
-                {% if specialist.rating_count %}<span>★ {{ specialist.rating_avg|floatformat:1 }} ({{ specialist.rating_count }})</span>{% else %}<span>{% if language == 'az' %}Hələ rəy yoxdur{% elif language == 'en' %}No reviews yet{% else %}Пока нет отзывов{% endif %}</span>{% endif %}
+                {% if specialist.experience_years != None %}<span>{% blocktranslate count years=specialist.experience_years context "Specialist experience" %}{{ years }} год опыта{% plural %}{{ years }} лет опыта{% endblocktranslate %}</span>{% endif %}
+                {% if specialist.rating_count %}<span>★ {{ specialist.rating_avg|floatformat:1 }} ({{ specialist.rating_count }})</span>{% else %}<span>{% translate "Пока нет отзывов" context "Specialist list" %}</span>{% endif %}
               </p>
             </div>
             <div class="sp-card-action">
-              <strong>{% if specialist.card_price %}{{ specialist.card_price }}{% elif language == 'az' %}Qiyməti dəqiqləşdirin{% elif language == 'en' %}Ask for pricing{% else %}Уточните цену{% endif %}</strong>
-              <span class="sp-profile-label" id="sp-profile-{{ specialist.pk }}">{% if language == 'az' %}Profilə bax{% elif language == 'en' %}View profile{% else %}Смотреть профиль{% endif %}</span>
+              <strong>{% if specialist.card_price %}{{ specialist.card_price }}{% else %}{% translate "Уточните цену" context "Specialist list" %}{% endif %}</strong>
+              <span class="sp-profile-label" id="sp-profile-{{ specialist.pk }}">{% translate "Смотреть профиль" context "Specialist list" %}</span>
             </div>
           </a>
         {% empty %}
           <div class="km-state-card km-state-card--filter sp-directory-empty" role="status">
             <h3 class="km-state-card__title">
               {% if directory_has_profiles %}
-                {% if language == 'az' %}Uyğun mütəxəssis tapılmadı{% elif language == 'en' %}No matching specialists{% else %}По вашему запросу никого не нашли{% endif %}
-              {% elif language == 'az' %}Hələ profil yoxdur{% elif language == 'en' %}No profiles here yet{% else %}В этом разделе пока нет анкет{% endif %}
+                {% translate "По вашему запросу никого не нашли" context "Specialist list" %}
+              {% else %}{% translate "В этом разделе пока нет анкет" context "Specialist list" %}{% endif %}
             </h3>
-            <p class="km-state-card__desc">{% if directory_has_profiles %}{% if language == 'az' %}Filtrlərdən birini silin və ya bütün profillərə baxın.{% elif language == 'en' %}Remove a filter or browse all profiles.{% else %}Снимите один из фильтров или посмотрите все анкеты.{% endif %}{% elif education_alternative %}{% if language == 'az' %}Kurslar və uşaq təhsil mərkəzləri ayrıca kataloqda yerləşir.{% elif language == 'en' %}You can browse courses and children’s learning centres in our places directory.{% else %}Курсы и образовательные центры для детей собраны в каталоге мест.{% endif %}{% else %}{% if language == 'az' %}Uşaq mərkəzlərinə məkanlar kataloqunda baxa bilərsiniz.{% elif language == 'en' %}You can browse children’s centres in our places directory.{% else %}Детские центры можно посмотреть в каталоге мест.{% endif %}{% endif %}</p>
+            <p class="km-state-card__desc">{% if directory_has_profiles %}{% translate "Снимите один из фильтров или посмотрите все анкеты." context "Specialist list" %}{% elif education_alternative %}{% translate "Курсы и образовательные центры для детей собраны в каталоге мест." context "Specialist list" %}{% else %}{% translate "Детские центры можно посмотреть в каталоге мест." context "Specialist list" %}{% endif %}</p>
             <div class="km-state-card__actions">
-              {% if directory_has_profiles %}<a class="km-state-btn km-state-btn--primary" href="{{ reset_filters_url }}" data-specialist-empty-reset>{% if language == 'az' %}Bütün profillər{% elif language == 'en' %}Browse all profiles{% else %}Смотреть все анкеты{% endif %}</a>
-              {% elif education_alternative %}<a class="km-state-btn km-state-btn--primary" href="{% url 'place_list' %}?category=EDU" data-specialist-alternative>{% if language == 'az' %}Təhsil mərkəzləri və kurslar{% elif language == 'en' %}Learning centres and courses{% else %}Образовательные центры и курсы{% endif %}</a>
-              {% else %}<a class="km-state-btn km-state-btn--primary" href="{% url 'place_list' %}" data-specialist-alternative>{% if language == 'az' %}Məkanlar kataloqu{% elif language == 'en' %}Browse places{% else %}Каталог мест{% endif %}</a>{% endif %}
+              {% if directory_has_profiles %}<a class="km-state-btn km-state-btn--primary" href="{{ reset_filters_url }}" data-specialist-empty-reset>{% translate "Смотреть все анкеты" context "Specialist list" %}</a>
+              {% elif education_alternative %}<a class="km-state-btn km-state-btn--primary" href="{% url 'place_list' %}?category=EDU" data-specialist-alternative>{% translate "Образовательные центры и курсы" context "Specialist list" %}</a>
+              {% else %}<a class="km-state-btn km-state-btn--primary" href="{% url 'place_list' %}" data-specialist-alternative>{% translate "Каталог мест" context "Specialist list" %}</a>{% endif %}
             </div>
           </div>
         {% endfor %}

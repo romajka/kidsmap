@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
 from django.views.decorators.http import require_POST
 from ..forms import OwnerSpecialistForm
 from ..models import Specialist
@@ -510,6 +511,9 @@ def specialist_list(request, collection_slug=None):
         if item != collection
     ]
 
+    open_price_prefix, _amount_placeholder, open_price_suffix = pgettext(
+        "Specialist directory open-ended minimum price", "от {amount}"
+    ).partition("{amount}")
     context = {
         "collection": collection,
         "directory_url": directory_url,
@@ -521,6 +525,8 @@ def specialist_list(request, collection_slug=None):
         "available_subjects": available_subjects,
         "has_other_directions": any(chip['value'] != 'tutor' for chip in specialization_chips),
         "specialist_price_max": specialist_price_max,
+        "open_price_prefix": open_price_prefix,
+        "open_price_suffix": open_price_suffix,
         "page_obj": page_obj,
         "specialists": page_obj,
         "selected": {
