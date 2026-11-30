@@ -2298,7 +2298,6 @@ body.page-home .site-shell > main {
 body.page-home .home-hero { order: 1; }
 body.page-home :is(.home-map-panel, .home-hero) { order: 2; margin-top: 20px; }
 body.page-home .home-places-rail { order: 3; margin-top: 48px; }
-body.page-home .home-discover { order: 4; margin-top: 40px; }
 body.page-home .home-steps { order: 5; margin-top: 40px; }
 body.page-home .home-owner-banner { order: 6; }
 body.page-home .home-faq-panel { order: 7; }
@@ -2647,57 +2646,14 @@ body.page-home .home-search-reset-btn:hover {
 }
 
 /* ─── Discover section ─── */
-body.page-home .home-discover { margin: 36px 0 44px; }
-body.page-home .home-discover-head {
-  display: flex; justify-content: space-between; align-items: center;
-  gap: 16px; margin-bottom: 16px;
-}
-body.page-home .home-discover-head-text { display: flex; flex-direction: column; gap: 3px; }
 body.page-home .home-redesign-kicker { font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--home-green); }
 body.page-home .home-discover h2, body.page-home .home-map-head h2, body.page-home .home-recommended > h2 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; letter-spacing: -.02em; color: var(--home-ink); }
 
-body.page-home .home-discover-all-link {
-  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
-  color: var(--home-green); text-decoration: none; padding: 7px 14px; border-radius: var(--radius-pill, 999px);
-  background: rgba(19, 111, 56, 0.06); border: 1px solid rgba(19, 111, 56, 0.14);
-  transition: all .2s ease; white-space: nowrap; flex-shrink: 0;
-}
-body.page-home .home-discover-all-link:hover {
-  background: var(--home-green); color: #fff; border-color: var(--home-green);
-  transform: translateY(-1px); box-shadow: 0 4px 12px rgba(19, 111, 56, 0.18);
-}
-body.page-home .home-discover-all-link svg { transition: transform .2s ease; }
-body.page-home .home-discover-all-link:hover svg { transform: translate(2px, -2px); }
 
 /* ─── Bubble cloud: flex-wrap, staggered vertical positions ─── */
-body.page-home .home-discover-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 12px;
-  align-items: flex-start;
-  padding: 8px 0 16px;  /* breathing room for bob travel */
-}
 
 /* ─── Bubble Wrapper: handles living 2D float physics independently ─── */
-body.page-home .km-bubble-wrap {
-  display: inline-flex;
-  position: relative;
-  margin-top: var(--b-mt, 0px);
-  animation-duration: var(--bob-dur, 3.8s);
-  animation-delay: var(--bob-delay, 0s);
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-play-state: var(--bubble-global-play, running);
-  will-change: transform;
-  transition: z-index 0.2s ease;
-}
 
-body.page-home .km-bubble-wrap:hover,
-body.page-home .km-bubble-wrap:has(.km-category-bubble:hover),
-body.page-home .km-bubble-wrap:focus-within {
-  animation-play-state: paused;
-  z-index: 30;
-}
 
 /* 4 Organic 2D Drift & Buoyancy Patterns */
 @keyframes km-bubble-float-a {
@@ -2728,128 +2684,21 @@ body.page-home .km-bubble-wrap:focus-within {
   80%      { transform: translate3d(-1px, -7px, 0) rotate(-0.4deg); }
 }
 
-body.page-home .km-bubble-wrap:nth-child(4n+1) { animation-name: km-bubble-float-a; }
-body.page-home .km-bubble-wrap:nth-child(4n+2) { animation-name: km-bubble-float-b; }
-body.page-home .km-bubble-wrap:nth-child(4n+3) { animation-name: km-bubble-float-c; }
-body.page-home .km-bubble-wrap:nth-child(4n)   { animation-name: km-bubble-float-d; }
 
 /* Staggered timings and organic vertical offsets */
-body.page-home .km-bubble-wrap:nth-child(1)  { --bob-dur: 3.6s; --bob-delay: 0.0s; --b-mt: 0px;  }
-body.page-home .km-bubble-wrap:nth-child(2)  { --bob-dur: 4.3s; --bob-delay: 0.7s; --b-mt: 14px; }
-body.page-home .km-bubble-wrap:nth-child(3)  { --bob-dur: 3.4s; --bob-delay: 1.4s; --b-mt: 4px;  }
-body.page-home .km-bubble-wrap:nth-child(4)  { --bob-dur: 4.7s; --bob-delay: 0.3s; --b-mt: 18px; }
-body.page-home .km-bubble-wrap:nth-child(5)  { --bob-dur: 3.8s; --bob-delay: 1.0s; --b-mt: 7px;  }
-body.page-home .km-bubble-wrap:nth-child(6)  { --bob-dur: 4.1s; --bob-delay: 1.7s; --b-mt: 15px; }
-body.page-home .km-bubble-wrap:nth-child(7)  { --bob-dur: 3.5s; --bob-delay: 0.5s; --b-mt: 2px;  }
-body.page-home .km-bubble-wrap:nth-child(8)  { --bob-dur: 4.5s; --bob-delay: 1.5s; --b-mt: 19px; }
-body.page-home .km-bubble-wrap:nth-child(9)  { --bob-dur: 3.7s; --bob-delay: 0.9s; --b-mt: 6px;  }
-body.page-home .km-bubble-wrap:nth-child(10) { --bob-dur: 4.4s; --bob-delay: 1.2s; --b-mt: 16px; }
-body.page-home .km-bubble-wrap:nth-child(11) { --bob-dur: 3.3s; --bob-delay: 0.4s; --b-mt: 3px;  }
-body.page-home .km-bubble-wrap:nth-child(12) { --bob-dur: 4.2s; --bob-delay: 1.8s; --b-mt: 17px; }
-body.page-home .km-bubble-wrap:nth-child(13) { --bob-dur: 3.9s; --bob-delay: 0.2s; --b-mt: 5px;  }
-body.page-home .km-bubble-wrap:nth-child(14) { --bob-dur: 4.6s; --bob-delay: 1.3s; --b-mt: 13px; }
-body.page-home .km-bubble-wrap:nth-child(15) { --bob-dur: 4.0s; --bob-delay: 0.8s; --b-mt: 18px; }
 
 /* Size variants */
-body.page-home .km-bubble-wrap:nth-child(-n+4) .km-category-bubble { --b-fs: 14px; --b-pad: 7px 16px 7px 8px; }
-body.page-home .km-bubble-wrap:nth-child(n+12) .km-category-bubble { --b-fs: 12.5px; --b-pad: 5px 12px 5px 6px; }
 
 /* ─── Individual Realistic Soap / Glass Bubble ─── */
-body.page-home .km-category-bubble {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  text-decoration: none;
-  padding: var(--b-pad, 6px 14px 6px 7px);
-  border-radius: var(--radius-pill, 999px);
-  /* Luminous translucent glass bubble gradient */
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(255, 255, 255, 0.88) 42%,
-    color-mix(in srgb, var(--bubble-bg, #f3f9f2) 55%, rgba(255, 255, 255, 0.92)) 100%
-  );
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(255, 255, 255, 0.92);
-  color: #1e2b23;
-  font-size: var(--b-fs, 13.5px);
-  font-weight: 600;
-  line-height: 1.2;
-  box-shadow:
-    0 4px 14px -2px rgba(31, 41, 51, 0.08),
-    0 1px 3px rgba(31, 41, 51, 0.04),
-    inset 0 1.5px 2px rgba(255, 255, 255, 1),
-    inset 0 -2px 4px color-mix(in srgb, var(--bubble-accent, #1f8a4c) 14%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--bubble-accent, #1f8a4c) 16%, rgba(31, 41, 51, 0.07));
-  user-select: none;
-  overflow: hidden;
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.25s ease,
-              color 0.25s ease;
-  will-change: transform;
-}
 
 /* Realistic Curved Specular Gloss Reflection (Top Arc) */
-body.page-home .km-category-bubble::before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 10px;
-  right: 10px;
-  height: 42%;
-  border-radius: 999px 999px 70% 70%;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(255, 255, 255, 0.28) 60%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  pointer-events: none;
-  z-index: 2;
-}
 
 /* Bubble Specular Glint (Light Sparkle) */
-body.page-home .km-category-bubble::after {
-  content: '';
-  position: absolute;
-  top: 5px;
-  left: 14px;
-  width: 6px;
-  height: 3px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.98);
-  box-shadow: 0 0 3px rgba(255, 255, 255, 0.95);
-  pointer-events: none;
-  z-index: 2;
-  transform: rotate(-30deg);
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
 
 /* Hover: Completely seamless spring pop, NEVER glitches or flickers */
-body.page-home .km-category-bubble:hover {
-  color: var(--bubble-accent, var(--home-green));
-  border-color: color-mix(in srgb, var(--bubble-accent, var(--home-green)) 65%, #fff);
-  transform: translateY(-5px) scale(1.08);
-  box-shadow:
-    0 14px 28px -6px rgba(31, 41, 51, 0.15),
-    0 0 0 3.5px color-mix(in srgb, var(--bubble-accent, var(--home-green)) 26%, transparent),
-    inset 0 2px 3px #ffffff,
-    inset 0 -3px 6px color-mix(in srgb, var(--bubble-accent, var(--home-green)) 22%, transparent);
-}
 
-body.page-home .km-category-bubble:hover::after {
-  transform: rotate(-30deg) scale(1.3);
-  opacity: 1;
-}
 
 /* Active: Elastic tactile squish */
-body.page-home .km-category-bubble:active {
-  transform: translateY(-1px) scale(0.95);
-  transition-duration: 0.08s;
-}
 
 body.page-home :is(.km-category-bubble, .home-discover-all-link):focus-visible {
   outline: 3px solid var(--home-green);
@@ -2857,56 +2706,8 @@ body.page-home :is(.km-category-bubble, .home-discover-all-link):focus-visible {
 }
 
 /* Bubble Icon Sphere */
-body.page-home .hdb-icon {
-  position: relative;
-  z-index: 1;
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  border-radius: 50%;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85), 0 2px 5px -1px rgba(0, 0, 0, 0.08);
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-body.page-home .km-category-bubble:hover .hdb-icon {
-  transform: scale(1.14) rotate(-7deg);
-}
-body.page-home .hdb-icon svg,
-body.page-home .hdb-icon img,
-body.page-home .hdb-icon .category-visual-icon {
-  width: 15px;
-  height: 15px;
-  object-fit: contain;
-}
 
 /* Bubble Label & Count */
-body.page-home .hdb-label {
-  position: relative;
-  z-index: 1;
-  white-space: nowrap;
-}
-body.page-home .hdb-count {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 6px;
-  border-radius: var(--radius-pill, 999px);
-  background: rgba(241, 245, 249, 0.85);
-  color: #64776a;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  font-size: 11px;
-  font-weight: 650;
-  margin-left: 1px;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-body.page-home .km-category-bubble:hover .hdb-count {
-  background: color-mix(in srgb, var(--bubble-accent, var(--home-green)) 14%, #ffffff);
-  color: var(--bubble-accent, var(--home-green));
-  border-color: color-mix(in srgb, var(--bubble-accent, var(--home-green)) 30%, transparent);
-}
 
 /* Modern Map Section — Accented Hero Feature */
 /* Map discovery: one primary action, quiet surfaces, explicit filter states. */
@@ -3094,7 +2895,6 @@ body.page-home .home-faq-panel { margin-top: 56px; border: 0; background: transp
 body.page-home :is(.home-discover-category,.home-redesign-primary,.home-redesign-secondary):focus-visible { outline: 3px solid var(--home-green); outline-offset: 4px; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   body.page-home .home-redesign-primary:hover { background: #105a30; transform: translateY(-2px); box-shadow: 0 12px 22px -12px #136f38aa; }
-  body.page-home .home-discover-category:hover { transform: translateY(-2px); border-color: rgba(19, 111, 56, 0.35); box-shadow: 0 6px 16px -4px rgba(19, 111, 56, 0.14), 0 2px 6px rgba(0, 0, 0, 0.04); }
   body.page-home .home-recommended .card.place-card:hover { transform: translateY(-5px); box-shadow: 0 18px 35px -23px #214a2b88; }
 
   /* Playful Frame Hover Animations */
@@ -3586,23 +3386,7 @@ body.page-home :is(.home-discover-category,.home-redesign-primary,.home-redesign
     transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  body.page-home .home-discover { margin: 28px 0 32px; }
-  body.page-home .home-discover-head { align-items: center; gap: 10px; margin-bottom: 12px; }
-  body.page-home .home-discover-cloud { gap: 8px 10px; padding: 6px 0 14px; }
   /* Moderate vertical offsets on mobile so cloud fits neatly without excessive height */
-  body.page-home .km-bubble-wrap:nth-child(2)  { --b-mt: 10px; }
-  body.page-home .km-bubble-wrap:nth-child(4)  { --b-mt: 14px; }
-  body.page-home .km-bubble-wrap:nth-child(6)  { --b-mt: 12px; }
-  body.page-home .km-bubble-wrap:nth-child(8)  { --b-mt: 16px; }
-  body.page-home .km-bubble-wrap:nth-child(10) { --b-mt: 11px; }
-  body.page-home .km-bubble-wrap:nth-child(12) { --b-mt: 14px; }
-  body.page-home .km-bubble-wrap:nth-child(14) { --b-mt: 9px; }
-  body.page-home .km-bubble-wrap:nth-child(15) { --b-mt: 16px; }
-  body.page-home .km-category-bubble { font-size: 12.5px !important; padding: 5px 11px 5px 6px !important; }
-  body.page-home .hdb-icon { width: 22px; height: 22px; min-width: 22px; }
-  body.page-home .hdb-icon svg,
-  body.page-home .hdb-icon img,
-  body.page-home .hdb-icon .category-visual-icon { width: 12px; height: 12px; }
   body.page-home :is(.home-map-panel, .home-hero) {
     padding: 20px 14px;
     border-radius: var(--radius-xl, 24px);
