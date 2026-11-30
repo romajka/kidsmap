@@ -1,4 +1,5 @@
 """Performance contracts for initial public page rendering."""
+import re
 from pathlib import Path
 from unittest.mock import patch
 
@@ -9,7 +10,7 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
-from catalog.models import SiteSettings
+from catalog.models import Place, SiteSettings
 from catalog.repositories.django_repositories import DjangoPlaceRepository
 from catalog.testcases.utils import create_ready_place
 
@@ -54,6 +55,25 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertEqual(point["name"], "Детский парк")
         self.assertNotIn("members", point)
         self.assertContains(response, "Детский парк")
+
+    def test_newest_catalog_selects_public_page_ids_before_loading_cards(self):
+        published = [self.place]
+        for index in range(13):
+            published.append(create_ready_place(name_az=f"Public page fixture {index}"))
+        create_ready_place(name_az="Private page fixture", status=Place.STATUS_DRAFT)
+        create_ready_place(name_az="Inactive page fixture", is_active=False)
+        expected = list(reversed([place.pk for place in published]))
+
+        with CaptureQueriesContext(connection) as queries:
+            page = self.client.get("/ru/catalog/")
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual([place.pk for place in page.context["places"]], expected[:12])
+        page_selection = re.compile(r'WHERE "catalog_place"\."id" IN \(SELECT .+ LIMIT 12\)')
+        self.assertEqual(sum(bool(page_selection.search(query["sql"])) for query in queries), 1)
+
+        second = self.client.get("/ru/catalog/", {"page": 2})
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual([place.pk for place in second.context["places"]], expected[12:])
 
     def test_entry_form_controls_are_only_delivered_with_their_forms(self):
         entry_css = "/static/css/components/entry_form_controls.css"

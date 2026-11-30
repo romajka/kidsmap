@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Q, Subquery
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
@@ -95,7 +95,8 @@ class PlaceController:
                 else rating_sort_is_available()
             )
 
-        unfiltered = not (request.GET or force_new_only or created_after) and type(self.place_repository) is DjangoPlaceRepository
+        django_repository = type(self.place_repository) is DjangoPlaceRepository
+        unfiltered = django_repository and not (request.GET or force_new_only or created_after)
         paginator = Paginator(qs, 12)
         paginator.count = (cached("catalog_places_total", (), public_place_count) if unfiltered
                            else qs.order_by().values("pk").count())
@@ -114,7 +115,16 @@ class PlaceController:
 
         from catalog.services.public_presentation import prepare_cards, organization_matches
         if not showing_events:
-            page_obj.object_list = prepare_cards(page_obj.object_list, language_code, filters=filters)
+            card_places = page_obj.object_list
+            if django_repository and not force_new_only and filters.sort == "new":
+                # Keep visibility, filters and the page boundary in the ID
+                # subquery. Join wide card fields only for the selected rows.
+                card_places = (
+                    Place.objects.filter(pk__in=Subquery(card_places.values("pk")))
+                    .select_related("owner", "category")
+                    .order_by("-created_at", "-id")
+                )
+            page_obj.object_list = prepare_cards(card_places, language_code, filters=filters)
         if timeline_places:
             timeline_places = prepare_cards(timeline_places, language_code, filters=filters)
         selected = filters.selected()
