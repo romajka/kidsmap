@@ -12,11 +12,14 @@ module.exports = async (page, url, width) => {
   });
 
   const providerRoute = /maps\.googleapis\.com\/maps\/api\/js|unpkg\.com\/leaflet@[^/]+\/dist\/leaflet\.css/;
+  const mapStyles = /\/home_map_overlays(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
+  let styleRequests = 0;
   let providerRequests = 0;
-  function countProvider(request) {
+  function countMapRequests(request) {
     if (providerRoute.test(request.url())) providerRequests++;
+    if (mapStyles.test(request.url())) styleRequests++;
   }
-  page.on('request', countProvider);
+  page.on('request', countMapRequests);
   await page.route(providerRoute, route => route.fulfill({
     contentType: route.request().resourceType() === 'script' ? 'application/javascript' : 'text/css',
     body: '',
@@ -54,6 +57,7 @@ module.exports = async (page, url, width) => {
       throw new Error('The fixture needs the map below the initial viewport');
     }
     await page.waitForTimeout(1200);
+    if (styleRequests) throw new Error('Map overlay styles requested on the first screen');
     if (providerRequests) throw new Error('Map provider requested while the map was below the viewport');
 
     await stack.locator('[data-km-pstack-next]').press('Enter');
@@ -62,12 +66,14 @@ module.exports = async (page, url, width) => {
       throw new Error('The next-photo control did not update the counter');
     }
 
-    await Promise.all([page.waitForRequest(providerRoute), map.scrollIntoViewIfNeeded()]);
+    const mapStyleRequest = styleRequests ? Promise.resolve() : page.waitForRequest(mapStyles);
+    await Promise.all([page.waitForRequest(providerRoute), mapStyleRequest, map.scrollIntoViewIfNeeded()]);
     await page.locator('#home-map[data-map-bootstrap-started="1"]').waitFor({ state: 'attached' });
+    if (styleRequests !== 1) throw new Error('Expected one overlay stylesheet request near the map');
     if (providerRequests !== 1) throw new Error('Expected one provider request near the map');
   } finally {
     releaseHero();
-    page.off('request', countProvider);
+    page.off('request', countMapRequests);
     await page.unroute(heroBundle);
     await page.unroute(providerRoute);
   }

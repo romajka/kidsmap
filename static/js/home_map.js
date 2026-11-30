@@ -10,6 +10,7 @@
     return {
       googleMapsSrc: (scriptEl.dataset.homeMapGoogleSrc || "").trim(),
       googleMapsMapId: (scriptEl.dataset.homeMapGoogleMapId || "").trim(),
+      overlayCss: (scriptEl.dataset.homeMapOverlayCss || "").trim(),
       leafletCss: (scriptEl.dataset.homeMapLeafletCss || "").trim(),
       leafletCssIntegrity: (scriptEl.dataset.homeMapLeafletCssIntegrity || "").trim(),
       leafletJs: (scriptEl.dataset.homeMapLeafletJs || "").trim(),
@@ -437,7 +438,7 @@
     setMapNote(mapNoteEl, "", true);
   }
 
-  function loadStylesheet(href, integrity) {
+  function loadStylesheet(href, integrity, after) {
     return new Promise(function (resolve, reject) {
       const existing = document.querySelector('link[rel="stylesheet"][href="' + href + '"]');
       if (existing) {
@@ -470,7 +471,8 @@
       link.addEventListener("error", function () {
         reject(new Error("Failed to load stylesheet: " + href));
       }, { once: true });
-      document.head.appendChild(link);
+      if (after) after.after(link);
+      else document.head.appendChild(link);
     });
   }
 
@@ -2230,7 +2232,9 @@
     }, () => {}, () => {});
     bindFilterListeners(earlyFilterUpdate);
 
-    function tryMount() {
+    let overlaysReady;
+    async function tryMount() {
+      if (overlaysReady) await overlaysReady;
       if (mountGoogleMap(sharedState)) return true;
       if (mountLeafletMap(sharedState)) return true;
       return false;
@@ -2258,9 +2262,7 @@
         .then(function () {
           return loadScript(clusterJs);
         })
-        .then(function () {
-          tryMount();
-        });
+        .then(tryMount);
     }
 
     function loadGoogleProvider() {
@@ -2275,18 +2277,14 @@
 
       window.kidsMapHomeMapGoogleLoaded = function () {
         const clusterReady = window.markerClusterer ? Promise.resolve() : loadScript(clusterJsHref);
-        clusterReady
-          .then(function () {
-            tryMount();
-          })
-          .catch(function () {
-            tryMount();
-          });
+        return clusterReady.then(tryMount, tryMount).catch(function () {
+          clearFallbackTimer();
+          renderMapUnavailable(mapEl, mapNoteEl);
+        });
       };
 
       if (window.google && window.google.maps && window.google.maps.Map) {
-        window.kidsMapHomeMapGoogleLoaded();
-        return Promise.resolve();
+        return window.kidsMapHomeMapGoogleLoaded();
       }
       return loadScript(SCRIPT_CONFIG.googleMapsSrc);
     }
@@ -2307,6 +2305,11 @@
       if (mapEl.dataset.mapInitialized === "1" || loadStarted) return;
       loadStarted = true;
       mapObserver?.disconnect();
+
+      if (SCRIPT_CONFIG.overlayCss) {
+        const baseStyles = document.getElementById("home-map-base-styles");
+        overlaysReady = loadStylesheet(SCRIPT_CONFIG.overlayCss, "", baseStyles).catch(() => {});
+      }
 
       if (loading) {
         window.setTimeout(function () {

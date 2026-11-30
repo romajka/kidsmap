@@ -47,7 +47,7 @@ test('initial map markers and venue members recover their SVGs', () => {
 
 function member(id,name='Place '+id){return{id,name,url:'/ru/places/'+id+'/',image_url:'',price:'от 80 ₼ / месяц',age:'6–12 лет',category:'Sport',location:'Baku / Metro',content_language:'ru'};}
 function point(id,members=[member(id)]){return{...members[0],key:'place:'+id,lat:40.4+id/10000,lng:49.8,members};}
-function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc=""}={}){
+function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss=""}={}){
  const dom=new JSDOM(`<html lang="ru"><body>
  <section id="home-map-section" data-home-map-explorer data-select-label="Показать на карте: {name}" data-details-label="Подробнее" data-list-label="Места" data-loading-label="Загрузка мест…" data-error-label="Не удалось обновить места" data-empty-label="Мест пока нет" data-guide-label="Выберите место в списке или на карте" data-selected-label="Выбрано: {name}">
  ${toolbar ? `<fieldset><input type="radio" name="mode" data-km-mode value="all" checked><input type="radio" name="mode" data-km-mode value="places"><input type="radio" name="mode" data-km-mode value="events"></fieldset>` : ''}
@@ -76,17 +76,45 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
    observe(target){this.target=target;observers.push(this);}
    disconnect(){this.disconnected=true;}
  };
- if(googleSrc){
-   const config=w.document.createElement('script');config.dataset.homeMapGoogleSrc=googleSrc;
+ if(googleSrc || overlayCss){
+   const config=w.document.createElement('script');
+   config.dataset.homeMapGoogleSrc=googleSrc;
+   config.dataset.homeMapOverlayCss=overlayCss;
    Object.defineProperty(w.document,'currentScript',{get:()=>config});
+ }
+ if(googleSrc){
    const legacy=w.document.createElement('link');legacy.id='home-map-sdk';legacy.href=googleSrc;
    w.document.head.append(legacy);
+ }
+ if(overlayCss){
+   w.document.head.insertAdjacentHTML('afterbegin', '<link id="home-map-base-styles" rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/overrides.css">');
  }
  w.setTimeout=()=>1;w.clearTimeout=()=>{};
  w.fetch=(url,options)=>new Promise((resolve,reject)=>requests.push({url,options,resolve,reject}));
  w.eval(paging);w.eval(source);
  return{dom,w,d:w.document,requests,observers,close(){w.close();}};
 }
+test('interactive map styles start with the provider and precede later CSS overrides', async () => {
+ const googleSrc = 'https://maps.example/sdk.js';
+ const overlayCss = '/static/home-map-overlays.css';
+ const t = setup(undefined, {googleSrc, overlayCss});
+ try {
+  const provider = t.observers.find(observer => observer.target.id === 'home-map');
+  const overlay = () => t.d.querySelector('link[href="' + overlayCss + '"]');
+  const sdk = () => t.d.querySelector('script[src="' + googleSrc + '"]');
+  provider.callback([{intersectionRatio:0.1}]);
+  assert.equal(overlay(), null);
+  assert.equal(sdk(), null);
+  provider.callback([{intersectionRatio:0.25}]);
+  assert.equal(overlay()?.previousElementSibling.id, 'home-map-base-styles');
+  assert.equal(overlay()?.nextElementSibling.getAttribute('href'), '/overrides.css');
+  assert.ok(sdk());
+  overlay().dispatchEvent(new t.w.Event('error'));
+  await tick();
+  provider.callback([{intersectionRatio:0.9}]);
+  assert.equal(t.d.querySelectorAll('link[href="' + overlayCss + '"]').length, 1);
+ } finally { t.close(); }
+});
 test('advanced filters stay open while editing and dismiss without clearing selections', () => {
  const t=setup(undefined,{toolbar:true});
  try {

@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="{% static 'css/pages/home_search.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/home_layout.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/home_map_explorer.css' %}" />
-{% if map_places %}<link rel="stylesheet" href="{% static 'css/pages/home_map_fx.css' %}" />{% endif %}
+{% if map_places %}<link rel="stylesheet" id="home-map-base-styles" href="{% static 'css/pages/home_map_fx.css' %}" />{% endif %}
 <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
 {% if home_specialists.mode == "featured" %}<link rel="stylesheet" href="{% static 'css/pages/home_specialists_featured.css' %}" />{% elif home_specialists %}<link rel="stylesheet" href="{% static 'css/pages/home_specialists.css' %}" />{% endif %}
 <link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}" />
@@ -45,6 +45,7 @@
 <script defer src="{% static 'js/map_tools.js' %}"></script>
 <script defer src="{% static 'js/home_map_bundle.js' %}"
   {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded"{% endif %}
+  data-home-map-overlay-css="{% static 'css/pages/home_map_overlays.css' %}"
   data-home-map-google-map-id="{{ google_maps_map_id|default:''|escape }}"
   data-home-map-route-label="{% trans 'Маршрут' %}"
   data-home-map-unavailable-label="{% trans 'Карта временно недоступна.' %}"

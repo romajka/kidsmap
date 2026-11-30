@@ -34,6 +34,9 @@ class HomeMapPreviewTests(TestCase):
                 map_template = map_template.partition("</template>")[0]
                 self.assertIn("js/map_tools.js", map_template)
                 self.assertIn("js/home_map_bundle.js", map_template)
+                self.assertContains(response, 'id="home-map-base-styles"')
+                self.assertIn('data-home-map-overlay-css="/static/css/pages/home_map_overlays.css"', map_template)
+                self.assertEqual(html.count("css/pages/home_map_overlays.css"), 1)
                 self.assertNotContains(response, "output=embed")
 
     def test_preview_image_matches_intrinsic_dimensions_and_budget(self):
