@@ -621,7 +621,10 @@ class AccountDeletionWebTests(TestCase):
 
         with override("en"):
             english = self.client.get(reverse("account_deletion_request"))
+            english_settings = self.client.get(reverse("account_settings"))
         self.assertContains(english, 'aria-label="Choose a reason"')
+        self.assertContains(english_settings, 'id="km-close-staff-deletion-btn" aria-label="Close"')
+        self.assertContains(english_settings, 'role="radiogroup" aria-label="Choose a reason"')
 
     def test_request_post_is_csrf_protected(self):
         csrf_client = Client(enforce_csrf_checks=True)

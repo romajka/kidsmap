@@ -1,15 +1,14 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{% get_current_language as CURRENT_LANGUAGE %}
 
 {% block title %}
-  {% if CURRENT_LANGUAGE == "az" %}Şəxsi kabinet{% elif CURRENT_LANGUAGE == "en" %}Personal Cabinet{% else %}Личный кабинет{% endif %}
+  {% translate "Личный кабинет" context "account profile" %}
 {% endblock %}
 {% block title_plain %}
-  {% if CURRENT_LANGUAGE == "az" %}Şəxsi kabinet{% elif CURRENT_LANGUAGE == "en" %}Personal Cabinet{% else %}Личный кабинет{% endif %} | KidsMap
+  {% translate "Личный кабинет" context "account profile" %} | KidsMap
 {% endblock %}
 {% block title_plain_twitter %}
-  {% if CURRENT_LANGUAGE == "az" %}Şəxsi kabinet{% elif CURRENT_LANGUAGE == "en" %}Personal Cabinet{% else %}Личный кабинет{% endif %} | KidsMap
+  {% translate "Личный кабинет" context "account profile" %} | KidsMap
 {% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
@@ -41,13 +40,7 @@
     <div class="account-user-meta">
       <span class="material-symbols-rounded">event_available</span>
       <span>
-        {% if CURRENT_LANGUAGE == "az" %}
-          Qeydiyyat: {{ request.user.date_joined|date:"d.m.Y" }}
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Joined: {{ request.user.date_joined|date:"d.m.Y" }}
-        {% else %}
-          С нами с {{ request.user.date_joined|date:"d.m.Y" }}
-        {% endif %}
+        {% blocktranslate context "account profile joined date" with joined_date=request.user.date_joined|date:"d.m.Y" %}С нами с {{ joined_date }}{% endblocktranslate %}
       </span>
     </div>
     <div class="account-user-actions">
@@ -55,26 +48,14 @@
         <a href="{% url 'account_dashboard' %}" class="account-edit-profile-btn">
           <span class="material-symbols-rounded">arrow_back</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              İcmala qayıt
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Back to overview
-            {% else %}
-              Вернуться в обзор
-            {% endif %}
+            {% translate "Вернуться в обзор" context "account profile" %}
           </span>
         </a>
       {% else %}
         <a href="{% url 'account_settings' %}" class="account-edit-profile-btn">
           <span class="material-symbols-rounded">edit</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Profili redaktə et
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Edit profile
-            {% else %}
-              Редактировать профиль
-            {% endif %}
+            {% translate "Редактировать профиль" context "account profile" %}
           </span>
         </a>
       {% endif %}
@@ -94,17 +75,15 @@
         <!-- Settings Form: Profile Information -->
         {% if pending_email_change %}
           <p class="auth-subtitle" role="status">
-            {% if CURRENT_LANGUAGE == 'az' %}<strong>{{ pending_email_change.email }}</strong> ünvanı təsdiq gözləyir. Əvvəlki ünvan qüvvədədir.
-            {% elif CURRENT_LANGUAGE == 'en' %}<strong>{{ pending_email_change.email }}</strong> is awaiting confirmation. Your previous address remains active.
-            {% else %}<strong>{{ pending_email_change.email }}</strong> ожидает подтверждения. Прежний адрес продолжает работать.{% endif %}
-            <a href="{% url 'account_email_change' %}">{% if CURRENT_LANGUAGE == 'az' %}Kodu daxil et{% elif CURRENT_LANGUAGE == 'en' %}Enter code{% else %}Ввести код{% endif %}</a>
+            {% blocktranslate context "account profile pending email" with email_address=pending_email_change.email %}<strong>{{ email_address }}</strong> ожидает подтверждения. Прежний адрес продолжает работать.{% endblocktranslate %}
+            <a href="{% url 'account_email_change' %}">{% translate "Ввести код" context "account profile" %}</a>
           </p>
         {% endif %}
         <div class="account-card-box" id="profile-details">
           <div class="account-card-box__head">
             <h2>
               <span class="material-symbols-rounded account-card-box__title-icon" style="color: #136F38;">manage_accounts</span>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Profil məlumatları{% elif CURRENT_LANGUAGE == "en" %}Profile details{% else %}Данные профиля{% endif %}</span>
+              <span>{% translate "Данные профиля" context "account profile" %}</span>
             </h2>
           </div>
 
@@ -134,7 +113,7 @@
                   </span>
                   <img src="" alt="" id="account-avatar-preview-img" class="account-avatar-uploader__img" style="display: none;">
                 {% endif %}
-                <label class="account-avatar-uploader__camera-badge" for="id_avatar" title="{% if CURRENT_LANGUAGE == 'az' %}Şəkli dəyişdir{% elif CURRENT_LANGUAGE == 'en' %}Change photo{% else %}Изменить фото{% endif %}">
+                <label class="account-avatar-uploader__camera-badge" for="id_avatar" title="{% translate "Изменить фото" context "account profile" %}">
                   <span class="material-symbols-rounded">photo_camera</span>
                 </label>
               </div>
@@ -142,18 +121,18 @@
                 <div class="account-avatar-uploader__buttons">
                   <label class="account-btn-sm account-btn-sm--secondary account-avatar-btn" for="id_avatar">
                     <span class="material-symbols-rounded">upload</span>
-                    <span>{% if CURRENT_LANGUAGE == "az" %}Şəkil yüklə{% elif CURRENT_LANGUAGE == "en" %}Upload photo{% else %}Загрузить фото{% endif %}</span>
+                    <span>{% translate "Загрузить фото" context "account profile" %}</span>
                     {{ profile_form.avatar }}
                   </label>
                   <button type="button" class="account-btn-sm account-btn-sm--danger-soft account-avatar-btn--remove" id="account-avatar-remove-btn"{% if not profile_model.avatar %} style="display: none;"{% endif %}>
                     <span class="material-symbols-rounded">delete</span>
-                    <span>{% if CURRENT_LANGUAGE == "az" %}Sil{% elif CURRENT_LANGUAGE == "en" %}Remove{% else %}Удалить{% endif %}</span>
+                    <span>{% translate "Удалить" context "account profile" %}</span>
                   </button>
                   {{ profile_form.clear_avatar }}
                 </div>
                 <p class="account-avatar-uploader__hint">
                   <span class="material-symbols-rounded">info</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}JPG, PNG və ya WebP formatı, maks. 5 MB{% elif CURRENT_LANGUAGE == "en" %}JPG, PNG or WebP, up to 5 MB{% else %}JPG, PNG или WebP, не более 5 МБ{% endif %}</span>
+                  <span>{% translate "JPG, PNG или WebP, не более 5 МБ" context "account profile" %}</span>
                 </p>
                 {% if profile_form.avatar.errors %}
                   <span class="auth-field-error">{{ profile_form.avatar.errors|join:", " }}</span>
@@ -166,7 +145,7 @@
               <label class="account-field">
                 <span class="account-field-label">
                   <span class="material-symbols-rounded account-field-label__icon">person</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Ad{% elif CURRENT_LANGUAGE == "en" %}First name{% else %}Имя{% endif %}</span>
+                  <span>{% translate "Имя" context "account profile" %}</span>
                   <span class="required-mark">*</span>
                 </span>
                 <div class="account-input-wrap">
@@ -178,7 +157,7 @@
               <label class="account-field">
                 <span class="account-field-label">
                   <span class="material-symbols-rounded account-field-label__icon">badge</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Soyad{% elif CURRENT_LANGUAGE == "en" %}Last name{% else %}Фамилия{% endif %}</span>
+                  <span>{% translate "Фамилия" context "account profile" %}</span>
                   <span class="required-mark">*</span>
                 </span>
                 <div class="account-input-wrap">
@@ -190,7 +169,7 @@
               <label class="account-field">
                 <span class="account-field-label">
                   <span class="material-symbols-rounded account-field-label__icon">alternate_email</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}E-poçt{% elif CURRENT_LANGUAGE == "en" %}Email{% else %}Email{% endif %}</span>
+                  <span>{% translate "Email" context "account profile" %}</span>
                   <span class="required-mark">*</span>
                 </span>
                 <div class="account-input-wrap">
@@ -198,7 +177,7 @@
                 </div>
                 <span class="account-avatar-uploader__hint" id="email-change-profile-help">
                   <span class="material-symbols-rounded">mark_email_unread</span>
-                  <span>{% if CURRENT_LANGUAGE == 'az' %}Yeni e-poçt təsdiq kodu ilə aktivləşir.{% elif CURRENT_LANGUAGE == 'en' %}A new email requires code confirmation.{% else %}Новый email начнёт работать после подтверждения кодом.{% endif %}</span>
+                  <span>{% translate "Новый email начнёт работать после подтверждения кодом." context "account profile" %}</span>
                 </span>
                 <span id="email-change-profile-error"{% if profile_form.email.errors %} class="auth-field-error"{% else %} hidden{% endif %}>{% if profile_form.email.errors %}{{ profile_form.email.errors|join:", " }}{% endif %}</span>
               </label>
@@ -206,7 +185,7 @@
               <label class="account-field">
                 <span class="account-field-label">
                   <span class="material-symbols-rounded account-field-label__icon">call</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Telefon{% elif CURRENT_LANGUAGE == "en" %}Phone{% else %}Телефон{% endif %}</span>
+                  <span>{% translate "Телефон" context "account profile" %}</span>
                   <span class="required-mark">*</span>
                 </span>
                 <div class="account-input-wrap">
@@ -219,7 +198,7 @@
             <div class="account-form-actions">
               <button type="submit" class="account-btn-action" data-loading-button>
                 <span class="material-symbols-rounded">check</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Dəyişiklikləri saxla{% elif CURRENT_LANGUAGE == "en" %}Save changes{% else %}Сохранить изменения{% endif %}</span>
+                <span>{% translate "Сохранить изменения" context "account profile" %}</span>
               </button>
             </div>
           </form>
@@ -230,7 +209,7 @@
           <div class="account-card-box__head">
             <h2>
               <span class="material-symbols-rounded account-card-box__title-icon" style="color: #136F38;">shield</span>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Parol və təhlükəsizlik{% elif CURRENT_LANGUAGE == "en" %}Password and security{% else %}Пароль и безопасность{% endif %}</span>
+              <span>{% translate "Пароль и безопасность" context "account profile" %}</span>
             </h2>
           </div>
 
@@ -250,12 +229,12 @@
               <label class="account-field">
                 <span class="account-field-label">
                   <span class="material-symbols-rounded account-field-label__icon">key</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Cari parol{% elif CURRENT_LANGUAGE == "en" %}Current password{% else %}Текущий пароль{% endif %}</span>
+                  <span>{% translate "Текущий пароль" context "account profile" %}</span>
                   <span class="required-mark">*</span>
                 </span>
                 <div class="account-password-wrap">
                   {{ password_form.old_password }}
-                  <button type="button" class="account-password-toggle" data-password-toggle aria-label="{% if CURRENT_LANGUAGE == 'az' %}Parolu göstər və ya gizlət{% elif CURRENT_LANGUAGE == 'en' %}Show or hide password{% else %}Показать или скрыть пароль{% endif %}">
+                  <button type="button" class="account-password-toggle" data-password-toggle aria-label="{% translate "Показать или скрыть пароль" context "account profile" %}">
                     <span class="material-symbols-rounded">visibility</span>
                   </button>
                 </div>
@@ -265,12 +244,12 @@
               <label class="account-field">
                 <span class="account-field-label">
                   <span class="material-symbols-rounded account-field-label__icon">lock</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Yeni parol{% elif CURRENT_LANGUAGE == "en" %}New password{% else %}Новый пароль{% endif %}</span>
+                  <span>{% translate "Новый пароль" context "account profile" %}</span>
                   <span class="required-mark">*</span>
                 </span>
                 <div class="account-password-wrap">
                   {{ password_form.new_password1 }}
-                  <button type="button" class="account-password-toggle" data-password-toggle aria-label="{% if CURRENT_LANGUAGE == 'az' %}Parolu göstər və ya gizlət{% elif CURRENT_LANGUAGE == 'en' %}Show or hide password{% else %}Показать или скрыть пароль{% endif %}">
+                  <button type="button" class="account-password-toggle" data-password-toggle aria-label="{% translate "Показать или скрыть пароль" context "account profile" %}">
                     <span class="material-symbols-rounded">visibility</span>
                   </button>
                 </div>
@@ -280,12 +259,12 @@
               <label class="account-field">
                 <span class="account-field-label">
                   <span class="material-symbols-rounded account-field-label__icon">lock_reset</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Yeni parolu təsdiqləyin{% elif CURRENT_LANGUAGE == "en" %}Confirm new password{% else %}Подтвердите новый пароль{% endif %}</span>
+                  <span>{% translate "Подтвердите новый пароль" context "account profile" %}</span>
                   <span class="required-mark">*</span>
                 </span>
                 <div class="account-password-wrap">
                   {{ password_form.new_password2 }}
-                  <button type="button" class="account-password-toggle" data-password-toggle aria-label="{% if CURRENT_LANGUAGE == 'az' %}Parolu göstər və ya gizlət{% elif CURRENT_LANGUAGE == 'en' %}Show or hide password{% else %}Показать или скрыть пароль{% endif %}">
+                  <button type="button" class="account-password-toggle" data-password-toggle aria-label="{% translate "Показать или скрыть пароль" context "account profile" %}">
                     <span class="material-symbols-rounded">visibility</span>
                   </button>
                 </div>
@@ -297,16 +276,16 @@
             <div class="account-security-card">
               <div class="account-security-card__head">
                 <span class="material-symbols-rounded">verified_user</span>
-                <strong>{% if CURRENT_LANGUAGE == "az" %}Təhlükəsizlik tövsiyələri{% elif CURRENT_LANGUAGE == "en" %}Security tips{% else %}Рекомендации по безопасности{% endif %}</strong>
+                <strong>{% translate "Рекомендации по безопасности" context "account profile" %}</strong>
               </div>
               <ul class="account-security-card__list">
                 <li>
                   <span class="material-symbols-rounded">check</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Şifrəniz ən azı 8 simvoldan ibarət olmalıdır.{% elif CURRENT_LANGUAGE == "en" %}Your password should contain at least 8 characters.{% else %}Пароль должен содержать минимум 8 символов.{% endif %}</span>
+                  <span>{% translate "Пароль должен содержать минимум 8 символов." context "account profile" %}</span>
                 </li>
                 <li>
                   <span class="material-symbols-rounded">check</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Böyük və kiçik hərflərdən, rəqəmlərdən istifadə edin.{% elif CURRENT_LANGUAGE == "en" %}Use uppercase, lowercase letters and numbers.{% else %}Используйте строчные и заглавные буквы, цифры.{% endif %}</span>
+                  <span>{% translate "Используйте строчные и заглавные буквы, цифры." context "account profile" %}</span>
                 </li>
               </ul>
             </div>
@@ -314,7 +293,7 @@
             <div class="account-form-actions">
               <button type="submit" class="account-btn-action" data-loading-button>
                 <span class="material-symbols-rounded">lock_reset</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Parolu yenilə{% elif CURRENT_LANGUAGE == "en" %}Update password{% else %}Обновить пароль{% endif %}</span>
+                <span>{% translate "Обновить пароль" context "account profile" %}</span>
               </button>
             </div>
           </form>
@@ -324,22 +303,16 @@
           <div class="account-card-box__head">
             <div>
               <p class="account-danger-zone__eyebrow">
-                {% if CURRENT_LANGUAGE == "az" %}Təhlükəli əməliyyat{% elif CURRENT_LANGUAGE == "en" %}Danger zone{% else %}Опасная зона{% endif %}
+                {% translate "Опасная зона" context "account profile" %}
               </p>
               <h2 id="account-delete-title">
-                {% if CURRENT_LANGUAGE == "az" %}Hesabı sil{% elif CURRENT_LANGUAGE == "en" %}Delete account{% else %}Удалить аккаунт{% endif %}
+                {% translate "Удалить аккаунт" context "account profile" %}
               </h2>
             </div>
           </div>
           <div class="account-danger-zone__body">
             <p class="account-danger-zone__copy">
-              {% if CURRENT_LANGUAGE == "az" %}
-                Silinmə dərhal baş vermir. Əvvəlcə e-poçt kodu və dəqiq təsdiq ifadəsi tələb olunur, sonra ləğv müddəti başlayır.
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Deletion is not immediate. An email code and exact confirmation phrase are required before the cancellation period begins.
-              {% else %}
-                Удаление выполняется не сразу. Сначала потребуются код из письма и точная фраза подтверждения, затем начнётся срок для отмены.
-              {% endif %}
+              {% translate "Удаление выполняется не сразу. Сначала потребуются код из письма и точная фраза подтверждения, затем начнётся срок для отмены." context "account profile" %}
             </p>
             {% if pending_staff_deletion %}
               <div class="km-staff-deletion-status" role="status">
@@ -347,16 +320,16 @@
                   <span class="material-symbols-rounded km-staff-deletion-status__icon">hourglass_top</span>
                   <div>
                     <strong class="km-staff-deletion-status__title">
-                      {% if CURRENT_LANGUAGE == "az" %}Hesabın silinməsi müraciətiniz baxılmadadır{% elif CURRENT_LANGUAGE == "en" %}Account deletion request is under review{% else %}Запрос на удаление аккаунта находится на рассмотрении{% endif %}
+                      {% translate "Запрос на удаление аккаунта находится на рассмотрении" context "account profile" %}
                     </strong>
                     <p class="km-staff-deletion-status__meta">
-                      <span>{% if CURRENT_LANGUAGE == "az" %}Səbəb{% elif CURRENT_LANGUAGE == "en" %}Reason{% else %}Причина{% endif %}: <strong>{{ pending_staff_deletion.policy_snapshot.reason_display|default:pending_staff_deletion.policy_snapshot.reason }}</strong></span>
+                      <span>{% translate "Причина" context "account profile" %}: <strong>{{ pending_staff_deletion.policy_snapshot.reason_display|default:pending_staff_deletion.policy_snapshot.reason }}</strong></span>
                       {% if pending_staff_deletion.policy_snapshot.details %}
                         <span class="km-staff-deletion-status__quote">«{{ pending_staff_deletion.policy_snapshot.details }}»</span>
                       {% endif %}
                     </p>
                     <p class="km-staff-deletion-status__note">
-                      {% if CURRENT_LANGUAGE == "az" %}Səlahiyyətli administrator müraciətə baxdıqdan sonra hesab deaktiv ediləcək.{% elif CURRENT_LANGUAGE == "en" %}The account will be deactivated once an administrator approves the request.{% else %}Аккаунт будет отключён после подтверждения уполномоченным администратором.{% endif %}
+                      {% translate "Аккаунт будет отключён после подтверждения уполномоченным администратором." context "account profile" %}
                     </p>
                   </div>
                 </div>
@@ -365,7 +338,7 @@
                   <input type="hidden" name="form_action" value="cancel_staff_deletion_request">
                   <button type="submit" class="account-btn-ghost">
                     <span class="material-symbols-rounded">close</span>
-                    <span>{% if CURRENT_LANGUAGE == "az" %}Müraciəti ləğv et{% elif CURRENT_LANGUAGE == "en" %}Cancel request{% else %}Отменить запрос{% endif %}</span>
+                    <span>{% translate "Отменить запрос" context "account profile" %}</span>
                   </button>
                 </form>
               </div>
@@ -373,7 +346,7 @@
               {% if not account_deletion_available %}
                 <p class="account-danger-zone__notice" role="status">
                   {% if account_deletion_staff_blocked %}
-                    {% if CURRENT_LANGUAGE == "az" %}Xidməti hesabın silinməsi üçün səlahiyyətli administratora müraciət edin.{% elif CURRENT_LANGUAGE == "en" %}Contact an authorized administrator to offboard a staff account.{% else %}Для отключения служебного аккаунта обратитесь к уполномоченному администратору.{% endif %}
+                    {% translate "Для отключения служебного аккаунта обратитесь к уполномоченному администратору." context "account profile" %}
                   {% else %}
                     {% include "pages/includes/account_deletion_support.html" %}
                   {% endif %}
@@ -382,17 +355,17 @@
               <div class="account-form-actions">
                 {% if active_account_deletion and active_account_deletion.status == "CONFIRMATION_SENT" %}
                   <a class="account-btn-danger" href="{% url 'account_deletion_confirm' active_account_deletion.subject_reference %}">
-                    {% if CURRENT_LANGUAGE == "az" %}Təsdiqləməyə davam et{% elif CURRENT_LANGUAGE == "en" %}Continue confirmation{% else %}Продолжить подтверждение{% endif %}
+                    {% translate "Продолжить подтверждение" context "account profile" %}
                   </a>
                 {% else %}
                   {% if account_deletion_available %}
-                    <a class="account-btn-danger" href="{% url 'account_deletion_request' %}">{% if CURRENT_LANGUAGE == "az" %}Hesabı sil{% elif CURRENT_LANGUAGE == "en" %}Delete account{% else %}Удалить аккаунт{% endif %}</a>
+                    <a class="account-btn-danger" href="{% url 'account_deletion_request' %}">{% translate "Удалить аккаунт" context "account profile" %}</a>
                   {% elif account_deletion_staff_blocked %}
                     <button type="button" class="account-btn-danger" id="km-open-staff-deletion-btn" aria-haspopup="dialog">
-                      {% if CURRENT_LANGUAGE == "az" %}Hesabı sil{% elif CURRENT_LANGUAGE == "en" %}Delete account{% else %}Удалить аккаунт{% endif %}
+                      {% translate "Удалить аккаунт" context "account profile" %}
                     </button>
                   {% else %}
-                    <span class="account-btn-danger is-disabled" aria-disabled="true">{% if CURRENT_LANGUAGE == "az" %}Hesabı sil{% elif CURRENT_LANGUAGE == "en" %}Delete account{% else %}Удалить аккаунт{% endif %}</span>
+                    <span class="account-btn-danger is-disabled" aria-disabled="true">{% translate "Удалить аккаунт" context "account profile" %}</span>
                   {% endif %}
                 {% endif %}
               </div>
@@ -406,61 +379,55 @@
                     <div class="km-deletion-modal__header">
                       <div class="km-deletion-modal__title-wrap">
                         <span class="material-symbols-rounded km-deletion-modal__icon">warning</span>
-                        <h3 id="km-deletion-modal-title">{% if CURRENT_LANGUAGE == "az" %}Hesabın silinməsi üçün müraciət{% elif CURRENT_LANGUAGE == "en" %}Account deletion request{% else %}Запрос на удаление аккаунта{% endif %}</h3>
+                        <h3 id="km-deletion-modal-title">{% translate "Запрос на удаление аккаунта" context "account profile" %}</h3>
                       </div>
-                      <button type="button" class="km-deletion-modal__close" id="km-close-staff-deletion-btn" aria-label="{% if CURRENT_LANGUAGE == "az" %}Bağla{% else %}Закрыть{% endif %}">
+                      <button type="button" class="km-deletion-modal__close" id="km-close-staff-deletion-btn" aria-label="{% translate "Закрыть" context "account profile staff deletion labels" %}">
                         <span class="material-symbols-rounded">close</span>
                       </button>
                     </div>
                     <div class="km-deletion-modal__body">
                       <p class="km-deletion-modal__desc">
-                        {% if CURRENT_LANGUAGE == "az" %}
-                          Xidməti hesabın silinməsi təhlükəsizlik və audit məqsədilə səlahiyyətli administrator tərəfindən nəzərdən keçirilir. Zəhmət olmasa səbəbi qeyd edin:
-                        {% elif CURRENT_LANGUAGE == "en" %}
-                          Staff account offboarding is reviewed by an authorized administrator for security and audit integrity. Please select a reason:
-                        {% else %}
-                          Удаление служебного аккаунта рассматривается уполномоченным администратором в целях безопасности и сохранения аудита. Пожалуйста, выберите причину:
-                        {% endif %}
+                        {% translate "Удаление служебного аккаунта рассматривается уполномоченным администратором в целях безопасности и сохранения аудита. Пожалуйста, выберите причину:" context "account profile" %}
                       </p>
 
-                      <label class="km-deletion-modal__field-label">{% if CURRENT_LANGUAGE == "az" %}Silinmə səbəbi (tez seçim):{% elif CURRENT_LANGUAGE == "en" %}Reason (quick pick):{% else %}Причина удаления (быстрый выбор):{% endif %}</label>
-                      <div class="km-deletion-chips" role="radiogroup" aria-label="{% if CURRENT_LANGUAGE == "az" %}Səbəb seçimi{% else %}Выбор причины{% endif %}">
+                      <label class="km-deletion-modal__field-label">{% translate "Причина удаления (быстрый выбор):" context "account profile" %}</label>
+                      <div class="km-deletion-chips" role="radiogroup" aria-label="{% translate "Выбор причины" context "account profile staff deletion labels" %}">
                         <label class="km-deletion-chip">
                           <input type="radio" name="reason" value="leaving_project" checked>
-                          <span>{% if CURRENT_LANGUAGE == "az" %}Artıq layihədə iştirak etmirəm{% elif CURRENT_LANGUAGE == "en" %}Leaving the project{% else %}Больше не участвую в проекте{% endif %}</span>
+                          <span>{% translate "Больше не участвую в проекте" context "account profile" %}</span>
                         </label>
                         <label class="km-deletion-chip">
                           <input type="radio" name="reason" value="new_account">
-                          <span>{% if CURRENT_LANGUAGE == "az" %}Yeni hesab açmaq istəyirəm{% elif CURRENT_LANGUAGE == "en" %}Want to create a new account{% else %}Хочу создать новый аккаунт{% endif %}</span>
+                          <span>{% translate "Хочу создать новый аккаунт" context "account profile" %}</span>
                         </label>
                         <label class="km-deletion-chip">
                           <input type="radio" name="reason" value="clear_data">
-                          <span>{% if CURRENT_LANGUAGE == "az" %}Şəxsi məlumatlarımı silmək istəyirəm{% elif CURRENT_LANGUAGE == "en" %}Want to erase personal data{% else %}Хочу удалить персональные данные{% endif %}</span>
+                          <span>{% translate "Хочу удалить персональные данные" context "account profile" %}</span>
                         </label>
                         <label class="km-deletion-chip">
                           <input type="radio" name="reason" value="security_issue">
-                          <span>{% if CURRENT_LANGUAGE == "az" %}Təhlükəsizlik və ya giriş problemi{% elif CURRENT_LANGUAGE == "en" %}Security or login issue{% else %}Проблема безопасности или доступа{% endif %}</span>
+                          <span>{% translate "Проблема безопасности или доступа" context "account profile" %}</span>
                         </label>
                         <label class="km-deletion-chip">
                           <input type="radio" name="reason" value="other">
-                          <span>{% if CURRENT_LANGUAGE == "az" %}Digər səbəb{% elif CURRENT_LANGUAGE == "en" %}Other reason{% else %}Другая причина{% endif %}</span>
+                          <span>{% translate "Другая причина" context "account profile" %}</span>
                         </label>
                       </div>
 
                       <div class="km-deletion-modal__field">
                         <label for="km-deletion-details-input" class="km-deletion-modal__field-label">
-                          {% if CURRENT_LANGUAGE == "az" %}Əlavə izahat və ya şərh:{% elif CURRENT_LANGUAGE == "en" %}Additional details or comment:{% else %}Дополнительное пояснение или комментарий:{% endif %}
+                          {% translate "Дополнительное пояснение или комментарий:" context "account profile" %}
                         </label>
-                        <textarea id="km-deletion-details-input" name="details" class="field km-deletion-details" rows="3" placeholder="{% if CURRENT_LANGUAGE == "az" %}İstəyə görə izahat daxil edin...{% elif CURRENT_LANGUAGE == "en" %}Optional comments...{% else %}Опишите детали при необходимости...{% endif %}"></textarea>
+                        <textarea id="km-deletion-details-input" name="details" class="field km-deletion-details" rows="3" placeholder="{% translate "Опишите детали при необходимости..." context "account profile" %}"></textarea>
                       </div>
                     </div>
                     <div class="km-deletion-modal__footer">
                       <button type="button" class="account-btn-ghost" id="km-cancel-staff-deletion-btn">
-                        {% if CURRENT_LANGUAGE == "az" %}Ləğv et{% elif CURRENT_LANGUAGE == "en" %}Cancel{% else %}Отмена{% endif %}
+                        {% translate "Отмена" context "account profile" %}
                       </button>
                       <button type="submit" class="account-btn-danger">
                         <span class="material-symbols-rounded">send</span>
-                        <span>{% if CURRENT_LANGUAGE == "az" %}Müraciəti göndər{% elif CURRENT_LANGUAGE == "en" %}Submit request{% else %}Отправить на рассмотрение{% endif %}</span>
+                        <span>{% translate "Отправить на рассмотрение" context "account profile" %}</span>
                       </button>
                     </div>
                   </form>
@@ -474,32 +441,32 @@
         {% include 'pages/includes/account_working_drafts.html' %}
         <div class="account-card-box">
           <div class="account-card-box__head">
-            <h2>{% if CURRENT_LANGUAGE == "az" %}Profil məlumatları{% elif CURRENT_LANGUAGE == "en" %}Profile details{% else %}Данные профиля{% endif %}</h2>
+            <h2>{% translate "Данные профиля" context "account profile" %}</h2>
             <a href="{% url 'account_settings' %}" class="account-link-all">
-              <span>{% if CURRENT_LANGUAGE == "az" %}Redaktə et{% elif CURRENT_LANGUAGE == "en" %}Edit{% else %}Редактировать{% endif %}</span>
+              <span>{% translate "Редактировать" context "account profile" %}</span>
               <span class="material-symbols-rounded">edit</span>
             </a>
           </div>
 
           <div class="account-details-grid">
             <div class="account-detail-item">
-              <span class="detail-label">{% if CURRENT_LANGUAGE == "az" %}İstifadəçi adı{% elif CURRENT_LANGUAGE == "en" %}Username{% else %}Логин{% endif %}</span>
+              <span class="detail-label">{% translate "Логин" context "account profile" %}</span>
               <strong class="detail-value">{{ request.user.username }}</strong>
             </div>
             <div class="account-detail-item">
-              <span class="detail-label">{% if CURRENT_LANGUAGE == "az" %}Ad və soyad{% elif CURRENT_LANGUAGE == "en" %}Full name{% else %}Имя и фамилия{% endif %}</span>
+              <span class="detail-label">{% translate "Имя и фамилия" context "account profile" %}</span>
               <strong class="detail-value">{{ request.user.get_full_name|default:request.user.username }}</strong>
             </div>
             <div class="account-detail-item">
-              <span class="detail-label">{% if CURRENT_LANGUAGE == "az" %}E-poçt{% elif CURRENT_LANGUAGE == "en" %}Email{% else %}Email{% endif %}</span>
+              <span class="detail-label">{% translate "Email" context "account profile" %}</span>
               <strong class="detail-value">{{ request.user.email|default:"-" }}</strong>
             </div>
             <div class="account-detail-item">
-              <span class="detail-label">{% if CURRENT_LANGUAGE == "az" %}Telefon{% elif CURRENT_LANGUAGE == "en" %}Phone{% else %}Телефон{% endif %}</span>
+              <span class="detail-label">{% translate "Телефон" context "account profile" %}</span>
               <strong class="detail-value">{{ profile_model.phone|default:"-" }}</strong>
             </div>
             <div class="account-detail-item">
-              <span class="detail-label">{% if CURRENT_LANGUAGE == "az" %}Qeydiyyat tarixi{% elif CURRENT_LANGUAGE == "en" %}Joined on{% else %}Дата регистрации{% endif %}</span>
+              <span class="detail-label">{% translate "Дата регистрации" context "account profile" %}</span>
               <strong class="detail-value">{{ request.user.date_joined|date:"d.m.Y" }}</strong>
             </div>
           </div>
@@ -509,16 +476,16 @@
         <div class="account-card-box" id="my-places">
           <div class="account-card-box__head">
             <h2>
-              {% if CURRENT_LANGUAGE == "az" %}Mənim məkanlarım{% elif CURRENT_LANGUAGE == "en" %}My places{% else %}Мои места{% endif %}
+              {% translate "Мои места" context "account profile" %}
               <span class="account-badge-counter">{{ managed_places_count }}</span>
             </h2>
             <div style="display: flex; align-items: center; gap: 12px;">
               <a href="{% url 'owner_place_create' %}" class="account-link-all">
                 <span class="material-symbols-rounded">add</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Məkan əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add place{% else %}Добавить место{% endif %}</span>
+                <span>{% translate "Добавить место" context "account profile" %}</span>
               </a>
               <a href="{% url 'owner_places_dashboard' %}" class="account-link-all">
-                <span>{% if CURRENT_LANGUAGE == "az" %}Hamısına bax{% elif CURRENT_LANGUAGE == "en" %}Show all{% else %}Все{% endif %}</span>
+                <span>{% translate "Все" context "account profile" %}</span>
                 <span class="material-symbols-rounded">arrow_forward</span>
               </a>
             </div>
@@ -546,19 +513,19 @@
                   </div>
                   {% if place.status == "published" %}
                     <span class="account-status-pill account-status-pill--published">
-                      {% if CURRENT_LANGUAGE == "az" %}Dərc edilib{% elif CURRENT_LANGUAGE == "en" %}Published{% else %}Опубликовано{% endif %}
+                      {% translate "Опубликовано" context "account profile" %}
                     </span>
                   {% elif place.status == "moderation" %}
                     <span class="account-status-pill account-status-pill--moderation">
-                      {% if CURRENT_LANGUAGE == "az" %}Moderasiyada{% elif CURRENT_LANGUAGE == "en" %}In moderation{% else %}На модерации{% endif %}
+                      {% translate "На модерации" context "account profile" %}
                     </span>
                   {% elif place.status == "rejected" %}
                     <span class="account-status-pill account-status-pill--rejected">
-                      {% if CURRENT_LANGUAGE == "az" %}Düzəliş lazımdır{% elif CURRENT_LANGUAGE == "en" %}Needs fixes{% else %}Нужны правки{% endif %}
+                      {% translate "Нужны правки" context "account profile" %}
                     </span>
                   {% else %}
                     <span class="account-status-pill account-status-pill--draft">
-                      {% if CURRENT_LANGUAGE == "az" %}Qaralama{% elif CURRENT_LANGUAGE == "en" %}Draft{% else %}Черновик{% endif %}
+                      {% translate "Черновик" context "account profile" %}
                     </span>
                   {% endif %}
                   <span class="material-symbols-rounded account-place-item__arrow">chevron_right</span>
@@ -568,11 +535,11 @@
           {% else %}
             <div class="account-empty-first-card">
               <span class="material-symbols-rounded empty-card-icon">add_business</span>
-              <h3>{% if CURRENT_LANGUAGE == "az" %}Hələ heç bir məkan əlavə etməmisiniz{% elif CURRENT_LANGUAGE == "en" %}No places added yet{% else %}Вы ещё не добавили ни одного места{% endif %}</h3>
-              <p>{% if CURRENT_LANGUAGE == "az" %}Dərnək, bölmə və ya məktəbinizi əlavə edin ki, minlərlə valideyn sizi tapsın.{% elif CURRENT_LANGUAGE == "en" %}Add your center or school so thousands of parents can find you.{% else %}Добавьте свою секцию, чтобы тысячи родителей узнали о вас.{% endif %}</p>
+              <h3>{% translate "Вы ещё не добавили ни одного места" context "account profile" %}</h3>
+              <p>{% translate "Добавьте свою секцию, чтобы тысячи родителей узнали о вас." context "account profile" %}</p>
               <a href="{% url 'owner_place_create' %}" class="account-btn-action">
                 <span class="material-symbols-rounded">add</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Birinci məkanı əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add your first place{% else %}Добавить первое место{% endif %}</span>
+                <span>{% translate "Добавить первое место" context "account profile" %}</span>
               </a>
             </div>
           {% endif %}
