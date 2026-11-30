@@ -107,3 +107,36 @@ test('a refreshed pin keeps its selected member and dismisses a member missing f
     window.close();
   }
 });
+
+test('catalog loads map styles on open and keeps the list usable if styles fail', async () => {
+  const dom = new JSDOM(`
+    <button data-catalog-map-open></button>
+    <section id="map-panel" data-catalog-map-panel data-map-provider="fallback"
+      data-fallback-message="Provider unavailable" data-loading-message="Loading" hidden>
+      <div data-catalog-map></div><button data-catalog-map-close></button>
+    </section>
+    <template data-catalog-map-styles="/static/css/components/google_maps.css"></template>
+  `, {url: 'https://example.test/catalog/', runScripts: 'outside-only'});
+  const {window} = dom;
+  const {document} = window;
+  try {
+    window.matchMedia = () => ({matches: false, addEventListener() {}});
+    window.requestAnimationFrame = callback => callback();
+    window.eval(source);
+    const links = () => document.querySelectorAll('link[href="/static/css/components/google_maps.css"]');
+    assert.equal(links().length, 0);
+    document.querySelector('[data-catalog-map-open]').click();
+    assert.equal(links().length, 1);
+    assert.equal(document.querySelector('template').nextElementSibling, links()[0]);
+    assert.match(document.querySelector('[data-catalog-map]').textContent, /Loading/);
+    links()[0].dispatchEvent(new window.Event('error'));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.match(document.querySelector('[data-catalog-map]').textContent, /Provider unavailable/);
+    document.querySelector('[data-catalog-map-close]').click();
+    assert.equal(document.querySelector('[data-catalog-map-panel]').hidden, true);
+    document.querySelector('[data-catalog-map-open]').click();
+    assert.equal(links().length, 1);
+  } finally {
+    window.close();
+  }
+});

@@ -667,7 +667,7 @@
   {% include "catalog/includes/list_seo_queries.html" %}
 
   {% if not is_new_page %}
-    <link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}" />
+    <template data-catalog-map-styles="{% static 'css/components/google_maps.css' %}"></template>
     <script src="{% static 'js/kidsmap_map_pins.js' %}?v=20261105_pins_r2"></script>
     <script src="{% static 'js/google_maps_motion.js' %}?v=20261105_pins_r2"></script>
     <script src="{% static 'js/google_maps_markers.js' %}?v=20261105_pins_r2"></script>

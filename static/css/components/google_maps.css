@@ -478,7 +478,6 @@
   [data-catalog-map] .catalog-map-card-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-catalog-map] .catalog-map-card-actions > :last-child:nth-child(3) { grid-column: 1 / -1; }
 }
-.page-place_list .catalog-layout .catalog-main-column { grid-template-columns: minmax(0, 1fr); }
 .kidsmap-map-empty-status {
   position: absolute; z-index: 6; left: 12px; right: 58px; bottom: 28px;
   padding: 12px; border-radius: var(--radius-md, 12px); background: white;

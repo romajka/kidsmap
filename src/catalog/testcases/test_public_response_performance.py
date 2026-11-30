@@ -57,7 +57,10 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertEqual(featured[:limit], rail[:4])
 
     def test_catalog_map_transfers_single_member_only_once(self):
-        self.assertNotContains(self.client.get("/ru/catalog/"), 'id="catalog-map-data"')
+        catalog = self.client.get("/ru/catalog/")
+        self.assertNotContains(catalog, 'id="catalog-map-data"')
+        self.assertContains(catalog, 'data-catalog-map-styles="/static/css/components/google_maps.css"')
+        self.assertNotContains(catalog, 'href="/static/css/components/google_maps.css"')
         response = self.client.get("/api/catalog/map/", {"lang": "ru", "compact": "1"})
         point = next(item for item in response.json()["points"] if item["id"] == self.place.pk)
         self.assertEqual(point["name"], "Детский парк")

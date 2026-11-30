@@ -853,6 +853,7 @@
 }
 
 .page-place_list .catalog-layout .catalog-main-column {
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0 !important;
   max-width: 100% !important;
   width: 100% !important;

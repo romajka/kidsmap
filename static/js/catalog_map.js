@@ -1,6 +1,8 @@
 (function () {
   let catalogMapState = null;
   let catalogMapDocumentListenersBound = false;
+  let catalogMapStylesRequested = false;
+  let catalogMapStylesReady = false;
   const MOBILE_MEDIA_QUERY = "(max-width: 767px)";
   const LEAFLET_DEFAULTS = {
     cssHref: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
@@ -109,7 +111,7 @@
     });
   }
 
-  function loadStylesheet(href, integrity) {
+  function loadStylesheet(href, integrity, anchor) {
     return new Promise(function (resolve, reject) {
       const existing = document.querySelector('link[rel="stylesheet"][href="' + href + '"]');
       if (existing) {
@@ -141,8 +143,25 @@
       link.addEventListener("error", function () {
         reject(new Error("Failed to load stylesheet: " + href));
       }, { once: true });
-      document.head.appendChild(link);
+      if (anchor) anchor.after(link);
+      else document.head.appendChild(link);
     });
+  }
+
+  function ensureCatalogMapStyles() {
+    if (catalogMapStylesReady) return true;
+    const anchor = document.querySelector("[data-catalog-map-styles]");
+    const href = anchor?.dataset.catalogMapStyles;
+    if (!href) return true;
+    if (!catalogMapStylesRequested) {
+      catalogMapStylesRequested = true;
+      const resume = function () {
+        catalogMapStylesReady = true;
+        if (catalogMapState && !catalogMapState.panel.hidden) ensureCatalogMapInitialized();
+      };
+      loadStylesheet(href, null, anchor).then(resume, resume);
+    }
+    return false;
   }
 
   function loadScript(href, integrity) {
@@ -1118,14 +1137,19 @@
 
   function ensureCatalogMapInitialized() {
     const state = ensureCatalogMapState();
-    if (!state) return;
+    if (!state || state.panel.hidden) return;
 
+    const stylesReady = ensureCatalogMapStyles();
     if (!state.loaded && state.paging) {
       if (!state.requested) {
         state.requested = true;
         renderCatalogMapState(state.mapEl, state.loadingMessage, "catalog-map-empty");
         state.paging.replace();
       }
+      return;
+    }
+    if (!stylesReady) {
+      renderCatalogMapState(state.mapEl, state.loadingMessage, "catalog-map-loading");
       return;
     }
     if (state.provider !== "google") {
