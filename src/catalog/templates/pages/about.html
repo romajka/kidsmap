@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static public_breadcrumbs %}
+{% load i18n static public_breadcrumbs catalog_i18n %}
 {% get_current_language as CURRENT_LANGUAGE %}
 
 {% block title %}{{ page_title }}{% endblock %}
@@ -26,7 +26,7 @@
         {% if site_settings.about_hero_image %}
           <img
             class="about-hero-image"
-            src="{{ site_settings.about_hero_image.url }}"
+            src="{{ site_settings.about_hero_image|optimized_photo_url }}"
             width="1600"
             height="700"
             alt=""

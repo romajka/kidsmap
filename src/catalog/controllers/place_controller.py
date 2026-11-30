@@ -33,6 +33,7 @@ from catalog.services.review_sorting import (
 )
 from catalog.services.seo import build_catalog_seo_payload, build_place_seo_payload
 from catalog.services.seo_landing_visibility import build_seo_landing_visibility
+from catalog.services.responsive_images import responsive_image
 from catalog.services.tracking import TrackingService
 from catalog.services.features import is_events_section_enabled
 from catalog.services.event_collections import listings_word
@@ -896,7 +897,6 @@ class PlaceController:
         from catalog.services.features import (
             is_organizations_section_enabled,
             is_specialists_section_enabled,
-            is_events_section_enabled,
         )
         if preview:
             from catalog.models import SiteSettings
@@ -937,7 +937,7 @@ class PlaceController:
                     "name": spec.name,
                     "slug": spec.slug,
                     "url": spec.get_absolute_url(),
-                    "photo": spec.photo.url if spec.photo else None,
+                    "photo": responsive_image(spec.photo, portrait=True)['preview'] or None,
                     "specializations": specs_labels,
                     "schedule": loc.schedule,
                     "price": loc.price_per_session or spec.price_from,
@@ -965,7 +965,7 @@ class PlaceController:
                     "end_datetime": ev.end_datetime,
                     "price": ev.price_display,
                     "age": ev.age_display,
-                    "photo": ev.photo.url if ev.photo else None,
+                    "photo": responsive_image(ev.photo)['preview'] or None,
                 })
 
         nearby_places = [] if preview else self._nearby_places(place, request.LANGUAGE_CODE, liked_ids)

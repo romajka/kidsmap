@@ -20,6 +20,7 @@ from django.views.decorators.http import require_http_methods
 
 from catalog.models import Activity, OfferingGroup, Organization, Place, Program, VolunteerPlaceRevision
 from catalog.services import publication
+from catalog.services.image_uploads import normalize_uploaded_image
 from catalog.services.staff_roles import is_volunteer
 
 
@@ -102,7 +103,7 @@ class OrganizationForm(ContactPhoneFormMixin, CandidateForm):
         width, height = getattr(image, 'size', (0, 0))
         if width < min_w or height < min_h:
             raise ValidationError(_('Изображение слишком маленькое: нужно от %(w)s×%(h)s px.') % {'w': min_w, 'h': min_h})
-        return upload
+        return normalize_uploaded_image(upload, preserve_alpha=True)
 
     def clean_logo(self):
         return self._clean_media('logo')

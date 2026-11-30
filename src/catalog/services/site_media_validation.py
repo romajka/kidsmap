@@ -131,3 +131,12 @@ def validate_site_media_upload(uploaded_file, *, field=None, placement=None):
         return uploaded_file
     finally:
         uploaded_file.seek(0)
+
+
+def prepare_site_media_upload(uploaded_file, *, field=None, placement=None):
+    """Keep verified vector art and WebP, and encode other allowed raster uploads."""
+    validate_site_media_upload(uploaded_file, field=field, placement=placement)
+    if Path(uploaded_file.name).suffix.lower() in {'.svg', '.webp'}:
+        return uploaded_file
+    from catalog.services.image_uploads import normalize_uploaded_image
+    return normalize_uploaded_image(uploaded_file, preserve_alpha=True)

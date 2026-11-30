@@ -22,7 +22,10 @@ class Site23GalleryAddContinuationTests(TestCase):
         for lang in ('az','ru','en'):
             with self.subTest(lang=lang):
                 self.client.cookies['django_language']=lang;count=SiteGalleryImage.objects.count();logs=LogEntry.objects.count();r=self.client.post(self.url,self.payload('SITE23-'+lang),follow=True);self.assertEqual(SiteGalleryImage.objects.count(),count+1);self.assertEqual(LogEntry.objects.count(),logs+1);obj=SiteGalleryImage.objects.latest('pk')
-                with obj.image.open('rb') as f:self.assertEqual(f.read(),self.png)
+                self.assertTrue(obj.image.name.endswith('.webp'))
+                with obj.image.open('rb') as stored, Image.open(stored) as image:
+                    self.assertEqual((image.format, image.size), ('WEBP', (64, 64)))
+                    image.load()
                 self.assertFalse(self.actor.has_perm('catalog.change_sitegalleryimage'));self.assertEqual(self.client.get(reverse('admin:catalog_sitegalleryimage_change',args=[obj.pk])).status_code,403)
                 self.assertEqual(r.status_code,200);self.assertEqual(r.redirect_chain,[(reverse('admin:index'),302)])
     def test_editor_continue_keeps_object_editor(self):

@@ -19,8 +19,8 @@ from ..models import FunnelEvent
 from ..services.content_quality import approved_review_queryset, public_place_queryset, public_review_queryset
 from ..services.place_urls import moved_place_specialist_url
 from ..services.pricing_plans import public_pricing_plans
-from ..services.public_urls import build_public_absolute_uri
 from ..services.seo import build_section_breadcrumbs
+from ..services.share_images import build_event_share_image
 from ..services.tracking import build_google_analytics_event, queue_google_analytics_event, track_event as track_funnel_event
 from ..services.features import is_events_section_enabled
 from .decorators import noindex_response
@@ -185,7 +185,7 @@ def events_landing(request):
             request, context["events_heading"], request.path,
         )
 
-    context["social_share_image"] = _event_share_image(request, language)
+    context["social_share_image"] = build_event_share_image(request)
     if context.get("afisha_hub"):
         context["seo_image_url"] = static("img/events/family-afisha.webp")
         context["seo_image_alt"] = {
@@ -194,22 +194,6 @@ def events_landing(request):
             "en": "Illustration of a family at an outdoor puppet show in Baku",
         }[language]
     return render(request, "catalog/events_landing.html", context)
-
-
-def _event_share_image(request, language):
-    share_alt = {
-        "az": "KidsMap. Uşaqlar üçün afişa. Bakıda açıq havada ailəvi tədbirin illüstrasiyası.",
-        "ru": "KidsMap. Афиша для детей. Иллюстрация семейного события под открытым небом в Баку.",
-        "en": "KidsMap. Kids’ events. Illustration of an outdoor family event in Baku.",
-    }
-    language = language if language in share_alt else "az"
-    return {
-        "url": build_public_absolute_uri(request, static(f"img/events/share-{language}.jpg")),
-        "alt": share_alt[language],
-        "type": "image/jpeg",
-        "width": 1200,
-        "height": 630,
-    }
 
 
 def event_collection(request, first, second=None):
@@ -240,7 +224,7 @@ def event_collection(request, first, second=None):
 
     context = build_with_params(request, place_controller.build_events_landing_context, collection.params())
     apply_collection(request, context, collection, language=language, now=now, categories=categories)
-    context["social_share_image"] = _event_share_image(request, language)
+    context["social_share_image"] = build_event_share_image(request)
     return render(request, "catalog/events_landing.html", context)
 
 

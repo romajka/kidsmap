@@ -3,7 +3,7 @@ from base64 import b64encode
 from copy import copy
 
 from django.contrib.auth.models import AnonymousUser
-from django.core.files.uploadedfile import UploadedFile
+from django.core.files.base import ContentFile
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.cache import add_never_cache_headers
@@ -50,11 +50,10 @@ def render_organization_preview(request, organization, *, form_class):
             form.is_valid()
             for name in fields.intersection(form.cleaned_data):
                 value = form.cleaned_data[name]
-                if isinstance(value, UploadedFile):
+                if isinstance(value, ContentFile):
                     value.seek(0)
                     encoded = b64encode(value.read()).decode('ascii')
-                    mime = {'PNG': 'png', 'JPEG': 'jpeg', 'WEBP': 'webp'}[value.image.format]
-                    media[name] = f'data:image/{mime};base64,{encoded}'
+                    media[name] = f'data:image/webp;base64,{encoded}'
                 else:
                     setattr(candidate, name, value or '')
 

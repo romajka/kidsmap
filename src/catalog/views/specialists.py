@@ -612,6 +612,8 @@ def specialist_detail(request, slug):
 
     has_coords = any(loc.lat is not None and loc.lng is not None for loc in specialist.practice_locations.all())
 
+    from catalog.services.responsive_images import responsive_image
+    photo_url = responsive_image(specialist.photo, portrait=True)["src"]
     context = {
         "specialist": specialist,
         "reviews": reviews,
@@ -620,7 +622,7 @@ def specialist_detail(request, slug):
         "specialist_alternate_name": specialist.name_alt,
         "language": language,
         "seo_title": seo_title,
-        "seo_image_url": build_public_absolute_uri(request, specialist.photo.url) if specialist.photo else "",
+        "seo_image_url": build_public_absolute_uri(request, photo_url),
         "meta_description": meta_description,
         "has_coords": has_coords,
         "google_maps_api_key": settings.GOOGLE_MAPS_API_KEY,

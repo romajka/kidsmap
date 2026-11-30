@@ -89,7 +89,7 @@ def _encode_webp(image: Image.Image) -> bytes:
     )
 
 
-def _normalize_uploaded_image(uploaded_file) -> ContentFile:
+def _normalize_uploaded_image(uploaded_file, *, preserve_alpha=False) -> ContentFile:
     """Decode, orient, validate and normalize an uploaded photo to WebP."""
     if not uploaded_file:
         return uploaded_file
@@ -150,7 +150,8 @@ def _normalize_uploaded_image(uploaded_file) -> ContentFile:
                 decoded.getexif().get(274, 1),
             )
             ImageOps.exif_transpose(decoded, in_place=True)
-            normalized = _flatten_to_rgb(decoded)
+            transparent = decoded.mode in {"RGBA", "LA"} or "transparency" in decoded.info
+            normalized = decoded.convert("RGBA") if preserve_alpha and transparent else _flatten_to_rgb(decoded)
             if normalized.width < 1 or normalized.height < 1:
                 raise ValidationError(_("Фотография «%(name)s» имеет некорректный размер.") % {"name": original_name})
             try:
@@ -181,7 +182,7 @@ def _normalize_uploaded_image(uploaded_file) -> ContentFile:
     return normalized_file
 
 
-def normalize_uploaded_image(uploaded_file) -> ContentFile:
+def normalize_uploaded_image(uploaded_file, *, preserve_alpha=False) -> ContentFile:
     """Normalize one upload and log enough metadata to diagnose every failure."""
     if not uploaded_file:
         return uploaded_file
@@ -191,7 +192,7 @@ def normalize_uploaded_image(uploaded_file) -> ContentFile:
         "mime": getattr(uploaded_file, "content_type", "") or "",
     }
     try:
-        normalized = _normalize_uploaded_image(uploaded_file)
+        normalized = _normalize_uploaded_image(uploaded_file, preserve_alpha=preserve_alpha)
     except ValidationError as exc:
         logger.warning("Image upload rejected: %s; reason=%s", metadata, "; ".join(exc.messages))
         raise

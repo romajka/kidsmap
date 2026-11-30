@@ -383,7 +383,10 @@ class ParentGuideTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'href="https://kidsmap.az/ru/parents/sport/"')
         self.assertContains(response, 'hreflang="x-default" href="https://kidsmap.az/parents/sport/"')
-        self.assertContains(response, 'content="https://kidsmap.az/static/img/guides/sport-hero.webp"')
+        cover = 'https://kidsmap.az/static/img/share/guide-sport'
+        self.assertContains(response, f'property="og:image" content="{cover}.webp"')
+        self.assertContains(response, f'property="og:image" content="{cover}.jpg"')
+        self.assertContains(response, f'name="twitter:image" content="{cover}.webp"')
         sitemap = self.client.get('/sitemap.xml', HTTP_HOST='kidsmap.az', secure=True)
         self.assertContains(sitemap, '<loc>https://kidsmap.az/en/parents/sport/</loc>')
 

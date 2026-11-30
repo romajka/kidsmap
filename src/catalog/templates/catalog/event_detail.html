@@ -79,7 +79,7 @@
 
     {% if event_poster %}
       <div class="event-detail-media">
-        <a class="event-cover event-photo-link{% if event_poster.ratio %} event-cover--sized{% endif %}"{% if event_poster.ratio %} style="--ratio:{{ event_poster.ratio }}"{% endif %} data-km-lb-open="0" href="{{ event_poster.original }}" aria-label="{% if language == 'az' %}Afişaya tam ölçüdə bax{% elif language == 'en' %}View the full poster{% else %}Открыть афишу целиком{% endif %}">
+        <a class="event-cover event-photo-link{% if event_poster.ratio %} event-cover--sized{% endif %}"{% if event_poster.ratio %} style="--ratio:{{ event_poster.ratio }}"{% endif %} data-km-lb-open="0" href="{{ event_poster.full }}" aria-label="{% if language == 'az' %}Afişaya tam ölçüdə bax{% elif language == 'en' %}View the full poster{% else %}Открыть афишу целиком{% endif %}">
           {% include 'catalog/includes/event_poster_media.html' with poster=event_poster alt=event.name_i18n eager=True whole=True sizes='(max-width: 767px) 92vw, 460px' %}
           <span class="event-expand material-symbols-rounded" aria-hidden="true">open_in_full</span>
         </a>
