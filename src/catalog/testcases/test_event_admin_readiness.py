@@ -83,6 +83,59 @@ class EventAdminReadinessTests(TestCase):
         self.assertTrue(response.context['adminform'].form.errors)
         event.refresh_from_db(); self.assertEqual(event.status, 'draft')
 
+    def test_editor_can_add_and_publish_without_an_organizer(self):
+        import json
+        from tempfile import TemporaryDirectory
+
+        from django.test import Client, override_settings
+
+        from catalog.models import Place, SiteSettings
+        from catalog.testcases.utils import main_photo_upload
+
+        self.client.force_login(self.actor)
+        site = SiteSettings.get_solo()
+        site.events_section_enabled = True
+        site.save()
+        venue = Place.objects.create(name='Verified venue', name_az='Verified venue',
+                                     category_id='EDU', address='Verified venue address',
+                                     is_active=True, status='published')
+        events_url = '/admin/catalog/event/add/'
+        ticket_url = 'https://iticket.az/az/events/kids/synthetic-event/123'
+        data = legacy_admin.TestAdminOwnershipModerationUX._admin_event_change_payload(
+            self, self.event(), name_az='Event with verified venue',
+            event_format='physical', related_place=venue.pk, organizer_organization='',
+            registration_method='link', registration_url=ticket_url, _save_draft='1',
+            languages=['az'], price_mode='from', price_amount='10', photo=main_photo_upload(),
+        )
+        data.pop('expected_updated_at')
+        with TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            response = self.client.post(events_url, data)
+            self.assertEqual(response.status_code, 302, response.context['adminform'].form.errors if response.status_code == 200 else '')
+            event = Event.objects.get(name_az=data['name_az'])
+            self.assertEqual(event.status, Event.STATUS_DRAFT)
+            visitor = Client()
+            self.assertEqual(visitor.get(event.get_absolute_url()).status_code, 404)
+
+            change_url = f'/admin/catalog/event/{event.pk}/change/'
+            reopened = self.client.get(change_url)
+            self.assertTrue(reopened.context['km_event_form_summary']['server_ready'])
+            data = legacy_admin.TestAdminOwnershipModerationUX._admin_event_change_payload(
+                self, event, _publish_event='1'
+            )
+            response = self.client.post(change_url, data)
+            self.assertEqual(response.status_code, 302, response.context['adminform'].form.errors if response.status_code == 200 else '')
+            event.refresh_from_db()
+            self.assertEqual(event.status, Event.STATUS_PUBLISHED)
+            self.assertIsNone(event.organizer_organization_id)
+            self.assertIsNone(event.organizer_specialist_id)
+            self.assertEqual(event.venue_snapshot['address'], venue.address)
+            self.assertEqual(event.venue_snapshot['label'], venue.name_az)
+
+            page = visitor.get(event.get_absolute_url())
+            self.assertContains(page, ticket_url)
+            self.assertNotIn('organizer', json.loads(page.context['event_schema_json']))
+            self.assertContains(visitor.get('/tedbirler/'), event.get_absolute_url())
+
     def test_published_add_without_language_shows_field_error(self):
         from catalog.testcases.utils import main_photo_upload
 

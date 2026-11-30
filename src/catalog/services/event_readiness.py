@@ -4,7 +4,7 @@ from catalog.services.event_presentation import detail_errors
 from catalog.services.phone_numbers import contact_copy
 
 
-def publication_errors(event):
+def publication_errors(event, *, allow_missing_organizer=False):
     errors = detail_errors(event)
     required = {
         'name_az': (event.name_az, ('Укажите название на AZ.', 'AZ dilində adı daxil edin.', 'Enter the AZ title.')),
@@ -17,7 +17,8 @@ def publication_errors(event):
     for field, (value, messages) in required.items():
         if not value or isinstance(value, str) and not value.strip():
             errors[field] = contact_copy(*messages)
-    if bool(event.organizer_organization_id) == bool(event.organizer_specialist_id):
+    organizer_count = bool(event.organizer_organization_id) + bool(event.organizer_specialist_id)
+    if organizer_count > 1 or (organizer_count == 0 and not allow_missing_organizer):
         errors['organizer_organization'] = contact_copy('Выберите одного организатора.', 'Bir təşkilatçı seçin.', 'Choose one organizer.')
     start, end = event.start_datetime, event.end_datetime
     if not start or timezone.is_naive(start):
@@ -51,9 +52,16 @@ def has_possible_duplicate(event):
     from catalog.models import Event
     if not event.start_datetime or not str(event.name_az or '').strip():
         return False
-    if bool(event.organizer_organization_id) == bool(event.organizer_specialist_id):
-        return False
-    return Event.objects.filter(deleted_at__isnull=True,
-        organizer_organization_id=event.organizer_organization_id,
-        organizer_specialist_id=event.organizer_specialist_id,
-        name_az__iexact=event.name_az.strip(), start_datetime=event.start_datetime).exclude(pk=event.pk).exists()
+    matches = Event.objects.filter(
+        deleted_at__isnull=True, name_az__iexact=event.name_az.strip(), start_datetime=event.start_datetime,
+    ).exclude(pk=event.pk)
+    if event.organizer_organization_id or event.organizer_specialist_id:
+        return matches.filter(
+            organizer_organization_id=event.organizer_organization_id,
+            organizer_specialist_id=event.organizer_specialist_id,
+        ).exists()
+    if event.related_place_id:
+        return matches.filter(related_place_id=event.related_place_id).exists()
+    if event.address.strip():
+        return matches.filter(address__iexact=event.address.strip()).exists()
+    return False

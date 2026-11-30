@@ -145,12 +145,10 @@ class EventAdminEfficiencyTests(TestCase):
         self.assertEqual(field.value(), ['az', 'ru'])
         self.assertContains(reopened, str(field), html=True)
 
-    def test_single_owned_organizer_is_initial_but_multiple_are_not_guessed(self):
-        initial = self.admin.get_changeform_initial_data(self.request)
-        self.assertEqual(initial.get('organizer_organization'), self.org.pk)
-        Organization.objects.create(owner=self.actor, name_az='Second organizer')
+    def test_admin_does_not_assume_the_editors_organization_is_the_organizer(self):
         initial = self.admin.get_changeform_initial_data(self.request)
         self.assertNotIn('organizer_organization', initial)
+        self.assertNotIn('organizer_specialist', initial)
 
     def test_related_venue_supplies_address_without_overwriting_event_phone(self):
         venue = Place.objects.create(name='Venue', name_az='Venue', category_id='EDU',

@@ -38,7 +38,7 @@
       {% if original.photo %}<img src="{{ original.photo.url }}" alt="{{ original.name_i18n }}" class="km-event-review__photo">{% endif %}
       <div>
         <dl class="km-event-review__facts">
-          <div><dt>{% translate 'Организатор' %}</dt><dd>{{ original.organizer_organization|default:original.organizer_specialist }}</dd></div>
+          <div><dt>{% translate 'Организатор' %}</dt><dd>{% firstof original.organizer_organization original.organizer_specialist _('Не указан') %}</dd></div>
           <div><dt>{% translate 'Дата и время' %}</dt><dd>{{ original.start_datetime|date:'d.m.Y H:i' }} — {{ original.end_datetime|date:'d.m.Y H:i' }}</dd></div>
           <div><dt>{% translate 'Возраст' %}</dt><dd>{{ original.age_display|default:'—' }}</dd></div>
           <div><dt>{% translate 'Цена' %}</dt><dd>{{ original.price_display }}</dd></div>
@@ -82,7 +82,11 @@
         <div class="km-event-grid">
           <div class="km-event-field km-event-field--wide">
             <label for="km-event-organizer-type">{% translate 'Кто проводит' %}</label>
-            <select id="km-event-organizer-type" data-event-organizer-type><option value="organization">{% translate 'Организация' %}</option><option value="specialist" {% if form.organizer_specialist.value %}selected{% endif %}>{% translate 'Специалист' %}</option></select>
+            <select id="km-event-organizer-type" data-event-organizer-type>
+              <option value="">{% translate 'Не указан' %}</option>
+              <option value="organization" {% if form.organizer_organization.value %}selected{% endif %}>{% translate 'Организация' %}</option>
+              <option value="specialist" {% if form.organizer_specialist.value %}selected{% endif %}>{% translate 'Специалист' %}</option>
+            </select>
           </div>
           <div class="km-event-field km-event-field--wide" data-event-organizer="organization">{{ form.organizer_organization.label_tag }}{{ form.organizer_organization }}{{ form.organizer_organization.errors }}</div>
           <div class="km-event-field km-event-field--wide" data-event-organizer="specialist">{{ form.organizer_specialist.label_tag }}{{ form.organizer_specialist }}{{ form.organizer_specialist.errors }}</div>

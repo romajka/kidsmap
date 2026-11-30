@@ -577,21 +577,22 @@ class EventAdminForm(forms.ModelForm):
         from catalog.models.event_domain import validate_event_domain
         try:
             original = Event.objects.filter(pk=self.instance.pk).first() if self.instance.pk else None
+            if not (self.instance.organizer_organization_id or self.instance.organizer_specialist_id):
+                self.instance.organizer_resolution = Event.ORGANIZER_LEGACY_UNRESOLVED
             validate_event_domain(self.instance, original)
             publication = ("_publish_event" in self.data or (
                 self.instance.status == Event.STATUS_PUBLISHED and (not original or original.status != Event.STATUS_PUBLISHED)
             )) and not any(action in self.data for action in ("_save_draft", "_unpublish_event"))
             if original and original.status == Event.STATUS_PUBLISHED and not publication and not any(action in self.data for action in ("_save_draft", "_unpublish_event")):
                 from catalog.services.event_readiness import publication_errors
-                before = publication_errors(original)
-                introduced = {name: message for name, message in publication_errors(self.instance).items() if name not in before}
+                before = publication_errors(original, allow_missing_organizer=True)
+                after = publication_errors(self.instance, allow_missing_organizer=True)
+                introduced = {name: message for name, message in after.items() if name not in before}
                 if introduced:
                     self.add_error(None, list(introduced.values()))
                     return
-            if self.instance.organizer_resolution == Event.ORGANIZER_RESOLVED or not self.instance.pk:
-                _validate(self.instance, publication=publication)
-            elif publication:
-                raise ValidationError(_("Выберите организатора перед публикацией."))
+            if publication or original is None or self.instance.organizer_resolution == Event.ORGANIZER_RESOLVED:
+                _validate(self.instance, publication=publication, allow_missing_organizer=True)
         except (ValidationError, PermissionDenied) as exc:
             if isinstance(exc, ValidationError) and hasattr(exc, "error_dict"):
                 for name, errors in exc.error_dict.items():

@@ -78,11 +78,6 @@ class EventAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
         initial = super().get_changeform_initial_data(request)
         initial.setdefault("status", Event.STATUS_DRAFT)
         initial.setdefault("price_mode", "unknown")
-        from catalog.models import Organization, Specialist
-        organizations = list(Organization.objects.filter(owner=request.user, archived_at__isnull=True).values_list("pk", flat=True)[:2])
-        specialists = list(Specialist.objects.filter(verified_person_user=request.user, person_verified_at__isnull=False, is_active=True).values_list("pk", flat=True)[:2])
-        if len(organizations) + len(specialists) == 1:
-            initial.setdefault("organizer_organization" if organizations else "organizer_specialist", (organizations or specialists)[0])
         return initial
 
     def get_fieldsets(self, request, obj=None):
@@ -238,7 +233,7 @@ class EventAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
         probe_data["_publish_event"] = "1"
         probe = type(form)(data=probe_data, files=form.files, instance=copy(form.instance), check_version=False)
         server_ready = probe.is_valid()
-        requirements = publication_errors(probe.instance)
+        requirements = publication_errors(probe.instance, allow_missing_organizer=True)
         missing = []
         for field_name, message in requirements.items():
             target = field_name if field_name in form.fields else "organizer_organization"
@@ -409,7 +404,8 @@ class EventAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
         try:
             review_event(actor=request.user, event_id=obj.pk,
                 expected_updated_at=request.POST.get("expected_updated_at"),
-                decision=request.POST.get("decision"), reason=request.POST.get("reason", ""))
+                decision=request.POST.get("decision"), reason=request.POST.get("reason", ""),
+                allow_missing_organizer=True)
         except ValidationError as exc:
             stale = getattr(exc, "code", None) == "stale_version" or any(getattr(item, "code", None) == "stale_version" for item in getattr(exc, "error_list", []))
             return HttpResponse("; ".join(exc.messages), status=409 if stale else 400)
@@ -551,7 +547,8 @@ class EventAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
             record_event_decision(obj, request.user, "rejected")
         if publish:
             from catalog.services.event_domain import publish_event
-            approved = publish_event(actor=request.user, event_id=obj.pk, expected_updated_at=obj.updated_at)
+            approved = publish_event(actor=request.user, event_id=obj.pk, expected_updated_at=obj.updated_at,
+                                     allow_missing_organizer=True)
             obj.__dict__.update(approved.__dict__)
 
     def response_add(self, request, obj, post_url_continue=None):
@@ -594,7 +591,8 @@ class EventAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
     def _handle_publish_event_submit(self, request, obj: Event):
         from catalog.services.event_domain import publish_event
         try:
-            publish_event(actor=request.user, event_id=obj.pk, expected_updated_at=obj.updated_at)
+            publish_event(actor=request.user, event_id=obj.pk, expected_updated_at=obj.updated_at,
+                                     allow_missing_organizer=True)
         except (ValidationError, PermissionDenied) as exc:
             self.message_user(request, str(exc), level=messages.WARNING)
             return HttpResponseRedirect(self._event_change_url(obj))
@@ -727,7 +725,8 @@ class EventAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
         updated_count = 0
         for event in queryset.iterator(chunk_size=100):
             try:
-                publish_event(actor=request.user, event_id=event.pk, expected_updated_at=event.updated_at)
+                publish_event(actor=request.user, event_id=event.pk, expected_updated_at=event.updated_at,
+                              allow_missing_organizer=True)
             except (ValidationError, PermissionDenied):
                 continue
             updated_count += 1
