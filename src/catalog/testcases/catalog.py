@@ -151,19 +151,18 @@ class CatalogMapQueryEfficiencyTests(TestCase):
             place_ids.append(place.pk)
 
         repository = DjangoPlaceRepository()
-        queryset = repository.map_ready_queryset(
-            repository.active_queryset().filter(pk__in=place_ids)
-        )
+        for size in (1, 2):
+            with self.subTest(size=size):
+                queryset = repository.map_ready_queryset(
+                    repository.active_queryset().filter(pk__in=place_ids[:size])
+                )
+                # Places, weekly schedule rows, and relational tariffs.
+                with self.assertNumQueries(3):
+                    serialized = PlaceController.build_default()._serialize_map_places(queryset, language_code="ru")
 
-        # Main queryset + schedule days + intervals + relational tariffs.
-        with self.assertNumQueries(4):
-            serialized = PlaceController.build_default()._serialize_map_places(
-                queryset,
-                language_code="ru",
-            )
-
-        self.assertEqual(len(serialized), 2)
-        self.assertTrue(all(item["schedule"] for item in serialized))
+                self.assertEqual(len(serialized), size)
+                for item in serialized:
+                    self.assertIn("10:00–12:00", item["schedule"])
 
 
 class PostgreSqlUniquenessTests(TestCase):
