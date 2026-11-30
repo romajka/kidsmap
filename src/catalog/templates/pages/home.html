@@ -31,9 +31,9 @@
 <link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}" />
 <template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}?v=20261119_specialists"></script></template>
-<link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}" />
+{% if hero_gallery_photos %}<link rel="stylesheet" href="{% static 'css/components/photo_stack.css' %}" />{% endif %}
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}" />
-<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>
+{% if hero_gallery_photos %}<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>{% endif %}
 {% if upcoming_events or home_map_events %}<link rel="stylesheet" href="{% static 'css/pages/afisha_home.css' %}" />{% elif map_places %}<link rel="stylesheet" href="{% static 'css/components/event_visuals.css' %}" />{% endif %}
 {% include "pages/includes/editorial_styles.html" %}
 <link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}" media="print" onload="this.media='all'" />

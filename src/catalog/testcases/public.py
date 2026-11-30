@@ -105,6 +105,9 @@ class TestPublicPagesSmoke(TestCase):
         self.assertNotContains(response, "total_place_reviews_count")
         self.assertNotContains(response, "data-count-target")
         self.assertNotContains(response, "css/pages/home_map_fx.css")
+        self.assertContains(response, "css/components/photo_stack.css")
+        self.assertNotContains(response, "css/pages/place_poster.css")
+        self.assertContains(response, "js/home_hero_bundle.js")
 
     def test_home_hero_statistics_do_not_add_plus_to_exact_counts(self):
         template_source = (settings.BASE_DIR / "src/catalog/templates/pages/home.html").read_text(encoding="utf-8")
@@ -1008,6 +1011,16 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, "https://www.googletagmanager.com/gtag/js?id=G-TEST123")
         self.assertContains(response, 'gtag("config", "G\\u002DTEST123")')
 
+    def test_home_without_photo_stack_skips_gallery_assets(self):
+        SiteGalleryImage.objects.filter(placement=SiteGalleryImage.PLACEMENT_HOME_HERO).delete()
+        with patch("catalog.controllers.home_controller.HomeController._default_hero_gallery_items", return_value=[]):
+            response = self.client.get("/")
+
+        self.assertNotContains(response, "data-km-pstack-card")
+        self.assertNotContains(response, "css/components/photo_stack.css")
+        self.assertNotContains(response, "css/pages/place_poster.css")
+        self.assertNotContains(response, "js/home_hero_bundle.js")
+
     def test_home_page_renders_stack_with_controls_only_for_multiple_photos(self):
         for count in (1, 3):
             with self.subTest(count=count):
@@ -1029,6 +1042,9 @@ class TestPublicPagesSmoke(TestCase):
 
                 self.assertContains(response, "home-hero-stack")
                 self.assertContains(response, "data-km-pstack-card", count=count)
+                self.assertContains(response, "css/components/photo_stack.css", count=1)
+                self.assertContains(response, "js/home_hero_bundle.js", count=1)
+                self.assertNotContains(response, "css/pages/place_poster.css")
                 self.assertNotContains(response, "data-home-hero-slider-track")
                 if count == 1:
                     self.assertContains(response, "km-pstack--single")
@@ -1550,6 +1566,7 @@ class TestPublicPagesSmoke(TestCase):
             for asset in (
                 "css/site.css", "css/core.css", "css/tokens.css", "css/components/header.css",
                 "css/pages/faq.css", "img/icon/public-card-symbols.svg",
+                "css/components/photo_stack.css", "css/pages/place_poster.css",
                 "js/home_hero_bundle.js", "js/home_map_bundle.js", "js/place_detail_bundle.js",
                 "js/place_detail_map_bundle.js",
             ):

@@ -14,6 +14,7 @@ class PublicStyleFinder(PublicBundleFinder):
     bundles = {
         "css/pages/afisha_home.css": HOME_AFISHA_STYLES,
         "css/pages/afisha.css": (*HOME_AFISHA_STYLES, "pages/afisha_routes.css"),
+        "css/pages/place_poster.css": ("components/photo_stack.css", "pages/place_poster_content.css"),
     }
 
 

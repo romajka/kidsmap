@@ -1,5 +1,5 @@
 /* Hero photo stack (2026-11-27): the place-page stack, on the home hero.
-   Stack mechanics and the full-screen viewer come from place_poster.css + place_stack.js;
+   Stack mechanics and the full-screen viewer come from photo_stack.css + place_stack.js;
    here: its variables, a lighter shadow on the light hero, and the phone layout. */
 body.page-home .home-hero-visual {
   --pp-ink: var(--brand-spruce, #0d4a2a);
