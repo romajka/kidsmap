@@ -1,3 +1,261 @@
+/* Sign-in actions and password-reset dialog */
+.login-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+}
+
+.login-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #4d5d69;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.login-forgot-link {
+  color: var(--register-emerald);
+  font-size: 0.94rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: color 0.16s ease, opacity 0.16s ease;
+}
+
+.login-forgot-link:hover {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
+.km-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 28, 18, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.24s ease;
+}
+
+.km-modal-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.km-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.km-modal-dialog {
+  position: relative;
+  z-index: 1000000;
+  width: 100%;
+  max-width: 470px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 38px 32px 34px;
+  border-radius: var(--radius-xl, 24px);
+  border: 1px solid rgba(207, 232, 216, 0.95);
+  background: linear-gradient(180deg, #ffffff 0%, rgba(248, 253, 250, 0.98) 100%);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.3),
+    0 6px 20px rgba(0, 143, 70, 0.1);
+  transform: scale(0.92) translateY(14px);
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+}
+
+.km-modal-overlay.is-active .km-modal-dialog {
+  transform: scale(1) translateY(0);
+}
+
+.km-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md, 12px);
+  background: rgba(0, 143, 70, 0.08);
+  color: #4b6354;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+
+.km-modal-close:hover,
+.km-modal-close:focus-visible {
+  background: rgba(0, 143, 70, 0.18);
+  color: #008f46;
+  outline: none;
+  transform: scale(1.05);
+}
+
+.km-modal-close svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.km-modal-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.km-modal-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: var(--radius-xl, 24px);
+  background: linear-gradient(135deg, rgba(220, 246, 230, 0.95), rgba(197, 238, 211, 0.8));
+  border: 1px solid rgba(184, 220, 198, 0.9);
+  box-shadow: 0 10px 24px rgba(0, 143, 70, 0.12);
+  margin-bottom: 14px;
+}
+
+.km-modal-icon-badge svg {
+  width: 26px;
+  height: 26px;
+  fill: var(--register-emerald, #008f46);
+}
+
+.km-modal-title {
+  margin: 0;
+  color: #1f2a37;
+  font-size: clamp(22px, 4vw, 26px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.km-modal-desc {
+  margin: 10px auto 0;
+  max-width: 22rem;
+  color: #587061;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  font-weight: 600;
+}
+
+.km-modal-desc--success {
+  max-width: 24rem;
+  color: #374743;
+  font-size: 0.96rem;
+}
+
+.km-modal-form {
+  gap: 16px;
+  margin-top: 0;
+}
+
+.km-modal-alert {
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-lg, 16px);
+  background: #fdf2f2;
+  border: 1px solid #f8b4b4;
+  color: #c81e1e;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.km-modal-submit-btn {
+  margin-top: 6px;
+}
+
+#resetPasswordModal .km-modal-submit-btn:focus-visible {
+  outline: 3px solid var(--brand-turf);
+  outline-offset: 3px;
+}
+
+.km-modal-success-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 0 4px;
+}
+
+.km-modal-success-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1f8a4c, #008f46);
+  color: #ffffff;
+  box-shadow: 0 14px 30px rgba(0, 143, 70, 0.28);
+  margin-bottom: 18px;
+}
+
+.km-modal-success-badge svg {
+  width: 38px;
+  height: 38px;
+  fill: currentColor;
+}
+
+.km-modal-success-note {
+  width: 100%;
+  margin: 18px 0 22px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg, 16px);
+  background: rgba(240, 250, 244, 0.95);
+  border: 1px solid rgba(184, 220, 198, 0.9);
+  color: #406050;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  font-weight: 600;
+  text-align: left;
+}
+
+.km-modal-success-btn {
+  width: 100%;
+}
+
+.km-btn-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: km-spin 0.7s linear infinite;
+}
+
+@keyframes km-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+
+  .login-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .register-shell {
   padding: 10px 0 4px;
 }

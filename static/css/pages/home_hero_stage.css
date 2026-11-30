@@ -34,11 +34,7 @@ body.page-home .home-hero.reveal-item { animation: none; }
   body.page-home .home-hero-slider.is-stage .home-hero-slide.is-leaving:not(#kmc-a) { visibility: visible; z-index: 1; animation: km-stage-leave .55s cubic-bezier(.4, 0, .2, 1) both; }
 
   /* each photo of the incoming slide opens from a rounded window, one after another */
-  body.page-home .home-hero-slider.is-stage[data-dir] .home-hero-slide.is-active .home-hero-photo-side-top:not(#kmc-a) { animation-delay: .12s; }
-  body.page-home .home-hero-slider.is-stage[data-dir] .home-hero-slide.is-active .home-hero-photo-side-bottom:not(#kmc-a) { animation-delay: .24s; }
   /* and the camera settles slowly while the slide is on */
-  body.page-home .home-hero-slider.is-stage[data-dir] .home-hero-slide.is-active .home-hero-photo-side-top img:not(#kmc-a) { animation-delay: .12s; }
-  body.page-home .home-hero-slider.is-stage[data-dir] .home-hero-slide.is-active .home-hero-photo-side-bottom img:not(#kmc-a) { animation-delay: .24s; }
 
   /* dots: a glass pill over the photos; the active one fills like a timeline */
   body.page-home .home-hero-slider.is-stage .home-hero-slider-dots:not(#kmc-a) {

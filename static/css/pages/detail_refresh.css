@@ -34,8 +34,7 @@
   /* Sections slide in as they scroll into view (compositor only, no JS). */
   @supports (animation-timeline: view()) {
     body.page-place_detail .detail-main > .detail-card,
-    body.page-place_detail .detail-side > .detail-card:not(.detail-decision),
-    body.page-place_detail .detail-disclaimer {
+    body.page-place_detail .detail-side > .detail-card:not(.detail-decision) {
       animation: kd-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 30%;
@@ -319,13 +318,6 @@ body.page-place_detail .detail-mobile-bar.is-tucked:not(#kd-a):not(#kd-b) {
 
   body.page-place_detail .place-gallery__thumbs:not(#kd-a):not(#kd-b) {
     display: none !important;
-  }
-
-  body.page-place_detail .detail-photo-placeholder:not(#kd-a):not(#kd-b) {
-    height: 150px !important;
-    min-height: 0 !important;
-    margin: 0 16px !important;
-    border-radius: 18px !important;
   }
 
   body.page-place_detail .detail-decision:not(#kd-a):not(#kd-b) {
@@ -636,12 +628,6 @@ body.page-place_detail .detail-share .detail-card__title:not(#kd-a):not(#kd-b) {
 }
 
 /* No-photo placeholder: smaller on desktop too */
-@media (min-width: 761px) {
-  body.page-place_detail .detail-photo-placeholder:not(#kd-a):not(#kd-b) {
-    height: 280px !important;
-    min-height: 0 !important;
-  }
-}
 
 @media (max-width: 760px) {
   body.page-place_detail .detail-main > .detail-card:not(#kd-a):not(#kd-b) {
@@ -1260,10 +1246,6 @@ body.page-place_detail .detail-map__location-info:not(#kd-a):not(#kd-b) {
     overflow: hidden !important;
   }
 
-  body.page-place_detail .detail-photo-placeholder:not(#kd-a):not(#kd-b) {
-    margin: 0 !important;
-  }
-
   /* Week row scrolls inside the card, aligned with its padding */
   body.page-place_detail .detail-week:not(#kd-a):not(#kd-b) {
     margin: 0 -16px !important;
@@ -1300,8 +1282,7 @@ body.page-place_detail :is(.detail-plans__group, .detail-disclaimer__title):not(
 /* Sections no longer fade in one by one while scrolling; the header entrance is the only moment */
 @supports (animation-timeline: view()) {
   body.page-place_detail .detail-main > .detail-card:not(#kd-a),
-  body.page-place_detail .detail-side > .detail-card:not(.detail-decision):not(#kd-a),
-  body.page-place_detail .detail-disclaimer:not(#kd-a) {
+  body.page-place_detail .detail-side > .detail-card:not(.detail-decision):not(#kd-a) {
     animation: none !important;
   }
 }

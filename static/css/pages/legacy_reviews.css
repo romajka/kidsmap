@@ -415,29 +415,6 @@
   line-height: 1.08;
 }
 
-
-.site-review-teaser-card .review-head {
-  align-items: flex-start;
-  gap: 10px;
-}
-
-
-.site-review-teaser-card .review-date {
-  margin-left: auto;
-  padding: 5px 10px;
-  border-radius: var(--radius-pill, 999px);
-  background: rgba(241, 251, 245, 0.96);
-  border: 1px solid rgba(19, 111, 56, 0.1);
-  color: #5f816d;
-  font-size: 12px;
-}
-
-
-.site-review-teaser-card .review-reactions-form {
-  margin-left: auto;
-  justify-content: flex-end;
-}
-
 @media (max-width: 760px) {
 
   .site-reviews-hero,
@@ -538,13 +515,11 @@
   max-width: 760px;
 }
 
-.site-reviews-page-polished .site-reviews-hero-card,
 .site-reviews-page-polished .site-reviews-score-card {
   border: 0;
   box-shadow: none;
 }
 
-.site-reviews-page-polished .site-reviews-hero-card h1,
 .site-reviews-page-polished .reviews-polished-copy h1 {
   max-width: 760px;
   color: #202b36;
