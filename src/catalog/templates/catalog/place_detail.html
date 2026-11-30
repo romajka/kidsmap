@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static catalog_i18n l10n place_detail_extras %}
 
+{% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded-Public.woff2' %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
