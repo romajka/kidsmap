@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}" />
 <script defer src="{% static 'js/home_hero_bundle.js' %}"></script>
-{% if upcoming_events or home_map_events or map_places %}<link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}" />{% endif %}
+{% if upcoming_events or home_map_events %}<link rel="stylesheet" href="{% static 'css/pages/afisha_home.css' %}" />{% elif map_places %}<link rel="stylesheet" href="{% static 'css/components/event_visuals.css' %}" />{% endif %}
 {% include "pages/includes/editorial_styles.html" %}
 <link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}" /></noscript>

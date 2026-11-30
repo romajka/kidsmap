@@ -13,6 +13,7 @@ from catalog.services.event_afisha import (
     build_event_quick_stats, card_facts, is_long_event, ru_events_label, upcoming_events_for_home,
 )
 from catalog.services.event_calendar import build_event_calendar
+from catalog.testcases.utils import create_quality_place
 
 BAKU = ZoneInfo('Asia/Baku')
 
@@ -104,9 +105,22 @@ class AfishaDataTests(TestCase):
         home = self.client.get('/ru/')
         self.assertContains(home, 'id="home-afisha"')
         self.assertContains(home, 'data-km-timer')
+        self.assertContains(home, '/static/css/pages/afisha_home.css')
+        self.assertNotContains(home, '/static/css/pages/afisha.css')
         listing = self.client.get('/ru/afisha/')
+        self.assertContains(listing, '/static/css/pages/afisha.css')
         self.assertContains(listing, 'data-km-timer')
         self.assertContains(listing, 'data-event-card')
+
+    def test_home_map_without_events_loads_only_the_shared_visuals(self):
+        create_quality_place(name_az='Afisha map style QA', lat=40.4, lng=49.8)
+
+        home = self.client.get('/ru/')
+
+        self.assertContains(home, 'id="home-map-section"')
+        self.assertContains(home, '/static/css/components/event_visuals.css')
+        self.assertNotContains(home, '/static/css/pages/afisha_home.css')
+        self.assertNotContains(home, '/static/css/pages/afisha.css')
 
     def test_active_filters_stay_collapsed_and_pagination_keeps_the_exact_age(self):
         from urllib.parse import parse_qs

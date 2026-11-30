@@ -1,14 +1,8 @@
 {% comment %}
-"Have an event?" invitation. variant: banner (wide) | compact (one line) | tile (rail card).
+"Have an event?" invitation. variant: banner (wide) | compact (one line).
 The link works without JS (opens /events/suggest/); event_suggest.js opens the dialog instead.
 {% endcomment %}{% with l=language %}{% url 'event_suggest' as suggest_url %}
-{% if variant == 'tile' %}
-<a class="km-suggest-tile" href="{{ suggest_url }}" data-event-suggest>
-  <span class="km-suggest-tile__icon" aria-hidden="true"><span class="material-symbols-rounded">add</span></span>
-  <strong>{% if l == 'az' %}Tədbiriniz var?{% elif l == 'en' %}Have an event?{% else %}Есть мероприятие?{% endif %}</strong>
-  <small>{% if l == 'az' %}Yazın — pulsuz əlavə edək{% elif l == 'en' %}Tell us — we’ll add it for free{% else %}Напишите — добавим бесплатно{% endif %}</small>
-</a>
-{% elif variant == 'compact' %}
+{% if variant == 'compact' %}
 <p class="km-suggest-compact">
   <span class="material-symbols-rounded" aria-hidden="true">campaign</span>
   <span>{% if l == 'az' %}Tədbir keçirirsiniz?{% elif l == 'en' %}Running an event?{% else %}Проводите мероприятие?{% endif %}</span>

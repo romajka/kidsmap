@@ -165,7 +165,6 @@
 .km-home-afisha__more > a { min-height: 0; flex-direction: row; justify-content: center; gap: 10px; padding: 14px 16px; }
 .km-home-afisha__more > a small { margin: 0; }
 .km-home-afisha__more .material-symbols-rounded { font-size: 1.6rem; }
-.km-home-afisha__item:has(> .km-ev-suggest, > .km-suggest-tile) { display: none; }
 .km-home-afisha__item--event:nth-child(n+6) { display: none; }
 .km-home-afisha__arrow, .km-home-afisha__dots { display: none !important; }
 }

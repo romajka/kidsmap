@@ -1,25 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════
-   KidsMap Afisha — countdown, event cards, compact calendar, home block
-   Loaded on /events/ and on the home page (when there are events).
-   ═══════════════════════════════════════════════════════════════ */
-:root {
-  --ev-green: var(--brand-turf, #136f38);
-  --ev-deep: var(--brand-spruce, #0d4924);
-  --ev-leaf: var(--brand-jungle, #4caf50);
-  --ev-mint: #e9f6ec;
-  --ev-ink: var(--brand-jet, #1f2933);
-  --ev-muted: #5d6b64;
-  --ev-line: rgba(13, 73, 36, 0.12);
-  --ev-hot: #f0590e;
-  --ev-hot-soft: #fff1e8;
-  --ev-warm: #e6a100;
-  --ev-warm-soft: #fff7df;
-  --ev-sky: #2f80ed;
-  --ev-radius: 20px;
-  --ev-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ev-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
+/* Countdowns, event cards and suggestion dialog shared with the homepage. */
 /* ─── COUNTDOWN ─────────────────────────────────────────────── */
 .km-timer {
   --t-accent: var(--ev-green);
@@ -124,11 +103,6 @@
 }
 
 /* ─── EVENT CARD ────────────────────────────────────────────── */
-.km-ev-grid.events-list-v2 {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-  gap: 18px;
-}
 .km-ev-card {
   position: relative;
   display: flex;
@@ -379,10 +353,8 @@
 
 /* staggered entrance */
 [data-km-stagger] > .km-in { animation: km-rise 0.55s var(--ev-ease) both; animation-delay: calc(var(--km-i, 0) * 55ms); }
-@keyframes km-rise { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
 
 /* ─── AFISHA HEADER ─────────────────────────────────────────── */
-/* Keep the hub's permanent illustration visible behind its title and counts. */
 .km-afisha-eyebrow {
   display: inline-flex;
   align-items: center;
@@ -398,53 +370,20 @@
 .km-afisha-eyebrow .material-symbols-rounded { font-size: 1rem; }
 @keyframes km-float { 50% { transform: translate(-12px, 14px); } }
 
-
-/* ─── COMPACT CALENDAR ─────────────────────────────────────── */
-@keyframes km-today { 0% { opacity: 0.7; transform: scale(0.96); } 100% { opacity: 0; transform: scale(1.12); } }
-@keyframes km-pop { 0% { transform: scale(0.86); } 100% { transform: scale(1.04); } }
-/* hover popover (desktop with a mouse) */
-
 /* compact card variant (calendar agenda + home rail) */
 .km-ev-card--compact .km-ev-card__media { aspect-ratio: 16 / 9; }
 .km-ev-card--compact .km-ev-card__body { padding: 12px 14px 14px; gap: 7px; }
 .km-ev-card--compact .km-ev-card__title { font-size: 1rem; }
 .km-ev-card--compact .km-timer__num { font-size: 1.12rem; }
 
-@media (max-width: 640px) {
-  .km-ev-grid.events-list-v2 { gap: 14px; }
-}
-
-/* ─── HOME AFISHA BLOCK (light) ────────────────────────────── */
-@media (hover: hover) and (pointer: fine) {  }
-/* entrance: header rises, the highlight sweeps in, cards follow one by one */
-@media (max-width: 760px) {
-}
-
-/* ─── EVENT PAGE TIMER SLOT ────────────────────────────────── */
-.event-ticket .km-timer { margin-top: 14px; }
-
 @media (prefers-reduced-motion: reduce) {
-  .km-afisha-hero::before, .km-afisha-hero::after, .km-home-afisha__deco i,
-  .km-timer__pulse::after, .km-ev-chip--live i::after, .km-cal__cell.is-today .km-cal__day::before { animation: none !important; }
-  .km-ev-card, .km-ev-card__media img, .km-cal, .km-cal__day { transition: none !important; }
+  .km-home-afisha__deco i, .km-timer__pulse::after, .km-ev-chip--live i::after { animation: none !important; }
+  .km-ev-card, .km-ev-card__media img { transition: none !important; }
 }
 
 /* neutralise the previous calendar skin (events_landing.css) inside the new calendar */
 .km-timer--mini .km-timer__label { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .km-timer--mini .km-timer__label > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-
-/* ─── HISTORY (past events) ────────────────────────────────── */
-
-/* ─── "WHAT'S NEXT" ON AN EVENT PAGE ──────────────────────── */
-.km-ev-more { margin: 28px 0; padding: 22px; border-radius: 26px; background: #f3faf5; border: 1px solid var(--ev-line); }
-.km-ev-more--after-end { margin-top: 18px; background: linear-gradient(135deg, #f4f1fa 0%, #eef8f1 100%); border-color: #e3dcf2; }
-.km-ev-more__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.km-ev-more__head h2 { margin: 4px 0 0; font-family: var(--font-display, inherit); font-size: clamp(1.25rem, 3vw, 1.6rem); color: var(--ev-ink); }
-.km-ev-more__kicker { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--km-radius-pill); background: var(--km-color-surface); color: #5c5475; font-size: 0.76rem; font-weight: 800; }
-.km-ev-more__kicker .material-symbols-rounded { font-size: 1rem; color: #6b5b95; }
-@media (max-width: 640px) { .km-ev-more { padding: 16px 14px; border-radius: 20px; } }
-
-
 
 /* afisha cards: a light sweeps across on hover, the date stamp flips in */
 .km-ev-card__media::after {
@@ -460,74 +399,10 @@
 @keyframes km-stamp-in { 0% { opacity: 0; transform: perspective(300px) rotateX(-90deg); } 100% { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .km-evpin__body, .km-evpin__shadow, .km-evpin__badge, .km-evpin__top, .km-evpin__sparks i, .km-evpin__ring,
-  .km-evpin.is-hop .km-evpin__body, .km-evpin.is-hop .km-evpin__ticket, .km-evcard.is-open, .km-evcard.is-open *, .km-ev-card__stamp { animation: none !important; }
-  .km-evpin__sparks { display: none !important; }
-  .km-evpin__ticket { transform: none !important; }
+  .km-ev-card__stamp { animation: none !important; }
 }
 
 /* ─── "HAVE AN EVENT?" — invitations and the request form ─── */
-
-/* banner */
-.km-suggest-banner {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px 26px;
-  margin: 28px 0 8px;
-  padding: 22px 26px;
-  border-radius: 26px;
-  background:
-    radial-gradient(70% 140% at 0% 0%, rgba(255, 214, 107, 0.35), transparent 60%),
-    radial-gradient(60% 120% at 100% 100%, rgba(240, 71, 106, 0.12), transparent 60%),
-    #fffaf3;
-  border: 1px solid #f6e3c6;
-  overflow: hidden;
-}
-.km-suggest-banner__art { position: relative; width: 120px; height: 92px; }
-.km-suggest-banner__ticket {
-  position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  width: 56px; height: 62px; border-radius: var(--km-radius-md); background: var(--km-color-surface); border-top: 12px solid #f0476a;
-  box-shadow: 0 12px 20px -12px rgba(120, 40, 20, 0.55); line-height: 1; color: var(--ev-ink);
-  animation: km-suggest-float 4.5s ease-in-out infinite;
-}
-.km-suggest-banner__ticket b { font-family: var(--font-display, inherit); font-size: 1.2rem; }
-.km-suggest-banner__ticket small { font-size: 0.6rem; font-weight: 800; color: var(--ev-muted); }
-.km-suggest-banner__ticket .material-symbols-rounded { font-size: 1.6rem; color: #f0476a; }
-.km-suggest-banner__ticket--a { left: 0; top: 18px; rotate: -12deg; }
-.km-suggest-banner__ticket--b { left: 34px; top: 4px; rotate: 4deg; border-top-color: #ffb020; animation-delay: -1.5s; z-index: 1; }
-.km-suggest-banner__ticket--b .material-symbols-rounded { color: #e08a00; }
-.km-suggest-banner__ticket--c { left: 66px; top: 24px; rotate: 14deg; border-top-color: var(--ev-green); animation-delay: -3s; }
-.km-suggest-banner__ticket--c .material-symbols-rounded { color: var(--ev-green); }
-.km-suggest-banner h2 { margin: 0 0 4px; font-family: var(--font-display, inherit); font-size: clamp(1.15rem, 2.4vw, 1.45rem); color: var(--ev-ink); }
-.km-suggest-banner p { margin: 0; color: var(--ev-muted); font-weight: 600; line-height: 1.45; }
-.km-suggest-banner__actions { display: flex; flex-wrap: wrap; gap: 10px; }
-@keyframes km-suggest-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
-
-/* compact line */
-.km-suggest-compact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 16px 0 0; padding: 12px 14px; border-radius: var(--km-radius-lg); background: #fffaf3; border: 1px dashed #f3cf9b; color: var(--ev-ink); font-weight: 700; font-size: 0.9rem; }
-.km-suggest-compact > .material-symbols-rounded { color: var(--ev-hot); animation: km-suggest-wiggle 3s ease-in-out infinite; }
-.km-suggest-compact a { display: inline-flex; align-items: center; gap: 4px; color: #c2410c; font-weight: 800; text-decoration: none; }
-.km-suggest-compact a .material-symbols-rounded { font-size: 1rem; transition: transform 0.25s var(--ev-spring); }
-.km-suggest-compact a:hover .material-symbols-rounded { transform: translateX(4px); }
-.km-state-card .km-suggest-compact { justify-content: center; }
-@keyframes km-suggest-wiggle { 0%, 82%, 100% { rotate: 0deg; } 86% { rotate: -14deg; } 92% { rotate: 10deg; } }
-
-/* rail tile */
-.km-suggest-tile {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; min-height: 300px; padding: 18px; box-sizing: border-box; text-align: center;
-  border-radius: var(--ev-radius); background: linear-gradient(160deg, #fff7ea, #ffe9e2); border: 2px dashed #f4b6a2;
-  color: var(--ev-ink); text-decoration: none; transition: transform 0.3s var(--ev-spring), border-color 0.2s, box-shadow 0.3s;
-}
-.km-suggest-tile:hover { transform: translateY(-4px); border-color: #f0476a; color: var(--ev-ink); box-shadow: 0 18px 30px -22px rgba(160, 30, 60, 0.6); }
-.km-suggest-tile__icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #f0476a; color: var(--km-color-surface); box-shadow: 0 0 0 8px rgba(240, 71, 106, 0.14); animation: km-suggest-pulse 2.4s ease-out infinite; }
-.km-suggest-tile__icon .material-symbols-rounded { font-size: 2rem; transition: transform 0.4s var(--ev-spring); }
-.km-suggest-tile:hover .km-suggest-tile__icon .material-symbols-rounded { transform: rotate(90deg); }
-.km-suggest-tile strong { font-family: var(--font-display, inherit); font-size: 1.1rem; }
-.km-suggest-tile small { color: var(--ev-muted); font-weight: 700; }
-@keyframes km-suggest-pulse { 0% { box-shadow: 0 0 0 0 rgba(240, 71, 106, 0.35); } 100% { box-shadow: 0 0 0 16px rgba(240, 71, 106, 0); } }
 
 /* dialog / bottom sheet */
 .km-suggest { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; color: var(--ev-ink); }
@@ -608,20 +483,7 @@ dialog.km-suggest .km-suggest__head { margin-inline-end: 40px; }
 @keyframes km-suggest-confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--cx), calc(var(--cy) + 60px)) rotate(var(--cr)); } }
 html.km-suggest-open:has(dialog.km-suggest[open]) { overflow: hidden; }
 
-/* standalone page */
-.km-suggest-page { margin: 18px 0 48px; }
-.km-suggest--page { display: block; }
-.km-suggest--page .km-suggest__sheet { width: 100%; max-height: none; border: 1px solid var(--ev-line); box-shadow: 0 24px 50px -36px rgba(13, 73, 36, 0.5); }
-.km-suggest--page .km-suggest__sheet > :is(header, form, .km-suggest__done) {
-  max-width: 44rem;
-  margin-inline: auto;
-}
-
 @media (max-width: 640px) {
-  .km-suggest-banner { grid-template-columns: 1fr; text-align: left; padding: 18px; gap: 12px; }
-  .km-suggest-banner__art { width: 110px; height: 76px; }
-  .km-suggest-banner__ticket { width: 46px; height: 52px; }
-  .km-suggest-banner__actions .km-ev-btn { flex: 1; }
   dialog.km-suggest[open] { place-items: end center; }
   .km-suggest__sheet { width: 100vw; max-height: 92dvh; border-radius: 26px 26px 0 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); animation-name: km-suggest-sheet; }
   dialog.km-suggest.is-closing .km-suggest__sheet { animation: km-suggest-sheet-out 0.22s ease both; }
@@ -631,21 +493,16 @@ html.km-suggest-open:has(dialog.km-suggest[open]) { overflow: hidden; }
   .km-suggest__badge { width: 44px; height: 44px; border-radius: 14px; }
   .km-suggest__grid { grid-template-columns: 1fr; gap: 10px; }
   .km-suggest__actions { flex-direction: column; position: sticky; bottom: -16px; margin: 14px -16px 0; padding: 10px 16px 6px; background: linear-gradient(transparent, #fff 30%); }
-  .km-suggest--page .km-suggest__sheet { width: 100%; border-radius: 22px; padding: 18px 16px; }
 }
 @keyframes km-suggest-sheet { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes km-suggest-sheet-out { to { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) {
-  .km-suggest-banner__ticket, .km-suggest-compact > .material-symbols-rounded, .km-suggest-tile__icon,
   .km-suggest__sheet, .km-suggest__badge, .km-suggest::backdrop, .km-suggest__confetti i, .km-suggest__form.is-shake { animation: none !important; }
   .km-suggest__check circle, .km-suggest__check path { animation: none !important; stroke-dashoffset: 0; }
 }
 .km-suggest__done[hidden], .km-suggest__form[hidden], .km-suggest__error[hidden] { display: none !important; }
 .km-suggest__field.is-invalid { outline: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
 .km-suggest__field.is-invalid > span { color: #b4232a; }
-
-/* The home <main> is a flex column ordered with `order` (hero 2, rail/specialists 3,
-   parent guide 4…). Keep the afisha block after specialists, before the parent guide. */
 
 /* ─── LIVE COUNTDOWN: rolling digits, flip tiles, minute progress ─── */
 .km-timer { position: relative; overflow: hidden; }
@@ -707,7 +564,7 @@ html.km-suggest-open:has(dialog.km-suggest[open]) { overflow: hidden; }
 .km-timer--mini .km-timer__colon, .km-timer--mini .km-timer__seg::after { display: none; }
 
 /* ─── EVENT LANGUAGE BADGES ─── */
-.km-ev-card__langs, .km-evcard__langs, .event-langs {
+.km-ev-card__langs, .event-langs {
   display: inline-flex; align-items: center; gap: 3px;
   font-weight: 800; letter-spacing: 0.02em; white-space: nowrap;
 }
@@ -718,16 +575,10 @@ html.km-suggest-open:has(dialog.km-suggest[open]) { overflow: hidden; }
   backdrop-filter: blur(6px);
   box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.6);
 }
-.km-ev-card__langs .material-symbols-rounded, .km-evcard__langs .material-symbols-rounded, .event-langs .material-symbols-rounded { font-size: 1rem; }
-.km-ev-card__langs b + b::before, .km-evcard__langs b + b::before { content: "·"; margin: 0 2px; opacity: 0.6; }
-.km-evcard__langs { padding: 2px 8px 2px 5px; border-radius: var(--km-radius-pill); background: #eef1fb; color: #33408a; font-size: 0.74rem; }
+.km-ev-card__langs .material-symbols-rounded, .event-langs .material-symbols-rounded { font-size: 1rem; }
+.km-ev-card__langs b + b::before { content: "·"; margin: 0 2px; opacity: 0.6; }
 .event-langs { gap: 8px; flex-wrap: wrap; padding: 4px 10px; border-radius: var(--km-radius-pill); background: rgba(255, 255, 255, 0.14); color: inherit; font-size: 0.8rem; }
 .event-langs > span:not(.material-symbols-rounded) { font-weight: 700; }
-.km-evpin__langs {
-  position: absolute; left: -10px; top: 42px; z-index: 2;
-  padding: 1px 5px; border-radius: 6px; background: #33408a; color: var(--km-color-surface);
-  font-size: 8px; font-weight: 800; letter-spacing: 0.03em; white-space: nowrap; box-shadow: 0 0 0 1.5px #fff;
-}
 
 /* ─── EVENT LANGUAGE: readable at a glance ─── */
 .km-ev-lang {
@@ -743,13 +594,8 @@ html.km-suggest-open:has(dialog.km-suggest[open]) { overflow: hidden; }
 
 /* ─── HOME AFISHA: clean event slider ─── */
 /* soft fade on the edge that still has cards behind it */
-@media (prefers-reduced-motion: reduce) {  }
 @media (max-width: 760px) {
   /* the scrollable chip row must not widen the header column on phones */
-}
-@media (max-width: 760px) {
-}
-@media (max-width: 760px) {
 }
 
 /* ═══ POSTERS — whole poster on a blurred copy, focus-aware crops (2026-11) ═══ */
@@ -821,7 +667,6 @@ html.km-suggest-open:has(dialog.km-suggest[open]) { overflow: hidden; }
 
 /* ─── phone: compact rows instead of tall cards ─────────── */
 @media (max-width: 600px) {
-  .km-ev-grid.events-list-v2 { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 10px; align-items: start; }
   /* laid out like the catalog's place card: thumbnail + text, then a full-width bar
      with the price on the left and the countdown on the right */
   .km-ev-card {
@@ -933,15 +778,9 @@ html.km-suggest-open:has(dialog.km-suggest[open]) { overflow: hidden; }
   /* the day agenda replaces the grid when a date chip is active */
 }
 
-/* ─── phone agenda: by day ───────────────────────────────── */
-@media (max-width: 600px) {
-}
-
 @media (prefers-reduced-motion: reduce) {
   .km-timer__ring-bar { transition: none; }
   .km-timer__ring-hand, .km-ev-card .km-timer.is-urgent { animation: none !important; }
   .km-ev-card .km-ev-card__media img, .km-ev-card:hover .km-ev-card__media img { transform: none !important; transition: none !important; }
   .km-ev-card:hover { transform: none; }
 }
-/* long chip rows must not widen the home block's single column */
-@media (max-width: 760px) {  }

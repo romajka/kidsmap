@@ -1,4 +1,4 @@
-"""Serve the same small set of ordered script bundles in runserver and collectstatic."""
+"""Serve ordered public asset bundles in runserver and collectstatic."""
 import os
 from multiprocessing.util import Finalize
 from pathlib import Path
@@ -27,7 +27,7 @@ BUNDLES = {
 }
 
 
-class PublicScriptFinder(BaseFinder):
+class PublicBundleFinder(BaseFinder):
     def __init__(self):
         self.storages = {}
         self.signatures = {}
@@ -36,16 +36,16 @@ class PublicScriptFinder(BaseFinder):
         pid = os.getpid()
         if pid not in self.storages:
             # Each worker owns the lifetime of its own generated files.
-            directory = mkdtemp(prefix="kidsmap-public-js-")
+            directory = mkdtemp(prefix="kidsmap-public-bundles-")
             storage = FileSystemStorage(location=directory)
             Finalize(storage, rmtree, args=(directory,), kwargs={"ignore_errors": True}, exitpriority=10)
             self.storages.setdefault(pid, storage)
         return self.storages[pid]
 
     def find(self, path, find_all=False, **kwargs):
-        if path not in BUNDLES:
+        if path not in self.bundles:
             return []
-        sources = [settings.BASE_DIR / "static/js" / name for name in BUNDLES[path]]
+        sources = [settings.BASE_DIR / "static" / self.source_dir / name for name in self.bundles[path]]
         signature = tuple(source.stat().st_mtime_ns for source in sources)
         target = Path(self._process_storage().path(path))
         if self.signatures.get(path) != signature or not target.is_file():
@@ -53,16 +53,22 @@ class PublicScriptFinder(BaseFinder):
             with NamedTemporaryFile(dir=target.parent, delete=False) as output:
                 for source in sources:
                     output.write(source.read_bytes())
-                    output.write(b"\n;\n")
+                    output.write(self.separator)
             os.replace(output.name, target)
             self.signatures[path] = signature
         return [str(target)] if find_all else str(target)
 
     def list(self, ignore_patterns):
-        for path in BUNDLES:
+        for path in self.bundles:
             if not matches_patterns(path, ignore_patterns):
                 self.find(path)
                 yield path, self._process_storage()
 
     def check(self, **kwargs):
         return []
+
+
+class PublicScriptFinder(PublicBundleFinder):
+    bundles = BUNDLES
+    source_dir = "js"
+    separator = b"\n;\n"

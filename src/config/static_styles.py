@@ -2,6 +2,20 @@ from django.core.files.base import ContentFile
 from rcssmin import cssmin
 from whitenoise.storage import CompressedManifestStaticFilesStorage
 
+from config.public_scripts import PublicBundleFinder
+
+
+HOME_AFISHA_STYLES = ("components/event_visuals.css", "pages/afisha_shared.css")
+
+
+class PublicStyleFinder(PublicBundleFinder):
+    source_dir = "css"
+    separator = b"\n"
+    bundles = {
+        "css/pages/afisha_home.css": HOME_AFISHA_STYLES,
+        "css/pages/afisha.css": (*HOME_AFISHA_STYLES, "pages/afisha_routes.css"),
+    }
+
 
 class _MinifiedCSS:
     def __init__(self, content):
