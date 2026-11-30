@@ -210,6 +210,25 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(response, stylesheet.decode())
                 self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(stylesheet))
 
+    def test_place_detail_loads_shared_public_detail_styles_in_the_original_cascade(self):
+        shared = "css/components/public_detail_shared.css"
+        entities = "css/pages/public_entities.css"
+        response = self.client.get(self.place.get_absolute_url())
+        self.assertContains(response, "/static/" + shared, count=1)
+        self.assertNotContains(response, "/static/" + entities)
+        html = response.content.decode(response.charset)
+        self.assertLess(html.index("/static/css/pages/detail.css"), html.index("/static/" + shared))
+        self.assertLess(html.index("/static/" + shared), html.index("/static/css/pages/detail_polish.css"))
+
+        shared_css = Path(finders.find(shared)).read_text(encoding="utf-8")
+        entity_css = Path(finders.find(entities)).read_text(encoding="utf-8")
+        for selector in (".public-notice", ".public-offerings a", ".km-typed-review-link"):
+            with self.subTest(selector=selector):
+                self.assertIn(selector, shared_css)
+                self.assertIn(selector, entity_css)
+        self.assertNotIn(".public-entity{", shared_css)
+        self.assertIn(".public-entity{", entity_css)
+
     def test_place_card_styles_are_loaded_on_pages_that_use_the_cards(self):
         card_styles = (
             "/static/css/components/km_card_refine.css",
