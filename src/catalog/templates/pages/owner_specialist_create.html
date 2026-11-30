@@ -6,6 +6,7 @@
 {% block title_plain %}{% translate "Педагоги и специалисты" context "owner specialist form" %} | KidsMap{% endblock %}
 {% block title_plain_twitter %}{% translate "Педагоги и специалисты" context "owner specialist form" %} | KidsMap{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
+{% block entry_form_styles %}<link rel="stylesheet" href="{% static 'css/components/entry_form_controls.css' %}">{% endblock %}
 {% block extra_head %}
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'css/components/specialist_subjects.css' %}" />

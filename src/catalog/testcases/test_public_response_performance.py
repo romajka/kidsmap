@@ -1,9 +1,13 @@
 """Performance contracts for initial public page rendering."""
+from pathlib import Path
 from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
+from django.contrib.staticfiles import finders
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
 
 from catalog.models import SiteSettings
 from catalog.repositories.django_repositories import DjangoPlaceRepository
@@ -50,6 +54,36 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertEqual(point["name"], "Детский парк")
         self.assertNotIn("members", point)
         self.assertContains(response, "Детский парк")
+
+    def test_entry_form_controls_are_only_delivered_with_their_forms(self):
+        entry_css = "/static/css/components/entry_form_controls.css"
+        shared_css = "/static/css/components/km_controls.css"
+        for url in (reverse("home"), reverse("place_list"), self.place.get_absolute_url()):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, shared_css)
+                self.assertNotContains(response, entry_css)
+
+        routes = ("account_login", "account_register", "password_reset")
+        for name in routes:
+            with self.subTest(route=name):
+                self.assert_entry_form_cascade(self.client.get(reverse(name)), shared_css, entry_css)
+
+        SiteSettings.objects.filter(pk=self.cfg.pk).update(specialists_section_enabled=True)
+        self.client.force_login(get_user_model().objects.create_user(username="entry-form-editor"))
+        self.assert_entry_form_cascade(
+            self.client.get(reverse("specialist_workspace_proposal")), shared_css, entry_css,
+        )
+
+        shared_source = Path(finders.find("css/components/km_controls.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".register-password-rules", shared_source)
+        self.assertNotIn(".km-journey", shared_source)
+
+    def assert_entry_form_cascade(self, response, shared_css, entry_css):
+        self.assertContains(response, entry_css, count=1)
+        html = response.content.decode(response.charset)
+        self.assertLess(html.index(shared_css), html.index(entry_css))
+        self.assertLess(html.index(entry_css), html.index("/static/css/components/km_search.css"))
 
     def test_catalog_presents_each_place_once_for_map_and_list(self):
         from catalog.services.public_presentation import present

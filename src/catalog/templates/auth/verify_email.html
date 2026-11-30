@@ -6,6 +6,7 @@
 {% block title_plain_twitter %}{% trans "Подтверждение email" %} | KidsMap{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
+{% block entry_form_styles %}<link rel="stylesheet" href="{% static 'css/components/entry_form_controls.css' %}">{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/verify_email.css' %}" />
 {% endblock %}
