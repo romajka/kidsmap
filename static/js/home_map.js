@@ -849,7 +849,7 @@
       for (const option of options) {
         option.setAttribute("aria-pressed", String(option === selected));
       }
-      label.textContent = select.value ? selected.querySelector("[data-category-label]").textContent.trim() : defaultLabel;
+      label.textContent = select.value ? selected.querySelector("[data-category-label]").dataset.categoryLabel : defaultLabel;
       const selectedIcon = selected.querySelector("[data-category-icon]");
       icon.replaceChildren(...Array.from(selectedIcon.childNodes, node => node.cloneNode(true)));
       for (const property of ["--map-category-bg", "--map-category-color"]) {

@@ -38,7 +38,7 @@
     <select name="category" aria-label="{% trans 'Категория' %}" class="home-map-native-category">
       <option value="">{% trans "Все категории" %}</option>
       {% for item in home_categories %}
-      <option value="{{ item.value }}"{% if request.GET.category == item.value %} selected{% endif %}>{{ item.label }}</option>
+      <option value="{{ item.value }}"{% if request.GET.category == item.value %} selected{% endif %}>{% firstof item.label_with_count item.label %}</option>
       {% endfor %}
     </select>
     <div class="home-map-category" data-home-map-category-widget hidden>
@@ -51,7 +51,7 @@
         <div class="home-map-category-menu">
           <button type="button" data-home-map-category="" aria-pressed="true">
             <span class="home-map-category-icon" data-category-icon aria-hidden="true"><span class="material-symbols-rounded">category</span></span>
-            <span data-category-label>{% trans "Все категории" %}</span>
+            <span data-category-label="{% trans 'Все категории' %}">{% trans "Все категории" %}</span>
           </button>
           {% for item in home_categories %}
             <button type="button" data-home-map-category="{{ item.value }}" aria-pressed="false">
@@ -59,7 +59,7 @@
                 style="--map-category-bg:{{ item.color_bg }};--map-category-color:{{ item.color_text }}">
                 {% include "catalog/includes/category_visual_icon.html" with code=item.value icon_file_url=item.icon_file_url icon_is_svg=item.icon_is_svg icon_is_font=item.icon_is_font icon_name=item.icon_name %}
               </span>
-              <span data-category-label>{{ item.label }}</span>
+              <span data-category-label="{{ item.label }}">{% firstof item.label_with_count item.label %}</span>
             </button>
           {% endfor %}
         </div>

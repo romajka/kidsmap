@@ -15,9 +15,9 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
  <input data-home-map-query type="search" name="q"><select name="category"><option value="">All</option><option value="ART">Art</option><option value="SPORT">Sport</option></select>
  ${toolbar ? `<div data-home-map-category-widget hidden><details data-home-map-categories>
  <summary><span data-home-map-category-icon></span><span data-home-map-category-label>Category</span></summary>
- <button type="button" data-home-map-category="" aria-pressed="true"><span data-category-icon></span><span data-category-label>All categories</span></button>
- <button type="button" data-home-map-category="ART" aria-pressed="false"><span data-category-icon>icon</span><span data-category-label>Art</span></button>
- <button type="button" data-home-map-category="SPORT" aria-pressed="false"><span data-category-icon></span><span data-category-label>Sport</span></button>
+ <button type="button" data-home-map-category="" aria-pressed="true"><span data-category-icon></span><span data-category-label="All categories">All categories</span></button>
+ <button type="button" data-home-map-category="ART" aria-pressed="false"><span data-category-icon>icon</span><span data-category-label="Art">Art — 2</span></button>
+ <button type="button" data-home-map-category="SPORT" aria-pressed="false"><span data-category-icon></span><span data-category-label="Sport">Sport — 3</span></button>
  </details><button data-home-map-category-clear type="button" hidden>Clear category</button></div>
  <button type="button" data-home-filter-toggle aria-expanded="false"><span data-home-filter-badge hidden></span></button>
  <div id="home-map-extra-filters" hidden><select name="district"><option value="">All</option><option value="baku_yasamal">Yasamal</option></select>
