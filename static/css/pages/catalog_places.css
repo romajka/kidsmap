@@ -401,22 +401,6 @@
   display: none !important;
 }
 
-.page-place_list .mobile-filters-close {
-  border: 1px solid #cfe3d7;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md, 12px);
-  background: #fff;
-  color: #356151;
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.page-place_list .mobile-filters-close:hover {
-  background: #f4fbf6;
-}
-
 .page-place_list .site-footer {
   position: relative;
   z-index: 0;
