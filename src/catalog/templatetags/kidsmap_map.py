@@ -50,7 +50,7 @@ def compact_catalog_layout(html):
     """Keep a separating space between elements; leave preformatted content intact."""
 
     def compact(match):
-        if tag := match.group("tag"):
+        if (tag := match.group("tag")) and "\n" in tag:
             return _TAG_LINE_BREAKS.sub(lambda part: part.group("quoted") or " ", tag)
         return match[0] if match[0].startswith("<") else " "
 
