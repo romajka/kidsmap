@@ -122,6 +122,17 @@ class PublicResponsePerformanceTests(TestCase):
         shared_source = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
         self.assertNotIn(".kidsmap-flatpickr", shared_source)
 
+    def test_owner_legacy_styles_are_scoped_to_account_pages(self):
+        stylesheet = b"/static/css/pages/legacy_owner.css"
+        self.assertNotContains(self.client.get("/ru/"), stylesheet.decode())
+        self.assertNotContains(self.client.get("/ru/catalog/"), stylesheet.decode())
+        owner = get_user_model().objects.create_user(username="owner-styles")
+        self.client.force_login(owner)
+        self.assertNotContains(self.client.get("/ru/catalog/"), stylesheet.decode())
+        response = self.client.get("/ru/account/places/create/?type=permanent&fresh=1")
+        self.assertContains(response, stylesheet.decode())
+        self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(stylesheet))
+
     def test_seo_landing_styles_are_scoped_to_the_landing_page(self):
         stylesheet = "/static/css/pages/seo_landing.css"
         for prefix in ("/", "/ru/", "/en/"):
