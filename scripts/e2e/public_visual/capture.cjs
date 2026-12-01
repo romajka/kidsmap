@@ -121,6 +121,12 @@ async function capture(browser, fixture, origin, name, route, width, output, men
         stylesheet => stylesheet.href?.endsWith('/home_scene_details.css'),
       ));
     }
+    const nearby = page.locator('[data-nearby]');
+    if (await nearby.count()) {
+      await nearby.dispatchEvent('focusin');
+      await page.waitForFunction(() => [...document.querySelectorAll('template[data-place-nearby-styles]')]
+        .every(anchor => anchor.nextElementSibling?.sheet));
+    }
     // Freeze decorative CSS as well as the JS clock before layout is sampled.
     await page.addStyleTag({
       content: '*, *::before, *::after { animation: none !important; transition: none !important; }',

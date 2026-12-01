@@ -415,21 +415,38 @@ class PublicResponsePerformanceTests(TestCase):
         )
         self.client.force_login(get_user_model().objects.create_user(username="place-card-styles"))
         nearby_styles = "/static/css/pages/place_nearby_symmetry.css"
+        nearby_layout = "/static/css/pages/place_nearby_layout.css"
+        nearby_boot = "/static/js/place_nearby_boot.js"
         detail_without_nearby = self.client.get(self.place.get_absolute_url())
         self.assertNotContains(detail_without_nearby, "data-nearby-rail")
-        for stylesheet in (*card_styles, nearby_styles):
+        self.assertNotContains(detail_without_nearby, nearby_boot)
+        for stylesheet in (*card_styles, nearby_styles, nearby_layout):
             self.assertNotContains(detail_without_nearby, stylesheet)
 
         create_ready_place(name_az="Yaxın məkan")
         detail_with_nearby = self.client.get(self.place.get_absolute_url())
         self.assertContains(detail_with_nearby, "data-nearby-rail")
-        self.assertContains(detail_with_nearby, nearby_styles, count=1)
+        self.assertContains(detail_with_nearby, f'<script src="{nearby_boot}" defer></script>', count=1)
+        self.assertContains(detail_with_nearby, 'data-nearby-script="/static/js/place_nearby.js"', count=1)
+        self.assertNotContains(detail_with_nearby, '<script src="/static/js/place_nearby.js"')
+        self.assertContains(detail_with_nearby, nearby_layout, count=1)
+        for stylesheet in (*card_styles, nearby_styles):
+            with self.subTest(nearby_stylesheet=stylesheet):
+                self.assertContains(
+                    detail_with_nearby,
+                    f'<template data-place-nearby-styles><link rel="stylesheet" href="{stylesheet}"></template>',
+                    count=1,
+                )
+                self.assertContains(detail_with_nearby, stylesheet, count=2)
+        detail_html = detail_with_nearby.content.decode(detail_with_nearby.charset)
+        self.assertNotContains(detail_with_nearby, "/static/css/components/km_card_fx.css")
+        self.assertLess(detail_html.index(card_styles[0]), detail_html.index("/static/css/public_motion.css"))
+        self.assertLess(detail_html.index(NATIVE_FIELD_STYLES), detail_html.index(card_styles[1]))
         card_pages = (
             (reverse("home"), NATIVE_FIELD_STYLES),
             (reverse("place_list"), CATALOG_FILTER_STYLES),
             (reverse("place_new"), SHARED_FILTER_STYLES),
             (reverse("place_list") + "?q=empty-place-card-fixture", CATALOG_FILTER_STYLES),
-            (self.place.get_absolute_url(), NATIVE_FIELD_STYLES),
             (reverse("account_favorites"), NATIVE_FIELD_STYLES),
         )
         for url, styles in card_pages:

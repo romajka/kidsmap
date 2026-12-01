@@ -13,8 +13,14 @@
 {% endblock %}
 {% block state_styles %}{% if map_embed_url %}{{ block.super }}{% else %}<link rel="stylesheet" href="{% static 'css/components/states_place_bundle.css' %}" />{% endif %}{% endblock %}
 {% block phone_reveal_styles %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal_detail.css' %}">{% endblock %}
-{% block place_card_refinements %}{% if nearby_places %}{{ block.super }}{% endif %}{% endblock %}
-{% block place_card_styles %}{% if nearby_places %}{{ block.super }}{% endif %}{% endblock %}
+{% block place_card_refinements %}{% if nearby_places %}
+  <template data-place-nearby-styles><link rel="stylesheet" href="{% static 'css/components/km_card_refine.css' %}"></template>
+  <noscript>{{ block.super }}</noscript>
+{% endif %}{% endblock %}
+{% block place_card_styles %}{% if nearby_places %}
+  <template data-place-nearby-styles><link rel="stylesheet" href="{% static 'css/components/km_card.css' %}"></template>
+  <noscript>{{ block.super }}</noscript>
+{% endif %}{% endblock %}
 {% block site_styles %}{{ block.super }}{% if place_reviews %}<link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}" />{% endif %}{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/detail.css' %}" />
@@ -25,7 +31,11 @@
   {% if place_reviews %}<link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}">{% endif %}
   <link rel="stylesheet" href="{% static 'css/pages/place_tickets.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}">
-  {% if nearby_places %}<link rel="stylesheet" href="{% static 'css/pages/place_nearby_symmetry.css' %}">{% endif %}
+  {% if nearby_places %}
+    <link rel="stylesheet" href="{% static 'css/pages/place_nearby_layout.css' %}">
+    <template data-place-nearby-styles><link rel="stylesheet" href="{% static 'css/pages/place_nearby_symmetry.css' %}"></template>
+    <noscript><link rel="stylesheet" href="{% static 'css/pages/place_nearby_symmetry.css' %}"></noscript>
+  {% endif %}
 {% endblock %}
 
 {% block content %}
@@ -326,7 +336,7 @@
 
           {% if nearby_places %}
             {% with first=nearby_places.0 last=nearby_places|last %}
-            <section id="nearby" class="detail-card detail-nearby{% if first.nearby_km is None %} detail-nearby--category{% endif %}" aria-labelledby="detail-nearby-title" data-nearby>
+            <section id="nearby" class="detail-card detail-nearby{% if first.nearby_km is None %} detail-nearby--category{% endif %}" aria-labelledby="detail-nearby-title" data-nearby data-nearby-script="{% static 'js/place_nearby.js' %}">
               <div class="detail-card__head detail-nearby__head">
                 <div class="detail-nearby__heading">
                   <h2 class="detail-card__title" id="detail-nearby-title">
@@ -383,7 +393,7 @@
               <div class="detail-nearby__dots" data-nearby-dots aria-hidden="true"></div>
             </section>
             {% endwith %}
-            <script src="{% static 'js/place_nearby.js' %}" defer></script>
+            <script src="{% static 'js/place_nearby_boot.js' %}" defer></script>
           {% endif %}
           <footer class="detail-provenance">
             <span class="material-symbols-rounded" aria-hidden="true">{% if place.last_verified_at %}verified{% else %}info{% endif %}</span>

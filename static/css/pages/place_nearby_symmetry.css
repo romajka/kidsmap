@@ -16,20 +16,6 @@
 }
 .detail-nearby__all:hover .material-symbols-rounded,
 .detail-nearby__all:focus-visible .material-symbols-rounded { transform: translateX(3px); }
-.detail-nearby__rail {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 32px) / 3.25);
-  gap: 16px;
-  margin-top: 16px;
-  padding-bottom: 8px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: var(--tint-turf-200, #cde7c5) transparent;
-}
-.detail-nearby__item { scroll-snap-align: start; }
 .detail-nearby__item {
   display: flex;
   flex-direction: column;
@@ -60,21 +46,6 @@
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
-/* Phone: a swipeable rail instead of a tall stack of cards. */
-@media (max-width: 767px) {
-  .detail-nearby__rail {
-    grid-auto-columns: 78%;
-    margin-inline: -16px;
-    padding: 0 16px 8px;
-    scroll-padding-inline: 16px;
-    scrollbar-width: none;
-  }
-  .detail-nearby__rail::-webkit-scrollbar { display: none; }
-}
-@media (min-width: 768px) and (max-width: 1100px) {
-  .detail-nearby__rail { grid-auto-columns: calc((100% - 16px) / 2.2); }
-}
-
 /* ── Nearby places, 2026-11-21: route chips, controls, reveal ─────────── */
 .detail-nearby { --nb-ease: cubic-bezier(0.22, 1, 0.36, 1); --nb-spring: cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; overflow: hidden; }
 .detail-nearby::before {
@@ -112,9 +83,13 @@
 .detail-nearby.is-scrollable:not(.is-at-start) .detail-nearby__viewport::before { left: 0; background: linear-gradient(270deg, transparent, #fff); }
 .detail-nearby__rail { scroll-behavior: smooth; scrollbar-width: none; }
 .detail-nearby__rail::-webkit-scrollbar { display: none; }
-/* reveal on scroll (replaces the load-time animation) */
-.detail-nearby__item { animation: none; opacity: 0; transform: translateY(16px); }
-.detail-nearby.is-in .detail-nearby__item { animation: detail-nearby-in 0.55s var(--nb-ease) both; animation-delay: calc(min(var(--n, 0), 6) * 70ms); }
+/* Animate cards that were still offscreen when the optional styles arrived. */
+.detail-nearby__item { animation: none; }
+.detail-nearby[data-nearby-animate] .detail-nearby__item { opacity: 0; transform: translateY(16px); }
+.detail-nearby[data-nearby-animate].is-in .detail-nearby__item {
+  animation: detail-nearby-in 0.55s var(--nb-ease) both;
+  animation-delay: calc(min(var(--n, 0), 6) * 70ms);
+}
 .detail-nearby__item > .card { transition: transform 0.35s var(--nb-spring), box-shadow 0.3s; }
 .detail-nearby__item:hover > .card { transform: translateY(-4px); }
 /* distance as a little route chip */
@@ -247,35 +222,6 @@ body.page-place_detail .detail-nearby__head {
   .detail-nearby__actions { flex-basis: 100%; }
 }
 
-body.page-place_detail .detail-nearby__viewport { container-type: inline-size; container-name: nearby; }
-
-body.page-place_detail .detail-nearby__rail:not(#kd-a):not(#kd-b) {
-  --nb-gap: 16px;
-  --nb-k: 1;
-  gap: var(--nb-gap) !important;
-  grid-auto-columns: calc((100% - (var(--nb-k) - 1) * var(--nb-gap)) / var(--nb-k)) !important;
-  padding-inline: 0 !important;
-  scroll-padding-inline: 0 !important;
-  align-items: stretch !important;
-}
-@container nearby (min-width: 440px) { body.page-place_detail .detail-nearby__rail:not(#kd-a):not(#kd-b) { --nb-k: 2; } }
-@container nearby (min-width: 700px) { body.page-place_detail .detail-nearby__rail:not(#kd-a):not(#kd-b) { --nb-k: 3; } }
-/* phones: one card in the middle, the neighbours peek in equally on both sides */
-@container nearby (max-width: 439px) {
-  body.page-place_detail .detail-nearby__rail:not(#kd-a):not(#kd-b) {
-    /* tracks are measured inside the padding: one card = the whole inner width,
-       34px each side for the neighbours (12px gap + 22px peek), equal left and right */
-    --nb-gap: 12px;
-    grid-auto-columns: 100% !important;
-    padding-inline: 34px !important;
-    scroll-padding-inline: 34px !important;
-  }
-}
-body.page-place_detail .detail-nearby__item:not(#kd-a):not(#kd-b) {
-  scroll-snap-align: center !important;
-  display: flex !important; flex-direction: column !important; align-items: stretch !important;
-  min-width: 0 !important; height: 100% !important;
-}
 body.page-place_detail .detail-nearby__distance:not(#kd-a):not(#kd-b) {
   align-self: center !important; justify-content: center !important; max-width: 100% !important;
   margin-inline: auto !important; flex-wrap: wrap; text-align: center;

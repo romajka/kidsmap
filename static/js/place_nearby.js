@@ -48,10 +48,12 @@
   else window.addEventListener('resize', update);
   update();
 
-  if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+  if (reducedMotion.matches || !('IntersectionObserver' in window) ||
+      section.getBoundingClientRect().top < window.innerHeight) {
     section.classList.add('is-in');
     return;
   }
+  section.dataset.nearbyAnimate = '';
   const entrance = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     section.classList.add('is-in');
