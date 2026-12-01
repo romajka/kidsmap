@@ -121,6 +121,7 @@
   });
   let map = null;
   let tileTimeout;
+  let popupBranchId = null;
   const markers = new Map();
 
   const showListOnError = () => {
@@ -176,9 +177,13 @@
       marker.bindPopup(`<a class="orgv-popup" href="${safe(p.url)}">${p.image ? `<img src="${safe(p.image)}" alt="">` : ''}<strong>${safe(p.name)}</strong><span>${safe(p.address)}</span></a>`);
       marker.on('mouseover', () => highlight(p.id, true));
       marker.on('mouseout', () => highlight(p.id, false));
-      marker.on('click', () => {
-        const card = doc.querySelector(`.public-branch-item[data-branch-id="${p.id}"]`);
-        if (card && wrap.dataset.view !== 'map') card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      marker.on('popupopen', () => {
+        popupBranchId = String(p.id);
+        highlight(p.id, true);
+      });
+      marker.on('popupclose', () => {
+        if (popupBranchId === String(p.id)) popupBranchId = null;
+        highlight(p.id, false);
       });
       markers.set(String(p.id), marker);
       bounds.push([p.lat, p.lng]);
@@ -199,11 +204,12 @@
   const startOrShowList = () => start().catch(showListOnError);
 
   const highlight = (id, on) => {
+    const isHighlighted = on || popupBranchId === String(id);
     const card = doc.querySelector(`.public-branch-item[data-branch-id="${id}"]`);
-    if (card) card.classList.toggle('is-hot', on);
+    if (card) card.classList.toggle('is-hot', isHighlighted);
     const marker = markers.get(String(id));
     const el = marker && marker.getElement();
-    if (el) el.classList.toggle('is-hot', on);
+    if (el) el.classList.toggle('is-hot', isHighlighted);
   };
   doc.querySelectorAll('.public-branch-item[data-branch-id]').forEach(card => {
     card.addEventListener('mouseenter', () => highlight(card.dataset.branchId, true));
