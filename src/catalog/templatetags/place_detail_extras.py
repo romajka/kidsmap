@@ -5,7 +5,15 @@ from django import template
 from django.utils.html import format_html_join
 from django.utils.safestring import mark_safe
 
+from catalog.services.place_schedule import WEEKDAY_ORDER, weekday_full_label, weekday_short_label
+
 register = template.Library()
+
+DAILY_ESTIMATE_COPY = {
+    "az": ("Hər gün · təxmini", "təxmini ziyarət saatları hər gün", ""),
+    "ru": ("Ежедневно · ориентировочно", "ориентировочные часы посещения — ежедневно", ""),
+    "en": ("Daily · approximate", "indicative visiting hours are", "daily"),
+}
 
 
 @register.simple_tag
@@ -27,15 +35,35 @@ def place_description_parts(value):
     return {"intro": f"{excerpt[:220]}…", "body": description}
 
 
-@register.filter
-def short_schedule_note(value):
-    """Show a compact time range with the editor's original qualification."""
+@register.simple_tag
+def variable_schedule_parts(value, language):
+    """Separate display text from a single short range in a public schedule note."""
     text = (value or "").strip()
-    first_sentence = re.split(r"\n|(?<=[.!?])\s+", text, maxsplit=1)[0].rstrip(".").strip()
-    if len(first_sentence) > 72:
-        return ""
+    first, *rest = re.split(r"\n|(?<=[.!?])\s+", text, maxsplit=1)
+    sentence = first.rstrip(".").strip()
     time_range = r"\b(?:[01]?\d|2[0-3]):[0-5]\d\s*[-–—]\s*(?:[01]?\d|2[0-3]):[0-5]\d\b"
-    return first_sentence if re.search(time_range, first_sentence) else ""
+    matches = list(re.finditer(time_range, sentence))
+    if len(sentence) > 72 or len(matches) != 1:
+        return None
+
+    match = matches[0]
+    hours = match.group()
+    caption = sentence[:match.start()].strip()
+    suffix = sentence[match.end():].strip()
+    days = []
+    if copy := DAILY_ESTIMATE_COPY.get(language):
+        daily_caption, daily_start, daily_end = copy
+        if (caption.casefold(), suffix.casefold()) in (
+            (daily_caption.casefold(), ""), (daily_start, daily_end),
+        ):
+            caption, suffix = daily_caption, ""
+            days = [
+                {"label": weekday_short_label(day, language), "full_label": weekday_full_label(day, language),
+                 "lines": [hours]}
+                for day in WEEKDAY_ORDER
+            ]
+    return {"hours": hours, "caption": caption, "suffix": suffix,
+            "note": rest[0].strip() if rest else "", "days": days}
 
 
 @register.filter

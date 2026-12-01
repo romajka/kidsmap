@@ -104,9 +104,15 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
             {% elif place.schedule_mode == 'by_appointment' %}
               <a class="place-ticket__more" href="#schedule">{% trans "По записи" %}</a>
             {% elif place.schedule_mode == 'variable' %}
-              {% with summary=pricing_summary.schedule_rows.0.time|short_schedule_note %}
-                <strong>{{ summary|default:pricing_summary.strings.schedule_unconfirmed }}</strong>
-              {% endwith %}
+              {% if variable_schedule %}
+                <span class="place-ticket__hours">
+                  <strong>{{ variable_schedule.hours }}</strong>
+                  {% if variable_schedule.suffix %}<small>{{ variable_schedule.suffix }}</small>{% endif %}
+                </span>
+                {% if variable_schedule.caption %}<small>{{ variable_schedule.caption }}</small>{% endif %}
+              {% else %}
+                <strong>{{ pricing_summary.strings.schedule_unconfirmed }}</strong>
+              {% endif %}
               <a class="place-ticket__more" href="#schedule">{{ pricing_summary.strings.schedule_details }}</a>
             {% elif place.schedule_mode == 'events' %}
               <a class="place-ticket__more" href="#schedule">{{ pricing_summary.schedule_type_label }}</a>

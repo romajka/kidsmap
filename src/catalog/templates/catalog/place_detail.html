@@ -13,11 +13,11 @@
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/detail.css' %}?v=20261130_sessions" />
   <link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}?v=20261120_audit" />
-  <link rel="stylesheet" href="{% static 'css/pages/detail_polish.css' %}?v=20261130_cta" />
+  <link rel="stylesheet" href="{% static 'css/pages/detail_polish.css' %}?v=20261201_schedule_card" />
   <link rel="stylesheet" href="{% static 'css/pages/detail_refresh.css' %}?v=20261130_cta" />
   <link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}?v=20261120_threads">
   <link rel="stylesheet" href="{% static 'css/pages/place_tickets.css' %}?v=20261127_nearby">
-  <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}?v=20261201_place_facts">
+  <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}?v=20261201_schedule_card">
   <link rel="stylesheet" href="{% static 'css/pages/place_nearby_symmetry.css' %}?v=20261127_controls_r2">
 {% endblock %}
 
@@ -40,6 +40,9 @@
       {% if presentation.translation_fallback %}<p class="public-notice" data-translation-fallback>{% if language == 'ru' %}Часть текста показана на азербайджанском. Перевод пока не добавлен.{% elif language == 'en' %}Some text is shown in Azerbaijani. A translation is not available yet.{% else %}Mətnin bir hissəsi azərbaycanca göstərilir. Tərcümə hələ yoxdur.{% endif %}</p>{% endif %}
 
       {% place_description_parts presentation.description as place_description %}
+      {% if place.schedule_mode == 'variable' %}
+        {% variable_schedule_parts pricing_summary.schedule_rows.0.time language as variable_schedule %}
+      {% endif %}
       {% include "catalog/includes/place_poster.html" %}
 
       <div class="detail-body detail-body--poster">
@@ -230,11 +233,8 @@
                   </div>
                 </div>
               {% elif pricing_summary.schedule_week|uniform_week %}
-                <div class="detail-week-uniform">
-                  <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
-                  <span class="detail-week-uniform__days">{% trans "Ежедневно" %}</span>
-                  <strong class="detail-week-uniform__time">{{ pricing_summary.schedule_week|uniform_week }}</strong>
-                </div>
+                {% trans "Ежедневно" as daily_label %}
+                {% include "catalog/includes/place_week_schedule_card.html" with hours=pricing_summary.schedule_week|uniform_week caption=daily_label days=pricing_summary.schedule_week only %}
               {% elif pricing_summary.schedule_week %}
                 <ul class="detail-week">
                   {% for day in pricing_summary.schedule_week %}
@@ -250,7 +250,12 @@
                   {% endfor %}
                 </ul>
               {% elif place.schedule_mode == 'variable' %}
-                <p class="detail-schedule__note">{{ pricing_summary.schedule_rows.0.time }}</p>
+                {% if variable_schedule %}
+                  {% include "catalog/includes/place_week_schedule_card.html" with hours=variable_schedule.hours caption=variable_schedule.caption suffix=variable_schedule.suffix days=variable_schedule.days only %}
+                  {% if variable_schedule.note %}<p class="detail-schedule__note">{{ variable_schedule.note }}</p>{% endif %}
+                {% else %}
+                  <p class="detail-schedule__note">{{ pricing_summary.schedule_rows.0.time }}</p>
+                {% endif %}
               {% elif pricing_summary.schedule_rows %}
                 <ul class="detail-schedule-rows">
                   {% for row in pricing_summary.schedule_rows %}
