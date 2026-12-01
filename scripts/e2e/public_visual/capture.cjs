@@ -101,8 +101,8 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     if (menu) {
       const toggle = page.locator('button[aria-controls="km-mobile-drawer"]');
       await toggle.click();
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
       await page.locator('#km-mobile-drawer').waitFor({ state: 'visible' });
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
       await page.mouse.move(0, 0);
     }
     // Capture the hydrated below-fold map in full-page screenshots without altering

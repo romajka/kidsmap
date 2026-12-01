@@ -125,6 +125,7 @@
     {% block navigation_motion %}{% endblock %}
     {% block phone_reveal_styles %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
+    <template data-mobile-drawer-styles><link rel="stylesheet" href="{% static 'css/components/header_drawer.css' %}"></template>
     <link rel="stylesheet" href="{% static 'css/components/foundation.css' %}">
     {% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_native_fields.css' %}">{% endblock %}{% block entry_form_styles %}{% endblock %}
     {% block catalog_search_styles %}{% endblock %}

@@ -11,20 +11,24 @@
     });
   }
 
-  const searchAnchor = document.querySelector("template[data-search-suggestion-styles]");
-  const searchStyles = searchAnchor?.content.querySelector('link[rel="stylesheet"][href]');
-  if (searchStyles) {
-    let ready;
-    window.KidsMapLoadSearchStyles = function () {
-      if (!ready) {
-        ready = loadAsset(searchStyles, searchAnchor).then(() => true, () => {
-          ready = null;
-          return false;
-        });
-      }
-      return ready;
-    };
+  const deferredStyles = new WeakMap();
+
+  function loadDeferredStyle(anchor) {
+    const source = anchor?.content.querySelector('link[rel="stylesheet"][href]');
+    if (!source) return;
+    if (!deferredStyles.has(anchor)) {
+      const ready = loadAsset(source, anchor).then(() => true, () => {
+        deferredStyles.delete(anchor);
+        return false;
+      });
+      deferredStyles.set(anchor, ready);
+    }
+    return deferredStyles.get(anchor);
   }
+  window.KidsMapLoadDeferredStyle = loadDeferredStyle;
+
+  const searchAnchor = document.querySelector("template[data-search-suggestion-styles]");
+  if (searchAnchor) window.KidsMapLoadSearchStyles = () => loadDeferredStyle(searchAnchor);
 
   for (const group of document.querySelectorAll("template[data-scripts-near]")) {
     const targets = Array.from(document.querySelectorAll(group.dataset.scriptsNear));

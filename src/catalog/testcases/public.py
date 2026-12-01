@@ -71,13 +71,21 @@ class StylesheetLinks(HTMLParser):
     def __init__(self):
         super().__init__()
         self.urls = []
+        self.inert_depth = 0
 
     def handle_starttag(self, tag, attrs):
-        if tag != "link":
+        if tag in ("template", "noscript"):
+            self.inert_depth += 1
+            return
+        if tag != "link" or self.inert_depth:
             return
         values = dict(attrs)
         if "stylesheet" in (values.get("rel") or "").split() and values.get("href"):
             self.urls.append(values["href"])
+
+    def handle_endtag(self, tag):
+        if tag in ("template", "noscript") and self.inert_depth:
+            self.inert_depth -= 1
 
 
 def initial_stylesheet_sizes(html, root):

@@ -40,9 +40,20 @@
     /* ── 2. Mobile Drawer Controls ── */
     if (drawer && burgerOpenBtn) {
       let previousActiveElement = null;
+      let pendingOpen = null;
+      const drawerStyles = document.querySelector('template[data-mobile-drawer-styles]');
 
-      function openDrawer() {
-        previousActiveElement = document.activeElement;
+      function prepareDrawerStyles() {
+        return window.KidsMapLoadDeferredStyle?.(drawerStyles);
+      }
+
+      function cancelPendingOpen() {
+        pendingOpen = null;
+        burgerOpenBtn.removeAttribute('aria-busy');
+      }
+
+      function openDrawer(opener) {
+        previousActiveElement = opener;
         drawer.classList.add('is-active');
         drawer.setAttribute('aria-hidden', 'false');
         burgerOpenBtn.setAttribute('aria-expanded', 'true');
@@ -85,13 +96,35 @@
         }
       }
 
-      burgerOpenBtn.addEventListener('click', function (e) {
+      burgerOpenBtn.addEventListener('focus', prepareDrawerStyles);
+      burgerOpenBtn.addEventListener('pointerenter', prepareDrawerStyles);
+      burgerOpenBtn.addEventListener('click', async function (e) {
         e.preventDefault();
         if (drawer.classList.contains('is-active')) {
           closeDrawer();
-        } else {
-          openDrawer();
+          return;
         }
+        if (pendingOpen) {
+          cancelPendingOpen();
+          return;
+        }
+
+        const opener = document.activeElement;
+        const styles = prepareDrawerStyles();
+        if (styles) {
+          const request = {};
+          pendingOpen = request;
+          burgerOpenBtn.setAttribute('aria-busy', 'true');
+          // The base header keeps the drawer usable if its extra styles fail.
+          await styles;
+          if (pendingOpen !== request) return;
+          cancelPendingOpen();
+        }
+        openDrawer(opener);
+      });
+
+      document.addEventListener('pointerdown', function (e) {
+        if (pendingOpen && !burgerOpenBtn.contains(e.target)) cancelPendingOpen();
       });
 
       if (burgerCloseBtn) {
@@ -113,6 +146,7 @@
 
       // Close on ESC key or Trap Focus
       document.addEventListener('keydown', function (e) {
+        if (pendingOpen && (e.key === 'Escape' || e.key === 'Tab')) cancelPendingOpen();
         if (!drawer.classList.contains('is-active')) return;
 
         if (e.key === 'Escape') {
