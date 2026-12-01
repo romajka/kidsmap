@@ -12,6 +12,7 @@
     const { allBakuLabel, toggleLabel } = dropdown.dataset;
     const selectsParent = container.hasAttribute('data-tree-select-parent');
     const optionsStyles = document.getElementById('location-tree-options-styles');
+    const menuStyles = document.querySelector('template[data-catalog-filter-menu-styles]');
     let pendingOpen = null;
 
     function prepareStyles() {
@@ -194,12 +195,13 @@
     async function openDropdown() {
       if (!dropdown.hidden || pendingOpen) return;
       const styles = prepareStyles();
-      if (styles) {
+      const menu = menuStyles && window.KidsMapLoadDeferredStyle?.(menuStyles);
+      if (styles || menu) {
         const opening = {};
         pendingOpen = opening;
         trigger.setAttribute('aria-busy', 'true');
         // Base rules keep the dropdown usable if its decorative styles fail to load.
-        await styles;
+        await Promise.all([styles, menu]);
         if (pendingOpen !== opening) return;
         clearPendingOpen();
       }

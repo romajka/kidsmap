@@ -1,0 +1,122 @@
+/* ============ Dropdown menus ============ */
+
+html body .km-pop:not(.mobile-quick-menu) {
+  border-radius: var(--km-radius-lg) !important;
+  border: 1px solid rgba(22, 122, 63, 0.14) !important;
+  background: var(--km-color-surface) !important;
+  box-shadow: var(--kmc-pop-shadow) !important;
+  padding: 6px !important;
+  transform-origin: top center !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(22, 122, 63, 0.25) transparent;
+}
+
+/* Menus toggled with [hidden]: animate on open. */
+html body .km-tree-dropdown.km-pop:not([hidden]),
+html body .mobile-quick-menu.km-pop:not([hidden]) {
+  animation: kmc-pop-in 0.3s var(--kmc-spring) both;
+}
+
+@keyframes kmc-pop-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+/* Options cascade in */
+html body .km-custom-select.is-open .km-custom-select__option,
+html body [data-catalog-sort-wrap].is-open .km-sort-option,
+html body .km-tree-dropdown:not([hidden]) .km-tree-row,
+html body .mobile-quick-menu:not([hidden]) :is(button, a) {
+  animation: kmc-item-in 0.24s var(--kmc-out) both;
+  animation-delay: calc(var(--kmi, 0) * 16ms + 30ms);
+}
+
+@keyframes kmc-item-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Option rows */
+html body .km-pop :is(.km-custom-select__option, .km-sort-option, .km-tree-row) {
+  position: relative !important;
+  border-radius: 10px !important;
+  min-height: 38px !important;
+  color: var(--kmc-ink) !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+  transform: none;
+  transition: background-color 0.14s ease, color 0.14s ease, padding-left 0.18s var(--kmc-out) !important;
+}
+
+html body .km-pop :is(.km-custom-select__option, .km-sort-option, .km-tree-row):hover,
+html body .km-pop :is(.km-custom-select__option, .km-sort-option, .km-tree-row):focus-visible {
+  background: #f1f8f3 !important;
+  color: var(--kmc-green-deep) !important;
+  padding-left: 16px !important;
+  outline: none !important;
+  transform: none !important;
+}
+
+html body .km-pop :is(.km-custom-select__option, .km-sort-option, .km-tree-row).is-selected {
+  background: var(--kmc-green-soft) !important;
+  color: var(--kmc-green-deep) !important;
+  font-weight: 700 !important;
+}
+
+/* Selected marker: green bar that grows in. */
+html body .km-pop :is(.km-custom-select__option, .km-sort-option, .km-tree-row).is-selected::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 4px !important;
+  top: 50% !important;
+  width: 3px !important;
+  height: 16px !important;
+  margin-top: -8px !important;
+  border-radius: 3px !important;
+  background: var(--kmc-green) !important;
+  animation: kmc-bar-in 0.35s var(--kmc-spring) both;
+}
+
+@keyframes kmc-bar-in {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+html body .km-pop .km-custom-select__option.is-selected::after {
+  content: none !important;
+}
+
+html body .km-pop .km-sort-option.is-selected .km-sort-option-check {
+  animation: kmc-check-in 0.35s var(--kmc-spring) both;
+}
+
+@keyframes kmc-check-in {
+  from { transform: scale(0) rotate(-20deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+html body .km-pop .km-custom-select__opt-count {
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: var(--kmc-muted) !important;
+  background: #f2f5f3 !important;
+  border-radius: var(--km-radius-pill) !important;
+  padding: 1px 7px !important;
+  margin-left: auto !important;
+}
+
+html body .km-pop .km-tree-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--kmc-muted) !important;
+}
+
+/* Tree branches open with a slide. */
+html body .km-tree-dropdown .km-tree-children:not([hidden]) {
+  animation: kmc-item-in 0.26s var(--kmc-out) both;
+}
+
+html body .km-tree-dropdown .km-tree-chevron {
+  transition: transform 0.28s var(--kmc-spring), background-color 0.2s ease !important;
+}

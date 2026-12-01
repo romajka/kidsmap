@@ -8,8 +8,11 @@ from config.public_scripts import PublicBundleFinder
 AFISHA_CARD_STYLES = "pages/afisha_shared.css"
 AFISHA_BASE_STYLES = ("components/event_visuals.css", "components/event_controls.css", AFISHA_CARD_STYLES)
 AFISHA_CARD_VARIANTS = "pages/afisha_card_variants.css"
+FILTER_MENU_STYLES = "components/km_filter_menus.css"
 FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
 FILTER_RANGE_STYLES = "components/km_range_controls.css"
+PHONE_GROUP_STYLES = "components/phone_reveal_group.css"
+PHONE_STYLES = ("components/phone_reveal_compact.css", PHONE_GROUP_STYLES)
 INTERACTIVE_MAP_STYLES = ("components/leaflet_public_markers.css", "components/google_maps.css")
 GOOGLE_POPUP_STYLES = "components/google_info_window.css"
 LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
@@ -36,8 +39,10 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/public_motion.css": ("motion.css", "components/motion_budget.css"),
         "css/components/auth_forms_bundle.css": ("pages/auth_layout.css", "components/auth_forms.css"),
         "css/pages/auth_verify_bundle.css": ("pages/auth_layout.css", "pages/verify_email.css"),
-        "css/components/km_controls.css": FILTER_CONTROL_STYLES,
-        "css/components/km_controls_ranges_bundle.css": (*FILTER_CONTROL_STYLES, FILTER_RANGE_STYLES),
+        "css/components/km_controls.css": (FILTER_MENU_STYLES, *FILTER_CONTROL_STYLES),
+        "css/components/km_controls_ranges_bundle.css": (
+            FILTER_MENU_STYLES, *FILTER_CONTROL_STYLES, FILTER_RANGE_STYLES,
+        ),
         "css/components/km_controls_catalog_bundle.css": (
             *FILTER_CONTROL_STYLES, "components/km_catalog_controls.css", FILTER_RANGE_STYLES,
         ),
@@ -45,12 +50,13 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/components/states_editor_bundle.css": (
             "components/states.css", "components/map_fallback.css", "components/editor_form_states.css",
         ),
-        "css/components/phone_reveal_detail.css": ("components/phone_reveal.css", "components/place_contact_controls.css"),
+        "css/components/phone_reveal.css": PHONE_STYLES,
+        "css/components/phone_reveal_detail.css": (*PHONE_STYLES, "components/place_contact_controls.css"),
         "css/components/public_interactive_maps.css": (
             GOOGLE_POPUP_STYLES, LEAFLET_POPUP_STYLES, *INTERACTIVE_MAP_STYLES,
         ),
         "css/pages/catalog_map.css": (
-            "pages/catalog_map_panel.css", "pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES,
+            "pages/catalog_map_panel.css", "pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES, PHONE_GROUP_STYLES,
         ),
         "css/pages/catalog_places.css": (*CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES),
         "css/pages/catalog_places_base.css": CATALOG_BASE_STYLES,
@@ -62,7 +68,7 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/catalog_search_suggestions.css": (SUGGESTION_MOTION, "pages/catalog_suggestions.css"),
         "css/pages/home_search_suggestions.css": (SUGGESTION_MOTION, "pages/home_suggestions.css"),
         "css/pages/home_map_filter_controls.css": (
-            "components/km_filter_widgets.css", "pages/home_map_age.css",
+            FILTER_MENU_STYLES, "components/km_filter_widgets.css", "pages/home_map_age.css",
         ),
         "css/pages/home_layout_bundle.css": HOME_LAYOUT_STYLES,
         "css/pages/home_layout_map_bundle.css": (*HOME_LAYOUT_STYLES, "pages/home_map_explorer.css"),

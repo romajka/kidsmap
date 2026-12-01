@@ -71,6 +71,26 @@
 
     /* ─── Unified Custom Selects Interactivity ─── */
     (function () {
+      const menuStyles = document.querySelector("template[data-catalog-filter-menu-styles]");
+      const triggers = ".km-custom-select__trigger, .km-tree-trigger, [data-sort-trigger], [data-quick-filter-toggle]";
+
+      function prepareMenuStyles() {
+        return menuStyles && window.KidsMapLoadDeferredStyle?.(menuStyles);
+      }
+
+      function preloadMenuStyles(event) {
+        if (!event.target.closest?.(triggers)) return;
+        document.removeEventListener("focusin", preloadMenuStyles);
+        prepareMenuStyles()?.then(ready => {
+          if (ready) document.removeEventListener("click", preloadMenuStyles, true);
+        });
+      }
+
+      if (menuStyles) {
+        document.addEventListener("focusin", preloadMenuStyles);
+        document.addEventListener("click", preloadMenuStyles, true);
+      }
+
       function closeAllCustomSelects(except) {
         document.querySelectorAll('.km-custom-select.is-open').forEach(function (other) {
           if (other !== except) {
@@ -172,7 +192,12 @@
             e.preventDefault();
             openMenu();
             const firstOpt = menu.querySelector('.km-custom-select__option.is-selected') || options[0];
-            if (firstOpt) focusOption(firstOpt);
+            if (firstOpt) {
+              // WebKit can drop focus while the newly inserted stylesheet blocks rendering.
+              const ready = prepareMenuStyles();
+              if (ready) ready.then(() => focusOption(firstOpt));
+              else focusOption(firstOpt);
+            }
           } else if (e.key === 'Escape' && cs.classList.contains('is-open')) {
             e.preventDefault();
             e.stopPropagation();

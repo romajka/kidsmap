@@ -6,6 +6,7 @@ const { JSDOM } = require(process.env.KIDSMAP_JSDOM || 'jsdom');
 function setup(t, selectsParent = false) {
   const dom = new JSDOM(`
     <template id="location-tree-options-styles"><link rel="stylesheet" href="/tree.css"></template>
+    ${selectsParent ? '' : '<template data-catalog-filter-menu-styles><link rel="stylesheet" href="/menus.css"></template>'}
     <form>
       <select name="district">
         <option value="">All</option>
@@ -31,13 +32,14 @@ function setup(t, selectsParent = false) {
     window, document, trigger: document.querySelector('.km-tree-trigger'),
     dropdown: document.querySelector('.km-tree-dropdown'), select: document.querySelector('select'),
     style: () => document.querySelector('link[href="/tree.css"]'),
+    menuStyle: () => document.querySelector('link[href="/menus.css"]'),
   };
 }
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
 test('the catalog loads the tree styles on intent and preserves keyboard selection', async t => {
-  const { window, document, trigger, dropdown, select, style } = setup(t);
+  const { window, document, trigger, dropdown, select, style, menuStyle } = setup(t);
   assert.equal(style(), null);
   trigger.focus();
   const sheet = style();
@@ -47,6 +49,11 @@ test('the catalog loads the tree styles on intent and preserves keyboard selecti
   assert.equal(dropdown.hidden, true);
   assert.equal(trigger.getAttribute('aria-busy'), 'true');
   sheet.dispatchEvent(new window.Event('load'));
+  await settle();
+  assert.equal(dropdown.hidden, true);
+  assert.equal(document.activeElement, trigger);
+  assert.ok(menuStyle());
+  menuStyle().dispatchEvent(new window.Event('error'));
   await settle();
   const parent = document.activeElement;
   assert.equal(parent.dataset.value, 'baku');

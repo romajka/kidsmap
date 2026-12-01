@@ -98,7 +98,7 @@ class PublicResponsePerformanceTests(TestCase):
         )
         self.assertContains(catalog, map_styles.decode(), count=1)
         self.assertLess(catalog.content.index(b"css/pages/catalog_places.css"), catalog.content.index(map_styles))
-        self.assertLess(catalog.content.index(map_styles), catalog.content.index(b"css/components/phone_reveal.css"))
+        self.assertLess(catalog.content.index(map_styles), catalog.content.index(b"css/components/phone_reveal_compact.css"))
         response = self.client.get("/api/catalog/map/", {"lang": "ru", "compact": "1"})
         point = next(item for item in response.json()["points"] if item["id"] == self.place.pk)
         self.assertEqual(point["name"], "Детский парк")
@@ -149,6 +149,32 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotIn("@keyframes kmc-sheet-in", bundle)
         sheet = Path(finders.find(stylesheet.removeprefix("/static/"))).read_text(encoding="utf-8")
         self.assertIn("@keyframes kmc-sheet-in", sheet)
+
+    def test_catalog_menus_keep_base_styles_and_defer_their_decoration(self):
+        stylesheet = "/static/css/components/km_filter_menus.css"
+        link = f'<link rel="stylesheet" href="{stylesheet}">'
+        catalog = self.client.get(reverse("place_list"))
+        self.assertContains(catalog, f'<template data-catalog-filter-menu-styles>{link}</template>')
+        self.assertContains(catalog, stylesheet, count=1)
+        self.assertNotContains(self.client.get(reverse("place_new")), stylesheet)
+        base = Path(finders.find(CATALOG_FILTER_STYLES.removeprefix("/static/"))).read_text(encoding="utf-8")
+        menus = Path(finders.find(stylesheet.removeprefix("/static/"))).read_text(encoding="utf-8")
+        eager = Path(finders.find(SHARED_FILTER_STYLES.removeprefix("/static/"))).read_text(encoding="utf-8")
+        self.assertIn(".km-custom-select.is-open .km-custom-select__menu.km-pop", base)
+        self.assertNotIn("@keyframes kmc-pop-in", base)
+        self.assertIn("@keyframes kmc-pop-in", menus)
+        self.assertIn("@keyframes kmc-pop-in", eager)
+
+    def test_catalog_phone_group_styles_are_loaded_with_the_map(self):
+        catalog = self.client.get(reverse("place_list"))
+        compact_asset = "css/components/phone_reveal_compact.css"
+        self.assertContains(catalog, f'/static/{compact_asset}', count=1)
+        self.assertNotContains(catalog, "/static/css/components/phone_reveal.css")
+        compact = Path(finders.find(compact_asset)).read_text(encoding="utf-8")
+        map_styles = Path(finders.find("css/pages/catalog_map.css")).read_text(encoding="utf-8")
+        self.assertIn(".km-phone-whatsapp-revealed", compact)
+        self.assertNotIn(".km-phone-copy-btn", compact)
+        self.assertIn(".km-phone-copy-btn", map_styles)
 
     def test_location_tree_options_styles_follow_the_widget(self):
         stylesheet = "/static/css/components/location_tree_options.css"
@@ -746,6 +772,7 @@ class PublicResponsePerformanceTests(TestCase):
 
     def test_phone_reveal_assets_are_scoped_to_contact_controls(self):
         stylesheet = b"/static/css/components/phone_reveal.css"
+        compact_stylesheet = b"/static/css/components/phone_reveal_compact.css"
         detail_stylesheet = b"/static/css/components/phone_reveal_detail.css"
         script = "/static/js/place_phone_reveal.js"
         SiteSettings.objects.filter(pk=self.cfg.pk).update(
@@ -764,7 +791,8 @@ class PublicResponsePerformanceTests(TestCase):
             'data-section-styles="#home-phone-styles"',
         )
         for url, expected in (
-            (reverse("place_list"), stylesheet),
+            (reverse("place_list"), compact_stylesheet),
+            (reverse("place_new"), stylesheet),
             (self.place.get_absolute_url(), detail_stylesheet),
             (reverse("account_favorites"), stylesheet),
         ):

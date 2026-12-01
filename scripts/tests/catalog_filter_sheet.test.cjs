@@ -6,6 +6,9 @@ const { JSDOM } = require(process.env.KIDSMAP_JSDOM || 'jsdom');
 function setup(t) {
   const dom = new JSDOM(`
     <template data-catalog-filter-sheet-styles><link rel="stylesheet" href="/sheet.css"></template>
+    <template data-catalog-filter-menu-styles><link rel="stylesheet" href="/menus.css"></template>
+    <button data-quick-filter-toggle data-quick-menu-target="district" aria-expanded="false">District</button>
+    <div data-quick-menu="district" hidden><button data-quick-menu-close>Close districts</button></div>
     <button data-filters-open>Filters</button>
     <div data-filters-backdrop hidden></div>
     <form id="filters-form" data-filters-drawer>
@@ -81,4 +84,35 @@ test('changing to desktop while styles load leaves the sidebar usable', async t 
   assert.equal(button.hasAttribute('aria-busy'), false);
   assert.equal(drawer.inert, false);
   assert.equal(drawer.hasAttribute('role'), false);
+});
+
+test('menu styles load once on intent and a failed request leaves the quick menu usable', async t => {
+  const { window, document } = setup(t);
+  const trigger = document.querySelector('[data-quick-filter-toggle]');
+  const menu = document.querySelector('[data-quick-menu]');
+  const stylesheet = () => document.querySelector('link[href="/menus.css"]');
+
+  assert.equal(stylesheet(), null);
+  trigger.focus();
+  const first = stylesheet();
+  assert.ok(first);
+  trigger.click();
+  assert.equal(stylesheet(), first);
+  assert.equal(menu.hidden, false);
+  first.dispatchEvent(new window.Event('error'));
+  await settle();
+  assert.equal(menu.hidden, false);
+  assert.equal(stylesheet(), null);
+
+  menu.querySelector('button').click();
+  assert.equal(menu.hidden, true);
+  assert.equal(document.activeElement, trigger);
+  trigger.click();
+  const retry = stylesheet();
+  assert.ok(retry);
+  assert.notEqual(retry, first);
+  retry.dispatchEvent(new window.Event('load'));
+  await settle();
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+  assert.equal(document.querySelectorAll('link[href="/menus.css"]').length, 1);
 });

@@ -9,7 +9,15 @@
   {% if places or showing_events and events or timeline_places %}{{ block.super }}
   {% elif not is_new_page %}<template data-catalog-card-styles>{{ block.super }}</template>{% endif %}
 {% endblock %}
-{% block filter_control_styles %}{% if is_new_page %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% else %}<link rel="stylesheet" href="{% static 'css/components/km_controls_catalog_bundle.css' %}">{% endif %}{% endblock %}
+{% block phone_reveal_styles %}
+  {% if is_new_page %}{{ block.super }}{% else %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal_compact.css' %}">{% endif %}
+{% endblock %}
+{% block filter_control_styles %}
+  {% if is_new_page %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% else %}
+    <template data-catalog-filter-menu-styles><link rel="stylesheet" href="{% static 'css/components/km_filter_menus.css' %}"></template>
+    <link rel="stylesheet" href="{% static 'css/components/km_controls_catalog_bundle.css' %}">
+  {% endif %}
+{% endblock %}
 {% block catalog_search_styles %}{% if not is_new_page %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_search_suggestions.css' %}"></template>{% endif %}{% endblock %}
 {% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded-Public.woff2' %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
