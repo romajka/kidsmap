@@ -33,14 +33,10 @@
         {% trans "FAQ" %}
       </span>
       <h1>
-        {% if request.LANGUAGE_CODE == 'az' %}KidsMap haqqında tez-tez verilən suallar
-        {% elif request.LANGUAGE_CODE == 'en' %}Frequently Asked Questions about KidsMap
-        {% else %}Частые вопросы о KidsMap{% endif %}
+        {% translate "Частые вопросы о KidsMap" context "FAQ page" %}
       </h1>
       <p class="faq-hero-lead">
-        {% if request.LANGUAGE_CODE == 'az' %}Axtarış, rəylər və məkanların əlavə edilməsi haqqında cavablar.
-        {% elif request.LANGUAGE_CODE == 'en' %}Answers about finding activities, reviews and adding places.
-        {% else %}Ответы о поиске занятий, отзывах и добавлении мест.{% endif %}
+        {% translate "Ответы о поиске занятий, отзывах и добавлении мест." context "FAQ page" %}
       </p>
       <div class="faq-hero-actions">
         <a href="#faq-form" class="faq-btn faq-btn--primary">

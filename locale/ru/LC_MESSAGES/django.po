@@ -32410,3 +32410,28 @@ msgstr "«{name}» не удалось прочитать: файл повреж
 msgctxt "Photo upload file error"
 msgid "«{name}» не удалось обработать в браузере. Сохраните файл как JPG или PNG и попробуйте снова."
 msgstr "«{name}» не удалось обработать в браузере. Сохраните файл как JPG или PNG и попробуйте снова."
+
+#: src/catalog/templates/pages/faq.html:36
+msgctxt "FAQ page"
+msgid "Частые вопросы о KidsMap"
+msgstr "Частые вопросы о KidsMap"
+
+#: src/catalog/templates/pages/faq.html:39
+msgctxt "FAQ page"
+msgid "Ответы о поиске занятий, отзывах и добавлении мест."
+msgstr "Ответы о поиске занятий, отзывах и добавлении мест."
+
+#: src/catalog/templates/catalog/seo_landing.html:82
+msgctxt "SEO landing"
+msgid "Места из этой подборки"
+msgstr "Места из этой подборки"
+
+#: src/catalog/templates/catalog/seo_landing.html:146
+msgctxt "SEO landing"
+msgid "Листайте таблицу вправо"
+msgstr "Листайте таблицу вправо"
+
+#: src/catalog/templates/catalog/includes/map_pagination.html:3
+msgctxt "Catalog map pagination"
+msgid "Показано: {shown} / {total}"
+msgstr "Показано: {shown} / {total}"

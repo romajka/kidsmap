@@ -1,6 +1,6 @@
 {% load i18n %}
 <div class="home-map-pagination" data-map-pagination="{{ map_kind }}" data-map-endpoint="{% url 'public_map' %}"{% if map_kind == "catalog" %} data-language="{{ request.LANGUAGE_CODE }}" data-count="{{ catalog_map_places_count }}"{% endif %}
-  data-shown-label="{% if request.LANGUAGE_CODE == 'az' %}Göstərilir: {shown} / {total}{% elif request.LANGUAGE_CODE == 'en' %}Shown: {shown} / {total}{% else %}Показано: {shown} / {total}{% endif %}"
+  data-shown-label="{% translate "Показано: {shown} / {total}" context "Catalog map pagination" %}"
   data-more-label="{% translate "Загрузить места" context "Catalog map pagination" %}"
   data-loading-label="{% translate "Загрузка…" context "Catalog map pagination" %}"
   data-retry-label="{% translate "Повторить" context "Catalog map pagination" %}"

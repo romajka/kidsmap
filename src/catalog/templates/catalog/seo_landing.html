@@ -79,7 +79,7 @@
 
   {% if seo_featured_places %}
     <section class="seo-featured-places" aria-labelledby="seo-featured-title">
-      <h2 id="seo-featured-title">{% if request.LANGUAGE_CODE == 'az' %}Bu seçimdəki məkanlar{% elif request.LANGUAGE_CODE == 'en' %}Places in this collection{% else %}Места из этой подборки{% endif %}</h2>
+      <h2 id="seo-featured-title">{% translate "Места из этой подборки" context "SEO landing" %}</h2>
       <div class="seo-featured-places__grid">
         {% for place in seo_featured_places %}
           <a class="seo-featured-places__item" href="{{ place.url }}">
@@ -143,7 +143,7 @@
         <h2>{{ seo_aggregate.labels.comparison_title }}</h2>
         <div class="seo-table-swipe-hint" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8L22 12L18 16"/><path d="M6 12H22"/></svg>
-          <span>{% if request.LANGUAGE_CODE == 'az' %}Cədvəli sağa sürüşdürün{% elif request.LANGUAGE_CODE == 'en' %}Swipe horizontally to see all columns{% else %}Листайте таблицу вправо{% endif %}</span>
+          <span>{% translate "Листайте таблицу вправо" context "SEO landing" %}</span>
         </div>
       </div>
       {% if seo_aggregate.rows %}
