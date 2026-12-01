@@ -34328,3 +34328,73 @@ msgstr "Qəbul üçün KidsMap mərkəzini və ya kabinetin ünvanını və şə
 msgctxt "Admin specialist form"
 msgid "При возврате на доработку или отклонении укажите причину. Автор увидит этот комментарий."
 msgstr "Anketi düzəlişə qaytararkən və ya rədd edərkən səbəbini yazın. Müəllif bu şərhi görəcək."
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:7
+msgctxt "Afisha calendar"
+msgid "Предыдущий месяц"
+msgstr "Əvvəlki ay"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:9
+msgctxt "Afisha calendar"
+msgid "Следующий месяц"
+msgstr "Növbəti ay"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:12
+msgctxt "Afisha calendar"
+msgid "Сегодня"
+msgstr "Bu gün"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:13
+msgctxt "Afisha calendar"
+msgid "событие"
+msgstr "tədbir"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:13
+msgctxt "Afisha calendar"
+msgid "идёт долго"
+msgstr "uzunmüddətli"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:14
+msgctxt "Afisha calendar"
+msgid "Время Баку"
+msgstr "Bakı vaxtı"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:15
+msgctxt "Afisha calendar"
+msgid "Загружаем события…"
+msgstr "Tədbirlər yüklənir…"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:22
+msgctxt "Afisha calendar"
+msgid "событий"
+msgstr "tədbir"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:30
+msgctxt "Afisha calendar"
+msgid "идут весь период"
+msgstr "uzunmüddətli"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:40
+msgctxt "Afisha calendar"
+msgid "Идут весь период"
+msgstr "Bütün dövr ərzində"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:67
+msgctxt "Afisha calendar"
+msgid "В этот день мероприятий нет. Выберите другую дату."
+msgstr "Bu gün tədbir yoxdur. Başqa tarix seçin."
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:76
+msgctxt "Afisha calendar"
+msgid "Проверьте дату"
+msgstr "Tarixi yoxlayın"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:76
+msgctxt "Afisha calendar"
+msgid "Выберите корректный месяц и день этого месяца."
+msgstr "Düzgün ay və həmin aya aid gün seçin."
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:76
+msgctxt "Afisha calendar"
+msgid "Перейти к текущему месяцу"
+msgstr "Bu aya keç"

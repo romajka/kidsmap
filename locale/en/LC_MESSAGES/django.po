@@ -34164,3 +34164,73 @@ msgstr "For sessions at the specialist’s location, add a KidsMap centre or off
 msgctxt "Admin specialist form"
 msgid "При возврате на доработку или отклонении укажите причину. Автор увидит этот комментарий."
 msgstr "Give a reason when requesting changes or rejecting the profile. The author will see this comment."
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:7
+msgctxt "Afisha calendar"
+msgid "Предыдущий месяц"
+msgstr "Previous month"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:9
+msgctxt "Afisha calendar"
+msgid "Следующий месяц"
+msgstr "Next month"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:12
+msgctxt "Afisha calendar"
+msgid "Сегодня"
+msgstr "Today"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:13
+msgctxt "Afisha calendar"
+msgid "событие"
+msgstr "event"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:13
+msgctxt "Afisha calendar"
+msgid "идёт долго"
+msgstr "long-running"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:14
+msgctxt "Afisha calendar"
+msgid "Время Баку"
+msgstr "Baku time"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:15
+msgctxt "Afisha calendar"
+msgid "Загружаем события…"
+msgstr "Loading events…"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:22
+msgctxt "Afisha calendar"
+msgid "событий"
+msgstr "events"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:30
+msgctxt "Afisha calendar"
+msgid "идут весь период"
+msgstr "long-running"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:40
+msgctxt "Afisha calendar"
+msgid "Идут весь период"
+msgstr "Running all period"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:67
+msgctxt "Afisha calendar"
+msgid "В этот день мероприятий нет. Выберите другую дату."
+msgstr "No events on this day. Choose another date."
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:76
+msgctxt "Afisha calendar"
+msgid "Проверьте дату"
+msgstr "Check the date"
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:76
+msgctxt "Afisha calendar"
+msgid "Выберите корректный месяц и день этого месяца."
+msgstr "Choose a valid month and a day within that month."
+
+#: src/catalog/templates/catalog/includes/event_calendar.html:76
+msgctxt "Afisha calendar"
+msgid "Перейти к текущему месяцу"
+msgstr "Go to this month"

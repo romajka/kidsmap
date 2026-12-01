@@ -4,22 +4,22 @@
   <div class="km-cal__layout">
     <div class="km-cal__board panel">
       <header class="km-cal__head">
-        {% if event_calendar.prev_url %}<a class="km-cal__nav" data-events-month="previous" href="{{ event_calendar.prev_url }}" aria-label="{% if language == 'az' %}Əvvəlki ay{% elif language == 'en' %}Previous month{% else %}Предыдущий месяц{% endif %}"><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></a>{% endif %}
+        {% if event_calendar.prev_url %}<a class="km-cal__nav" data-events-month="previous" href="{{ event_calendar.prev_url }}" aria-label="{% translate "Предыдущий месяц" context "Afisha calendar" %}"><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></a>{% endif %}
         <h2 id="events-month-heading"><span class="km-cal__month">{{ event_calendar.month_label|date:'F' }}</span> <span class="km-cal__year">{{ event_calendar.month_label|date:'Y' }}</span></h2>
-        {% if event_calendar.next_url %}<a class="km-cal__nav" data-events-month="next" href="{{ event_calendar.next_url }}" aria-label="{% if language == 'az' %}Növbəti ay{% elif language == 'en' %}Next month{% else %}Следующий месяц{% endif %}"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></a>{% endif %}
+        {% if event_calendar.next_url %}<a class="km-cal__nav" data-events-month="next" href="{{ event_calendar.next_url }}" aria-label="{% translate "Следующий месяц" context "Afisha calendar" %}"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></a>{% endif %}
       </header>
       <div class="km-cal__toolbar">
-        <a class="km-cal__today events-calendar-today" href="{{ event_calendar.today_url }}"><span class="material-symbols-rounded" aria-hidden="true">today</span>{% if language == 'az' %}Bu gün{% elif language == 'en' %}Today{% else %}Сегодня{% endif %}</a>
-        <span class="km-cal__legend"><i class="km-cal__legend-dot" aria-hidden="true"></i>{% if language == 'az' %}tədbir{% elif language == 'en' %}event{% else %}событие{% endif %}{% if event_calendar.long_events %}<i class="km-cal__legend-bar" aria-hidden="true"></i>{% if language == 'az' %}uzunmüddətli{% elif language == 'en' %}long-running{% else %}идёт долго{% endif %}{% endif %}</span>
-        <span class="km-cal__tz">{% if language == 'az' %}Bakı vaxtı{% elif language == 'en' %}Baku time{% else %}Время Баку{% endif %}</span>
-        <span class="km-load-status km-cal__loading" role="status" data-calendar-loading="{% if language == 'az' %}Tədbirlər yüklənir…{% elif language == 'en' %}Loading events…{% else %}Загружаем события…{% endif %}"></span>
+        <a class="km-cal__today events-calendar-today" href="{{ event_calendar.today_url }}"><span class="material-symbols-rounded" aria-hidden="true">today</span>{% translate "Сегодня" context "Afisha calendar" %}</a>
+        <span class="km-cal__legend"><i class="km-cal__legend-dot" aria-hidden="true"></i>{% translate "событие" context "Afisha calendar" %}{% if event_calendar.long_events %}<i class="km-cal__legend-bar" aria-hidden="true"></i>{% translate "идёт долго" context "Afisha calendar" %}{% endif %}</span>
+        <span class="km-cal__tz">{% translate "Время Баку" context "Afisha calendar" %}</span>
+        <span class="km-load-status km-cal__loading" role="status" data-calendar-loading="{% translate "Загружаем события…" context "Afisha calendar" %}"></span>
       </div>
       <div class="km-cal__weekdays" aria-hidden="true">{% for day in event_calendar.weeks.0 %}<span{% if day.weekend %} class="is-weekend"{% endif %}>{{ day.date|date:'D' }}</span>{% endfor %}</div>
       <div class="km-cal__grid" data-km-cal-grid>
         {% for week in event_calendar.weeks %}{% for day in week %}
           <div class="km-cal__cell events-calendar-cell{% if not day.in_month %} is-outside{% endif %}{% if day.selected %} is-selected{% endif %}{% if day.today %} is-today{% endif %}{% if day.past %} is-past{% endif %}{% if day.weekend %} is-weekend{% endif %}" data-level="{% if day.short_count >= 3 %}3{% else %}{{ day.short_count }}{% endif %}">
             {% if day.in_month %}
-            <a class="km-cal__day events-calendar-day" data-date="{{ day.iso }}" href="{{ day.url }}"{% if day.selected %} aria-current="date"{% endif %} aria-label="{{ day.date|date:'j F, l' }} · {{ day.count }} {% if language == 'az' %}tədbir{% elif language == 'en' %}events{% else %}событий{% endif %}">
+            <a class="km-cal__day events-calendar-day" data-date="{{ day.iso }}" href="{{ day.url }}"{% if day.selected %} aria-current="date"{% endif %} aria-label="{{ day.date|date:'j F, l' }} · {{ day.count }} {% translate "событий" context "Afisha calendar" %}">
               <time datetime="{{ day.iso }}">{{ day.date|date:'j' }}</time>
               <span class="km-cal__marks" aria-hidden="true">{% for event in day.dots %}<i class="km-cal__dot{% if event.occurrence_state == 'cancelled' %} is-off{% endif %}"></i>{% endfor %}{% if day.more %}<em>+{{ day.more }}</em>{% endif %}</span>
               {% if day.long_count %}<span class="km-cal__bar" aria-hidden="true"></span>{% endif %}
@@ -27,7 +27,7 @@
             {% if day.short_events %}
             <div class="km-cal__pop" role="tooltip">
               <ul>{% timezone 'Asia/Baku' %}{% for event in day.short_events %}<li{% if event.occurrence_state == 'cancelled' %} class="is-off"{% endif %}><a data-calendar-event-id="{{ event.pk }}" href="{{ event.get_absolute_url }}">{% if event.start_datetime|date:'Y-m-d' != day.iso %}<time>…{{ event.end_datetime|date:'H:i' }}</time>{% else %}<time>{{ event.start_datetime|date:'H:i' }}</time>{% endif %}<span>{{ event.name_i18n }}</span></a>{% include 'catalog/includes/event_title_fallback.html' %}</li>{% endfor %}{% endtimezone %}</ul>
-              {% if day.long_count %}<p>+ {{ day.long_count }} {% if language == 'az' %}uzunmüddətli{% elif language == 'en' %}long-running{% else %}идут весь период{% endif %}</p>{% endif %}
+              {% if day.long_count %}<p>+ {{ day.long_count }} {% translate "идут весь период" context "Afisha calendar" %}</p>{% endif %}
             </div>
             {% endif %}
             {% else %}<span class="km-cal__day km-cal__day--outside" aria-hidden="true"><time>{{ day.date|date:'j' }}</time></span>{% endif %}
@@ -37,7 +37,7 @@
 
       {% if event_calendar.long_events %}
       <section class="km-cal__long" aria-labelledby="events-long-heading">
-        <h3 id="events-long-heading"><span class="material-symbols-rounded" aria-hidden="true">date_range</span>{% if language == 'az' %}Bütün dövr ərzində{% elif language == 'en' %}Running all period{% else %}Идут весь период{% endif %}<span class="km-cal__count">{{ event_calendar.long_events|length }}</span></h3>
+        <h3 id="events-long-heading"><span class="material-symbols-rounded" aria-hidden="true">date_range</span>{% translate "Идут весь период" context "Afisha calendar" %}<span class="km-cal__count">{{ event_calendar.long_events|length }}</span></h3>
         <ul class="km-cal__long-list">
           {% for event in event_calendar.long_events %}{% timezone 'Asia/Baku' %}
           <li class="km-cal__long-item">
@@ -64,7 +64,7 @@
         {% empty %}
           <div class="km-cal__empty" role="status">
             <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>
-            <p>{% if language == 'az' %}Bu gün tədbir yoxdur. Başqa tarix seçin.{% elif language == 'en' %}No events on this day. Choose another date.{% else %}В этот день мероприятий нет. Выберите другую дату.{% endif %}</p>
+            <p>{% translate "В этот день мероприятий нет. Выберите другую дату." context "Afisha calendar" %}</p>
           </div>
         {% endfor %}
       </div>
@@ -73,7 +73,7 @@
   </div>
   {% else %}
     <div class="km-cal__invalid panel">
-      <h2 id="events-month-heading">{% if language == 'az' %}Tarixi yoxlayın{% elif language == 'en' %}Check the date{% else %}Проверьте дату{% endif %}</h2><p role="status">{% if language == 'az' %}Düzgün ay və həmin aya aid gün seçin.{% elif language == 'en' %}Choose a valid month and a day within that month.{% else %}Выберите корректный месяц и день этого месяца.{% endif %}</p><a href="{{ event_calendar.today_url }}">{% if language == 'az' %}Bu aya keç{% elif language == 'en' %}Go to this month{% else %}Перейти к текущему месяцу{% endif %}</a>
+      <h2 id="events-month-heading">{% translate "Проверьте дату" context "Afisha calendar" %}</h2><p role="status">{% translate "Выберите корректный месяц и день этого месяца." context "Afisha calendar" %}</p><a href="{{ event_calendar.today_url }}">{% translate "Перейти к текущему месяцу" context "Afisha calendar" %}</a>
     </div>
   {% endif %}
 </section>
