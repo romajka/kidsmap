@@ -43,6 +43,7 @@ from catalog.models import (
     SiteGalleryImage,
     SiteSettings,
     SiteReview,
+    Specialist,
     SiteReviewReaction,
     SiteVisit,
     Subcategory,
@@ -1593,7 +1594,12 @@ class TestPublicPagesSmoke(TestCase):
 
             site = SiteSettings.get_solo()
             site.events_section_enabled = True
-            site.save(update_fields=["events_section_enabled"])
+            site.specialists_section_enabled = True
+            site.save(update_fields=["events_section_enabled", "specialists_section_enabled"])
+            for index in range(13):
+                Specialist.objects.create(
+                    name=f"QA teacher {index}", status=Specialist.STATUS_PUBLISHED, is_active=True,
+                )
             with override_settings(
                 DEBUG=False, STATIC_ROOT=manifest_root, STATIC_URL="/static/", STORAGES=production_storages,
             ):
@@ -1605,6 +1611,19 @@ class TestPublicPagesSmoke(TestCase):
                         with self.subTest(language=language, mode=mode):
                             response = self.client.get(afisha, {"view": "calendar"} if mode == "calendar" else {})
                             self.assertEqual(response.status_code, 200)
+                            raw, brotli = initial_stylesheet_sizes(
+                                response.content.decode(response.charset), manifest_root,
+                            )
+                            self.assertGreater(raw, 0)
+                            self.assertLessEqual(raw, 300_000)
+                            self.assertLessEqual(brotli, 60_000)
+
+                    with override(language):
+                        directory = reverse("specialist_list")
+                    for page in (1, 2):
+                        with self.subTest(language=language, specialist_page=page):
+                            response = self.client.get(directory, {"page": page} if page > 1 else {})
+                            self.assertContains(response, "QA teacher")
                             raw, brotli = initial_stylesheet_sizes(
                                 response.content.decode(response.charset), manifest_root,
                             )

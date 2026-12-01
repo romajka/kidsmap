@@ -142,7 +142,6 @@ body.km-filter-lock {
 .km-specialists-page .km-filters-panel,
 .km-specialists-page .km-catalog-toolbar,
 .km-specialists-page .km-specialist-card,
-.km-specialist-detail-page .km-detail-header-card,
 .km-specialist-detail-page .km-detail-section,
 .km-specialist-detail-page .km-side-card {
   border: 1px solid var(--km-line);
@@ -372,9 +371,6 @@ body.km-filter-lock {
 }
 
 /* Sort dropdown specifically on toolbar */
-.km-specialists-page .km-sort-custom-select {
-  min-width: 200px;
-}
 
 /* ─── Age Range Slider in Specialists ─── */
 .km-specialists-page .range-filter {
@@ -599,17 +595,6 @@ body.km-filter-lock {
 }
 
 
-
-
-
-
-
-.km-rating-none,
-.km-rating-stars-wrapper {
-  min-height: 24px;
-}
-
-
 .km-lang-pill {
   min-height: 22px;
   padding: 2px 7px;
@@ -623,14 +608,6 @@ body.km-filter-lock {
 .km-specialist-detail-page {
   background: var(--km-page);
   padding: 20px clamp(14px, 3vw, 32px) 90px;
-}
-
-.km-specialist-detail-page .km-back-link,
-.km-specialist-detail-page .km-detail-header-card,
-.km-specialist-detail-page .km-detail-columns {
-  max-width: 1180px;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 
@@ -653,17 +630,6 @@ body.km-filter-lock {
 }
 
 
-.km-reviews-list {
-  margin-bottom: 2.5rem;
-}
-
-.km-empty-inline {
-  color: var(--km-gray-600);
-  font-style: italic;
-  margin-bottom: 1.5rem;
-}
-
-
 
 
 
@@ -672,33 +638,6 @@ body.km-filter-lock {
   font-size: 0.8rem;
   color: #9ca3af;
   margin: 0.75rem 0 0;
-}
-
-
-
-.km-location-meta {
-  font-size: 0.75rem;
-  color: #66736c;
-}
-
-.km-location-schedule {
-  font-size: 0.75rem;
-  color: var(--km-gray-600);
-  font-style: italic;
-}
-
-
-
-
-
-
-
-
-
-.owner-empty-state i {
-  color: var(--km-primary);
-  font-size: 2rem;
-  margin-bottom: 8px;
 }
 
 .km-specialist-owner-form .owner-event-section {
@@ -1011,11 +950,6 @@ body.km-filter-lock {
 }
 
 /* Double input wrapper (for prices) */
-.km-filter-range-wrapper {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
 
 /* Checkbox Style */
 
@@ -1193,40 +1127,7 @@ body.km-filter-lock {
 
 /* Top badges on image */
 
-.km-badge-verified {
-  background: var(--km-success);
-  color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.3rem 0.6rem;
-  border-radius: var(--radius-pill, 999px);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  box-shadow: 0 2px 6px rgba(31, 138, 76, 0.3);
-}
-
 /* Bottom badges on image */
-
-.km-badge-format-online {
-  background: rgba(79, 70, 229, 0.95);
-  color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-sm, 8px);
-  backdrop-filter: blur(4px);
-}
-
-.km-badge-format-offline {
-  background: rgba(31, 41, 55, 0.95);
-  color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-sm, 8px);
-  backdrop-filter: blur(4px);
-}
 
 /* Card Content Body */
 
@@ -1247,31 +1148,10 @@ body.km-filter-lock {
 
 
 /* Stars Rating */
-.km-rating-stars-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 0.75rem;
-}
 
 .km-stars {
   color: var(--km-warning);
   font-size: 1.1rem;
-}
-
-.km-rating-text {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--km-gray-600);
-}
-
-.km-rating-none {
-  font-size: 0.85rem;
-  color: #9c9c9c;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-bottom: 0.75rem;
 }
 
 /* Card Bio text */
@@ -1307,21 +1187,6 @@ body.km-filter-lock {
 }
 
 /* Back Link */
-.km-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  text-decoration: none;
-  color: var(--km-gray-600);
-  font-weight: 600;
-  font-size: 0.95rem;
-  margin-bottom: 1.5rem;
-  transition: color 0.2s;
-}
-
-.km-back-link:hover {
-  color: var(--km-primary);
-}
 
 /* Profile Header Card */
 
@@ -1363,13 +1228,6 @@ body.km-filter-lock {
   color: var(--km-primary);
 }
 
-.km-bio-content {
-  font-size: 1.05rem;
-  line-height: 1.7;
-  color: var(--km-gray-700);
-  white-space: pre-line;
-}
-
 /* Education and Experience content blocks */
 .km-detail-info-block {
   margin-bottom: 1.5rem;
@@ -1395,86 +1253,12 @@ body.km-filter-lock {
 }
 
 /* Documents Grid */
-.km-documents-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 1rem;
-}
-
-.km-document-card {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid var(--km-gray-200);
-  border-radius: var(--km-radius-md);
-  text-decoration: none;
-  color: var(--km-gray-900);
-  background: var(--km-gray-50);
-  transition: all 0.2s;
-}
-
-.km-document-card:hover {
-  border-color: var(--km-primary);
-  background: #ffffff;
-  box-shadow: var(--km-shadow-sm);
-  transform: translateY(-2px);
-}
-
-.km-doc-icon {
-  color: #ef4444;
-  flex-shrink: 0;
-}
-
-.km-doc-info p.doc-type {
-  margin: 0;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
-}
-
-.km-doc-info p.doc-name {
-  margin: 0;
-  font-size: 0.75rem;
-  color: var(--km-gray-600);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 140px;
-}
 
 /* Sidebar Cards */
 
 
 
 /* Practice locations list in detail */
-
-
-
-.km-location-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.725rem;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: .025em;
-  padding: 2px 7px;
-  border-radius: 4px;
-}
-
-.km-location-status-badge--center {
-  background: #e8f7ee;
-  color: #0b7d3f;
-  border: 1px solid #c2e8cf;
-}
-
-.km-location-status-badge--private {
-  background: #f3f4f6;
-  color: #4b5563;
-  border: 1px solid #e5e7eb;
-}
 
 
 
@@ -1486,69 +1270,12 @@ body.km-filter-lock {
 
 
 /* Online Only Big Banner */
-.km-online-only-banner {
-  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-  border: 1px solid #bfdbfe;
-  border-radius: var(--km-radius-md);
-  padding: 1.25rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: #1e3a8a;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.km-online-only-banner svg {
-  color: var(--km-primary);
-  flex-shrink: 0;
-}
 
 /* Contacts Card Details */
-.km-contact-item {
-  margin-bottom: 1.25rem;
-}
-
-.km-contact-item:last-child {
-  margin-bottom: 0;
-}
-
-.km-contact-label {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #9ca3af;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.25rem;
-}
-
-.km-contact-value {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--km-gray-900);
-  text-decoration: none;
-}
-
-.km-contact-value.km-link {
-  color: var(--km-primary);
-}
-
-.km-contact-value.km-link:hover {
-  text-decoration: underline;
-}
 
 /* Floating/Sticking CTA box for phone & whatsapp on Mobile */
 
 /* Interactive Star Rating Selector */
-.km-stars-selector {
-  display: flex;
-  gap: 0.4rem;
-  font-size: 2rem;
-  color: var(--km-gray-300);
-  cursor: pointer;
-  margin-bottom: 0.5rem;
-}
 
 .km-star-btn {
   transition: color 0.15s, transform 0.1s;
@@ -1559,31 +1286,6 @@ body.km-filter-lock {
 }
 
 /* Disclaimer text block */
-.km-disclaimer-box {
-  background: #fdf2f2;
-  border: 1px solid #fde8e8;
-  border-radius: var(--km-radius-md);
-  padding: 1.25rem;
-  margin-top: 2rem;
-  display: flex;
-  gap: 0.75rem;
-}
-
-.km-disclaimer-box svg {
-  color: #ef4444;
-  flex-shrink: 0;
-}
-
-.km-disclaimer-text {
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: #9b1c1c;
-  margin: 0;
-}
-
-.km-disclaimer-text b {
-  font-weight: 700;
-}
 
 /* Map frame container */
 
@@ -1833,51 +1535,6 @@ body.km-filter-lock {
 }
 
 /* Popular Suggestions (Bubble Pills matching Catalog Hero) */
-.km-specialists-catalog .catalog-hero-tags {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.km-specialists-catalog .catalog-hero-tags-label {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #64776a;
-  margin-right: 2px;
-}
-
-.km-specialists-catalog .catalog-hero-tag-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 12px 5px 6px;
-  border-radius: var(--radius-pill, 999px);
-  background: #ffffff;
-  border: 1px solid #e0e9e3;
-  color: #334439;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 1px 3px rgba(31, 41, 51, 0.04);
-}
-
-.km-specialists-catalog .catalog-hero-tag-btn:hover {
-  transform: translateY(-1.5px);
-  box-shadow: 0 4px 10px rgba(31, 41, 51, 0.08);
-  border-color: #cad7ce;
-  color: #1f2933;
-}
-
-.km-specialists-catalog .catalog-hero-tag-btn.is-active {
-  background: #1f8a4c;
-  border-color: #136f38;
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(31, 138, 76, 0.28);
-}
 
 
 
@@ -1975,13 +1632,6 @@ body.km-filter-lock {
     width: auto !important;
     flex: 0 0 auto !important;
     grid-column: auto !important;
-  }
-  .km-specialists-catalog .catalog-hero-tags {
-    gap: 6px;
-  }
-  .km-specialists-catalog .catalog-hero-tag-btn {
-    font-size: 12px;
-    padding: 4px 10px 4px 5px;
   }
 }
 
@@ -2102,12 +1752,6 @@ body.km-filter-lock {
 .km-specialists-catalog .km-filter-select:focus {
   border-color: #136f38;
   box-shadow: 0 0 0 3px rgba(19, 111, 56, 0.14);
-}
-
-.km-specialists-catalog .km-filter-range-wrapper {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
 }
 
 .km-specialists-catalog .km-filter-actions {
@@ -2375,14 +2019,6 @@ body.km-filter-lock {
 .km-specialists-catalog .card-score-star {
   color: #f59e0b !important;
   font-size: 14px !important;
-}
-
-.km-specialists-catalog .card-score-empty {
-  background: #f8faf9 !important;
-  border-color: #e0e9e3 !important;
-  color: #64776a !important;
-  font-weight: 500 !important;
-  font-size: 12px !important;
 }
 
 .km-specialists-catalog .card-score-star--empty {
