@@ -32685,3 +32685,48 @@ msgstr "Нет редакции, ожидающей решения."
 msgctxt "Admin review workflow"
 msgid "История редакций"
 msgstr "История редакций"
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Точка на карте не выбрана."
+msgstr "Точка на карте не выбрана."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Не удалось определить геопозицию. Выберите точку вручную на карте."
+msgstr "Не удалось определить геопозицию. Выберите точку вручную на карте."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Ваш браузер не поддерживает геолокацию. Выберите точку вручную на карте."
+msgstr "Ваш браузер не поддерживает геолокацию. Выберите точку вручную на карте."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Не удалось найти место по этому запросу. Уточните название или адрес."
+msgstr "Не удалось найти место по этому запросу. Уточните название или адрес."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Введите название места или адрес для поиска на карте."
+msgstr "Введите название места или адрес для поиска на карте."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Поиск на карте доступен, когда подключен Google Maps API."
+msgstr "Поиск на карте доступен, когда подключен Google Maps API."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Уточните точку на карте"
+msgstr "Уточните точку на карте"
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Карта помогает уточнить точку, но не обязательна для отправки карточки."
+msgstr "Карта помогает уточнить точку, но не обязательна для отправки карточки."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Поиск по названию или адресу"
+msgstr "Поиск по названию или адресу"

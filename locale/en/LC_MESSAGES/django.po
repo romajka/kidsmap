@@ -34279,3 +34279,48 @@ msgstr "No version is awaiting a decision."
 msgctxt "Admin review workflow"
 msgid "История редакций"
 msgstr "Version history"
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Точка на карте не выбрана."
+msgstr "No map point selected."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Не удалось определить геопозицию. Выберите точку вручную на карте."
+msgstr "Could not detect your location. Pick a point on the map."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Ваш браузер не поддерживает геолокацию. Выберите точку вручную на карте."
+msgstr "Your browser does not support geolocation. Pick a point on the map."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Не удалось найти место по этому запросу. Уточните название или адрес."
+msgstr "No place found for this query. Refine the address."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Введите название места или адрес для поиска на карте."
+msgstr "Enter a name or address to search on the map."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Поиск на карте доступен, когда подключен Google Maps API."
+msgstr "Map search is available when Google Maps API is connected."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Уточните точку на карте"
+msgstr "Refine the point"
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Карта помогает уточнить точку, но не обязательна для отправки карточки."
+msgstr "Use the map to refine the point."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Поиск по названию или адресу"
+msgstr "Name or address"

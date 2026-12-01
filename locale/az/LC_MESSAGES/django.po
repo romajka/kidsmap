@@ -34443,3 +34443,48 @@ msgstr "Qərar gözləyən versiya yoxdur."
 msgctxt "Admin review workflow"
 msgid "История редакций"
 msgstr "Versiya tarixçəsi"
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Точка на карте не выбрана."
+msgstr "Xəritədə nöqtə seçilməyib."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Не удалось определить геопозицию. Выберите точку вручную на карте."
+msgstr "Geolokasiyanı müəyyən etmək olmadı. Nöqtəni xəritədə seçin."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Ваш браузер не поддерживает геолокацию. Выберите точку вручную на карте."
+msgstr "Brauzeriniz geolokasiyanı dəstəkləmir. Nöqtəni xəritədə seçin."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Не удалось найти место по этому запросу. Уточните название или адрес."
+msgstr "Bu sorğu üzrə məkan tapılmadı. Ünvanı dəqiqləşdirin."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Введите название места или адрес для поиска на карте."
+msgstr "Xəritədə axtarış üçün ad və ya ünvan yazın."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Поиск на карте доступен, когда подключен Google Maps API."
+msgstr "Xəritə axtarışı Google Maps API qoşulduqda işləyir."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Уточните точку на карте"
+msgstr "Nöqtəni dəqiqləşdirin"
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html
+msgctxt "Owner map picker"
+msgid "Карта помогает уточнить точку, но не обязательна для отправки карточки."
+msgstr "Xəritə nöqtəni dəqiqləşdirmək üçündür."
+
+#: src/catalog/templates/pages/includes/owner_place_map_picker.html src/catalog/templates/pages/includes/permanent_place_map.html
+msgctxt "Owner map picker"
+msgid "Поиск по названию или адресу"
+msgstr "Ad və ya ünvan"
