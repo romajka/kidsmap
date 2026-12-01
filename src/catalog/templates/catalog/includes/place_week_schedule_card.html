@@ -1,0 +1,28 @@
+{% load i18n %}
+<div class="detail-schedule-247 detail-schedule-week-card">
+  <div class="detail-schedule-247__main">
+    <span class="detail-schedule-247__icon-wrap" aria-hidden="true">
+      <svg class="detail-schedule-247__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+    </span>
+    <div class="detail-schedule-247__info">
+      <div>
+        <strong class="detail-schedule-247__title">{{ hours }}</strong>
+        {% if suffix %}<span class="detail-schedule-247__desc">{{ suffix }}</span>{% endif %}
+      </div>
+      {% if caption %}<p class="detail-schedule-247__desc">{{ caption }}</p>{% endif %}
+    </div>
+  </div>
+  {% if days %}
+    <ul class="detail-schedule-247__week" aria-label="{% trans 'Дни недели' %}">
+      {% for day in days %}
+        <li class="detail-schedule-247__day{% if day.is_today %} detail-schedule-247__day--today{% endif %}"{% if day.is_today %} aria-current="date"{% endif %}>
+          <abbr class="detail-schedule-247__day-name" title="{{ day.full_label }}"><span aria-hidden="true">{{ day.label }}</span><span class="visually-hidden">{{ day.full_label }}</span></abbr>
+          {% for line in day.lines %}<span class="detail-schedule-247__day-time">{{ line }}</span>{% endfor %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>

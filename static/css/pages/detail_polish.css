@@ -591,6 +591,19 @@
   line-height: 1.2;
 }
 
+/* Full time ranges use wider tiles than the 24-hour badge. */
+.detail-schedule-week-card .detail-schedule-247__week {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 84px), 1fr));
+  margin: 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+.detail-schedule-week-card .detail-schedule-247__day:last-child { grid-column: auto; }
+.detail-schedule-week-card .detail-schedule-247__day-name { text-decoration: none; }
+.detail-schedule-week-card :is(.detail-schedule-247__title, .detail-schedule-247__day-time) {
+  font-variant-numeric: tabular-nums;
+}
+
 .detail-schedule-247__day--today {
   background: #F3F9F2;
   border-color: #4CAF50;
