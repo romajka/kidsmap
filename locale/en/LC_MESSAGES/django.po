@@ -34234,3 +34234,48 @@ msgstr "Choose a valid month and a day within that month."
 msgctxt "Afisha calendar"
 msgid "Перейти к текущему месяцу"
 msgstr "Go to this month"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:7
+msgctxt "Admin review workflow"
+msgid "К списку отзывов"
+msgstr "Back to reviews"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:12
+msgctxt "Admin review workflow"
+msgid "Сейчас на сайте"
+msgstr "Currently published"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:12
+msgctxt "Admin review workflow"
+msgid "Скрытая одобренная редакция"
+msgstr "Hidden approved version"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:17
+msgctxt "Admin review workflow"
+msgid "Скрыть с сайта"
+msgstr "Hide from website"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:17
+msgctxt "Admin review workflow"
+msgid "Вернуть одобренную редакцию на сайт"
+msgstr "Restore approved version"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:23
+msgctxt "Admin review workflow"
+msgid "Редакция на проверке"
+msgstr "Version awaiting review"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:26
+msgctxt "Admin review workflow"
+msgid "Одобрение заменит опубликованный текст. Отклонение сохранит предыдущую одобренную редакцию."
+msgstr "Approval replaces the published text. Rejection preserves the previous approved version."
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:34
+msgctxt "Admin review workflow"
+msgid "Нет редакции, ожидающей решения."
+msgstr "No version is awaiting a decision."
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:35
+msgctxt "Admin review workflow"
+msgid "История редакций"
+msgstr "Version history"

@@ -34398,3 +34398,48 @@ msgstr "Düzgün ay və həmin aya aid gün seçin."
 msgctxt "Afisha calendar"
 msgid "Перейти к текущему месяцу"
 msgstr "Bu aya keç"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:7
+msgctxt "Admin review workflow"
+msgid "К списку отзывов"
+msgstr "Rəylərə qayıt"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:12
+msgctxt "Admin review workflow"
+msgid "Сейчас на сайте"
+msgstr "Hazırda saytda"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:12
+msgctxt "Admin review workflow"
+msgid "Скрытая одобренная редакция"
+msgstr "Gizlədilmiş təsdiqlənmiş versiya"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:17
+msgctxt "Admin review workflow"
+msgid "Скрыть с сайта"
+msgstr "Saytdan gizlət"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:17
+msgctxt "Admin review workflow"
+msgid "Вернуть одобренную редакцию на сайт"
+msgstr "Təsdiqlənmiş versiyanı bərpa et"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:23
+msgctxt "Admin review workflow"
+msgid "Редакция на проверке"
+msgstr "Yoxlanış gözləyən versiya"
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:26
+msgctxt "Admin review workflow"
+msgid "Одобрение заменит опубликованный текст. Отклонение сохранит предыдущую одобренную редакцию."
+msgstr "Təsdiq yayımlanmış mətni əvəz edəcək. Rədd əvvəlki təsdiqlənmiş versiyanı saxlayacaq."
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:34
+msgctxt "Admin review workflow"
+msgid "Нет редакции, ожидающей решения."
+msgstr "Qərar gözləyən versiya yoxdur."
+
+#: src/catalog/templates/admin/catalog/reviews/workflow.html:35
+msgctxt "Admin review workflow"
+msgid "История редакций"
+msgstr "Versiya tarixçəsi"

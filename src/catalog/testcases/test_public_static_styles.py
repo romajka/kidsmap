@@ -21,6 +21,10 @@ class PublicStaticStylesTests(SimpleTestCase):
         ]
         self.assertEqual(offenders, [])
 
+    def test_admin_css_imports_rely_on_manifest_versioning(self):
+        source = settings.BASE_DIR / "static/admin/css/kidsmap_admin.css"
+        self.assertNotIn("?v=", source.read_text(encoding="utf-8"))
+
     def test_collectstatic_minifies_public_css_before_hashing(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -28,6 +32,7 @@ class PublicStaticStylesTests(SimpleTestCase):
             static_root = root / "collected"
             public = source / "css/pages/example.css"
             admin = source / "admin/css/example.css"
+            admin_tokens = source / "admin/css/tokens.css"
             svg = source / "css/illustration.svg"
             for path in (public, admin):
                 path.parent.mkdir(parents=True)
@@ -41,7 +46,8 @@ class PublicStaticStylesTests(SimpleTestCase):
                 )
             )
             public.write_bytes(styles.encode())
-            admin.write_bytes(b'.dashboard { color: green; }\n')
+            admin_tokens.write_bytes(b':root { --accent: green; }\n')
+            admin.write_bytes(b'@import "tokens.css";\n.dashboard { color: var(--accent); }\n')
             svg.write_bytes(b'<svg xmlns="http://www.w3.org/2000/svg"/>')
 
             with override_settings(
@@ -57,6 +63,7 @@ class PublicStaticStylesTests(SimpleTestCase):
                 collected = style_path.read_bytes()
                 svg_path = static("css/illustration.svg").removeprefix("/static/css/")
                 admin_path = static_root / static("admin/css/example.css").removeprefix("/static/")
+                token_url = static("admin/css/tokens.css").removeprefix("/static/admin/css/")
 
                 self.assertNotEqual(stylesheet_url, "/static/css/pages/example.css")
                 self.assertLess(len(collected), len(styles.encode()))
@@ -67,7 +74,11 @@ class PublicStaticStylesTests(SimpleTestCase):
                 self.assertIn(f'url("../{svg_path}")'.encode(), collected)
                 self.assertEqual(decompress(style_path.with_suffix(".css.gz").read_bytes()), collected)
                 self.assertEqual(public.read_bytes(), styles.encode())
-                self.assertEqual(admin_path.read_bytes(), admin.read_bytes())
+                self.assertNotEqual(token_url, "tokens.css")
+                self.assertEqual(
+                    admin_path.read_bytes(),
+                    admin.read_bytes().replace(b'"tokens.css"', f'url("{token_url}")'.encode()),
+                )
 
                 call_command("collectstatic", interactive=False, verbosity=0)
                 self.assertEqual(static("css/pages/example.css"), stylesheet_url)
