@@ -33835,3 +33835,172 @@ msgstr "Download original"
 msgctxt "Specialist profile"
 msgid "Открыть фото: %(name)s"
 msgstr "Enlarge photo: %(name)s"
+
+msgctxt "Cover photo uploader"
+msgid "Выберите фото. Большой файл уменьшится автоматически."
+msgstr "Choose a photo. A large file will be reduced automatically."
+
+msgctxt "Cover photo uploader"
+msgid "Новый файл:"
+msgstr "New file:"
+
+msgctxt "Cover photo uploader"
+msgid "Файл выбран и будет сохранён после отправки формы."
+msgstr "The file will be saved after submitting the form."
+
+msgctxt "Cover photo uploader"
+msgid "В каталоге фото показывается квадратом. Это превью показывает видимый кроп."
+msgstr "The catalog shows this photo as a square. This preview shows the visible crop."
+
+msgctxt "Cover photo uploader"
+msgid "Выбрано"
+msgstr "Selected"
+
+msgctxt "Cover photo uploader"
+msgid "Лимит"
+msgstr "Limit"
+
+msgctxt "Cover photo uploader"
+msgid "Можно выбрать только 1 главное фото."
+msgstr "Only 1 main photo can be selected."
+
+msgctxt "Cover photo uploader"
+msgid "Фото превышает допустимый размер."
+msgstr "The photo exceeds the allowed size."
+
+msgctxt "Cover photo uploader"
+msgid "Оптимизируем фотографию…"
+msgstr "Optimizing photo…"
+
+msgctxt "Cover photo uploader"
+msgid "Загружаем и проверяем фотографию…"
+msgstr "Uploading and validating the photo…"
+
+msgctxt "Cover photo uploader"
+msgid "Загружайте JPG, PNG, WEBP, HEIC или HEIF."
+msgstr "Upload JPG, PNG, WEBP, HEIC, or HEIF."
+
+msgctxt "Cover photo uploader"
+msgid "Удалить"
+msgstr "Remove"
+
+msgctxt "Cover photo uploader"
+msgid "Главное фото"
+msgstr "Main photo"
+
+msgctxt "Cover photo uploader"
+msgid "На данный момент"
+msgstr "Current"
+
+msgctxt "Cover photo uploader"
+msgid "Текущее изображение"
+msgstr "Current image"
+
+msgctxt "Cover photo uploader"
+msgid "Удалить текущее фото"
+msgstr "Remove current photo"
+
+msgctxt "Cover photo uploader"
+msgid "Заменить фото"
+msgstr "Replace photo"
+
+msgctxt "Cover photo uploader"
+msgid "Загрузить фото"
+msgstr "Upload photo"
+
+msgctxt "Cover photo uploader"
+msgid "Выбрать фото"
+msgstr "Choose photo"
+
+msgctxt "Gallery photo uploader"
+msgid "Добавьте до 10 фото. Большие файлы уменьшатся автоматически."
+msgstr "Add up to 10 photos. Large files will be reduced automatically."
+
+msgctxt "Gallery photo uploader"
+msgid "Выбрано файлов:"
+msgstr "Selected files:"
+
+msgctxt "Gallery photo uploader"
+msgid "Фото будут сохранены после отправки формы."
+msgstr "Photos will be saved after submitting the form."
+
+msgctxt "Gallery photo uploader"
+msgid "Выбрано"
+msgstr "Selected"
+
+msgctxt "Gallery photo uploader"
+msgid "Лимит"
+msgstr "Limit"
+
+msgctxt "Gallery photo uploader"
+msgid "В галерею можно добавить максимум 10 фото."
+msgstr "Gallery accepts up to 10 photos."
+
+msgctxt "Gallery photo uploader"
+msgid "Некоторые фото превышают допустимый размер и не были добавлены."
+msgstr "Some photos exceed the allowed size and were not added."
+
+msgctxt "Gallery photo uploader"
+msgid "Загружайте JPG, PNG, WEBP, HEIC или HEIF."
+msgstr "Upload JPG, PNG, WEBP, HEIC, or HEIF."
+
+msgctxt "Gallery photo uploader"
+msgid "Оптимизируем фотографии…"
+msgstr "Optimizing photos…"
+
+msgctxt "Gallery photo uploader"
+msgid "Загружаем и проверяем фотографии…"
+msgstr "Uploading and validating photos…"
+
+msgctxt "Gallery photo uploader"
+msgid "Готово к загрузке"
+msgstr "Ready to upload"
+
+msgctxt "Gallery photo uploader"
+msgid "Загружается…"
+msgstr "Uploading…"
+
+msgctxt "Gallery photo uploader"
+msgid "Ошибка"
+msgstr "Error"
+
+msgctxt "Gallery photo uploader"
+msgid "Удалить"
+msgstr "Remove"
+
+msgctxt "Gallery photo uploader"
+msgid "Сделать главным"
+msgstr "Make main"
+
+msgctxt "Gallery photo uploader"
+msgid "Добавьте фото для галереи"
+msgstr "Gallery photos"
+
+msgctxt "Gallery photo uploader"
+msgid "Выбрать файлы"
+msgstr "Choose files"
+
+#, python-brace-format
+msgctxt "Photo upload file error"
+msgid "«{name}» — пустой файл."
+msgstr "“{name}” is an empty file."
+
+#, python-brace-format
+msgctxt "Photo upload file error"
+msgid "«{name}»: формат не поддерживается. Используйте JPG, PNG, WEBP, HEIC или HEIF."
+msgstr "“{name}”: unsupported format. Use JPG, PNG, WEBP, HEIC, or HEIF."
+
+#, python-brace-format
+msgctxt "Photo upload file error"
+msgid "«{name}» больше 15 МБ."
+msgstr "“{name}” is larger than 15 MB."
+
+#, python-brace-format
+msgctxt "Photo upload file error"
+msgid "«{name}» не удалось прочитать: файл повреждён или кодек не поддерживается."
+msgstr "“{name}” could not be read: the file is damaged or its codec is unsupported."
+
+#, python-brace-format
+msgctxt "Photo upload file error"
+msgid "«{name}» не удалось обработать в браузере. Сохраните файл как JPG или PNG и попробуйте снова."
+msgstr "“{name}” could not be processed in this browser. Save it as JPG or PNG and try again."

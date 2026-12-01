@@ -33999,3 +33999,172 @@ msgstr "Orijinalı yüklə"
 msgctxt "Specialist profile"
 msgid "Открыть фото: %(name)s"
 msgstr "Fotonu böyüt: %(name)s"
+
+msgctxt "Cover photo uploader"
+msgid "Выберите фото. Большой файл уменьшится автоматически."
+msgstr "Şəkli seçin. Böyük fayl avtomatik kiçildiləcək."
+
+msgctxt "Cover photo uploader"
+msgid "Новый файл:"
+msgstr "Yeni fayl:"
+
+msgctxt "Cover photo uploader"
+msgid "Файл выбран и будет сохранён после отправки формы."
+msgstr "Fayl forma göndəriləndə saxlanacaq."
+
+msgctxt "Cover photo uploader"
+msgid "В каталоге фото показывается квадратом. Это превью показывает видимый кроп."
+msgstr "Kataloqda şəkil kvadrat göstərilir. Ön baxış kəsiləcək hissəni göstərir."
+
+msgctxt "Cover photo uploader"
+msgid "Выбрано"
+msgstr "Seçildi"
+
+msgctxt "Cover photo uploader"
+msgid "Лимит"
+msgstr "Limit"
+
+msgctxt "Cover photo uploader"
+msgid "Можно выбрать только 1 главное фото."
+msgstr "Yalnız 1 əsas şəkil seçilə bilər."
+
+msgctxt "Cover photo uploader"
+msgid "Фото превышает допустимый размер."
+msgstr "Şəkil icazə verilən ölçüdən böyükdür."
+
+msgctxt "Cover photo uploader"
+msgid "Оптимизируем фотографию…"
+msgstr "Şəkil optimallaşdırılır…"
+
+msgctxt "Cover photo uploader"
+msgid "Загружаем и проверяем фотографию…"
+msgstr "Şəkil yüklənir və serverdə yoxlanılır…"
+
+msgctxt "Cover photo uploader"
+msgid "Загружайте JPG, PNG, WEBP, HEIC или HEIF."
+msgstr "JPG, PNG, WEBP, HEIC və ya HEIF yükləyin."
+
+msgctxt "Cover photo uploader"
+msgid "Удалить"
+msgstr "Sil"
+
+msgctxt "Cover photo uploader"
+msgid "Главное фото"
+msgstr "Əsas şəkil"
+
+msgctxt "Cover photo uploader"
+msgid "На данный момент"
+msgstr "Hazırda"
+
+msgctxt "Cover photo uploader"
+msgid "Текущее изображение"
+msgstr "Cari şəkil"
+
+msgctxt "Cover photo uploader"
+msgid "Удалить текущее фото"
+msgstr "Cari şəkli sil"
+
+msgctxt "Cover photo uploader"
+msgid "Заменить фото"
+msgstr "Şəkli dəyiş"
+
+msgctxt "Cover photo uploader"
+msgid "Загрузить фото"
+msgstr "Əsas şəkil"
+
+msgctxt "Cover photo uploader"
+msgid "Выбрать фото"
+msgstr "Şəkil seçin"
+
+msgctxt "Gallery photo uploader"
+msgid "Добавьте до 10 фото. Большие файлы уменьшатся автоматически."
+msgstr "10-dək şəkil əlavə edin. Böyük fayllar avtomatik kiçildiləcək."
+
+msgctxt "Gallery photo uploader"
+msgid "Выбрано файлов:"
+msgstr "Seçilmiş fayllar:"
+
+msgctxt "Gallery photo uploader"
+msgid "Фото будут сохранены после отправки формы."
+msgstr "Şəkillər forma göndəriləndə saxlanacaq."
+
+msgctxt "Gallery photo uploader"
+msgid "Выбрано"
+msgstr "Seçildi"
+
+msgctxt "Gallery photo uploader"
+msgid "Лимит"
+msgstr "Limit"
+
+msgctxt "Gallery photo uploader"
+msgid "В галерею можно добавить максимум 10 фото."
+msgstr "Qalereyaya maksimum 10 şəkil əlavə etmək olar."
+
+msgctxt "Gallery photo uploader"
+msgid "Некоторые фото превышают допустимый размер и не были добавлены."
+msgstr "Bəzi şəkillər icazə verilən ölçüdən böyükdür və əlavə olunmadı."
+
+msgctxt "Gallery photo uploader"
+msgid "Загружайте JPG, PNG, WEBP, HEIC или HEIF."
+msgstr "JPG, PNG, WEBP, HEIC və ya HEIF yükləyin."
+
+msgctxt "Gallery photo uploader"
+msgid "Оптимизируем фотографии…"
+msgstr "Şəkillər optimallaşdırılır…"
+
+msgctxt "Gallery photo uploader"
+msgid "Загружаем и проверяем фотографии…"
+msgstr "Şəkillər yüklənir və serverdə yoxlanılır…"
+
+msgctxt "Gallery photo uploader"
+msgid "Готово к загрузке"
+msgstr "Yükləməyə hazırdır"
+
+msgctxt "Gallery photo uploader"
+msgid "Загружается…"
+msgstr "Yüklənir…"
+
+msgctxt "Gallery photo uploader"
+msgid "Ошибка"
+msgstr "Xəta"
+
+msgctxt "Gallery photo uploader"
+msgid "Удалить"
+msgstr "Sil"
+
+msgctxt "Gallery photo uploader"
+msgid "Сделать главным"
+msgstr "Əsas et"
+
+msgctxt "Gallery photo uploader"
+msgid "Добавьте фото для галереи"
+msgstr "Galereya üçün şəkillər"
+
+msgctxt "Gallery photo uploader"
+msgid "Выбрать файлы"
+msgstr "Faylları seçin"
+
+#, python-brace-format
+msgctxt "Photo upload file error"
+msgid "«{name}» — пустой файл."
+msgstr "“{name}” boş fayldır."
+
+#, python-brace-format
+msgctxt "Photo upload file error"
+msgid "«{name}»: формат не поддерживается. Используйте JPG, PNG, WEBP, HEIC или HEIF."
+msgstr "“{name}”: format dəstəklənmir. JPG, PNG, WEBP, HEIC və ya HEIF istifadə edin."
+
+#, python-brace-format
+msgctxt "Photo upload file error"
+msgid "«{name}» больше 15 МБ."
+msgstr "“{name}” 15 MB-dan böyükdür."
+
+#, python-brace-format
+msgctxt "Photo upload file error"
+msgid "«{name}» не удалось прочитать: файл повреждён или кодек не поддерживается."
+msgstr "“{name}” oxunmadı: fayl zədələnib və ya kodek dəstəklənmir."
+
+#, python-brace-format
+msgctxt "Photo upload file error"
+msgid "«{name}» не удалось обработать в браузере. Сохраните файл как JPG или PNG и попробуйте снова."
+msgstr "“{name}” brauzerdə emal edilmədi. Faylı JPG və ya PNG kimi saxlayıb yenidən yoxlayın."
