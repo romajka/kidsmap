@@ -37,6 +37,7 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/catalog_map.css": ("pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES),
         "css/pages/catalog_search_suggestions.css": (SUGGESTION_MOTION, "pages/catalog_suggestions.css"),
         "css/pages/home_search_suggestions.css": (SUGGESTION_MOTION, "pages/home_suggestions.css"),
+        "css/pages/home_scene_layout.css": ("pages/home_how_it_works.css", "pages/home_join.css"),
         "css/pages/public_review_lists.css": ("pages/legacy_reviews.css", "pages/review_list_layout.css"),
         "css/pages/afisha_home.css": (*AFISHA_BASE_STYLES, AFISHA_CARD_VARIANTS),
         "css/pages/afisha.css": (

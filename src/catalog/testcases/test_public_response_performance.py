@@ -467,6 +467,25 @@ class PublicResponsePerformanceTests(TestCase):
             self.assertIn("@keyframes kms-pop", css)
             self.assertIn("@keyframes kms-in", css)
 
+    def test_home_scene_styles_load_on_approach_with_a_no_script_fallback(self):
+        stylesheet = "/static/css/pages/home_scene_details.css"
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, stylesheet, count=2)
+        self.assertContains(
+            response,
+            '<template data-scripts-near="#how-it-works, #add-place">'
+            f'<link rel="stylesheet" href="{stylesheet}"></template>',
+        )
+        self.assertContains(response, f'<noscript><link rel="stylesheet" href="{stylesheet}"></noscript>')
+        self.assertContains(response, "/static/css/pages/home_scene_layout.css", count=2)
+        layout = Path(finders.find("css/pages/home_scene_layout.css")).read_text(encoding="utf-8")
+        self.assertIn(".home-hiw-viewport {", layout)
+        self.assertIn(".home-hiw-scene-link {", layout)
+        self.assertNotIn(".home-hiw-mini-pin {", layout)
+        self.assertIn(".home-join-card__stage {", layout)
+        self.assertIn(".home-join-card__cta {", layout)
+        self.assertNotIn(".home-join-stage__mini-card {", layout)
+
     def test_phone_reveal_assets_are_scoped_to_contact_controls(self):
         stylesheet = b"/static/css/components/phone_reveal.css"
         detail_stylesheet = b"/static/css/components/phone_reveal_detail.css"

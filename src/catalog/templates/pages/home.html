@@ -38,8 +38,6 @@
 {% if hero_gallery_photos %}<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>{% endif %}
 {% if upcoming_events or home_map_events %}<link rel="stylesheet" href="{% static 'css/pages/afisha_home.css' %}" />{% elif map_places %}<link rel="stylesheet" href="{% static 'css/components/event_visuals.css' %}" />{% endif %}
 {% include "pages/includes/editorial_styles.html" %}
-<link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}" /></noscript>
 <link rel="stylesheet"{% if map_places %} id="home-map-provider-styles"{% endif %} href="{% static 'css/pages/home_sections.css' %}" />
 {% if map_places %}
 <template data-scripts-near=".home-map-toolbar">
@@ -59,8 +57,10 @@
   referrerpolicy="no-referrer"></script>
 </template>
 {% endif %}
-<link rel="stylesheet" href="{% static 'css/pages/home_join.css' %}" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="{% static 'css/pages/home_join.css' %}" /></noscript>
+<link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}" /></noscript>
+<template data-scripts-near="#how-it-works, #add-place"><link rel="stylesheet" href="{% static 'css/pages/home_scene_details.css' %}"></template>
+<noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_details.css' %}"></noscript>
 {% endblock %}
 
 {% block content %}
