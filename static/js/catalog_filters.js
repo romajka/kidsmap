@@ -1193,7 +1193,8 @@
       }
 
       function submitFiltersAjax(urlOverride) {
-        if (!filtersForm || mobileMedia.matches) return false;
+        // New Places uses full navigation because its timeline has no AJAX results column.
+        if (!filtersForm || mobileMedia.matches || !document.querySelector(".catalog-main-column")) return false;
         const url = urlOverride || buildFiltersUrl();
         const scrollTop = window.scrollY;
 

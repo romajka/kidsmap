@@ -231,6 +231,44 @@ async function checkHomepageLocales(browser, fixture, origin) {
   }
 }
 
+async function checkNewestFilters(browser, fixture, origin) {
+  const browserContext = await context(browser, origin, 1366);
+  try {
+    const page = await browserContext.newPage();
+    const newest = new URL(fixture.newest_url, origin);
+    const filterRequests = [];
+    page.on('request', request => {
+      if (new URL(request.url()).pathname === newest.pathname && request.url().includes('?')) {
+        filterRequests.push(request.isNavigationRequest());
+      }
+    });
+
+    await page.goto(newest.href);
+    const form = page.locator('#filters-form');
+    await form.locator('.km-custom-select__trigger').first().click();
+    const category = form.locator('[role="option"][data-value="ART"]');
+    await Promise.all([
+      page.waitForURL(url => url.pathname === newest.pathname && url.searchParams.get('category') === 'ART'),
+      category.click(),
+    ]);
+    assert.equal(await form.locator('select[name="category"]').inputValue(), 'ART');
+    assert(await page.locator('.new-timeline-grid .card').first().isVisible());
+
+    const district = form.locator('select[name="district"]');
+    await district.waitFor({ state: 'visible' });
+    const districtValue = await district.locator('option:not([value=""])').first().getAttribute('value');
+    await Promise.all([
+      page.waitForURL(url => url.pathname === newest.pathname && url.searchParams.get('district') === districtValue),
+      district.selectOption(districtValue),
+    ]);
+    assert.equal(await district.inputValue(), districtValue);
+    assert.deepEqual(filterRequests, [true, true], 'Each Newest filter should make one navigation request');
+    console.log('Checked New Places filters on desktop');
+  } finally {
+    await browserContext.close();
+  }
+}
+
 async function main() {
   const [manifest, origin, output, mode] = process.argv.slice(2);
   const fixture = JSON.parse(fs.readFileSync(manifest, 'utf8'));
@@ -253,6 +291,7 @@ async function main() {
     }
     if (!options.axeOnly) {
       await capture(browser, fixture, origin, 'home-ru', '/ru/', 390, output, true, options);
+      if (!options.cssCoverage) await checkNewestFilters(browser, fixture, origin);
     }
     if (!options.cssCoverage) {
       await capture(browser, fixture, origin, 'login-ru', '/ru/auth/login/', 390, output, false, options);

@@ -66,6 +66,7 @@ def seed(output, *, hero_gallery=False):
     client = Client()
     client.force_login(user)
     with override('ru'):
+        newest_url = reverse('place_new')
         routes = [
             ['home-ru', reverse('home')], ['catalog-ru', reverse('place_list')],
             ['catalog-filtered-ru', reverse('place_list') + '?q=Дзюдо'],
@@ -104,7 +105,7 @@ def seed(output, *, hero_gallery=False):
             if language == 'en':
                 coverage_routes.extend([['home-en', reverse('home')], ['catalog-en', reverse('place_list')]])
     output.write_text(json.dumps({
-        'now': NOW.isoformat(), 'routes': routes, 'coverage_routes': coverage_routes,
+        'now': NOW.isoformat(), 'routes': routes, 'coverage_routes': coverage_routes, 'newest_url': newest_url,
         'markers': {'catalog-filtered-ru': 'Дзюдо для детей', 'place-ru': 'Дзюдо для детей',
                     'events-ru': 'Семейный фестиваль', 'specialists-ru': 'Лейла Агаева'},
         'session': {'name': settings.SESSION_COOKIE_NAME,

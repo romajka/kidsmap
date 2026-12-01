@@ -1663,6 +1663,21 @@ class TestPublicPagesSmoke(TestCase):
                             self.assertLessEqual(gzip, 60_000)
 
                 self.assert_place_detail_css_budgets(manifest_root)
+                for language in ("az", "ru", "en"):
+                    with override(language):
+                        newest = reverse("place_new")
+                    for populated, params in ((True, {}), (False, {"q": "empty-newest-css-budget-fixture"})):
+                        with self.subTest(language=language, newest_populated=populated):
+                            response = self.client.get(newest, params)
+                            self.assertEqual(response.status_code, 200)
+                            self.assertEqual(bool(response.context["timeline_places"]), populated)
+                            raw, gzip, brotli = initial_stylesheet_sizes(
+                                response.content.decode(response.charset), manifest_root,
+                            )
+                            self.assertGreater(raw, 0)
+                            self.assertLessEqual(raw, 300_000)
+                            self.assertLessEqual(gzip, 60_000)
+                            self.assertLessEqual(brotli, 60_000)
 
             manifest_path = manifest_root / "staticfiles.json"
             self.assertTrue(manifest_path.exists())

@@ -619,6 +619,33 @@ class PublicResponsePerformanceTests(TestCase):
                     css = Path(finders.find(asset.removeprefix("/static/"))).read_text(encoding="utf-8")
                     self.assertEqual(marker in css, should_include, asset)
 
+    def test_newest_uses_shared_styles_without_regular_catalog_rules(self):
+        full = "/static/css/pages/catalog_newest.css"
+        base = "/static/css/pages/catalog_shared_base.css"
+        normal = self.client.get(reverse("place_list"))
+        newest = self.client.get(reverse("place_new"))
+        self.assertContains(normal, "/static/css/pages/catalog_places.css", count=1)
+        self.assertNotContains(normal, full)
+        self.assertContains(newest, "new-timeline-grid")
+        self.assertContains(newest, f'<link rel="stylesheet" href="{full}"', count=1)
+        self.assertNotContains(newest, "/static/css/pages/catalog_places.css")
+        self.assertNotContains(newest, base)
+        self.assertContains(newest, '<label id="district-select-label" for="newest-district-select">')
+        self.assertContains(newest, '<select class="filter-select" name="district" id="newest-district-select">')
+        self.assertContains(normal, '<select class="filter-select filter-select-fallback" name="district"')
+
+        empty = self.client.get(reverse("place_new"), {"q": "empty-newest-style-fixture"})
+        self.assertNotContains(empty, "new-timeline-grid")
+        self.assertContains(empty, f'<link rel="stylesheet" href="{base}"', count=1)
+        self.assertNotContains(empty, full)
+        self.assertNotContains(empty, "/static/css/pages/catalog_places_base.css")
+        self.assertNotContains(empty, "data-catalog-card-styles")
+
+        styles = Path(finders.find(full.removeprefix("/static/"))).read_text(encoding="utf-8")
+        self.assertIn(".page-place_new .catalog-hero-image", styles)
+        self.assertNotIn(".page-place_list .catalog-layout", styles)
+        self.assertNotIn(".page-place_list .catalog-faq-hero", styles)
+
     def test_catalog_below_results_styles_are_deferred_in_cascade_order(self):
         for route in ("place_list", "place_new"):
             with self.subTest(route=route):
@@ -636,7 +663,8 @@ class PublicResponsePerformanceTests(TestCase):
                             response, f'<noscript><link rel="stylesheet" href="{stylesheet}"></noscript>',
                         )
                         self.assertContains(response, f'data-section-styles="#{anchor}"')
-                        self.assertLess(html.index("/static/css/pages/catalog_places.css"), html.index(stylesheet))
+                        catalog_asset = "catalog_places.css" if route == "place_list" else "catalog_newest.css"
+                        self.assertLess(html.index(f"/static/css/pages/{catalog_asset}"), html.index(stylesheet))
                         if route == "place_list":
                             self.assertLess(
                                 html.index(stylesheet), html.index("/static/css/pages/catalog_list_presentation.css"),

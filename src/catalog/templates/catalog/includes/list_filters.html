@@ -189,7 +189,7 @@
       {% endif %}
 
       <div class="filter-item filter-district km-filter-group" data-mobile-filter-section="district">
-        <label id="district-select-label">{% include "catalog/includes/km_icon.html" with name="pin" %} {% translate "Регион / район" context "Place catalog" %}</label>
+        <label id="district-select-label"{% if is_new_page %} for="newest-district-select"{% endif %}>{% include "catalog/includes/km_icon.html" with name="pin" %} {% translate "Регион / район" context "Place catalog" %}</label>
         {% if not is_new_page %}
           <div class="filter-mobile-tools">
             <div class="km-location-tree" data-tree-select="district">
@@ -231,7 +231,7 @@
             {% endif %}
           </div>
         {% endif %}
-        <select class="filter-select filter-select-fallback" name="district" aria-label="{% trans 'Регион / район' %}" aria-hidden="true" tabindex="-1">
+        <select class="filter-select{% if not is_new_page %} filter-select-fallback{% endif %}" name="district"{% if is_new_page %} id="newest-district-select"{% else %} aria-label="{% trans 'Регион / район' %}" aria-hidden="true" tabindex="-1"{% endif %}>
           <option value="">{% translate "Все" context "Place catalog" %}</option>
           {% for district in district_options %}
             <option

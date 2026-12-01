@@ -30,7 +30,23 @@ class PublicStaticStylesTests(SimpleTestCase):
         for bundle, styles in (
             ("css/public_theme.css", ("css/tokens.css", "css/components/icons.css")),
             ("css/public_motion.css", ("css/motion.css", "css/components/motion_budget.css")),
-            ("css/pages/catalog_places.css", ("css/pages/catalog_places_base.css", "css/pages/catalog_places_cards.css")),
+            (
+                "css/pages/catalog_places.css",
+                ("css/pages/catalog_shared_base.css", "css/pages/catalog_list_base.css",
+                 "css/pages/catalog_shared_cards.css", "css/pages/catalog_list_cards.css"),
+            ),
+            (
+                "css/pages/catalog_places_base.css",
+                ("css/pages/catalog_shared_base.css", "css/pages/catalog_list_base.css"),
+            ),
+            (
+                "css/pages/catalog_places_cards.css",
+                ("css/pages/catalog_shared_cards.css", "css/pages/catalog_list_cards.css"),
+            ),
+            (
+                "css/pages/catalog_newest.css",
+                ("css/pages/catalog_shared_base.css", "css/pages/catalog_shared_cards.css"),
+            ),
             (
                 "css/pages/catalog_list_presentation.css",
                 ("css/pages/catalog_polish.css", "css/pages/catalog_layout.css", "css/pages/catalog_list_presentation_cards.css"),

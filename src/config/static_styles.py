@@ -14,6 +14,8 @@ INTERACTIVE_MAP_STYLES = ("components/leaflet_public_markers.css", "components/g
 GOOGLE_POPUP_STYLES = "components/google_info_window.css"
 LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
 SUGGESTION_MOTION = "components/search_suggestion_motion.css"
+CATALOG_BASE_STYLES = ("pages/catalog_shared_base.css", "pages/catalog_list_base.css")
+CATALOG_CARD_STYLES = ("pages/catalog_shared_cards.css", "pages/catalog_list_cards.css")
 CATALOG_PRESENTATION = ("pages/catalog_polish.css", "pages/catalog_layout.css")
 HOME_LAYOUT_STYLES = ("pages/home_search.css", "pages/home_layout.css")
 SPECIALIST_BASE = "pages/specialists_base.css"
@@ -50,7 +52,10 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/catalog_map.css": (
             "pages/catalog_map_panel.css", "pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES,
         ),
-        "css/pages/catalog_places.css": ("pages/catalog_places_base.css", "pages/catalog_places_cards.css"),
+        "css/pages/catalog_places.css": (*CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES),
+        "css/pages/catalog_places_base.css": CATALOG_BASE_STYLES,
+        "css/pages/catalog_places_cards.css": CATALOG_CARD_STYLES,
+        "css/pages/catalog_newest.css": ("pages/catalog_shared_base.css", "pages/catalog_shared_cards.css"),
         "css/pages/catalog_list_presentation.css": (*CATALOG_PRESENTATION, "pages/catalog_list_presentation_cards.css"),
         "css/pages/catalog_list_presentation_base.css": CATALOG_PRESENTATION,
         "css/pages/organization_public_v3_map.css": (LEAFLET_POPUP_STYLES, "pages/organization_public_v3.css"),
