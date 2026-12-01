@@ -117,8 +117,8 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     const walkthrough = page.locator('#how-it-works');
     if (await walkthrough.count()) {
       await walkthrough.dispatchEvent('focusin');
-      await page.waitForFunction(() => [...document.styleSheets].some(
-        stylesheet => stylesheet.href?.endsWith('/home_scene_details.css'),
+      await page.waitForFunction(() => ['home_scene_layout.css', 'home_scene_details.css'].every(
+        file => [...document.styleSheets].some(stylesheet => stylesheet.href?.endsWith(`/${file}`)),
       ));
     }
     if (await page.locator('[data-places-rail]').count()) {

@@ -271,38 +271,28 @@ body.page-home #how-it-works:not(.is-touring) .home-hiw-item.is-active .home-hiw
 
 /* Right: Live Interactive Vector Stage */
 body.page-home #how-it-works .home-hiw-viewport {
-  position: relative;
-  min-height: 214px;
   border-radius: 20px;
   border: 1px solid rgba(19, 111, 56, 0.14);
   background:
     radial-gradient(circle at 80% 20%, rgba(168, 213, 155, 0.25) 0%, transparent 55%),
     var(--tint-turf-050, #f1f9f4);
-  overflow: hidden;
   display: grid;
   place-items: center;
   padding: 18px;
-  box-sizing: border-box;
 }
 
-/* Subtle topographic map grid background */
 body.page-home #how-it-works .home-hiw-mapgrid {
-  position: absolute;
-  inset: 0;
   opacity: 0.42;
   pointer-events: none;
 }
 
 body.page-home #how-it-works .home-hiw-scene {
-  position: absolute;
   inset: 16px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 12px;
-  opacity: 0;
-  pointer-events: none;
   transform: translateY(10px) scale(0.97);
   transition:
     opacity var(--dur-base, 260ms) var(--ease-out-quint, ease-out),
@@ -310,8 +300,6 @@ body.page-home #how-it-works .home-hiw-scene {
 }
 
 body.page-home #how-it-works .home-hiw-scene.is-active {
-  opacity: 1;
-  pointer-events: auto;
   transform: translateY(0) scale(1);
 }
 
@@ -413,10 +401,7 @@ body.page-home #how-it-works .home-hiw-scene-link:hover {
     padding: 10px 12px;
     gap: 10px;
   }
-  body.page-home #how-it-works .home-hiw-viewport {
-    min-height: 176px;
-    padding: 12px;
-  }
+  body.page-home #how-it-works .home-hiw-viewport { padding: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

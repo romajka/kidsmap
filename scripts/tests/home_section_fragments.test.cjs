@@ -12,7 +12,9 @@ async function setup(t, { hash = '#faq', navigation = 'navigate' } = {}) {
       + '<template id="home-rail-card-styles"></template>'
       + '<template id="home-specialist-styles"></template>'
       + '<template id="home-afisha-card-styles"></template>'
-      + '<template id="home-section-styles"></template><section id="faq"></section>',
+      + '<template id="home-section-styles"></template>'
+      + '<template id="home-scene-layout-styles"></template>'
+      + '<section id="home-afisha"></section><section id="faq"></section>',
     { url: 'https://kidsmap.test/ru/' + hash, runScripts: 'outside-only' },
   );
   t.after(() => dom.window.close());
@@ -31,7 +33,8 @@ async function setup(t, { hash = '#faq', navigation = 'navigate' } = {}) {
     requested.push(anchor.id);
     return pending;
   };
-  document.getElementById('faq').scrollIntoView = options => scrolls.push({ ...options });
+  const target = document.getElementById(hash.slice(1));
+  if (target) target.scrollIntoView = options => scrolls.push({ ...options });
 
   const ready = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
   window.eval(source);
@@ -45,13 +48,25 @@ test('realigns a direct FAQ link once after the earlier sections have styles', a
   const { requested, scrolls, finishStyles, finishFonts } = await setup(t);
   assert.deepEqual(requested, [
     'home-rail-card-refinements', 'home-rail-card-styles', 'home-specialist-styles',
-    'home-afisha-card-styles', 'home-section-styles',
+    'home-afisha-card-styles', 'home-section-styles', 'home-scene-layout-styles',
   ]);
   assert.deepEqual(scrolls, []);
 
   finishStyles(true);
   await settle();
   assert.deepEqual(scrolls, []);
+  finishFonts();
+  await settle();
+  assert.deepEqual(scrolls, [{ block: 'start', behavior: 'instant' }]);
+});
+
+test('an Afisha deep link leaves the scene styles deferred', async t => {
+  const { requested, scrolls, finishStyles, finishFonts } = await setup(t, { hash: '#home-afisha' });
+  assert.deepEqual(requested, [
+    'home-rail-card-refinements', 'home-rail-card-styles', 'home-specialist-styles',
+    'home-afisha-card-styles', 'home-section-styles',
+  ]);
+  finishStyles(true);
   finishFonts();
   await settle();
   assert.deepEqual(scrolls, [{ block: 'start', behavior: 'instant' }]);

@@ -625,11 +625,17 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertContains(response, stylesheet, count=2)
         self.assertContains(
             response,
-            '<template data-scripts-near="#how-it-works, #add-place">'
+            '<template data-scripts-near="#how-it-works, #add-place" '
+            'data-section-styles="#home-scene-layout-styles">'
             f'<link rel="stylesheet" href="{stylesheet}"></template>',
         )
         self.assertContains(response, f'<noscript><link rel="stylesheet" href="{stylesheet}"></noscript>')
-        self.assertContains(response, "/static/css/pages/home_scene_layout.css", count=2)
+        layout_url = "/static/css/pages/home_scene_layout.css"
+        link = f'<link rel="stylesheet" href="{layout_url}">'
+        self.assertContains(response, f'<template id="home-scene-layout-styles">{link}</template>')
+        self.assertContains(response, f"<noscript>{link}</noscript>")
+        self.assertContains(response, layout_url, count=2)
+        self.assertNotContains(response, "/static/css/components/editorial_art.css")
         layout = Path(finders.find("css/pages/home_scene_layout.css")).read_text(encoding="utf-8")
         self.assertIn(".home-hiw-viewport {", layout)
         self.assertIn(".home-hiw-scene-link {", layout)

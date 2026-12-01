@@ -88,7 +88,6 @@
 {% elif upcoming_events %}
   <link rel="stylesheet" href="{% static 'css/pages/afisha_home.css' %}">
 {% endif %}
-{% include "pages/includes/editorial_styles.html" %}
 {% if upcoming_events %}
   {% static 'css/pages/home_sections_with_afisha.css' as home_section_css %}
 {% else %}
@@ -101,9 +100,9 @@
 {% else %}
   <link rel="stylesheet" href="{{ home_section_css }}">
 {% endif %}
-<link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}" /></noscript>
-<template data-scripts-near="#how-it-works, #add-place"><link rel="stylesheet" href="{% static 'css/pages/home_scene_details.css' %}"></template>
+<template id="home-scene-layout-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}"></template>
+<noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}"></noscript>
+<template data-scripts-near="#how-it-works, #add-place" data-section-styles="#home-scene-layout-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_details.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_details.css' %}"></noscript>
 {% endblock %}
 
