@@ -5,6 +5,7 @@ from django.contrib.staticfiles import finders
 from django.test import TestCase, override_settings
 from PIL import Image
 
+from catalog.models import Place
 from catalog.testcases.utils import create_quality_place
 
 
@@ -38,12 +39,24 @@ class HomeMapPreviewTests(TestCase):
                 map_template = map_template.partition("</template>")[0]
                 self.assertIn("js/map_tools.js", map_template)
                 self.assertIn("js/home_map_bundle.js", map_template)
+                self.assertContains(response, "css/pages/home_layout_map_bundle.css", count=1)
+                self.assertIn('href="/static/css/pages/home_map_results.css" data-section-optional', map_template)
+                self.assertEqual(html.count("css/pages/home_map_results.css"), 1)
                 self.assertContains(response, 'id="home-map-base-styles"')
                 self.assertIn('data-home-map-overlay-css="/static/css/pages/home_map_overlays.css"', map_template)
                 self.assertEqual(html.count("css/pages/home_map_overlays.css"), 1)
                 self.assertIn('data-home-map-provider-css="/static/css/components/public_interactive_maps.css"', map_template)
                 self.assertEqual(html.count("css/components/public_interactive_maps.css"), 1)
                 self.assertNotContains(response, "output=embed")
+
+    def test_home_without_coordinates_keeps_catalog_link_and_skips_map_assets(self):
+        Place.objects.filter(pk=self.place.pk).update(lat=None, lng=None)
+        response = self.client.get("/ru/")
+        self.assertContains(response, 'class="home-hero-map-link" href="/ru/catalog/"')
+        self.assertNotContains(response, 'id="home-map-section"')
+        self.assertContains(response, 'css/pages/home_layout_bundle.css', count=1)
+        self.assertNotContains(response, 'css/pages/home_layout_map_bundle.css')
+        self.assertNotContains(response, 'css/pages/home_map_results.css')
 
     def test_public_catalog_and_place_sdk_send_only_the_site_origin(self):
         for url in ("/ru/catalog/", self.place.get_absolute_url()):

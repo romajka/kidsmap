@@ -24,23 +24,10 @@
 {% block extra_head %}
 <template data-scripts-near="[data-guide-slider]"><script defer src="{% static 'js/home_guide_slider.js' %}"></script></template>
 <link rel="stylesheet" href="{% static 'css/pages/home_redesign.css' %}" />
-<link rel="stylesheet" href="{% static 'css/pages/home_search.css' %}" />
-<link rel="stylesheet" href="{% static 'css/pages/home_layout.css' %}" />
-<link rel="stylesheet" href="{% static 'css/pages/home_map_explorer.css' %}" />
-{% if map_places %}<link rel="stylesheet" id="home-map-base-styles" href="{% static 'css/pages/home_map_fx.css' %}" />{% endif %}
-<link rel="stylesheet" href="{% static 'css/components/mappy_home.css' %}" />
-{% if home_specialists.mode == "featured" %}<link rel="stylesheet" href="{% static 'css/pages/home_specialists_featured.css' %}" />{% elif home_specialists %}<link rel="stylesheet" href="{% static 'css/pages/home_specialists.css' %}" />{% endif %}
-<link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}" />
-<link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}" />
-<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}"></script></template>
-{% if hero_gallery_photos %}<link rel="stylesheet" href="{% static 'css/components/photo_stack.css' %}" />{% endif %}
-<link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}" />
-{% if hero_gallery_photos %}<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>{% endif %}
-{% if upcoming_events or home_map_events %}<link rel="stylesheet" href="{% static 'css/pages/afisha_home.css' %}" />{% elif map_places %}<link rel="stylesheet" href="{% static 'css/components/event_visuals.css' %}" />{% endif %}
-{% include "pages/includes/editorial_styles.html" %}
-<link rel="stylesheet"{% if map_places %} id="home-map-provider-styles"{% endif %} href="{% static 'css/pages/home_sections.css' %}" />
 {% if map_places %}
+<link rel="stylesheet" href="{% static 'css/pages/home_layout_map_bundle.css' %}" />
 <template data-scripts-near=".home-map-toolbar">
+<link rel="stylesheet" href="{% static 'css/pages/home_map_results.css' %}" data-section-optional>
 <script defer src="{% static 'js/map_tools.js' %}"></script>
 <script defer src="{% static 'js/home_map_bundle.js' %}"
   {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded&amp;auth_referrer_policy=origin"{% endif %}
@@ -56,7 +43,21 @@
   data-home-map-leaflet-js-integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"
   referrerpolicy="no-referrer"></script>
 </template>
+<link rel="stylesheet" id="home-map-base-styles" href="{% static 'css/pages/home_map_fx.css' %}" />
+{% else %}
+<link rel="stylesheet" href="{% static 'css/pages/home_layout_bundle.css' %}" />
 {% endif %}
+<link rel="stylesheet" href="{% static 'css/components/mappy_home.css' %}" />
+{% if home_specialists.mode == "featured" %}<link rel="stylesheet" href="{% static 'css/pages/home_specialists_featured.css' %}" />{% elif home_specialists %}<link rel="stylesheet" href="{% static 'css/pages/home_specialists.css' %}" />{% endif %}
+<link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}" />
+<link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}" />
+<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}"></script></template>
+{% if hero_gallery_photos %}<link rel="stylesheet" href="{% static 'css/components/photo_stack.css' %}" />{% endif %}
+<link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}" />
+{% if hero_gallery_photos %}<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>{% endif %}
+{% if upcoming_events or home_map_events %}<link rel="stylesheet" href="{% static 'css/pages/afisha_home.css' %}" />{% elif map_places %}<link rel="stylesheet" href="{% static 'css/components/event_visuals.css' %}" />{% endif %}
+{% include "pages/includes/editorial_styles.html" %}
+<link rel="stylesheet"{% if map_places %} id="home-map-provider-styles"{% endif %} href="{% static 'css/pages/home_sections.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}" /></noscript>
 <template data-scripts-near="#how-it-works, #add-place"><link rel="stylesheet" href="{% static 'css/pages/home_scene_details.css' %}"></template>

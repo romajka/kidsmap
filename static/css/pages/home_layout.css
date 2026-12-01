@@ -392,3 +392,31 @@ body.page-home .home-hero-copy > .home-hero-search-area {
 }
 
 body.page-home .home-specialists { order: 3; min-width: 0; }
+
+:root {
+  --home-green: #136f38;
+  --home-ink: #143c2d;
+  --home-muted: #587166;
+  --home-line: #d8e6dc;
+  --home-paper: #f5f8f2;
+}
+
+body.page-home .home-hero-map-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  margin-block-start: 12px;
+  padding: 8px 16px;
+  border: 1px solid var(--brand-celadon);
+  border-radius: var(--radius-md, 12px);
+  background: var(--tint-turf-050);
+  color: var(--home-green);
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+}
+body.page-home .home-hero-map-link:hover { border-color: var(--home-green); }
+.home-hero-map-link .material-symbols-rounded { font-size: 20px; }

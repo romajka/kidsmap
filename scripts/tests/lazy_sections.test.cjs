@@ -69,3 +69,21 @@ test('search styles stay inert until requested, share the load, and retry in the
     assert.equal(retried, window.KidsMapLoadSearchStyles());
   } finally { window.close(); }
 });
+
+test('a missing optional section stylesheet does not block its script', async () => {
+  const dom = new JSDOM('<head><template data-scripts-near="#map">' +
+    '<link rel="stylesheet" href="/map-results.css" data-section-optional>' +
+    '<script src="/map.js"></script></template><link rel="stylesheet" href="/later.css"></head>' +
+    '<body><section id="map"></section></body>', {runScripts: 'outside-only'});
+  const {window} = dom;
+  try {
+    window.eval(fs.readFileSync('static/js/lazy_sections.js', 'utf8'));
+    const stylesheet = () => window.document.head.querySelector('link[href="/map-results.css"]');
+    assert.equal(stylesheet()?.nextElementSibling.getAttribute('href'), '/later.css');
+    assert.equal(window.document.head.querySelector('script'), null);
+    stylesheet().dispatchEvent(new window.Event('error'));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(stylesheet(), null);
+    assert.equal(window.document.head.querySelector('script')?.getAttribute('src'), '/map.js');
+  } finally { window.close(); }
+});

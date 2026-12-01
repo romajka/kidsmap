@@ -42,7 +42,11 @@
       pending = true;
       try {
         while (sources.length) {
-          await loadAsset(sources[0]);
+          const source = sources[0];
+          const optionalStyle = source.matches("link[data-section-optional]");
+          await loadAsset(source, optionalStyle ? group : undefined).catch(error => {
+            if (!optionalStyle) throw error;
+          });
           sources.shift();
         }
         observer?.disconnect();
