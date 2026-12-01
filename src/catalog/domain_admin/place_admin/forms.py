@@ -277,7 +277,12 @@ class PlaceAdminForm(PublicLinksFormMixin, ContactPhoneFormMixin, PlaceScheduleE
         )
         if (is_active or status == status_published) and not skips_publish_validation:
             if not readiness.is_ready:
-                if was_published and not any(issue.code == 'coordinates' for issue in readiness.issues):
+                from catalog.services.place_schedule import SCHEDULE_TEXT_FIELDS
+                needs_schedule_correction = (
+                    any(issue.quality_code == 'ticket_calendar_schedule' for issue in readiness.issues)
+                    and any(field in self.changed_data for field in SCHEDULE_TEXT_FIELDS)
+                )
+                if was_published and not needs_schedule_correction and not any(issue.code == 'coordinates' for issue in readiness.issues):
                     # Compatibility never applies to a new card, a draft or a
                     # card that was taken off the site: those need a full 12/12.
                     self.place_readiness_compatibility = True

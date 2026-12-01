@@ -1,5 +1,6 @@
 """Unknown hours must not become an explicitly closed week."""
 import json
+from datetime import time
 
 from django import forms
 from django.contrib.auth import get_user_model
@@ -7,7 +8,7 @@ from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 
 from catalog.forms import PlaceScheduleEditorFormMixin
-from catalog.models import Place
+from catalog.models import Place, PlaceScheduleDay, PlaceScheduleInterval
 from catalog.services.place_readiness import readiness_data_from_place
 from catalog.services.place_schedule import (
     build_open_status, build_public_schedule_summary, parse_schedule_payload,
@@ -96,6 +97,12 @@ class UnknownScheduleTests(TestCase):
         payload = build_place_seo_payload(self.place, request, "az")
         self.assertNotIn("openingHoursSpecification", json.dumps(payload))
         self.assertEqual(build_open_status(self.place, "az"), {})
+
+    def test_legacy_zero_length_interval_is_not_ready(self):
+        day = PlaceScheduleDay.objects.create(place=self.place, weekday="mon", is_closed=False)
+        PlaceScheduleInterval.objects.create(schedule_day=day, start_time=time(10), end_time=time(10))
+        self.assertFalse(readiness_data_from_place(self.place).schedule_has_structured)
+        self.assertEqual(build_public_schedule_summary(self.place, "en"), "")
 
     def test_partial_week_preserves_existing_missing_days_closed_contract(self):
         sync_place_schedule(self.place, [{"weekday": "mon", "is_closed": False,

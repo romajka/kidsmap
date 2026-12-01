@@ -206,3 +206,33 @@ test('instruction examples cover installment, mandatory fees and every price kin
     for (const kind of ['exact', 'from', 'range', 'free', 'on_request']) assert(plans.some(p => p.price_kind === kind), kind);
   } finally { m.close(); }
 });
+
+test('all place prompts distinguish venue hours from ticket calendars', async () => {
+  const m = await mount();
+  try {
+    for (const mode of ['search', 'json', 'update']) {
+      m.mode(mode);
+      assert.match(m.input().value, /график посещения конкретного филиала/);
+      assert.match(m.input().value, /Календарь продажи билетов подтверждает сеансы/);
+      assert.match(m.input().value, /Часы закрытия, последний вход, кассу и начало сеанса/);
+      assert.match(m.input().value, /Google Maps, Яндекс Карты и Waze/);
+      assert.match(m.input().value, /поисковая сводка/);
+      assert.match(m.input().value, /оставь в редакционной заметке/);
+      assert.match(m.input().value, /смени запрос или тип источника/);
+      assert.match(m.input().value, /поиск по карте от района или метро/);
+    }
+    for (const mode of ['json', 'update']) {
+      m.mode(mode);
+      assert.match(m.input().value, /Рабочие часы вводятся без обязательной ссылки/);
+      assert.match(m.input().value, /сохраните черновик и откройте его заново/i);
+      assert.match(m.input().value, /гостевую карточку на AZ, RU и EN/);
+      assert.match(m.input().value, /опубликуй готовые карточки в рамках разрешения без повторного подтверждения/);
+      assert.match(m.input().value, /обложку и разные кадры/);
+      assert.match(m.input().value, /Редактор KidsMap разрешил использовать кадры из публичных источников/);
+      assert.match(m.input().value, /ограничения автора/);
+      assert.match(m.input().value, /кропы и миниатюры/);
+      assert.match(m.input().value, /Технические URL храни в editor_review.sources/);
+      assert.match(m.input().value, /«Оригинал фото» или «Лицензия»/);
+    }
+  } finally { m.close(); }
+});

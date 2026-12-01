@@ -114,6 +114,23 @@ class PublicScheduleMomentTests(SimpleTestCase):
     def test_day_off_still_says_closed_today(self):
         self.assertEqual(self.status(16, closed=True)['label'], 'Сегодня закрыто')
 
+    def test_legacy_overnight_hours_carry_into_the_following_day(self):
+        place = SimpleNamespace(schedule_mode="regular", has_structured_schedule=True)
+        days = [
+            {"weekday": "wed", "is_closed": True, "is_24_hours": False, "intervals": []},
+            {"weekday": "tue", "is_closed": False, "is_24_hours": False,
+             "intervals": [{"start": "22:00", "end": "02:00"}]},
+        ]
+        with patch("catalog.services.place_schedule.serialize_place_schedule", return_value=days), \
+                patch("catalog.services.place_schedule._today_weekday_key", return_value="wed"), \
+                patch("catalog.services.place_schedule.timezone.localtime") as localtime:
+            localtime.return_value = datetime(2026, 11, 4, 1, tzinfo=ZoneInfo("Asia/Baku"))
+            self.assertEqual(build_open_status(place, "en"), {
+                "label": "Open now", "is_open": True, "time": "00:00–02:00",
+            })
+            localtime.return_value = datetime(2026, 11, 4, 3, tzinfo=ZoneInfo("Asia/Baku"))
+            self.assertEqual(build_open_status(place, "en")["label"], "Closed now")
+
     def test_current_time_labels_in_all_languages(self):
         self.assertEqual(self.status(14, 'en')['label'], 'Closed now')
         self.assertEqual(self.status(16, 'az')['label'], 'Hazırda açıqdır')

@@ -102,6 +102,39 @@ class PlaceReadinessRulesTests(TestCase):
                 # "Always open", "By events", "By appointment", "Variable" satisfy schedule readiness.
                 self.assertTrue(evaluate_place_readiness(place).is_ready)
 
+    def test_ticket_calendar_cannot_publish_a_museum_as_a_variable_schedule(self):
+        from django.contrib.auth import get_user_model
+        from django.core.exceptions import ValidationError
+        from catalog.services import publication
+
+        staff = get_user_model().objects.create_superuser(username="schedule-review")
+        examples = (
+            ("az", "iTicket təqvimində 1–31 dekabr hər gün 09:00–17:30 seansları var."),
+            ("ru", "В календаре iTicket с 1 по 31 декабря есть сеансы с 09:00 до 17:30."),
+            ("en", "iTicket lists daily sessions from 09:00 to 17:30."),
+            ("az", "Bilet satışı təqvimində 16:30 seansı göstərilir."),
+            ("ru", "В календаре продажи билетов указан сеанс на 16:30."),
+            ("en", "The booking calendar shows a session at 16:30."),
+        )
+        for lang, note in examples:
+            with self.subTest(lang=lang, note=note):
+                place = create_ready_place(
+                    with_schedule_days=False, schedule="", schedule_mode="variable",
+                    status=Place.STATUS_DRAFT, **{f"schedule_note_{lang}": note},
+                )
+                self.assertFalse(evaluate_place_readiness(place).is_ready)
+                with self.assertRaises(ValidationError):
+                    publication.publish(actor=staff, place_id=place.pk, expected_version=place.content_version)
+                place.refresh_from_db()
+                self.assertEqual(place.status, Place.STATUS_DRAFT)
+                self.assertEqual(getattr(place, f"schedule_note_{lang}"), note)
+
+    def test_a_booking_instruction_can_accompany_an_independent_schedule(self):
+        place = create_ready_place(
+            schedule_note_en="Last admission is at 17:30. Book a session through iTicket.",
+        )
+        self.assertTrue(evaluate_place_readiness(place).is_ready)
+
     def test_custom_price_badge_does_not_satisfy_price_requirement_in_tariffs_mode(self):
         for badge_text in ("Бесплатно", "Вход бесплатный", "Цена зависит от мероприятия"):
             with self.subTest(badge=badge_text):

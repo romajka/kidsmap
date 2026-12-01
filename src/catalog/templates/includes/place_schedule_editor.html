@@ -36,18 +36,15 @@
     </div>
 
     <div class="km-schedule-editor__mode">
-      <label for="{{ form.schedule_mode.id_for_label }}" class="km-schedule-editor__mode-label">
+      <label id="{{ editor_id }}-mode-label" for="{{ form.schedule_mode.id_for_label }}" class="km-schedule-editor__mode-label">
         {% if CURRENT_LANGUAGE == "az" %}Cədvəl növü{% elif CURRENT_LANGUAGE == "en" %}Schedule type{% else %}Тип расписания{% endif %}
       </label>
       {{ form.schedule_mode }}
       {{ form.schedule_mode.errors }}
-      <p class="km-schedule-editor__mode-help">
-        {% if CURRENT_LANGUAGE == "az" %}Teatrlar və tədbir məkanları üçün «Tədbirlərə görə» seçin.{% elif CURRENT_LANGUAGE == "en" %}For theatres and event venues, choose “By events”.{% else %}Для театров и событийных площадок выберите «По мероприятиям».{% endif %}
-      </p>
     </div>
 
     <div data-km-editor-field data-km-schedule-validation data-km-validation-name="structured_schedule" tabindex="-1" aria-label="{% if CURRENT_LANGUAGE == 'az' %}İş qrafiki{% elif CURRENT_LANGUAGE == 'en' %}Opening hours{% else %}Расписание работы{% endif %}"></div>
-    <div class="km-schedule-editor__mode-summary" data-km-schedule-mode-summary hidden></div>
+    <div class="km-schedule-editor__mode-summary" id="{{ editor_id }}-mode-help" data-km-schedule-mode-summary data-km-schedule-mode-help role="status" hidden></div>
 
     <div class="km-schedule-editor__events-action" data-km-schedule-events-action hidden>
       <div>
@@ -63,17 +60,6 @@
       {% else %}
         <span>{% if CURRENT_LANGUAGE == "az" %}Əvvəlcə məkanı qaralama kimi yadda saxlayın.{% elif CURRENT_LANGUAGE == "en" %}Save the place as a draft first.{% else %}Сначала сохраните карточку как черновик.{% endif %}</span>
       {% endif %}
-    </div>
-
-    <div class="km-schedule-editor__mode-notes" data-km-schedule-mode-notes hidden>
-      <p class="km-schedule-editor__mode-help">
-        {% if CURRENT_LANGUAGE == "az" %}Lazım olduqda ziyarətçiyə qısa izah əlavə edin.{% elif CURRENT_LANGUAGE == "en" %}Add a short clarification for visitors if needed.{% else %}При необходимости добавьте короткое пояснение для посетителя.{% endif %}
-      </p>
-      <div class="km-schedule-editor__note-grid">
-        <div>{{ form.schedule_note_az.label_tag }}{{ form.schedule_note_az }}{{ form.schedule_note_az.errors }}</div>
-        <div>{{ form.schedule_note_ru.label_tag }}{{ form.schedule_note_ru }}{{ form.schedule_note_ru.errors }}</div>
-        <div>{{ form.schedule_note_en.label_tag }}{{ form.schedule_note_en }}{{ form.schedule_note_en.errors }}</div>
-      </div>
     </div>
 
     <div data-km-schedule-regular>
@@ -245,6 +231,18 @@
       <div class="km-schedule-editor__preview-body" data-km-schedule-preview></div>
     </div>
     </div>
+
+    <details class="km-schedule-editor__mode-notes" data-km-schedule-mode-notes{% if form.schedule_note_az.errors or form.schedule_note_ru.errors or form.schedule_note_en.errors %} open{% endif %} hidden>
+      <summary>{% if CURRENT_LANGUAGE == "az" %}Ziyarət şərtləri{% elif CURRENT_LANGUAGE == "en" %}Visiting conditions{% else %}Условия посещения{% endif %}</summary>
+      <p class="km-schedule-editor__mode-help">
+        {% if CURRENT_LANGUAGE == "az" %}Məsələn, son giriş vaxtı, bayram günlərində dəyişiklik və ya cari qrafiki haradan öyrənmək olar.{% elif CURRENT_LANGUAGE == "en" %}For example, last admission, holiday exceptions or where to check the current hours.{% else %}Укажите дополнительные условия, например время последнего входа, праздничные исключения или где уточнить актуальный график.{% endif %}
+      </p>
+      <div class="km-schedule-editor__note-grid">
+        <div>{{ form.schedule_note_az.label_tag }}{{ form.schedule_note_az }}{{ form.schedule_note_az.errors }}</div>
+        <div>{{ form.schedule_note_ru.label_tag }}{{ form.schedule_note_ru }}{{ form.schedule_note_ru.errors }}</div>
+        <div>{{ form.schedule_note_en.label_tag }}{{ form.schedule_note_en }}{{ form.schedule_note_en.errors }}</div>
+      </div>
+    </details>
 
     <div class="km-schedule-editor__toast" data-km-schedule-toast hidden></div>
 

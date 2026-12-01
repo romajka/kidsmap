@@ -1,11 +1,13 @@
 """Public regressions for locale fallback, place type and free guide selection."""
 import json
 import re
+from datetime import time
 
 from django.test import TestCase, override_settings
+from django.utils import timezone
 from django.utils.translation import override
 
-from catalog.models import Place, PricingPlan
+from catalog.models import Place, PlaceScheduleDay, PlaceScheduleInterval, PricingPlan
 from catalog.testcases.utils import create_quality_place
 
 
@@ -131,6 +133,212 @@ class PublicTemplateBugTests(TestCase):
         self.assertEqual(len(ids), 4)
         self.assertEqual(set(ids), {str(p.pk) for p in places})
         self.assertNotIn('data-rail-copy', rail)
+
+
+    def test_variable_schedule_is_visible_in_the_poster_and_its_note_appears_once(self):
+        note = 'Confirm museum admission hours before visiting.'
+        place = create_quality_place(schedule='', schedule_mode='variable', schedule_note_en=note)
+        with override('en'):
+            response = self.client.get(place.get_absolute_url())
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        poster = html.split('<header class="place-poster', 1)[1].split('</header>', 1)[0]
+        schedule = html.split('<section id="schedule"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('Hours to be confirmed', poster)
+        self.assertIn('href="#schedule"', poster)
+        self.assertNotIn('place-ticket__open', poster)
+        self.assertEqual(schedule.count(note), 1)
+        schema = json.loads(response.context['place_schema_json'])
+        self.assertNotIn('openingHoursSpecification', schema)
+
+    def test_old_ticket_calendar_is_not_displayed_as_place_hours(self):
+        note = "iTicket lists daily sessions from 09:00 to 17:30."
+        place = create_quality_place(schedule="", schedule_mode="variable", schedule_note_en=note)
+        with override("en"):
+            response = self.client.get(place.get_absolute_url())
+        self.assertNotContains(response, "Hours to be confirmed")
+        self.assertNotContains(response, "09:00")
+        self.assertNotContains(response, "17:30")
+        self.assertNotContains(response, 'id="schedule"')
+        self.assertNotContains(response, 'href="#schedule"')
+
+    def test_empty_public_facts_do_not_leave_sections_or_links(self):
+        place = create_quality_place(
+            schedule="  ", schedule_note_en=" ", price_from=None, price_to=None,
+            address=" ", district="", lat=None, lng=None, phone1="", age_from=None, age_to=None,
+            extra_conditions_en=" ", additional_info_en="seed: internal workflow label",
+        )
+        with override("en"):
+            response = self.client.get(place.get_absolute_url())
+        self.assertContains(response, "Share with parents")
+        for marker in (
+            'id="schedule"', 'href="#schedule"', 'id="pricing"', 'href="#pricing"',
+            'id="map"', '<a href="#map"', 'Hours to be confirmed', 'Price on request',
+            'class="place-ticket"', 'class="detail-decision__title">Contacts',
+            'class="detail-decision__cta-row"', 'internal workflow label',
+        ):
+            self.assertNotContains(response, marker)
+
+    def test_schedule_only_and_photo_credits_do_not_invent_a_price(self):
+        place = create_quality_place(
+            schedule="Friday 11:00–16:00", price_from=None, price_to=None,
+            additional_info_en="Photo: Synthetic photographer, CC BY 4.0.",
+        )
+        with override("en"):
+            response = self.client.get(place.get_absolute_url())
+        self.assertContains(response, 'id="schedule"')
+        self.assertContains(response, 'href="#schedule"')
+        self.assertContains(response, 'Synthetic photographer', count=1)
+        self.assertNotContains(response, 'id="pricing"')
+        self.assertNotContains(response, 'Price on request')
+
+    def test_legacy_description_keeps_photo_sources_as_short_attribution_links(self):
+        first = "https://commons.wikimedia.org/wiki/File:Castle_(2013).jpg"
+        second = "https://commons.wikimedia.org/wiki/File:Main_gate.jpg"
+        licence = "https://creativecommons.org/publicdomain/zero/1.0/"
+        research = "https://example.org/report?internal=1"
+        visit = "https://example.org/visit"
+        place = create_quality_place(
+            category="museums-culture",
+            description_az=(
+                "Qəsrin divarlarını və həyətdəki eksponatları görə bilərsiniz. "
+                f"Ziyarət qaydaları {visit}.\n\n"
+                f"Fotoşəkillər: En Merker, CC0 1.0. Qəsrin görünüşü: {first}\n"
+                f"· Əsas qala qapısı:\n{second}\n"
+                f"Lisenziya: {licence}\n\n"
+                f"Mənbə: {research}"
+            ),
+            extra_conditions_az=f"Ekspozisiyaya giriş ödənişlidir. {research}",
+            schedule_mode="by_appointment",
+            schedule_note_az=f"Zənglə qeydiyyatdan keçin. {research}",
+            public_links=[{"label": "Ziyarət qaydaları", "url": visit}],
+        )
+        with override("az"):
+            response = self.client.get(place.get_absolute_url())
+        html = response.content.decode()
+        poster = html.split('<header class="place-poster', 1)[1].split("</header>", 1)[0]
+        self.assertIn("həyətdəki eksponatları", poster)
+        self.assertNotIn("En Merker", poster)
+        self.assertNotIn(visit, poster)
+        self.assertNotContains(response, research)
+        self.assertContains(response, "Ekspozisiyaya giriş ödənişlidir")
+        self.assertContains(response, "Zənglə qeydiyyatdan keçin")
+        credits = html.split('<details class="detail-photo-credits">', 1)[1].split("</details>", 1)[0]
+        self.assertIn("En Merker", credits)
+        self.assertIn("Əsas qala qapısı", credits)
+        for url, label in ((first, "Orijinal foto"), (second, "Orijinal foto"), (licence, "Lisenziya")):
+            self.assertRegex(credits, rf'href="{re.escape(url)}"[^>]*>\s*{label}\s*</a>')
+            self.assertNotIn(f">{url}</a>", credits)
+        self.assertIn('href="' + visit + '"', html)
+        schema = json.loads(response.context["place_schema_json"])
+        self.assertNotIn("Wikimedia", schema["description"])
+        self.assertNotIn(first, schema["description"])
+        self.assertNotIn(visit, schema["description"])
+
+    def test_incomplete_legacy_week_shows_only_valid_stored_days(self):
+        place = create_quality_place(schedule="")
+        for weekday in ("mon", "tue", "wed", "thu"):
+            day = PlaceScheduleDay.objects.create(place=place, weekday=weekday, is_closed=False)
+            if weekday != "tue":
+                PlaceScheduleInterval.objects.create(
+                    schedule_day=day, start_time=time(11), end_time=time(17 if weekday != "thu" else 11),
+                )
+        with override("en"):
+            response = self.client.get(place.get_absolute_url())
+        self.assertContains(response, 'title="Monday"')
+        self.assertContains(response, 'title="Wednesday"')
+        for label in ("Tuesday", "Thursday", "Friday", "Saturday", "Sunday"):
+            self.assertNotContains(response, f'title="{label}"')
+        self.assertNotContains(response, 'Monday–Wednesday')
+        self.assertEqual(
+            [row["days"] for row in response.context["pricing_summary"]["schedule_rows"]],
+            ["Monday", "Wednesday"],
+        )
+        schema = json.loads(response.context["place_schema_json"])
+        self.assertEqual(
+            [(row["dayOfWeek"][0].rsplit("/", 1)[1], row["opens"], row["closes"])
+             for row in schema["openingHoursSpecification"]],
+            [("Monday", "11:00", "17:00"), ("Wednesday", "11:00", "17:00")],
+        )
+
+    def test_events_mode_without_public_sessions_omits_the_schedule(self):
+        place = create_quality_place(schedule_mode="events")
+        with override("en"):
+            response = self.client.get(place.get_absolute_url())
+        self.assertNotContains(response, 'id="schedule"')
+        self.assertNotContains(response, 'href="#schedule"')
+        self.assertNotContains(response, 'No upcoming events have been added yet.')
+
+    def test_closed_place_omits_previous_schedule_and_prices(self):
+        place = create_quality_place(with_schedule_days=True, with_pricing_plan=True)
+        Place.objects.filter(pk=place.pk).update(
+            operating_state="closed", operating_state_approved_at=timezone.now(),
+        )
+        with override("en"):
+            response = self.client.get(place.get_absolute_url())
+        self.assertContains(response, 'data-operating-state="closed"')
+        for marker in ('id="schedule"', 'href="#schedule"', 'id="pricing"', 'href="#pricing"'):
+            self.assertNotContains(response, marker)
+        schema = json.loads(response.context["place_schema_json"])
+        self.assertNotIn("openingHoursSpecification", schema)
+
+    def test_legacy_schedule_does_not_duplicate_an_identical_note(self):
+        note = 'Visit arrangements depend on the programme.'
+        place = create_quality_place(schedule=note, schedule_note_en=note)
+        with override('en'):
+            response = self.client.get(place.get_absolute_url())
+        html = response.content.decode()
+        schedule = html.split('<section id="schedule"', 1)[1].split('</section>', 1)[0]
+        self.assertEqual(schedule.count(note), 1)
+
+    def test_legacy_text_schedule_has_a_link_in_the_poster(self):
+        place = create_quality_place(schedule='Please check the venue timetable.')
+        with override('en'):
+            response = self.client.get(place.get_absolute_url())
+        poster = response.content.decode().split('<header class="place-poster', 1)[1].split('</header>', 1)[0]
+        self.assertIn('href="#schedule"', poster)
+        self.assertNotIn('place-ticket__open', poster)
+
+    def test_long_description_has_a_short_intro_and_full_text_below(self):
+        intro = 'Explore the stone courtyard and a medieval watchtower.'
+        detail = 'In the museum children can see finds from excavations and trace the route around the fortress. '
+        place = create_quality_place(description_en=intro + '\n\n' + detail * 4)
+        with override('en'):
+            response = self.client.get(place.get_absolute_url())
+        html = response.content.decode()
+        poster = html.split('<header class="place-poster', 1)[1].split('</header>', 1)[0]
+        self.assertIn(intro, poster)
+        self.assertNotIn(detail.strip(), poster)
+        about = html.split('<section id="about"', 1)[1].split('</section>', 1)[0]
+        self.assertNotIn(intro, about)
+        self.assertIn(detail.strip(), about)
+
+    def test_ticket_operator_is_not_used_as_the_venue_website(self):
+        ticket_url = 'https://iticket.az/en/events/tourism/demo-venue'
+        duplicate_venue_url = 'https://iticket.az/en/venues/demo-venue'
+        place = create_quality_place(
+            website=duplicate_venue_url,
+            public_links=[{'label': 'iTicket · Tickets', 'url': ticket_url}],
+        )
+        with override('en'):
+            response = self.client.get(place.get_absolute_url())
+        self.assertContains(response, f'href="{ticket_url}"', count=1)
+        self.assertNotContains(response, duplicate_venue_url)
+        place.website = ticket_url
+        place.public_links = []
+        place.save(update_fields=['website', 'public_links'])
+        with override('en'):
+            response = self.client.get(place.get_absolute_url())
+        self.assertContains(response, f'href="{ticket_url}"', count=1)
+        self.assertContains(response, 'data-place-public-link', count=1)
+        place.website = 'https://museum.example/visit/'
+        place.public_links = [{'label': 'iTicket · Tickets', 'url': ticket_url}]
+        place.save(update_fields=['website', 'public_links'])
+        with override('en'):
+            response = self.client.get(place.get_absolute_url())
+        html = response.content.decode()
+        self.assertIn('href="https://museum.example/visit/"', html)
+        self.assertLess(html.index('href="https://museum.example/visit/"'), html.index(f'href="{ticket_url}"'))
 
 
 class PlaceDetailCleanupTests(TestCase):

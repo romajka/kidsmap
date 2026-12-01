@@ -634,6 +634,10 @@
         var segmented = document.createElement("div");
         segmented.className = "km-pf-segmented";
         segmented.setAttribute("role", "group");
+        var modeLabel = qs(".km-schedule-editor__mode-label", scheduleEditor);
+        var modeHelp = qs("[data-km-schedule-mode-help]", scheduleEditor);
+        if (modeLabel && modeLabel.id) segmented.setAttribute("aria-labelledby", modeLabel.id);
+        if (modeHelp && modeHelp.id) segmented.setAttribute("aria-describedby", modeHelp.id);
         Array.prototype.forEach.call(modeSelect.options, function (option) {
           if (!option.value) return;
           var button = document.createElement("button");
@@ -661,7 +665,9 @@
 
         var paintSegmented = function () {
           qsa(".km-pf-segmented__item", segmented).forEach(function (button) {
-            button.classList.toggle("is-active", button.dataset.value === modeSelect.value);
+            var selected = button.dataset.value === modeSelect.value;
+            button.classList.toggle("is-active", selected);
+            button.setAttribute("aria-pressed", String(selected));
           });
         };
         paintSegmented();
