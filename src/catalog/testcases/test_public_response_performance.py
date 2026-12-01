@@ -1,6 +1,6 @@
 """Performance contracts for initial public page rendering."""
 import re
-from datetime import time
+from datetime import time, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,8 +10,9 @@ from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 
-from catalog.models import Place, PlaceScheduleDay, PlaceScheduleInterval, SiteSettings, Specialist
+from catalog.models import Event, Place, PlaceReview, PlaceScheduleDay, PlaceScheduleInterval, SiteSettings, Specialist
 from catalog.repositories.django_repositories import DjangoPlaceRepository
 from catalog.services.place_schedule import serialize_place_schedule
 from catalog.services.public_presentation import prepare_cards
@@ -275,7 +276,6 @@ class PublicResponsePerformanceTests(TestCase):
         for url, asset, unrelated in (
             (reverse("site_reviews"), list_styles, stylesheet),
             (reverse("place_reviews"), list_styles, stylesheet),
-            (self.place.get_absolute_url(), stylesheet, list_styles),
             (reverse("typed_reviews", args=["place", self.place.pk]), stylesheet, list_styles),
         ):
             with self.subTest(url=url):
@@ -287,8 +287,51 @@ class PublicResponsePerformanceTests(TestCase):
         review_lists = Path(finders.find(list_styles.decode().removeprefix("/static/"))).read_text(encoding="utf-8")
         self.assertIn(".review-form {", shared)
         self.assertIn(".review-form {", review_lists)
+        self.assertNotIn(".review-place-card {", shared)
+        self.assertIn(".review-place-card {", review_lists)
         self.assertNotIn(".site-reviews-hero {", shared)
         self.assertIn(".site-reviews-hero {", review_lists)
+
+    def test_place_detail_review_list_styles_require_published_reviews(self):
+        url = self.place.get_absolute_url()
+        legacy = "/static/css/pages/legacy_reviews.css"
+        official = "/static/css/components/official_reviews.css"
+        response = self.client.get(url)
+        self.assertNotContains(response, legacy)
+        self.assertNotContains(response, official)
+
+        PlaceReview.objects.create(place=self.place, rating=5, text="Хорошо", author_name="User")
+        response = self.client.get(url)
+        self.assertContains(response, "detail-reviews-list")
+        self.assertContains(response, legacy, count=1)
+        self.assertContains(response, official, count=1)
+        self.assertLess(
+            response.content.index(legacy.encode()), response.content.index(b"/static/css/pages/detail.css"),
+        )
+        self.assertLess(
+            response.content.index(b"/static/css/pages/detail_refresh.css"), response.content.index(official.encode()),
+        )
+
+    def test_place_detail_related_entity_styles_require_a_visible_section(self):
+        url = self.place.get_absolute_url()
+        related = "/static/css/pages/place_related.css"
+        self.assertNotContains(self.client.get(url), related)
+
+        SiteSettings.objects.filter(pk=self.cfg.pk).update(events_section_enabled=True)
+        start = timezone.now() + timedelta(days=2)
+        Event.objects.create(
+            name="Workshop", related_place=self.place, category_id=self.place.category_id, status=Event.STATUS_PUBLISHED,
+            start_datetime=start, end_datetime=start + timedelta(hours=2),
+        )
+        response = self.client.get(url)
+        self.assertContains(response, "detail-entity-card--event")
+        self.assertContains(response, related, count=1)
+        self.assertLess(
+            response.content.index(b"/static/css/pages/detail.css"), response.content.index(related.encode()),
+        )
+        self.assertLess(
+            response.content.index(related.encode()), response.content.index(b"/static/css/pages/detail_polish.css"),
+        )
 
     def test_place_detail_loads_shared_public_detail_styles_in_the_original_cascade(self):
         shared = "css/components/public_detail_shared.css"

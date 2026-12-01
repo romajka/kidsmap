@@ -15,13 +15,14 @@
 {% block phone_reveal_styles %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal_detail.css' %}">{% endblock %}
 {% block place_card_refinements %}{% if nearby_places %}{{ block.super }}{% endif %}{% endblock %}
 {% block place_card_styles %}{% if nearby_places %}{{ block.super }}{% endif %}{% endblock %}
-{% block site_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}" />{% endblock %}
+{% block site_styles %}{{ block.super }}{% if place_reviews %}<link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}" />{% endif %}{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/detail.css' %}" />
+  {% if place_specialists or place_events %}<link rel="stylesheet" href="{% static 'css/pages/place_related.css' %}" />{% endif %}
   <link rel="stylesheet" href="{% static 'css/components/public_detail_shared.css' %}" />
   <link rel="stylesheet" href="{% static 'css/pages/detail_polish.css' %}" />
   <link rel="stylesheet" href="{% static 'css/pages/detail_refresh.css' %}" />
-  <link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}">
+  {% if place_reviews %}<link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}">{% endif %}
   <link rel="stylesheet" href="{% static 'css/pages/place_tickets.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}">
   {% if nearby_places %}<link rel="stylesheet" href="{% static 'css/pages/place_nearby_symmetry.css' %}">{% endif %}
