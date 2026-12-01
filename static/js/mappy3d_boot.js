@@ -19,18 +19,20 @@
   }
   const lang = (document.documentElement.lang || 'az').slice(0, 2);
   const sleepCopy = {
-    ru: ['Маппи спит. Нажмите, чтобы разбудить.', 'Разбудить Маппи', 'Я проснулся! Поиграем?'],
-    az: ['Mappy yatır. Oyatmaq üçün toxunun.', 'Mappini oyat', 'Oyandım! Oynayaq?'],
-    en: ['Mappy is asleep. Tap to wake him.', 'Wake Mappy', 'I’m awake! Shall we play?'],
-  }[lang] || ['Mappy is asleep. Tap to wake him.', 'Wake Mappy', 'I’m awake! Shall we play?'];
+    ru: ['Маппи спит. Разбудим его?', 'Разбудить Маппи', 'Я проснулся! Поиграем?'],
+    az: ['Mappy yatır. Onu oyadaq?', 'Mappini oyat', 'Oyandım! Oynayaq?'],
+    en: ['Mappy is asleep. Shall we wake him?', 'Wake Mappy', 'I’m awake! Shall we play?'],
+  }[lang] || ['Mappy is asleep. Shall we wake him?', 'Wake Mappy', 'I’m awake! Shall we play?'];
   const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
   const bleedOf = (v) => { const n = (v || '').trim().split(/\s+/).map(Number); return n.length === 4 && n.every(Number.isFinite) ? { top: n[0], right: n[1], bottom: n[2], left: n[3] } : undefined; };
   let lib = null;
+  let webGL2;
 
   function mount(el) {
     if (el.dataset.mappy3dState) return;
     const box = el.getBoundingClientRect();
     if (box.width < (Number(el.dataset.minSize) || 90)) return;          // too small: keep the picture
+    if (!(webGL2 ??= hasWebGL2())) return;
     el.dataset.mappy3dState = 'loading';
     (lib ||= import(MODULE)).then(({ mountMappy }) => {
       const helper = el.closest('[data-mappy-helper]');
@@ -99,24 +101,18 @@
       if (e.isIntersecting) { io.unobserve(e.target); idle(() => mountIfSupported(e.target)); }
     }), { rootMargin: '200px 0px' });
     boxes.forEach((el) => {
-      if (el.hasAttribute('data-mappy3d-on-interaction')) {
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        function activate() {
-          el.removeEventListener('click', activate);
-          el.removeEventListener('pointerenter', warmOnHover);
-          mountIfSupported(el);
-        }
-        function warmOnHover(event) {
-          if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
-          idle(() => {
-            if (el.matches(':hover') && !reducedMotion.matches) activate();
-          });
-        }
-        el.addEventListener('click', activate);
-        el.addEventListener('pointerenter', warmOnHover);
-      } else {
+      if (!el.closest('[data-mappy-helper]')) {
         io.observe(el);
+        return;
       }
+
+      // Paint the immediate picture response before asking for the 3D runtime.
+      const activate = () => {
+        el.dataset.mappyActivated = 'true';
+        requestAnimationFrame(() => setTimeout(() => mountIfSupported(el), 0));
+      };
+      if (el.dataset.mappyActivated) activate();
+      else el.addEventListener('click', activate, { once: true });
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

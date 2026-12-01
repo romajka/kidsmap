@@ -1813,6 +1813,22 @@ html.km-suggest-open:has(dialog.km-suggest[open]) { overflow: hidden; }
 .km-ev-time[aria-current="true"] { background: var(--ev-green); color: #fff; border-color: var(--ev-green); }
 @media (pointer: coarse) { .km-ev-time { min-height: 44px; min-width: 60px; } }
 
+.km-ev-time-control,
+.km-ev-time-toggle .material-symbols-rounded,
+.km-ev-time-toggle[aria-expanded="true"] .km-ev-time-count {
+  display: none;
+}
+
+.km-ev-time-toggle {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.km-ev-time-toggle[aria-expanded="true"] .material-symbols-rounded {
+  display: inline-block;
+  font-size: 1.2rem;
+}
+
 /* ─── phone: compact rows instead of tall cards ─────────── */
 @media (max-width: 600px) {
   .km-ev-grid.events-list-v2 { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 10px; align-items: start; }
@@ -1857,6 +1873,14 @@ html.km-suggest-open:has(dialog.km-suggest[open]) { overflow: hidden; }
   .km-ev-card__place .material-symbols-rounded { font-size: 0.9rem; }
   .km-ev-card__age { display: block; grid-row: 4; justify-self: start; margin: 0 0 6px; padding: 2px 8px; border-radius: 999px; background: var(--ev-mint); color: var(--ev-deep); font-size: 12px; font-weight: 800; }
   .km-ev-card__times { grid-row: 5; align-self: start; gap: 5px; margin: 0 0 8px; }
+  .km-showtimes-ready .km-ev-card--many-times .km-ev-card__times { gap: 4px; }
+  .km-showtimes-ready .km-ev-card--many-times .km-ev-time {
+    min-width: 44px;
+    padding-inline: 4px;
+    font-size: .78rem;
+  }
+  .km-showtimes-ready .km-ev-time-control { display: list-item; }
+  .km-showtimes-ready .km-ev-card__times:not(.is-expanded) > [data-event-time-extra] { display: none; }
   .km-ev-card__foot:has(> *) {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px;
     grid-column: 1 / -1; grid-row: 7;

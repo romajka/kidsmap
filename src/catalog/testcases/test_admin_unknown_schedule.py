@@ -7,7 +7,7 @@ from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 
 from catalog.forms import PlaceScheduleEditorFormMixin
-from catalog.models import Place
+from catalog.models import Category, Place
 from catalog.services.place_readiness import readiness_data_from_place
 from catalog.services.place_schedule import (
     build_open_status, build_public_schedule_summary, parse_schedule_payload,
@@ -37,6 +37,7 @@ class UnknownScheduleParsingTests(SimpleTestCase):
 
 class UnknownScheduleTests(TestCase):
     def setUp(self):
+        Category.objects.get_or_create(code="EDU", defaults={"name": "Education"})
         self.place = Place.objects.create(
             name="Schedule fixture", name_az="Schedule fixture", category="EDU",
             is_active=False, status=Place.STATUS_DRAFT,
@@ -87,7 +88,7 @@ class UnknownScheduleTests(TestCase):
         sync_place_schedule(self.place, [{"weekday": "mon", "is_closed": True}])
         closed = self.client.get(url)
         self.assertEqual(closed.status_code, 200)
-        self.assertEqual(len(closed.json()["schedule_days"]), 7)
+        self.assertEqual(len(closed.json()["schedule_days"]), 1)
         self.assertTrue(all(day["is_closed"] for day in closed.json()["schedule_days"]))
 
     def test_unknown_hours_are_not_ready_or_advertised_in_schema(self):
@@ -97,10 +98,13 @@ class UnknownScheduleTests(TestCase):
         self.assertNotIn("openingHoursSpecification", json.dumps(payload))
         self.assertEqual(build_open_status(self.place, "az"), {})
 
-    def test_partial_week_preserves_existing_missing_days_closed_contract(self):
+    def test_partial_week_remains_incomplete_and_keeps_unknown_days_unset(self):
         sync_place_schedule(self.place, [{"weekday": "mon", "is_closed": False,
                                          "intervals": [{"start": "09:00", "end": "18:00"}]}])
         days = serialize_place_schedule(self.place)
-        self.assertEqual(len(days), 7)
+        self.assertEqual(len(days), 1)
         self.assertEqual(days[0]["intervals"], [{"start": "09:00", "end": "18:00"}])
-        self.assertTrue(all(day["is_closed"] for day in days[1:]))
+        self.assertFalse(readiness_data_from_place(self.place).schedule_has_structured)
+        form = ScheduleForm(instance=self.place)
+        self.assertFalse(form.schedule_editor_days[0]["is_unknown"])
+        self.assertTrue(all(day["is_unknown"] for day in form.schedule_editor_days[1:]))

@@ -6,7 +6,7 @@
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block structured_data %}{% if events_breadcrumbs_json %}<script type="application/ld+json">{{ events_breadcrumbs_json|safe }}</script>{% endif %}{% for schema in afisha_schemas %}<script type="application/ld+json">{{ schema|safe }}</script>{% endfor %}{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/events_landing.css' %}?v=20261130_filter_layout"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_calendar_status"><link rel="stylesheet" href="{% static 'css/pages/afisha-collections.css' %}?v=20261125_collections">{% include "pages/includes/editorial_styles.html" %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/events_landing.css' %}?v=20261130_filter_layout"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_showtimes"><link rel="stylesheet" href="{% static 'css/pages/afisha-collections.css' %}?v=20261125_collections">{% include "pages/includes/editorial_styles.html" %}
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 {% block content %}
@@ -283,4 +283,4 @@
 </div>
 {% include 'catalog/includes/event_suggest_dialog.html' %}
 {% endblock %}
-{% block extra_body %}<script src="{% static 'js/events_filters.js' %}?v=20261026" defer></script><script src="{% static 'js/event_timer.js' %}?v=20261123_budget" defer></script><script src="{% static 'js/events_calendar.js' %}?v=20261130_loading" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script>{% endblock %}
+{% block extra_body %}<script src="{% static 'js/events_filters.js' %}?v=20261026" defer></script><script src="{% static 'js/event_timer.js' %}?v=20261130_showtimes" defer></script><script src="{% static 'js/events_calendar.js' %}?v=20261130_loading" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script>{% endblock %}

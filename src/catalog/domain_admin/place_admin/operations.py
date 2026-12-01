@@ -252,7 +252,7 @@ class PlaceAdminOperationsMixin:
         ).exists():
             return PlaceGeocodingResult(updated=False, reason="location_unresolved", point=point)
         candidate.lat, candidate.lng = point.lat, point.lng
-        candidate.city, candidate.district = location.city_key, location.district_key
+        candidate.city, candidate.district = location.city_key, location.place_district
         # Any pending exception was confirmed for the previous point.
         if hasattr(candidate, "_location_override_request"):
             del candidate._location_override_request
@@ -293,7 +293,9 @@ class PlaceAdminOperationsMixin:
         from django.shortcuts import get_object_or_404
         from catalog.services.admin_place_preview import build_place_preview
         from catalog.services.admin_site_preview import render_site_preview
-        obj = get_object_or_404(self.get_queryset(request), pk=object_id)
+        # Public visibility may initialize global settings. The private
+        # preview reads a saved copy without needing that annotation.
+        obj = get_object_or_404(self.get_queryset(request, include_public_visibility=False), pk=object_id)
         concrete_admin = self.admin_site._registry[Place]
         if not concrete_admin.has_view_or_change_permission(request, obj):
             raise PermissionDenied
@@ -534,6 +536,20 @@ class PlaceAdminOperationsMixin:
                 if (isinstance(supplied_candidate, bool) or not isinstance(supplied_candidate, int)
                         or supplied_candidate != (revision.version if revision else 0)):
                     return JsonResponse({"ok": False, "error": str(_("Рабочая версия карточки изменилась. Получите свежий экспорт."))}, status=409)
+        # A JSON patch may omit both coordinates or explicitly clear both. A
+        # single imported value would otherwise be paired with the old pin.
+        lat = next((payload[key] for key in ("lat", "latitude", "широта") if payload.get(key) is not None), None)
+        lng = next((payload[key] for key in ("lng", "longitude", "долгота") if payload.get(key) is not None), None)
+        if (lat, lng) not in ((None, None), ("", "")):
+            from catalog.services.district_geometry import resolve_location
+            from catalog.services.location_assignment import OUTSIDE_COUNTRY_MESSAGE
+
+            location = resolve_location(lat, lng)
+            if location.status == "invalid_coordinates":
+                return JsonResponse({"ok": False, "error": str(_("Укажите корректные широту и долготу."))}, status=400)
+            if location.status == "outside_country":
+                return JsonResponse({"ok": False, "error": str(OUTSIDE_COUNTRY_MESSAGE)}, status=400)
+
         contact_fields = {"phone1", "phone2", "phone3", "phone_country", "whatsapp_mode", "whatsapp_number",
                           "administration_name", "administration_phone"}
         try:

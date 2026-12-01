@@ -152,7 +152,7 @@ class PlaceAdminGeocodingRevisionTests(TestCase):
         place.refresh_from_db()
         self.assertEqual((place.address, place.lat, place.lng), ("Нариманов", *self.old_point))
 
-    def test_precise_ganja_point_is_saved_in_draft_without_claiming_a_district(self):
+    def test_precise_ganja_point_is_saved_with_the_resolved_region(self):
         self.new_address = "Nizami Gəncəvi küçəsi 12"
         place = self.place()
         url = reverse("admin:catalog_place_change", args=[place.pk])
@@ -164,6 +164,8 @@ class PlaceAdminGeocodingRevisionTests(TestCase):
             self.post(url, data)
         self.assertIn("Гянджа", geocode.call_args.kwargs["query"])
         self.assertEqual(self.reopened_point(place), (point.lat, point.lng, ""))
+        reopened = self.client.get(url).context["adminform"].form
+        self.assertEqual(reopened["region"].value(), "ganja")
 
     def test_existing_confirmed_ganja_override_survives_identical_geocoded_point(self):
         from catalog.services.location_assignment import set_location_override

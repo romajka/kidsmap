@@ -1055,10 +1055,8 @@ LOCALIZED_STRINGS = {
         "entry_ticket": "giriş bileti",
         "per_month": "ay",
         "package": "paket",
-        "schedule_label": "Dərs cədvəli",
         "schedule_working_hours": "İş saatları",
         "schedule_by_appointment": "Razılaşma ilə",
-        "schedule_note": "Dərs vaxtını təşkilatla dəqiqləşdirin",
         "tariffs": "Tariflər",
         "show_all": "Bütün tarifləri göstər",
         "hide_all": "Tarifləri gizlət",
@@ -1087,10 +1085,8 @@ LOCALIZED_STRINGS = {
         "entry_ticket": "входной билет",
         "per_month": "месяц",
         "package": "пакет",
-        "schedule_label": "Расписание занятий",
         "schedule_working_hours": "Рабочие часы",
         "schedule_by_appointment": "Занятия по предварительной записи",
-        "schedule_note": "Время занятий уточняйте у организации",
         "tariffs": "Тарифы",
         "show_all": "Показать все тарифы",
         "hide_all": "Скрыть тарифы",
@@ -1119,10 +1115,8 @@ LOCALIZED_STRINGS = {
         "entry_ticket": "entry ticket",
         "per_month": "month",
         "package": "package",
-        "schedule_label": "Class schedule",
         "schedule_working_hours": "Working hours",
         "schedule_by_appointment": "Classes by appointment",
-        "schedule_note": "Please check the class schedule with the organization",
         "tariffs": "Pricing plans",
         "show_all": "Show all pricing plans",
         "hide_all": "Hide pricing plans",
@@ -1360,19 +1354,14 @@ def build_pricing_summary(place, lang="ru"):
             "en": ("Price and events", "Tickets and upcoming event dates"),
         }[lang]
         strings["title"], strings["subtitle"] = event_heading
-    is_working_hours = place.category_id in ["PARK", "BEACH", "FUN", "CAMP", "WATERPARK", "ZOO"]
-
-    if schedule_mode != "regular":
-        schedule_type_label = schedule_mode_label(place, lang)
-    elif is_working_hours:
-        schedule_type_label = LOCALIZED_STRINGS[lang]["schedule_working_hours"]
-    else:
-        schedule_type_label = LOCALIZED_STRINGS[lang]["schedule_label"]
+    schedule_type_label = (LOCALIZED_STRINGS[lang]["schedule_working_hours"]
+                           if schedule_mode == "regular" else schedule_mode_label(place, lang))
 
     schedule_rows = build_compact_schedule_rows(place, lang)
     schedule_week = build_public_schedule_week(place, lang)
     open_status = build_open_status(place, lang)
-    public_schedule_note = schedule_mode_note(place, lang) or LOCALIZED_STRINGS[lang]["schedule_note"]
+    # Variable hours already present the note as the schedule row.
+    public_schedule_note = "" if schedule_mode == "variable" else schedule_mode_note(place, lang)
 
     plans_processed = []
     for plan in plans:

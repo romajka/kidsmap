@@ -21,7 +21,7 @@ class FilteredDirectoryIndexabilityTests(Module11Fixture):
         for lang in ('az','ru','en'):
             for route in ('specialist_list','events_landing'):
                 with self.subTest(lang=lang,route=route):
-                    response,head=self.page(route,lang,{'q':'M11-no-public-result','format':'online'});self.assertIn('noindex',head.one('robots'));self.assertIn('noindex',head.one('googlebot'))
+                    response,head=self.page(route,lang,{'q':'M11-no-public-result','format':'online'});self.assertIn('noindex',head.one('robots'));self.assertNotIn('googlebot',head.meta)
     def test_unfiltered_directories_remain_indexable(self):
         for route in ('specialist_list','events_landing'):
             response,head=self.page(route,'az');self.assertTrue(head.one('robots').startswith('index,'))
@@ -77,7 +77,7 @@ class AfishaSearchIndexabilityTests(TestCase):
                 head = Head(response.content.decode())
                 self.assertEqual(head.links["canonical"], [expected[language]])
                 self.assertTrue(head.one("robots").startswith("index,"))
-                self.assertTrue(head.one("googlebot").startswith("index,"))
+                self.assertNotIn("googlebot", head.meta)
                 for locale, url in expected.items():
                     self.assertContains(response, f'hreflang="{locale}" href="{url}"', count=1)
                 self.assertContains(response, f'href="{path}#events-feed"')

@@ -22,20 +22,20 @@
 {% block extra_head %}
 <template data-scripts-near="[data-guide-slider]"><script defer src="{% static 'js/home_guide_slider.js' %}?v=20261119_manual"></script></template>
 <link rel="stylesheet" href="{% static 'css/pages/home_redesign.css' %}?v=20261127_rail" />
-<link rel="stylesheet" href="{% static 'css/pages/home_search.css' %}?v=20261103_mobile_compact" />
+<link rel="stylesheet" href="{% static 'css/pages/home_search.css' %}?v=20261130_map_age_menu" />
 <link rel="stylesheet" href="{% static 'css/pages/home_layout.css' %}?v=20261117_desktop_search_cards" />
 <link rel="stylesheet" href="{% static 'css/pages/home_map_explorer.css' %}?v=20261130_loading" />
 <link rel="stylesheet" href="{% static 'css/pages/home_map_fx.css' %}?v=20261127_map_preview" />
-<link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261117_mobile_intro" />
+<link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261130_mappy_copy" />
 <link rel="stylesheet" href="{% static 'css/pages/home_specialists.css' %}?v=20261124_spx3" />
 <link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}?v=20261119_stage1" />
-<link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}?v=20261127_first_paint" />
-<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}?v=20261119_specialists"></script></template>
+<link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}?v=20261130_mappy_speech" />
+<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}?v=20261130_mappy_copy"></script></template>
 <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}?v=20261127_bar" />
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}?v=20261127_stack" />
 <script defer src="{% static 'js/place_stack.js' %}?v=20261126_poster"></script>
 <script defer src="{% static 'js/home_hero_stack.js' %}?v=20261127_stack"></script>
-{% if upcoming_events or home_map_events or map_places %}<link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_calendar_status" />{% endif %}
+{% if upcoming_events or home_map_events or map_places %}<link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_showtimes" />{% endif %}
 {% include "pages/includes/editorial_styles.html" %}
 <link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}?v=20261125_hiw" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}?v=20261125_hiw" /></noscript>
@@ -640,7 +640,6 @@
     </p>
   </div>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"{% filter escapejs %}{% trans "Как быстро найти кружок для ребёнка?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% trans "Выберите категорию, регион, метро или возраст в поиске на главной. Карта и список кружков помогут быстро сравнить варианты и открыть подходящую карточку." %}{% endfilter %}"}},{"@type":"Question","name":"{% filter escapejs %}{% trans "Есть ли фильтры по возрасту, району и цене?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% if request.LANGUAGE_CODE == 'az' %}Bəli. Uşağın yaşı, region, metro, kateqoriya və qiymət filtrləri birlikdə işləyir. Seçilmiş yaş məkanın yaş aralığında olmalıdır. Yaş məlumatı olmayan məkanlar yaş filtri seçildikdə göstərilmir. Axtarış linkini paylaşa bilərsiniz.{% elif request.LANGUAGE_CODE == 'en' %}Yes. Child age, region, metro, category and price filters work together. The selected age must fall within the place’s age range. Places without age information are hidden when an age filter is selected. You can share the search link.{% else %}Да. Фильтры по возрасту ребёнка, региону, метро, категории и цене работают одновременно. Выбранный возраст должен входить в возрастной диапазон места. При выборе возраста места без возрастных данных не показываются. Ссылкой на поиск можно делиться.{% endif %}{% endfilter %}"}},{"@type":"Question","name":"{% filter escapejs %}{% trans "Нужно ли регистрироваться, чтобы смотреть каталог?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% trans "Нет, смотреть каталог, карту и карточки кружков можно без регистрации. Аккаунт нужен, если вы хотите ставить лайки, оставлять отзывы или управлять своими кружками." %}{% endfilter %}"}},{"@type":"Question","name":"{% filter escapejs %}{% trans "Как оставить отзыв или поставить лайк?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% trans "Откройте карточку кружка или страницу отзывов, войдите в аккаунт и оставьте оценку, текстовый отзыв или реакцию. Это помогает другим родителям быстрее выбирать." %}{% endfilter %}"}}{% if home_specialists %},{"@type":"Question","name":"{% filter escapejs %}{% if request.LANGUAGE_CODE == 'az' %}Mütəxəssis anketi necə yerləşdirilir?{% elif request.LANGUAGE_CODE == 'en' %}How do specialists add a profile?{% else %}Как специалисту разместить анкету?{% endif %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% if request.LANGUAGE_CODE == 'az' %}«Mütəxəssis anketi yaradın» düyməsini basın, anketi doldurun və yoxlamaya göndərin. Anket pulsuzdur və KidsMap yoxladıqdan sonra kataloqda görünür.{% elif request.LANGUAGE_CODE == 'en' %}Press “Create a specialist profile”, fill in the form and send it for review. The profile is free and appears in the catalog after KidsMap reviews it.{% else %}Нажмите «Создать анкету специалиста», заполните анкету и отправьте её на проверку. Анкета бесплатна и появится в каталоге после проверки KidsMap.{% endif %}{% endfilter %}"}}{% endif %}]}</script>
 
 <script>
   (function initHomeFaqAccordion() {
@@ -737,7 +736,7 @@
 {% if hero_topics %}<template data-scripts-near="[data-km-rot]"><script src="{% static 'js/home_hero_rotator.js' %}?v=20261119_stage2" defer></script></template>{% endif %}
 {% if home_specialists.mode == 'featured' %}<template data-scripts-near="[data-spx]"><script src="{% static 'js/home_specialists.js' %}?v=20261124_spx3" defer></script></template>{% endif %}
 {% if home_rail_places %}<template data-scripts-near="[data-places-rail]"><script src="{% static 'js/home_places_rail.js' %}?v=20261127_overflow" defer></script></template>{% endif %}
-{% if upcoming_events or home_map_events %}<template data-scripts-near="[data-km-timer], [data-km-home-afisha]"><script src="{% static 'js/event_timer.js' %}?v=20261123_budget" defer></script></template>{% endif %}
+{% if upcoming_events or home_map_events %}<template data-scripts-near="[data-km-timer], [data-km-home-afisha]"><script src="{% static 'js/event_timer.js' %}?v=20261130_showtimes" defer></script></template>{% endif %}
 {% if upcoming_events %}<template data-scripts-near="[data-km-home-afisha], [data-event-suggest-form]"><script src="{% static 'js/home_afisha.js' %}?v=20261120_r3" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script></template>{% endif %}
 
 

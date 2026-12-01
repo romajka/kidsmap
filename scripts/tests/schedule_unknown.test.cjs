@@ -6,7 +6,8 @@ const {JSDOM} = require(process.env.KIDSMAP_JSDOM || 'jsdom');
 function mount(days, lang = 'ru') {
   const dom = new JSDOM(`<html lang="${lang}"><form><section data-km-schedule-editor
     data-preview-empty-label="Unknown hours" data-preview-closed-label="Closed"
-    data-unknown-label="Unknown" data-open-label="Open" data-closed-label="Closed"><input data-km-schedule-editor-input>
+    data-unknown-label="Unknown" data-open-label="Open" data-closed-label="Closed"
+    data-mark-day-off-label="Mark closed"><input data-km-schedule-editor-input>
     <div data-km-schedule-days><div data-km-schedule-row="mon">
       <span class="km-schedule-editor__toggle-text">${days.length ? 'Closed' : 'Unknown'}</span>
       <div class="km-schedule-editor__work"></div>
@@ -39,6 +40,7 @@ for (const lang of ['az', 'ru', 'en']) {
       assert.deepEqual(JSON.parse(m.input.value), []);
       assert.match(m.q('[data-km-schedule-preview]').textContent, /Unknown hours/);
       m.q('[data-km-schedule-open-day="mon"]').click();
+      assert.equal(JSON.parse(m.input.value).length, 1);
       assert.equal(JSON.parse(m.input.value)[0].is_closed, false);
       assert.equal(m.q('.km-schedule-editor__toggle-text').textContent, 'Open');
       m.input.value = '[]';
@@ -56,5 +58,18 @@ test('explicit closed week is displayed and preserved as closed', () => {
   try {
     assert.match(m.q('[data-km-schedule-preview]').textContent, /Closed/);
     assert.deepEqual(JSON.parse(m.input.value), days);
+  } finally { m.close(); }
+});
+
+test('imported unknown days stay out of the payload when a day is explicitly closed', () => {
+  const m = mount([{weekday: 'wed', is_closed: 'false', intervals: [{start: '09:00', end: '12:00'}]}]);
+  try {
+    m.input.dispatchEvent(new m.w.Event('km:schedule-import'));
+    assert.doesNotMatch(m.q('[data-km-schedule-preview]').textContent, /Closed/);
+    m.q('[data-km-schedule-close-day="mon"]').click();
+    assert.deepEqual(JSON.parse(m.input.value), [
+      {weekday: 'mon', is_closed: true, is_24_hours: false, intervals: []},
+      {weekday: 'wed', is_closed: false, is_24_hours: false, intervals: [{start: '09:00', end: '12:00'}]},
+    ]);
   } finally { m.close(); }
 });

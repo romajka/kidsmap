@@ -1033,13 +1033,12 @@ class TestPublicPagesSmoke(TestCase):
                 else:
                     self.assertContains(response, "data-km-pstack-next", count=1)
 
-    def test_home_page_includes_website_schema_with_search_action(self):
+    def test_home_page_includes_website_schema(self):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '"@type": "WebSite"', html=False)
-        self.assertContains(response, '"SearchAction"', html=False)
-        self.assertContains(response, "/catalog/?q={search_term_string}", html=False)
+        self.assertNotContains(response, '"SearchAction"')
 
     def test_home_page_does_not_show_site_reviews_teaser(self):
         SiteReview.objects.create(author_name="No Text", rating=4, text="")
@@ -1057,7 +1056,7 @@ class TestPublicPagesSmoke(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '<meta name="robots" content="noindex,follow" />', html=False)
-        self.assertContains(response, '<meta name="googlebot" content="noindex,follow" />', html=False)
+        self.assertNotContains(response, '<meta name="googlebot"')
 
     def test_filtered_catalog_page_uses_noindex_and_itemlist_schema(self):
         create_quality_place(

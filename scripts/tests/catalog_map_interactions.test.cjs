@@ -15,6 +15,7 @@ test('opening the catalog while the Google SDK is loading waits for the map API 
     <button data-catalog-map-open></button>
     <section id="map-panel" data-catalog-map-panel data-map-provider="google" hidden>
       <div data-catalog-map></div><button data-catalog-map-close></button>
+      <div data-catalog-map-feedback hidden><p data-catalog-map-progress></p></div>
       <div data-map-pagination="catalog" data-map-endpoint="/api/catalog/map/" data-language="ru" data-count="1">
         <span data-map-status></span><button data-map-more></button>
       </div>
@@ -45,7 +46,8 @@ test('opening the catalog while the Google SDK is loading waits for the map API 
     assert.equal(urls.length, 2);
     assert.equal(new URL(urls[1], window.location.href).searchParams.get('lang'), 'ru');
     const clusterScript = () => document.querySelector('script[src*="markerclusterer"]');
-    assert.ok(document.querySelector('.catalog-map-loading'));
+    assert.equal(document.querySelector('[data-catalog-map-feedback]').hidden, false);
+    assert.equal(document.querySelector('[data-catalog-map]').getAttribute('aria-busy'), 'true');
     assert.equal(clusterScript(), null, 'starting the cluster library early can disable clustering');
     window.google.maps.Map = class {};
     window.google.maps.ControlPosition = {RIGHT_TOP: 1};
