@@ -11,13 +11,13 @@
       {% for item in hero_gallery_photos %}
       <a class="km-pstack__card" href="{{ item.image_url }}" data-km-pstack-card data-index="{{ forloop.counter0 }}" style="--i:{{ forloop.counter0 }}" draggable="false">
         {% if forloop.first %}
-        <img src="{{ item.image_responsive_url|default:item.image_url }}"
+        <img src="{{ item.display_url }}"
           {% if item.image_srcset %}srcset="{{ item.image_srcset }}" sizes="{{ hero_main_sizes }}" width="{{ item.image_width }}" height="{{ item.image_height }}"{% endif %}
           alt="{{ item.label }}" draggable="false" decoding="async" fetchpriority="high">
         {% else %}
-        {% with preview=item.image_preview_url|default:item.image_url %}
+        {% with preview=item.image_preview_url|default:item.display_url %}
         <img {% if forloop.counter <= 4 %}src="{{ preview }}"{% else %}data-stack-preview="{{ preview }}"{% endif %}
-          data-stack-src="{{ item.image_responsive_url|default:item.image_url }}"
+          data-stack-src="{{ item.display_url }}"
           {% if item.image_srcset %}data-stack-srcset="{{ item.image_srcset }}" sizes="{{ hero_main_sizes }}" width="{{ item.image_width }}" height="{{ item.image_height }}"{% endif %}
           alt="{{ item.label }}" draggable="false" decoding="async" fetchpriority="low">
         {% endwith %}

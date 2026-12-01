@@ -16,7 +16,7 @@
 {% block image_preload %}
 {% with photo=hero_gallery_photos.0 %}
 {% if photo %}
-<link rel="preload" as="image" fetchpriority="high" href="{{ photo.image_responsive_url|default:photo.image_url }}"
+<link rel="preload" as="image" fetchpriority="high" href="{{ photo.display_url }}"
   {% if photo.image_srcset %}imagesrcset="{{ photo.image_srcset }}" imagesizes="{{ hero_main_sizes }}"{% endif %} />
 {% endif %}
 {% endwith %}
