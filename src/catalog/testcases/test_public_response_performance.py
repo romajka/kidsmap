@@ -61,9 +61,11 @@ class PublicResponsePerformanceTests(TestCase):
     def test_catalog_map_transfers_single_member_only_once(self):
         catalog = self.client.get("/ru/catalog/")
         self.assertNotContains(catalog, 'id="catalog-map-data"')
-        map_styles = b'data-catalog-map-styles="/static/css/pages/catalog_map.css"'
-        self.assertContains(catalog, map_styles.decode())
-        self.assertNotContains(catalog, 'href="/static/css/pages/catalog_map.css"')
+        map_styles = (
+            b'<template data-catalog-map-styles><link rel="stylesheet" href="/static/css/pages/catalog_map.css">'
+            b'</template>'
+        )
+        self.assertContains(catalog, map_styles.decode(), count=1)
         self.assertLess(catalog.content.index(b"css/pages/catalog_places.css"), catalog.content.index(map_styles))
         self.assertLess(catalog.content.index(map_styles), catalog.content.index(b"css/components/phone_reveal.css"))
         response = self.client.get("/api/catalog/map/", {"lang": "ru", "compact": "1"})
@@ -71,6 +73,19 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertEqual(point["name"], "Детский парк")
         self.assertNotIn("members", point)
         self.assertContains(response, "Детский парк")
+
+    def test_catalog_only_bootstraps_map_assets_on_demand(self):
+        catalog = self.client.get(reverse("place_list"))
+        self.assertContains(catalog, '<script defer src="/static/js/catalog_map_boot.js"></script>', count=1)
+        self.assertContains(catalog, 'data-catalog-map-bundle="/static/js/catalog_map_bundle.js"', count=1)
+        for asset in (
+            "kidsmap_map_pins.js", "google_maps_motion.js", "google_maps_markers.js",
+            "map_paging.js", "catalog_map.js", "catalog_map_bundle.js",
+        ):
+            self.assertNotContains(catalog, f'src="/static/js/{asset}"')
+        newest = self.client.get(reverse("place_new"))
+        self.assertNotContains(newest, "js/catalog_map_boot.js")
+        self.assertNotContains(newest, "data-catalog-map-bundle")
 
     def test_catalog_map_card_styles_load_with_the_map(self):
         page_css = Path(finders.find("css/pages/catalog_places.css")).read_text(encoding="utf-8")

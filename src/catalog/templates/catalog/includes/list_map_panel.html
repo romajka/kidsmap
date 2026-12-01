@@ -2,6 +2,7 @@
         id="catalog-map-panel"
         class="panel catalog-map-panel"
         data-catalog-map-panel
+        data-catalog-map-bundle="{% static 'js/catalog_map_bundle.js' %}"
         data-map-provider="{% if google_maps_api_key %}google{% else %}fallback{% endif %}"
         {% if google_maps_api_key %}data-catalog-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapInitCatalogResultsMap&amp;auth_referrer_policy=origin"{% endif %}
         data-google-map-id="{{ google_maps_map_id|default:''|escape }}"

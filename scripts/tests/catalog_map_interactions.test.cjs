@@ -168,7 +168,7 @@ test('catalog loads map styles on open and keeps the list usable if styles fail'
       data-fallback-message="Provider unavailable" data-loading-message="Loading" hidden>
       <div data-catalog-map></div><button data-catalog-map-close></button>
     </section>
-    <template data-catalog-map-styles="/static/css/components/google_maps.css"></template>
+    <template data-catalog-map-styles><link rel="stylesheet" href="/static/css/components/google_maps.css"></template>
   `, {url: 'https://example.test/catalog/', runScripts: 'outside-only'});
   const {window} = dom;
   const {document} = window;

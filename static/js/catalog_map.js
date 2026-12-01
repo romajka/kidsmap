@@ -152,8 +152,8 @@
 
   function ensureCatalogMapStyles() {
     if (catalogMapStylesReady) return true;
-    const anchor = document.querySelector("[data-catalog-map-styles]");
-    const href = anchor?.dataset.catalogMapStyles;
+    const anchor = document.querySelector("template[data-catalog-map-styles]");
+    const href = anchor?.content.querySelector('link[rel="stylesheet"]')?.getAttribute("href");
     if (!href) return true;
     if (!catalogMapStylesRequested) {
       catalogMapStylesRequested = true;
@@ -161,7 +161,8 @@
         catalogMapStylesReady = true;
         if (catalogMapState && !catalogMapState.panel.hidden) ensureCatalogMapInitialized();
       };
-      loadStylesheet(href, null, anchor).then(resume, resume);
+      const styles = window.KidsMapLoadDeferredStyle?.(anchor) || loadStylesheet(href, null, anchor);
+      styles.then(resume, resume);
     }
     return false;
   }
@@ -1362,6 +1363,10 @@
     initCatalogMapUi();
     const nextState = ensureCatalogMapState();
     if (nextState && !nextState.panel.hidden) ensureCatalogMapInitialized();
+  };
+
+  window.kidsMapOpenCatalogMap = function () {
+    setCatalogMapOpen(true);
   };
 
   initCatalogMapUi();
