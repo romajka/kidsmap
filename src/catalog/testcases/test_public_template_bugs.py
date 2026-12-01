@@ -151,6 +151,30 @@ class PublicTemplateBugTests(TestCase):
         schema = json.loads(response.context['place_schema_json'])
         self.assertNotIn('openingHoursSpecification', schema)
 
+    def test_poster_shows_short_qualified_visiting_hours(self):
+        headlines = {
+            'az': 'Təxmini ziyarət saatları hər gün 09:00–18:00',
+            'ru': 'Ориентировочные часы посещения — ежедневно 09:00–18:00',
+            'en': 'Indicative visiting hours are 09:00–18:00 daily',
+        }
+        note = '. Confirm the last admission time before visiting.'
+        place = create_quality_place(
+            schedule='', schedule_mode='variable',
+            **{f'schedule_note_{lang}': headline + note for lang, headline in headlines.items()},
+        )
+        for lang, headline in headlines.items():
+            with self.subTest(lang=lang), override(lang):
+                response = self.client.get(place.get_absolute_url())
+                self.assertEqual(response.status_code, 200)
+                html = response.content.decode()
+                poster = html.split('<header class="place-poster', 1)[1].split('</header>', 1)[0]
+                schedule = html.split('<section id="schedule"', 1)[1].split('</section>', 1)[0]
+                self.assertInHTML(f'<strong>{headline}</strong>', '<header>' + poster.split('>', 1)[1] + '</header>')
+                self.assertNotIn(note.strip(), poster)
+                self.assertEqual(schedule.count(headline + note), 1)
+                self.assertNotIn('place-ticket__open', poster)
+                self.assertNotIn('openingHoursSpecification', json.loads(response.context['place_schema_json']))
+
     def test_old_ticket_calendar_is_not_displayed_as_place_hours(self):
         note = "iTicket lists daily sessions from 09:00 to 17:30."
         place = create_quality_place(schedule="", schedule_mode="variable", schedule_note_en=note)
