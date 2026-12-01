@@ -6,9 +6,15 @@
 
   const mapHash = "#" + panel.id;
   const styles = document.querySelector("template[data-catalog-map-styles]");
+  // A direct map link can start loading before the deferred public shell runs.
+  const shellReady = !window.KidsMapLoadDeferredStyle && document.readyState !== "complete"
+    ? new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, {once: true}))
+    : null;
   let openButton = null;
   let requestedFromHash = false;
-  let script = null;
+  let bundleReady = null;
+  let fallbackStyles = null;
+  let loading = false;
 
   function showStatus(message) {
     status.textContent = message;
@@ -22,39 +28,77 @@
     showStatus(message);
   }
 
-  function fail() {
-    script.remove();
-    script = null;
-    resetRequest(openButton ? panel.dataset.errorMessage : "");
+  function loadAsset(asset, attach, isUsable = () => true) {
+    return new Promise((resolve, reject) => {
+      const fail = () => {
+        asset.remove();
+        reject(new Error("Map asset unavailable"));
+      };
+      asset.addEventListener("load", () => {
+        if (isUsable()) resolve(true);
+        else fail();
+      }, {once: true});
+      asset.addEventListener("error", fail, {once: true});
+      attach(asset);
+    });
+  }
+
+  function loadBundle() {
+    if (bundleReady) return bundleReady;
+    const script = document.createElement("script");
+    script.src = bundle;
+    bundleReady = loadAsset(script, asset => document.head.append(asset),
+      () => typeof window.kidsMapOpenCatalogMap === "function").catch(error => {
+      bundleReady = null;
+      throw error;
+    });
+    return bundleReady;
+  }
+
+  function loadStylesWithoutShell() {
+    if (fallbackStyles) return fallbackStyles;
+    const source = styles?.content.querySelector('link[rel="stylesheet"][href]');
+    if (!source) return;
+    fallbackStyles = loadAsset(source.cloneNode(), link => styles.after(link)).catch(error => {
+      fallbackStyles = null;
+      throw error;
+    });
+    return fallbackStyles;
+  }
+
+  async function loadStyles() {
+    if (shellReady) await shellReady;
+    const ready = window.KidsMapLoadDeferredStyle?.(styles) ?? loadStylesWithoutShell();
+    if (!(await ready)) throw new Error("Map styles unavailable");
   }
 
   function finish() {
-    if (typeof window.kidsMapOpenCatalogMap !== "function") {
-      fail();
-      return;
-    }
-    const shouldOpen = Boolean(openButton);
+    if (!openButton) return;
     resetRequest();
     document.removeEventListener("click", handleClick);
     document.removeEventListener("keydown", handleEscape);
     window.removeEventListener("hashchange", openFromHash);
-    if (shouldOpen && panel.hidden) window.kidsMapOpenCatalogMap();
+    if (panel.hidden) window.kidsMapOpenCatalogMap();
   }
 
-  function requestOpen(button, fromHash = false) {
+  async function requestOpen(button, fromHash = false) {
     if (!button || openButton) return;
     openButton = button;
     requestedFromHash = fromHash;
     openButton.setAttribute("aria-busy", "true");
     showStatus(panel.dataset.loadingMessage);
-    if (script) return;
+    if (loading) return;
 
-    window.KidsMapLoadDeferredStyle?.(styles);
-    script = document.createElement("script");
-    script.src = bundle;
-    script.addEventListener("load", finish, {once: true});
-    script.addEventListener("error", fail, {once: true});
-    document.head.appendChild(script);
+    loading = true;
+    try {
+      await Promise.all([loadStyles(), loadBundle()]);
+    } catch {
+      resetRequest(openButton ? panel.dataset.errorMessage : "");
+      return;
+    } finally {
+      loading = false;
+    }
+    finish();
   }
 
   function cancelOpen() {

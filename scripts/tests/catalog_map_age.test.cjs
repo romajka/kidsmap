@@ -6,7 +6,7 @@ const {JSDOM}=require(process.env.KIDSMAP_JSDOM||'jsdom');
 const source=fs.readFileSync('static/js/catalog_map.js','utf8');
 const context={window:{},document:{},console,setTimeout,clearTimeout};
 vm.createContext(context);
-vm.runInContext(source.replace(/  initCatalogMapUi\(\);\n\}\)\(\);\s*$/, '  globalThis.renderMapCard = renderMapCard;\n})();'),context);
+vm.runInContext(source.replace(/\}\)\(\);\s*$/, '  globalThis.renderMapCard = renderMapCard;\n})();'),context);
 const labels={noRatingLabel:'No reviews',noAddressLabel:'No address',noImageLabel:'No photo',detailsLabel:'Details',routeLabel:'Route',closeLabel:'Close'};
 function card(members){return new JSDOM(context.renderMapCard({members},labels,false));}
 test('catalogue map shows approximate ages and escapes the programme clarification',()=>{

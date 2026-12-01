@@ -2553,12 +2553,6 @@ label:has(.auth-field-error) .filter-select {
   font-weight: 700;
 }
 
-.catalog-results-map {
-  height: 400px;
-  position: relative;
-  overflow: hidden;
-}
-
 .custom-leaflet-marker {
   background: transparent !important;
   border: none !important;
@@ -3234,11 +3228,6 @@ label:has(.auth-field-error) .filter-select {
   .active-filter-reset {
     width: 100%;
     justify-content: center;
-  }
-
-
-  .catalog-results-map {
-    height: 320px;
   }
 
   body.page-home {

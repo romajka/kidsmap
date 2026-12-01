@@ -1,8 +1,6 @@
 (function () {
   let catalogMapState = null;
   let catalogMapDocumentListenersBound = false;
-  let catalogMapStylesRequested = false;
-  let catalogMapStylesReady = false;
   let catalogGoogleSdkScript = null;
   let catalogGoogleSdkFailed = false;
   const MOBILE_MEDIA_QUERY = "(max-width: 767px)";
@@ -113,7 +111,7 @@
     });
   }
 
-  function loadStylesheet(href, integrity, anchor) {
+  function loadStylesheet(href, integrity) {
     return new Promise(function (resolve, reject) {
       const existing = document.querySelector('link[rel="stylesheet"][href="' + href + '"]');
       if (existing) {
@@ -145,26 +143,8 @@
       link.addEventListener("error", function () {
         reject(new Error("Failed to load stylesheet: " + href));
       }, { once: true });
-      if (anchor) anchor.after(link);
-      else document.head.appendChild(link);
+      document.head.appendChild(link);
     });
-  }
-
-  function ensureCatalogMapStyles() {
-    if (catalogMapStylesReady) return true;
-    const anchor = document.querySelector("template[data-catalog-map-styles]");
-    const href = anchor?.content.querySelector('link[rel="stylesheet"]')?.getAttribute("href");
-    if (!href) return true;
-    if (!catalogMapStylesRequested) {
-      catalogMapStylesRequested = true;
-      const resume = function () {
-        catalogMapStylesReady = true;
-        if (catalogMapState && !catalogMapState.panel.hidden) ensureCatalogMapInitialized();
-      };
-      const styles = window.KidsMapLoadDeferredStyle?.(anchor) || loadStylesheet(href, null, anchor);
-      styles.then(resume, resume);
-    }
-    return false;
   }
 
   function loadScript(href, integrity) {
@@ -1176,7 +1156,6 @@
     const state = ensureCatalogMapState();
     if (!state || state.panel.hidden) return;
 
-    const stylesReady = ensureCatalogMapStyles();
     if (state.provider === "google" && (!state.loaded || state.places.length)) {
       requestCatalogGoogleSdk(state);
     }
@@ -1191,11 +1170,6 @@
           }
         });
       }
-      return;
-    }
-    if (!stylesReady) {
-      if (state.feedback) setCatalogMapFeedback(state, "loading");
-      else renderCatalogMapState(state, state.loadingMessage, "catalog-map-loading");
       return;
     }
     if (state.provider !== "google") {
@@ -1390,7 +1364,8 @@
 
   window.kidsMapRefreshCatalogResultsMap = function () {
     const state = catalogMapState;
-    if (state && state.panel === document.querySelector('[data-catalog-map-panel]')) {
+    if (!state) return;
+    if (state.panel === document.querySelector('[data-catalog-map-panel]')) {
       window.kidsMapCancelCatalogMapTransition();
       closeActiveCard(state);
       state.places = [];
@@ -1430,8 +1405,7 @@
   };
 
   window.kidsMapOpenCatalogMap = function () {
-    setCatalogMapOpen(true);
+    initCatalogMapUi();
+    if (catalogMapState?.panel.hidden) setCatalogMapOpen(true);
   };
-
-  initCatalogMapUi();
 })();

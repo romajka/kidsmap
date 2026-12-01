@@ -118,17 +118,22 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotContains(newest, "js/catalog_map_boot.js")
         self.assertNotContains(newest, "data-catalog-map-bundle")
 
-    def test_catalog_map_card_styles_load_with_the_map(self):
-        page_css = Path(finders.find("css/pages/catalog_places.css")).read_text(encoding="utf-8")
+    def test_catalog_map_styles_load_with_the_map(self):
+        initial_css = "\n".join(
+            Path(finders.find(source)).read_text(encoding="utf-8")
+            for source in ("css/site.css", "css/pages/catalog_places.css", "css/pages/catalog_list_presentation.css")
+        )
         bundle = finders.find("css/pages/catalog_map.css")
         self.assertIsNotNone(bundle)
         map_css = Path(bundle).read_text(encoding="utf-8")
         for selector in (
             ".catalog-map-card-shell", ".catalog-map-members", ".catalog-map-venue",
             ".catalog-map-desktop-card", ".catalog-map-mobile-sheet",
+            ".catalog-map-panel", ".catalog-map-head", ".catalog-map-loading",
+            ".catalog-map-fullscreen", ".catalog-map-feedback", ".catalog-results-map",
         ):
             with self.subTest(selector=selector):
-                self.assertNotIn(f"{selector} {{", page_css)
+                self.assertNotIn(f"{selector} {{", initial_css)
                 self.assertIn(f"{selector} {{", map_css)
 
     def test_catalog_filter_sheet_styles_are_loaded_on_intent(self):

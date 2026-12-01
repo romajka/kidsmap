@@ -5,7 +5,7 @@ const {JSDOM} = require(process.env.KIDSMAP_JSDOM || 'jsdom');
 const source = fs.readFileSync('static/js/catalog_map.js', 'utf8');
 
 function loadCatalogInternals(window) {
-  window.eval(source.replace(/  initCatalogMapUi\(\);\s*\}\)\(\);\s*$/,
+  window.eval(source.replace(/\}\)\(\);\s*$/,
     '  window.catalogTest = {resetCatalogPaging, rebindActiveCard};\n})();'));
   return window.catalogTest;
 }
@@ -35,7 +35,7 @@ test('the catalog starts its SDK on map open and retries a partial failure witho
     const open = document.querySelector('[data-catalog-map-open]');
     const close = document.querySelector('[data-catalog-map-close]');
     assert.equal(scripts().length, 0);
-    open.click();
+    window.kidsMapOpenCatalogMap();
     assert.equal(scripts().length, 1);
     const first = scripts()[0];
     assert.equal(first.src, sdkUrl);
@@ -89,7 +89,7 @@ test('opening the catalog while the Google SDK is loading waits for the map API 
     window.eval(fs.readFileSync('static/js/map_paging.js', 'utf8'));
     window.eval(source);
     assert.equal(urls.length, 0);
-    document.querySelector('[data-catalog-map-open]').click();
+    window.kidsMapOpenCatalogMap();
     await new Promise(resolve => setImmediate(resolve));
     const retry = document.querySelector('[data-map-more]');
     assert.equal(retry.hidden, false);
@@ -163,34 +163,32 @@ test('a refreshed pin keeps its selected member and dismisses a member missing f
   }
 });
 
-test('catalog loads map styles on open and keeps the list usable if styles fail', async () => {
+test('loading the catalog bundle leaves controls and a direct map link idle before handoff', () => {
   const dom = new JSDOM(`
     <button data-catalog-map-open></button>
     <section id="map-panel" data-catalog-map-panel data-map-provider="fallback"
-      data-fallback-message="Provider unavailable" data-loading-message="Loading" hidden>
+      data-fallback-message="Provider unavailable" hidden>
       <div data-catalog-map></div><button data-catalog-map-close></button>
     </section>
-    <template data-catalog-map-styles><link rel="stylesheet" href="/static/css/components/google_maps.css"></template>
-  `, {url: 'https://example.test/catalog/', runScripts: 'outside-only'});
+  `, {url: 'https://example.test/catalog/#map-panel', runScripts: 'outside-only'});
   const {window} = dom;
   const {document} = window;
   try {
     window.matchMedia = () => ({matches: false, addEventListener() {}});
     window.requestAnimationFrame = callback => callback();
     window.eval(source);
-    const links = () => document.querySelectorAll('link[href="/static/css/components/google_maps.css"]');
-    assert.equal(links().length, 0);
+    const panel = document.querySelector('[data-catalog-map-panel]');
+    window.kidsMapRefreshCatalogResultsMap();
     document.querySelector('[data-catalog-map-open]').click();
-    assert.equal(links().length, 1);
-    assert.equal(document.querySelector('template').nextElementSibling, links()[0]);
-    assert.match(document.querySelector('[data-catalog-map]').textContent, /Loading/);
-    links()[0].dispatchEvent(new window.Event('error'));
-    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(panel.hidden, true);
+
+    window.kidsMapOpenCatalogMap();
+    assert.equal(panel.hidden, false);
     assert.match(document.querySelector('[data-catalog-map]').textContent, /Provider unavailable/);
     document.querySelector('[data-catalog-map-close]').click();
-    assert.equal(document.querySelector('[data-catalog-map-panel]').hidden, true);
+    assert.equal(panel.hidden, true);
     document.querySelector('[data-catalog-map-open]').click();
-    assert.equal(links().length, 1);
+    assert.equal(panel.hidden, false);
   } finally {
     window.close();
   }
