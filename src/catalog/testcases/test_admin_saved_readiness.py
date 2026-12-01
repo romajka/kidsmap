@@ -45,7 +45,7 @@ class AdminSavedReadinessTests(TestCase):
 
     def save_candidate(self, **overrides):
         patch = dict(description_az='Ailəvi oyun və əyləncə məkanı.',
-            subcategory=self.subcategory.pk, district='baku_nasimi',
+            subcategory=self.subcategory.pk, district='baku_yasamal',
             address='Bakı, Zabitlər parkı', lat=40.4, lng=49.8, phone1='+994501112233',
             schedule_mode='by_appointment', photo=self.photo_name)
         patch.update(overrides)
@@ -114,7 +114,7 @@ class AdminSavedReadinessTests(TestCase):
         self.assertEqual(self.trigger()['data-score'], '17')
 
     def test_non_baku_city_remains_complete_after_reload(self):
-        self.save_candidate(district='ganja')
+        self.save_candidate(district='ganja', lat=40.6828, lng=46.3606)
         summary = self.client.get(self.edit_url).context['km_place_form_summary']
         self.assertEqual(summary['completion_pct'], 83)
         self.assertEqual(self.trigger()['data-score'], '83')
@@ -144,11 +144,20 @@ class AdminSavedReadinessTests(TestCase):
         self.place.refresh_from_db()
         self.assertEqual(self.place.status, 'published')
 
-    def test_volunteer_editor_counts_saved_structured_hours(self):
+    def test_volunteer_editor_and_list_require_a_complete_saved_week(self):
         from catalog.services.volunteer_places import editor_form
         from catalog.services.volunteer_editor import editor_context
         revision = self.save_candidate(schedule_mode='regular', structured_schedule=[
             {'weekday':'mon', 'is_closed':False, 'intervals':[{'start':'10:00','end':'18:00'}]}])
+        context = editor_context(editor_form(self.place, revision))
+        self.assertEqual(context['editor_readiness'].percentage, 75)
+        self.assertEqual(self.trigger()['data-score'], '75')
+        hours = revision.payload['structured_schedule'] + [
+            {'weekday': day, 'is_closed': True, 'is_24_hours': False, 'intervals': []}
+            for day in ('tue', 'wed', 'thu', 'fri', 'sat', 'sun')
+        ]
+        revision.payload['structured_schedule'] = hours
+        revision.save(update_fields=['payload'])
         context = editor_context(editor_form(self.place, revision))
         self.assertEqual(context['editor_readiness'].percentage, 83)
         self.assertEqual(self.trigger()['data-score'], '83')

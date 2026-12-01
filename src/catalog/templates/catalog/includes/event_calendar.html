@@ -59,8 +59,8 @@
         <span class="km-cal__count">{{ event_calendar.selected_events|length }}</span>
       </header>
       <div class="events-list-v2 km-cal__agenda-list" data-km-stagger>
-        {% for event in event_calendar.selected_events %}
-          {% include 'catalog/includes/event_listing_card.html' with compact=True %}
+        {% for group in event_calendar.selected_groups %}
+          {% include 'catalog/includes/event_listing_card.html' with event=group.event compact=True %}
         {% empty %}
           <div class="km-cal__empty" role="status">
             <span class="material-symbols-rounded" aria-hidden="true">event_busy</span>

@@ -1598,7 +1598,7 @@ class TestOwnerPlaceManagementAndPermissions(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("district", response.context["form"].errors)
+        self.assertIn("region", response.context["form"].errors)
         self.assertIn("lat", response.context["form"].errors)
         self.assertNotIn("metro", response.context["form"].errors)
         self.assertFalse(Place.objects.filter(name_ru="Карточка без локации").exists())

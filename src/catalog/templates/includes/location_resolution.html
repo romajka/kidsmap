@@ -18,7 +18,7 @@
     <li><span class="km-location__step" aria-hidden="true">2</span><div><span class="km-location__label">{% translate 'Город' %}</span><strong data-location-city>—</strong></div></li>
     <li><span class="km-location__step" aria-hidden="true">3</span><div><span class="km-location__label">{% translate 'Район' %}</span><strong data-location-district>—</strong></div></li>
   </ol>
-  <p class="km-location__status" role="status" aria-live="polite" aria-atomic="true">{% translate 'Город и район определяются по точке на карте.' %}</p>
+  <p id="km-location-resolution-status" class="km-location__status" role="status" aria-live="polite" aria-atomic="true">{% translate 'Город и район определяются по точке на карте.' %}</p>
   <button type="button" class="km-location__retry" data-location-retry hidden>{% translate 'Повторить проверку' %}</button>
 </div>
-<script src="{% static 'js/location_resolution.js' %}?v=20261010_place_qa" defer></script>
+<script src="{% static 'js/location_resolution.js' %}?v=20261201_region_readiness" defer></script>

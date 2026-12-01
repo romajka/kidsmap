@@ -28,24 +28,35 @@
       function label(select) { return select.value && select.selectedOptions.length ? select.selectedOptions[0].textContent : '—'; }
       var latitude = Number(lat.value.trim().replace(',', '.'));
       var longitude = Number(lng.value.trim().replace(',', '.'));
-      var validPoint = lat.value.trim() && lng.value.trim()
+      var validPoint = state !== 'outside_country' && lat.value.trim() && lng.value.trim()
         && Number.isFinite(latitude) && Math.abs(latitude) <= 90
         && Number.isFinite(longitude) && Math.abs(longitude) <= 180;
       if (pointLabel) pointLabel.textContent = validPoint ? root.dataset.pointSelected : root.dataset.pointEmpty;
       if (cityLabel) cityLabel.textContent = ready ? label(city) : '—';
       if (districtLabel) districtLabel.textContent = ready ? label(district) : '—';
       if (retry) retry.hidden = state !== 'unavailable';
+      var confirm = form.querySelector('[data-km-place-location-confirm]');
+      if (confirm) {
+        confirm.disabled = ['empty', 'loading', 'invalid_coordinates', 'outside_country'].includes(state);
+      }
+      if (state === 'outside_country') {
+        var confirmation = form.querySelector('[name="_location_point_confirmed"]');
+        if (confirmation) confirmation.value = '';
+      }
+      form.dispatchEvent(new Event('km:location-resolution'));
     }
     function values(cityKey, districtKey, pending) {
       var metro = form.querySelector('[name="metro"]');
       var savedMetro = metro ? metro.value : null;
       applying = true;
+      var previousCity = city.value;
       city.value = cityKey || '';
-      city.dispatchEvent(new Event('change', {bubbles: true}));
+      if (city.value !== previousCity) city.dispatchEvent(new Event('change', {bubbles: true}));
       if (pending && metro) metro.value = savedMetro;
       district.disabled = cityKey !== 'baku';
+      var previousDistrict = district.value;
       district.value = districtKey || '';
-      district.dispatchEvent(new Event('change', {bubbles: true}));
+      if (district.value !== previousDistrict) district.dispatchEvent(new Event('change', {bubbles: true}));
       applying = false;
     }
     function update() {
@@ -64,8 +75,8 @@
           district.value = '';
           district.dispatchEvent(new Event('change', {bubbles:true}));
         }
-        paint('empty');
         announce(root.dataset.empty, false);
+        paint('empty');
         return;
       }
       if (continuous) {
@@ -89,12 +100,12 @@
       if (!first) values('', '', true);
       if (!lat.value.trim() || !lng.value.trim()) {
         if (!first) values('', '');
-        paint('empty');
         announce(root.dataset.empty, false);
+        paint('empty');
         return;
       }
-      paint('loading');
       announce(root.dataset.loading, true);
+      paint('loading');
       timer = setTimeout(function () {
         controller = new AbortController();
         var activeController = controller;
@@ -110,7 +121,8 @@
           })
           .then(function (result) {
             if (requestId !== serial || point !== lat.value.trim() + '|' + lng.value.trim()) return;
-            if (preserveOverride && result.dataset_version === root.dataset.initialVersion) {
+            if (preserveOverride && result.status !== 'outside_country' && result.dataset_version
+                && result.dataset_version === root.dataset.initialVersion) {
               announce(root.dataset.overridden || '', false);
               paint('overridden');
               return;
@@ -123,8 +135,8 @@
           .catch(function () {
             if (requestId !== serial) return;
             values('', '');
-            paint('unavailable');
             announce(root.dataset.error, false);
+            paint('unavailable');
           })
           .finally(function () { clearTimeout(timeout); });
       }, 180);

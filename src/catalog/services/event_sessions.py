@@ -11,10 +11,12 @@ from itertools import islice
 import re
 from urllib.parse import urlsplit
 
+from django.core.paginator import Paginator
 from django.db.models import Q
 from django.utils import timezone
 
 from .event_afisha import is_long_event
+from .event_languages import normalize as normalize_languages
 from .event_queries import BAKU, query_public_events
 from .slugs import build_ascii_slug
 
@@ -42,6 +44,38 @@ def session_key(event):
     return (_title(event), organizer, _venue(event), event.start_datetime.astimezone(BAKU).date())
 
 
+def _card_key(event):
+    # Cancellation notices remain visible separately from active times.
+    return session_key(event) if event.occurrence_state != 'cancelled' else None
+
+
+def paginate_session_groups(queryset, page_number, *, per_page):
+    """Choose whole groups before loading the full event rows for a page."""
+    keys = queryset.select_related(None).only(
+        'pk', 'name', 'name_az', 'name_ru', 'name_en', 'start_datetime', 'end_datetime',
+        'event_format', 'related_place', 'venue_snapshot', 'venue_label', 'address',
+        'organizer_organization', 'organizer_specialist', 'occurrence_state',
+    )
+    groups = {}
+    total = 0
+    for event in keys.iterator():
+        groups.setdefault(_card_key(event) or event.pk, []).append(event.pk)
+        total += 1
+    groups = list(groups.values())
+    page = Paginator(groups, per_page).get_page(page_number)
+    event_ids = [pk for group_ids in page.object_list for pk in group_ids]
+    first_position = 1 + sum(len(group_ids) for group_ids in groups[:max(0, page.start_index() - 1)])
+    return page, list(queryset.filter(pk__in=event_ids)), total, first_position
+
+
+def session_variations(sessions):
+    events = [session['event'] for session in sessions]
+    return {
+        'age': len({(event.age_from, event.age_to) for event in events}) > 1,
+        'language': len({normalize_languages(event.languages) for event in events}) > 1,
+    }
+
+
 def _session(event, now):
     return {
         'event': event,
@@ -62,7 +96,7 @@ def group_sessions(events, *, now=None):
     now = now or timezone.now()
     groups, by_key = [], {}
     for event in events:
-        key = session_key(event)
+        key = _card_key(event)
         if key is not None and key in by_key:
             by_key[key]['sessions'].append(_session(event, now))
             continue
@@ -73,6 +107,8 @@ def group_sessions(events, *, now=None):
     for group in groups:
         group['sessions'].sort(key=lambda item: (item['start'], item['event'].pk))
         group['multi'] = len(group['sessions']) > 1
+        if group['multi']:
+            group['variations'] = session_variations(group['sessions'])
     return groups
 
 
@@ -91,7 +127,7 @@ def sibling_sessions(event, *, now=None):
                   .only('pk', 'slug', 'name', 'name_az', 'name_ru', 'name_en', 'start_datetime', 'end_datetime',
                         'event_format', 'related_place', 'venue_snapshot', 'venue_label', 'address',
                         'organizer_organization', 'organizer_specialist', 'occurrence_state', 'status',
-                        'deleted_at'))
+                        'deleted_at', 'age_from', 'age_to', 'languages'))
     sessions = [_session(other, now) for other in candidates if other.pk == event.pk or session_key(other) == key]
     if not any(item['event'].pk == event.pk for item in sessions):
         sessions.append(_session(event, now))
@@ -127,6 +163,10 @@ def _production_sources(event):
             match = re.fullmatch(r'/(?:(?:az|en|ru)/)?(events/[a-z0-9-]+/[a-z0-9-]+)(?:/[0-9]+)?', path)
             if match:
                 sources.add(('iticket.az', '/' + match[1]))
+        elif host in ('4kids.az', 'www.4kids.az'):
+            match = re.fullmatch(r'/(?:(?:az|en|ru)/)?events/more/([0-9]+)-[a-z0-9-]+', path)
+            if match:
+                sources.add(('4kids.az', f'/events/more/{match[1]}-'))
         elif not parsed.query:
             parts = path.rsplit('/', 2)
             if len(parts) == 3 and parts[-2] in ('article', 'event', 'events', 'shows', 'productions', 'repertoire') and parts[-1] in slugs:
@@ -152,7 +192,7 @@ def other_show_dates(event, *, listed=(), now=None):
                           related_place_id=event.related_place_id)
                   .exclude(pk__in=[event.pk, *(slot['event'].pk for slot in listed)])
                   .only('name', 'name_az', 'name_ru', 'name_en', 'start_datetime', 'end_datetime',
-                        'slug', 'languages', 'event_format', 'related_place_id', 'venue_snapshot',
+                        'slug', 'languages', 'age_from', 'age_to', 'event_format', 'related_place_id', 'venue_snapshot',
                         'venue_label', 'address', 'organizer_organization_id', 'organizer_specialist_id',
                         'registration_method', 'registration_url', 'website'))
     venue = _production_venue(event)

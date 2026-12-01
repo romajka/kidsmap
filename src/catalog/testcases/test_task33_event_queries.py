@@ -123,8 +123,8 @@ class EventQueryContractTests(TestCase):
     def test_afisha_uses_numbered_catalog_pagination_with_filtered_feed_links(self):
         start = datetime(2030, 1, 1, 12, tzinfo=BAKU)
         for offset in range(13):
-            self.event(start + timedelta(hours=offset), start + timedelta(hours=offset + 1),
-                       event_format='online')
+            day = start + timedelta(days=offset)
+            self.event(day, day + timedelta(hours=1), event_format='online')
 
         filters = {'q': 'Fixture', 'format': 'online'}
         first = self.client.get('/ru/afisha/', filters)

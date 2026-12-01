@@ -96,7 +96,7 @@ class CleanPublicQueryMiddleware:
             if not target_path.endswith("/") and is_valid_path(f"{target_path}/"):
                 target_path = f"{target_path}/"
 
-            clean_query = filtered_query_string_for_path(target_path, request.GET)
+            clean_query = filtered_query_string_for_path(target_path, request.GET, include_home_campaign=True)
             if clean_query != original_query:
                 target = target_path
                 if clean_query:

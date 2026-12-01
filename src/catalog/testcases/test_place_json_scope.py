@@ -50,3 +50,30 @@ class CandidateJsonExportTests(TestCase):
         self.assertEqual(stale.status_code,409)
         place.refresh_from_db()
         self.assertNotEqual(place.name_az,'Saved JSON candidate')
+
+
+class JsonImportLocationTests(TestCase):
+    def test_location_patch_validates_the_pair_without_combining_stored_coordinates(self):
+        user = get_user_model().objects.create_superuser('json-location')
+        place = create_ready_place()
+        self.client.force_login(user)
+        url = reverse('admin:catalog_place_pricing_import_validate')
+        source = {'place_id': place.pk, 'base_content_version': place.content_version}
+
+        for fields, status in (
+            ({'lat': 40.4096}, 400),
+            ({'longitude': 46.752536, 'latitude': None}, 400),
+            ({'lat': 39.765482, 'lng': ''}, 400),
+            ({'lat': False, 'lng': 46.752536}, 400),
+            ({'lat': 41.699, 'lng': 44.802}, 400),
+            ({'lat': 39.765482, 'lng': 46.752536}, 200),
+            ({'широта': 38.7739, 'долгота': 48.415}, 200),
+            ({'lat': 40.394863, 'lng': 49.959879}, 200),
+            ({'lat': '', 'lng': ''}, 200),
+            ({'lat': None, 'lng': None, 'name_az': 'Unchanged source'}, 200),
+        ):
+            with self.subTest(fields=fields):
+                response = self.client.post(url, {**source, **fields}, content_type='application/json')
+                self.assertEqual(response.status_code, status, response.content)
+        place.refresh_from_db()
+        self.assertEqual((place.lat, place.lng), (40.4093, 49.8671))

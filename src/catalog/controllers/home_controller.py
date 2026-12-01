@@ -17,6 +17,7 @@ from catalog.repositories.django_repositories import (
 )
 from catalog.services.options import find_localized_label
 from catalog.services.public_filter_options import build_public_place_filter_options
+from catalog.services.public_urls import HOME_CAMPAIGN_QUERY_PARAMS
 from catalog.services.reactions import liked_place_ids, mark_liked_flags
 from catalog.services.seo import build_home_seo_payload
 from catalog.services.features import is_events_section_enabled
@@ -83,7 +84,11 @@ class HomeController:
         def build_map():
             # Only share a complete membership snapshot when the map has no filters.
             from catalog.services.catalog_aggregate_scope import can_share_home_rows, remember_public_rows
-            if request.GET or type(self.place_repository) is not DjangoPlaceRepository or not can_share_home_rows():
+            if (
+                request.GET.keys() - HOME_CAMPAIGN_QUERY_PARAMS
+                or type(self.place_repository) is not DjangoPlaceRepository
+                or not can_share_home_rows()
+            ):
                 return build_map_page(map_queryset, language_code, filters, newest_first=True)
             from django.db.models.functions import Coalesce
             from catalog.services.map_payload import prepared_map_points

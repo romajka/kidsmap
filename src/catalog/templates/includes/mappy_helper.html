@@ -1,17 +1,22 @@
 {% load static %}
 <div class="mappy-helper" data-mappy-helper{% if home_specialists and home_specialists.mode != "soon" %} data-mappy-specialists{% endif %}>
   <div class="mappy-content" data-mappy-content>
-    <button type="button" class="mappy-portrait" data-mappy3d="welcome" data-mappy3d-on-interaction data-bleed="0.25 0.2 0.18 0.2" aria-describedby="mappy-tip-text" aria-label="{% if request.LANGUAGE_CODE == 'az' %}Mappy ilə oyna{% elif request.LANGUAGE_CODE == 'en' %}Play with Mappy{% else %}Поиграть с Маппи{% endif %}">
-      <span class="mappy-sleep-sign" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></span><img data-mappy-fallback src="{% static '3d/mappy-idle-small.webp' %}" srcset="{% static '3d/mappy-idle-small.webp' %} 240w, {% static '3d/mappy-idle.webp' %} 420w" sizes="128px" width="420" height="464" alt="" decoding="async">
+    <button type="button" class="mappy-portrait" data-mappy3d="welcome" data-bleed="0.25 0.2 0.18 0.2" aria-describedby="mappy-tip-text" aria-label="{% if request.LANGUAGE_CODE == 'az' %}Mappy ilə oyna{% elif request.LANGUAGE_CODE == 'en' %}Play with Mappy{% else %}Поиграть с Маппи{% endif %}">
+      <span class="mappy-sleep-sign" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></span><img data-mappy-fallback src="{% static '3d/mappy-idle.webp' %}" width="420" height="464" alt="" fetchpriority="high" decoding="async">
+      <span class="mappy-tap-hint" data-mappy-tap-hint aria-hidden="true">
+        <span class="mappy-tap-hand"></span>
+      </span>
     </button>
     <div class="mappy-cloud">
       <button type="button" class="mappy-bubble" aria-describedby="mappy-tip-text" aria-label="{% if request.LANGUAGE_CODE == 'az' %}Növbəti ipucu{% elif request.LANGUAGE_CODE == 'en' %}Next tip{% else %}Следующая подсказка{% endif %}">
-        {% include "includes/mappy_cloud_art.html" %}
-        <span id="mappy-tip-text" data-mappy-text>{% if request.LANGUAGE_CODE == 'az' %}Rayon və yaşı seçin — xəritədə uyğun məşğələlərə baxın.{% elif request.LANGUAGE_CODE == 'en' %}Choose an area and age — I’ll show you activities on the map.{% else %}Выберите район и возраст — покажу занятия на карте.{% endif %}</span>
+        <svg class="mappy-bubble-art" viewBox="0 0 220 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M22 34C28 10 49 4 79 3C123 1 180 1 203 17C224 31 224 69 204 84C186 98 144 98 108 97C73 97 49 93 35 81C25 87 14 89 3 86C14 80 20 72 22 64C18 55 18 45 22 34Z"/>
+        </svg>
+        <span id="mappy-tip-text" data-mappy-text>{% if request.LANGUAGE_CODE == 'az' %}Rayonu və uşağın yaşını seçin. Uyğun məşğələləri xəritədə göstərim.{% elif request.LANGUAGE_CODE == 'en' %}Choose an area and your child’s age. I’ll show you activities on the map.{% else %}Выберите район и&nbsp;возраст. Покажу занятия на&nbsp;карте.{% endif %}</span>
       </button>
       <span class="mappy-live" data-mappy-live role="status" aria-live="polite" aria-atomic="true"></span>
     </div>
     <button type="button" class="mappy-dismiss" data-mappy-dismiss hidden aria-hidden="true" tabindex="-1"><span aria-hidden="true">×</span></button>
   </div>
-  <button type="button" class="mappy-restore" data-mappy-restore hidden>{% if request.LANGUAGE_CODE == 'az' %}Mappinin ipucu{% elif request.LANGUAGE_CODE == 'en' %}Mappy’s tip{% else %}Подсказка Маппи{% endif %}</button>
+  <button type="button" class="mappy-restore" data-mappy-restore hidden>{% if request.LANGUAGE_CODE == 'az' %}İpucunu göstər{% elif request.LANGUAGE_CODE == 'en' %}Show tip{% else %}Показать подсказку{% endif %}</button>
 </div>

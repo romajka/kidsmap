@@ -2,7 +2,6 @@
 {% load static %}
 {% block title %}{% if language == 'az' %}Afişaya tədbir əlavə edin | KidsMap{% elif language == 'en' %}Add an event to the afisha | KidsMap{% else %}Добавить мероприятие в афишу | KidsMap{% endif %}{% endblock %}
 {% block robots_meta %}noindex,follow{% endblock %}
-{% block googlebot_meta %}noindex,follow{% endblock %}
 {% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_calendar_status">{% endblock %}
 {% block content %}
 <div class="km-suggest-page">

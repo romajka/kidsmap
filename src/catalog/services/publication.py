@@ -12,6 +12,11 @@ from django.db.models import F
 from django.utils import timezone
 from catalog.models import Place, Organization, Program, Activity, OfferingGroup, VolunteerPlaceRevision
 from catalog.services.catalog_structure import _lock
+from catalog.services.place_schedule import (
+    SCHEDULE_TEXT_FIELDS,
+    TICKET_CALENDAR_SCHEDULE_ERROR,
+    is_ticket_calendar_hours,
+)
 from catalog.services.public_cache import invalidate_on_commit
 from catalog.services.business_team import platform_has_action
 
@@ -25,14 +30,7 @@ TARGETS = {
 }
 TEXTS = {f"{prefix}_{lang}" for prefix in ("name", "description") for lang in ("az", "ru", "en")}
 PRICES = {"price_from", "price_to", "price_per_lesson", "price_per_month", "price_per_8_lessons"}
-SCHEDULE = {
-    "schedule",
-    "schedule_mode",
-    "structured_schedule",
-    "schedule_note_az",
-    "schedule_note_ru",
-    "schedule_note_en",
-}
+SCHEDULE = {"schedule_mode", "structured_schedule", *SCHEDULE_TEXT_FIELDS}
 CONDITIONS = {
     "extra_conditions",
     "extra_conditions_az",
@@ -590,6 +588,9 @@ def _immediate(target, kind, patch, explicit):
         return {"schedule_text"} & patch.keys()
     if kind != "place":
         return set()
+    schedule_keys = SCHEDULE & patch.keys()
+    if target.is_public and _has_partial_week_edit(target, patch):
+        schedule_keys.clear()
     price_keys = PRICES & patch.keys()
     if not CONDITIONS.intersection(patch):
         if "pricing_plans" in patch:
@@ -599,8 +600,23 @@ def _immediate(target, kind, patch, explicit):
             strip = lambda plans: [{k: v for k, v in p.items() if k not in amounts | {"verified_at"}} for p in plans]
             if strip(old) == strip(new):
                 price_keys.add("pricing_plans")
-        return (SCHEDULE & patch.keys()) | price_keys
-    return SCHEDULE & patch.keys()
+        return schedule_keys | price_keys
+    return schedule_keys
+
+
+def _has_partial_week_edit(place, patch):
+    if not {"structured_schedule", "schedule_mode"}.intersection(patch):
+        return False
+    if patch.get("schedule_mode", place.schedule_mode) != Place.SCHEDULE_MODE_REGULAR:
+        return False
+    from catalog.services.place_schedule import is_complete_week, serialize_place_schedule
+
+    days = patch.get("structured_schedule") if "structured_schedule" in patch else serialize_place_schedule(place)
+    return bool(days) and not is_complete_week(days)
+
+
+def _has_ticket_calendar_hours(patch):
+    return any(is_ticket_calendar_hours(patch.get(field, "")) for field in SCHEDULE_TEXT_FIELDS)
 
 
 def _require_place_coordinates(place):
@@ -701,6 +717,10 @@ def propose(
                 merged.append(row)
             incoming["pricing_plans"] = merged
     immediate = _immediate(target, target_type, changed, explicit_save)
+    if target_type == "place" and _has_ticket_calendar_hours(changed):
+        # Keep an unverified draft schedule together. None of it belongs in
+        # the live update while its source still needs review.
+        immediate -= SCHEDULE
     if "pricing_plans" in pending:
         immediate.discard("pricing_plans")
     # Changed conditions in an existing candidate keep newly changed amounts gated.
@@ -729,11 +749,20 @@ def propose(
             pending.pop(k, None)
     pending.update({k: v for k, v in incoming.items() if k not in immediate})
     pending = {k: v for k, v in pending.items() if v != base.get(k)}
-    if submit and target_type == "place":
+    if target_type == "place":
+        if submit and _has_ticket_calendar_hours(pending):
+            raise ValidationError(TICKET_CALENDAR_SCHEDULE_ERROR, code="ticket_calendar_schedule")
         candidate = copy.copy(target)
         candidate.lat = pending.get("lat", target.lat)
         candidate.lng = pending.get("lng", target.lng)
-        _require_place_coordinates(candidate)
+        if (candidate.lat, candidate.lng) != (target.lat, target.lng):
+            from catalog.services.district_geometry import resolve_location
+            from catalog.services.location_assignment import OUTSIDE_COUNTRY_MESSAGE
+
+            if resolve_location(candidate.lat, candidate.lng).status == "outside_country":
+                raise ValidationError(OUTSIDE_COUNTRY_MESSAGE)
+        if submit:
+            _require_place_coordinates(candidate)
     # Saving the already approved content is not a new moderation submission.
     # Preserve the actual decision; never manufacture an approval for a new or
     # reverted empty working copy. New unpublished cards still need review.
@@ -816,7 +845,7 @@ def _complete_publication_requests(*, actor, place, source_version, candidate_ve
 
 
 @transaction.atomic
-def review(*, actor, revision_id, version, approve, note="", final_reject=False):
+def review(*, actor, revision_id, version, approve, note="", final_reject=False, _approve_saved_draft=False):
     if not isinstance(approve, bool) or not isinstance(final_reject, bool) or (approve and final_reject):
         raise ValidationError("Approval flags must be valid.")
     actor = fresh_actor(actor)
@@ -825,7 +854,9 @@ def review(*, actor, revision_id, version, approve, note="", final_reject=False)
     target = locked_target(kind, pk)
     authorize(actor, target, kind, review=True)
     revision = VolunteerPlaceRevision.objects.select_for_update().get(pk=revision_id)
-    if _kind(revision) != (kind, pk) or _integer(version) != revision.version or revision.status != "pending":
+    submitted = revision.status == "pending"
+    saved_draft = _approve_saved_draft and approve and kind == "place" and not target.is_public and revision.status == "draft"
+    if _kind(revision) != (kind, pk) or _integer(version) != revision.version or not (submitted or saved_draft):
         raise ValidationError("Candidate version/state conflict.")
     if revision.schema_version != SCHEMA_VERSION:
         raise ValidationError("Publication schema conflict.")
@@ -859,11 +890,13 @@ def review(*, actor, revision_id, version, approve, note="", final_reject=False)
                 field = target._meta.get_field(name)
                 setattr(candidate, field.attname, field.to_python(value) if not field.is_relation else value)
         if kind == "place":
+            if _has_ticket_calendar_hours(patch):
+                raise ValidationError(TICKET_CALENDAR_SCHEDULE_ERROR, code="ticket_calendar_schedule")
             _require_place_coordinates(candidate)
             from catalog.services.place_readiness import evaluate_place_readiness, publication_blocked_message
 
             # Existing published cards retain their compatibility path.
-            if not target.is_public:
+            if not target.is_public or _has_partial_week_edit(target, patch):
                 if "pricing_plans" in patch:
                     candidate.pricing_plans = patch["pricing_plans"]
                 from types import SimpleNamespace
@@ -932,7 +965,7 @@ def review(*, actor, revision_id, version, approve, note="", final_reject=False)
     from catalog.services.workflow_notifications import emit
 
     target.refresh_from_db()
-    if kind == "place":
+    if kind == "place" and submitted:
         from catalog.models import PlaceOwnershipRequest
 
         _finish_publication_requests(
@@ -973,14 +1006,21 @@ def publish(*, actor, place_id, expected_version, note=""):
     authorize(actor, place, "place", review=True)
     if _integer(expected_version) != place.content_version:
         raise ValidationError("Publication source conflict.")
-    revision = VolunteerPlaceRevision.objects.filter(place=place).first()
-    if revision and revision.status == "pending":
-        return review(actor=actor, revision_id=revision.pk, version=revision.version, approve=True, note=note)
+    revision = VolunteerPlaceRevision.objects.select_for_update().filter(place=place).first()
+    if revision:
+        saved_draft = revision.status == "draft" and not place.is_public
+        if revision.status == "pending" or saved_draft:
+            return review(
+                actor=actor, revision_id=revision.pk, version=revision.version, approve=True,
+                note=note, _approve_saved_draft=saved_draft,
+            )
+        if revision.status == "rejected" and not place.is_public:
+            raise ValidationError("Resolve the rejected working version before publishing.")
     from catalog.services.place_readiness import evaluate_place_readiness, publication_blocked_message
 
     _require_place_coordinates(place)
     readiness = evaluate_place_readiness(place)
-    if not place.is_public and not readiness.is_ready:
+    if not readiness.is_ready and (not place.is_public or any(issue.code == "region" for issue in readiness.issues)):
         raise ValidationError(publication_blocked_message(readiness))
     source_version = place.content_version
     from catalog.services.place_urls import place_publication_url_values

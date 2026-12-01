@@ -1,0 +1,12 @@
+{% load tz %}{% timezone 'Asia/Baku' %}
+<ul class="{{ slots_class|default:'km-ev-card__times' }}" aria-label="{% if language == 'az' %}Seanslar{% elif language == 'en' %}Showtimes{% else %}Сеансы{% endif %}">
+  {% for session in group.sessions %}
+    <li>
+      <a class="{{ slot_class|default:'km-ev-time' }}{% if session.ended %} is-ended{% endif %}" href="{{ session.url }}">
+        <time datetime="{{ session.start|date:'c' }}">{{ session.start|date:'H:i' }}</time>
+        {% include 'catalog/includes/event_session_specs.html' with show=session.event variations=group.variations %}
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+{% endtimezone %}

@@ -399,6 +399,7 @@
 }
 .event-session time { font-size: 1.35rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .event-session__note { font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; opacity: .72; }
+.event-session .event-slot-specs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; font-size: .8rem; font-weight: 650; }
 .event-session:hover { background: rgb(255 255 255 / 18%); border-color: rgb(255 255 255 / 60%); transform: translateY(-2px); }
 .event-session:focus-visible { outline: 3px solid var(--poster-cream); outline-offset: 3px; }
 .event-session[aria-current="true"] {

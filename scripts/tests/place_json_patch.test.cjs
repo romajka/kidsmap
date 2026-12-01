@@ -3,8 +3,11 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require(process.env.KIDSMAP_JSDOM||'jsdom');
 
-async function importPatch(data,withServer=false,formAttributes='data-km-admin-form'){
+async function importPatch(data,withServer=false,formAttributes='data-km-admin-form',cancelDuringValidation=false){
  const dom=new JSDOM(`<!doctype html><form ${formAttributes}>
+ <select id="id_category"><option value="EDU" selected>Education</option><option value="ART">Art</option></select>
+ <select id="id_subcategory"><option value="1" selected>Club</option><option value="2">Workshop</option></select>
+ <script type="application/json" id="km-place-taxonomy-config">{"categories":[{"code":"EDU","label":"Education"},{"code":"ART","label":"Art"}],"subcategories":[{"id":"1","code":"edu-club","label":"Club","category":"EDU"},{"id":"2","code":"art-workshop","label":"Workshop","category":"ART"}]}</script>
  <input id="id_website" value="https://example.com/old"><input id="id_name_az" value="Existing">
  <input type="checkbox" id="id_age_varies_by_program" checked>
  <input id="id_schedule" value="Old text"><input id="id_phone2" value="old">
@@ -14,19 +17,28 @@ async function importPatch(data,withServer=false,formAttributes='data-km-admin-f
  <p data-place-json-import-message></p><button type="button" data-place-json-import-apply>Apply</button>
  <button type="button" data-place-json-import-close>Close</button></dialog></form>`,{runScripts:'outside-only'});
  const w=dom.window;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
- w.HTMLDialogElement.prototype.close=function(){this.open=false;};
+ w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
  w.kmModal={show:options=>options.actions.find(a=>a.tone==='primary').onClick()};
  let toast;w.kmToast={success:(title,message)=>toast={title,message}};
+ let releaseValidation;
  if(withServer){
   w.document.querySelector('[data-place-json-import-dialog]').dataset.pricingValidateUrl='/validate/';
   w.document.getElementById('id_pricing_plans').value='[{"product_type":"lesson","price":"35"}]';
-  w.fetch=async()=>({ok:true,json:async()=>({ok:true,pricing_plans:[],contacts:{},warnings:[]})});
+  w.fetch=async()=>{
+   if(cancelDuringValidation)await new Promise(resolve=>{releaseValidation=resolve;});
+   return {ok:true,json:async()=>({ok:true,pricing_plans:[],contacts:{},warnings:[]})};
+  };
  }
  const ready=new Promise(resolve=>w.document.addEventListener('DOMContentLoaded',resolve,{once:true}));
  w.eval(fs.readFileSync('static/admin/js/kidsmap_place_json_import.js','utf8'));await ready;
  w.document.querySelector('[data-place-json-import-open]').click();
  w.document.querySelector('textarea').value=JSON.stringify(data);
- w.document.querySelector('[data-place-json-import-apply]').click();for(let i=0;i<8;i++)await Promise.resolve();
+ w.document.querySelector('[data-place-json-import-apply]').click();
+ if(cancelDuringValidation){
+  w.document.querySelector('[data-place-json-import-close]').click();
+  releaseValidation();
+ }
+ for(let i=0;i<8;i++)await Promise.resolve();
  return {checked:id=>w.document.getElementById('id_'+id).checked,value:id=>w.document.getElementById('id_'+id).value,toast:()=>toast,close:()=>w.close()};
 }
 
@@ -62,4 +74,21 @@ test('duplicate registry exports cannot be accidentally applied as an editing pa
   const m=await importPatch({export_scope:scope,website:'https://example.com/should-not-apply',records:[]});
   try{assert.equal(m.value('website'),'https://example.com/old');assert.equal(m.toast(),undefined);}finally{m.close();}
  }
+});
+
+test('closing a pending JSON validation prevents a late import', async()=>{
+ const m=await importPatch({name_az:'Must not replace'},true,'data-km-admin-form',true);
+ try{assert.equal(m.value('name_az'),'Existing');assert.equal(m.toast(),undefined);}finally{m.close();}
+});
+
+test('unknown or cross-category taxonomy stops the import before applying other fields', async()=>{
+ for(const taxonomy of [{category:'unexpected-category'},{category:'ART',subcategory:'edu-club'},{subcategory:'art-workshop'}]){
+  const m=await importPatch({name_az:'Must not replace',...taxonomy},true);
+  try{assert.equal(m.value('name_az'),'Existing');assert.equal(m.value('category'),'EDU');assert.equal(m.value('subcategory'),'1');assert.equal(m.toast(),undefined);}finally{m.close();}
+ }
+});
+
+test('category and subcategory can still update together using a subcategory ID', async()=>{
+ const m=await importPatch({category:'ART',subcategory:2},true);
+ try{assert.equal(m.value('category'),'ART');assert.equal(m.value('subcategory'),'2');}finally{m.close();}
 });

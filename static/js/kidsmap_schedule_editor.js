@@ -94,7 +94,7 @@
 
   function defaultDays() {
     return WEEKDAYS.map(function (weekday) {
-      return { weekday: weekday, is_closed: true, is_24_hours: false, intervals: [] };
+      return { weekday: weekday, is_unknown: true, is_closed: true, is_24_hours: false, intervals: [] };
     });
   }
 
@@ -114,7 +114,7 @@
   }
 
   function dumpPayload(days) {
-    var cleanDays = days.map(function (d) {
+    var cleanDays = days.filter(function (day) { return !day.is_unknown; }).map(function (d) {
       return {
         weekday: d.weekday,
         is_closed: !!d.is_closed,
@@ -467,22 +467,25 @@
     var lang = ((document.documentElement.lang || "ru").split("-")[0] || "ru").toLowerCase();
     var copy = {
       ru: {
-        always_open: "На сайте будет показано: «Круглосуточно / 24/7».",
-        by_appointment: "На сайте будет показано: «По предварительной записи».",
-        variable: "На сайте будет показано пояснение о переменном расписании.",
-        events: "На сайте появятся три ближайших опубликованных мероприятия, связанных с этим местом.",
+        "": "Выберите режим посещения. Если часы ещё неизвестны, сохраните черновик.",
+        regular: "Отметьте рабочие дни и введите время открытия и закрытия. Эти дни и часы появятся в карточке.",
+        always_open: "Выберите этот режим, если вход открыт 24 часа каждый день.",
+        by_appointment: "Выберите этот режим, если визит нужно согласовать заранее. Укажите в примечании, как записаться.",
+        variable: "Выберите этот режим, если площадка подтверждает, что график меняется. Укажите, где посетитель может проверить время.",
       },
       az: {
-        always_open: "Saytda «Günün 24 saatı / 24/7» göstəriləcək.",
-        by_appointment: "Saytda «Əvvəlcədən qeydiyyatla» göstəriləcək.",
-        variable: "Saytda dəyişən cədvəl haqqında izah göstəriləcək.",
-        events: "Saytda bu məkanla əlaqəli üç yaxın dərc olunmuş tədbir göstəriləcək.",
+        "": "Ziyarət qaydasını seçin. İş saatları məlum deyilsə, qaralama kimi saxlayın.",
+        regular: "İş günlərini seçin, açılış və bağlanış saatlarını yazın. Bu günlər və saatlar məkan səhifəsində göstəriləcək.",
+        always_open: "Giriş hər gün 24 saat açıqdırsa, bu rejimi seçin.",
+        by_appointment: "Ziyarəti əvvəlcədən razılaşdırmaq lazımdırsa, bu rejimi seçin. Qeyddə qeydiyyat qaydasını yazın.",
+        variable: "Məkan iş qrafikinin dəyişdiyini təsdiqləyirsə, bu rejimi seçin. Ziyarətçiyə saatları haradan öyrənə biləcəyini göstərin.",
       },
       en: {
-        always_open: "The site will show “Round the clock / 24/7”.",
-        by_appointment: "The site will show “By appointment”.",
-        variable: "The site will show an explanation for the variable schedule.",
-        events: "The site will show the next three published events linked to this place.",
+        "": "Choose how visitors can attend. If the hours are still unknown, save a draft.",
+        regular: "Select the days the venue is open and enter its opening and closing times. These days and times will appear on the place page.",
+        always_open: "Choose this when visitors can enter 24 hours a day, every day.",
+        by_appointment: "Choose this when visitors need to arrange their visit in advance. Explain how to book in the note.",
+        variable: "Choose this when the venue confirms its hours vary. Tell visitors where to check the current hours.",
       },
     };
     return (copy[lang] || copy.ru)[mode] || "";
@@ -493,11 +496,12 @@
     var isRegular = mode === "regular";
     if (state.regularPanel) state.regularPanel.hidden = !isRegular;
     if (state.modeSummary) {
-      state.modeSummary.hidden = !mode || isRegular || (mode === "events" && Boolean(state.eventsAction));
+      state.modeSummary.hidden = mode === "events";
       state.modeSummary.textContent = scheduleModeMessage(mode);
     }
     if (state.modeNotes) {
-      state.modeNotes.hidden = !mode || mode === "regular";
+      state.modeNotes.hidden = !mode;
+      if (mode === "variable") state.modeNotes.open = true;
     }
     if (state.eventsAction) {
       state.eventsAction.hidden = mode !== "events";
@@ -510,11 +514,13 @@
   function normalizeDays(days) {
     var byWeekday = {};
     (days || []).forEach(function (day) {
-      if (!day || !day.weekday) return;
+      var allDay = day && scheduleFlag(day.is_24_hours);
+      if (!day || !day.weekday ||
+          (day.is_closed == null && !allDay && !(day.intervals || []).length)) return;
       byWeekday[day.weekday] = {
         weekday: day.weekday,
-        is_closed: !!day.is_closed,
-        is_24_hours: !!day.is_24_hours,
+        is_closed: scheduleFlag(day.is_closed),
+        is_24_hours: allDay,
         intervals: Array.isArray(day.intervals) ? day.intervals.filter(Boolean).map(function (interval) {
           return {
             start: interval.start || "",
@@ -524,14 +530,13 @@
       };
     });
 
-    return WEEKDAYS.map(function (weekday) {
-      return byWeekday[weekday] || {
-        weekday: weekday,
-        is_closed: true,
-        is_24_hours: false,
-        intervals: [],
-      };
+    return defaultDays().map(function (day) {
+      return byWeekday[day.weekday] || day;
     });
+  }
+
+  function scheduleFlag(value) {
+    return /^(1|true|yes|on)$/i.test(String(value).trim());
   }
 
   function updateInput(state, configured) {
@@ -559,6 +564,10 @@
     var current = null;
 
     state.days.forEach(function (day) {
+      if (day.is_unknown) {
+        current = null;
+        return;
+      }
       var daySignature = signature(day);
       if (!current || current.signature !== daySignature) {
         current = { signature: daySignature, items: [day] };
@@ -618,7 +627,7 @@
 
   function renderIntervalsHtml(state, day) {
     if (day.is_closed) {
-      var dayOff = !state.configured ? state.root.dataset.unknownLabel : (state.root.dataset.dayOffLabel || state.root.dataset.closedLabel || "Выходной");
+      var dayOff = day.is_unknown ? state.root.dataset.unknownLabel : (state.root.dataset.dayOffLabel || state.root.dataset.closedLabel || "Выходной");
       var lang = ((document.documentElement.lang || "ru").split("-")[0] || "ru").toLowerCase();
       var openBtnLabel = lang === "az" ? "Saatları təyin et" : (lang === "en" ? "Set hours" : "Указать часы");
       return (
@@ -628,6 +637,10 @@
             '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
             '<span>' + escapeHtml(openBtnLabel) + '</span>' +
           '</button>' +
+          (day.is_unknown ?
+            '<button type="button" class="km-schedule-editor__quick-open-btn" data-km-schedule-close-day="' + day.weekday +
+              '" aria-label="' + escapeHtml(weekdayLabel(state, day.weekday) + ': ' + state.root.dataset.markDayOffLabel) + '">' +
+              escapeHtml(state.root.dataset.markDayOffLabel) + '</button>' : '') +
         '</div>'
       );
     }
@@ -690,7 +703,7 @@
     }
     var toggleText = row.querySelector(".km-schedule-editor__toggle-text");
     if (toggleText) {
-      toggleText.textContent = !state.configured ? state.root.dataset.unknownLabel : (day.is_closed ? state.root.dataset.closedLabel : state.root.dataset.openLabel);
+      toggleText.textContent = day.is_unknown ? state.root.dataset.unknownLabel : (day.is_closed ? state.root.dataset.closedLabel : state.root.dataset.openLabel);
     }
 
     var allDayCheckbox = row.querySelector('[data-km-schedule-24="' + day.weekday + '"]');
@@ -791,6 +804,12 @@
 
   function bindEvents(state) {
     if (state.modeField) {
+      var help = state.root.querySelector("[data-km-schedule-mode-help]");
+      if (help && help.id) {
+        var descriptions = (state.modeField.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (descriptions.indexOf(help.id) === -1) descriptions.push(help.id);
+        state.modeField.setAttribute("aria-describedby", descriptions.join(" "));
+      }
       state.modeField.addEventListener("change", function () {
         applyScheduleMode(state, true);
       });
@@ -805,7 +824,7 @@
     });
 
     state.root.addEventListener("click", function (event) {
-      var target = event.target.closest("[data-km-schedule-preset], [data-km-schedule-open-day], [data-km-schedule-add-interval], [data-km-schedule-remove-interval], [data-km-schedule-copy-day], [data-km-schedule-copy-weekdays], [data-km-schedule-open-copy-picker], [data-km-schedule-close-copy], [data-km-schedule-apply-copy], .km-schedule-editor__interval-clock, [data-km-schedule-start], [data-km-schedule-end]");
+      var target = event.target.closest("[data-km-schedule-preset], [data-km-schedule-open-day], [data-km-schedule-close-day], [data-km-schedule-add-interval], [data-km-schedule-remove-interval], [data-km-schedule-copy-day], [data-km-schedule-copy-weekdays], [data-km-schedule-open-copy-picker], [data-km-schedule-close-copy], [data-km-schedule-apply-copy], .km-schedule-editor__interval-clock, [data-km-schedule-start], [data-km-schedule-end]");
       if (!target) return;
 
       if (target.closest(".km-schedule-editor__interval-clock")) {
@@ -832,12 +851,24 @@
       if (target.hasAttribute("data-km-schedule-open-day")) {
         var openDayTarget = dayByWeekday(state, target.getAttribute("data-km-schedule-open-day"));
         if (!openDayTarget) return;
+        openDayTarget.is_unknown = false;
         openDayTarget.is_closed = false;
         openDayTarget.is_24_hours = false;
         openDayTarget.intervals = [{ start: "09:00", end: "18:00" }];
         syncDayRowDom(state, openDayTarget);
         updateInput(state);
         renderPreview(state);
+        return;
+      }
+
+      if (target.hasAttribute("data-km-schedule-close-day")) {
+        var closedDay = dayByWeekday(state, target.getAttribute("data-km-schedule-close-day"));
+        if (!closedDay) return;
+        closedDay.is_unknown = false;
+        syncDayRowDom(state, closedDay);
+        updateInput(state);
+        renderPreview(state);
+        state.daysContainer.querySelector('[data-km-schedule-open="' + closedDay.weekday + '"]')?.focus();
         return;
       }
 
@@ -878,6 +909,7 @@
       if (target.hasAttribute("data-km-schedule-open")) {
         var openDay = dayByWeekday(state, target.getAttribute("data-km-schedule-open"));
         if (!openDay) return;
+        openDay.is_unknown = false;
         openDay.is_closed = !target.checked;
         if (openDay.is_closed) {
           openDay.is_24_hours = false;
@@ -1155,6 +1187,7 @@
       var targetDay = dayByWeekday(state, item.value);
       if (targetDay) {
         var clone = cloneDay(sourceDay, item.value);
+        targetDay.is_unknown = false;
         targetDay.is_closed = clone.is_closed;
         targetDay.is_24_hours = clone.is_24_hours;
         targetDay.intervals = clone.intervals;

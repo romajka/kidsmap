@@ -132,6 +132,7 @@
 
     return {
       root: root,
+      resolution: root.querySelector("[data-location-resolution]"),
       latInput: latInput,
       lngInput: lngInput,
       addressInput: addressInput,
@@ -214,10 +215,24 @@
     if (state.confirmation) state.confirmation.value = confirmed ? "1" : "";
   }
 
+  function outsideCountry(state) {
+    return state.resolution && state.resolution.dataset.status === "outside_country";
+  }
+
+  function removeMarker(state) {
+    if (!state.marker) return;
+    if (state.mapProvider === "google") {
+      state.marker.setMap(null);
+    } else if (state.mapInstance) {
+      state.mapInstance.removeLayer(state.marker);
+    }
+    state.marker = null;
+  }
+
   function updateBadges(state) {
     var lat = parseCoordinate(state.latInput.value, 90);
     var lng = parseCoordinate(state.lngInput.value, 180);
-    var hasCoordinates = lat !== null && lng !== null;
+    var hasCoordinates = !outsideCountry(state) && lat !== null && lng !== null;
     var addressValue = String(state.addressInput.value || "").trim();
     var isReady = hasCoordinates && !!addressValue;
 
@@ -326,6 +341,10 @@
       updateBadges(state);
       var form = state.root.closest("form");
       if (form) form.dispatchEvent(new CustomEvent("km:location-change", { bubbles: true }));
+      if (outsideCountry(state)) {
+        confirmPoint(state, false);
+        return;
+      }
 
       if (state.coordsDisplay) {
         state.coordsDisplay.innerHTML = 'Широта: <strong>' + formattedLat + '</strong> · Долгота: <strong>' + formattedLng + '</strong>';
@@ -398,14 +417,7 @@
       state.lngInput.dispatchEvent(new Event("input", { bubbles: true }));
       state.latInput.dispatchEvent(new Event("change", { bubbles: true }));
       state.lngInput.dispatchEvent(new Event("change", { bubbles: true }));
-      if (state.marker) {
-        if (state.mapProvider === "google") {
-          state.marker.setMap(null);
-        } else if (state.mapInstance) {
-          state.mapInstance.removeLayer(state.marker);
-        }
-      }
-      state.marker = null;
+      removeMarker(state);
       if (state.coordsDisplay) {
         state.coordsDisplay.textContent = "Точка не установлена — нажмите на карту";
       }
@@ -770,6 +782,17 @@
       var restoring = false;
       var form = state.root.closest("form");
       if (form) {
+        form.addEventListener("km:location-resolution", function () {
+          if (outsideCountry(state)) {
+            invalidateLookup(state);
+            removeMarker(state);
+            if (state.externalMapLink) {
+              state.externalMapLink.style.display = "none";
+              state.externalMapLink.removeAttribute("href");
+            }
+          }
+          updateBadges(state);
+        });
         form.addEventListener("km:location-restore-start", function () {
           restoring = true;
           invalidateLookup(state);

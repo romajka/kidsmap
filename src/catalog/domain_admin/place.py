@@ -481,10 +481,12 @@ class PlaceAdmin(PlaceAdminLayoutMixin, PlaceAdminChangelistMixin, PlaceAdminOpe
         initial.setdefault("is_active", False)
         return initial
 
-    def get_queryset(self, request):
+    def get_queryset(self, request, *, include_public_visibility=True):
         queryset = with_saved_location(super().get_queryset(request), request, self)
-        public_match = public_place_queryset(Place.objects.filter(pk=OuterRef("pk")))
-        return queryset.annotate(km_in_public_catalog=Exists(public_match)).select_related(
+        if include_public_visibility:
+            public_match = public_place_queryset(Place.objects.filter(pk=OuterRef("pk")))
+            queryset = queryset.annotate(km_in_public_catalog=Exists(public_match))
+        return queryset.select_related(
             "volunteer_revision", "subcategory__category",
         ).prefetch_related(
             "gallery",

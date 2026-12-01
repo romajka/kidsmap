@@ -70,6 +70,10 @@ def safe_web_url(value):
     return value if parsed.scheme in {'http', 'https'} and parsed.netloc and not parsed.username and not parsed.password else ''
 
 
+def _is_iticket_url(url):
+    return urlsplit(url).hostname in {"iticket.az", "www.iticket.az"}
+
+
 def contact_data(obj, *, phone=safe_phone, whatsapp=normalize_whatsapp):
     place = obj.place if isinstance(obj, Activity) else obj if isinstance(obj, Place) else None
     org = current_organization(place) if place else obj if isinstance(obj, Organization) and visible(obj) else None
@@ -87,7 +91,14 @@ def contact_data(obj, *, phone=safe_phone, whatsapp=normalize_whatsapp):
     if public_space and LEGACY_DIRECTORY_PHONE in phones:
         phones.remove(LEGACY_DIRECTORY_PHONE)
     local_website = safe_web_url(place.website_url()) if place else ''
-    website = safe_web_url(local_website or (org.website if org else ''))
+    organization_website = safe_web_url(org.website) if org else ''
+    public_links = place.safe_public_links if place else []
+    if place and _is_iticket_url(local_website):
+        # Legacy cards may have the operator in both the website and ticket fields.
+        if not any(_is_iticket_url(link["url"]) for link in public_links):
+            public_links = [*public_links, {"label": "iTicket", "url": local_website}]
+        local_website = ''
+    website = local_website or organization_website
     website_source = 'place' if local_website else 'organization' if website else ''
     mode = getattr(place, 'whatsapp_mode', 'legacy') if place else 'legacy'
     whatsapp_source = ''
@@ -128,7 +139,7 @@ def contact_data(obj, *, phone=safe_phone, whatsapp=normalize_whatsapp):
         'administration_name': administration_name, 'administration_phone': administration_phone,
         'has_administration_phone': bool(administration_phone),
         'has_contact': bool(phones or whatsapp_url), 'website_url': website, 'whatsapp_url': whatsapp_url,
-        'public_links': getattr(place,'safe_public_links',[]) if place else [],
+        'public_links': public_links,
         'source': 'organization' if 'organization' in sources.values() else 'place' if place else '',
         'sources': sources}
 
@@ -304,6 +315,10 @@ def present(obj, language=None, *, organizations_enabled=None, formatters=None):
         return result
     name, name_lang = translated(obj,'name',lang)
     description, description_lang = translated(obj,'description',lang)
+    if isinstance(obj, Place):
+        from catalog.services.place_editorial import split_public_text
+
+        description, result['photo_credits'] = split_public_text(description)
     place = obj if isinstance(obj, Place) else obj.place if isinstance(obj, Activity) else None
     org = current_organization(place) if place else obj.organization if isinstance(obj, Program) and visible(obj.organization) else None
     if isinstance(obj, Activity):
