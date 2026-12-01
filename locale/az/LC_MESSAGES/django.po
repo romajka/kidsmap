@@ -34288,3 +34288,43 @@ msgstr "Rəylər məhz KidsMap haqqındadır. Burada konkret məkanlar yox, xidm
 msgctxt "Public site reviews"
 msgid "Поставить лайк или дизлайк отзыву можно одним нажатием."
 msgstr "Bir kliklə like və dislike reaksiyalarını da istifadə edə bilərsiniz."
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:111
+msgctxt "Admin specialist form"
+msgid "Предмет"
+msgstr "Fənn"
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:113
+msgctxt "Admin specialist form"
+msgid "Тип и стоимость одного занятия"
+msgstr "Dərsin növü və bir dərsin qiyməti"
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:406
+msgctxt "Admin specialist form"
+msgid "Для репетитора выберите конкретные предметы: например, математику или английский. Можно несколько. Язык работы указывается отдельно."
+msgstr "Repetitor üçün konkret fənn seçin: məsələn, riyaziyyat və ya ingilis dili. Bir neçə fənn seçmək olar. İş dili ayrıca göstərilir."
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:470
+msgctxt "Admin specialist form"
+msgid "Выберите один или несколько форматов"
+msgstr "Bir və ya bir neçə format seçin"
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:493
+msgctxt "Admin specialist form"
+msgid "Территория выезда"
+msgstr "Səfər ərazisi"
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:496
+msgctxt "Admin specialist form"
+msgid "Весь город"
+msgstr "Bütün şəhər"
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:517
+msgctxt "Admin specialist form"
+msgid "Для приёма у специалиста укажите центр KidsMap или адрес кабинета и город."
+msgstr "Qəbul üçün KidsMap mərkəzini və ya kabinetin ünvanını və şəhəri göstərin."
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:808
+msgctxt "Admin specialist form"
+msgid "При возврате на доработку или отклонении укажите причину. Автор увидит этот комментарий."
+msgstr "Anketi düzəlişə qaytararkən və ya rədd edərkən səbəbini yazın. Müəllif bu şərhi görəcək."

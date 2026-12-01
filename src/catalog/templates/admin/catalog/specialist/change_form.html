@@ -108,9 +108,9 @@
                data-missing="{% translate 'Не заполнено:' %}"
                data-name="{% translate 'Имя и фамилия' %}"
                data-specializations="{% translate 'Специализация' %}"
-               data-subject="{% if LANGUAGE_CODE == 'az' %}Fənn{% elif LANGUAGE_CODE == 'en' %}Subject{% else %}Предмет{% endif %}"
+               data-subject="{% translate "Предмет" context "Admin specialist form" %}"
                data-format="{% translate 'Формат приёма' %}"
-               data-pricing="{% if LANGUAGE_CODE == 'en' %}Session type and single-session price{% elif LANGUAGE_CODE == 'az' %}Dərsin növü və bir dərsin qiyməti{% else %}Тип и стоимость одного занятия{% endif %}"
+               data-pricing="{% translate "Тип и стоимость одного занятия" context "Admin specialist form" %}"
                data-languages="{% translate 'Язык консультации' %}"
                data-contacts="{% translate 'Телефон или WhatsApp' %}"
                data-bio="{% translate 'Описание о себе' %}">
@@ -403,7 +403,7 @@
                     <p class="help" style="margin:6px 0 0">{{ adminform.form.requested_specialization.help_text }}</p>
                   </div>
                   {% endif %}
-                  <p class="help">{% if LANGUAGE_CODE == 'az' %}Repetitor üçün konkret fənn seçin: məsələn, riyaziyyat və ya ingilis dili. Bir neçə fənn seçmək olar. İş dili ayrıca göstərilir.{% elif LANGUAGE_CODE == 'en' %}For a tutor, select specific subjects such as mathematics or English. Multiple subjects are allowed. Working language is a separate field.{% else %}Для репетитора выберите конкретные предметы: например, математику или английский. Можно несколько. Язык работы указывается отдельно.{% endif %}</p>
+                  <p class="help">{% translate "Для репетитора выберите конкретные предметы: например, математику или английский. Можно несколько. Язык работы указывается отдельно." context "Admin specialist form" %}</p>
                 </div>
 
               {# SECTION 4: ВОЗРАСТ ДЕТЕЙ (С ОПЦИЕЙ "ОТ X ЛЕТ") #}
@@ -467,7 +467,7 @@
                 {% if add or has_change_permission %}
                 <div class="km-spec-format-section">
                   <fieldset class="km-spec-format-picker" id="id_session_formats">
-                    <legend>{% if LANGUAGE_CODE == 'az' %}Bir və ya bir neçə format seçin{% elif LANGUAGE_CODE == 'en' %}Select one or more formats{% else %}Выберите один или несколько форматов{% endif %}</legend>
+                    <legend>{% translate "Выберите один или несколько форматов" context "Admin specialist form" %}</legend>
                     <div class="km-spec-format-cards">
                       {% for choice in adminform.form.session_formats %}
                         <label class="km-spec-format-card">
@@ -490,10 +490,10 @@
                   {% endif %}
                   {% if specialist_saved_profile.offers_visits %}
                     <div data-saved-visit-area>
-                      <strong>{% if LANGUAGE_CODE == 'az' %}Səfər ərazisi{% elif LANGUAGE_CODE == 'en' %}Home visit area{% else %}Территория выезда{% endif %}</strong>
+                      <strong>{% translate "Территория выезда" context "Admin specialist form" %}</strong>
                       {% if specialist_saved_profile.visit_region %}{{ specialist_saved_profile.visit_region.name_i18n }}{% endif %}
                       {% if specialist_saved_profile.visit_citywide %}
-                        · {% if LANGUAGE_CODE == 'az' %}Bütün şəhər{% elif LANGUAGE_CODE == 'en' %}Entire city{% else %}Весь город{% endif %}
+                        · {% translate "Весь город" context "Admin specialist form" %}
                       {% else %}
                         {% for district in specialist_saved_profile.visit_districts.all %}{% if forloop.first %} · {% else %}, {% endif %}{{ district.name_i18n }}{% endfor %}
                       {% endif %}
@@ -514,7 +514,7 @@
 
               {# SECTION 8: МЕСТА РАБОТЫ И ПРИЁМА (INLINE) #}
               {% elif section.number == 8 %}
-                <p class="help">{% if LANGUAGE_CODE == 'az' %}Qəbul üçün KidsMap mərkəzini və ya kabinetin ünvanını və şəhəri göstərin.{% elif LANGUAGE_CODE == 'en' %}For sessions at the specialist’s location, add a KidsMap centre or office address and its city.{% else %}Для приёма у специалиста укажите центр KidsMap или адрес кабинета и город.{% endif %}</p>
+                <p class="help">{% translate "Для приёма у специалиста укажите центр KidsMap или адрес кабинета и город." context "Admin specialist form" %}</p>
                 {% if section.inline %}
                   <div class="km-inline-body" id="practice_locations-group-wrapper">
                     {% with inline_admin_formset=section.inline %}
@@ -805,7 +805,7 @@
                     <label for="id_rejection_reason">{% translate 'Комментарий модератора' %}</label>
                     {{ adminform.form.rejection_reason }}
                     {{ adminform.form.rejection_reason.errors }}
-                    <p class="help">{% if LANGUAGE_CODE == 'az' %}Anketi düzəlişə qaytararkən və ya rədd edərkən səbəbini yazın. Müəllif bu şərhi görəcək.{% elif LANGUAGE_CODE == 'en' %}Give a reason when requesting changes or rejecting the profile. The author will see this comment.{% else %}При возврате на доработку или отклонении укажите причину. Автор увидит этот комментарий.{% endif %}</p>
+                    <p class="help">{% translate "При возврате на доработку или отклонении укажите причину. Автор увидит этот комментарий." context "Admin specialist form" %}</p>
                   </div>
 
                   <details class="km-spec-admin-meta"{% if not add and original %} open{% endif %}>

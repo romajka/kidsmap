@@ -34124,3 +34124,43 @@ msgstr "This page contains reviews about KidsMap itself, not about specific club
 msgctxt "Public site reviews"
 msgid "Поставить лайк или дизлайк отзыву можно одним нажатием."
 msgstr "You can also like or dislike reviews in one click."
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:111
+msgctxt "Admin specialist form"
+msgid "Предмет"
+msgstr "Subject"
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:113
+msgctxt "Admin specialist form"
+msgid "Тип и стоимость одного занятия"
+msgstr "Session type and single-session price"
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:406
+msgctxt "Admin specialist form"
+msgid "Для репетитора выберите конкретные предметы: например, математику или английский. Можно несколько. Язык работы указывается отдельно."
+msgstr "For a tutor, select specific subjects such as mathematics or English. Multiple subjects are allowed. Working language is a separate field."
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:470
+msgctxt "Admin specialist form"
+msgid "Выберите один или несколько форматов"
+msgstr "Select one or more formats"
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:493
+msgctxt "Admin specialist form"
+msgid "Территория выезда"
+msgstr "Home visit area"
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:496
+msgctxt "Admin specialist form"
+msgid "Весь город"
+msgstr "Entire city"
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:517
+msgctxt "Admin specialist form"
+msgid "Для приёма у специалиста укажите центр KidsMap или адрес кабинета и город."
+msgstr "For sessions at the specialist’s location, add a KidsMap centre or office address and its city."
+
+#: src/catalog/templates/admin/catalog/specialist/change_form.html:808
+msgctxt "Admin specialist form"
+msgid "При возврате на доработку или отклонении укажите причину. Автор увидит этот комментарий."
+msgstr "Give a reason when requesting changes or rejecting the profile. The author will see this comment."
