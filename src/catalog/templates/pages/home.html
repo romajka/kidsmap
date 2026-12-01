@@ -45,7 +45,7 @@
 <template data-scripts-near=".home-map-toolbar">
 <script defer src="{% static 'js/map_tools.js' %}"></script>
 <script defer src="{% static 'js/home_map_bundle.js' %}"
-  {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded"{% endif %}
+  {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded&amp;auth_referrer_policy=origin"{% endif %}
   data-home-map-overlay-css="{% static 'css/pages/home_map_overlays.css' %}"
   data-home-map-provider-css="{% static 'css/components/public_interactive_maps.css' %}"
   data-home-map-google-map-id="{{ google_maps_map_id|default:''|escape }}"

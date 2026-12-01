@@ -540,6 +540,6 @@
   <script src="{% static 'js/owner_event_recovery.js' %}" defer></script>
   <script src="{% static 'js/owner_place_map_picker.js' %}"></script>
   {% if google_maps_api_key %}
-    <script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places&callback=kidsMapInitOwnerMapPickers"></script>
+    <script referrerpolicy="strict-origin" async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places&callback=kidsMapInitOwnerMapPickers&auth_referrer_policy=origin"></script>
   {% endif %}
 {% endblock %}

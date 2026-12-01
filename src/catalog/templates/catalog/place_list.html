@@ -676,8 +676,9 @@
     {% if google_maps_api_key %}
       <script
         data-catalog-google-sdk
+        referrerpolicy="strict-origin"
         onerror="window.kidsMapCatalogSdkError(this)"
-        src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&loading=async&libraries=marker&language={{ request.LANGUAGE_CODE|urlencode }}&region=AZ&callback=kidsMapInitCatalogResultsMap"
+        src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&loading=async&libraries=marker&language={{ request.LANGUAGE_CODE|urlencode }}&region=AZ&callback=kidsMapInitCatalogResultsMap&auth_referrer_policy=origin"
         async
       ></script>
     {% endif %}

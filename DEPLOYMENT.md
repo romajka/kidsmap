@@ -220,12 +220,15 @@ credential, address lookup keeps using the existing key.
 
 Set and verify the Geocoding API credential before applying website restrictions
 to the browser key. Use the server's outbound IP restriction for the geocoding
-credential if the server has a stable IP. Verify a real browser request using the
-planned website restrictions in a separate environment. The default site
-`Referrer-Policy: same-origin` suppresses the cross-origin Referer, so a restricted
-key may refuse existing map loaders until that request is verified. Check the
-home, catalog and detail maps, editor autocomplete, and a saved editor address.
+credential if the server has a stable IP. Maps JavaScript SDK script requests
+use `referrerpolicy="strict-origin"` and `auth_referrer_policy=origin`. Use
+website restrictions matching each permitted HTTPS origin without a path.
+The site's default `Referrer-Policy: same-origin` still applies elsewhere.
+In a separate environment, verify actual authorization with the restricted key,
+map rendering on the home, catalog, place and specialist pages, Places
+autocomplete in the editors, and a saved editor address.
 [Google Maps key restrictions](https://developers.google.com/maps/api-security-best-practices)
+[Maps SDK loading parameters](https://developers.google.com/maps/documentation/javascript/load-maps-js-api#direct-script-loading-url-parameters)
 
 ## Request timing and Sentry
 

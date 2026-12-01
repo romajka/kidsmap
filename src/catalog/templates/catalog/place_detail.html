@@ -650,7 +650,7 @@
     <template data-scripts-near="#detail-map">
       <link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}" />
       <script src="{% static 'js/place_detail_map_bundle.js' %}"></script>
-      <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&loading=async&libraries=marker&language={{ request.LANGUAGE_CODE|urlencode }}&region=AZ&callback=kidsMapInitDetailMap" async></script>
+      <script referrerpolicy="strict-origin" src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&loading=async&libraries=marker&language={{ request.LANGUAGE_CODE|urlencode }}&region=AZ&callback=kidsMapInitDetailMap&auth_referrer_policy=origin" async></script>
     </template>
   {% endif %}
 {% endblock %}

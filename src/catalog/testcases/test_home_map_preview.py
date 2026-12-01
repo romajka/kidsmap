@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
@@ -11,7 +12,7 @@ from catalog.testcases.utils import create_quality_place
 class HomeMapPreviewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        create_quality_place(name_az="Baku Place", lat=40.4, lng=49.8)
+        cls.place = create_quality_place(name_az="Baku Place", lat=40.4, lng=49.8)
 
     def test_local_preview_is_reserved_before_the_rail_without_requesting_google_maps(self):
         for prefix, preview in (
@@ -29,6 +30,7 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotContains(response, 'rel="preconnect" href="https://maps.gstatic.com"')
                 self.assertContains(response, 'data-home-map-google-src="https://maps.googleapis.com/maps/api/js?')
                 self.assertIn('key=map-preview-test', html)
+                self.assertIn('&amp;auth_referrer_policy=origin"', html)
                 self.assertNotIn('offline-server', html)
                 self.assertLess(html.index('id="home-map-section"'), html.index("data-places-rail"))
                 self.assertLess(html.index("js/home_map_bundle.js"), html.index("</head>"))
@@ -42,6 +44,21 @@ class HomeMapPreviewTests(TestCase):
                 self.assertIn('data-home-map-provider-css="/static/css/components/public_interactive_maps.css"', map_template)
                 self.assertEqual(html.count("css/components/public_interactive_maps.css"), 1)
                 self.assertNotContains(response, "output=embed")
+
+    def test_public_catalog_and_place_sdk_send_only_the_site_origin(self):
+        for url in ("/ru/catalog/", self.place.get_absolute_url()):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.headers["Referrer-Policy"], "same-origin")
+                sdk = re.search(
+                    r'<script\b[^>]*\ssrc="https://maps\.googleapis\.com/maps/api/js\?[^>]*>',
+                    response.content.decode(),
+                )
+                self.assertIsNotNone(sdk)
+                self.assertIn('referrerpolicy="strict-origin"', sdk[0])
+                self.assertIn('auth_referrer_policy=origin', sdk[0])
+                self.assertNotIn('offline-server', sdk[0])
 
     @override_settings(GOOGLE_MAPS_API_KEY="")
     def test_a_geocoding_only_key_does_not_enable_or_enter_the_browser_sdk(self):

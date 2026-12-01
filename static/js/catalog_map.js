@@ -741,6 +741,7 @@
       if (!previous) return;
       const script = document.createElement("script");
       script.src = previous.src;
+      script.referrerPolicy = previous.referrerPolicy;
       script.async = true;
       script.setAttribute("data-catalog-google-sdk", "");
       script.addEventListener("error", function () { window.kidsMapCatalogSdkError(script); });

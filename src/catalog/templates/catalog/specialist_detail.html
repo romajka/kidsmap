@@ -247,5 +247,5 @@
   {{ specialist_map_locations|json_script:'specialist-map-locations' }}
   {% if has_coords %}<script src="{% static 'js/google_maps_markers.js' %}"></script>{% endif %}
   <script src="{% static 'js/specialist_detail.js' %}"></script>
-  {% if has_coords and google_maps_api_key %}<script async src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&loading=async&libraries=marker&callback=kidsMapInitSpecialistMap"></script>{% endif %}
+  {% if has_coords and google_maps_api_key %}<script referrerpolicy="strict-origin" async src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&loading=async&libraries=marker&callback=kidsMapInitSpecialistMap&auth_referrer_policy=origin"></script>{% endif %}
 {% endblock %}

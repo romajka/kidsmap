@@ -91,6 +91,8 @@ class PlaceAdminGeocodingRevisionTests(TestCase):
         page = self.client.get(url)
         self.assertContains(page, "key=browser-fixture")
         self.assertNotContains(page, "server-fixture")
+        self.assertContains(page, 'referrerpolicy="strict-origin"', count=1)
+        self.assertContains(page, 'auth_referrer_policy=origin', count=1)
 
         data = self.form_data(url, lat=place.lat, lng=place.lng, _refresh_coordinates_from_address="1")
         reply = {

@@ -477,7 +477,7 @@
     });
   }
 
-  function loadScript(href, integrity) {
+  function loadScript(href, { integrity, referrerPolicy } = {}) {
     return new Promise(function (resolve, reject) {
       const existing = document.querySelector('script[src="' + href + '"]');
       if (existing) {
@@ -502,6 +502,7 @@
         script.integrity = integrity;
         script.crossOrigin = "anonymous";
       }
+      if (referrerPolicy) script.referrerPolicy = referrerPolicy;
       script.addEventListener("load", function () {
         script.dataset.kmLoaded = "1";
         resolve(script);
@@ -2276,7 +2277,7 @@
         loadStylesheet(clusterDefaultCss),
       ])
         .then(function () {
-          return loadScript(leafletJs, leafletJsIntegrity);
+          return loadScript(leafletJs, { integrity: leafletJsIntegrity });
         })
         .then(function () {
           return loadScript(clusterJs);
@@ -2305,7 +2306,7 @@
       if (window.google && window.google.maps && window.google.maps.Map) {
         return window.kidsMapHomeMapGoogleLoaded();
       }
-      return loadScript(SCRIPT_CONFIG.googleMapsSrc);
+      return loadScript(SCRIPT_CONFIG.googleMapsSrc, { referrerPolicy: "strict-origin" });
     }
 
     let loadStarted = false;

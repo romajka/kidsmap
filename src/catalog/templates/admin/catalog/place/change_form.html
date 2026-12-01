@@ -33,7 +33,8 @@
   {% if google_maps_api_key %}
     <script
       defer
-      src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places&callback=kidsMapInitAdminPlaceLocation"
+      referrerpolicy="strict-origin"
+      src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places&callback=kidsMapInitAdminPlaceLocation&auth_referrer_policy=origin"
     ></script>
   {% endif %}
   <script src="{% static 'js/kidsmap_dependent_subcategory.js' %}" defer></script>
