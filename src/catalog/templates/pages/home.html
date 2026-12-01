@@ -13,6 +13,7 @@
   <template id="home-rail-card-styles">{{ block.super }}</template>
   <noscript>{{ block.super }}</noscript>
 {% endif %}{% endblock %}
+{% block site_styles %}{{ block.super }}{% if map_places %}{% include "includes/location_tree_options_styles.html" %}{% endif %}{% endblock %}
 {% block filter_control_styles %}{% if map_places %}<template data-home-filter-styles><link rel="stylesheet" href="{% static 'css/pages/home_map_filter_controls.css' %}"></template>{% endif %}{{ block.super }}{% endblock %}
 {% block catalog_search_styles %}{% if map_places %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/pages/home_search_suggestions.css' %}"></template>{% endif %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
@@ -775,7 +776,7 @@
   })();
 </script>
 
-<script defer src="{% static 'js/home_sections.js' %}"></script>
+<script defer src="{% static 'js/home_sections_bundle.js' %}"></script>
 {% endblock %}
 
 {% block extra_body %}

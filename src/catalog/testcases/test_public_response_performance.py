@@ -150,6 +150,24 @@ class PublicResponsePerformanceTests(TestCase):
         sheet = Path(finders.find(stylesheet.removeprefix("/static/"))).read_text(encoding="utf-8")
         self.assertIn("@keyframes kmc-sheet-in", sheet)
 
+    def test_location_tree_options_styles_follow_the_widget(self):
+        stylesheet = "/static/css/components/location_tree_options.css"
+        anchor = f'<template id="location-tree-options-styles"><link rel="stylesheet" href="{stylesheet}">'
+        for name, script in (("place_list", "catalog_filters_bundle.js"), ("home", "home_sections_bundle.js")):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, anchor)
+                self.assertContains(response, stylesheet, count=1)
+                self.assertContains(response, f'src="/static/js/{script}"', count=1)
+                self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(anchor.encode()))
+        self.assertNotContains(self.client.get(reverse("place_new")), stylesheet)
+
+        base = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        tree = Path(finders.find(stylesheet.removeprefix("/static/"))).read_text(encoding="utf-8")
+        self.assertIn(".km-tree-dropdown {", base)
+        self.assertNotIn(".km-tree-chevron {", base)
+        self.assertIn(".km-tree-chevron {", tree)
+
     def test_subcategory_styles_are_in_the_catalog_controls_bundle(self):
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
         bundle = Path(finders.find("css/components/km_catalog_controls.css")).read_text(encoding="utf-8")

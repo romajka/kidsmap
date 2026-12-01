@@ -21,6 +21,8 @@
   <script type="application/ld+json">{{ catalog_item_list_schema_json|safe }}</script>
 {% endblock %}
 
+{% block site_styles %}{{ block.super }}{% if not is_new_page %}{% include "includes/location_tree_options_styles.html" %}{% endif %}{% endblock %}
+
 {% block extra_head %}
   {% if messages or not places and not events and not site_settings.empty_results_image %}
     <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
@@ -666,5 +668,5 @@
   <script defer src="{% static 'js/catalog_search.js' %}"></script>
   <script src="{% static 'js/catalog_category_strip.js' %}"></script>
 {% endfilter %}
-  <script defer src="{% static 'js/catalog_filters.js' %}"></script>
+  <script defer src="{% static 'js/catalog_filters_bundle.js' %}"></script>
 {% endblock %}

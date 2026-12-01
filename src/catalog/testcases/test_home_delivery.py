@@ -56,6 +56,8 @@ class PublicScriptDeliveryTests(SimpleTestCase):
             "js/public_shell.js": (b"kidsMapEmitAnalyticsEvent", b"IntersectionObserver", b"km-ripple-dot"),
             "js/map_tools.js": (b"KidsMapPaging", b"KidsMap"),
             "js/catalog_map_bundle.js": (b"KidsMapPins", b"KidsMapPaging", b"kidsMapOpenCatalogMap"),
+            "js/catalog_filters_bundle.js": (b"kidsMapInitLocationTreeSelect", b"bindDynamicCatalogControls"),
+            "js/home_sections_bundle.js": (b"kidsMapInitLocationTreeSelect", b"initCategorySelect"),
             "js/home_hero_bundle.js": (b"km-pstack__deck", b".home-hero-stack .km-pstack"),
             "js/home_map_bundle.js": (b"startMapBootstrap", b"kmfxReady"),
         }.items():

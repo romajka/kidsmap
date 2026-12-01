@@ -14,7 +14,7 @@
       {% endfor %}
     </select>
 
-    <div class="km-location-tree" data-tree-select="district">
+    <div class="km-location-tree" data-tree-select="district" data-tree-select-parent>
       <button type="button" class="km-tree-trigger" id="district-tree-trigger" aria-haspopup="tree"
         aria-expanded="false" aria-controls="district-tree-dropdown"
         aria-label="{% translate "Выбрать регион или район" context "Home page" %}">
@@ -29,7 +29,7 @@
         </span>
       </button>
       <div id="district-tree-dropdown" class="km-tree-dropdown" role="tree" tabindex="-1"
-        data-all-baku-label="{% trans 'Все районы Баку' %}" data-default-label="{% trans 'Регион / район' %}"
+        data-all-baku-label="{% trans 'Все районы Баку' %}"
         data-toggle-label="{% trans 'Переключить раздел' %}" hidden></div>
     </div>
 
