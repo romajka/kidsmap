@@ -278,78 +278,6 @@
     filter 0.22s ease;
 }
 
-.brand {
-  font-family: var(--font-brand-display);
-  font-size: 44px;
-  line-height: 1;
-  font-weight: 800;
-  color: #3aaf5c;
-  text-shadow: 0 2px 0 #d9f0da;
-  transition:
-    transform 0.22s ease,
-    text-shadow 0.22s ease;
-}
-
-
-.nav {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.nav a {
-  font-family: var(--font-display);
-  text-decoration: none;
-  color: var(--ink);
-  padding: 8px 14px;
-  border-radius: var(--radius-pill, 999px);
-  font-weight: 700;
-  position: relative;
-  overflow: hidden;
-  transition:
-    transform 0.16s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.nav a::after {
-  content: "";
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 6px;
-  height: 3px;
-  border-radius: var(--radius-pill, 999px);
-  background: #136f38;
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nav a:hover {
-  transform: translateY(-1px);
-  color: #1d7040;
-}
-
-.nav a:hover::after {
-  transform: scaleX(0.72);
-}
-
-.nav a.active {
-  color: #136f38;
-}
-
-.nav a.active::after {
-  transform: scaleX(1);
-}
-
-.nav a:active {
-  transform: translateY(1px) scale(0.98);
-}
-
 /* Header Navigation Dropdown */
 
 
@@ -2325,9 +2253,7 @@ label:has(.auth-field-error) .filter-select {
   .btn,
   .link-btn,
   .details-btn,
-  .nav a,
   .logo-slot,
-  .brand,
   .home-category,
   .card,
   .reveal-item {
@@ -2825,11 +2751,6 @@ label:has(.auth-field-error) .filter-select {
   background-color: transparent;
 }
 
-.brand {
-  color: var(--brand-turf);
-  text-shadow: 0 2px 0 rgba(168, 213, 155, 0.45);
-}
-
 /* .nav a:hover and .nav a.active overrides removed to keep the clean underline style */
 
 
@@ -3059,10 +2980,6 @@ label:has(.auth-field-error) .filter-select {
     justify-items: start;
   }
 
-  .nav {
-    justify-content: start;
-  }
-
   .filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -3130,34 +3047,6 @@ label:has(.auth-field-error) .filter-select {
     gap: 8px;
     padding: 10px 12px;
     align-items: center;
-  }
-
-
-  .brand {
-    font-size: 34px;
-  }
-
-  .nav {
-    grid-area: nav;
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    justify-content: stretch;
-  }
-
-  .nav a {
-    text-align: center;
-    padding: 9px 8px;
-    background: #f4faf4;
-    border: 1px solid #d6e9d8;
-    border-radius: var(--radius-md, 12px);
-    line-height: 1.1;
-  }
-
-  .nav a.active {
-    border-color: #a8d8b5;
-    box-shadow: 0 5px 10px rgba(53, 122, 72, 0.15);
   }
 
   .topbar-right {
@@ -3336,10 +3225,6 @@ label:has(.auth-field-error) .filter-select {
 
   .site-shell {
     width: calc(100% - 10px);
-  }
-
-  .brand {
-    font-size: 30px;
   }
 
   .logo-slot {
@@ -3680,38 +3565,11 @@ label:has(.auth-field-error) .filter-select {
   box-shadow: 0 0 0 3px rgba(168, 213, 155, 0.3);
 }
 
-
-@media (max-width: 760px) {
-  .nav a {
-    background: rgba(168, 213, 155, 0.18);
-    border-color: var(--tone-border);
-    color: var(--brand-spruce);
-  }
-
-  .nav a.active {
-    border-color: var(--tone-border-strong);
-    box-shadow: 0 5px 10px rgba(13, 73, 36, 0.15);
-  }
-
-
-}
-
 /* Keep desktop header in one clean row. */
 @media (min-width: 761px) {
   .topbar {
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-  }
-
-  .nav {
-    flex-wrap: nowrap;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .nav a {
-    white-space: nowrap;
-    padding: 8px 10px;
   }
 
   .auth-switch {
@@ -3741,13 +3599,6 @@ label:has(.auth-field-error) .filter-select {
     height: 48px;
   }
 
-  .brand {
-    font-size: clamp(26px, 7vw, 34px);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   .topbar-right {
     min-width: 0;
     gap: 4px;
@@ -3756,18 +3607,6 @@ label:has(.auth-field-error) .filter-select {
   .auth-switch {
     gap: 4px;
     flex-wrap: nowrap;
-  }
-
-
-
-  .nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .nav a {
-    min-width: 0;
-    font-size: 16px;
-    padding: 8px 6px;
   }
 }
 
@@ -3780,10 +3619,6 @@ label:has(.auth-field-error) .filter-select {
   .logo-slot {
     width: 42px;
     height: 42px;
-  }
-
-  .brand {
-    font-size: clamp(22px, 7.4vw, 30px);
   }
 
   .topbar-right {
@@ -4189,37 +4024,6 @@ label:has(.auth-field-error) .filter-select {
     gap: 6px;
   }
 
-  .nav {
-    grid-area: nav;
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    width: 100%;
-    gap: 6px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 2px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    scroll-snap-type: x proximity;
-  }
-
-  .nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .nav a {
-    flex: 0 0 auto;
-    min-width: 0;
-    min-height: 36px;
-    padding: 8px 12px;
-    border-radius: var(--radius-pill, 999px);
-    white-space: nowrap;
-    font-size: 15px;
-    line-height: 1;
-    scroll-snap-align: start;
-  }
-
   .user-entry-link,
   .icon-only-btn {
     min-height: 40px;
@@ -4240,10 +4044,6 @@ label:has(.auth-field-error) .filter-select {
     height: 44px;
   }
 
-  .brand {
-    font-size: clamp(24px, 8vw, 30px);
-  }
-
   .topbar-right {
     gap: 4px;
   }
@@ -4253,18 +4053,6 @@ label:has(.auth-field-error) .filter-select {
     width: 38px;
     height: 38px;
     padding-inline: 6px;
-  }
-
-
-
-  .nav {
-    gap: 5px;
-  }
-
-  .nav a {
-    min-height: 34px;
-    padding: 7px 11px;
-    font-size: 14px;
   }
 
 }
@@ -4321,11 +4109,6 @@ label:has(.auth-field-error) .filter-select {
     height: 40px;
   }
 
-  .brand {
-    font-size: clamp(23px, 7.2vw, 30px);
-    text-shadow: 0 1px 0 #d9f0da;
-  }
-
   .topbar-right {
     gap: 6px;
     padding: 4px;
@@ -4352,19 +4135,6 @@ label:has(.auth-field-error) .filter-select {
     height: 19px;
   }
 
-  .nav {
-    gap: 4px;
-    padding-bottom: 0;
-  }
-
-  .nav a {
-    min-height: 32px;
-    padding: 6px 10px;
-    font-size: 13px;
-    line-height: 1.1;
-    box-shadow: none;
-  }
-
 
 }
 
@@ -4382,10 +4152,6 @@ label:has(.auth-field-error) .filter-select {
     height: 38px;
   }
 
-  .brand {
-    font-size: clamp(21px, 8vw, 27px);
-  }
-
   .topbar-right {
     gap: 5px;
     padding: 3px;
@@ -4398,13 +4164,6 @@ label:has(.auth-field-error) .filter-select {
   }
 
 
-
-  .nav a {
-    padding: 6px 9px;
-    font-size: 12.5px;
-  }
-
-
 }
 
 /* Final mobile header fit fix: keep full KidsMap wordmark visible by
@@ -4412,12 +4171,6 @@ label:has(.auth-field-error) .filter-select {
 @media (max-width: 640px) {
   .topbar {
     column-gap: 6px;
-  }
-
-
-  .brand {
-    font-size: clamp(19px, 7.2vw, 24px);
-    text-overflow: clip;
   }
 
 
@@ -4459,10 +4212,6 @@ label:has(.auth-field-error) .filter-select {
 
 
 @media (max-width: 760px) {
-
-  .nav {
-    display: none;
-  }
 
   .topbar {
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -4542,7 +4291,6 @@ label:has(.auth-field-error) .filter-select {
   justify-content: center;
 }
 
-.nav a,
 .user-entry-link {
   min-height: 48px;
   display: inline-flex;
@@ -4575,7 +4323,6 @@ label:has(.auth-field-error) .filter-select {
 .btn:focus-visible,
 .link-btn:focus-visible,
 .details-btn:focus-visible,
-.nav a:focus-visible,
 .user-entry-link:focus-visible,
 .chip-link:focus-visible,
 .filter-popular-chip:focus-visible,
@@ -4746,13 +4493,6 @@ label:has(.auth-field-error) .filter-select {
     width: 32px !important;
     height: 32px !important;
     flex: 0 0 32px !important;
-  }
-
-  .brand {
-    min-width: 0;
-    font-size: 20px !important;
-    line-height: 1;
-    white-space: nowrap;
   }
 
   .topbar-right {
@@ -5466,10 +5206,6 @@ label:has(.auth-field-error) .filter-select {
     align-items: center;
   }
 
-  .nav {
-    display: none;
-  }
-
   .topbar-right {
     grid-area: controls;
   }
@@ -5874,16 +5610,6 @@ label:has(.auth-field-error) .filter-select {
     row-gap: 0;
   }
 
-  .topbar .nav {
-    display: none !important;
-  }
-
-
-  .topbar .brand {
-    font-size: clamp(30px, 4vw, 38px);
-    white-space: nowrap;
-  }
-
   .topbar .logo-slot {
     width: 48px;
     height: 48px;
@@ -5903,10 +5629,6 @@ label:has(.auth-field-error) .filter-select {
   .topbar {
     column-gap: 7px;
     padding: 8px 10px;
-  }
-
-  .topbar .brand {
-    font-size: 26px;
   }
 
   .topbar .logo-slot {
@@ -6052,11 +5774,6 @@ label:has(.auth-field-error) .filter-select {
     height: 50px !important;
     flex-basis: 46px !important;
     background-size: contain !important;
-  }
-
-  .topbar .brand {
-    font-size: 20px !important;
-    letter-spacing: -0.035em;
   }
 }
 

@@ -45,7 +45,8 @@ class PublicStaticStylesTests(SimpleTestCase):
             ),
             (
                 "css/pages/catalog_newest.css",
-                ("css/pages/catalog_shared_base.css", "css/pages/catalog_shared_cards.css"),
+                ("css/pages/catalog_shared_base.css", "css/pages/catalog_shared_empty.css",
+                 "css/pages/catalog_shared_cards.css"),
             ),
             (
                 "css/pages/catalog_list_presentation.css",
@@ -61,7 +62,8 @@ class PublicStaticStylesTests(SimpleTestCase):
             ),
             (
                 "css/pages/catalog_list_presentation_base.css",
-                ("css/pages/catalog_polish.css", "css/pages/catalog_layout.css"),
+                ("css/pages/catalog_polish.css", "css/pages/catalog_layout.css",
+                 "css/pages/catalog_shared_empty.css", "css/pages/catalog_list_empty.css"),
             ),
         ):
             with self.subTest(bundle=bundle):

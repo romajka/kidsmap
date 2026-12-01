@@ -651,9 +651,28 @@ class PublicResponsePerformanceTests(TestCase):
                     css = Path(finders.find(asset.removeprefix("/static/"))).read_text(encoding="utf-8")
                     self.assertEqual(marker in css, should_include, asset)
 
+    def test_catalog_empty_presentation_loads_only_for_an_empty_response(self):
+        asset = "/static/css/pages/catalog_empty_results.css"
+        anchor = f'<template data-catalog-empty-results-styles><link rel="stylesheet" href="{asset}"'
+        filled = self.client.get(reverse("place_list"))
+        self.assertContains(filled, 'class="card place-card')
+        self.assertContains(filled, anchor)
+        self.assertContains(filled, asset, count=1)
+
+        empty = self.client.get(reverse("place_list"), {"q": "missing-empty-presentation-fixture"})
+        self.assertContains(empty, "catalog-empty-state")
+        self.assertNotContains(empty, 'class="card place-card')
+        self.assertNotContains(empty, "data-catalog-empty-results-styles")
+        empty_bundle = "css/pages/catalog_list_presentation_base.css"
+        self.assertContains(empty, f'<link rel="stylesheet" href="/static/{empty_bundle}"')
+        empty_css = Path(finders.find(empty_bundle)).read_text(encoding="utf-8")
+        self.assertIn(".catalog-empty-state", empty_css)
+        filled_bundle = Path(finders.find("css/pages/catalog_list_presentation.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".catalog-empty-state", filled_bundle)
+
     def test_newest_uses_shared_styles_without_regular_catalog_rules(self):
         full = "/static/css/pages/catalog_newest.css"
-        base = "/static/css/pages/catalog_shared_base.css"
+        base = "/static/css/pages/catalog_newest_base.css"
         normal = self.client.get(reverse("place_list"))
         newest = self.client.get(reverse("place_new"))
         self.assertContains(normal, "/static/css/pages/catalog_places.css", count=1)

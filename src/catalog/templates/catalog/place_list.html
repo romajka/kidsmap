@@ -48,7 +48,7 @@
   {% endif %}
   {% if is_new_page %}
     {% if places or timeline_places %}<link rel="stylesheet" href="{% static 'css/pages/catalog_newest.css' %}" />
-    {% else %}<link rel="stylesheet" href="{% static 'css/pages/catalog_shared_base.css' %}" />{% endif %}
+    {% else %}<link rel="stylesheet" href="{% static 'css/pages/catalog_newest_base.css' %}" />{% endif %}
   {% elif places or showing_events and events %}<link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}" />{% else %}
     <link rel="stylesheet" href="{% static 'css/pages/catalog_places_base.css' %}" />
     <template data-catalog-card-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_places_cards.css' %}"></template>
@@ -65,6 +65,9 @@
     {% else %}
       <link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_base.css' %}" />
       <template data-catalog-card-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_cards.css' %}"></template>
+    {% endif %}
+    {% if places or showing_events and events %}
+      <template data-catalog-empty-results-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_empty_results.css' %}"></template>
     {% endif %}
     <template data-catalog-filter-sheet-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_filter_sheet.css' %}"></template>
     <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_filter_sheet.css' %}"></noscript>

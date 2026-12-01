@@ -1250,14 +1250,22 @@
                 return;
               }
             }
-            if (nextDocument.querySelector(".catalog-main-column .mappy-empty-state")) {
-              const anchor = document.querySelector("template[data-catalog-empty-styles]");
-              if (anchor && !window.KidsMapLoadDeferredStyle) {
+            const emptyResults = nextDocument.querySelector(".catalog-main-column .catalog-empty-state");
+            if (emptyResults) {
+              const presentation = document.querySelector("template[data-catalog-empty-results-styles]");
+              const mappy = emptyResults.classList.contains("mappy-empty-state")
+                ? document.querySelector("template[data-catalog-empty-styles]") : null;
+              const loadStyle = window.KidsMapLoadDeferredStyle;
+              if ((presentation || mappy) && !loadStyle) {
                 window.location.href = url.href;
                 return;
               }
-              await window.KidsMapLoadDeferredStyle?.(anchor);
+              const [ready] = await Promise.all([loadStyle?.(presentation), loadStyle?.(mappy)]);
               if (requestId !== requestSequence || controller.signal.aborted) return;
+              if (presentation && !ready) {
+                window.location.href = url.href;
+                return;
+              }
             }
             replaceCatalogFragment(nextDocument, scrollTop, url);
           })
