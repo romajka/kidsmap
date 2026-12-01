@@ -40,13 +40,12 @@ def build_with_params(request, builder, params: dict):
 
 def _item_list(request, context, name):
     items = []
-    page = context['page_obj']
-    for position, event in enumerate(context['events'], start=page.start_index()):
+    for position, event in enumerate(context['events'], start=context['first_event_position']):
         items.append({'position': position, 'name': str(event.name_i18n()),
                       'url': build_public_absolute_uri(request, event.get_absolute_url())})
     if not items:
         return ''
-    return _build_item_list_schema(name=name, item_urls=items, total_count=page.paginator.count)
+    return _build_item_list_schema(name=name, item_urls=items, total_count=context['results_total'])
 
 
 def _faq_schema(items):

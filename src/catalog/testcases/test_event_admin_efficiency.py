@@ -91,6 +91,12 @@ class EventAdminEfficiencyTests(TestCase):
                         'en': 'How to find gaps in the calendar',
                     }[language]
                     self.assertIn(coverage_heading, str(guide))
+                    self.assertIn({
+                        'ru': 'Расписание серии целиком',
+                        'az': 'Tədbir seriyasının tam cədvəli',
+                        'en': 'Full schedule for an event series',
+                    }[language], str(guide))
+                    self.assertIn('Расписание серии целиком', prompt.children[0])
                     for url in set().union(*groups):
                         self.assertIn(url, prompt.children[0], 'Sources must travel with the copied task')
                     for term in ('Instagram', 'Reels', 'пресс-кит', 'фото спектакля', 'Условный пример'):
