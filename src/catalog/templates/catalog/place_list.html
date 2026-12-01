@@ -1,6 +1,14 @@
 {% extends "base_with_place_cards.html" %}
 {% load i18n static catalog_i18n l10n kidsmap_map catalog_pagination %}
 
+{% block place_card_refinements %}
+  {% if places or showing_events and events or timeline_places %}{{ block.super }}
+  {% elif not is_new_page %}<template data-catalog-card-styles>{{ block.super }}</template>{% endif %}
+{% endblock %}
+{% block place_card_styles %}
+  {% if places or showing_events and events or timeline_places %}{{ block.super }}
+  {% elif not is_new_page %}<template data-catalog-card-styles>{{ block.super }}</template>{% endif %}
+{% endblock %}
 {% block filter_control_styles %}{% if is_new_page %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% else %}<link rel="stylesheet" href="{% static 'css/components/km_controls_catalog_bundle.css' %}">{% endif %}{% endblock %}
 {% block catalog_search_styles %}{% if not is_new_page %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_search_suggestions.css' %}"></template>{% endif %}{% endblock %}
 {% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded-Public.woff2' %}{% endblock %}
@@ -20,6 +28,10 @@
     <template data-catalog-empty-styles><link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" /></template>
   {% endif %}
   <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}" />
+  <template id="catalog-seo-styles"><link rel="stylesheet" href="{% static 'css/pages/catalog_seo.css' %}"></template>
+  <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_seo.css' %}"></noscript>
+  <template id="catalog-expansion-styles"><link rel="stylesheet" href="{% static 'css/pages/catalog_expansion.css' %}"></template>
+  <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_expansion.css' %}"></noscript>
   {% if not is_new_page %}
     <template data-catalog-map-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_map.css' %}"></template>
     <link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation.css' %}" />
@@ -661,7 +673,7 @@
 
   {% catalog_pagination page_obj query=query_without_page first_page="clean" %}
 
-  {% include "catalog/includes/catalog_expansion_banner.html" with language=language %}
+  {% include "catalog/includes/catalog_expansion_banner.html" %}
 
   {% if not is_new_page %}
     {# Map points come after the cards so the list streams and paints first. #}
@@ -672,6 +684,8 @@
   {% endif %}
 
   {% include "catalog/includes/list_seo_queries.html" %}
+  <template data-scripts-near=".catalog-seo-queries-section" data-section-styles="#catalog-seo-styles"></template>
+  <template data-scripts-near=".catalog-expansion-banner" data-section-styles="#catalog-expansion-styles"></template>
 
   {% if not is_new_page %}
     <script defer src="{% static 'js/catalog_map_boot.js' %}"></script>

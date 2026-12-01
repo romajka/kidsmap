@@ -1080,6 +1080,10 @@
           });
           nextMapPanel.replaceWith(currentMapPanel);
         }
+        // The banner's copy is locale-specific but does not depend on the filters.
+        const currentBanner = currentMainColumn.querySelector('.catalog-expansion-banner');
+        const nextBanner = nextMainColumn.querySelector('.catalog-expansion-banner');
+        if (currentBanner && nextBanner) nextBanner.replaceWith(currentBanner);
         currentTopStack.replaceWith(nextTopStack);
         currentMainColumn.replaceWith(nextMainColumn);
         observePlaceCards(nextMainColumn);
@@ -1179,6 +1183,15 @@
           .then(async function (html) {
             if (requestId !== requestSequence || controller.signal.aborted) return;
             const nextDocument = new DOMParser().parseFromString(html, "text/html");
+            if (nextDocument.querySelector(".catalog-main-column .grid > .card:not(.card-placeholder)")) {
+              const anchors = [...document.querySelectorAll("template[data-catalog-card-styles]")];
+              const ready = await Promise.all(anchors.map(anchor => window.KidsMapLoadDeferredStyle?.(anchor)));
+              if (requestId !== requestSequence || controller.signal.aborted) return;
+              if (!ready.every(Boolean)) {
+                window.location.href = url.href;
+                return;
+              }
+            }
             if (nextDocument.querySelector(".catalog-main-column .mappy-empty-state")) {
               const anchor = document.querySelector("template[data-catalog-empty-styles]");
               if (anchor && !window.KidsMapLoadDeferredStyle) {

@@ -12,6 +12,7 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import override
 
 from catalog.models import Event, Place, PlaceReview, PlaceScheduleDay, PlaceScheduleInterval, SiteSettings, Specialist
 from catalog.repositories.django_repositories import DjangoPlaceRepository
@@ -491,7 +492,6 @@ class PublicResponsePerformanceTests(TestCase):
         card_pages = (
             (reverse("place_list"), CATALOG_FILTER_STYLES),
             (reverse("place_new"), SHARED_FILTER_STYLES),
-            (reverse("place_list") + "?q=empty-place-card-fixture", CATALOG_FILTER_STYLES),
             (reverse("account_favorites"), NATIVE_FIELD_STYLES),
         )
         for url, styles in card_pages:
@@ -500,9 +500,27 @@ class PublicResponsePerformanceTests(TestCase):
                 for stylesheet in card_styles:
                     self.assertContains(response, stylesheet, count=1)
                 html = response.content.decode(response.charset)
+                self.assertNotContains(response, "data-catalog-card-styles")
                 self.assertNotContains(response, "/static/css/components/km_card_fx.css")
                 self.assertLess(html.index(card_styles[0]), html.index("/static/css/public_motion.css"))
                 self.assertLess(html.index(styles), html.index(card_styles[1]))
+
+        empty = self.client.get(reverse("place_list"), {"q": "empty-place-card-fixture"})
+        self.assertNotContains(empty, 'class="card place-card')
+        for stylesheet in card_styles:
+            self.assertContains(empty, stylesheet, count=1)
+            self.assertContains(empty, f'<template data-catalog-card-styles><link rel="stylesheet" href="{stylesheet}"')
+
+        start = timezone.now() + timedelta(days=2)
+        Event.objects.create(
+            name="QA event for catalog styles", category_id=self.place.category_id, status=Event.STATUS_PUBLISHED,
+            start_datetime=start, end_datetime=start + timedelta(hours=2),
+        )
+        events = self.client.get(reverse("place_list"), {"event_type": "temporary"})
+        self.assertContains(events, 'class="card event-card"')
+        self.assertNotContains(events, "data-catalog-card-styles")
+        for stylesheet in card_styles:
+            self.assertContains(events, stylesheet, count=1)
 
         layout = Path(finders.find(card_styles[0].removeprefix("/static/"))).read_text(encoding="utf-8")
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
@@ -518,14 +536,49 @@ class PublicResponsePerformanceTests(TestCase):
         cache.clear()
         home_without_rail = self.client.get(reverse("home"))
         self.assertNotContains(home_without_rail, "data-places-rail")
+        empty_newest = self.client.get(reverse("place_new"))
         for stylesheet in card_styles:
             self.assertNotContains(home_without_rail, stylesheet)
+            self.assertNotContains(empty_newest, stylesheet)
 
         for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 for stylesheet in card_styles:
                     self.assertNotContains(response, stylesheet)
+
+    def test_catalog_below_results_styles_are_deferred_in_cascade_order(self):
+        for route in ("place_list", "place_new"):
+            with self.subTest(route=route):
+                response = self.client.get(reverse(route))
+                html = response.content.decode(response.charset)
+                for section in ("seo", "expansion"):
+                    with self.subTest(section=section):
+                        stylesheet = f"/static/css/pages/catalog_{section}.css"
+                        anchor = f"catalog-{section}-styles"
+                        self.assertContains(response, stylesheet, count=2)
+                        self.assertContains(
+                            response, f'<template id="{anchor}"><link rel="stylesheet" href="{stylesheet}">',
+                        )
+                        self.assertContains(
+                            response, f'<noscript><link rel="stylesheet" href="{stylesheet}"></noscript>',
+                        )
+                        self.assertContains(response, f'data-section-styles="#{anchor}"')
+                        self.assertLess(html.index("/static/css/pages/catalog_places.css"), html.index(stylesheet))
+                        if route == "place_list":
+                            self.assertLess(
+                                html.index(stylesheet), html.index("/static/css/pages/catalog_list_presentation.css"),
+                            )
+
+    def test_catalog_expansion_banner_follows_the_page_language(self):
+        titles = (
+            ("az", "Baza daim inkişaf edir və yeni məkanlarla zənginləşir"),
+            ("ru", "База постоянно развивается и пополняется новыми местами"),
+            ("en", "Our directory is actively growing and expanding"),
+        )
+        for language, title in titles:
+            with self.subTest(language=language), override(language):
+                self.assertContains(self.client.get(reverse("place_list")), title)
 
     def test_catalog_suggestion_styles_are_scoped_to_home_and_catalog_pages(self):
         home = "/static/css/pages/home_search_suggestions.css"
