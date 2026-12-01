@@ -1,9 +1,9 @@
-// Templates keep both the scripts and their configuration inert until a section is near.
+// Templates keep section assets and their configuration inert until needed.
 (function () {
   for (const group of document.querySelectorAll("template[data-scripts-near]")) {
     const targets = Array.from(document.querySelectorAll(group.dataset.scriptsNear));
     if (!targets.length) continue;
-    const sources = Array.from(group.content.querySelectorAll("script[src]"));
+    const sources = Array.from(group.content.querySelectorAll('link[rel="stylesheet"][href], script[src]'));
     let pending = false;
     let observer;
 
@@ -14,11 +14,11 @@
         while (sources.length) {
           const source = sources[0];
           await new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            for (const {name, value} of source.attributes) script.setAttribute(name, value);
-            script.onload = resolve;
-            script.onerror = () => { script.remove(); reject(new Error("Script unavailable")); };
-            document.head.appendChild(script);
+            const asset = document.createElement(source.localName);
+            for (const {name, value} of source.attributes) asset.setAttribute(name, value);
+            asset.onload = resolve;
+            asset.onerror = () => { asset.remove(); reject(new Error("Section asset unavailable")); };
+            document.head.appendChild(asset);
           });
           sources.shift();
         }

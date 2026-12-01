@@ -3,8 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {JSDOM} = require(process.env.KIDSMAP_JSDOM || '../../.tmp/phone-dom/node_modules/jsdom');
 
-test('a visible section loads its scripts once, in order, with their map configuration', async () => {
+test('a visible section loads its map styles and scripts once and in order', async () => {
   const dom = new JSDOM('<section id="map"></section><template data-scripts-near="#map">' +
+    '<link rel="stylesheet" href="/map.css">' +
     '<script src="/tools.js"></script><script src="/map.js" data-language="az"></script></template>',
     {runScripts: 'outside-only'});
   const {window} = dom;
@@ -18,10 +19,21 @@ test('a visible section loads its scripts once, in order, with their map configu
       disconnect() {}
     };
     window.eval(fs.readFileSync('static/js/lazy_sections.js', 'utf8'));
+    const styles = () => [...window.document.head.querySelectorAll('link')];
     const scripts = () => [...window.document.head.querySelectorAll('script')];
     observe([{target: map, isIntersecting: false}]);
+    assert.equal(styles().length, 0);
     assert.equal(scripts().length, 0);
     observe([{target: map, isIntersecting: true}]);
+    assert.deepEqual(styles().map(link => link.getAttribute('href')), ['/map.css']);
+    assert.equal(scripts().length, 0);
+    styles()[0].dispatchEvent(new window.Event('error'));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(styles().length, 0);
+    assert.equal(scripts().length, 0);
+    map.dispatchEvent(new window.Event('pointerdown'));
+    styles()[0].dispatchEvent(new window.Event('load'));
+    await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(scripts().map(s => s.getAttribute('src')), ['/tools.js']);
     map.dispatchEvent(new window.Event('focusin'));
     scripts()[0].dispatchEvent(new window.Event('load'));
@@ -31,5 +43,6 @@ test('a visible section loads its scripts once, in order, with their map configu
     await new Promise(resolve => setImmediate(resolve));
     map.dispatchEvent(new window.Event('focusin'));
     assert.equal(scripts().length, 2);
+    assert.equal(styles().length, 1);
   } finally { window.close(); }
 });

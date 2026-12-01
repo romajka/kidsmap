@@ -1254,7 +1254,12 @@ class TestPublicPagesSmoke(TestCase):
 
         asset_path = "js/place_detail_map_bundle.js"
         html = response.content.decode()
-        self.assertLess(html.index(asset_path), html.index("callback=kidsMapInitDetailMap"))
+        _, lazy_template, assets = html.partition('<template data-scripts-near="#detail-map">')
+        self.assertTrue(lazy_template)
+        assets = assets.partition("</template>")[0]
+        self.assertIn('href="/static/css/components/google_maps.css"', assets)
+        self.assertLess(assets.index(asset_path), assets.index("callback=kidsMapInitDetailMap"))
+        self.assertEqual(html.count("callback=kidsMapInitDetailMap"), 1)
         marker_source = Path(finders.find(asset_path)).read_text()
         self.assertIn("marker.addListener('click'", marker_source)
         self.assertIn("window.location.assign(mapOpenUrl)", marker_source)

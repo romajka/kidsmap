@@ -34029,3 +34029,98 @@ msgstr "Swipe horizontally to see all columns"
 msgctxt "Catalog map pagination"
 msgid "Показано: {shown} / {total}"
 msgstr "Shown: {shown} / {total}"
+
+#: src/catalog/templates/pages/place_reviews.html:20
+msgctxt "Public place reviews"
+msgid "Отзывы родителей"
+msgstr "Parent reviews"
+
+#: src/catalog/templates/pages/place_reviews.html:21
+msgctxt "Public place reviews"
+msgid "Честные отзывы о кружках"
+msgstr "Real reviews of kids' activities"
+
+#: src/catalog/templates/pages/place_reviews.html:22
+msgctxt "Public place reviews"
+msgid "У каждого отзыва видно, о каком кружке он написан. Нажмите на название — откроется его страница."
+msgstr "Every review shows the place it is about, so you can open its page in one click."
+
+#: src/catalog/templates/pages/place_reviews.html:24
+msgctxt "Public place reviews"
+msgid "Статистика отзывов"
+msgstr "Review statistics"
+
+#: src/catalog/templates/pages/place_reviews.html:26
+msgctxt "Public place reviews"
+msgid "опубликованных отзывов"
+msgstr "published reviews"
+
+#: src/catalog/templates/pages/place_reviews.html:27
+msgctxt "Public place reviews"
+msgid "средняя оценка"
+msgstr "average rating"
+
+#: src/catalog/templates/pages/place_reviews.html:33
+msgctxt "Public place reviews"
+msgid "Отзывы о кружках"
+msgstr "Activity reviews"
+
+#: src/catalog/templates/pages/place_reviews.html:34
+msgctxt "Public place reviews"
+msgid "Все отзывы проходят модерацию перед публикацией."
+msgstr "All reviews pass moderation before publication."
+
+#: src/catalog/templates/pages/place_reviews.html:38
+msgctxt "Public place reviews"
+msgid "Сортировка отзывов"
+msgstr "Sort reviews"
+
+#: src/catalog/templates/pages/place_reviews.html:45
+msgctxt "Public place reviews"
+msgid "Применить"
+msgstr "Apply"
+
+#: src/catalog/templates/pages/place_reviews.html:58
+msgctxt "Public place reviews"
+msgid "Пока нет опубликованных отзывов."
+msgstr "No published reviews yet."
+
+#: src/catalog/templates/pages/place_reviews.html:59
+msgctxt "Public place reviews"
+msgid "Отзывы появятся здесь после модерации."
+msgstr "Reviews will appear here after moderation."
+
+#: src/catalog/templates/pages/place_reviews.html:60
+msgctxt "Public place reviews"
+msgid "Перейти в каталог"
+msgstr "Go to catalog"
+
+#: src/catalog/templates/pages/site_reviews.html:50
+msgctxt "Public site reviews"
+msgid "Отзывы о сервисе"
+msgstr "Service reviews"
+
+#: src/catalog/templates/pages/site_reviews.html:51
+msgctxt "Public site reviews"
+msgid "Общие отзывы о сайте"
+msgstr "General site reviews"
+
+#: src/catalog/templates/pages/site_reviews.html:59 src/catalog/templates/pages/site_reviews.html:79
+msgctxt "Public site reviews"
+msgid "Оставить отзыв"
+msgstr "Leave a review"
+
+#: src/catalog/templates/pages/site_reviews.html:60 src/catalog/templates/pages/site_reviews.html:80
+msgctxt "Public site reviews"
+msgid "Открыть каталог"
+msgstr "Open catalog"
+
+#: src/catalog/templates/pages/site_reviews.html:53
+msgctxt "Public site reviews"
+msgid "Здесь собраны отзывы именно о сервисе KidsMap, а не о конкретных кружках."
+msgstr "This page contains reviews about KidsMap itself, not about specific clubs."
+
+#: src/catalog/templates/pages/site_reviews.html:56
+msgctxt "Public site reviews"
+msgid "Поставить лайк или дизлайк отзыву можно одним нажатием."
+msgstr "You can also like or dislike reviews in one click."

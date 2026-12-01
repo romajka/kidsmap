@@ -266,15 +266,29 @@ class PublicResponsePerformanceTests(TestCase):
 
     def test_review_styles_are_scoped_to_their_templates(self):
         stylesheet = b"/static/css/pages/legacy_reviews.css"
+        list_styles = b"/static/css/pages/public_review_lists.css"
         for url in ("/", "/ru/catalog/", "/en/events/"):
             with self.subTest(url=url):
-                self.assertNotContains(self.client.get(url), stylesheet.decode())
-        for url in (reverse("site_reviews"), reverse("place_reviews"), self.place.get_absolute_url(),
-                    reverse("typed_reviews", args=["place", self.place.pk])):
+                response = self.client.get(url)
+                self.assertNotContains(response, stylesheet.decode())
+                self.assertNotContains(response, list_styles.decode())
+        for url, asset, unrelated in (
+            (reverse("site_reviews"), list_styles, stylesheet),
+            (reverse("place_reviews"), list_styles, stylesheet),
+            (self.place.get_absolute_url(), stylesheet, list_styles),
+            (reverse("typed_reviews", args=["place", self.place.pk]), stylesheet, list_styles),
+        ):
             with self.subTest(url=url):
                 response = self.client.get(url)
-                self.assertContains(response, stylesheet.decode())
-                self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(stylesheet))
+                self.assertContains(response, asset.decode())
+                self.assertNotContains(response, unrelated.decode())
+                self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(asset))
+        shared = Path(finders.find(stylesheet.decode().removeprefix("/static/"))).read_text(encoding="utf-8")
+        review_lists = Path(finders.find(list_styles.decode().removeprefix("/static/"))).read_text(encoding="utf-8")
+        self.assertIn(".review-form {", shared)
+        self.assertIn(".review-form {", review_lists)
+        self.assertNotIn(".site-reviews-hero {", shared)
+        self.assertIn(".site-reviews-hero {", review_lists)
 
     def test_place_detail_loads_shared_public_detail_styles_in_the_original_cascade(self):
         shared = "css/components/public_detail_shared.css"

@@ -28,6 +28,7 @@ class PublicStyleFinder(PublicBundleFinder):
         ),
         "css/components/public_interactive_maps.css": INTERACTIVE_MAP_STYLES,
         "css/pages/catalog_map.css": ("pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES),
+        "css/pages/public_review_lists.css": ("pages/legacy_reviews.css", "pages/review_list_layout.css"),
         "css/pages/afisha_home.css": HOME_AFISHA_STYLES,
         "css/pages/afisha.css": (*HOME_AFISHA_STYLES, "pages/afisha_routes.css"),
         "css/pages/afisha-calendar-bundle.css": ("pages/afisha-collections.css", "pages/afisha-calendar.css"),
