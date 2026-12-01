@@ -524,35 +524,6 @@
           });
         })();
 
-        // Footer Accordion toggles
-        (function () {
-          const mobile = window.matchMedia("(max-width: 820px)");
-          const triggers = document.querySelectorAll(".footer-accordion-trigger");
-          function syncFooter() {
-            triggers.forEach(trigger => {
-              const content = trigger.closest("[data-footer-accordion]").querySelector(".footer-accordion-content");
-              trigger.disabled = !mobile.matches;
-              trigger.setAttribute("aria-expanded", mobile.matches ? "false" : "true");
-              content.hidden = mobile.matches;
-              content.style.maxHeight = null;
-            });
-          }
-          triggers.forEach((trigger, index) => {
-            const content = trigger.closest("[data-footer-accordion]").querySelector(".footer-accordion-content");
-            content.id = "footer-section-" + index;
-            trigger.setAttribute("aria-controls", content.id);
-            trigger.addEventListener("click", function () {
-              if (!mobile.matches) return;
-              const expanded = this.getAttribute("aria-expanded") !== "true";
-              this.setAttribute("aria-expanded", String(expanded));
-              content.hidden = !expanded;
-              content.style.maxHeight = expanded ? content.scrollHeight + "px" : null;
-            });
-          });
-          syncFooter();
-          mobile.addEventListener("change", syncFooter);
-        })();
-
         // Floating Back-to-Top button with scroll progress
         (function () {
           const btn = document.querySelector("[data-back-to-top]");

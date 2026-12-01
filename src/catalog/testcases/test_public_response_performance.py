@@ -42,6 +42,28 @@ class PublicResponsePerformanceTests(TestCase):
         SiteSettings.objects.filter(pk=self.cfg.pk).update(home_title_ru="Новая главная")
         self.assertContains(self.client.get("/ru/"), "Новая главная")
 
+    def test_footer_styles_and_controls_are_deferred_on_pages_with_a_footer(self):
+        stylesheet = '/static/css/components/site_footer.css'
+        script = '/static/js/site_footer.js'
+        for name in ("home", "place_list", "account_login"):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, f'<template id="site-footer-styles"><link rel="stylesheet" href="{stylesheet}">')
+                self.assertContains(response, f'<noscript><link rel="stylesheet" href="{stylesheet}"></noscript>')
+                self.assertContains(response, stylesheet, count=2)
+                self.assertContains(response, 'data-section-styles="#site-footer-styles"', count=1)
+                self.assertContains(response, script, count=1)
+                self.assertContains(response, 'aria-expanded="true" disabled')
+                html = response.content.decode(response.charset)
+                self.assertLess(html.index('/static/css/site.css'), html.index(stylesheet))
+                self.assertLess(html.index(stylesheet), html.index('/static/css/components/foundation.css'))
+
+        self.client.force_login(get_user_model().objects.create_user(username="footer-assets"))
+        editor = self.client.get(reverse("owner_place_create"), {"type": "permanent", "fresh": "1"})
+        self.assertEqual(editor.status_code, 200)
+        self.assertNotContains(editor, stylesheet)
+        self.assertNotContains(editor, script)
+
     def test_featured_places_and_rail_share_one_ordered_selection(self):
         for i in range(4):
             create_ready_place(name_ru=f"Кружок {i}", name_az=f"Dərnək {i}")

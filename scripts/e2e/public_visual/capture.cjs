@@ -132,6 +132,11 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       await page.waitForFunction(() => [...document.querySelectorAll('template[data-place-nearby-styles]')]
         .every(anchor => anchor.nextElementSibling?.sheet));
     }
+    const footer = page.locator('.site-footer');
+    if (await footer.count()) {
+      await footer.dispatchEvent('focusin');
+      await page.locator('.site-footer[data-footer-ready]').waitFor({ state: 'attached' });
+    }
     // Freeze decorative CSS as well as the JS clock before layout is sampled.
     await page.addStyleTag({
       content: '*, *::before, *::after { animation: none !important; transition: none !important; }',

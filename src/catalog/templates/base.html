@@ -100,7 +100,11 @@
     <link rel="preload" href="{% static 'fonts/chiron/ChironGoRoundTC-PublicSubset.woff2' %}" as="font" type="font/woff2" crossorigin>
     {% block owner_tariff_styles %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/core.css' %}" />
-    {% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" />{% endblock %}{% if request.user.is_authenticated and '/account/' in request.path %}
+    {% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" />{% endblock %}
+    {% if request.resolver_match.url_name != 'owner_place_create' and request.resolver_match.url_name != 'owner_place_edit' and request.resolver_match.url_name != 'owner_event_create' and request.resolver_match.url_name != 'owner_event_edit' %}
+    <template id="site-footer-styles"><link rel="stylesheet" href="{% static 'css/components/site_footer.css' %}"></template>
+    <noscript><link rel="stylesheet" href="{% static 'css/components/site_footer.css' %}"></noscript>
+    {% endif %}{% if request.user.is_authenticated and '/account/' in request.path %}
     <link rel="stylesheet" href="{% static 'css/pages/legacy_owner.css' %}" />{% endif %}
     {% block state_styles %}<link rel="stylesheet" href="{% static 'css/components/states.css' %}" />{% endblock %}
     <link rel="stylesheet" href="{% static 'css/bg_admin_background.css' %}" />
@@ -177,6 +181,9 @@
 
       {% if request.resolver_match.url_name != 'owner_place_create' and request.resolver_match.url_name != 'owner_place_edit' and request.resolver_match.url_name != 'owner_event_create' and request.resolver_match.url_name != 'owner_event_edit' %}
         {% include "includes/site_footer.html" %}
+        <template data-scripts-near=".site-footer" data-section-styles="#site-footer-styles">
+          <script defer src="{% static 'js/site_footer.js' %}"></script>
+        </template>
       {% endif %}
 
       <!-- Floating Sticky Back-to-Top Button with Scroll Progress -->

@@ -13,11 +13,11 @@
                 </p>
               </div>
               <div class="footer-guides-controls">
-                <div class="footer-guides-nav" aria-hidden="true">
-                  <button type="button" class="footer-guides-nav-btn" data-guides-prev aria-label="{% translate "Назад" context "Site footer" %}">
+                <div class="footer-guides-nav">
+                  <button type="button" class="footer-guides-nav-btn" data-guides-prev disabled aria-label="{% translate "Назад" context "Site footer" %}">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                   </button>
-                  <button type="button" class="footer-guides-nav-btn" data-guides-next aria-label="{% translate "Вперёд" context "Site footer" %}">
+                  <button type="button" class="footer-guides-nav-btn" data-guides-next disabled aria-label="{% translate "Вперёд" context "Site footer" %}">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                   </button>
                 </div>
@@ -105,31 +105,6 @@
               </a>
             </div>
           </section>
-          <script>
-            (function () {
-              var shelf = document.querySelector('.footer-guides-shelf');
-              if (!shelf) return;
-              var rail = shelf.querySelector('[data-guides-rail]');
-              var prev = shelf.querySelector('[data-guides-prev]');
-              var next = shelf.querySelector('[data-guides-next]');
-              if (!rail || !prev || !next) return;
-              function syncNav() {
-                var max = Math.max(0, rail.scrollWidth - rail.clientWidth - 2);
-                prev.disabled = rail.scrollLeft <= 2;
-                next.disabled = rail.scrollLeft >= max;
-                shelf.classList.toggle('is-scrollable', rail.scrollWidth > rail.clientWidth + 4);
-              }
-              prev.addEventListener('click', function () {
-                rail.scrollBy({ left: -Math.max(260, rail.clientWidth * 0.72), behavior: 'smooth' });
-              });
-              next.addEventListener('click', function () {
-                rail.scrollBy({ left: Math.max(260, rail.clientWidth * 0.72), behavior: 'smooth' });
-              });
-              rail.addEventListener('scroll', syncNav, { passive: true });
-              window.addEventListener('resize', syncNav);
-              syncNav();
-            })();
-          </script>
           {% endif %}
 
           <div class="footer-grid">
@@ -150,7 +125,7 @@
 
             <!-- 2. Catalog Navigation Column -->
             <section class="footer-links-block" data-footer-accordion>
-              <h3><button class="footer-accordion-trigger" type="button" aria-expanded="false">
+              <h3><button class="footer-accordion-trigger" type="button" aria-expanded="true" disabled>
                 <span>{% translate "Каталог" context "Site footer" %}</span>
                 <span class="footer-accordion-icon" aria-hidden="true"></span>
               </button></h3>
@@ -176,7 +151,7 @@
 
             <!-- 3. Project / Service Column -->
             <section class="footer-links-block" data-footer-accordion>
-              <h3><button class="footer-accordion-trigger" type="button" aria-expanded="false">
+              <h3><button class="footer-accordion-trigger" type="button" aria-expanded="true" disabled>
                 <span>{% translate "Информация" context "Site footer" %}</span>
                 <span class="footer-accordion-icon" aria-hidden="true"></span>
               </button></h3>
@@ -193,7 +168,7 @@
 
             <!-- 4. Contact & Socials Column -->
             <section class="footer-links-block footer-contact-block" data-footer-accordion>
-              <h3><button class="footer-accordion-trigger" type="button" aria-expanded="false">
+              <h3><button class="footer-accordion-trigger" type="button" aria-expanded="true" disabled>
                 <span>{% translate "Связь с KidsMap" context "Site footer" %}</span>
                 <span class="footer-accordion-icon" aria-hidden="true"></span>
               </button></h3>
