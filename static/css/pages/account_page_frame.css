@@ -1,0 +1,14 @@
+/* ── Account / Cabinet Layout ── */
+.account-page-wrapper {
+  width: 100%;
+  max-width: 100%;
+  margin: 14px 0 60px;
+  padding: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: Nunito, system-ui, -apple-system, sans-serif;
+  color: #17332A;
+  -webkit-font-smoothing: antialiased;
+}

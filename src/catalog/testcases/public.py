@@ -1732,6 +1732,24 @@ class TestPublicPagesSmoke(TestCase):
                             self.assertLessEqual(gzip, 60_000)
                             self.assertLessEqual(brotli, 60_000)
 
+                member = User.objects.create_user(username="qa-css-favorites")
+                self.client.force_login(member)
+                for has_favorites in (False, True):
+                    if has_favorites:
+                        PlaceLike.objects.create(user=member, place=place)
+                    for language in ("az", "ru", "en"):
+                        with self.subTest(language=language, favorites=has_favorites), override(language):
+                            response = self.client.get(reverse("account_favorites"))
+                            self.assertEqual(response.status_code, 200)
+                            self.assertEqual(bool(response.context["favorite_entries"]), has_favorites)
+                            raw, gzip, brotli = initial_stylesheet_sizes(
+                                response.content.decode(response.charset), manifest_root,
+                            )
+                            self.assertGreater(raw, 0)
+                            self.assertLessEqual(raw, 300_000)
+                            self.assertLessEqual(gzip, 60_000)
+                            self.assertLessEqual(brotli, 60_000)
+
             manifest_path = manifest_root / "staticfiles.json"
             self.assertTrue(manifest_path.exists())
 

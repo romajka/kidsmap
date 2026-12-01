@@ -36,6 +36,11 @@ SPECIALIST_PROFILE_STYLES = (
 )
 
 
+ACCOUNT_PAGE_FRAME = "pages/account_page_frame.css"
+ACCOUNT_PROFILE_COMMON = "pages/account_profile_common.css"
+ACCOUNT_PROFILE_DETAILS = "pages/account_profile_details.css"
+
+
 class PublicStyleFinder(PublicBundleFinder):
     source_dir = "css"
     separator = b"\n"
@@ -82,6 +87,11 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/home_layout_map_bundle.css": (*HOME_LAYOUT_STYLES, "pages/home_map_explorer.css"),
         "css/pages/home_scene_layout.css": ("pages/home_how_it_works.css", "pages/home_join.css"),
         "css/pages/home_sections_with_afisha.css": ("pages/home_afisha_rail.css", "pages/home_sections.css"),
+        "css/pages/account_profile.css": (
+            ACCOUNT_PAGE_FRAME, "pages/account_deletion_flow.css", ACCOUNT_PROFILE_COMMON,
+            "pages/account_owner_workspace.css", ACCOUNT_PROFILE_DETAILS,
+        ),
+        "css/pages/account_favorites.css": (ACCOUNT_PAGE_FRAME, ACCOUNT_PROFILE_COMMON, ACCOUNT_PROFILE_DETAILS),
         "css/pages/public_review_lists.css": ("pages/legacy_reviews.css", "pages/review_list_layout.css"),
         "css/pages/afisha_home.css": (*AFISHA_BASE_STYLES, AFISHA_CARD_VARIANTS),
         "css/pages/home_afisha_cards.css": (AFISHA_CARD_STYLES, AFISHA_CARD_VARIANTS),
