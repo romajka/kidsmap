@@ -1176,9 +1176,18 @@
             if (!response.ok) throw new Error("Filter request failed");
             return response.text();
           })
-          .then(function (html) {
+          .then(async function (html) {
             if (requestId !== requestSequence || controller.signal.aborted) return;
             const nextDocument = new DOMParser().parseFromString(html, "text/html");
+            if (nextDocument.querySelector(".catalog-main-column .mappy-empty-state")) {
+              const anchor = document.querySelector("template[data-catalog-empty-styles]");
+              if (anchor && !window.KidsMapLoadDeferredStyle) {
+                window.location.href = url.href;
+                return;
+              }
+              await window.KidsMapLoadDeferredStyle?.(anchor);
+              if (requestId !== requestSequence || controller.signal.aborted) return;
+            }
             replaceCatalogFragment(nextDocument, scrollTop, url);
           })
           .catch(function (error) {

@@ -10,6 +10,59 @@ function loadCatalogInternals(window) {
   return window.catalogTest;
 }
 
+test('the catalog starts its SDK on map open and retries a partial failure without losing the results', async () => {
+  const sdkUrl = 'https://maps.googleapis.com/maps/api/js?callback=kidsMapInitCatalogResultsMap';
+  const dom = new JSDOM(`
+    <button data-catalog-map-open></button>
+    <section id="map-panel" data-catalog-map-panel data-map-provider="google"
+      data-catalog-google-src="${sdkUrl}" data-error-message="Unavailable" data-retry-label="Retry" hidden>
+      <div data-catalog-map></div><button data-catalog-map-close></button>
+      <div data-map-pagination="catalog" data-map-endpoint="/api/catalog/map/" data-language="ru" data-count="1">
+        <span data-map-status></span><button data-map-more></button>
+      </div>
+    </section>
+  `, {url: 'https://example.test/catalog/', runScripts: 'outside-only'});
+  const {window} = dom;
+  const {document} = window;
+  try {
+    window.matchMedia = () => ({matches: false, addEventListener() {}});
+    window.requestAnimationFrame = callback => callback();
+    let finishPoints;
+    window.fetch = () => new Promise(resolve => { finishPoints = resolve; });
+    window.eval(fs.readFileSync('static/js/map_paging.js', 'utf8'));
+    window.eval(source);
+    const scripts = () => document.querySelectorAll('script[data-catalog-google-sdk]');
+    const open = document.querySelector('[data-catalog-map-open]');
+    const close = document.querySelector('[data-catalog-map-close]');
+    assert.equal(scripts().length, 0);
+    open.click();
+    assert.equal(scripts().length, 1);
+    const first = scripts()[0];
+    assert.equal(first.src, sdkUrl);
+    assert.equal(first.referrerPolicy, 'strict-origin');
+    close.click();
+    open.click();
+    assert.equal(scripts()[0], first);
+
+    window.google = {maps: {}};
+    first.dispatchEvent(new window.Event('error'));
+    document.querySelector('[data-map-sdk-retry]').click();
+    assert.equal(scripts().length, 1);
+    assert.notEqual(scripts()[0], first);
+    assert.equal(document.querySelector('.catalog-map-loading') !== null, true);
+
+    finishPoints({ok: true, json: async () => ({count: 1, points: [{id: 1, lat: 40, lng: 49}]})});
+    await new Promise(resolve => setImmediate(resolve));
+    window.google.maps.Map = class {};
+    window.google.maps.ControlPosition = {RIGHT_TOP: 1};
+    window.kidsMapInitCatalogResultsMap();
+    assert.ok(document.querySelector('script[src*="markerclusterer"]'));
+    assert.equal(document.querySelector('[data-map-sdk-retry]'), null);
+  } finally {
+    window.close();
+  }
+});
+
 test('opening the catalog while the Google SDK is loading waits for the map API before clustering', async () => {
   const dom = new JSDOM(`
     <button data-catalog-map-open></button>

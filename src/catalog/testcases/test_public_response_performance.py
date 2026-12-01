@@ -365,7 +365,22 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(reverse(name), {"q": "no-matching-place"})
                 self.assertContains(response, "/static/" + scenes, count=1)
                 self.assertNotContains(response, "/static/" + helper)
+                self.assertNotContains(response, "data-catalog-empty-styles")
                 self.assertContains(response, "mappy-empty-state")
+
+        catalog = self.client.get(reverse("place_list"))
+        self.assertNotContains(catalog, "mappy-empty-state")
+        self.assertContains(
+            catalog, f'<template data-catalog-empty-styles><link rel="stylesheet" href="/static/{scenes}" /></template>',
+            count=1,
+        )
+        self.assertContains(catalog, "/static/" + scenes, count=1)
+        # The first five listings belong to the timeline above the results grid.
+        for index in range(5):
+            create_ready_place(name_az=f"Recent QA listing {index}")
+        newest = self.client.get(reverse("place_new"))
+        self.assertNotContains(newest, "mappy-empty-state")
+        self.assertNotContains(newest, "/static/" + scenes)
 
         helper_css = Path(finders.find(helper)).read_text(encoding="utf-8")
         context_css = Path(finders.find(scenes)).read_text(encoding="utf-8")

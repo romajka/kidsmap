@@ -3,6 +3,8 @@
   let catalogMapDocumentListenersBound = false;
   let catalogMapStylesRequested = false;
   let catalogMapStylesReady = false;
+  let catalogGoogleSdkScript = null;
+  let catalogGoogleSdkFailed = false;
   const MOBILE_MEDIA_QUERY = "(max-width: 767px)";
   const LEAFLET_DEFAULTS = {
     cssHref: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
@@ -409,7 +411,6 @@
       loadingMessage: panel.dataset.loadingMessage || "",
       errorMessage: panel.dataset.errorMessage || "",
       retryLabel: panel.dataset.retryLabel || "",
-      sdkFailed: false,
       sdkWaitTimer: null,
       mapId: (panel.dataset.googleMapId || "").trim(),
       initialized: false,
@@ -724,11 +725,31 @@
       return marker;
   }
 
+  function catalogGoogleSdkReady() {
+    return typeof window.google?.maps?.Map === "function" && Boolean(window.google.maps.ControlPosition);
+  }
+
+  function requestCatalogGoogleSdk(state) {
+    const src = state.panel.dataset.catalogGoogleSrc;
+    if (!src || catalogGoogleSdkScript || catalogGoogleSdkFailed || catalogGoogleSdkReady()) return;
+    const script = document.createElement("script");
+    script.src = src;
+    script.referrerPolicy = "strict-origin";
+    script.async = true;
+    script.dataset.catalogGoogleSdk = "";
+    script.addEventListener("error", function () {
+      if (catalogGoogleSdkScript === script) renderCatalogSdkError(catalogMapState);
+    }, {once: true});
+    catalogGoogleSdkScript = script;
+    document.head.appendChild(script);
+  }
+
   function renderCatalogSdkError(state) {
-    if (!state || state.initialized || (window.google && window.google.maps)) return;
+    if (catalogGoogleSdkReady()) return;
+    catalogGoogleSdkFailed = true;
+    if (!state || state.initialized) return;
     clearTimeout(state.sdkWaitTimer);
     state.sdkWaitTimer = null;
-    state.sdkFailed = true;
     if (state.panel.hidden) return;
     renderCatalogMapState(state.mapEl, state.errorMessage, "catalog-map-empty catalog-map-error");
     const button = document.createElement("button");
@@ -737,18 +758,12 @@
     button.textContent = state.retryLabel;
     button.setAttribute("data-map-sdk-retry", "");
     button.addEventListener("click", function () {
-      const previous = document.querySelector("script[data-catalog-google-sdk]");
-      if (!previous) return;
-      const script = document.createElement("script");
-      script.src = previous.src;
-      script.referrerPolicy = previous.referrerPolicy;
-      script.async = true;
-      script.setAttribute("data-catalog-google-sdk", "");
-      script.addEventListener("error", function () { window.kidsMapCatalogSdkError(script); });
-      state.sdkFailed = false;
-      previous.replaceWith(script);
+      catalogGoogleSdkScript?.remove();
+      catalogGoogleSdkScript = null;
+      catalogGoogleSdkFailed = false;
       state.closeBtn.focus({ preventScroll: true });
-      initCatalogGoogleMap();
+      renderCatalogMapState(state.mapEl, state.loadingMessage, "catalog-map-loading");
+      ensureCatalogMapInitialized();
     });
     state.mapEl.querySelector(".catalog-map-error").appendChild(button);
   }
@@ -767,8 +782,8 @@
 
     // The async SDK exposes google.maps before the map and its controls exist.
     // Its ready callback retries initialization when the panel is open.
-    if (typeof window.google?.maps?.Map !== "function" || !window.google.maps.ControlPosition) {
-      if (state.sdkFailed) {
+    if (!catalogGoogleSdkReady()) {
+      if (catalogGoogleSdkFailed) {
         renderCatalogSdkError(state);
         return;
       }
@@ -780,7 +795,7 @@
     }
     clearTimeout(state.sdkWaitTimer);
     state.sdkWaitTimer = null;
-    state.sdkFailed = false;
+    catalogGoogleSdkFailed = false;
 
     if (!window.markerClusterer) {
       renderCatalogMapState(state.mapEl, state.loadingMessage, "catalog-map-loading");
@@ -1141,6 +1156,9 @@
     if (!state || state.panel.hidden) return;
 
     const stylesReady = ensureCatalogMapStyles();
+    if (state.provider === "google" && (!state.loaded || state.places.length)) {
+      requestCatalogGoogleSdk(state);
+    }
     if (!state.loaded && state.paging) {
       if (!state.requested) {
         state.requested = true;
@@ -1299,12 +1317,6 @@
     const state = ensureCatalogMapState();
     if (!state || state.panel.hidden) return;
     ensureCatalogMapInitialized();
-  };
-
-  window.kidsMapCatalogSdkError = function (script) {
-    if (script !== document.querySelector("script[data-catalog-google-sdk]")) return;
-    const state = ensureCatalogMapState();
-    if (state && state.provider === "google") renderCatalogSdkError(state);
   };
 
   window.kidsMapCancelCatalogMapTransition = function () {

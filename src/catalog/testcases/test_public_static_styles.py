@@ -30,6 +30,10 @@ class PublicStaticStylesTests(SimpleTestCase):
         for bundle, styles in (
             ("css/public_theme.css", ("css/tokens.css", "css/components/icons.css")),
             ("css/public_motion.css", ("css/motion.css", "css/components/motion_budget.css")),
+            (
+                "css/pages/catalog_list_presentation.css",
+                ("css/pages/catalog_polish.css", "css/pages/catalog_layout.css"),
+            ),
         ):
             with self.subTest(bundle=bundle):
                 expected = b"".join(Path(finders.find(name)).read_bytes() + b"\n" for name in styles)

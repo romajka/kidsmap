@@ -14,11 +14,16 @@
 {% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
+  {% if messages or not places and not events and not site_settings.empty_results_image %}
+    <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
+  {% elif not is_new_page %}
+    <template data-catalog-empty-styles><link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" /></template>
+  {% endif %}
   <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}" />
-  {% if not is_new_page %}<template data-catalog-map-styles="{% static 'css/pages/catalog_map.css' %}"></template>{% endif %}
-  {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_polish.css' %}" />{% endif %}
-  {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_layout.css' %}" />{% endif %}
+  {% if not is_new_page %}
+    <template data-catalog-map-styles="{% static 'css/pages/catalog_map.css' %}"></template>
+    <link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation.css' %}" />
+  {% endif %}
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
@@ -673,15 +678,6 @@
     <script src="{% static 'js/google_maps_markers.js' %}"></script>
     <script src="{% static 'js/map_paging.js' %}"></script>
     <script src="{% static 'js/catalog_map.js' %}"></script>
-    {% if google_maps_api_key %}
-      <script
-        data-catalog-google-sdk
-        referrerpolicy="strict-origin"
-        onerror="window.kidsMapCatalogSdkError(this)"
-        src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&loading=async&libraries=marker&language={{ request.LANGUAGE_CODE|urlencode }}&region=AZ&callback=kidsMapInitCatalogResultsMap&auth_referrer_policy=origin"
-        async
-      ></script>
-    {% endif %}
   {% endif %}
   {% if is_events_section_enabled %}
     <script src="{% static 'js/temporary_event_timer.js' %}"></script>
