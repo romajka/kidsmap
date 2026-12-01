@@ -14,6 +14,7 @@ INTERACTIVE_MAP_STYLES = ("components/leaflet_public_markers.css", "components/g
 GOOGLE_POPUP_STYLES = "components/google_info_window.css"
 LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
 SUGGESTION_MOTION = "components/search_suggestion_motion.css"
+CATALOG_PRESENTATION = ("pages/catalog_polish.css", "pages/catalog_layout.css")
 HOME_LAYOUT_STYLES = ("pages/home_search.css", "pages/home_layout.css")
 SPECIALIST_BASE = "pages/specialists_base.css"
 SPECIALIST_DISCOVERY = "pages/specialist_discovery.css"
@@ -49,7 +50,9 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/catalog_map.css": (
             "pages/catalog_map_panel.css", "pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES,
         ),
-        "css/pages/catalog_list_presentation.css": ("pages/catalog_polish.css", "pages/catalog_layout.css"),
+        "css/pages/catalog_places.css": ("pages/catalog_places_base.css", "pages/catalog_places_cards.css"),
+        "css/pages/catalog_list_presentation.css": (*CATALOG_PRESENTATION, "pages/catalog_list_presentation_cards.css"),
+        "css/pages/catalog_list_presentation_base.css": CATALOG_PRESENTATION,
         "css/pages/organization_public_v3_map.css": (LEAFLET_POPUP_STYLES, "pages/organization_public_v3.css"),
         "css/pages/catalog_search_suggestions.css": (SUGGESTION_MOTION, "pages/catalog_suggestions.css"),
         "css/pages/home_search_suggestions.css": (SUGGESTION_MOTION, "pages/home_suggestions.css"),

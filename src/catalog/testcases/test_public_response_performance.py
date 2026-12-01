@@ -594,6 +594,31 @@ class PublicResponsePerformanceTests(TestCase):
                 for stylesheet in card_styles:
                     self.assertNotContains(response, stylesheet)
 
+    def test_catalog_visual_styles_for_cards_are_only_active_with_results(self):
+        filled = self.client.get(reverse("place_list"))
+        empty = self.client.get(reverse("place_list"), {"q": "empty-catalog-style-fixture"})
+        self.assertContains(filled, 'class="card place-card')
+        self.assertNotContains(empty, 'class="card place-card')
+        for name, marker in (
+            ("catalog_places", ".page-place_list .card h3 a"),
+            ("catalog_list_presentation", ".catalog-card-info"),
+        ):
+            with self.subTest(name=name):
+                full = f"/static/css/pages/{name}.css"
+                base = f"/static/css/pages/{name}_base.css"
+                cards = f"/static/css/pages/{name}_cards.css"
+                self.assertContains(filled, f'<link rel="stylesheet" href="{full}"')
+                self.assertNotContains(filled, base)
+                self.assertNotContains(filled, cards)
+                self.assertNotContains(empty, full)
+                self.assertContains(empty, f'<link rel="stylesheet" href="{base}"')
+                anchor = f'<template data-catalog-card-styles><link rel="stylesheet" href="{cards}"'
+                self.assertContains(empty, anchor)
+                self.assertLess(empty.content.index(base.encode()), empty.content.index(anchor.encode()))
+                for asset, should_include in ((full, True), (base, False), (cards, True)):
+                    css = Path(finders.find(asset.removeprefix("/static/"))).read_text(encoding="utf-8")
+                    self.assertEqual(marker in css, should_include, asset)
+
     def test_catalog_below_results_styles_are_deferred_in_cascade_order(self):
         for route in ("place_list", "place_new"):
             with self.subTest(route=route):

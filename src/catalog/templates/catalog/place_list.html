@@ -29,14 +29,20 @@
   {% elif not is_new_page %}
     <template data-catalog-empty-styles><link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" /></template>
   {% endif %}
-  <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}" />
+  {% if places or showing_events and events or timeline_places %}<link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}" />{% else %}
+    <link rel="stylesheet" href="{% static 'css/pages/catalog_places_base.css' %}" />
+    {% if not is_new_page %}<template data-catalog-card-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_places_cards.css' %}"></template>{% endif %}
+  {% endif %}
   <template id="catalog-seo-styles"><link rel="stylesheet" href="{% static 'css/pages/catalog_seo.css' %}"></template>
   <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_seo.css' %}"></noscript>
   <template id="catalog-expansion-styles"><link rel="stylesheet" href="{% static 'css/pages/catalog_expansion.css' %}"></template>
   <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_expansion.css' %}"></noscript>
   {% if not is_new_page %}
     <template data-catalog-map-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_map.css' %}"></template>
-    <link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation.css' %}" />
+    {% if places or showing_events and events or timeline_places %}<link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation.css' %}" />{% else %}
+      <link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_base.css' %}" />
+      <template data-catalog-card-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_cards.css' %}"></template>
+    {% endif %}
     <template data-catalog-filter-sheet-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_filter_sheet.css' %}"></template>
     <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_filter_sheet.css' %}"></noscript>
   {% endif %}
