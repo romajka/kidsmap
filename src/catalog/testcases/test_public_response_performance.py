@@ -403,9 +403,10 @@ class PublicResponsePerformanceTests(TestCase):
             with self.subTest(url=url):
                 self.assertNotContains(self.client.get(url), stylesheet)
 
-    def test_phone_reveal_styles_are_scoped_to_contact_controls(self):
+    def test_phone_reveal_assets_are_scoped_to_contact_controls(self):
         stylesheet = b"/static/css/components/phone_reveal.css"
         detail_stylesheet = b"/static/css/components/phone_reveal_detail.css"
+        script = "/static/js/place_phone_reveal.js"
         SiteSettings.objects.filter(pk=self.cfg.pk).update(
             events_section_enabled=True, specialists_section_enabled=True,
         )
@@ -419,12 +420,15 @@ class PublicResponsePerformanceTests(TestCase):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertContains(response, expected.decode(), count=1)
+                self.assertContains(response, script, count=1)
                 self.assertLess(response.content.index(b"/static/css/motion.css"), response.content.index(expected))
                 self.assertLess(response.content.index(expected), response.content.index(b"/static/css/components/header.css"))
 
         for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
             with self.subTest(name=name):
-                self.assertNotContains(self.client.get(reverse(name)), stylesheet.decode())
+                response = self.client.get(reverse(name))
+                self.assertNotContains(response, stylesheet.decode())
+                self.assertNotContains(response, script)
 
         for asset, has_detail_styles in ((stylesheet, False), (detail_stylesheet, True)):
             css = Path(finders.find(asset.decode().removeprefix("/static/"))).read_text(encoding="utf-8")

@@ -139,7 +139,7 @@
     <a class="skip-link" href="#main">{% trans "Перейти к содержанию" %}</a>
     <div class="toast-stack" data-toast-stack aria-live="polite" aria-atomic="true"></div>
     <div hidden data-phone-config data-phone-endpoint="{% url 'place_phone_reveal' 0 %}">{% csrf_token %}</div>
-    <script defer src="{% static 'js/place_phone_reveal.js' %}"></script>
+    {% block phone_reveal_script %}{% endblock %}
     <div class="site-shell">
       {% include "includes/header.html" %}
       {% include "catalog/includes/place_editor_result.html" %}
