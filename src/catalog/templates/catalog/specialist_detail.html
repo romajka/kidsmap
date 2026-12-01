@@ -25,40 +25,40 @@
   {% if moved_specialist_breadcrumbs %}
     {% include "catalog/includes/breadcrumbs.html" with items=moved_specialist_breadcrumbs only %}
   {% else %}
-  <a href="{% url 'specialist_list' %}" class="sp-back"><span aria-hidden="true">←</span> {% if language == 'az' %}Mütəxəssislər{% elif language == 'en' %}Specialists{% else %}Специалисты{% endif %}</a>
+  <a href="{% url 'specialist_list' %}" class="sp-back"><span aria-hidden="true">←</span> {% translate "Специалисты" context "Specialist profile" %}</a>
   {% endif %}
   <header class="sp-card sp-header">
     <div class="sp-identity">
       {% if specialist.photo %}{% responsive_image specialist.photo portrait=True as portrait %}{% endif %}
-      {% if specialist.photo %}<button type="button" class="sp-avatar has-photo" data-sp-photo-open aria-haspopup="dialog" aria-label="{% if language == 'az' %}Fotonu böyüt: {{ specialist_display_name }}{% elif language == 'en' %}Enlarge photo: {{ specialist_display_name }}{% else %}Открыть фото: {{ specialist_display_name }}{% endif %}">{% else %}<div class="sp-avatar">{% endif %}
+      {% if specialist.photo %}<button type="button" class="sp-avatar has-photo" data-sp-photo-open aria-haspopup="dialog" aria-label="{% blocktranslate with name=specialist_display_name context "Specialist profile" %}Открыть фото: {{ name }}{% endblocktranslate %}">{% else %}<div class="sp-avatar">{% endif %}
         {% with parts=specialist_display_name.split %}<span class="sp-avatar__initials" aria-hidden="true">{{ parts.0|slice:":1"|upper }}{% if parts|length > 1 %}{{ parts|last|slice:":1"|upper }}{% endif %}</span>{% endwith %}
         {% if specialist.photo %}<img src="{{ portrait.preview }}"{% if portrait.srcset %} srcset="{{ portrait.srcset }}" sizes="(max-width: 760px) 124px, 216px"{% endif %} alt="{{ specialist_display_name }}" class="sp-photo" width="216" height="270" fetchpriority="high" onerror="this.parentNode.classList.remove('has-photo');this.remove()">
         <span class="sp-avatar__zoom" aria-hidden="true"><span class="material-symbols-rounded">zoom_in</span></span>{% endif %}
       {% if specialist.photo %}</button>{% else %}</div>{% endif %}
       <div class="sp-identity-text">
         <h1>{{ specialist_display_name }}</h1>
-        {% if specialist_subjects %}<ul class="km-subject-tags" aria-label="{% if language == 'az' %}Fənlər{% elif language == 'en' %}Subjects{% else %}Предметы{% endif %}">{% for item in specialist_subjects %}<li><span class="material-symbols-rounded" aria-hidden="true">{{ item.icon }}</span>{{ item.label }}</li>{% endfor %}</ul>{% endif %}
+        {% if specialist_subjects %}<ul class="km-subject-tags" aria-label="{% translate "Предметы" context "Specialist profile" %}">{% for item in specialist_subjects %}<li><span class="material-symbols-rounded" aria-hidden="true">{{ item.icon }}</span>{{ item.label }}</li>{% endfor %}</ul>{% endif %}
         {% if specialist_alternate_name %}<p class="sp-muted sp-name-alt">{{ specialist_alternate_name }}</p>{% endif %}
-        {% if specialist_categories %}<ul class="sp-tags" aria-label="{% if language == 'az' %}İstiqamətlər{% elif language == 'en' %}Specializations{% else %}Направления{% endif %}">{% for spec in specialist_categories %}<li>{% include "catalog/includes/specialization_icon.html" with code=spec.code only %}{{ spec.name_i18n }}</li>{% endfor %}</ul>{% endif %}
+        {% if specialist_categories %}<ul class="sp-tags" aria-label="{% translate "Направления" context "Specialist profile" %}">{% for spec in specialist_categories %}<li>{% include "catalog/includes/specialization_icon.html" with code=spec.code only %}{{ spec.name_i18n }}</li>{% endfor %}</ul>{% endif %}
         <a href="#reviews" class="sp-rating-link">
           {% if specialist.rating_count %}<span class="sp-rating" style="--rating-fill:{{ specialist_public.rating_percent }}%" aria-hidden="true"><span>★★★★★</span><span class="sp-rating-fill">★★★★★</span></span><strong>{{ specialist.rating_avg|floatformat:1 }} / 5</strong><span>({{ specialist.rating_count|review_count }})</span>
-          {% else %}{% if language == 'az' %}Hələ rəy yoxdur{% elif language == 'en' %}No reviews yet{% else %}Пока нет отзывов{% endif %}{% endif %}
+          {% else %}{% translate "Пока нет отзывов" context "Specialist profile" %}{% endif %}
         </a>
         {% if can_manage_specialist %}<a class="sp-owner-link" href="{% url 'specialist_workspace_profile' specialist.pk %}">{% trans 'Управлять своим профилем' %}</a>{% elif claim_workspace_url %}<a class="sp-owner-link" href="{{ claim_workspace_url }}">{% trans 'Это мой профиль' %}</a>{% endif %}
       </div>
     </div>
     <dl class="sp-facts">
-      <div data-fact="price"><dt>{% if language == 'az' %}Qiymət{% elif language == 'en' %}Price{% else %}Стоимость{% endif %}</dt><dd>{{ specialist_public.price_label }}</dd></div>
-      <div data-fact="format"><dt>{% if language == 'az' %}Format{% elif language == 'en' %}Format{% else %}Формат{% endif %}</dt><dd>{% if specialist.lesson_type %}<span data-fact="lesson-type">{{ specialist.get_lesson_type_display }}</span>{% if specialist_public.format_label != '—' %} · {{ specialist_public.format_label }}{% endif %}{% else %}{{ specialist_public.format_label }}{% endif %}</dd></div>
-      <div data-fact="age"><dt>{% if language == 'az' %}Uşağın yaşı{% elif language == 'en' %}Child age{% else %}Возраст детей{% endif %}</dt><dd>{{ specialist_public.age_label }}</dd></div>
-      <div data-fact="lang"><dt>{% if language == 'az' %}Dillər{% elif language == 'en' %}Languages{% else %}Языки{% endif %}</dt><dd>{% for item in specialist_public.languages %}{{ item }}{% if not forloop.last %}, {% endif %}{% empty %}{% if language == 'az' %}Mütəxəssisdən dəqiqləşdirin{% elif language == 'en' %}Ask the specialist{% else %}Уточните у специалиста{% endif %}{% endfor %}</dd></div>
-      {% if specialist.duration_minutes %}<div data-fact="duration"><dt>{% if language == 'az' %}Müddət{% elif language == 'en' %}Duration{% else %}Длительность{% endif %}</dt><dd>{{ specialist.duration_minutes }} {% if language == 'az' %}dəqiqə{% elif language == 'en' %}min{% else %}мин{% endif %}</dd></div>{% endif %}
-      {% if specialist.experience_years != None %}<div data-fact="exp"><dt>{% if language == 'az' %}Təcrübə (il){% elif language == 'en' %}Experience (years){% else %}Стаж (лет){% endif %}</dt><dd>{{ specialist.experience_years }}</dd></div>{% endif %}
+      <div data-fact="price"><dt>{% translate "Стоимость" context "Specialist profile" %}</dt><dd>{{ specialist_public.price_label }}</dd></div>
+      <div data-fact="format"><dt>{% translate "Формат" context "Specialist profile" %}</dt><dd>{% if specialist.lesson_type %}<span data-fact="lesson-type">{{ specialist.get_lesson_type_display }}</span>{% if specialist_public.format_label != '—' %} · {{ specialist_public.format_label }}{% endif %}{% else %}{{ specialist_public.format_label }}{% endif %}</dd></div>
+      <div data-fact="age"><dt>{% translate "Возраст детей" context "Specialist profile" %}</dt><dd>{{ specialist_public.age_label }}</dd></div>
+      <div data-fact="lang"><dt>{% translate "Языки" context "Specialist profile" %}</dt><dd>{% for item in specialist_public.languages %}{{ item }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Уточните у специалиста" context "Specialist profile" %}{% endfor %}</dd></div>
+      {% if specialist.duration_minutes %}<div data-fact="duration"><dt>{% translate "Длительность" context "Specialist profile" %}</dt><dd>{{ specialist.duration_minutes }} {% translate "мин" context "Specialist profile" %}</dd></div>{% endif %}
+      {% if specialist.experience_years != None %}<div data-fact="exp"><dt>{% translate "Стаж (лет)" context "Specialist profile" %}</dt><dd>{{ specialist.experience_years }}</dd></div>{% endif %}
     </dl>
   </header>
   {% if specialist.photo %}
   <dialog class="sp-photo-dialog" data-sp-photo-dialog aria-label="{{ specialist_display_name }}">
-    <form method="dialog"><button class="sp-photo-dialog__close" aria-label="{% if language == 'az' %}Bağla{% elif language == 'en' %}Close{% else %}Закрыть{% endif %}"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></form>
+    <form method="dialog"><button class="sp-photo-dialog__close" aria-label="{% translate "Закрыть" context "Specialist profile" %}"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></form>
     <figure style="margin:0"><img data-src="{{ portrait.src }}"{% if portrait.srcset %} data-srcset="{{ portrait.srcset }}" data-sizes="(max-width: 760px) 92vw, 720px"{% endif %} alt="{{ specialist_display_name }}"><figcaption>{{ specialist_display_name }}</figcaption></figure>
   </dialog>
   {% endif %}
@@ -66,47 +66,47 @@
   <div class="sp-layout">
     <aside class="sp-contact-column">
       <section class="sp-card sp-contacts" id="contacts">
-        <h2>{% if language == 'az' %}Əlaqə{% elif language == 'en' %}Contact{% else %}Связаться{% endif %}</h2>
+        <h2>{% translate "Связаться" context "Specialist profile" %}</h2>
         <div class="sp-contact-actions">
-          {% if specialist_public.phone_href %}<a href="{{ specialist_public.phone_href }}" class="sp-button sp-button--primary"><span class="material-symbols-rounded" aria-hidden="true">call</span>{% if language == 'az' %}Zəng et{% elif language == 'en' %}Call{% else %}Позвонить{% endif %}</a>{% endif %}
+          {% if specialist_public.phone_href %}<a href="{{ specialist_public.phone_href }}" class="sp-button sp-button--primary"><span class="material-symbols-rounded" aria-hidden="true">call</span>{% translate "Позвонить" context "Specialist profile" %}</a>{% endif %}
           {% if specialist_public.whatsapp_url %}<a href="{{ specialist_public.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="sp-button"><span class="material-symbols-rounded" aria-hidden="true">chat</span>WhatsApp</a>{% endif %}
         </div>
         {% if specialist.phone %}<p class="sp-contact-number">{{ specialist.phone }}</p>{% endif %}
         {% if specialist.website or specialist.instagram %}<ul class="sp-contact-links">
-          {% if specialist.website %}<li><a href="{{ specialist.website }}" target="_blank" rel="noopener noreferrer">{% if language == 'az' %}Veb-sayt{% elif language == 'en' %}Website{% else %}Сайт{% endif %}<span aria-hidden="true"> ↗</span></a></li>{% endif %}
+          {% if specialist.website %}<li><a href="{{ specialist.website }}" target="_blank" rel="noopener noreferrer">{% translate "Сайт" context "Specialist profile" %}<span aria-hidden="true"> ↗</span></a></li>{% endif %}
           {% if specialist.instagram %}<li><a href="https://instagram.com/{{ specialist.instagram }}" target="_blank" rel="noopener noreferrer">Instagram · @{{ specialist.instagram }}<span aria-hidden="true"> ↗</span></a></li>{% endif %}
         </ul>{% endif %}
-        <p class="sp-muted sp-contact-note">{% if specialist_public.phone_href or specialist_public.whatsapp_url or specialist.website or specialist.instagram %}{% if language == 'az' %}Vaxtı, qiyməti və qəbul şərtlərini birbaşa mütəxəssislə dəqiqləşdirin.{% elif language == 'en' %}Confirm availability, price and session details directly with the specialist.{% else %}Уточните время, стоимость и условия занятий напрямую у специалиста.{% endif %}{% else %}{% if language == 'az' %}Əlaqə məlumatları hələ göstərilməyib.{% elif language == 'en' %}Contact details have not been provided yet.{% else %}Контакты пока не указаны.{% endif %}{% endif %}</p>
+        <p class="sp-muted sp-contact-note">{% if specialist_public.phone_href or specialist_public.whatsapp_url or specialist.website or specialist.instagram %}{% translate "Уточните время, стоимость и условия занятий напрямую у специалиста." context "Specialist profile" %}{% else %}{% translate "Контакты пока не указаны." context "Specialist profile" %}{% endif %}</p>
       </section>
       {% if specialist_visit_area %}
       <section class="sp-card sp-locations" id="visit-area">
-        <h2>{% if language == 'az' %}Səfər ərazisi{% elif language == 'en' %}Home visit area{% else %}Территория выезда{% endif %}</h2>
+        <h2>{% translate "Территория выезда" context "Specialist profile" %}</h2>
         <p>{{ specialist_visit_area }}</p>
       </section>
       {% endif %}
       {% if specialist_active_practice_locations %}
       <section class="sp-card sp-locations" id="practice-locations">
-        <h2>{% if language == 'az' %}Qəbul yerləri{% elif language == 'en' %}Session locations{% else %}Места приёма{% endif %}</h2>
+        <h2>{% translate "Места приёма" context "Specialist profile" %}</h2>
         <ul class="sp-location-list">{% for loc in specialist_active_practice_locations %}<li>
-          <h3>{% if loc.place and loc.is_place_visible %}<a href="{{ loc.place.get_absolute_url }}">{{ loc.place.name_i18n }}</a>{% elif loc.place %}{{ loc.place.name_i18n }}{% else %}{% if language == 'az' %}Şəxsi kabinet{% elif language == 'en' %}Private office{% else %}Собственный кабинет{% endif %}{% endif %}</h3>
+          <h3>{% if loc.place and loc.is_place_visible %}<a href="{{ loc.place.get_absolute_url }}">{{ loc.place.name_i18n }}</a>{% elif loc.place %}{{ loc.place.name_i18n }}{% else %}{% translate "Собственный кабинет" context "Specialist profile" %}{% endif %}</h3>
           <p>{{ loc.address }}</p>
           {% if loc.region or loc.district or loc.metro %}<p class="sp-muted">{% if loc.region %}{{ loc.region.name_i18n }}{% endif %}{% if loc.district %} · {{ loc.district.name_i18n }}{% endif %}{% if loc.metro %} · {{ loc.metro.name_i18n }}{% endif %}</p>{% endif %}
-          {% if loc.structured_hours or loc.schedule %}<p><strong>{% if language == 'az' %}Qəbul saatları:{% elif language == 'en' %}Hours:{% else %}Время приёма:{% endif %}</strong> {% if loc.structured_hours %}{{ loc.structured_hours|linebreaksbr }}{% else %}{{ loc.schedule }}{% endif %}</p>{% endif %}
+          {% if loc.structured_hours or loc.schedule %}<p><strong>{% translate "Время приёма:" context "Specialist profile" %}</strong> {% if loc.structured_hours %}{{ loc.structured_hours|linebreaksbr }}{% else %}{{ loc.schedule }}{% endif %}</p>{% endif %}
           {% if loc.phone %}<p><a href="tel:{{ loc.phone }}">{{ loc.phone }}</a></p>{% endif %}
           {% if loc.price_per_session != None %}<p><strong>{{ loc.price_per_session }} AZN</strong></p>{% endif %}
-        </li>{% empty %}<li class="sp-muted">{% if language == 'az' %}Ünvanı mütəxəssisdən dəqiqləşdirin.{% elif language == 'en' %}Ask the specialist for the address.{% else %}Уточните адрес у специалиста.{% endif %}</li>{% endfor %}</ul>
-        {% if has_coords %}<div id="specialist-map" class="sp-map" data-google-map-id="{{ google_maps_map_id|default:'' }}" aria-label="{% if language == 'az' %}Qəbul yerlərinin xəritəsi{% elif language == 'en' %}Map of session locations{% else %}Карта мест приёма{% endif %}" hidden></div><p class="sp-muted sp-map-fallback" data-specialist-map-fallback>{% if language == 'az' %}Xəritə əlçatan deyil. Ünvan yuxarıda göstərilib.{% elif language == 'en' %}Map unavailable. The address is listed above.{% else %}Карта недоступна. Адрес указан выше.{% endif %}</p>{% endif %}
+        </li>{% empty %}<li class="sp-muted">{% translate "Уточните адрес у специалиста." context "Specialist profile" %}</li>{% endfor %}</ul>
+        {% if has_coords %}<div id="specialist-map" class="sp-map" data-google-map-id="{{ google_maps_map_id|default:'' }}" aria-label="{% translate "Карта мест приёма" context "Specialist profile" %}" hidden></div><p class="sp-muted sp-map-fallback" data-specialist-map-fallback>{% translate "Карта недоступна. Адрес указан выше." context "Specialist profile" %}</p>{% endif %}
       </section>
       {% endif %}
     </aside>
     <div class="sp-body">
       {% if specialist_public.packages or specialist_public.single_lesson %}
         <section class="sp-card" id="specialist-pricing">
-          <h2>{% if language == 'az' %}Dərslərin qiyməti{% elif language == 'en' %}Lesson prices{% else %}Стоимость занятий{% endif %}</h2>
+          <h2>{% translate "Стоимость занятий" context "Specialist profile" %}</h2>
           {% include "catalog/includes/specialist_tariff_list.html" with packages=specialist_public.packages single=specialist_public.single_lesson %}
         </section>
       {% endif %}
-      {% if specialist.bio_ru or specialist.bio_az or specialist.bio_en %}<section class="sp-card" id="about-specialist"><h2>{% if language == 'az' %}Mütəxəssis haqqında{% elif language == 'en' %}About the specialist{% else %}О специалисте{% endif %}</h2><div class="sp-prose">{% localized_content specialist 'bio' as section_content %}{% include 'catalog/includes/localized_content.html' with content=section_content %}</div></section>{% endif %}
+      {% if specialist.bio_ru or specialist.bio_az or specialist.bio_en %}<section class="sp-card" id="about-specialist"><h2>{% translate "О специалисте" context "Specialist profile" %}</h2><div class="sp-prose">{% localized_content specialist 'bio' as section_content %}{% include 'catalog/includes/localized_content.html' with content=section_content %}</div></section>{% endif %}
       {% if specialist_current_employment %}
       <section class="km-detail-section sw-public-employment" id="specialist-current-employment">
         <h2>{% trans 'Текущее сотрудничество' %}</h2>
@@ -177,19 +177,19 @@
         <details class="km-detail-section sp-optional">
           <summary><h2>
             <span class="material-symbols-rounded" aria-hidden="true">school</span>
-            {% if language == "az" %}Təhsil və peşəkar təcrübə{% elif language == "en" %}Education and professional experience{% else %}Образование и профессиональный опыт{% endif %}
+            {% translate "Образование и профессиональный опыт" context "Specialist profile" %}
           </h2></summary>
 
           {% if specialist.education_ru or specialist.education_az or specialist.education_en %}
             <div class="km-detail-info-block">
-              <h3>{% if language == "az" %}Təhsil{% elif language == "en" %}Education{% else %}Образование{% endif %}</h3>
+              <h3>{% translate "Образование" context "Specialist profile" %}</h3>
               {% localized_content specialist 'education' as section_content %}{% include 'catalog/includes/localized_content.html' with content=section_content %}
             </div>
           {% endif %}
 
           {% if specialist.experience_info_ru or specialist.experience_info_az or specialist.experience_info_en %}
             <div class="km-detail-info-block km-detail-info-block-spaced">
-              <h3>{% if language == "az" %}Peşəkar fəaliyyət təcrübəsi{% elif language == "en" %}Professional Experience{% else %}Опыт работы и стажировки{% endif %}</h3>
+              <h3>{% translate "Опыт работы и стажировки" context "Specialist profile" %}</h3>
               {% localized_content specialist 'experience_info' as section_content %}{% include 'catalog/includes/localized_content.html' with content=section_content %}
             </div>
           {% endif %}
@@ -199,7 +199,7 @@
       {% if visible_documents %}{% include "catalog/includes/specialist_document_gallery.html" %}{% endif %}
 
       <section class="sp-card sp-reviews" id="reviews">
-        <div class="sp-section-head"><h2>{% if language == 'az' %}Rəylər{% elif language == 'en' %}Reviews{% else %}Отзывы{% endif %}</h2>{% include 'catalog/includes/typed_review_link.html' with review_kind='specialist' review_target=specialist %}</div>
+        <div class="sp-section-head"><h2>{% translate "Отзывы" context "Specialist profile" %}</h2>{% include 'catalog/includes/typed_review_link.html' with review_kind='specialist' review_target=specialist %}</div>
         {% include 'catalog/includes/review_submission_notice.html' %}
         <div class="sp-review-list">{% for r in reviews %}<article class="sp-review">
           {% if r.is_anonymous %}
@@ -209,28 +209,28 @@
           {% endif %}
           <p class="sp-review-text">{{ r.text|linebreaksbr }}</p>
           {% include "catalog/includes/official_review_replies.html" with review=r review_kind="specialist" reply_target_name=specialist_display_name show_reply_action=True %}
-        </article>{% empty %}<p class="sp-muted">{% if language == 'az' %}Hələ dərc olunmuş rəy yoxdur.{% elif language == 'en' %}No published reviews yet.{% else %}Пока нет опубликованных отзывов.{% endif %}</p>{% endfor %}</div>
+        </article>{% empty %}<p class="sp-muted">{% translate "Пока нет опубликованных отзывов." context "Specialist profile" %}</p>{% endfor %}</div>
         {% if request.user.is_authenticated %}
           <form method="post" action="{% url 'account_login' %}" class="auth-navigation-form" data-auth-navigation data-review-login hidden target="_blank" rel="noopener">
             {% include "includes/auth_navigation_fields.html" with auth_next=request.path|add:'#reviews' %}
-            <button type="submit" class="auth-navigation-button">{% if language == 'az' %}Yeni vərəqdə daxil olun, sonra bu rəyə qayıdın. Mətn burada qalacaq.{% elif language == 'en' %}Sign in in a new tab, then return to this review. Your text stays here.{% else %}Войдите в новой вкладке и вернитесь к отзыву. Текст останется здесь.{% endif %}</button>
+            <button type="submit" class="auth-navigation-button">{% translate "Войдите в новой вкладке и вернитесь к отзыву. Текст останется здесь." context "Specialist profile" %}</button>
           </form>
-          <div class="sp-review-composer" data-review-composer><h3>{% if language == 'az' %}Rəy yazın{% elif language == 'en' %}Write a review{% else %}Оставить отзыв{% endif %}</h3>
+          <div class="sp-review-composer" data-review-composer><h3>{% translate "Оставить отзыв" context "Specialist profile" %}</h3>
             <form action="{% url 'add_specialist_review' specialist.pk %}" method="post" data-review-submission>
               {% csrf_token %}
-              <div data-review-stars><fieldset class="sp-rating-choice" role="radiogroup" aria-describedby="specialist-rating-help"><legend>{% if language == 'az' %}Qiymətiniz{% elif language == 'en' %}Your rating{% else %}Ваша оценка{% endif %}</legend>
+              <div data-review-stars><fieldset class="sp-rating-choice" role="radiogroup" aria-describedby="specialist-rating-help"><legend>{% translate "Ваша оценка" context "Specialist profile" %}</legend>
                 {% for value in '12345' %}<label class="sp-rating-option"><input type="radio" name="rating" value="{{ value }}" data-review-rating-input required><span><span aria-hidden="true">★</span> {{ value }}</span></label>{% endfor %}
-              </fieldset><p class="sp-muted sp-review-help" id="specialist-rating-help">{% if language == 'az' %}1 — çox pis, 5 — əla.{% elif language == 'en' %}1 — very poor, 5 — excellent.{% else %}1 — очень плохо, 5 — отлично.{% endif %}</p></div>
-              <label for="specialist-review-text">{% if language == 'az' %}Rəyiniz{% elif language == 'en' %}Your review{% else %}Ваш отзыв{% endif %}</label>
-              <textarea name="text" id="specialist-review-text" rows="5" maxlength="5000" required aria-describedby="specialist-review-note" placeholder="{% if language == 'az' %}Dərs və ya məsləhət barədə təəssüratlarınızı bölüşün.{% elif language == 'en' %}Share your experience of the lesson or consultation.{% else %}Расскажите о занятии или консультации.{% endif %}"></textarea>
-              <p class="sp-muted sp-review-help" id="specialist-review-note">{% if language == 'az' %}Rəy yoxlandıqdan sonra dərc olunacaq. Uşağın şəxsi məlumatlarını yazmayın.{% elif language == 'en' %}Your review will be published after moderation. Avoid sharing a child's personal details.{% else %}Отзыв появится после проверки. Не указывайте личные данные ребёнка.{% endif %}</p>
-              <button type="submit" class="sp-button sp-button--primary">{% if language == 'az' %}Rəyi göndər{% elif language == 'en' %}Submit review{% else %}Отправить отзыв{% endif %}</button>
+              </fieldset><p class="sp-muted sp-review-help" id="specialist-rating-help">{% translate "1 — очень плохо, 5 — отлично." context "Specialist profile" %}</p></div>
+              <label for="specialist-review-text">{% translate "Ваш отзыв" context "Specialist profile" %}</label>
+              <textarea name="text" id="specialist-review-text" rows="5" maxlength="5000" required aria-describedby="specialist-review-note" placeholder="{% translate "Расскажите о занятии или консультации." context "Specialist profile" %}"></textarea>
+              <p class="sp-muted sp-review-help" id="specialist-review-note">{% translate "Отзыв появится после проверки. Не указывайте личные данные ребёнка." context "Specialist profile" %}</p>
+              <button type="submit" class="sp-button sp-button--primary">{% translate "Отправить отзыв" context "Specialist profile" %}</button>
             </form>
           </div>
         {% else %}
-          <div class="sp-guest-review"><p>{% if language == 'az' %}Rəy yazmaq üçün hesabınıza daxil olun.{% elif language == 'en' %}Sign in to share your experience.{% else %}Войдите, чтобы поделиться своим опытом.{% endif %}</p><form method="post" action="{% url 'account_login' %}" class="auth-navigation-form" data-auth-navigation>
+          <div class="sp-guest-review"><p>{% translate "Войдите, чтобы поделиться своим опытом." context "Specialist profile" %}</p><form method="post" action="{% url 'account_login' %}" class="auth-navigation-form" data-auth-navigation>
 {% include "includes/auth_navigation_fields.html" with auth_next=request.path|add:'#reviews' %}
-<button type="submit" class="auth-navigation-button sp-button">{% if language == 'az' %}Daxil ol və rəy yaz{% elif language == 'en' %}Sign in to review{% else %}Войти и оставить отзыв{% endif %}</button>
+<button type="submit" class="auth-navigation-button sp-button">{% translate "Войти и оставить отзыв" context "Specialist profile" %}</button>
 </form></div>
         {% endif %}
       </section>
@@ -241,8 +241,8 @@
 
 {% block extra_body %}
   {% if visible_documents %}<script src="{% static 'js/specialist_document_gallery.js' %}" defer></script>{% endif %}
-  {% if specialist_public.phone_href or specialist_public.whatsapp_url %}<nav class="sp-mobile-contact" aria-label="{% if language == 'az' %}Mütəxəssislə əlaqə{% elif language == 'en' %}Contact the specialist{% else %}Связь со специалистом{% endif %}">
-    {% if specialist_public.phone_href %}<a href="{{ specialist_public.phone_href }}" class="sp-button sp-button--primary"><span class="material-symbols-rounded" aria-hidden="true">call</span>{% if language == 'az' %}Zəng et{% elif language == 'en' %}Call{% else %}Позвонить{% endif %}</a>{% endif %}
+  {% if specialist_public.phone_href or specialist_public.whatsapp_url %}<nav class="sp-mobile-contact" aria-label="{% translate "Связь со специалистом" context "Specialist profile" %}">
+    {% if specialist_public.phone_href %}<a href="{{ specialist_public.phone_href }}" class="sp-button sp-button--primary"><span class="material-symbols-rounded" aria-hidden="true">call</span>{% translate "Позвонить" context "Specialist profile" %}</a>{% endif %}
     {% if specialist_public.whatsapp_url %}<a href="{{ specialist_public.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="sp-button"><span class="material-symbols-rounded" aria-hidden="true">chat</span>WhatsApp</a>{% endif %}
   </nav>{% endif %}
   {{ specialist_map_locations|json_script:'specialist-map-locations' }}
