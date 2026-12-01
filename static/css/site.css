@@ -329,8 +329,7 @@ main,
 
 
 
-.page-place_list .hero-text,
-.page-place_new .hero-text {
+:is(.page-place_list, .page-place_new) .hero-text {
   position: relative;
   z-index: 1;
   width: min(46%, 560px);
@@ -338,14 +337,12 @@ main,
   text-align: left;
 }
 
-.page-place_list .hero-text h1,
-.page-place_new .hero-text h1 {
+:is(.page-place_list, .page-place_new) .hero-text h1 {
   font-size: clamp(48px, 6vw, 68px);
   line-height: 1.02;
 }
 
-.page-place_list .hero-text p,
-.page-place_new .hero-text p {
+:is(.page-place_list, .page-place_new) .hero-text p {
   max-width: 42ch;
   font-size: clamp(16px, 1.6vw, 20px);
   line-height: 1.45;
@@ -1040,134 +1037,6 @@ label:has(.auth-field-error) .filter-select {
   display: none;
 }
 
-.new-stats h2 {
-  margin: 0 0 12px;
-  text-align: center;
-}
-
-.new-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.new-stat {
-  border: 1px solid #c4dfcb;
-  border-radius: var(--radius-lg, 16px);
-  background:
-    radial-gradient(circle at 88% -22%, rgba(103, 190, 129, 0.14), transparent 52%),
-    linear-gradient(180deg, #f8fff9, #edf8f1);
-  padding: 14px 12px;
-  text-align: center;
-  box-shadow: 0 8px 18px rgba(70, 129, 93, 0.12);
-}
-
-.new-stat-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-pill, 999px);
-  background: #e8f8ee;
-  border: 1px solid #bfe0c9;
-  margin-bottom: 8px;
-  color: #2b8752;
-}
-
-.new-stat-icon::before {
-  content: "";
-  width: 20px;
-  height: 20px;
-  background: currentColor;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-}
-
-.new-stat-icon.icon-badge-new::before {
-  -webkit-mask-image: var(--icon-badge-new);
-  mask-image: var(--icon-badge-new);
-}
-
-.new-stat-icon.icon-badge-district::before {
-  -webkit-mask-image: var(--icon-badge-district);
-  mask-image: var(--icon-badge-district);
-}
-
-.new-stat-icon.icon-badge-category::before {
-  -webkit-mask-image: var(--icon-badge-category);
-  mask-image: var(--icon-badge-category);
-}
-
-.new-stat-value {
-  font-size: 36px;
-  line-height: 1;
-  font-weight: 900;
-  color: #1f8640;
-}
-
-.new-stat-label {
-  margin-top: 6px;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.new-subscribe-wrap {
-  margin-top: 12px;
-  text-align: center;
-}
-
-.new-timeline {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-.new-timeline-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.new-timeline-grid .card {
-  display: block;
-}
-
-.new-timeline-grid .card .card-media {
-  aspect-ratio: 1 / 1;
-  height: auto;
-}
-
-.new-timeline-grid .card .card-body {
-  display: block;
-}
-
-.new-badge-row {
-  margin-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.new-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill, 999px);
-  background: #ff4f81;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-}
-
-.new-badge-meta {
-  color: #8f3a4b;
-  font-weight: 800;
-  font-size: 14px;
-}
-
 .card-trust-badges {
   display: flex;
   flex-wrap: wrap;
@@ -1432,10 +1301,6 @@ label:has(.auth-field-error) .filter-select {
   animation: iconPulseSoft 0.46s ease;
 }
 
-.new-stat:hover .new-stat-icon::before {
-  animation: iconPulseSoft 0.5s ease;
-}
-
 .grid {
   margin-top: 14px;
   display: grid;
@@ -1502,8 +1367,7 @@ label:has(.auth-field-error) .filter-select {
 }
 
 /* Catalog grid cards: style adapted from stitch_desktop reference. */
-.page-place_list .grid .card,
-.page-place_new .grid .card,
+:is(.page-place_list, .page-place_new) .grid .card,
 .new-timeline-grid .card {
   display: flex;
   flex-direction: column;
@@ -1528,8 +1392,7 @@ label:has(.auth-field-error) .filter-select {
 
 
 
-.page-place_list .meta-price-value,
-.page-place_new .meta-price-value {
+:is(.page-place_list, .page-place_new) .meta-price-value {
   color: #0e6f43;
   font-weight: 900;
   font-size: 19px;
@@ -2740,8 +2603,7 @@ label:has(.auth-field-error) .filter-select {
 .topbar,
 .panel,
 .card,
-.page-place_list .grid:not(.results-list-mode) .card,
-.page-place_new .grid:not(.results-list-mode) .card {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card {
   background: var(--surface);
   border-color: var(--line);
 }
@@ -2835,34 +2697,29 @@ label:has(.auth-field-error) .filter-select {
 }
 
 .card a,
-.page-place_list .card h3 a,
-.page-place_new .card h3 a,
+:is(.page-place_list, .page-place_new) .card h3 a,
 .meta-value a {
   color: var(--ink);
 }
 
 .card-description,
-.page-place_list .grid:not(.results-list-mode) .card-description,
-.page-place_new .grid:not(.results-list-mode) .card-description {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-description {
   color: var(--muted);
 }
 
 .chip,
-.page-place_list .grid:not(.results-list-mode) .chip,
-.page-place_new .grid:not(.results-list-mode) .chip {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .chip {
   color: var(--brand-turf);
 }
 
 .card-score-star,
-.page-place_list .grid:not(.results-list-mode) .card-score-star,
-.page-place_new .grid:not(.results-list-mode) .card-score-star,
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-score-star,
 .trust-stars {
   color: var(--brand-brick);
 }
 
 .card-location,
-.page-place_list .grid:not(.results-list-mode) .card-location,
-.page-place_new .grid:not(.results-list-mode) .card-location {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-location {
   color: var(--muted);
 }
 
@@ -2873,8 +2730,7 @@ label:has(.auth-field-error) .filter-select {
 }
 
 .meta-price-value,
-.page-place_list .meta-price-value,
-.page-place_new .meta-price-value {
+:is(.page-place_list, .page-place_new) .meta-price-value {
   color: var(--brand-spruce);
 }
 
@@ -2906,23 +2762,20 @@ label:has(.auth-field-error) .filter-select {
 }
 
 .like-btn,
-.page-place_list .grid:not(.results-list-mode) .like-btn,
-.page-place_new .grid:not(.results-list-mode) .like-btn {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn {
   background: rgba(252, 252, 252, 0.94);
   border-color: rgba(201, 74, 74, 0.52);
   color: #c94a4a;
   box-shadow: 0 6px 16px rgba(13, 73, 36, 0.16);
 }
 
-.page-place_list .grid:not(.results-list-mode) .like-btn,
-.page-place_new .grid:not(.results-list-mode) .like-btn {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn {
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }
 
 .like-btn.active,
-.page-place_list .grid:not(.results-list-mode) .like-btn.active,
-.page-place_new .grid:not(.results-list-mode) .like-btn.active {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn.active {
   background: linear-gradient(180deg, #d96e6e, #c94a4a);
   border-color: #c94a4a;
   color: #fcfcfc;
@@ -2990,14 +2843,6 @@ label:has(.auth-field-error) .filter-select {
   }
 
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .new-stats-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .new-timeline-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -3083,10 +2928,6 @@ label:has(.auth-field-error) .filter-select {
   }
 
   .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .new-timeline-grid {
     grid-template-columns: 1fr;
   }
 
@@ -3258,7 +3099,6 @@ label:has(.auth-field-error) .filter-select {
 }
 
 /* Final palette normalization pass (rare states, detail pages, mobile states). */
-.new-stat-value,
 .faq-question,
 .trust-card h3 {
   color: var(--brand-turf);
@@ -3299,24 +3139,9 @@ label:has(.auth-field-error) .filter-select {
   box-shadow: 0 8px 14px rgba(13, 73, 36, 0.2);
 }
 
-.new-stat,
 .faq-card {
   border-color: var(--tone-border);
-}
-
-.new-stat,
-.faq-card {
   background: #fdfefd;
-}
-
-.new-stat-icon {
-  background: var(--tone-bg-soft);
-  border-color: var(--tone-border);
-  color: var(--brand-spruce);
-}
-
-.new-stat-icon {
-  color: var(--brand-turf);
 }
 
 /* Remove decorative gradient fills from content cards and panels. */
@@ -3331,15 +3156,6 @@ label:has(.auth-field-error) .filter-select {
 .site-reviews-teaser {
   background-color: #fdfefd;
   background-image: none;
-}
-
-.new-badge {
-  background: linear-gradient(180deg, #4caf50, #136f38);
-  color: #fcfcfc;
-}
-
-.new-badge-meta {
-  color: var(--muted);
 }
 
 .results-count,
@@ -4380,8 +4196,7 @@ label:has(.auth-field-error) .filter-select {
   }
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-price-pill,
-.page-place_new .grid:not(.results-list-mode) .card-price-pill {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-price-pill {
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
@@ -4406,21 +4221,18 @@ label:has(.auth-field-error) .filter-select {
   color: #ffffff;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-price-pill,
-.page-place_new .grid:not(.results-list-mode) .card-price-pill {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-price-pill {
   bottom: 12px;
   top: auto;
   left: 12px;
 }
 
-.page-place_list .grid:not(.results-list-mode) .like-form,
-.page-place_new .grid:not(.results-list-mode) .like-form {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-form {
   top: 12px;
   right: 12px;
 }
 
-.page-place_list .grid:not(.results-list-mode) .like-btn,
-.page-place_new .grid:not(.results-list-mode) .like-btn {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn {
   width: 32px;
   height: 32px;
   min-width: 32px;
@@ -4752,8 +4564,7 @@ label:has(.auth-field-error) .filter-select {
     overflow-x: hidden;
   }
 
-  .page-place_list .hero,
-  .page-place_new .hero {
+  :is(.page-place_list, .page-place_new) .hero {
     width: min(100%, calc(100vw - 12px));
     max-width: calc(100vw - 12px);
     min-height: 0;
@@ -4764,8 +4575,7 @@ label:has(.auth-field-error) .filter-select {
 
 
 
-  .page-place_list .hero-text,
-  .page-place_new .hero-text {
+  :is(.page-place_list, .page-place_new) .hero-text {
     order: 1;
     box-sizing: border-box;
     width: 100%;
@@ -4773,21 +4583,6 @@ label:has(.auth-field-error) .filter-select {
     min-width: 0;
     padding: 16px 18px;
     text-align: left;
-  }
-
-  .page-place_new .hero-text h1 {
-    max-width: 310px;
-    font-size: clamp(22px, 6.2vw, 28px);
-    line-height: 1.08;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-
-  .page-place_new .hero-text p {
-    max-width: 310px;
-    font-size: 15px;
-    overflow-wrap: anywhere;
   }
 
   .business-page {
@@ -5345,19 +5140,6 @@ label:has(.auth-field-error) .filter-select {
 
 /* Completion Panel Redesign */
 
-@media (max-width: 760px) {
-
-  /* Fix stepper connecting line */
-
-  /* Fix card head wrapping */
-}
-
-@media (max-width: 480px) {
-
-  /* Make the title and badge stack nicely on small phones */
-
-}
-
 /* ════════════════════════════════════════════
    WZ REDESIGN 3.0  –  Bold Stepper + Metrics
    ════════════════════════════════════════════ */
@@ -5401,21 +5183,6 @@ label:has(.auth-field-error) .filter-select {
 /* ══════════════════════════════════════════
    MOBILE – phones first
    ══════════════════════════════════════════ */
-@media (max-width: 680px) {
-
-  /* Stepper: keep inline but slimmer */
-
-}
-
-@media (max-width: 480px) {
-
-  /* Stepper: only active label, others icon only */
-
-  /* Metrics: stack vertically */
-
-  /* Next step */
-
-}
 
 /* ── Wizard button icons ───────────────── */
 
@@ -5433,31 +5200,6 @@ label:has(.auth-field-error) .filter-select {
 }
 
 /* Mobile Account Dropdown Overhaul */
-@media (max-width: 640px) {
-
-  /* Scoped to account-menu and its elements on mobile only */
-
-  /* Triangle Pointer pointing to profile trigger button */
-
-  /* Hide default arrows on mobile auth pills if any */
-
-  /* Compact button styling on mobile */
-
-  /* Hover and active states */
-
-
-  /* Red Exit Accent */
-
-
-  /* Hide legacy pseudo-element icon masks to favor explicit SVG icons */
-
-  /* Thin Divider styling */
-
-  /* Reset default border-top/padding overrides from main list */
-
-
-  /* Ensure details menu-dropdown is visible on details open */
-}
 
 
 

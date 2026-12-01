@@ -1,21 +1,13 @@
 /* Layout and controls used by the catalog and New Places. */
 
-@media (min-width: 761px) {
-  .page-place_new .hero.catalog-faq-hero {
-    position: relative;
-  }
-}
-
-.page-place_list .catalog-hero-picture,
-.page-place_new .catalog-hero-picture {
+:is(.page-place_list, .page-place_new) .catalog-hero-picture {
   position: absolute;
   inset: 0;
   display: block;
   overflow: hidden;
 }
 
-.page-place_list .catalog-hero-image,
-.page-place_new .catalog-hero-image {
+:is(.page-place_list, .page-place_new) .catalog-hero-image {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -24,8 +16,7 @@
   object-position: center center;
 }
 
-.page-place_list .grid .card-placeholder,
-.page-place_new .grid .card-placeholder {
+:is(.page-place_list, .page-place_new) .grid .card-placeholder {
   visibility: hidden;
   pointer-events: none;
   box-shadow: none;
@@ -36,8 +27,7 @@
 }
 
 @media (max-width: 760px) {
-  .page-place_list .catalog-hero-picture,
-  .page-place_new .catalog-hero-picture {
+  :is(.page-place_list, .page-place_new) .catalog-hero-picture {
     position: relative;
     order: 2;
     display: block;
@@ -45,16 +35,6 @@
     max-width: 100%;
     overflow: hidden;
     border-top: 1px solid rgba(19, 111, 56, 0.12);
-  }
-  .page-place_new .catalog-hero-image {
-    position: relative;
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    aspect-ratio: 16 / 5;
-    height: auto;
-    object-fit: cover;
-    object-position: 68% center;
   }
 }
 
@@ -420,18 +400,6 @@
 
 /* Results Toolbar elements alignment */
 
-.page-place_new .results-toolbar {
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.page-place_new .results-order-label {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
 /* The sidebar leaves less room for the toolbar on laptops and tablets. */
 
 /* Responsive fixes for mobile screen */
@@ -757,8 +725,7 @@
 /* Modern Clean Empty State */
 
 /* Clip decorative orbs while keeping hero search suggestions free to extend. */
-.page-place_list .catalog-hero-decoration,
-.page-place_new .catalog-hero-decoration {
+:is(.page-place_list, .page-place_new) .catalog-hero-decoration {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -767,8 +734,7 @@
 }
 
 /* Keep the native sort field submitted without giving it the visible control's width. */
-.page-place_list .results-toolbar-sort-select.visually-hidden,
-.page-place_new .results-toolbar-sort-select.visually-hidden {
+:is(.page-place_list, .page-place_new) .results-toolbar-sort-select.visually-hidden {
   width: 1px !important;
   height: 1px !important;
   min-width: 0 !important;

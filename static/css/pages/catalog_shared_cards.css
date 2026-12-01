@@ -1,7 +1,6 @@
 /* Result cards used by the catalog and New Places. */
 
-.page-place_list .grid:not(.results-list-mode) .card,
-.page-place_new .grid:not(.results-list-mode) .card {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card {
   padding: 12px;
   border-radius: var(--radius-xl, 24px);
   border: 1px solid #e3eaee;
@@ -11,8 +10,7 @@
   align-self: stretch;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-media,
-.page-place_new .grid:not(.results-list-mode) .card-media {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-media {
   aspect-ratio: 1 / 1;
   height: auto;
   border-radius: var(--radius-lg, 16px);
@@ -20,15 +18,13 @@
   background: #e8edf0;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-media-link,
-.page-place_new .grid:not(.results-list-mode) .card-media-link {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-media-link {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-price-pill,
-.page-place_new .grid:not(.results-list-mode) .card-price-pill {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-price-pill {
   position: absolute;
   left: 12px;
   bottom: 12px;
@@ -36,8 +32,7 @@
   z-index: 4;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-body,
-.page-place_new .grid:not(.results-list-mode) .card-body {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-body {
   padding: 12px 4px 4px;
   display: flex;
   flex: 1 1 auto;
@@ -46,16 +41,14 @@
   min-height: 0;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card h3,
-.page-place_new .grid:not(.results-list-mode) .card h3 {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card h3 {
   margin-top: 0;
   font-size: clamp(18px, 1.25vw, 22px);
   line-height: 1.16;
   min-height: 52px;
 }
 
-.page-place_list .card h3 a,
-.page-place_new .card h3 a {
+:is(.page-place_list, .page-place_new) .card h3 a {
   text-decoration: none;
   color: #213946;
   display: -webkit-box;
@@ -64,23 +57,19 @@
   overflow: hidden;
 }
 
-.page-place_list .card h3 a:hover,
-.page-place_list .card h3 a:focus-visible,
-.page-place_new .card h3 a:hover,
-.page-place_new .card h3 a:focus-visible {
+:is(.page-place_list, .page-place_new) .card h3 a:hover,
+:is(.page-place_list, .page-place_new) .card h3 a:focus-visible {
   text-decoration: none;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-headline,
-.page-place_new .grid:not(.results-list-mode) .card-headline {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-headline {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
-.page-place_list .grid:not(.results-list-mode) .chip,
-.page-place_new .grid:not(.results-list-mode) .chip {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .chip {
   margin-top: 0;
   padding: 0;
   border: 0;
@@ -92,8 +81,7 @@
   letter-spacing: 0.05em;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-score,
-.page-place_new .grid:not(.results-list-mode) .card-score {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-score {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -103,24 +91,20 @@
   white-space: nowrap;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-score-star,
-.page-place_new .grid:not(.results-list-mode) .card-score-star {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-score-star {
   color: #f5be35;
   font-size: 13px;
 }
 
-.page-place_list .grid:not(.results-list-mode) .event-badge-row,
-.page-place_new .grid:not(.results-list-mode) .event-badge-row {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .event-badge-row {
   display: flex;
 }
 
-.page-place_list .grid:not(.results-list-mode) .rating-row,
-.page-place_new .grid:not(.results-list-mode) .rating-row {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .rating-row {
   display: none;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-description,
-.page-place_new .grid:not(.results-list-mode) .card-description {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-description {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -132,14 +116,12 @@
   min-height: 36px;
 }
 
-.page-place_list .grid:not(.results-list-mode) .meta,
-.page-place_new .grid:not(.results-list-mode) .meta {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .meta {
   margin-top: 2px;
   font-size: 13px;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-location,
-.page-place_new .grid:not(.results-list-mode) .card-location {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-location {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -151,26 +133,21 @@
   text-overflow: ellipsis;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-location::before,
-.page-place_new .grid:not(.results-list-mode) .card-location::before {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-location::before {
   display: none !important;
   content: "" !important;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-location.is-empty::before,
-.page-place_new .grid:not(.results-list-mode) .card-location.is-empty::before {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-location.is-empty::before {
   opacity: 0;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-description.is-empty,
-.page-place_list .grid:not(.results-list-mode) .card-location.is-empty,
-.page-place_new .grid:not(.results-list-mode) .card-description.is-empty,
-.page-place_new .grid:not(.results-list-mode) .card-location.is-empty {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-description.is-empty,
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-location.is-empty {
   color: transparent;
 }
 
-.page-place_list .meta-price,
-.page-place_new .meta-price {
+:is(.page-place_list, .page-place_new) .meta-price {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -180,15 +157,13 @@
   background: linear-gradient(180deg, #f7fff9, #edf8f1);
 }
 
-.page-place_list .meta-price-label,
-.page-place_new .meta-price-label {
+:is(.page-place_list, .page-place_new) .meta-price-label {
   color: #2e6f4c;
   font-weight: 700;
   font-size: 13px;
 }
 
-.page-place_list .grid:not(.results-list-mode) .like-form,
-.page-place_new .grid:not(.results-list-mode) .like-form {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-form {
   position: absolute;
   top: 12px;
   right: 12px;
@@ -196,8 +171,7 @@
   z-index: 4;
 }
 
-.page-place_list .grid:not(.results-list-mode) .like-btn,
-.page-place_new .grid:not(.results-list-mode) .like-btn {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn {
   width: 32px;
   height: 32px;
   padding: 0;
@@ -214,48 +188,40 @@
   transition: background 0.18s, transform 0.18s, border-color 0.18s;
 }
 
-.page-place_list .grid:not(.results-list-mode) .like-btn:hover,
-.page-place_new .grid:not(.results-list-mode) .like-btn:hover {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn:hover {
   border-color: #1f8a4c;
   transform: scale(1.08);
 }
 
-.page-place_list .grid:not(.results-list-mode) .like-btn.active,
-.page-place_new .grid:not(.results-list-mode) .like-btn.active {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn.active {
   background: #f3f9f2;
   border-color: #cde7c5;
   color: #1f8a4c;
   box-shadow: 0 4px 12px rgba(31, 138, 76, 0.15);
 }
 
-.page-place_list .grid:not(.results-list-mode) .like-btn .like-count,
-.page-place_new .grid:not(.results-list-mode) .like-btn .like-count {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn .like-count {
   display: none;
 }
 
-.page-place_list .grid:not(.results-list-mode) .like-btn.active,
-.page-place_new .grid:not(.results-list-mode) .like-btn.active {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn.active {
   background: rgba(255, 200, 60, 0.9);
   border-color: rgba(255, 200, 60, 0.5);
   color: #fff;
   box-shadow: 0 4px 14px rgba(255, 180, 30, 0.4);
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-cta-row,
-.page-place_new .grid:not(.results-list-mode) .card-cta-row {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-cta-row {
   display: none;
 }
-.page-place_list .grid:not(.results-list-mode) .card-media,
-.page-place_new .grid:not(.results-list-mode) .card-media {
+:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-media {
   aspect-ratio: 1 / 1;
   height: auto;
   overflow: hidden;
 }
 
-.page-place_list .card-media>img,
-.page-place_list .card-media-link>img,
-.page-place_new .card-media>img,
-.page-place_new .card-media-link>img {
+:is(.page-place_list, .page-place_new) .card-media>img,
+:is(.page-place_list, .page-place_new) .card-media-link>img {
   display: block;
   width: 100%;
   height: 100%;

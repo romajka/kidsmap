@@ -632,7 +632,7 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertContains(filled, 'class="card place-card')
         self.assertNotContains(empty, 'class="card place-card')
         for name, marker in (
-            ("catalog_places", ".page-place_list .card h3 a"),
+            ("catalog_places", ".card h3 a"),
             ("catalog_list_presentation", ".catalog-card-info"),
         ):
             with self.subTest(name=name):
@@ -671,12 +671,23 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotIn(".catalog-empty-state", filled_bundle)
 
     def test_newest_uses_shared_styles_without_regular_catalog_rules(self):
+        newest_site_asset = "css/site_newest.css"
         full = "/static/css/pages/catalog_newest.css"
         base = "/static/css/pages/catalog_newest_base.css"
         normal = self.client.get(reverse("place_list"))
         newest = self.client.get(reverse("place_new"))
         self.assertContains(normal, "/static/css/pages/catalog_places.css", count=1)
         self.assertNotContains(normal, full)
+        self.assertNotContains(normal, newest_site_asset)
+        newest_site_link = f'<link rel="stylesheet" href="/static/{newest_site_asset}"'
+        self.assertContains(newest, newest_site_link, count=1)
+        shared_site = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        newest_site = Path(finders.find(newest_site_asset)).read_text(encoding="utf-8")
+        self.assertNotIn(".new-stats-grid", shared_site)
+        self.assertIn(".new-stats-grid", newest_site)
+        for asset in ("catalog_places", "catalog_places_base"):
+            regular_styles = Path(finders.find(f"css/pages/{asset}.css")).read_text(encoding="utf-8")
+            self.assertNotIn(".page-place_new .catalog-hero-image", regular_styles)
         self.assertContains(newest, "new-timeline-grid")
         self.assertContains(newest, f'<link rel="stylesheet" href="{full}"', count=1)
         self.assertNotContains(newest, "/static/css/pages/catalog_places.css")
@@ -691,6 +702,7 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotContains(empty, full)
         self.assertNotContains(empty, "/static/css/pages/catalog_places_base.css")
         self.assertNotContains(empty, "data-catalog-card-styles")
+        self.assertContains(empty, newest_site_link, count=1)
 
         styles = Path(finders.find(full.removeprefix("/static/"))).read_text(encoding="utf-8")
         self.assertIn(".page-place_new .catalog-hero-image", styles)

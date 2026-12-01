@@ -38,7 +38,7 @@
   <script type="application/ld+json">{{ catalog_item_list_schema_json|safe }}</script>
 {% endblock %}
 
-{% block site_styles %}{{ block.super }}{% if not is_new_page %}{% include "includes/location_tree_options_styles.html" %}{% endif %}{% endblock %}
+{% block site_styles %}{% if is_new_page %}<link rel="stylesheet" href="{% static 'css/site_newest.css' %}" />{% else %}{{ block.super }}{% include "includes/location_tree_options_styles.html" %}{% endif %}{% endblock %}
 
 {% block extra_head %}
   {% if messages or not places and not events and not site_settings.empty_results_image %}
