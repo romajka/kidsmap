@@ -103,7 +103,7 @@
     <link rel="stylesheet" href="{% static 'css/core.css' %}" />
     {% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" />{% endblock %}{% if request.user.is_authenticated and '/account/' in request.path %}
     <link rel="stylesheet" href="{% static 'css/pages/legacy_owner.css' %}" />{% endif %}
-    <link rel="stylesheet" href="{% static 'css/components/states.css' %}" />
+    {% block state_styles %}<link rel="stylesheet" href="{% static 'css/components/states.css' %}" />{% endblock %}
     <link rel="stylesheet" href="{% static 'css/bg_admin_background.css' %}" />
     {% if organization_schema_json %}
       <script type="application/ld+json">{{ organization_schema_json|safe }}</script>

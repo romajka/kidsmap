@@ -405,21 +405,58 @@ class PublicResponsePerformanceTests(TestCase):
 
     def test_phone_reveal_styles_are_scoped_to_contact_controls(self):
         stylesheet = b"/static/css/components/phone_reveal.css"
+        detail_stylesheet = b"/static/css/components/phone_reveal_detail.css"
         SiteSettings.objects.filter(pk=self.cfg.pk).update(
             events_section_enabled=True, specialists_section_enabled=True,
         )
         self.client.force_login(get_user_model().objects.create_user(username="phone-styles"))
-        for url in (reverse("home"), reverse("place_list"), self.place.get_absolute_url(),
-                    reverse("account_favorites")):
+        for url, expected in (
+            (reverse("home"), stylesheet),
+            (reverse("place_list"), stylesheet),
+            (self.place.get_absolute_url(), detail_stylesheet),
+            (reverse("account_favorites"), stylesheet),
+        ):
             with self.subTest(url=url):
                 response = self.client.get(url)
-                self.assertContains(response, stylesheet.decode(), count=1)
-                self.assertLess(response.content.index(b"/static/css/motion.css"), response.content.index(stylesheet))
-                self.assertLess(response.content.index(stylesheet), response.content.index(b"/static/css/components/header.css"))
+                self.assertContains(response, expected.decode(), count=1)
+                self.assertLess(response.content.index(b"/static/css/motion.css"), response.content.index(expected))
+                self.assertLess(response.content.index(expected), response.content.index(b"/static/css/components/header.css"))
 
         for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
             with self.subTest(name=name):
                 self.assertNotContains(self.client.get(reverse(name)), stylesheet.decode())
+
+        for asset, has_detail_styles in ((stylesheet, False), (detail_stylesheet, True)):
+            css = Path(finders.find(asset.decode().removeprefix("/static/"))).read_text(encoding="utf-8")
+            self.assertEqual(".detail-contacts__row.km-phone-control" in css, has_detail_styles)
+            self.assertEqual(".detail-mobile-bar .detail-cta--soft" in css, has_detail_styles)
+            self.assertIn(".home-map-popup-phone-link.km-phone-control", css)
+
+    def test_editor_form_states_are_scoped_to_the_editors(self):
+        shared = "/static/css/components/states.css"
+        editor = "/static/css/components/states_editor_bundle.css"
+        SiteSettings.objects.filter(pk=self.cfg.pk).update(events_section_enabled=True, specialists_section_enabled=True)
+        self.client.force_login(get_user_model().objects.create_user(username="editor-styles"))
+        for name in ("home", "place_list", "account_dashboard"):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, shared, count=1)
+                self.assertNotContains(response, editor)
+        for name in ("owner_event_create", "specialist_workspace_proposal", "organization_workspace_create"):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, editor, count=1)
+                self.assertNotContains(response, shared)
+                self.assertLess(
+                    response.content.index(editor.encode()),
+                    response.content.index(b"/static/css/pages/doodle_background.css"),
+                )
+
+        for asset, has_editor_styles in ((shared, False), (editor, True)):
+            css = Path(finders.find(asset.removeprefix("/static/"))).read_text(encoding="utf-8")
+            self.assertEqual(".km-form-error-summary {" in css, has_editor_styles)
+            self.assertEqual(".km-dropzone-error-box {" in css, has_editor_styles)
+            self.assertIn(".km-state-card {", css)
 
     def test_owner_tariff_styles_are_scoped_to_the_place_editor(self):
         stylesheet = b"/static/css/pages/legacy_owner_tariffs.css"

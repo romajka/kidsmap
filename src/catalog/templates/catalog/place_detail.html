@@ -11,6 +11,7 @@
   <script type="application/ld+json">{{ place_breadcrumb_schema_json|safe }}</script>
   <script type="application/ld+json">{{ place_schema_json|safe }}</script>
 {% endblock %}
+{% block phone_reveal_styles %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal_detail.css' %}">{% endblock %}
 {% block place_card_refinements %}{% if nearby_places %}{{ block.super }}{% endif %}{% endblock %}
 {% block place_card_styles %}{% if nearby_places %}{{ block.super }}{% endif %}{% endblock %}
 {% block site_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}" />{% endblock %}

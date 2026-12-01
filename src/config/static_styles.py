@@ -27,6 +27,8 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/components/km_controls_catalog_bundle.css": (
             *FILTER_CONTROL_STYLES, "components/km_catalog_controls.css", FILTER_RANGE_STYLES,
         ),
+        "css/components/states_editor_bundle.css": ("components/states.css", "components/editor_form_states.css"),
+        "css/components/phone_reveal_detail.css": ("components/phone_reveal.css", "components/place_contact_controls.css"),
         "css/components/public_interactive_maps.css": INTERACTIVE_MAP_STYLES,
         "css/pages/catalog_map.css": ("pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES),
         "css/pages/public_review_lists.css": ("pages/legacy_reviews.css", "pages/review_list_layout.css"),

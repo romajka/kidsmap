@@ -2,6 +2,7 @@
 {% load i18n static %}
 {% block title %}{% translate "Создать организацию" context "create organization" %}{% endblock %}
 {% block title_plain %}{% translate "Создать организацию" context "create organization" %} | KidsMap{% endblock %}
+{% block state_styles %}<link rel="stylesheet" href="{% static 'css/components/states_editor_bundle.css' %}" />{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages/organization_workspace.css' %}">
