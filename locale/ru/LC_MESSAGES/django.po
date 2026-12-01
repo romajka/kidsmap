@@ -32730,3 +32730,196 @@ msgstr "Карта помогает уточнить точку, но не об�
 msgctxt "Owner map picker"
 msgid "Поиск по названию или адресу"
 msgstr "Поиск по названию или адресу"
+
+#: src/catalog/templates/pages/includes/account_working_drafts.html
+msgctxt "Account draft progress"
+msgid "Все черновики"
+msgstr "Все черновики"
+
+#: src/catalog/templates/pages/includes/account_working_drafts.html
+msgctxt "Account draft progress"
+msgid "Готово к отправке"
+msgstr "Готово к отправке"
+
+#: src/catalog/templates/pages/includes/account_working_drafts.html
+#, python-format
+msgctxt "Account draft progress"
+msgid "Заполнено <strong>%(completed)s</strong> из %(required)s"
+msgstr "Заполнено <strong>%(completed)s</strong> из %(required)s"
+
+#: src/catalog/templates/pages/includes/account_working_drafts.html
+msgctxt "Account draft progress"
+msgid "Осталось заполнить:"
+msgstr "Осталось заполнить:"
+
+#: src/catalog/templates/pages/includes/account_working_drafts.html
+msgctxt "Account draft progress"
+msgid "Сохранено"
+msgstr "Сохранено"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Добавьте первое место"
+msgstr "Добавьте первое место"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Заполните карточку — после проверки место появится в каталоге."
+msgstr "Заполните карточку — после проверки место появится в каталоге."
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Мои отзывы"
+msgstr "Мои отзывы"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "На модерации"
+msgstr "На модерации"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Опубликован"
+msgstr "Опубликован"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Осталось указать адрес, фото и отправить на проверку"
+msgstr "Осталось указать адрес, фото и отправить на проверку"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Продолжить работу"
+msgstr "Продолжить работу"
+
+#: src/catalog/templates/pages/account_dashboard.html
+#, python-format
+msgctxt "Account overview"
+msgid "С нами с %(joined)s"
+msgstr "С нами с %(joined)s"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Требуются исправления"
+msgstr "Требуются исправления"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Требуются исправления: проверьте замечания модератора"
+msgstr "Требуются исправления: проверьте замечания модератора"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Добавить филиал"
+msgstr "Добавить филиал"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Исправить"
+msgstr "Исправить"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Комментарий модератора"
+msgstr "Комментарий модератора"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Любые правки снова пройдут проверку."
+msgstr "Любые правки снова пройдут проверку."
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Опубликовать можно и без филиалов."
+msgstr "Опубликовать можно и без филиалов."
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Открыть на сайте"
+msgstr "Открыть на сайте"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Отправлено:"
+msgstr "Отправлено:"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "При смене владельца связь приостанавливается. Подтвердите её заново."
+msgstr "При смене владельца связь приостанавливается. Подтвердите её заново."
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Сводка"
+msgstr "Сводка"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Черновик на сервере"
+msgstr "Черновик на сервере"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Чтобы отправить, заполните обязательные пункты."
+msgstr "Чтобы отправить, заполните обязательные пункты."
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Шаги до публикации"
+msgstr "Шаги до публикации"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "готово"
+msgstr "готово"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "ждут подтверждения"
+msgstr "ждут подтверждения"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "заявки"
+msgstr "заявки"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "обязательно"
+msgstr "обязательно"
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+msgctxt "Saved place draft"
+msgid "Есть более новая версия места. Перед продолжением проверьте изменения."
+msgstr "Есть более новая версия места. Перед продолжением проверьте изменения."
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+#, python-format
+msgctxt "Saved place draft"
+msgid "Заполнено %(completed)s из %(required)s"
+msgstr "Заполнено %(completed)s из %(required)s"
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+msgctxt "Saved place draft"
+msgid "Осталось заполнить:"
+msgstr "Осталось заполнить:"
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+msgctxt "Saved place draft"
+msgid "Сохранено"
+msgstr "Сохранено"
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+msgctxt "Saved place draft"
+msgid "Только вам"
+msgstr "Только вам"
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+msgctxt "Saved place draft"
+msgid "Требуются данные"
+msgstr "Требуются данные"
+
+#: src/catalog/templates/pages/includes/owner_working_draft_delete.html
+msgctxt "Saved place draft"
+msgid "Удалить черновик"
+msgstr "Удалить черновик"

@@ -1,13 +1,13 @@
-{% load i18n %}{% get_current_language as CURRENT_LANGUAGE %}
+{% load i18n %}
 {% if working_drafts_overview %}
 <div class="account-card-box" id="account-working-drafts">
   <div class="account-card-box__head">
     <h2>
       <span class="material-symbols-rounded account-card-box__title-icon" aria-hidden="true">edit_note</span>
-      {% if CURRENT_LANGUAGE == 'az' %}Davam etmək üçün saxlanılıb{% elif CURRENT_LANGUAGE == 'en' %}Saved for later{% else %}Сохранено для продолжения{% endif %}
+      {% translate "Сохранено для продолжения" context "Owner places dashboard" %}
       <span class="account-badge-counter">{{ working_drafts_overview_count }}</span>
     </h2>
-    <a class="account-link-all" href="{% url 'owner_places_dashboard' %}#owner-working-drafts-panel">{% if CURRENT_LANGUAGE == 'az' %}Bütün qaralamalar{% elif CURRENT_LANGUAGE == 'en' %}All drafts{% else %}Все черновики{% endif %} →</a>
+    <a class="account-link-all" href="{% url 'owner_places_dashboard' %}#owner-working-drafts-panel">{% translate "Все черновики" context "Account draft progress" %} →</a>
   </div>
   <div class="account-drafts-list">
     {% for draft in working_drafts_overview %}
@@ -21,12 +21,12 @@
               <a class="account-draft-row__title" href="{{ draft.url }}">{{ draft.title }}</a>
               <div class="account-draft-row__meta">
                 <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
-                <span>{% if CURRENT_LANGUAGE == 'az' %}Saxlanıldı{% elif CURRENT_LANGUAGE == 'en' %}Saved{% else %}Сохранено{% endif %} {{ draft.saved_at|date:'d.m.Y H:i' }}</span>
+                <span>{% translate "Сохранено" context "Account draft progress" %} {{ draft.saved_at|date:'d.m.Y H:i' }}</span>
               </div>
             </div>
           </div>
           <a class="account-btn-sm account-btn-sm--primary account-draft-row__btn" href="{{ draft.url }}">
-            <span>{% if CURRENT_LANGUAGE == 'az' %}Davam et{% elif CURRENT_LANGUAGE == 'en' %}Continue{% else %}Продолжить{% endif %}</span>
+            <span>{% translate "Продолжить" context "Owner places dashboard" %}</span>
             <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
@@ -35,19 +35,13 @@
           <div class="account-draft-row__progress">
             <div class="account-draft-row__stats">
               <span class="account-draft-row__stat-text">
-                {% if CURRENT_LANGUAGE == 'az' %}
-                  Doldurulub: <strong>{{ draft.readiness.completed_count }}</strong> / {{ draft.readiness.required_count }}
-                {% elif CURRENT_LANGUAGE == 'en' %}
-                  Completed: <strong>{{ draft.readiness.completed_count }}</strong> of {{ draft.readiness.required_count }}
-                {% else %}
-                  Заполнено <strong>{{ draft.readiness.completed_count }}</strong> из {{ draft.readiness.required_count }}
-                {% endif %}
+                {% blocktranslate with completed=draft.readiness.completed_count required=draft.readiness.required_count context "Account draft progress" %}Заполнено <strong>{{ completed }}</strong> из {{ required }}{% endblocktranslate %}
                 <span class="account-draft-row__stat-pct">({{ draft.readiness.percentage }}%)</span>
               </span>
               {% if draft.readiness.is_ready %}
                 <span class="account-card-readiness-pill account-card-readiness-pill--ready">
                   <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-                  <span>{% if CURRENT_LANGUAGE == 'az' %}Hazırdır{% elif CURRENT_LANGUAGE == 'en' %}Ready{% else %}Готово к отправке{% endif %}</span>
+                  <span>{% translate "Готово к отправке" context "Account draft progress" %}</span>
                 </span>
               {% endif %}
             </div>
@@ -59,7 +53,7 @@
             {% if draft.readiness.missing_labels %}
               <div class="account-draft-missing">
                 <span class="account-draft-missing__label">
-                  {% if CURRENT_LANGUAGE == 'az' %}Qalıb:{% elif CURRENT_LANGUAGE == 'en' %}Remaining:{% else %}Осталось заполнить:{% endif %}
+                  {% translate "Осталось заполнить:" context "Account draft progress" %}
                 </span>
                 <div class="account-draft-chips">
                   {% for label in draft.readiness.missing_labels|slice:":4" %}

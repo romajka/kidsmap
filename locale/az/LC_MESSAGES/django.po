@@ -34488,3 +34488,196 @@ msgstr "Xəritə nöqtəni dəqiqləşdirmək üçündür."
 msgctxt "Owner map picker"
 msgid "Поиск по названию или адресу"
 msgstr "Ad və ya ünvan"
+
+#: src/catalog/templates/pages/includes/account_working_drafts.html
+msgctxt "Account draft progress"
+msgid "Все черновики"
+msgstr "Bütün qaralamalar"
+
+#: src/catalog/templates/pages/includes/account_working_drafts.html
+msgctxt "Account draft progress"
+msgid "Готово к отправке"
+msgstr "Hazırdır"
+
+#: src/catalog/templates/pages/includes/account_working_drafts.html
+#, python-format
+msgctxt "Account draft progress"
+msgid "Заполнено <strong>%(completed)s</strong> из %(required)s"
+msgstr "Doldurulub: <strong>%(completed)s</strong> / %(required)s"
+
+#: src/catalog/templates/pages/includes/account_working_drafts.html
+msgctxt "Account draft progress"
+msgid "Осталось заполнить:"
+msgstr "Qalıb:"
+
+#: src/catalog/templates/pages/includes/account_working_drafts.html
+msgctxt "Account draft progress"
+msgid "Сохранено"
+msgstr "Saxlanıldı"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Добавьте первое место"
+msgstr "İlk məkanınızı əlavə edin"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Заполните карточку — после проверки место появится в каталоге."
+msgstr "Kartı doldurun — yoxlamadan sonra məkan kataloqda görünəcək."
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Мои отзывы"
+msgstr "Rəylərim"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "На модерации"
+msgstr "Yoxlamada"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Опубликован"
+msgstr "Dərc olunub"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Осталось указать адрес, фото и отправить на проверку"
+msgstr "Qaralamanı tamamlayıb moderasiyaya göndərin"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Продолжить работу"
+msgstr "İşi davam et"
+
+#: src/catalog/templates/pages/account_dashboard.html
+#, python-format
+msgctxt "Account overview"
+msgid "С нами с %(joined)s"
+msgstr "Qeydiyyat: %(joined)s"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Требуются исправления"
+msgstr "Düzəliş lazımdır"
+
+#: src/catalog/templates/pages/account_dashboard.html
+msgctxt "Account overview"
+msgid "Требуются исправления: проверьте замечания модератора"
+msgstr "Düzəliş lazımdır: yoxlama qeydlərini nəzərdən keçirin"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Добавить филиал"
+msgstr "Filial əlavə et"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Исправить"
+msgstr "Düzəlt"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Комментарий модератора"
+msgstr "Moderatorun qeydi"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Любые правки снова пройдут проверку."
+msgstr "Dəyişikliklər yenidən yoxlanılacaq."
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Опубликовать можно и без филиалов."
+msgstr "Filial olmadan da dərc etmək olar."
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Открыть на сайте"
+msgstr "Saytda bax"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Отправлено:"
+msgstr "Göndərilib:"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "При смене владельца связь приостанавливается. Подтвердите её заново."
+msgstr "Sahib dəyişəndə əlaqə avtomatik dayandırılır. Yenidən təsdiqləyin."
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Сводка"
+msgstr "Vəziyyət"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Черновик на сервере"
+msgstr "Server qaralaması"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Чтобы отправить, заполните обязательные пункты."
+msgstr "Göndərmək üçün vacib bəndləri tamamlayın."
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "Шаги до публикации"
+msgstr "Dərcə qədər addımlar"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "готово"
+msgstr "hazırdır"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "ждут подтверждения"
+msgstr "təsdiq gözləyir"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "заявки"
+msgstr "sorğu"
+
+#: src/catalog/templates/pages/includes/organization_cockpit.html
+msgctxt "Organization workspace overview"
+msgid "обязательно"
+msgstr "vacib"
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+msgctxt "Saved place draft"
+msgid "Есть более новая версия места. Перед продолжением проверьте изменения."
+msgstr "Məkanın yeni versiyası var. Dəyişiklikləri yoxlayın."
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+#, python-format
+msgctxt "Saved place draft"
+msgid "Заполнено %(completed)s из %(required)s"
+msgstr "Doldurulub: %(completed)s / %(required)s"
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+msgctxt "Saved place draft"
+msgid "Осталось заполнить:"
+msgstr "Qalıb:"
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+msgctxt "Saved place draft"
+msgid "Сохранено"
+msgstr "Saxlanıldı"
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+msgctxt "Saved place draft"
+msgid "Только вам"
+msgstr "Yalnız siz"
+
+#: src/catalog/templates/pages/includes/owner_working_drafts.html
+msgctxt "Saved place draft"
+msgid "Требуются данные"
+msgstr "Doldurulmalıdır"
+
+#: src/catalog/templates/pages/includes/owner_working_draft_delete.html
+msgctxt "Saved place draft"
+msgid "Удалить черновик"
+msgstr "Qaralamanı sil"

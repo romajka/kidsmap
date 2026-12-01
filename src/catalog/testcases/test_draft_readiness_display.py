@@ -1,6 +1,7 @@
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from django.utils.translation import override
 from catalog.models import ServerDraft
 from catalog.services import publication
 from catalog.services.place_working_drafts import working_drafts_overview
@@ -44,11 +45,16 @@ class DraftReadinessDisplayTest(TestCase):
 
     def test_owner_places_dashboard_renders_draft_progress_and_chips(self):
         self.client.force_login(self.user)
-        response = self.client.get('/ru/account/places/')
-        self.assertEqual(response.status_code, 200)
-        html = response.content.decode('utf-8')
-        self.assertIn('account-owner-card--draft', html)
-        self.assertIn('account-draft-missing', html)
-        self.assertIn('account-draft-chip', html)
-        self.assertIn(f'data-working-draft-id="{self.draft.pk}"', html)
-        self.assertIn('data-working-draft-delete', html)
+        for language, discard_label in (
+            ('az', 'Qaralamanı sil'),
+            ('ru', 'Удалить черновик'),
+            ('en', 'Discard draft'),
+        ):
+            with self.subTest(language=language), override(language):
+                response = self.client.get(reverse('owner_places_dashboard'))
+                self.assertContains(response, 'account-owner-card--draft')
+                self.assertContains(response, 'account-draft-missing')
+                self.assertContains(response, 'account-draft-chip')
+                self.assertContains(response, f'data-working-draft-id="{self.draft.pk}"')
+                self.assertContains(response, 'data-working-draft-delete')
+                self.assertContains(response, f'>{discard_label}</button>')
