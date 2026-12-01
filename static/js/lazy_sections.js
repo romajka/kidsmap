@@ -1,5 +1,31 @@
 // Templates keep section assets and their configuration inert until needed.
 (function () {
+  function loadAsset(source, anchor) {
+    return new Promise((resolve, reject) => {
+      const asset = document.createElement(source.localName);
+      for (const {name, value} of source.attributes) asset.setAttribute(name, value);
+      asset.onload = resolve;
+      asset.onerror = () => { asset.remove(); reject(new Error("Section asset unavailable")); };
+      if (anchor) anchor.after(asset);
+      else document.head.appendChild(asset);
+    });
+  }
+
+  const searchAnchor = document.querySelector("template[data-search-suggestion-styles]");
+  const searchStyles = searchAnchor?.content.querySelector('link[rel="stylesheet"][href]');
+  if (searchStyles) {
+    let ready;
+    window.KidsMapLoadSearchStyles = function () {
+      if (!ready) {
+        ready = loadAsset(searchStyles, searchAnchor).then(() => true, () => {
+          ready = null;
+          return false;
+        });
+      }
+      return ready;
+    };
+  }
+
   for (const group of document.querySelectorAll("template[data-scripts-near]")) {
     const targets = Array.from(document.querySelectorAll(group.dataset.scriptsNear));
     if (!targets.length) continue;
@@ -12,14 +38,7 @@
       pending = true;
       try {
         while (sources.length) {
-          const source = sources[0];
-          await new Promise((resolve, reject) => {
-            const asset = document.createElement(source.localName);
-            for (const {name, value} of source.attributes) asset.setAttribute(name, value);
-            asset.onload = resolve;
-            asset.onerror = () => { asset.remove(); reject(new Error("Section asset unavailable")); };
-            document.head.appendChild(asset);
-          });
+          await loadAsset(sources[0]);
           sources.shift();
         }
         observer?.disconnect();

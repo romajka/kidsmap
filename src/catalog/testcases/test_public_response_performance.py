@@ -392,6 +392,10 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, stylesheet, count=1)
                 html = response.content.decode(response.charset)
+                self.assertIn(
+                    f'<template data-search-suggestion-styles><link rel="stylesheet" href="{stylesheet}"></template>',
+                    html,
+                )
                 self.assertLess(html.index(styles), html.index(stylesheet))
                 self.assertLess(html.index(stylesheet), html.index("/static/css/components/km_card.css"))
 

@@ -23,6 +23,26 @@ test('catalog suggestions carry current filters and discard stale failures',asyn
 test('clearing or dismissing cannot reopen results from an old request',async()=>{
  const t=setup();try{t.type('art');t.flush();t.type('');t.requests[0].resolve({places:[{name:'Art',url:'/art/'}]});await tick();assert.equal(t.panel.hidden,true);}finally{t.close();}
 });
+test('suggestions wait for styles and Escape cancels a result waiting to be shown', async () => {
+ const t = setup();
+ try {
+  let stylesLoaded;
+  const styles = new Promise(resolve => { stylesLoaded = resolve; });
+  t.w.KidsMapLoadSearchStyles = () => styles;
+  t.type('art'); t.flush();
+  t.requests[0].resolve({places: [{name: 'Art', url: '/art/'}]});
+  await tick();
+  assert.equal(t.panel.hidden, true);
+  t.input.dispatchEvent(new t.w.KeyboardEvent('keydown', {key: 'Escape'}));
+  stylesLoaded(true);
+  await tick();
+  assert.equal(t.panel.hidden, true);
+  t.type('art');
+  await tick();
+  assert.equal(t.panel.hidden, false);
+  assert.match(t.panel.textContent, /Art/);
+ } finally { t.close(); }
+});
 test('mobile search shows safe text and replaces a broken thumbnail with a decorative icon', async () => {
  const t = setup('catalog-mobile-search', 'catalog-mobile-search-dropdown');
  try {

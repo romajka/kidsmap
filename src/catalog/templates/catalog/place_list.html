@@ -2,7 +2,7 @@
 {% load i18n static catalog_i18n l10n kidsmap_map catalog_pagination %}
 
 {% block filter_control_styles %}{% if is_new_page %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% else %}<link rel="stylesheet" href="{% static 'css/components/km_controls_catalog_bundle.css' %}">{% endif %}{% endblock %}
-{% block catalog_search_styles %}{% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/components/km_search.css' %}">{% endif %}{% endblock %}
+{% block catalog_search_styles %}{% if not is_new_page %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/components/km_search.css' %}"></template>{% endif %}{% endblock %}
 {% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded-Public.woff2' %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}

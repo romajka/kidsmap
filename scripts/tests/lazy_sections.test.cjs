@@ -46,3 +46,26 @@ test('a visible section loads its map styles and scripts once and in order', asy
     assert.equal(styles().length, 1);
   } finally { window.close(); }
 });
+
+test('search styles stay inert until requested, share the load, and retry in the original order', async () => {
+  const dom = new JSDOM('<head><link rel="stylesheet" href="/controls.css">' +
+    '<template data-search-suggestion-styles><link rel="stylesheet" href="/search.css"></template>' +
+    '<link rel="stylesheet" href="/cards.css"></head>', {runScripts: 'outside-only'});
+  const {window} = dom;
+  try {
+    window.eval(fs.readFileSync('static/js/lazy_sections.js', 'utf8'));
+    const hrefs = () => [...window.document.head.querySelectorAll('link')].map(link => link.getAttribute('href'));
+    const inserted = () => window.document.head.querySelector('[href="/search.css"]');
+    assert.deepEqual(hrefs(), ['/controls.css', '/cards.css']);
+    const failed = window.KidsMapLoadSearchStyles();
+    assert.equal(failed, window.KidsMapLoadSearchStyles());
+    inserted().dispatchEvent(new window.Event('error'));
+    assert.equal(await failed, false);
+    assert.deepEqual(hrefs(), ['/controls.css', '/cards.css']);
+    const retried = window.KidsMapLoadSearchStyles();
+    assert.deepEqual(hrefs(), ['/controls.css', '/search.css', '/cards.css']);
+    inserted().dispatchEvent(new window.Event('load'));
+    assert.equal(await retried, true);
+    assert.equal(retried, window.KidsMapLoadSearchStyles());
+  } finally { window.close(); }
+});

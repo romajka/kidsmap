@@ -651,8 +651,7 @@
     window.visualViewport?.addEventListener('resize', fitAutocompleteToViewport);
     window.visualViewport?.addEventListener('scroll', fitAutocompleteToViewport);
 
-    async function showAutocomplete() {
-      const generation = ++autocompleteGeneration;
+    async function showAutocomplete(generation, stylesReady) {
       autocompleteController?.abort();
       autocompleteController = new AbortController();
       const q = normalizeSearch(queryInput.value);
@@ -663,11 +662,12 @@
 
       try {
         const points = await fetchFilteredPoints(autocompleteController.signal, readHomeMapForm(form));
+        if (stylesReady && !await stylesReady) return;
         if (generation !== autocompleteGeneration || q !== normalizeSearch(queryInput.value)) return;
         allPlaces = points.flatMap(pointMembers);
         currentMatches = allPlaces;
       } catch (error) {
-        if (generation !== autocompleteGeneration || error.name === 'AbortError') return;
+        if (error.name === 'AbortError' || (stylesReady && !await stylesReady) || generation !== autocompleteGeneration) return;
         autocompleteEl.setAttribute('aria-busy', 'false');
         if (statusEl) { statusEl.hidden = false; statusEl.textContent = autocompleteEl.dataset.labelError || 'Could not load results'; }
         return;
@@ -741,6 +741,7 @@
       }
 
       autocompleteEl.hidden = false;
+      fitAutocompleteToViewport();
     }
 
     function selectPlaceById(placeId) {
@@ -770,11 +771,18 @@
       if (emptyEl) emptyEl.hidden = true;
       if (footerEl) footerEl.hidden = true;
       if (statusEl) { statusEl.hidden = false; statusEl.textContent = autocompleteEl.dataset.labelLoading || 'Searching…'; }
-      autocompleteEl.hidden = false;
       autocompleteEl.setAttribute('aria-busy', 'true');
-      queryInput.setAttribute('aria-expanded', 'true');
-      fitAutocompleteToViewport();
-      autocompleteTimer = window.setTimeout(showAutocomplete, 180);
+      const generation = autocompleteGeneration;
+      const stylesReady = window.KidsMapLoadSearchStyles?.();
+      function showLoading(ready) {
+        if (!ready || generation !== autocompleteGeneration) return;
+        autocompleteEl.hidden = false;
+        queryInput.setAttribute('aria-expanded', 'true');
+        fitAutocompleteToViewport();
+      }
+      if (stylesReady) stylesReady.then(showLoading);
+      else showLoading(true);
+      autocompleteTimer = window.setTimeout(() => showAutocomplete(generation, stylesReady), 180);
     }
     queryInput.addEventListener('input', scheduleAutocomplete);
     queryInput.addEventListener('compositionend', scheduleAutocomplete);
@@ -785,6 +793,8 @@
     queryInput.addEventListener("focus", function () {
       if (queryInput.value.trim()) {
         scheduleAutocomplete();
+      } else {
+        window.KidsMapLoadSearchStyles?.();
       }
     });
 
@@ -810,8 +820,8 @@
 
     // Keyboard navigation
     queryInput.addEventListener("keydown", function (e) {
-      if (autocompleteEl.hidden) return;
       if (e.key === 'Escape' || e.key === 'Tab') { hideAutocomplete(); return; }
+      if (autocompleteEl.hidden) return;
 
       const items = listEl ? Array.from(listEl.querySelectorAll(".hs-ac-item")) : [];
       if (!items.length) return;
@@ -828,8 +838,6 @@
         e.preventDefault();
         const selectedPlaceId = items[selectedIndex].dataset.placeId;
         selectPlaceById(selectedPlaceId);
-      } else if (e.key === "Escape") {
-        hideAutocomplete();
       }
     });
 
