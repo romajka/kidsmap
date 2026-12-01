@@ -14,7 +14,11 @@
   {% if visible_documents %}<link rel="stylesheet" href="{% static 'css/components/specialist_document_gallery.css' %}">{% endif %}
   <link rel="stylesheet" href="{% static 'css/components/specialist_subjects.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages/specialist_detail.css' %}">
-  <link rel="stylesheet" href="{% static 'css/pages/specialist_profile_visuals.css' %}">
+  {% if has_coords and google_maps_api_key %}
+    <link rel="stylesheet" href="{% static 'css/pages/specialist_profile_visuals_map.css' %}">
+  {% else %}
+    <link rel="stylesheet" href="{% static 'css/pages/specialist_profile_visuals.css' %}">
+  {% endif %}
   <link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}">
   <link rel="stylesheet" href="{% static 'css/components/specialist_tariffs.css' %}">
 {% endblock %}

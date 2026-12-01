@@ -10,11 +10,17 @@ AFISHA_CARD_VARIANTS = "pages/afisha_card_variants.css"
 FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
 FILTER_RANGE_STYLES = "components/km_range_controls.css"
 INTERACTIVE_MAP_STYLES = ("components/leaflet_public_markers.css", "components/google_maps.css")
+GOOGLE_POPUP_STYLES = "components/google_info_window.css"
+LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
 SUGGESTION_MOTION = "components/search_suggestion_motion.css"
 SPECIALIST_BASE = "pages/specialists_base.css"
 SPECIALIST_DISCOVERY = "pages/specialist_discovery.css"
 SPECIALIST_TOKENS = "components/specialist_visual_tokens.css"
 SPECIALIST_MOTION = "components/specialist_motion.css"
+SPECIALIST_PROFILE_STYLES = (
+    SPECIALIST_TOKENS, "pages/specialist_profile_refresh.css", SPECIALIST_MOTION,
+    "pages/specialist_profile_portrait.css",
+)
 
 
 class PublicStyleFinder(PublicBundleFinder):
@@ -33,8 +39,11 @@ class PublicStyleFinder(PublicBundleFinder):
             "components/states.css", "components/map_fallback.css", "components/editor_form_states.css",
         ),
         "css/components/phone_reveal_detail.css": ("components/phone_reveal.css", "components/place_contact_controls.css"),
-        "css/components/public_interactive_maps.css": INTERACTIVE_MAP_STYLES,
+        "css/components/public_interactive_maps.css": (
+            GOOGLE_POPUP_STYLES, LEAFLET_POPUP_STYLES, *INTERACTIVE_MAP_STYLES,
+        ),
         "css/pages/catalog_map.css": ("pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES),
+        "css/pages/organization_public_v3_map.css": (LEAFLET_POPUP_STYLES, "pages/organization_public_v3.css"),
         "css/pages/catalog_search_suggestions.css": (SUGGESTION_MOTION, "pages/catalog_suggestions.css"),
         "css/pages/home_search_suggestions.css": (SUGGESTION_MOTION, "pages/home_suggestions.css"),
         "css/pages/home_scene_layout.css": ("pages/home_how_it_works.css", "pages/home_join.css"),
@@ -53,9 +62,9 @@ class PublicStyleFinder(PublicBundleFinder):
             SPECIALIST_BASE, SPECIALIST_DISCOVERY, "pages/specialist_directory.css", SPECIALIST_TOKENS,
             "pages/specialists_refresh.css", SPECIALIST_MOTION, "pages/specialists_portrait.css",
         ),
-        "css/pages/specialist_profile_visuals.css": (
-            SPECIALIST_TOKENS, "pages/specialist_profile_refresh.css", SPECIALIST_MOTION,
-            "pages/specialist_profile_portrait.css",
+        "css/pages/specialist_profile_visuals.css": SPECIALIST_PROFILE_STYLES,
+        "css/pages/specialist_profile_visuals_map.css": (
+            GOOGLE_POPUP_STYLES, *SPECIALIST_PROFILE_STYLES,
         ),
         "css/pages/specialists_owner.css": (
             SPECIALIST_BASE, "pages/specialist_editor_layout.css", SPECIALIST_DISCOVERY,

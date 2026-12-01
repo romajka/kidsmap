@@ -83,6 +83,16 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotIn(f"{selector} {{", shared_css)
                 self.assertIn(f"{selector} {{", overlay_css)
 
+    def test_native_popup_styles_load_with_the_provider_bundle(self):
+        shared_css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        bundle = Path(finders.find("css/components/public_interactive_maps.css")).read_text(
+            encoding="utf-8",
+        )
+        for selector in (".gm-style .gm-style-iw-d", ".leaflet-popup-close-button"):
+            with self.subTest(selector=selector):
+                self.assertFalse(f"{selector} {{" in shared_css, "Native popup CSS shipped on every page")
+                self.assertIn(f"{selector} {{", bundle)
+
     def test_map_motion_styles_load_with_the_explorer(self):
         preview_css = Path(finders.find("css/pages/home_map_fx.css")).read_text(encoding="utf-8")
         overlay_css = Path(finders.find("css/pages/home_map_overlays.css")).read_text(encoding="utf-8")
