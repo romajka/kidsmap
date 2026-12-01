@@ -1057,6 +1057,9 @@ LOCALIZED_STRINGS = {
         "package": "paket",
         "schedule_working_hours": "İş saatları",
         "schedule_by_appointment": "Razılaşma ilə",
+        "schedule_note": "Dərs vaxtını təşkilatla dəqiqləşdirin",
+        "schedule_unconfirmed": "Saatlar dəqiqləşdirilir",
+        "schedule_details": "Cədvələ bax",
         "tariffs": "Tariflər",
         "show_all": "Bütün tarifləri göstər",
         "hide_all": "Tarifləri gizlət",
@@ -1087,6 +1090,9 @@ LOCALIZED_STRINGS = {
         "package": "пакет",
         "schedule_working_hours": "Рабочие часы",
         "schedule_by_appointment": "Занятия по предварительной записи",
+        "schedule_note": "Время занятий уточняйте у организации",
+        "schedule_unconfirmed": "Часы уточняются",
+        "schedule_details": "Смотреть расписание",
         "tariffs": "Тарифы",
         "show_all": "Показать все тарифы",
         "hide_all": "Скрыть тарифы",
@@ -1117,6 +1123,9 @@ LOCALIZED_STRINGS = {
         "package": "package",
         "schedule_working_hours": "Working hours",
         "schedule_by_appointment": "Classes by appointment",
+        "schedule_note": "Please check the class schedule with the organization",
+        "schedule_unconfirmed": "Hours to be confirmed",
+        "schedule_details": "View schedule",
         "tariffs": "Pricing plans",
         "show_all": "Show all pricing plans",
         "hide_all": "Hide pricing plans",
@@ -1130,12 +1139,6 @@ LOCALIZED_STRINGS = {
         "minutes": "{count} minutes",
     }
 }
-
-
-def build_compact_schedule_rows(place, lang="ru"):
-    from catalog.services.place_schedule import build_public_schedule_rows
-
-    return build_public_schedule_rows(place, lang)
 
 
 def _format_starting_price(amount, payment_type, lang, currency=DEFAULT_CURRENCY):
@@ -1164,8 +1167,9 @@ def format_price_range(minimum, maximum, lang, currency=DEFAULT_CURRENCY):
     return {"full": text, "amount": text, "unit": ""}
 
 
-def get_starting_price(place, public_plans, lang):
-    canonical = build_public_price_summary(place, lang)
+def get_starting_price(place, public_plans, lang, *, canonical=None):
+    if canonical is None:
+        canonical = build_public_price_summary(place, lang)
     if canonical["source"] in {"pricing_plans", "legacy_fallback", "price_mode"}:
         payment_type = None
         if canonical["source"] == "pricing_plans" and canonical["min_price"] is not None:
@@ -1273,8 +1277,16 @@ def build_pricing_summary(place, lang="ru"):
     records = list(place_pricing_records(place)) if getattr(place, "pk", None) else []
     plans = public_pricing_plans(serialize_pricing_plans(records) if records else place.pricing_plans, lang)
     group_by_plan = {record.pk: record.offering_group for record in records if record.offering_group_id}
-    starting_price = get_starting_price(place, plans, lang)
+    canonical_price = build_public_price_summary(place, lang)
+    starting_price = get_starting_price(place, plans, lang, canonical=canonical_price)
     has_price = starting_price["amount"] is not None
+    place_is_closed = place.operating_state == "closed" and bool(place.operating_state_approved_at)
+    price_label = ""
+    if not place_is_closed:
+        if has_price:
+            price_label = starting_price["formatted"]["amount"]
+        elif canonical_price["kind"] != "on_request":
+            price_label = canonical_price["label"]
     now = timezone.now()
     verified_ids = {
         record.pk for record in records
@@ -1338,12 +1350,7 @@ def build_pricing_summary(place, lang="ru"):
     if place.lesson_duration_minutes:
         duration_label = LOCALIZED_STRINGS[lang]["minutes"].format(count=place.lesson_duration_minutes)
 
-    from catalog.services.place_schedule import (
-        build_open_status,
-        build_public_schedule_week,
-        schedule_mode_label,
-        schedule_mode_note,
-    )
+    from catalog.services.place_schedule import build_place_detail_schedule, schedule_mode_label
 
     schedule_mode = getattr(place, "schedule_mode", "regular") or "regular"
     strings = dict(LOCALIZED_STRINGS[lang])
@@ -1357,11 +1364,7 @@ def build_pricing_summary(place, lang="ru"):
     schedule_type_label = (LOCALIZED_STRINGS[lang]["schedule_working_hours"]
                            if schedule_mode == "regular" else schedule_mode_label(place, lang))
 
-    schedule_rows = build_compact_schedule_rows(place, lang)
-    schedule_week = build_public_schedule_week(place, lang)
-    open_status = build_open_status(place, lang)
-    # Variable hours already present the note as the schedule row.
-    public_schedule_note = "" if schedule_mode == "variable" else schedule_mode_note(place, lang)
+    public_schedule = build_place_detail_schedule(place, lang)
 
     plans_processed = []
     for plan in plans:
@@ -1495,7 +1498,9 @@ def build_pricing_summary(place, lang="ru"):
 
     return {
         "has_price": has_price,
-        "show_price_disclaimer": show_price_disclaimer,
+        "public_price_label": price_label,
+        "show_pricing": not place_is_closed and bool(price_label or visible_blocks),
+        "show_price_disclaimer": not place_is_closed and show_price_disclaimer,
         "amount": starting_price["amount"],
         "max_amount": starting_price["max_amount"],
         "payment_type": starting_price["payment_type"],
@@ -1505,11 +1510,12 @@ def build_pricing_summary(place, lang="ru"):
         "formatted_price_unit": starting_price["formatted"]["unit"],
         "plans": visible_blocks,
         "tariff_count": len(plans_processed),
-        "schedule_rows": schedule_rows,
-        "schedule_week": schedule_week,
-        "open_status": open_status,
+        "schedule_rows": public_schedule["rows"],
+        "schedule_week": public_schedule["week"],
+        "open_status": public_schedule["open_status"],
+        "schedule_has_details": public_schedule["has_details"],
         "schedule_type_label": schedule_type_label,
-        "schedule_note": public_schedule_note,
+        "schedule_note": public_schedule["note"],
         "lesson_format": lesson_format,
         "format_label": format_label,
         "frequency": frequency_label,

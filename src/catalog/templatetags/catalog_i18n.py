@@ -1,7 +1,7 @@
-import re
-
 from django import template
 from django.utils.translation import get_language, pgettext
+
+from catalog.services.place_editorial import photo_credit_lines, split_public_text
 
 
 register = template.Library()
@@ -145,42 +145,36 @@ def parent_review_label(value) -> str:
 def clean_public_note(value, language=None) -> str:
     """Keep visiting information separate from photo credits and internal markers."""
     from catalog.services.localized_content import separate_bilingual_note
-    return separate_bilingual_note(_public_note_parts(value)[0], language)
-
-
-def _public_note_parts(value):
-    notes, credits = [], []
-    for line in str(value or "").strip().splitlines():
-        stripped = line.strip()
-        if stripped.startswith("seed:") or stripped.casefold().rstrip(".") in {
-            "проверено по источнику", "verified against source", "mənbə üzrə yoxlanılıb",
-        }:
-            continue
-        is_credit = bool(re.match(
-            r"^(?:(?:архивные\s+)?фото(?:графии)?(?:[ ,][^:\n]{0,80})?|"
-            r"автор(?:\s+фото)?|источник(?:\s+фото)?|лицензия|CC\s+BY(?:-[A-Z]+)*[^:\n]*|"
-            r"(?:(?:archive|archival)\s+)?photos?(?:[ ,][^:\n]{0,80})?|"
-            r"credits?|author|source|licen[cs]e|"
-            r"(?:arxiv\s+)?foto(?:şəkillər)?(?:[ ,][^:\n]{0,80})?|şəkillər|müəllif|mənbə|lisenziya)\s*:", stripped, re.IGNORECASE
-        )) or bool(re.search(r"https?://(?:commons\.wikimedia\.org|creativecommons\.org)/", stripped))
-        (credits if is_credit else notes).append(line)
-    return "\n".join(notes).strip(), "\n".join(credits).strip()
+    return separate_bilingual_note(split_public_text(value)[0], language)
 
 
 @register.simple_tag
-def public_photo_credits(place):
+def public_photo_credits(place, description_credits=""):
     language = (get_language() or "az").split("-")[0]
-    credits = []
+    languages = dict.fromkeys((language, "az", "ru", "en"))
+    if not description_credits:
+        description_credits = next((
+            credit for code in languages
+            if (credit := split_public_text(place.description_i18n(code))[1])
+        ), "")
+    credits = [description_credits] if description_credits else []
     for field in ("extra_conditions_i18n", "additional_info_i18n"):
-        # Names and license links remain available if a note's translation is
-        # missing; visiting text still follows the normal localization policy.
-        for code in dict.fromkeys((language, "az", "ru", "en")):
-            value = _public_note_parts(getattr(place, field)(code))[1]
+        for code in languages:
+            value = split_public_text(getattr(place, field)(code))[1]
             if value:
                 credits.append(value)
                 break
-    return "\n".join(dict.fromkeys(credits))
+    return photo_credit_lines("\n".join(dict.fromkeys(credits)))
 
+
+@register.simple_tag
+def public_visit_notes(place, description_credits=""):
+    language = get_language()
+    return {
+        "conditions": clean_public_note(place.extra_conditions_i18n(language), language),
+        "info": clean_public_note(place.additional_info_i18n(language), language),
+        "photo_credits": public_photo_credits(place, description_credits),
+    }
 
 @register.simple_tag
 def age_range(low, high):

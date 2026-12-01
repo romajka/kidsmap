@@ -12,6 +12,11 @@ from django.db.models import F
 from django.utils import timezone
 from catalog.models import Place, Organization, Program, Activity, OfferingGroup, VolunteerPlaceRevision
 from catalog.services.catalog_structure import _lock
+from catalog.services.place_schedule import (
+    SCHEDULE_TEXT_FIELDS,
+    TICKET_CALENDAR_SCHEDULE_ERROR,
+    is_ticket_calendar_hours,
+)
 from catalog.services.public_cache import invalidate_on_commit
 from catalog.services.business_team import platform_has_action
 
@@ -25,14 +30,7 @@ TARGETS = {
 }
 TEXTS = {f"{prefix}_{lang}" for prefix in ("name", "description") for lang in ("az", "ru", "en")}
 PRICES = {"price_from", "price_to", "price_per_lesson", "price_per_month", "price_per_8_lessons"}
-SCHEDULE = {
-    "schedule",
-    "schedule_mode",
-    "structured_schedule",
-    "schedule_note_az",
-    "schedule_note_ru",
-    "schedule_note_en",
-}
+SCHEDULE = {"schedule_mode", "structured_schedule", *SCHEDULE_TEXT_FIELDS}
 CONDITIONS = {
     "extra_conditions",
     "extra_conditions_az",
@@ -617,6 +615,10 @@ def _has_partial_week_edit(place, patch):
     return bool(days) and not is_complete_week(days)
 
 
+def _has_ticket_calendar_hours(patch):
+    return any(is_ticket_calendar_hours(patch.get(field, "")) for field in SCHEDULE_TEXT_FIELDS)
+
+
 def _require_place_coordinates(place):
     # Read the coordinate verdict from the shared readiness contract, while
     # preserving unrelated legacy quality compatibility on existing cards.
@@ -715,6 +717,10 @@ def propose(
                 merged.append(row)
             incoming["pricing_plans"] = merged
     immediate = _immediate(target, target_type, changed, explicit_save)
+    if target_type == "place" and _has_ticket_calendar_hours(changed):
+        # Keep an unverified draft schedule together. None of it belongs in
+        # the live update while its source still needs review.
+        immediate -= SCHEDULE
     if "pricing_plans" in pending:
         immediate.discard("pricing_plans")
     # Changed conditions in an existing candidate keep newly changed amounts gated.
@@ -744,6 +750,8 @@ def propose(
     pending.update({k: v for k, v in incoming.items() if k not in immediate})
     pending = {k: v for k, v in pending.items() if v != base.get(k)}
     if target_type == "place":
+        if submit and _has_ticket_calendar_hours(pending):
+            raise ValidationError(TICKET_CALENDAR_SCHEDULE_ERROR, code="ticket_calendar_schedule")
         candidate = copy.copy(target)
         candidate.lat = pending.get("lat", target.lat)
         candidate.lng = pending.get("lng", target.lng)
@@ -882,6 +890,8 @@ def review(*, actor, revision_id, version, approve, note="", final_reject=False,
                 field = target._meta.get_field(name)
                 setattr(candidate, field.attname, field.to_python(value) if not field.is_relation else value)
         if kind == "place":
+            if _has_ticket_calendar_hours(patch):
+                raise ValidationError(TICKET_CALENDAR_SCHEDULE_ERROR, code="ticket_calendar_schedule")
             _require_place_coordinates(candidate)
             from catalog.services.place_readiness import evaluate_place_readiness, publication_blocked_message
 

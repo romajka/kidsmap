@@ -8,6 +8,25 @@ from django.utils.safestring import mark_safe
 register = template.Library()
 
 
+@register.simple_tag
+def place_description_parts(value):
+    """Use the opening paragraph in the poster and show the remaining detail below."""
+    description = (value or "").strip()
+    if len(description) <= 280:
+        return {"intro": description, "body": ""}
+
+    first_paragraph, *remaining = re.split(r"\n\s*\n", description, maxsplit=1)
+    paragraph = " ".join(first_paragraph.split())
+    if len(paragraph) <= 220 and remaining:
+        return {"intro": paragraph, "body": remaining[0]}
+
+    first_sentence = re.split(r"(?<=[.!?])\s+", paragraph, maxsplit=1)[0]
+    if 40 <= len(first_sentence) <= 220:
+        return {"intro": first_sentence, "body": description}
+    excerpt = paragraph[:221].rsplit(" ", 1)[0]
+    return {"intro": f"{excerpt[:220]}…", "body": description}
+
+
 @register.filter
 def uniform_week(week):
     """'10:00–22:30' when all seven days are open with the same hours, else ''."""
@@ -47,7 +66,7 @@ def next_open_day(week):
     """'Cümə · 15:00–18:00' — the next open day after today, for a place that is closed today."""
     days = list(week or [])
     today = next((i for i, d in enumerate(days) if _get(d, 'is_today')), None)
-    if today is None:
+    if today is None or len(days) != 7:
         return ''
     for step in range(1, len(days) + 1):
         day = days[(today + step) % len(days)]

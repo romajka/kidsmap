@@ -20,6 +20,12 @@ from typing import Callable
 
 from django.utils.translation import gettext_lazy as _
 
+from catalog.services.place_schedule import (
+    SCHEDULE_NOTE_FIELDS,
+    TICKET_CALENDAR_SCHEDULE_ERROR,
+    is_ticket_calendar_hours,
+)
+
 
 # Quality target for a description. It blocks nothing: neither publication nor
 # catalog visibility depend on it, so a card that passes every requirement here
@@ -67,6 +73,7 @@ class PlaceReadinessData:
     schedule_has_structured: bool = False
     schedule_is_partial: bool = False
     schedule_text: str = ""
+    schedule_notes: tuple[str, ...] = ()
     has_main_photo: bool = False
     has_cover_photo_only: bool = False
 
@@ -321,6 +328,11 @@ def _check_phone(data: PlaceReadinessData):
 
 
 def _check_schedule(data: PlaceReadinessData):
+    public_texts = data.schedule_notes
+    if data.schedule_mode == "regular" and not data.schedule_has_structured:
+        public_texts = (*public_texts, data.schedule_text)
+    if any(is_ticket_calendar_hours(value) for value in public_texts):
+        return ("ticket_calendar_schedule", TICKET_CALENDAR_SCHEDULE_ERROR)
     if _contains_test_content(data.schedule_text):
         return ("test_content", _("Уберите из расписания тестовый текст вроде «test» или «lorem»."))
     # Only the weekly mode carries per-day hours. "By appointment", "variable"
@@ -604,6 +616,7 @@ def readiness_data_from_place(place) -> PlaceReadinessData:
         schedule_has_structured=complete_week and is_meaningful_schedule(schedule_days),
         schedule_is_partial=bool(schedule_days) and not complete_week,
         schedule_text=schedule_text,
+        schedule_notes=tuple(getattr(place, field, "") or "" for field in SCHEDULE_NOTE_FIELDS),
         has_main_photo=bool(photo) or bool(cover_photo),
         has_cover_photo_only=bool(cover_photo) and not bool(photo),
     )
@@ -781,6 +794,7 @@ def readiness_data_from_form(form, instance=None) -> PlaceReadinessData:
         schedule_has_structured=complete_week and is_meaningful_schedule(schedule_days),
         schedule_is_partial=bool(schedule_days) and not complete_week,
         schedule_text=schedule_text,
+        schedule_notes=tuple(text(field) for field in SCHEDULE_NOTE_FIELDS),
         has_main_photo=bool(photo) or bool(cover_photo),
         has_cover_photo_only=bool(cover_photo) and not bool(photo),
     )

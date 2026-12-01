@@ -28,6 +28,21 @@ class PublicationTests(PublicationFixture,TestCase):
         r=self.propose({'description_az':'Candidate'});Place.objects.filter(pk=self.place.pk).update(description_az='Fresh')
         with self.assertRaises(ValidationError):self.approve(r)
         self.place.refresh_from_db();self.assertEqual(self.place.description_az,'Fresh')
+    def test_ticket_calendar_edit_stays_in_draft_until_corrected(self):
+        note = "В календаре iTicket есть сеансы с 09:00 до 17:30."
+        draft = self.propose({'schedule_note_ru': note}, submit=False)
+        self.place.refresh_from_db()
+        self.assertFalse(self.place.schedule_note_ru)
+        self.assertEqual(draft.payload['schedule_note_ru'], note)
+        with self.assertRaises(ValidationError):
+            self.propose({'schedule_note_ru': note}, revision_version=draft.version)
+        self.place.refresh_from_db()
+        self.assertFalse(self.place.schedule_note_ru)
+        fixed_note = "Последний вход в 17:30. Билеты доступны на iTicket."
+        self.propose({'schedule_note_ru': fixed_note}, revision_version=draft.version)
+        self.place.refresh_from_db()
+        self.assertEqual(self.place.schedule_note_ru, fixed_note)
+
     def test_schema_and_source_conflicts_do_not_write(self):
         for kw in ({'schema_version':2},{'expected_version':999}):
             with self.assertRaises(ValidationError):self.propose({'description_az':'Bad'},**kw)

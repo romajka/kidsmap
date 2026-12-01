@@ -1508,6 +1508,48 @@ class TestAdminOwnershipModerationUX(TestCase):
         self.assertContains(response, 'id="admin-place-schedule-row-mon"', html=False)
         self.assertContains(response, "km-schedule-editor__row has-errors", html=False)
 
+    @override("ru")
+    def test_manual_weekly_schedule_publishes_without_website_or_links(self):
+        self.place = create_ready_place(
+            status=Place.STATUS_DRAFT, is_active=False,
+            with_schedule_days=False, schedule="", website="", public_links=[],
+        )
+        hours = [
+            {"weekday": day, "is_closed": False, "is_24_hours": False,
+             "intervals": [{"start": start, "end": end}]}
+            for day, start, end in (
+                ("mon", "11:15", "17:45"),
+                ("sat", "10:30", "14:30"),
+            )
+        ]
+        url = reverse("admin:catalog_place_change", args=[self.place.pk])
+        draft = self.client.post(url, self._admin_place_change_payload(
+            _save_draft="1", website="", public_links="[]",
+            structured_schedule=json.dumps(hours),
+        ))
+        self.assertEqual(draft.status_code, 302)
+        self.place.refresh_from_db()
+        self.assertEqual(self.place.status, Place.STATUS_DRAFT)
+        self.assertContains(self.client.get(url), 'value="11:15"')
+        self.assertContains(self.client.get(url), 'value="14:30"')
+        published = self.client.post(url, self._admin_place_change_payload(
+            _publish_place="1", website="", public_links="[]",
+            pricing_plans=json.dumps(self.place.pricing_plans),
+            structured_schedule=json.dumps(hours),
+        ))
+        if published.context and published.context.get("adminform"):
+            self.assertFalse(published.context["adminform"].form.errors, published.context["adminform"].form.errors)
+        self.assertEqual(published.status_code, 302)
+        self.place.refresh_from_db()
+        self.assertEqual(self.place.status, Place.STATUS_PUBLISHED)
+        self.assertFalse(self.place.website)
+        self.assertEqual(self.place.public_links, [])
+        page = self.client.get(self.place.get_absolute_url())
+        self.assertContains(page, "Понедельник")
+        self.assertContains(page, "11:15–17:45")
+        self.assertContains(page, "Суббота")
+        self.assertContains(page, "10:30–14:30")
+
     def test_place_admin_saves_valid_structured_schedule(self):
         valid_schedule = json.dumps(
             [
