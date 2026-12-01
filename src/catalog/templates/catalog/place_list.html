@@ -131,38 +131,6 @@
         </div>
       {% endif %}
     </div>
-
-    {% if not is_new_page %}
-      <div class="catalog-hero-stats" aria-label="{% translate "Статистика каталога" context "Place catalog" %}">
-        <div class="faq-hero-stat">
-          <div class="faq-hero-stat-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-          </div>
-          <div>
-            <div class="faq-hero-stat-val">{{ catalog_places_total }} {% if language == "az" %}məkan{% elif language == "en" %}places{% else %}{{ catalog_places_total|ru_plural:"место,места,мест" }}{% endif %}</div>
-            <div class="faq-hero-stat-label">{% translate "на карте и в каталоге" context "Place catalog" %}</div>
-          </div>
-        </div>
-        <div class="faq-hero-stat">
-          <div class="faq-hero-stat-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-          </div>
-          <div>
-            <div class="faq-hero-stat-val">{{ catalog_categories_total }} {% if language == "az" %}kateqoriya{% elif language == "en" %}categories{% else %}{{ catalog_categories_total|ru_plural:"категория,категории,категорий" }}{% endif %}</div>
-            <div class="faq-hero-stat-label">{% translate "от спорта до науки" context "Place catalog" %}</div>
-          </div>
-        </div>
-        <div class="faq-hero-stat">
-          <div class="faq-hero-stat-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-          </div>
-          <div>
-            <div class="faq-hero-stat-val">{% translate "Контакты" context "Place catalog" %}</div>
-            <div class="faq-hero-stat-label">{% translate "связь с местом напрямую" context "Place catalog" %}</div>
-          </div>
-        </div>
-      </div>
-    {% endif %}
   </section>
 
   {% if not is_new_page %}

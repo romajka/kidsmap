@@ -3849,7 +3849,7 @@ html:has(.catalog-map-fullscreen:modal) { overflow: hidden; }
 @media (min-width: 901px) {
   .page-place_list .hero.catalog-faq-hero {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 320px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 36px !important;
     align-items: center !important;
   }
@@ -3945,65 +3945,6 @@ html:has(.catalog-map-fullscreen:modal) { overflow: hidden; }
   color: #526360 !important;
   line-height: 1.5 !important;
   margin: 0 0 18px !important;
-}
-
-/* Stats Cards on Right of Hero */
-.catalog-hero-stats {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  position: relative;
-  z-index: 2;
-}
-
-@media (max-width: 900px) {
-  .catalog-hero-stats {
-    display: none;
-  }
-}
-
-.faq-hero-stat {
-  background: var(--km-color-surface);
-  border-radius: var(--radius-lg, 16px);
-  border: 1px solid #e1eee7;
-  padding: 13px 18px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  box-shadow: 0 4px 18px rgba(18, 33, 31, 0.04);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-}
-
-.faq-hero-stat:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(18, 33, 31, 0.08);
-  border-color: #cbe7d8;
-}
-
-.faq-hero-stat-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md, 12px);
-  background: #eef8f2;
-  color: var(--km-color-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.faq-hero-stat-val {
-  font-size: 16px;
-  font-weight: 850;
-  color: #12211f;
-  line-height: 1.2;
-}
-
-.faq-hero-stat-label {
-  font-size: 12px;
-  color: #7d8b88;
-  font-weight: 550;
-  margin-top: 2px;
 }
 
 /* 2. Quick Theme Cards Below Hero */

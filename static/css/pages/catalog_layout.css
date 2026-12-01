@@ -88,15 +88,6 @@ html body.page-place_list [hidden]:not(#kmc-a):not(#kmc-b) {
     margin-bottom: 14px !important;
   }
 
-  /* The count already sits above the cards: the stats column only pushed them down. */
-  body.page-place_list .hero.catalog-faq-hero:not(#kmc-a):not(#kmc-b) {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-
-  body.page-place_list .hero.catalog-faq-hero:not(#kmc-a):not(#kmc-b) .catalog-hero-stats {
-    display: none !important;
-  }
-
   body.page-place_list .hero.catalog-faq-hero:not(#kmc-a):not(#kmc-b) .hero-intro-text {
     max-width: none !important;
   }

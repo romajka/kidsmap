@@ -32,27 +32,6 @@
 }
 
 
-.page-place_list .catalog-faq-hero .faq-hero-stat {
-  padding: 10px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.page-place_list .catalog-faq-hero .faq-hero-stat + .faq-hero-stat {
-  border-top: 1px solid var(--tint-line-200);
-}
-
-.page-place_list .catalog-faq-hero .faq-hero-stat:hover {
-  transform: none;
-  box-shadow: none;
-}
-
-.page-place_list .catalog-faq-hero .faq-hero-stat-label {
-  color: var(--muted);
-}
-
 /* A single filter surface; sections are separated by space and fine rules. */
 .page-place_list .catalog-layout .filters-catalog {
   gap: 4px;

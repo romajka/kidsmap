@@ -89,7 +89,7 @@ class PublicCacheTests(TransactionTestCase):
 
         pages = [
             ('/ru/', 'map_places', 'map_business_count', 'home_categories'),
-            ('/ru/catalog/', None, 'catalog_places_total', 'categories'),
+            ('/ru/catalog/', None, 'results_total', 'categories'),
         ]
         for args in pages:
             self.assertEqual(public_counts(*args), (True, 1, 1))

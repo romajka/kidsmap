@@ -43,6 +43,13 @@ class PublicResponsePerformanceTests(TestCase):
         SiteSettings.objects.filter(pk=self.cfg.pk).update(home_title_ru="Новая главная")
         self.assertContains(self.client.get("/ru/"), "Новая главная")
 
+    def test_catalog_renders_only_the_result_count_used_by_the_interface(self):
+        for language, prefix in (("az", ""), ("ru", "/ru"), ("en", "/en")):
+            with self.subTest(language=language):
+                response = self.client.get(f"{prefix}/catalog/")
+                self.assertContains(response, 'class="results-count-text"', count=1)
+                self.assertNotContains(response, 'class="catalog-hero-stats"')
+
     def test_footer_styles_and_controls_are_deferred_on_pages_with_a_footer(self):
         stylesheet = '/static/css/components/site_footer.css'
         script = '/static/js/site_footer.js'

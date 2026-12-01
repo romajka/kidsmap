@@ -175,13 +175,6 @@ class PlaceController:
         district_options = public_filter_options.districts
         metro_options = public_filter_options.metro
 
-        # Hero stats use the same public sources as the home page (no hand-written
-        # "65+ places" / "17 categories" that drift from the real catalogue).
-        catalog_places_total = cached(
-            'catalog_places_total', (), public_place_count,
-        )
-        catalog_categories_total = len(public_filter_options.categories)
-
         # Public recommendations follow the same eligibility as the sitemap.
         seo_landing_visibility = cached(
             'catalog_seo_visibility', (),
@@ -193,8 +186,6 @@ class PlaceController:
 
         context = {
             "catalog_seo_pages": catalog_seo_pages,
-            "catalog_places_total": catalog_places_total,
-            "catalog_categories_total": catalog_categories_total,
             "organization_matches": organization_matches(filters.query, language_code),
             "places": [] if showing_events else page_obj.object_list,
             "events": events,
