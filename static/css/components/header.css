@@ -250,16 +250,6 @@
   background: #e2f6e9;
 }
 
-.km-btn-add-icon {
-  font-size: 17px !important;
-  color: #1f8a4c;
-  transition: transform 0.22s ease;
-}
-
-.km-btn-add-place:hover .km-btn-add-icon {
-  transform: rotate(90deg);
-}
-
 /* ── Dropdown Menus ── */
 .km-dropdown-wrapper {
   position: relative;
@@ -393,32 +383,6 @@
   transform: translateY(-1px);
 }
 
-.km-lang-flag {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-  flex-shrink: 0;
-}
-
-.km-lang-flag img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.km-dropdown-lang {
-  min-width: 108px;
-  width: auto;
-  padding: 6px;
-  border-radius: var(--radius-lg, 16px);
-}
-
 .km-lang-option {
   display: flex;
   align-items: center;
@@ -433,22 +397,6 @@
   border-radius: 50%;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   flex-shrink: 0;
-}
-
-.km-lang-opt-code {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #374151;
-}
-
-.km-lang-option.active .km-lang-opt-code {
-  color: #0d6b35;
-}
-
-.km-lang-check {
-  font-size: 16px !important;
-  color: var(--km-color-primary);
-  margin-left: auto;
 }
 
 /* ── Auth / User Group ── */

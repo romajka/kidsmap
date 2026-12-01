@@ -329,12 +329,6 @@ html body .place-card .card-meta-chip--type:not(#kc-a):not(#kc-b) {
   color: var(--kc-muted) !important;
 }
 
-html body .place-card .card-age-program-note:not(#kc-a):not(#kc-b) {
-  margin-top: -4px !important;
-  color: var(--kc-muted) !important;
-  font-size: 12px !important;
-}
-
 /* Location: plain text line with icons, no stacked pills */
 html body .place-card .card-location:not(#kc-a):not(#kc-b) {
   display: flex !important;
@@ -444,16 +438,6 @@ html body .place-card .card-review-count:not(#kc-a):not(#kc-b) {
   color: var(--kc-muted) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
-}
-
-html body .place-card .card-score-empty:not(#kc-a):not(#kc-b) {
-  color: #9aaba0 !important;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-}
-
-html body .place-card .card-score-star--empty:not(#kc-a):not(#kc-b) {
-  color: #cdd8d1 !important;
 }
 
 html body .place-card .card-map-missing:not(#kc-a):not(#kc-b) {

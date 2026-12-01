@@ -50,15 +50,6 @@
   line-height: 1.5;
 }
 
-.page-place_list .place-card .card-location-text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.page-place_list .place-card .card-location-icon {
-  flex: 0 0 auto;
-}
-
 .page-place_list .card.place-card .card-price-pill {
   background: var(--brand-turf) !important;
   box-shadow: none !important;

@@ -1622,11 +1622,23 @@ class TestPublicPagesSmoke(TestCase):
                 Specialist.objects.create(
                     name=f"QA teacher {index}", status=Specialist.STATUS_PUBLISHED, is_active=True,
                 )
+            create_ready_place(name="QA no-map homepage", lat=None, lng=None)
             with override_settings(
                 DEBUG=False, STATIC_ROOT=manifest_root, STATIC_URL="/static/", STORAGES=production_storages,
             ):
                 call_command("collectstatic", interactive=False, verbosity=0, clear=True)
                 for language in ("az", "ru", "en"):
+                    with self.subTest(language=language, home="without map"), override(language):
+                        response = self.client.get(reverse("home"))
+                        self.assertContains(response, "data-places-rail")
+                        self.assertNotContains(response, 'id="home-map-section"')
+                        raw, gzip, brotli = initial_stylesheet_sizes(
+                            response.content.decode(response.charset), manifest_root,
+                        )
+                        self.assertLessEqual(raw, 300_000)
+                        self.assertLessEqual(gzip, 60_000)
+                        self.assertLessEqual(brotli, 60_000)
+
                     with override(language):
                         afisha = reverse("events_landing")
                     for mode in ("list", "calendar"):

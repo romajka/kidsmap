@@ -189,12 +189,6 @@
   font-weight: 900 !important;
 }
 
-.card.place-card .card-price-pill__currency {
-  font-size: 12px !important;
-  opacity: 0.95 !important;
-  font-weight: 700 !important;
-}
-
 /* Favorite/Like Heart Button */
 .card.place-card .like-form {
   position: absolute !important;
@@ -238,10 +232,6 @@
   color: #ef4444 !important;
   border-color: #fca5a5 !important;
   box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25) !important;
-}
-
-.card.place-card .like-btn.active .like-icon {
-  animation: heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 @keyframes heartPop {
@@ -360,18 +350,6 @@
   font-size: 14px !important;
 }
 
-.card.place-card .card-score-empty {
-  background: #f8faf9 !important;
-  border-color: #e0e9e3 !important;
-  color: #64776a !important;
-  font-weight: 500 !important;
-  font-size: 12px !important;
-}
-
-.card.place-card .card-score-star--empty {
-  color: #cad7ce !important;
-}
-
 .card.place-card .card-review-count {
   color: #64776a !important;
   font-size: 12px !important;
@@ -389,17 +367,6 @@
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   margin: 0 !important;
-}
-
-.card.place-card .card-location-icon {
-  font-size: 13px !important;
-  flex-shrink: 0 !important;
-}
-
-.card.place-card .card-location-text {
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
 }
 
 /* Action Stack & Buttons */

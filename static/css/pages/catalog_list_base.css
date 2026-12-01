@@ -24,23 +24,6 @@
   body.page-place_list .nav {
     display: none;
   }
-  body.page-place_list .mobile-menu-trigger {
-    min-width: 42px;
-    max-width: 42px;
-    width: 42px;
-    height: 42px;
-    padding: 0;
-  }
-  body.page-place_list .lang-trigger-icononly {
-    width: auto;
-    min-width: 46px;
-    max-width: none;
-    padding: 0 10px;
-    gap: 6px;
-  }
-  body.page-place_list .lang-current-code {
-    display: inline;
-  }
   body.page-place_list {
     background: #f6fbf8;
   }
@@ -83,10 +66,6 @@
 .page-place_list .hero-text p {
   max-width: 48ch;
   margin-bottom: 18px;
-}
-
-.page-place_list .top-search-wrapper {
-  display: none;
 }
 
 @media (max-width: 760px) {
@@ -240,14 +219,6 @@
   font-size: 14px;
 }
 
-.page-place_list .catalog-layout .filters-catalog .range-filter-inputs {
-  gap: 6px;
-}
-
-.page-place_list .catalog-layout .filters-catalog .range-filter-mini span {
-  font-size: 12px;
-}
-
 .page-place_list .catalog-layout .filters-catalog .field,
 .page-place_list .catalog-layout .filters-catalog .filter-select {
   padding: 8px 10px;
@@ -278,12 +249,6 @@
   overflow: visible;
   position: relative;
   z-index: 2;
-}
-
-.page-place_list .top-search-wrapper {
-  margin-bottom: 4px;
-  position: relative;
-  z-index: 3;
 }
 
 .page-place_list [data-search-input]::-webkit-search-cancel-button {
@@ -846,10 +811,6 @@
     -webkit-backdrop-filter: blur(10px);
   }
 
-  .page-place_list .top-search-wrapper {
-    display: none;
-  }
-
   .page-place_list .catalog-layout .filter-panel-catalog {
     display: contents;
     padding: 0;
@@ -1082,13 +1043,6 @@
     color: #254a36;
     font-size: 13px;
     font-weight: 850;
-  }
-
-  .page-place_list .catalog-layout .filters-catalog .search-field {
-    min-height: 50px;
-    padding-left: 40px;
-    border-radius: var(--radius-lg, 16px);
-    font-weight: 760;
   }
 
   .page-place_list .catalog-layout .filters-catalog>.filter-category>.filter-select {
@@ -2045,13 +1999,6 @@
   text-transform: uppercase !important;
   letter-spacing: 0.08em !important;
   color: #7d8b88 !important;
-}
-
-.page-place_list .category-link.is-active {
-  background: #eaf6ef !important;
-  color: var(--km-color-primary-hover) !important;
-  font-weight: 750 !important;
-  border-color: #cbe7d8 !important;
 }
 
 @media (max-width: 768px) {

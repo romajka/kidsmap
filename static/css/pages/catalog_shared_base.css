@@ -654,13 +654,6 @@
 }
 
 /* Age & Price Preset Chips in Sidebar */
-.age-preset-chips,
-.price-preset-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 10px;
-}
 
 .age-preset-chip,
 .price-preset-chip {
@@ -692,9 +685,6 @@
 }
 
 /* Price & Rating filter sections */
-.filter-price-section {
-  margin-top: 14px;
-}
 
 .filter-rating-head {
   display: flex;
