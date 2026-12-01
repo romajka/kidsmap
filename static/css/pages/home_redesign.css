@@ -2491,6 +2491,13 @@ body.page-home .home-rail-item {
   min-width: 0;
   scroll-snap-align: start;
 }
+@layer home-rail-media-fallback {
+  .home-rail-item .card-media-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
 body.page-home .home-rail-item > .card.place-card {
   height: 100%;
   border-radius: var(--radius-xl, 24px) !important;

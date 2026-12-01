@@ -1,6 +1,14 @@
 {% extends "base_with_place_cards.html" %}
 {% load i18n static catalog_i18n %}
 
+{% block place_card_refinements %}{% if home_rail_places %}
+  <template id="home-rail-card-refinements">{{ block.super }}</template>
+  <noscript>{{ block.super }}</noscript>
+{% endif %}{% endblock %}
+{% block place_card_styles %}{% if home_rail_places %}
+  <template id="home-rail-card-styles">{{ block.super }}</template>
+  <noscript>{{ block.super }}</noscript>
+{% endif %}{% endblock %}
 {% block filter_control_styles %}{% if map_places %}<template data-home-filter-styles><link rel="stylesheet" href="{% static 'css/components/km_filter_widgets.css' %}"></template>{% endif %}{{ block.super }}{% endblock %}
 {% block catalog_search_styles %}{% if map_places %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/pages/home_search_suggestions.css' %}"></template>{% endif %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
@@ -740,7 +748,11 @@
 {% block extra_body %}
 {% if hero_topics %}<template data-scripts-near="[data-km-rot]"><script src="{% static 'js/home_hero_rotator.js' %}" defer></script></template>{% endif %}
 {% if home_specialists.mode == 'featured' %}<template data-scripts-near="[data-spx]"><script src="{% static 'js/home_specialists.js' %}" defer></script></template>{% endif %}
-{% if home_rail_places %}<template data-scripts-near="[data-places-rail]"><script src="{% static 'js/home_places_rail.js' %}" defer></script></template>{% endif %}
+{% if home_rail_places %}
+<template data-scripts-near="[data-places-rail]" data-section-styles="#home-rail-card-refinements, #home-rail-card-styles">
+  <script src="{% static 'js/home_places_rail.js' %}" defer></script>
+</template>
+{% endif %}
 {% if upcoming_events or home_map_events %}<template data-scripts-near="[data-km-timer], [data-km-home-afisha]"><script src="{% static 'js/event_timer.js' %}" defer></script></template>{% endif %}
 {% if upcoming_events %}
 <template data-scripts-near="[data-km-home-afisha]">

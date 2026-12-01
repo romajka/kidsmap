@@ -15,7 +15,7 @@
           </svg>
         </span>
       </a>
-      <div class="home-rail-nav-group" aria-label="{% trans 'Навигация по карточкам' %}">
+      <div class="home-rail-nav-group" inert aria-label="{% trans 'Навигация по карточкам' %}">
         <button type="button" class="home-rail-nav-btn home-rail-nav-prev km-nav km-nav--prev" data-rail-prev aria-label="{% trans 'Предыдущее место' %}" title="{% trans 'Предыдущее место' %}">
           {% include 'includes/km_nav_icon.html' with icon='arrow' %}
         </button>
@@ -42,7 +42,7 @@
       {% endfor %}
     </ul>
   </div>
-  <div class="home-rail-progress" data-rail-progress aria-hidden="true">
+  <div class="home-rail-progress" data-rail-progress inert aria-hidden="true">
     <div class="home-rail-progress-track">
       <div class="home-rail-progress-thumb" data-rail-progress-thumb>
         <span class="home-rail-thumb-dot"></span>

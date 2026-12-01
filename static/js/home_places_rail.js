@@ -469,6 +469,8 @@
       }).observe(viewport);
     } else { window.addEventListener('resize', rebuild); }
     rebuild();
+    rail.querySelector('.home-rail-nav-group')?.removeAttribute('inert');
+    rail.querySelector('[data-rail-progress]')?.removeAttribute('inert');
   });
 
   // Infinite Benefits Marquee Enhancement

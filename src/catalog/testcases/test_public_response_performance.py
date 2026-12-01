@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
+from django.core.cache import cache
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
@@ -442,8 +443,21 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotContains(detail_with_nearby, "/static/css/components/km_card_fx.css")
         self.assertLess(detail_html.index(card_styles[0]), detail_html.index("/static/css/public_motion.css"))
         self.assertLess(detail_html.index(NATIVE_FIELD_STYLES), detail_html.index(card_styles[1]))
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, "data-places-rail")
+        self.assertContains(home, 'class="home-rail-nav-group" inert')
+        self.assertContains(home, 'data-rail-progress inert')
+        home_html = home.content.decode(home.charset)
+        for stylesheet, anchor in zip(card_styles, ("home-rail-card-refinements", "home-rail-card-styles"), strict=True):
+            with self.subTest(home_rail_stylesheet=stylesheet):
+                self.assertContains(home, stylesheet, count=2)
+                self.assertIn(f'<template id="{anchor}"><link rel="stylesheet" href="{stylesheet}"', home_html)
+                self.assertIn(f'<noscript><link rel="stylesheet" href="{stylesheet}"', home_html)
+        self.assertLess(home_html.index(card_styles[0]), home_html.index("/static/css/public_motion.css"))
+        self.assertLess(home_html.index(NATIVE_FIELD_STYLES), home_html.index(card_styles[1]))
+        self.assertNotContains(home, "/static/css/components/km_card_fx.css")
+
         card_pages = (
-            (reverse("home"), NATIVE_FIELD_STYLES),
             (reverse("place_list"), CATALOG_FILTER_STYLES),
             (reverse("place_new"), SHARED_FILTER_STYLES),
             (reverse("place_list") + "?q=empty-place-card-fixture", CATALOG_FILTER_STYLES),
@@ -468,6 +482,13 @@ class PublicResponsePerformanceTests(TestCase):
         cards = Path(finders.find(card_styles[1].removeprefix("/static/"))).read_text(encoding="utf-8")
         self.assertNotIn(".card-go-arrow", controls)
         self.assertIn(".card-go-arrow", cards)
+
+        Place.objects.all().update(is_active=False)
+        cache.clear()
+        home_without_rail = self.client.get(reverse("home"))
+        self.assertNotContains(home_without_rail, "data-places-rail")
+        for stylesheet in card_styles:
+            self.assertNotContains(home_without_rail, stylesheet)
 
         for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
             with self.subTest(name=name):

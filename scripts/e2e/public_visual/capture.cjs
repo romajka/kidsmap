@@ -121,6 +121,11 @@ async function capture(browser, fixture, origin, name, route, width, output, men
         stylesheet => stylesheet.href?.endsWith('/home_scene_details.css'),
       ));
     }
+    if (await page.locator('[data-places-rail]').count()) {
+      const stylesReady = await page.evaluate(() => Promise.all(['home-rail-card-refinements', 'home-rail-card-styles']
+        .map(id => window.KidsMapLoadDeferredStyle(document.getElementById(id)))));
+      assert.deepEqual(stylesReady, [true, true], 'Homepage rail styles needed for full-page capture');
+    }
     const nearby = page.locator('[data-nearby]');
     if (await nearby.count()) {
       await nearby.dispatchEvent('focusin');

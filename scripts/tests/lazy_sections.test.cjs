@@ -87,3 +87,44 @@ test('a missing optional section stylesheet does not block its script', async ()
     assert.equal(window.document.head.querySelector('script')?.getAttribute('src'), '/map.js');
   } finally { window.close(); }
 });
+
+test('a section waits for its styles at their original cascade positions and can retry one failure', async () => {
+  const dom = new JSDOM('<head>' +
+    '<template id="first"><link rel="stylesheet" href="/refinements.css"></template>' +
+    '<link rel="stylesheet" href="/shared.css">' +
+    '<template id="last"><link rel="stylesheet" href="/cards.css"></template>' +
+    '</head><body><section id="rail"></section>' +
+    '<template data-scripts-near="#rail" data-section-styles="#first, #last">' +
+    '<script src="/rail.js"></script></template></body>', {runScripts: 'outside-only'});
+  const {window} = dom;
+  try {
+    window.IntersectionObserver = class { observe() {} disconnect() {} };
+    window.eval(fs.readFileSync('static/js/lazy_sections.js', 'utf8'));
+    const rail = window.document.querySelector('#rail');
+    const head = window.document.head;
+    const styles = () => [...head.querySelectorAll('link')].map(link => link.getAttribute('href'));
+    const finish = (href, result) => head.querySelector(`[href="${href}"]`).dispatchEvent(new window.Event(result));
+    const tick = () => new Promise(resolve => setImmediate(resolve));
+
+    assert.deepEqual(styles(), ['/shared.css']);
+    rail.dispatchEvent(new window.Event('focusin'));
+    assert.deepEqual(styles(), ['/refinements.css', '/shared.css', '/cards.css']);
+    assert.equal(head.querySelector('script'), null);
+    finish('/refinements.css', 'load');
+    finish('/cards.css', 'error');
+    await tick();
+    assert.deepEqual(styles(), ['/refinements.css', '/shared.css']);
+    assert.equal(head.querySelector('script'), null);
+
+    rail.dispatchEvent(new window.Event('pointerdown'));
+    assert.deepEqual(styles(), ['/refinements.css', '/shared.css', '/cards.css']);
+    finish('/cards.css', 'load');
+    await tick();
+    const script = head.querySelector('script[src="/rail.js"]');
+    assert.ok(script);
+    script.dispatchEvent(new window.Event('load'));
+    await tick();
+    rail.dispatchEvent(new window.Event('focusin'));
+    assert.equal(head.querySelectorAll('script').length, 1);
+  } finally { window.close(); }
+});

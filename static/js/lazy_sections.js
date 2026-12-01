@@ -33,6 +33,8 @@
   for (const group of document.querySelectorAll("template[data-scripts-near]")) {
     const targets = Array.from(document.querySelectorAll(group.dataset.scriptsNear));
     if (!targets.length) continue;
+    const styleAnchors = group.dataset.sectionStyles
+      ? Array.from(document.querySelectorAll(group.dataset.sectionStyles)) : [];
     const sources = Array.from(group.content.querySelectorAll('link[rel="stylesheet"][href], script[src]'));
     let pending = false;
     let observer;
@@ -41,6 +43,10 @@
       if (pending) return;
       pending = true;
       try {
+        if (styleAnchors.length) {
+          const ready = await Promise.all(styleAnchors.map(loadDeferredStyle));
+          if (!ready.every(Boolean)) return;
+        }
         while (sources.length) {
           const source = sources[0];
           const optionalStyle = source.matches("link[data-section-optional]");
