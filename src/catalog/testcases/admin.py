@@ -1522,6 +1522,10 @@ class TestAdminOwnershipModerationUX(TestCase):
                 ("sat", "10:30", "14:30"),
             )
         ]
+        hours.extend(
+            {"weekday": day, "is_closed": True, "is_24_hours": False, "intervals": []}
+            for day in ("tue", "wed", "thu", "fri", "sun")
+        )
         url = reverse("admin:catalog_place_change", args=[self.place.pk])
         draft = self.client.post(url, self._admin_place_change_payload(
             _save_draft="1", website="", public_links="[]",
