@@ -707,111 +707,6 @@
   white-space: normal;
 }
 
-/* Animations for SVG Elements */
-
-/* 1. Location Map Marker Animation (Places) */
-.bobbing-pin {
-  transform-origin: bottom center;
-  animation: km-bob 2.5s ease-in-out infinite;
-}
-
-.pin-hole {
-  transform-origin: 12px 9px;
-  animation: km-bob-hole 2.5s ease-in-out infinite;
-}
-
-.pulse-ring {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 0;
-  transform-origin: 12px 18px;
-  animation: km-pulse-ring 2.5s cubic-bezier(0.215, 0.610, 0.355, 1) infinite;
-  opacity: 0;
-}
-
-.ring-2 {
-  animation-delay: 0.8s;
-}
-
-@keyframes km-bob {
-
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-
-  50% {
-    transform: translateY(-3px) scale(1.02);
-  }
-}
-
-@keyframes km-bob-hole {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-@keyframes km-pulse-ring {
-  0% {
-    transform: scale(0.4);
-    opacity: 0.8;
-  }
-
-  80% {
-    transform: scale(1.3);
-    opacity: 0;
-  }
-
-  100% {
-    transform: scale(1.3);
-    opacity: 0;
-  }
-}
-
-/* 2. Review Chat Bubble & Star Animation (Reviews) */
-.bubble-chat {
-  transform-origin: 12px 12px;
-  transition: transform 0.4s ease;
-}
-
-.km-stat-reviews:hover .bubble-chat {
-  animation: km-wiggle 0.5s ease-in-out;
-}
-
-.shimmer-star {
-  transform-origin: 12px 13px;
-  animation: km-star-shimmer 4s ease-in-out infinite;
-}
-
-.sparkle-dot {
-  animation: km-sparkle 2.5s ease-in-out infinite;
-}
-
-.sparkle-dot:nth-child(even) {
-  animation-delay: 1.25s;
-}
-
-@keyframes km-wiggle {
-
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-
-  25% {
-    transform: rotate(-8deg) scale(1.05);
-  }
-
-  75% {
-    transform: rotate(8deg) scale(1.05);
-  }
-}
-
 /* Ambient Glow Blobs Background */
 .home-hero-bg-glows {
   position: absolute;
@@ -900,48 +795,6 @@
     transform: translate(25px, 35px) scale(1.18);
   }
 }
-
-/* Radar pulse dot styles */
-.radar-core {
-  animation: km-radar-grow 2.5s ease-in-out infinite;
-}
-
-.radar-pulse {
-  transform-origin: 12px 18px;
-  animation: km-radar-pulse 2.5s cubic-bezier(0.215, 0.610, 0.355, 1) infinite;
-  opacity: 0;
-}
-
-@keyframes km-radar-grow {
-
-  0%,
-  100% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.25);
-  }
-}
-
-@keyframes km-radar-pulse {
-  0% {
-    transform: scale(0.5);
-    opacity: 0.8;
-  }
-
-  80% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-
 
 .page-home .home-search-compact {
   width: min(980px, 100%);
@@ -1747,7 +1600,7 @@ body.page-home .home-hero-copy p:not(.home-hero-eyebrow) {
 
 
 
-/* Base style for section headers (.home-discover-head, .home-rail-controls) */
+/* Base style for section headers */
 body.page-home .home-hero-stats {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px;
   border-top: 1px solid var(--home-line); padding-top: 22px; margin: 28px 0 0;
@@ -1922,68 +1775,7 @@ body.page-home .home-search-reset-btn:hover {
   background: #fee2e2; color: #b91c1c; border-color: #fca5a5;
 }
 
-/* ─── Discover section ─── */
-body.page-home .home-discover h2, body.page-home .home-map-head h2 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; letter-spacing: -.02em; color: var(--home-ink); }
-
-
-/* ─── Bubble cloud: flex-wrap, staggered vertical positions ─── */
-
-/* ─── Bubble Wrapper: handles living 2D float physics independently ─── */
-
-
-/* 4 Organic 2D Drift & Buoyancy Patterns */
-@keyframes km-bubble-float-a {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  25%      { transform: translate3d(3px, -7px, 0) rotate(0.8deg); }
-  50%      { transform: translate3d(-1px, -3px, 0) rotate(-0.5deg); }
-  75%      { transform: translate3d(2px, -9px, 0) rotate(0.6deg); }
-}
-
-@keyframes km-bubble-float-b {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  25%      { transform: translate3d(-3px, -5px, 0) rotate(-0.7deg); }
-  50%      { transform: translate3d(2px, -8px, 0) rotate(0.5deg); }
-  75%      { transform: translate3d(-2px, -4px, 0) rotate(-0.6deg); }
-}
-
-@keyframes km-bubble-float-c {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  30%      { transform: translate3d(2px, -8px, 0) rotate(0.6deg); }
-  60%      { transform: translate3d(-3px, -6px, 0) rotate(-0.8deg); }
-  85%      { transform: translate3d(1px, -2px, 0) rotate(0.4deg); }
-}
-
-@keyframes km-bubble-float-d {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  25%      { transform: translate3d(-2px, -8px, 0) rotate(-0.5deg); }
-  55%      { transform: translate3d(3px, -4px, 0) rotate(0.7deg); }
-  80%      { transform: translate3d(-1px, -7px, 0) rotate(-0.4deg); }
-}
-
-
-/* Staggered timings and organic vertical offsets */
-
-/* Size variants */
-
-/* ─── Individual Realistic Soap / Glass Bubble ─── */
-
-/* Realistic Curved Specular Gloss Reflection (Top Arc) */
-
-/* Bubble Specular Glint (Light Sparkle) */
-
-/* Hover: Completely seamless spring pop, NEVER glitches or flickers */
-
-
-/* Active: Elastic tactile squish */
-
-body.page-home :is(.km-category-bubble, .home-discover-all-link):focus-visible {
-  outline: 3px solid var(--home-green);
-  outline-offset: 4px;
-}
-
-/* Bubble Icon Sphere */
-
-/* Bubble Label & Count */
+body.page-home .home-map-head h2 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; letter-spacing: -.02em; color: var(--home-ink); }
 
 /* Modern Map Section — Accented Hero Feature */
 /* Map discovery: one primary action, quiet surfaces, explicit filter states. */
@@ -2137,7 +1929,7 @@ body.page-home .home-map-empty-action:hover {
 body.page-home .home-steps-lite { margin-top: 64px; padding: 34px 0; background: transparent; border: 0; box-shadow: none; }
 body.page-home .home-owner-banner { margin-top: 40px; border-radius: var(--radius-xl, 24px); background: #e8f0e0; border: 1px solid #d9e5d0; box-shadow: none; }
 body.page-home .home-faq-panel { margin-top: 56px; border: 0; background: transparent; box-shadow: none; }
-body.page-home :is(.home-discover-category,.home-redesign-primary,.home-redesign-secondary):focus-visible { outline: 3px solid var(--home-green); outline-offset: 4px; }
+body.page-home :is(.home-redesign-primary,.home-redesign-secondary):focus-visible { outline: 3px solid var(--home-green); outline-offset: 4px; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   body.page-home .home-redesign-primary:hover { background: #105a30; transform: translateY(-2px); box-shadow: 0 12px 22px -12px #136f38aa; }
 
@@ -2146,10 +1938,6 @@ body.page-home :is(.home-discover-category,.home-redesign-primary,.home-redesign
 @keyframes home-redesign-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 @media (min-width: 768px) and (prefers-reduced-motion:no-preference) {
   body.page-home .home-hero-copy { animation: home-redesign-enter .7s both; }
-}
-/* Disable bubble bob when user prefers reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  body.page-home :is(.km-bubble-wrap, .km-category-bubble) { animation: none !important; }
 }
 
 @media (max-width: 860px) {

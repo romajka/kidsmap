@@ -4,7 +4,7 @@
   <header class="km-home-afisha__head">
     <div class="km-home-afisha__copy">
       <span class="km-afisha-eyebrow km-afisha-eyebrow--live"><i aria-hidden="true"></i>{% translate "Афиша · ближайшие события" context "Homepage events rail" %}</span>
-      <h2 id="home-afisha-title">{% if language == 'az' %}Uşaqlar üçün <mark>bu həftənin</mark> afişası{% elif language == 'en' %}Kids’ events <mark>this week</mark>{% else %}Детская афиша <mark>на этой неделе</mark>{% endif %}</h2>
+      <h2 id="home-afisha-title">{% blocktranslate trimmed context "Homepage events rail" %}Детская афиша <mark>на этой неделе</mark>{% endblocktranslate %}</h2>
       <p>{% translate "Мастер-классы, выставки, праздники и открытые уроки — на каждой карточке видно, сколько осталось до начала." context "Homepage events rail" %}</p>
     </div>
     <nav class="km-home-afisha__chips" aria-label="{% translate "По дате" context "Homepage events rail" %}">

@@ -108,6 +108,8 @@ class AfishaDataTests(TestCase):
         self.assertContains(home, 'id="home-afisha"')
         self.assertContains(home, 'data-km-timer')
         self.assertContains(home, '/static/css/pages/afisha_home.css')
+        self.assertContains(home, '/static/css/pages/home_sections_with_afisha.css', count=1)
+        self.assertNotContains(home, '/static/css/pages/home_sections.css')
         self.assertNotContains(home, '/static/css/pages/afisha.css')
         html = home.content.decode(home.charset)
         _, group, modal = html.partition('<template data-scripts-near="[data-event-suggest]">')
@@ -125,6 +127,19 @@ class AfishaDataTests(TestCase):
             with self.subTest(asset=asset):
                 css = Path(finders.find(f"css/pages/{asset}")).read_text(encoding="utf-8")
                 self.assertEqual("dialog.km-suggest[open]" in css, has_dialog)
+
+    def test_home_event_heading_and_card_link_use_the_requested_language(self):
+        event = self.event(self.now + timedelta(days=3))
+        for language, url, heading in (
+            ('az', '/', 'Uşaqlar üçün <mark>bu həftənin</mark> afişası'),
+            ('ru', '/ru/', 'Детская афиша <mark>на этой неделе</mark>'),
+            ('en', '/en/', 'Kids’ events <mark>this week</mark>'),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, f'<h2 id="home-afisha-title">{heading}</h2>')
+                with translation.override(language):
+                    self.assertContains(response, f'class="km-ev-card__media" href="{event.get_absolute_url()}"')
 
     def test_afisha_loads_native_fields_and_only_the_active_view_styles(self):
         listing = self.client.get('/ru/afisha/')
@@ -146,6 +161,11 @@ class AfishaDataTests(TestCase):
 
         self.assertContains(home, 'id="home-map-section"')
         self.assertContains(home, '/static/css/components/event_visuals.css')
+        self.assertContains(
+            home, 'id="home-map-provider-styles" href="/static/css/pages/home_sections.css"', count=1,
+        )
+        self.assertNotContains(home, 'id="home-afisha"')
+        self.assertNotContains(home, '/static/css/pages/home_sections_with_afisha.css')
         self.assertNotContains(home, '/static/css/pages/afisha_home.css')
         self.assertNotContains(home, '/static/css/pages/afisha.css')
 
