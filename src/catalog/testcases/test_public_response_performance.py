@@ -341,6 +341,16 @@ class PublicResponsePerformanceTests(TestCase):
             events_section_enabled=True, specialists_section_enabled=True,
         )
         self.client.force_login(get_user_model().objects.create_user(username="place-card-styles"))
+        nearby_styles = "/static/css/pages/place_nearby_symmetry.css"
+        detail_without_nearby = self.client.get(self.place.get_absolute_url())
+        self.assertNotContains(detail_without_nearby, "data-nearby-rail")
+        for stylesheet in (*card_styles, nearby_styles):
+            self.assertNotContains(detail_without_nearby, stylesheet)
+
+        create_ready_place(name_az="Yaxın məkan")
+        detail_with_nearby = self.client.get(self.place.get_absolute_url())
+        self.assertContains(detail_with_nearby, "data-nearby-rail")
+        self.assertContains(detail_with_nearby, nearby_styles, count=1)
         card_pages = (
             (reverse("home"), SHARED_FILTER_STYLES),
             (reverse("place_list"), CATALOG_FILTER_STYLES),

@@ -11,6 +11,8 @@
   <script type="application/ld+json">{{ place_breadcrumb_schema_json|safe }}</script>
   <script type="application/ld+json">{{ place_schema_json|safe }}</script>
 {% endblock %}
+{% block place_card_refinements %}{% if nearby_places %}{{ block.super }}{% endif %}{% endblock %}
+{% block place_card_styles %}{% if nearby_places %}{{ block.super }}{% endif %}{% endblock %}
 {% block site_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}" />{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/detail.css' %}" />
@@ -20,7 +22,7 @@
   <link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages/place_tickets.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}">
-  <link rel="stylesheet" href="{% static 'css/pages/place_nearby_symmetry.css' %}">
+  {% if nearby_places %}<link rel="stylesheet" href="{% static 'css/pages/place_nearby_symmetry.css' %}">{% endif %}
 {% endblock %}
 
 {% block content %}
