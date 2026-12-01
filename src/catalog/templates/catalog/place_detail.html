@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static catalog_i18n l10n place_detail_extras %}
+{% load i18n static catalog_i18n l10n place_detail_extras event_editorial %}
 
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
@@ -11,7 +11,7 @@
   <script type="application/ld+json">{{ place_schema_json|safe }}</script>
 {% endblock %}
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'css/pages/detail.css' %}?v=20261123_responsive_schedule" />
+  <link rel="stylesheet" href="{% static 'css/pages/detail.css' %}?v=20261130_sessions" />
   <link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}?v=20261120_audit" />
   <link rel="stylesheet" href="{% static 'css/pages/detail_polish.css' %}?v=20261130_cta" />
   <link rel="stylesheet" href="{% static 'css/pages/detail_refresh.css' %}?v=20261130_cta" />
@@ -399,8 +399,12 @@
                     <div class="detail-entity-card__body">
                       <div class="detail-entity-card__eyebrow">
                         <span class="material-symbols-rounded" aria-hidden="true">calendar_today</span>
-                        <span>{{ item.start_datetime|date:"d.m.Y H:i" }}</span>
-                        {% if item.age %} · {{ item.age }}{% endif %}
+                        {% if item.group.multi %}
+                          <span>{{ item.start_datetime|date:"d.m.Y" }} · {% sessions_label item.group.sessions|length language %}</span>
+                        {% else %}
+                          <span>{{ item.start_datetime|date:"d.m.Y H:i" }}</span>
+                        {% endif %}
+                        {% if item.age and not item.group.variations.age %} · {{ item.age }}{% endif %}
                       </div>
                       <h3 class="detail-entity-card__title">
                         {% if events_section_enabled and item.url %}
@@ -409,6 +413,9 @@
                           <span>{{ item.name }}</span>
                         {% endif %}
                       </h3>
+                      {% if item.group.multi and events_section_enabled %}
+                        {% include 'catalog/includes/event_group_times.html' with group=item.group slots_class='detail-entity-card__slots' slot_class='detail-entity-card__slot' %}
+                      {% endif %}
                       <div class="detail-entity-card__footer">
                         {% if item.price %}
                           <span class="detail-entity-card__price">{{ item.price }}</span>

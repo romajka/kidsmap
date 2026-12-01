@@ -154,7 +154,7 @@ class SessionGroupingTests(SimpleTestCase):
         values = dict(pk=pk, name=name, name_az=name, name_ru='', name_en='', start_datetime=start,
                       end_datetime=start + timedelta(hours=hours), event_format='physical', related_place_id=place,
                       venue_snapshot={}, venue_label='', address='', organizer_organization_id=3,
-                      organizer_specialist_id=None, occurrence_state='scheduled')
+                      organizer_specialist_id=None, occurrence_state='scheduled', age_from=None, age_to=None, languages='')
         values.update(extra)
         return SimpleNamespace(**values, get_absolute_url=lambda pk=pk: f'/event/{pk}/')
 

@@ -1800,13 +1800,14 @@ html.km-suggest-open:has(dialog.km-suggest[open]) { overflow: hidden; }
 /* showtimes of one show on one day */
 .km-ev-card__times { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
 .km-ev-time {
-  display: inline-flex; align-items: center; justify-content: center;
+  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px;
   min-width: 52px; min-height: 32px; padding: 0 10px;
   border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ev-green) 28%, transparent);
   background: var(--ev-mint); color: var(--ev-deep);
   font-weight: 800; font-size: 0.82rem; font-variant-numeric: tabular-nums; text-decoration: none;
   transition: background 0.2s, color 0.2s, transform 0.2s var(--ev-poster-ease);
 }
+.km-ev-time .event-slot-specs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; font-weight: 650; }
 .km-ev-time:hover { background: var(--ev-green); color: #fff; }
 .km-ev-time:focus-visible { outline: 3px solid var(--ev-leaf); outline-offset: 2px; }
 .km-ev-time.is-ended { opacity: 0.5; text-decoration: line-through; }
