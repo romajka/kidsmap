@@ -48,7 +48,14 @@ class HomeFeaturedSpecialistsTests(TestCase):
                 page = self.client.get("/ru/")
 
                 self.assertEqual(page.context["home_specialists"]["mode"], mode)
-                self.assertContains(page, "css/pages/home_specialists.css", count=1)
+                url = "/static/css/pages/home_specialists.css"
+                link = f'<link rel="stylesheet" href="{url}">'
+                self.assertContains(page, f'<template id="home-specialist-styles">{link}</template>')
+                self.assertContains(page, f"<noscript>{link}</noscript>")
+                self.assertContains(page, url, count=2)
+                self.assertContains(
+                    page, 'data-scripts-near=".home-specialists" data-section-styles="#home-specialist-styles"',
+                )
                 self.assertNotContains(page, "css/pages/home_specialists_featured.css")
 
     def test_specialist_styles_load_on_approach_after_the_map(self):
@@ -105,7 +112,7 @@ class HomeFeaturedSpecialistsTests(TestCase):
         self.assertContains(page, "от 25 ₼")
         self.assertContains(page, "home-spx-card--all")
         self.assertContains(page, "js/home_specialists.js")
-        self.assertContains(page, "css/pages/home_specialists_featured.css", count=1)
+        self.assertContains(page, "css/pages/home_specialists_featured.css", count=2)
         self.assertNotContains(page, "css/pages/home_specialists.css")
         self.assertNotContains(page, "home-specialists--band")
 

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require(process.env.KIDSMAP_JSDOM || '../../.tmp/phone-dom/node_modules/jsdom');
 const source=fs.readFileSync('static/js/home_map.js','utf8');
+const phoneStyles=source.slice(source.indexOf('  function loadHomeMapPhoneStyles('), source.indexOf('  function renderPopupContent('));
 const motion=fs.readFileSync('static/js/home_map_fx.js','utf8');
 const paging=fs.readFileSync('static/js/map_paging.js','utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
@@ -406,6 +407,7 @@ function leafletLifecycle(initial=[point(1)],size={width:340,height:430}){
  const ctx={window:{L,matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>frames.push(fn),setTimeout:()=>1,clearTimeout(){}},L,document:d,DEFAULT_CENTER:{lat:40.4,lng:49.8},DEFAULT_ZOOM:12,SCRIPT_CONFIG:{},createHomeBasemapLayer:()=>events({addTo(){}}),hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildDynamicMarkerSvg:()=>'',renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),hasActiveFilters:()=>false,businessCount:points=>points.reduce((sum,p)=>sum+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){if(!(p.members||[p]).some(m=>m.id===selected))selected=(p.members||[p])[0].id;},getSelectedMemberId:()=>selected,selectMember(id){selected=id;},clearSelection(){selected=null;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
  ctx.CustomEvent = dom.window.CustomEvent;
  vm.createContext(ctx);
+ vm.runInContext(phoneStyles, ctx);
  vm.runInContext(source.slice(source.indexOf('  function announceHomeMap('), source.indexOf('  function mountGoogleMap(')), ctx);
  vm.runInContext(source.slice(source.indexOf('  function mountLeafletMap('), source.indexOf('  function safeHomeMapUrl(')), ctx);
  const state={mapEl:d.getElementById('map'),mapNoteEl:d.getElementById('note'),places:initial};Object.defineProperties(state.mapEl,{clientWidth:{value:size.width},clientHeight:{value:size.height}});assert.equal(ctx.mountLeafletMap(state),true);
@@ -488,6 +490,7 @@ function googleLifecycle(initial=[point(1),point(2)]){
  ctx.window.kidsMapCreateGoogleMarker=()=>{const marker=events({setMap(){}});markers.push(marker);return marker;};
  ctx.CustomEvent = dom.window.CustomEvent;
  vm.createContext(ctx);
+ vm.runInContext(phoneStyles, ctx);
  vm.runInContext(source.slice(source.indexOf('  function showLiveMap('), source.indexOf('  // ── Coordinate helpers')), ctx);
  const state={mapEl:d.getElementById('map'),mapNoteEl:d.getElementById('note'),places:initial};ctx.mountGoogleMap(state);timers.splice(0).forEach(fn=>fn());
  return{ctx,state,map,popup,viewports,select(id){ctx.activeMapFocusHandler(id);map.fire('idle');reveals.splice(0).forEach(fn=>fn());},close(){dom.window.close();}};

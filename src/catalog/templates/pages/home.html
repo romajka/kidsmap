@@ -1,6 +1,10 @@
 {% extends "base_with_place_cards.html" %}
 {% load i18n static catalog_i18n %}
 
+{% block phone_reveal_styles %}{% if map_places or home_rail_places %}
+  <template id="home-phone-styles">{{ block.super }}</template>
+  {% if home_rail_places %}<noscript>{{ block.super }}</noscript>{% endif %}
+{% endif %}{% endblock %}
 {% block place_card_refinements %}{% if home_rail_places %}
   <template id="home-rail-card-refinements">{{ block.super }}</template>
   <noscript>{{ block.super }}</noscript>
@@ -62,12 +66,8 @@
   {% else %}
     {% static 'css/pages/home_specialists.css' as home_specialist_css %}
   {% endif %}
-  {% if map_places %}
-    <template id="home-specialist-styles"><link rel="stylesheet" href="{{ home_specialist_css }}"></template>
-    <noscript><link rel="stylesheet" href="{{ home_specialist_css }}"></noscript>
-  {% else %}
-    <link rel="stylesheet" href="{{ home_specialist_css }}">
-  {% endif %}
+  <template id="home-specialist-styles"><link rel="stylesheet" href="{{ home_specialist_css }}"></template>
+  <noscript><link rel="stylesheet" href="{{ home_specialist_css }}"></noscript>
 {% endif %}
 <link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}" />
@@ -97,13 +97,9 @@
 {% else %}
   {% static 'css/pages/home_sections.css' as home_section_css %}
 {% endif %}
-{% if map_places %}
-  <template id="home-section-styles"><link rel="stylesheet" href="{{ home_section_css }}"></template>
-  <noscript><link rel="stylesheet" href="{{ home_section_css }}"></noscript>
-  <template id="home-map-provider-styles"></template>
-{% else %}
-  <link rel="stylesheet" href="{{ home_section_css }}">
-{% endif %}
+<template id="home-section-styles"><link rel="stylesheet" href="{{ home_section_css }}"></template>
+<noscript><link rel="stylesheet" href="{{ home_section_css }}"></noscript>
+{% if map_places %}<template id="home-map-provider-styles"></template>{% endif %}
 <template id="home-scene-layout-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}"></noscript>
 <template data-scripts-near="#how-it-works, #add-place" data-section-styles="#home-scene-layout-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_details.css' %}"></template>
@@ -784,12 +780,13 @@
 
 {% block extra_body %}
 {% if hero_topics %}<template data-scripts-near="[data-km-rot]"><script src="{% static 'js/home_hero_rotator.js' %}" defer></script></template>{% endif %}
-{% if home_specialists.mode == 'featured' or home_specialists and map_places %}
+{% if home_specialists %}
 <template data-scripts-near=".home-specialists" data-section-styles="#home-specialist-styles">
   {% if home_specialists.mode == 'featured' %}<script src="{% static 'js/home_specialists.js' %}" defer></script>{% endif %}
 </template>
 {% endif %}
 {% if home_rail_places %}
+<template data-scripts-near="[data-places-rail]" data-section-styles="#home-phone-styles"></template>
 <template data-scripts-near="[data-places-rail]" data-section-styles="#home-rail-card-refinements, #home-rail-card-styles">
   <script src="{% static 'js/home_places_rail.js' %}" defer></script>
 </template>
@@ -800,9 +797,7 @@
 {% if upcoming_events %}
 <template data-scripts-near="[data-km-timer], [data-km-home-afisha]" data-section-script="#home-event-timer-script"></template>
 {% endif %}
-{% if map_places %}
 <template data-scripts-near="#how-it-works, #add-place, #faq" data-section-styles="#home-section-styles"></template>
-{% endif %}
 {% if upcoming_events %}
 <template data-scripts-near="[data-km-home-afisha]" data-section-styles="#home-event-controls-styles, #home-afisha-card-styles, #home-section-styles">
   <script src="{% static 'js/home_afisha.js' %}" defer></script>

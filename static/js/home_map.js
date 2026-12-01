@@ -185,6 +185,10 @@
     return "";
   }
 
+  function loadHomeMapPhoneStyles() {
+    window.KidsMapLoadDeferredStyle?.(document.getElementById("home-phone-styles"));
+  }
+
   function renderPopupContent(point, detailsLabel, ageLabels) {
     return '<div class="home-map-popup-members">' +
       pointMembers(point).map(place => renderMemberPopup(place, detailsLabel, ageLabels)).join("") + "</div>";
@@ -1195,6 +1199,7 @@
       selectedMarker = null;
     }
     function openPlace(place, marker) {
+      loadHomeMapPhoneStyles();
       homeExplorer?.selectPoint(place);
       motion.cancel();
       choice.close(false);
@@ -1706,6 +1711,7 @@
 
       marker.on("click", function () { homeExplorer?.selectPoint(place); });
       marker.on("popupopen", function () {
+        loadHomeMapPhoneStyles();
         popupSelected = true;
         setHomeLeafletMarkerSelected(marker, true);
         homeExplorer?.selectPoint(place);
@@ -2350,6 +2356,7 @@
       loadStarted = true;
       mapObserver?.disconnect();
 
+      loadHomeMapPhoneStyles();
       const {providerCss} = SCRIPT_CONFIG;
       mapStylesReady = Promise.all([
         loadOverlayStyles(),

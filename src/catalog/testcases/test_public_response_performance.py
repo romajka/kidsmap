@@ -676,8 +676,18 @@ class PublicResponsePerformanceTests(TestCase):
             events_section_enabled=True, specialists_section_enabled=True,
         )
         self.client.force_login(get_user_model().objects.create_user(username="phone-styles"))
+        home = self.client.get(reverse("home"))
+        link = f'<link rel="stylesheet" href="{stylesheet.decode()}">'
+        self.assertContains(home, 'data-places-rail')
+        self.assertContains(home, f'<template id="home-phone-styles">{link}</template>')
+        self.assertContains(home, f"<noscript>{link}</noscript>")
+        self.assertContains(home, stylesheet.decode(), count=2)
+        self.assertContains(home, script, count=1)
+        self.assertContains(
+            home, 'data-scripts-near="[data-places-rail]" '
+            'data-section-styles="#home-phone-styles"',
+        )
         for url, expected in (
-            (reverse("home"), stylesheet),
             (reverse("place_list"), stylesheet),
             (self.place.get_absolute_url(), detail_stylesheet),
             (reverse("account_favorites"), stylesheet),
