@@ -429,11 +429,16 @@ class PublicResponsePerformanceTests(TestCase):
                     self.assertNotContains(response, stylesheet)
 
     def test_catalog_suggestion_styles_are_scoped_to_home_and_catalog_pages(self):
-        stylesheet = "/static/css/components/km_search.css"
-        for name, styles in (("home", SHARED_FILTER_STYLES), ("place_list", CATALOG_FILTER_STYLES)):
+        home = "/static/css/pages/home_search_suggestions.css"
+        catalog = "/static/css/pages/catalog_search_suggestions.css"
+        for name, styles, stylesheet, other in (
+            ("home", SHARED_FILTER_STYLES, home, catalog),
+            ("place_list", CATALOG_FILTER_STYLES, catalog, home),
+        ):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, stylesheet, count=1)
+                self.assertNotContains(response, other)
                 html = response.content.decode(response.charset)
                 self.assertIn(
                     f'<template data-search-suggestion-styles><link rel="stylesheet" href="{stylesheet}"></template>',
@@ -444,7 +449,23 @@ class PublicResponsePerformanceTests(TestCase):
 
         for url in (reverse("place_new"), self.place.get_absolute_url(), reverse("faq_page"), reverse("account_login")):
             with self.subTest(url=url):
-                self.assertNotContains(self.client.get(url), stylesheet)
+                response = self.client.get(url)
+                self.assertNotContains(response, home)
+                self.assertNotContains(response, catalog)
+
+        for asset in ("home_redesign.css", "home_layout.css", "catalog_places.css"):
+            css = Path(finders.find(f"css/pages/{asset}")).read_text(encoding="utf-8")
+            self.assertNotIn(".home-search-autocomplete", css)
+            self.assertNotIn(".catalog-search-dropdown", css)
+        for stylesheet, selector, unrelated in (
+            (home, ".hs-ac-item", ".kms-tile"),
+            (catalog, ".kms-tile", ".hs-ac-item"),
+        ):
+            css = Path(finders.find(stylesheet.removeprefix("/static/"))).read_text(encoding="utf-8")
+            self.assertIn(selector, css)
+            self.assertNotIn(unrelated, css)
+            self.assertIn("@keyframes kms-pop", css)
+            self.assertIn("@keyframes kms-in", css)
 
     def test_phone_reveal_assets_are_scoped_to_contact_controls(self):
         stylesheet = b"/static/css/components/phone_reveal.css"

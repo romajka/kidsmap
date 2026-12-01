@@ -10,6 +10,7 @@ AFISHA_CARD_VARIANTS = "pages/afisha_card_variants.css"
 FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
 FILTER_RANGE_STYLES = "components/km_range_controls.css"
 INTERACTIVE_MAP_STYLES = ("components/leaflet_public_markers.css", "components/google_maps.css")
+SUGGESTION_MOTION = "components/search_suggestion_motion.css"
 SPECIALIST_BASE = "pages/specialists_base.css"
 SPECIALIST_DISCOVERY = "pages/specialist_discovery.css"
 SPECIALIST_TOKENS = "components/specialist_visual_tokens.css"
@@ -34,6 +35,8 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/components/phone_reveal_detail.css": ("components/phone_reveal.css", "components/place_contact_controls.css"),
         "css/components/public_interactive_maps.css": INTERACTIVE_MAP_STYLES,
         "css/pages/catalog_map.css": ("pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES),
+        "css/pages/catalog_search_suggestions.css": (SUGGESTION_MOTION, "pages/catalog_suggestions.css"),
+        "css/pages/home_search_suggestions.css": (SUGGESTION_MOTION, "pages/home_suggestions.css"),
         "css/pages/public_review_lists.css": ("pages/legacy_reviews.css", "pages/review_list_layout.css"),
         "css/pages/afisha_home.css": (*AFISHA_BASE_STYLES, AFISHA_CARD_VARIANTS),
         "css/pages/afisha.css": (

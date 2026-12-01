@@ -2,7 +2,7 @@
 {% load i18n static catalog_i18n %}
 
 {% block filter_control_styles %}{% if map_places %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% else %}{{ block.super }}{% endif %}{% endblock %}
-{% block catalog_search_styles %}{% if map_places %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/components/km_search.css' %}"></template>{% endif %}{% endblock %}
+{% block catalog_search_styles %}{% if map_places %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/pages/home_search_suggestions.css' %}"></template>{% endif %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}

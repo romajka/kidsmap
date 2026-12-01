@@ -3278,55 +3278,6 @@ body.page-place_list.filters-drawer-open [data-filters-drawer] {
   box-shadow: 0 6px 16px rgba(31, 138, 76, 0.38);
 }
 
-/* Autocomplete Floating Dropdown */
-.catalog-search-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  width: 100%;
-  background: var(--km-color-surface);
-  border: 1px solid rgba(203, 213, 225, 0.85);
-  border-radius: var(--radius-lg, 16px);
-  box-shadow: 0 20px 48px -10px rgba(31, 41, 51, 0.18), 0 4px 14px rgba(31, 41, 51, 0.06);
-  max-height: 480px;
-  overflow-y: auto;
-  z-index: 9999 !important;
-  padding: 12px;
-  scrollbar-width: thin;
-  scrollbar-color: #cad7ce transparent;
-  animation: searchDropdownSlideDown 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (min-width: 761px) {
-  .catalog-hero-search-wrap .catalog-search-dropdown {
-    width: 100%;
-    max-width: 100%;
-  }
-}
-
-@keyframes searchDropdownSlideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.catalog-search-dropdown::-webkit-scrollbar {
-  width: 6px;
-}
-.catalog-search-dropdown::-webkit-scrollbar-thumb {
-  background: #cad7ce;
-  border-radius: var(--radius-pill, 999px);
-}
-
-.catalog-search-dropdown[hidden] {
-  display: none !important;
-}
-
 /* Dropdown Sections */
 
 
@@ -4606,19 +4557,4 @@ body.page-place_list.filters-drawer-open [data-filters-drawer] {
 /* Desktop filters apply on change. */
 @media (min-width: 821px) {
   .page-place_list .catalog-layout .filters-catalog.is-live-filters .km-btn-apply { display: none !important; } /* beats catalog_polish.css !important */
-}
-
-/* Photo suggestions: a scrollable tile grid with a persistent results button. */
-.catalog-search-dropdown {
-  box-sizing: border-box; display: flex; flex-direction: column; padding: 0;
-  max-height: min(400px, 55dvh, var(--suggestions-available-height, 400px)); overflow: hidden;
-}
-.catalog-search-dropdown .search-card-thumb[hidden] { display: none; }
-.catalog-hero-search-wrap:has(.catalog-search-dropdown:not([hidden])),
-.mobile-catalog-controls:has(.catalog-search-dropdown:not([hidden])) { position: relative; z-index: 100; }
-@media (max-width: 767px) {
-  .catalog-search-dropdown { max-height: min(340px, 44dvh, var(--suggestions-available-height, 340px)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .catalog-search-dropdown, .catalog-search-dropdown .search-card-item { animation: none; transition: none; }
 }
