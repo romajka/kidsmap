@@ -41,7 +41,7 @@ class Site10RetiredPageRecoveryTests(TestCase):
         for lang in ('az','ru','en'):
             for url in self.pages(lang)[0]:
                 with self.subTest(lang=lang,url=url):
-                    r=self.client.get(url);self.assertEqual(r.status_code,410);p=StatusParser();p.feed(r.content.decode());self.assertEqual(p.robots,{'robots':'noindex, follow','googlebot':'noindex, follow'})
+                    r=self.client.get(url);self.assertEqual(r.status_code,410);p=StatusParser();p.feed(r.content.decode());self.assertEqual(p.robots,{'robots':'noindex, follow'})
     def test_recovery_destinations_are_available_and_do_not_retire_permanent_catalog(self):
         _,home,catalog=self.pages('en')
         for url in (home,catalog):self.assertEqual(self.client.get(url).status_code,200)

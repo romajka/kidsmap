@@ -67,19 +67,22 @@ class PublicSearchMarkupTests(SimpleTestCase):
         return {'request': request, 'language': lang, 'hero_title': 'Test title', 'hero_subtitle': 'Test subtitle',
                 'specialist_price_max': 500, 'hero_search_label': 'Search', 'hero_cta_text': 'Find', 'selected': dict.fromkeys(['q','age','age_from','age_to','price_from','price_to','specialization','subject','format','region','district','metro','sort','language','min_rating'], '')}
 
-    def test_home_has_one_search_before_companion_with_and_without_map(self):
+    def test_home_search_belongs_to_map_and_companion_stays_in_hero(self):
         for lang in ['az', 'ru', 'en']:
             for places in [[], [{'id': 1, 'name': 'QA place', 'lat': 40.4, 'lng': 49.85}]]:
                 with self.subTest(lang=lang, populated=bool(places)), override(lang):
                     context = self.context(lang)
                     context['map_places'] = places
                     html = render_to_string('pages/home.html', context)
-                    self.assertEqual(html.count('id="home-hero-search-input"'), 1)
+                    self.assertEqual(html.count('id="home-hero-search-input"'), int(bool(places)))
                     parser = SearchAndCompanionParser()
                     parser.feed(html)
                     parser.close()
-                    self.assertEqual(parser.elements.count('search'), 1)
-                    self.assertLess(parser.elements.index('search'), parser.elements.index('companion'))
+                    self.assertEqual(parser.elements.count('search'), int(bool(places)))
+                    self.assertIn('companion', parser.elements)
+                    if places:
+                        self.assertLess(parser.elements.index('companion'), parser.elements.index('search'))
+                        self.assertLess(html.index('id="home-map-section"'), html.index('data-home-map-filter-form'))
                     self.assertEqual('id="home-map-section"' in html, bool(places))
 
     def test_empty_catalog_class_uses_filtered_results(self):

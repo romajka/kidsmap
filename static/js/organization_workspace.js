@@ -18,8 +18,6 @@
       listFailed: "Dəvət siyahısını yeniləmək mümkün olmadı. Yenidən cəhd edin.",
       showing: 'Göstərilir',
       from: '/',
-      prev: '← Əvvəlki',
-      next: 'Növbəti →',
       noBranchesFound: 'Axtarışa uyğun filial tapılmadı'
     },
     ru: {
@@ -39,8 +37,6 @@
       listFailed: "Не удалось обновить список приглашений. Попробуйте ещё раз.",
       showing: 'Показано',
       from: 'из',
-      prev: '← Предыдущая',
-      next: 'Следующая →',
       noBranchesFound: 'Филиалов по вашему запросу не найдено'
     },
     en: {
@@ -60,13 +56,11 @@
       listFailed: "Could not refresh the invitation list. Try again.",
       showing: 'Showing',
       from: 'of',
-      prev: '← Previous',
-      next: 'Next →',
       noBranchesFound: 'No branches match your search'
     }
   }[lang] || {
     browser: 'Draft saved', saving: 'Saving…', saved: 'Saved', conflict: 'Conflict', failed: 'Save failed', invited: 'Invited', inviteFailed: 'Invite failed',
-    showing: 'Showing', from: 'of', prev: '← Prev', next: 'Next →', noBranchesFound: 'No branches found'
+    showing: 'Showing', from: 'of', noBranchesFound: 'No branches found'
   };
 
   // Progressive enhancement: all content remains accessible without JS.
@@ -512,6 +506,9 @@
   const branchList = document.querySelector('[data-branch-list]');
   const branchSearch = document.querySelector('[data-branch-search]');
   const paginationBox = document.querySelector('[data-branch-pagination]');
+  const pageNumbers = paginationBox?.querySelector('[data-branch-page-numbers]');
+  const previousPage = paginationBox?.querySelector('[data-page-control="prev"]');
+  const nextPage = paginationBox?.querySelector('[data-page-control="next"]');
   const countLabel = document.querySelector('[data-branch-count-label]');
 
   if (branchList) {
@@ -553,67 +550,58 @@
         }
       }
 
-      // Render pagination buttons
       if (!paginationBox) return;
-      if (totalPages <= 1) {
-        paginationBox.innerHTML = '';
-        paginationBox.style.display = 'none';
-        return;
+      paginationBox.hidden = totalPages <= 1;
+      if (paginationBox.hidden) return;
+
+      previousPage.disabled = currentPage === 1;
+      nextPage.disabled = currentPage === totalPages;
+      pageNumbers.replaceChildren();
+
+      // Match the catalog window of two neighbors and one page at each end.
+      const showAll = totalPages <= 6;
+      const first = !showAll && currentPage > 5 ? currentPage - 2 : 1;
+      const last = !showAll && currentPage < totalPages - 4 ? currentPage + 2 : totalPages;
+      const range = [];
+      if (first > 1) range.push(1, '…');
+      for (let page = first; page <= last; page++) range.push(page);
+      if (last < totalPages) range.push('…', totalPages);
+
+      for (const number of range) {
+        if (number === '…') {
+          const gap = document.createElement('span');
+          gap.className = 'catalog-pag-dots';
+          gap.setAttribute('aria-hidden', 'true');
+          gap.textContent = number;
+          pageNumbers.appendChild(gap);
+          continue;
+        }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'catalog-pag-num';
+        button.dataset.pageControl = String(number);
+        if (number === currentPage) button.setAttribute('aria-current', 'page');
+        button.textContent = String(number);
+        pageNumbers.appendChild(button);
       }
 
-      paginationBox.style.display = 'flex';
-      paginationBox.innerHTML = '';
-
-      // Prev button
-      const prevBtn = document.createElement('button');
-      prevBtn.type = 'button';
-      prevBtn.dataset.pageControl = 'prev';
-      prevBtn.className = 'org-pagination__btn';
-      prevBtn.textContent = copy.prev;
-      prevBtn.disabled = currentPage === 1;
-      prevBtn.addEventListener('click', () => {
-        currentPage--;
-        renderPage();
-        branchList.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-      paginationBox.appendChild(prevBtn);
-
-      // Page numbers
-      for (let p = 1; p <= totalPages; p++) {
-        const pageBtn = document.createElement('button');
-        pageBtn.type = 'button';
-        pageBtn.dataset.pageControl = String(p);
-        if (p === currentPage) pageBtn.setAttribute('aria-current', 'page');
-        pageBtn.className = 'org-pagination__btn' + (p === currentPage ? ' is-active' : '');
-        pageBtn.textContent = String(p);
-        pageBtn.addEventListener('click', () => {
-          currentPage = p;
-          renderPage();
-          branchList.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-        paginationBox.appendChild(pageBtn);
-      }
-
-      // Next button
-      const nextBtn = document.createElement('button');
-      nextBtn.type = 'button';
-      nextBtn.dataset.pageControl = 'next';
-      nextBtn.className = 'org-pagination__btn';
-      nextBtn.textContent = copy.next;
-      nextBtn.disabled = currentPage === totalPages;
-      nextBtn.addEventListener('click', () => {
-        currentPage++;
-        renderPage();
-        branchList.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-      paginationBox.appendChild(nextBtn);
       if (focusedControl) {
-        const controls = Array.from(paginationBox.querySelectorAll('button'));
-        const replacement = controls.find(btn => btn.dataset.pageControl === focusedControl && !btn.disabled)
-          || controls.find(btn => btn.dataset.pageControl === String(currentPage));
+        const replacement = paginationBox.querySelector(`[data-page-control="${focusedControl}"]:enabled`)
+          || pageNumbers.querySelector('[aria-current="page"]');
         replacement?.focus({preventScroll: true});
       }
     }
+
+    paginationBox?.addEventListener('click', event => {
+      const button = event.target.closest('button[data-page-control]');
+      if (!button || button.disabled) return;
+      const { pageControl } = button.dataset;
+      if (pageControl === 'prev') currentPage--;
+      else if (pageControl === 'next') currentPage++;
+      else currentPage = Number(pageControl);
+      renderPage();
+      branchList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     if (branchSearch) {
       branchSearch.addEventListener('input', () => {

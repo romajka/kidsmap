@@ -2,7 +2,6 @@
 {% load i18n static %}
 {% block title %}{% if CURRENT_LANGUAGE == "az" %}Sənədlərin təsdiqi{% elif CURRENT_LANGUAGE == "en" %}Confirm account documents{% else %}Подтверждение документов{% endif %} | KidsMap{% endblock %}
 {% block robots_meta %}noindex, nofollow{% endblock %}
-{% block googlebot_meta %}noindex, nofollow{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/components/legal_consent.css' %}">{% endblock %}
 
 {% block content %}

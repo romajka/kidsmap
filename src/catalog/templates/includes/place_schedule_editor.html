@@ -10,6 +10,7 @@
     data-closed-label="{% if CURRENT_LANGUAGE == 'az' %}Bağlıdır{% elif CURRENT_LANGUAGE == 'en' %}Closed{% else %}{% trans 'Закрыто' %}{% endif %}"
     data-unknown-label="{% if CURRENT_LANGUAGE == 'az' %}Məlum deyil{% elif CURRENT_LANGUAGE == 'en' %}Unknown{% else %}Неизвестно{% endif %}"
     data-day-off-label="{% if CURRENT_LANGUAGE == 'az' %}İstirahət günü{% elif CURRENT_LANGUAGE == 'en' %}Day off{% else %}{% trans 'Выходной' %}{% endif %}"
+    data-mark-day-off-label="{% if CURRENT_LANGUAGE == 'az' %}Bağlı kimi qeyd et{% elif CURRENT_LANGUAGE == 'en' %}Mark closed{% else %}Отметить выходным{% endif %}"
     data-all-day-label="{% if CURRENT_LANGUAGE == 'az' %}24 saat açıqdır{% elif CURRENT_LANGUAGE == 'en' %}Open 24 hours{% else %}{% trans 'Круглосуточно' %}{% endif %}"
     data-add-interval-label="{% if CURRENT_LANGUAGE == 'az' %}+ Interval{% elif CURRENT_LANGUAGE == 'en' %}+ Interval{% else %}{% trans '+ Интервал' %}{% endif %}"
     data-remove-label="{% if CURRENT_LANGUAGE == 'az' %}Sil{% elif CURRENT_LANGUAGE == 'en' %}Remove{% else %}{% trans 'Удалить' %}{% endif %}"
@@ -127,7 +128,7 @@
         {% for day in form.schedule_editor_days %}
           <div id="{{ editor_id }}-row-{{ day.weekday }}" class="km-schedule-editor__row{% if day.errors %} has-errors{% endif %}{% if day.is_closed %} is-closed-row{% else %} is-open-row{% endif %}" data-km-schedule-row="{{ day.weekday }}">
             <div class="km-schedule-editor__day">
-              <span class="km-day-name">
+              <span class="km-day-name" id="{{ editor_id }}-weekday-{{ day.weekday }}">
                 {% if day.weekday == 'mon' %}{% if CURRENT_LANGUAGE == 'az' %}Bazar ertəsi{% elif CURRENT_LANGUAGE == 'en' %}Monday{% else %}{% trans "Понедельник" %}{% endif %}
                 {% elif day.weekday == 'tue' %}{% if CURRENT_LANGUAGE == 'az' %}Çərşənbə axşamı{% elif CURRENT_LANGUAGE == 'en' %}Tuesday{% else %}{% trans "Вторник" %}{% endif %}
                 {% elif day.weekday == 'wed' %}{% if CURRENT_LANGUAGE == 'az' %}Çərşənbə{% elif CURRENT_LANGUAGE == 'en' %}Wednesday{% else %}{% trans "Среда" %}{% endif %}
@@ -169,6 +170,9 @@
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     <span>{% if CURRENT_LANGUAGE == 'az' %}Saatları təyin et{% elif CURRENT_LANGUAGE == 'en' %}Set hours{% else %}{% trans "Указать часы" %}{% endif %}</span>
                   </button>
+                  {% if day.is_unknown %}
+                    <button type="button" class="km-schedule-editor__quick-open-btn" data-km-schedule-close-day="{{ day.weekday }}" aria-describedby="{{ editor_id }}-weekday-{{ day.weekday }}">{% if CURRENT_LANGUAGE == 'az' %}Bağlı kimi qeyd et{% elif CURRENT_LANGUAGE == 'en' %}Mark closed{% else %}Отметить выходным{% endif %}</button>
+                  {% endif %}
                 </div>
               {% elif day.is_24_hours %}
                 <span class="km-schedule-editor__state-copy km-schedule-editor__state-copy--active">

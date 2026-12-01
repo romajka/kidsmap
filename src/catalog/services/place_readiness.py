@@ -46,6 +46,7 @@ class PlaceReadinessData:
     subcategory_category_code: str = ""
     subcategory_code: str = ""
     district: str = ""
+    location_problem: str = ""
     address: str = ""
     lat: float | None = None
     lng: float | None = None
@@ -64,6 +65,7 @@ class PlaceReadinessData:
     other_contact: str = ""
     schedule_mode: str = "regular"
     schedule_has_structured: bool = False
+    schedule_is_partial: bool = False
     schedule_text: str = ""
     has_main_photo: bool = False
     has_cover_photo_only: bool = False
@@ -201,8 +203,46 @@ def _check_subcategory(data: PlaceReadinessData):
     return None
 
 
+def _location_problem(place, lat, lng, district, *, resolution=None, override=None):
+    from catalog.services.district_geometry import resolve_location
+    from catalog.services.locations import normalize_to_key
+    from catalog.services.location_assignment import (
+        OUTSIDE_COUNTRY_MESSAGE,
+        UNRESOLVED_MESSAGE,
+        current_location_override,
+    )
+
+    if resolution is None:
+        if lat is None or lng is None:
+            return ''
+        resolution = resolve_location(lat, lng)
+    if resolution.status == 'outside_country':
+        return str(OUTSIDE_COUNTRY_MESSAGE)
+    if resolution.status == 'invalid_coordinates':
+        return ''
+    if override is True:
+        return ''
+    if isinstance(override, dict) and resolution.dataset_version:
+        if (override.get('lat'), override.get('lng'), override.get('district')) == (lat, lng, district):
+            return ''
+    if place and (lat, lng) == (place.lat, place.lng):
+        saved_override = current_location_override(place, resolution)
+        if saved_override and saved_override.district == district:
+            return ''
+    if resolution.status != 'resolved':
+        return str(UNRESOLVED_MESSAGE)
+    if district and normalize_to_key(district) != resolution.place_district:
+        return str(_("Город не соответствует выбранной точке на карте."))
+    return ''
+
+
 def _check_region(data: PlaceReadinessData):
-    if not _text(data.district):
+    from catalog.services.locations import AZERBAIJAN_REGIONS_MAP, BAKU_DISTRICTS_MAP, normalize_to_key
+
+    if data.location_problem:
+        return ("missing_region", data.location_problem)
+    district = normalize_to_key(data.district)
+    if district == 'baku' or (district not in AZERBAIJAN_REGIONS_MAP and district not in BAKU_DISTRICTS_MAP):
         return ("missing_region", _("Выберите город или регион, а для Баку — район."))
     return None
 
@@ -288,6 +328,8 @@ def _check_schedule(data: PlaceReadinessData):
     # the mode is the answer — an upcoming event is not required.
     if data.schedule_mode != "regular":
         return None
+    if data.schedule_is_partial:
+        return ("partial_schedule", _("Укажите часы работы или явно отметьте выходной для каждого дня недели."))
     if data.schedule_has_structured:
         return None
     if data.schedule_text:
@@ -355,8 +397,8 @@ PLACE_READINESS_REQUIREMENTS: tuple[ReadinessRequirement, ...] = (
         code="region",
         label=_("Район / регион"),
         section=SECTION_LOCATION,
-        field="district",
-        anchor="id_district",
+        field="region",
+        anchor="id_region",
         check=_check_region,
         client_check="region",
     ),
@@ -514,14 +556,6 @@ def _has_legacy_price(place_or_instance) -> bool:
     )
 
 
-def _place_schedule_is_structured(place) -> bool:
-    if getattr(place, "pk", None) is None:
-        return False
-    from catalog.services.place_schedule import is_meaningful_schedule, serialize_place_schedule
-
-    return is_meaningful_schedule(serialize_place_schedule(place))
-
-
 def readiness_data_from_place(place) -> PlaceReadinessData:
     """Build a snapshot from a stored (or fully populated) ``Place``."""
 
@@ -531,7 +565,9 @@ def readiness_data_from_place(place) -> PlaceReadinessData:
         subcategory_category_code = getattr(subcategory.category, "code", "") or ""
 
     schedule_text = (getattr(place, "schedule", "") or "").strip()
-    has_structured = _place_schedule_is_structured(place)
+    from catalog.services.place_schedule import is_complete_week, is_meaningful_schedule, serialize_place_schedule
+    schedule_days = serialize_place_schedule(place)
+    complete_week = is_complete_week(schedule_days)
     from catalog.services.content_quality import _place_has_pricing_plan_price
 
     photo = getattr(place, "photo", None)
@@ -550,6 +586,8 @@ def readiness_data_from_place(place) -> PlaceReadinessData:
         subcategory_category_code=subcategory_category_code,
         subcategory_code=getattr(subcategory, "code", "") or "",
         district=getattr(place, "district", "") or "",
+        location_problem=_location_problem(place, getattr(place, "lat", None), getattr(place, "lng", None),
+                                           getattr(place, "district", "") or ""),
         address=getattr(place, "address", "") or "",
         lat=getattr(place, "lat", None),
         lng=getattr(place, "lng", None),
@@ -563,7 +601,8 @@ def readiness_data_from_place(place) -> PlaceReadinessData:
         phone1=getattr(place, "phone1", "") or "",
         other_contact=effective_contact(place),
         schedule_mode=getattr(place, "schedule_mode", "regular") or "regular",
-        schedule_has_structured=has_structured,
+        schedule_has_structured=complete_week and is_meaningful_schedule(schedule_days),
+        schedule_is_partial=bool(schedule_days) and not complete_week,
         schedule_text=schedule_text,
         has_main_photo=bool(photo) or bool(cover_photo),
         has_cover_photo_only=bool(cover_photo) and not bool(photo),
@@ -690,13 +729,26 @@ def readiness_data_from_form(form, instance=None) -> PlaceReadinessData:
     schedule_days = getattr(form, "cleaned_schedule_days", None)
     if schedule_days is None:
         schedule_days = []
-    from catalog.services.place_schedule import is_meaningful_schedule
+    from catalog.services.place_schedule import is_complete_week, is_meaningful_schedule
 
     schedule_text = text("schedule")
-    schedule_has_structured = is_meaningful_schedule(schedule_days)
+    complete_week = is_complete_week(schedule_days)
 
     photo = _form_value(form, cleaned, "photo", instance)
     cover_photo = _form_value(form, cleaned, "cover_photo", instance)
+    district = text("district")
+    lat = _coerce_coordinate(_form_value(form, cleaned, "lat", instance))
+    lng = _coerce_coordinate(_form_value(form, cleaned, "lng", instance))
+    errors = getattr(form, "_errors", None) or {}
+    location_problem = _location_problem(
+        instance, lat, lng, district, resolution=getattr(form, "location_resolution", None),
+        override=getattr(form, "location_override_valid", False) or cleaned.get("location_override"),
+    )
+    if not location_problem:
+        for field in ("region", "district"):
+            if field in errors:
+                location_problem = str(errors[field][0])
+                break
 
     return PlaceReadinessData(
         name_az=text("name_az"),
@@ -709,10 +761,11 @@ def readiness_data_from_form(form, instance=None) -> PlaceReadinessData:
         subcategory_id=getattr(subcategory, "pk", None),
         subcategory_category_code=subcategory_category_code,
         subcategory_code=getattr(subcategory, "code", "") or "",
-        district=text("district"),
+        district=district,
+        location_problem=location_problem,
         address=text("address"),
-        lat=_coerce_coordinate(_form_value(form, cleaned, "lat", instance)),
-        lng=_coerce_coordinate(_form_value(form, cleaned, "lng", instance)),
+        lat=lat,
+        lng=lng,
         age_from=_coerce_int(_form_value(form, cleaned, "age_from", instance)),
         age_to=_coerce_int(_form_value(form, cleaned, "age_to", instance)),
         age_open_ended=bool(_form_value(form, cleaned, "age_open_ended", instance)),
@@ -725,7 +778,8 @@ def readiness_data_from_form(form, instance=None) -> PlaceReadinessData:
         phone1=text("phone1"),
         other_contact=" ".join(filter(None, [text("phone2"),text("phone3"),text("website"), text("whatsapp_number") if text("whatsapp_mode") == 'separate' else '', inherited_contact_for_form(form, instance)])),
         schedule_mode=schedule_mode,
-        schedule_has_structured=schedule_has_structured,
+        schedule_has_structured=complete_week and is_meaningful_schedule(schedule_days),
+        schedule_is_partial=bool(schedule_days) and not complete_week,
         schedule_text=schedule_text,
         has_main_photo=bool(photo) or bool(cover_photo),
         has_cover_photo_only=bool(cover_photo) and not bool(photo),

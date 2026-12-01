@@ -20,9 +20,11 @@ Version 1 exports direct place tariffs. `?pricing_schema_version=2` additionally
 
 ## Schedule, contacts and media
 
-Structured `schedule_days` describes the full week (`mon` through `sun`) with closed/24-hour flags and non-overlapping time intervals. `schedule` is the historical text fallback. Preserve it when the exact structured week is unknown. Modes are supplied by the backend, including by-appointment, variable, event-based and always-open schedules. Do not turn unknown days into closed days.
+Structured `schedule_days` supports a partial week in drafts. Omitted days are unknown. Mark a confirmed day off with `is_closed: true`. Publishing regular hours requires all seven days and at least one open day. Use 24-hour flags or non-overlapping time intervals for open days. `schedule` is the historical text fallback. Preserve it when the exact structured week is unknown. Other modes cover by-appointment, variable, event-based and always-open schedules.
 
 Phone slots are `phone1` through `phone3`, with `phone_country`; WhatsApp uses `same`, `separate` or `none`, with an optional separate number. Unknown WhatsApp mode is `null`, not an invented claim. Named `public_links` allow at most five HTTP(S) links.
+
+Keep descriptions in plain text for families. Set the official website and Instagram in their contact fields. Add direct booking, ticket or menu pages as named `public_links`. Keep research links in `editor_review.sources` and the working report.
 
 Photos are uploaded through the editor. JSON does not fetch remote photo URLs, replace binaries, or restore a gallery. `editor_review.media_to_upload` is a human task list. A successful JSON round trip does not establish a photo export/import round trip. Unknown fields must be disclosed to the user, never presented as saved data.
 

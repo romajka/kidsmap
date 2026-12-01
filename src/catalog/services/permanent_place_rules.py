@@ -91,7 +91,7 @@ def submission_readiness(form):
     """Present the existing server verdict; do not validate or save the form."""
     from catalog.services.place_readiness import evaluate_form_readiness
     snapshot = readiness_presentation_snapshot(form)
-    readiness = evaluate_form_readiness(snapshot, snapshot.instance)
+    readiness = getattr(form, 'place_readiness', None) or evaluate_form_readiness(snapshot, snapshot.instance)
     items = []
     for item in readiness.items:
         requirement = item.requirement

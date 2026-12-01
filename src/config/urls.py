@@ -44,7 +44,7 @@ urlpatterns = [
     path("auth/google/callback/", google_callback, name="google_callback"),
     path("api/v1/places/<slug:slug>/pricing/", place_pricing_api, name="place_pricing_api"),
     path("api/catalog/suggestions/", catalog_search_suggestions, name="catalog_search_suggestions"),
-    path("favicon.ico", RedirectView.as_view(url="/static/img/logo-mark.svg", permanent=False)),
+    path("favicon.ico", RedirectView.as_view(url="/static/img/kidsmap-icon-180.png", permanent=False)),
     path("i18n/", include("django.conf.urls.i18n")),  # set_language endpoint
     path("sitemap.xml", public_sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
     path("sitemap.xsl", sitemap_xsl, name="sitemap_xsl"),

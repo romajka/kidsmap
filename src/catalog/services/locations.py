@@ -8,6 +8,7 @@ AZERBAIJAN_REGIONS_MAP = {
     "xirdalan": {"ru": "Хырдалан", "az": "Xırdalan", "en": "Khirdalan"},
     "absheron": {"ru": "Абшерон", "az": "Abşeron", "en": "Absheron"},
     "agdjabedi": {"ru": "Агджабеди", "az": "Ağcabədi", "en": "Agdjabedi"},
+    "aghdere": {"ru": "Агдере", "az": "Ağdərə", "en": "Aghdara"},
     "agdam": {"ru": "Агдам", "az": "Ağdam", "en": "Agdam"},
     "agdash": {"ru": "Агдаш", "az": "Ağdaş", "en": "Agdash"},
     "agstafa": {"ru": "Агстафа", "az": "Ağstafa", "en": "Agstafa"},
@@ -555,7 +556,7 @@ def get_all_districts_flat_choices(language_code: str = "az") -> list[tuple[str,
 
 
 def init_location_fields(form, instance):
-    db_district = (form.initial.get("district") or (instance and getattr(instance, "district", "")) or "").strip()
+    db_district = normalize_to_key(form.initial.get("district") or getattr(instance, "district", ""))
     if db_district.startswith("baku_"):
         initial_region = "baku"
         initial_district = db_district

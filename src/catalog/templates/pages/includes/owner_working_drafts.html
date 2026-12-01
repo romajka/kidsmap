@@ -1,4 +1,4 @@
-{% load i18n %}{% get_current_language as CURRENT_LANGUAGE %}
+{% load i18n catalog_pagination %}{% get_current_language as CURRENT_LANGUAGE %}
 <div class="account-owner-places-grid" id="owner-working-drafts">
 {% csrf_token %}
 {% for draft in working_drafts %}
@@ -104,14 +104,4 @@
   </article>
 {% endfor %}
 </div>
-{% if working_drafts_page.has_other_pages %}
-<nav class="account-pagination" aria-label="{% translate 'Черновики' %}">
-  {% if working_drafts_page.has_previous %}
-    <a class="account-btn-sm" aria-label="{% translate 'Предыдущая страница' %}" href="{% querystring draft_page=working_drafts_page.previous_page_number %}#owner-working-drafts">←</a>
-  {% endif %}
-  <span class="account-pagination__info">{{ working_drafts_page.number }} / {{ working_drafts_page.paginator.num_pages }}</span>
-  {% if working_drafts_page.has_next %}
-    <a class="account-btn-sm" aria-label="{% translate 'Следующая страница' %}" href="{% querystring draft_page=working_drafts_page.next_page_number %}#owner-working-drafts">→</a>
-  {% endif %}
-</nav>
-{% endif %}
+{% catalog_pagination working_drafts_page page_key="draft_page" anchor="owner-working-drafts" labelledby="owner-drafts-heading" %}

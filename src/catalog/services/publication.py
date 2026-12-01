@@ -344,14 +344,27 @@ def _immediate(target,kind,patch,explicit):
     if not explicit:return set()
     if kind=='offering_group':return {'schedule_text'} & patch.keys()
     if kind!='place':return set()
+    schedule_keys = SCHEDULE & patch.keys()
+    if target.is_public and _has_partial_week_edit(target, patch):
+        schedule_keys.clear()
     price_keys=PRICES & patch.keys()
     if not CONDITIONS.intersection(patch):
         if 'pricing_plans' in patch:
             old=target.pricing_plans;new=patch['pricing_plans'];amounts={'price','price_min','price_max'}
             strip=lambda plans:[{k:v for k,v in p.items() if k not in amounts | {'verified_at'}} for p in plans]
             if strip(old)==strip(new):price_keys.add('pricing_plans')
-        return (SCHEDULE & patch.keys()) | price_keys
-    return SCHEDULE & patch.keys()
+        return schedule_keys | price_keys
+    return schedule_keys
+
+
+def _has_partial_week_edit(place, patch):
+    if not {'structured_schedule', 'schedule_mode'}.intersection(patch):
+        return False
+    if patch.get('schedule_mode', place.schedule_mode) != Place.SCHEDULE_MODE_REGULAR:
+        return False
+    from catalog.services.place_schedule import is_complete_week, serialize_place_schedule
+    days = patch['structured_schedule'] if 'structured_schedule' in patch else serialize_place_schedule(place)
+    return bool(days) and not is_complete_week(days)
 
 
 def _require_place_coordinates(place):
@@ -430,11 +443,17 @@ def propose(*,actor,target_type,target_id,patch,schema_version,expected_version,
         for k in rebase_fields:base[k]=live[k]
         for k in immediate:pending.pop(k,None)
     pending.update({k:v for k,v in incoming.items() if k not in immediate});pending={k:v for k,v in pending.items() if v!=base.get(k)}
-    if submit and target_type == 'place':
+    if target_type == 'place':
         candidate = copy.copy(target)
         candidate.lat = pending.get('lat', target.lat)
         candidate.lng = pending.get('lng', target.lng)
-        _require_place_coordinates(candidate)
+        if (candidate.lat, candidate.lng) != (target.lat, target.lng):
+            from catalog.services.district_geometry import resolve_location
+            from catalog.services.location_assignment import OUTSIDE_COUNTRY_MESSAGE
+            if resolve_location(candidate.lat, candidate.lng).status == 'outside_country':
+                raise ValidationError(OUTSIDE_COUNTRY_MESSAGE)
+        if submit:
+            _require_place_coordinates(candidate)
     # Saving the already approved content is not a new moderation submission.
     # Preserve the actual decision; never manufacture an approval for a new or
     # reverted empty working copy. New unpublished cards still need review.
@@ -486,11 +505,15 @@ def _complete_publication_requests(*, actor, place, source_version, candidate_ve
 
 
 @transaction.atomic
-def review(*,actor,revision_id,version,approve,note='',final_reject=False):
+def review(*,actor,revision_id,version,approve,note='',final_reject=False,_approve_saved_draft=False):
     if not isinstance(approve,bool) or not isinstance(final_reject,bool) or (approve and final_reject):raise ValidationError('Approval flags must be valid.')
     actor=fresh_actor(actor);anchor=VolunteerPlaceRevision.objects.get(pk=revision_id);kind,pk=_kind(anchor);target=locked_target(kind,pk);authorize(actor,target,kind,review=True)
     revision=VolunteerPlaceRevision.objects.select_for_update().get(pk=revision_id)
-    if _kind(revision)!=(kind,pk) or _integer(version)!=revision.version or revision.status!='pending':raise ValidationError('Candidate version/state conflict.')
+    submitted = revision.status == 'pending'
+    saved_draft = (_approve_saved_draft and approve and kind == 'place'
+                   and not target.is_public and revision.status == 'draft')
+    if _kind(revision)!=(kind,pk) or _integer(version)!=revision.version or not (submitted or saved_draft):
+        raise ValidationError('Candidate version/state conflict.')
     if revision.schema_version!=SCHEMA_VERSION:raise ValidationError('Publication schema conflict.')
     source_version, candidate_version = target.content_version, revision.version
     if not approve:
@@ -514,7 +537,7 @@ def review(*,actor,revision_id,version,approve,note='',final_reject=False):
             _require_place_coordinates(candidate)
             from catalog.services.place_readiness import evaluate_place_readiness,publication_blocked_message
             # Existing published cards retain their compatibility path.
-            if not target.is_public:
+            if not target.is_public or _has_partial_week_edit(target, patch):
                 if 'pricing_plans' in patch:candidate.pricing_plans=patch['pricing_plans']
                 from types import SimpleNamespace
                 from catalog.services.place_readiness import evaluate_form_readiness
@@ -547,7 +570,7 @@ def review(*,actor,revision_id,version,approve,note='',final_reject=False):
     revision.status='approved' if approve else 'declined' if final_reject else 'rejected';revision.reviewed_by=actor;revision.review_note=note.strip();revision.version+=1;revision.save()
     from catalog.services.workflow_notifications import emit
     target.refresh_from_db()
-    if kind == 'place':
+    if kind == 'place' and submitted:
         from catalog.models import PlaceOwnershipRequest
         _finish_publication_requests(actor=actor, place=target, source_version=source_version,
             candidate_version=candidate_version, note=note,
@@ -572,12 +595,19 @@ def review(*,actor,revision_id,version,approve,note='',final_reject=False):
 def publish(*,actor,place_id,expected_version,note=''):
     actor=fresh_actor(actor);place=locked_target('place',place_id);authorize(actor,place,'place',review=True)
     if _integer(expected_version)!=place.content_version:raise ValidationError('Publication source conflict.')
-    revision=VolunteerPlaceRevision.objects.filter(place=place).first()
-    if revision and revision.status=='pending':return review(actor=actor,revision_id=revision.pk,version=revision.version,approve=True,note=note)
+    revision=VolunteerPlaceRevision.objects.select_for_update().filter(place=place).first()
+    if revision:
+        saved_draft = revision.status == 'draft' and not place.is_public
+        if revision.status == 'pending' or saved_draft:
+            return review(actor=actor, revision_id=revision.pk, version=revision.version,
+                          approve=True, note=note, _approve_saved_draft=saved_draft)
+    if revision and revision.status == 'rejected' and not place.is_public:
+        raise ValidationError('Resolve the rejected working version before publishing.')
     from catalog.services.place_readiness import evaluate_place_readiness,publication_blocked_message
     _require_place_coordinates(place)
     readiness=evaluate_place_readiness(place)
-    if not place.is_public and not readiness.is_ready:raise ValidationError(publication_blocked_message(readiness))
+    if not readiness.is_ready and (not place.is_public or any(issue.code == 'region' for issue in readiness.issues)):
+        raise ValidationError(publication_blocked_message(readiness))
     source_version = place.content_version
     from catalog.services.place_urls import place_publication_url_values
     Place.objects.filter(pk=place.pk).update(status='published',is_active=True,

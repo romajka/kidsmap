@@ -842,10 +842,9 @@
     }
 
     function scheduleIsMeaningful() {
-      // The legacy free-text schedule does not count: weekly mode needs at least
-      // one open day with a valid interval in the editor.
+      // Weekly mode needs seven known days and at least one opening interval.
       var days = parseJsonInput("[data-km-schedule-editor-input]");
-      if (!Array.isArray(days)) return false;
+      if (!Array.isArray(days) || days.length !== 7) return false;
       return days.some(function (day) {
         if (!day || typeof day !== "object") return false;
         if (day.is_24_hours) return true;
@@ -959,6 +958,8 @@
     var issuesList = qs("[data-pf-issues-list]", root);
     var readyBanner = qs("[data-pf-ready-banner]", root);
     var publishButtons = qsa("[data-pf-publish]", root);
+    var locationResolution = qs('[data-location-resolution]', form);
+    if (locationResolution) form.addEventListener('km:location-resolution', refreshReadiness);
     var authoritativeReadiness = null;
     var readinessPending = false;
     form.addEventListener('km:readiness', function (event) {
@@ -1067,10 +1068,23 @@
       var perSection = {};
       var done = 0;
 
+      var mapStatus = locationResolution && locationResolution.dataset.status;
+      var mapReason = mapStatus && !['empty', 'resolved', 'overridden'].includes(mapStatus)
+        ? qs('[role="status"]', locationResolution).textContent : '';
       CHECKLIST.forEach(function (item) {
         var checked = authoritativeReadiness && authoritativeReadiness.items.find(function (entry) { return entry.code === item.code; });
         var filled = checked ? !!checked.complete : item.isFilled();
-        if (filled) done += 1; else missing.push(item);
+        var detail = Object.assign({}, item, checked || {}, { section: item.section });
+        if (item.code === 'region' && mapReason) {
+          var reason = form.elements.namedItem('location_override_reason');
+          var approvedOverride = (mapStatus === 'ambiguous' || mapStatus === 'outside_coverage')
+            && reason && reason.value.trim() && checked && checked.complete && !readinessPending;
+          if (!approvedOverride) {
+            filled = false;
+            detail.message = mapReason;
+          }
+        }
+        if (filled) done += 1; else missing.push(detail);
         var bucket = perSection[item.section] || (perSection[item.section] = { done: 0, total: 0, missingLabels: [] });
         bucket.total += 1;
         if (filled) bucket.done += 1;
@@ -1078,14 +1092,6 @@
       });
 
       var total = CHECKLIST.length;
-      if (authoritativeReadiness) {
-        total = authoritativeReadiness.required_count;
-        done = authoritativeReadiness.completed_count;
-        missing = authoritativeReadiness.items.filter(function (item) { return !item.complete; }).map(function (item) {
-          var original = CHECKLIST.find(function (entry) { return entry.code === item.code; });
-          return Object.assign({}, original || {}, item);
-        });
-      }
       var pct = total ? Math.round((done / total) * 100) : 0;
       // Unsaved input has not received a server verdict.
       if (placeEntry && !authoritativeReadiness && (isDirty || errorSummary)) pct = Math.min(pct, 99);
@@ -1101,7 +1107,8 @@
       progressDone.forEach(function (node) { node.textContent = String(done); });
       progressTotal.forEach(function (node) { node.textContent = String(total); });
 
-      var ready = authoritativeReadiness ? authoritativeReadiness.is_ready && !readinessPending : missing.length === 0 && !(placeEntry && isDirty);
+      var ready = missing.length === 0 && (authoritativeReadiness
+        ? authoritativeReadiness.is_ready && !readinessPending : !(placeEntry && isDirty));
       readinessBadges.forEach(function (badge) {
         badge.dataset.tone = ready ? "good" : "warn";
         var text = qs("[data-progress-readiness-text]", badge);

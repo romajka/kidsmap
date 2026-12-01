@@ -4,25 +4,22 @@
 
   const TIPS = {
     ru: [
-      "Выберите район и возраст — покажу занятия на карте!",
-      "Ищете спорт, творчество или шахматы? Помогу найти рядом!",
-      "Кружки, парки и развлечения — найдите место для ребёнка!",
-      "Перед посещением уточните цену и расписание у организатора.",
-      "Нажмите на любое место или метку — всё подробно покажу!"
+      "Ищете спорт, творчество или шахматы? Помогу найти занятия рядом.",
+      "На карте есть кружки, парки и развлечения для детей.",
+      "Перед визитом уточните у организатора цены и расписание.",
+      "Выберите метку на карте, чтобы узнать подробности."
     ],
     az: [
-      "Rayon və yaşı seçin — xəritədə uyğun məşğələləri göstərim!",
-      "İdman, yaradıcılıq, yoxsa şahmat? Yaxınlıqdakı dərnəkləri tapmağa kömək edərəm!",
-      "Dərnəklər, parklar və əyləncə — uşağınız üçün məkan tapın!",
-      "Getməzdən əvvəl qiyməti və cədvəli təşkilatçı ilə dəqiqləşdirin.",
-      "Xəritədə istənilən məkana toxunun — dərhal ətraflı göstərim!"
+      "İdman, yaradıcılıq, yoxsa şahmat? Yaxınlıqda məşğələ tapmağa kömək edərəm.",
+      "Xəritədə uşaqlar üçün dərnəklər, parklar və əyləncə məkanları var.",
+      "Getməzdən əvvəl qiymətləri və cədvəli təşkilatçı ilə dəqiqləşdirin.",
+      "Ətraflı məlumat üçün xəritədəki nişanı seçin."
     ],
     en: [
-      "Choose an area and age — I’ll show you great activities on the map!",
-      "Looking for sports, arts, or chess? I’ll help you find them nearby!",
-      "Clubs, parks and entertainment — find a place for your child!",
-      "Confirm prices and schedules with the organizer before visiting.",
-      "Tap any pin on the map — I’ll show you all the details!"
+      "Looking for sports, arts or chess? I’ll help you find activities nearby.",
+      "Find clubs, parks and family activities on the map.",
+      "Check prices and schedules with the organizer before you go.",
+      "Select a pin on the map for more details."
     ]
   };
 
@@ -68,14 +65,16 @@
 
       // Dynamic rotating tips & cheerful cartoon reaction
       const textEl = helper.querySelector('[data-mappy-text]') || content.querySelector('p');
+      const live = helper.querySelector('[data-mappy-live]');
+      const hint = helper.querySelector('[data-mappy-tap-hint]');
       if (textEl) {
         const docLang = (document.documentElement.lang || 'ru').toLowerCase().slice(0, 2);
-        const tips = (TIPS[docLang] || TIPS.ru).slice();
+        const tips = [textEl.textContent.trim(), ...(TIPS[docLang] || TIPS.ru)];
         if (document.querySelector('[data-mappy-specialists]')) {
           tips.splice(1, 0, ({
-            ru: "Ищете логопеда, репетитора или психолога? Теперь они тоже есть на KidsMap!",
-            az: "Loqoped, repetitor və ya psixoloq axtarırsınız? Onlar artıq KidsMap-dədir!",
-            en: "Looking for a speech therapist, tutor or psychologist? They're on KidsMap now!"
+            ru: "На KidsMap есть логопеды, репетиторы и психологи.",
+            az: "KidsMap-də loqoped, repetitor və psixoloq tapa bilərsiniz.",
+            en: "Find speech therapists, tutors and psychologists on KidsMap."
           })[docLang] || "");
           if (!tips[1]) tips.splice(1, 1);
         }
@@ -89,17 +88,21 @@
           textEl.classList.remove('is-switching');
         }
 
-        function cycleTip() {
+        function cycleTip(announce = false) {
           if (sleeping || document.hidden || content.hidden) return;
           cancelSwitch();
           tipIndex = (tipIndex + 1) % tips.length;
-          if (reduced.matches) {
+          function showTip() {
             textEl.textContent = tips[tipIndex];
+            if (announce && live) live.textContent = tips[tipIndex];
+          }
+          if (reduced.matches) {
+            showTip();
             return;
           }
           textEl.classList.add('is-switching');
           switchTimer = setTimeout(function () {
-            textEl.textContent = tips[tipIndex];
+            showTip();
             textEl.classList.remove('is-switching');
             content.classList.remove('mappy-react');
             if (typeof content.offsetWidth === 'number') void content.offsetWidth;
@@ -149,7 +152,7 @@
         });
 
         function nextTip() {
-          cycleTip();
+          cycleTip(true);
           startRotation();
         }
         helper.querySelector('.mappy-bubble')?.addEventListener('click', nextTip);
@@ -159,6 +162,8 @@
           if (event.isPrimary !== false && event.button === 0) pressedOnPicture = !portrait.mappy?.ready;
         });
         portrait?.addEventListener('click', function (event) {
+          portrait.dataset.mappyActivated = 'true';
+          if (hint) hint.hidden = true;
           if (!portrait.mappy?.ready || (pressedOnPicture && event.detail > 0)) nextTip();
           pressedOnPicture = false;
         });

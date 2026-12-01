@@ -199,9 +199,6 @@ body.page-place_detail .detail-cta:not(#kd-a):not(#kd-b):focus-visible {
 }
 
 body.page-place_detail .detail-decision__cta-row:not(#kd-a):not(#kd-b) {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 8px !important;
   margin-top: 8px !important;
 }
 

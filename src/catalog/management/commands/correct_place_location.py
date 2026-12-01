@@ -44,17 +44,17 @@ class Command(BaseCommand):
             raise CommandError('Point does not resolve unambiguously; manual review required.')
         if place.location_resolution_status == 'overridden':
             raise CommandError('Active administrative exception; review it before correction.')
-        if (place.city, place.district, place.location_dataset_version) == (result.city_key, result.district_key, result.dataset_version):
+        if (place.city, place.district, place.location_dataset_version) == (result.city_key, result.place_district, result.dataset_version):
             self.stdout.write('Already correct; no changes.')
             return
         if (place.city, place.district) != (options['expected_city'], options['expected_district']):
             raise CommandError('Administrative values changed; inspect the record again.')
-        self.stdout.write(f'Place {place.pk}: {place.city}/{place.district} -> {result.city_key}/{result.district_key}; dataset={result.dataset_version}')
+        self.stdout.write(f'Place {place.pk}: {place.city}/{place.district} -> {result.city_key}/{result.place_district}; dataset={result.dataset_version}')
         if not apply:
             self.stdout.write('Preview only; no changes.')
             return
         before = {'city': place.city, 'district': place.district}
-        place.city, place.district = result.city_key, result.district_key
+        place.city, place.district = result.city_key, result.place_district
         place.save(update_fields=['city', 'district', 'updated_at'])
         for field, old_value in before.items():
             if old_value != getattr(place, field):

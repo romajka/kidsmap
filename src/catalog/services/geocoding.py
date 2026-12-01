@@ -102,7 +102,8 @@ class PlaceGeocodingService:
             return PlaceGeocodingResult(updated=False, reason="unchanged", point=point)
 
         from catalog.services.district_geometry import resolve_location
-        if place.is_active and place.status == place.STATUS_PUBLISHED and resolve_location(point.lat, point.lng).status != "resolved":
+        status = resolve_location(point.lat, point.lng).status
+        if status == "outside_country" or (place.is_public and status != "resolved"):
             return PlaceGeocodingResult(updated=False, reason="location_unresolved", point=point)
         place.lat = point.lat
         place.lng = point.lng

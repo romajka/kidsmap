@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block robots_meta %}noindex,follow{% endblock %}{% block googlebot_meta %}noindex,follow{% endblock %}
+{% block robots_meta %}noindex,follow{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/typed_reviews.css' %}">{% endblock %}
 {% block title %}{% if language == 'ru' %}Отзыв изменился{% elif language == 'en' %}The review has changed{% else %}Rəy dəyişib{% endif %} — KidsMap{% endblock %}
 {% block content %}
