@@ -2233,7 +2233,17 @@
     }, () => {}, () => {});
     bindFilterListeners(earlyFilterUpdate);
 
+    let overlayStylesReady;
     let mapStylesReady;
+    function loadOverlayStyles() {
+      if (!overlayStylesReady && SCRIPT_CONFIG.overlayCss) {
+        overlayStylesReady = loadStylesheet(SCRIPT_CONFIG.overlayCss, "", document.getElementById("home-map-base-styles"))
+          .then(() => true, () => false)
+          .then(loaded => mapSection.dispatchEvent(new CustomEvent("kidsmap:home-map-overlay-ready", {detail: loaded})));
+      }
+      return overlayStylesReady;
+    }
+
     async function tryMount() {
       if (mapStylesReady) await mapStylesReady;
       if (mountGoogleMap(sharedState)) return true;
@@ -2307,13 +2317,11 @@
       loadStarted = true;
       mapObserver?.disconnect();
 
-      const stylesheets = [
-        [SCRIPT_CONFIG.overlayCss, "home-map-base-styles"],
-        [SCRIPT_CONFIG.providerCss, "home-map-provider-styles"],
-      ];
-      mapStylesReady = Promise.all(stylesheets.filter(([href]) => href).map(([href, anchor]) =>
-        loadStylesheet(href, "", document.getElementById(anchor)).catch(() => {})
-      ));
+      const {providerCss} = SCRIPT_CONFIG;
+      mapStylesReady = Promise.all([
+        loadOverlayStyles(),
+        providerCss && loadStylesheet(providerCss, "", document.getElementById("home-map-provider-styles")).catch(() => {}),
+      ]);
 
       if (loading) {
         window.setTimeout(function () {
@@ -2347,6 +2355,10 @@
     // beneath the hero. The mobile map tab can explicitly reveal a hidden frame.
     mapEl.addEventListener("kidsmap:home-map-visible", loadAndMount);
     mapSection.addEventListener("pointerdown", loadAndMount, {once: true, passive: true});
+    for (const element of mapSection.querySelectorAll(".home-explorer-tabs, .home-explorer-workspace")) {
+      element.addEventListener("focusin", loadOverlayStyles, {once: true});
+      if (element.contains(document.activeElement)) loadOverlayStyles();
+    }
     if (typeof IntersectionObserver !== "function") {
       loadAndMount();
       return;

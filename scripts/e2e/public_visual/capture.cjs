@@ -109,6 +109,8 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     const toolbar = page.locator('.home-map-toolbar');
     if (await toolbar.count()) {
       await toolbar.dispatchEvent('focusin');
+      await page.locator('#home-map[data-map-bootstrap-started="1"]').waitFor({ state: 'attached' });
+      await page.locator('.home-explorer-workspace').dispatchEvent('focusin');
       await page.locator('[data-home-map-explorer][data-kmfx-ready="1"]').waitFor({ state: 'attached' });
     }
     // Freeze decorative CSS as well as the JS clock before layout is sampled.

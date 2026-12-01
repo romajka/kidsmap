@@ -60,13 +60,26 @@ class PublicResponsePerformanceTests(TestCase):
     def test_catalog_map_transfers_single_member_only_once(self):
         catalog = self.client.get("/ru/catalog/")
         self.assertNotContains(catalog, 'id="catalog-map-data"')
-        self.assertContains(catalog, 'data-catalog-map-styles="/static/css/components/public_interactive_maps.css"')
-        self.assertNotContains(catalog, 'href="/static/css/components/public_interactive_maps.css"')
+        map_styles = b'data-catalog-map-styles="/static/css/pages/catalog_map.css"'
+        self.assertContains(catalog, map_styles.decode())
+        self.assertNotContains(catalog, 'href="/static/css/pages/catalog_map.css"')
+        self.assertLess(catalog.content.index(b"css/pages/catalog_places.css"), catalog.content.index(map_styles))
+        self.assertLess(catalog.content.index(map_styles), catalog.content.index(b"css/components/phone_reveal.css"))
         response = self.client.get("/api/catalog/map/", {"lang": "ru", "compact": "1"})
         point = next(item for item in response.json()["points"] if item["id"] == self.place.pk)
         self.assertEqual(point["name"], "Детский парк")
         self.assertNotIn("members", point)
         self.assertContains(response, "Детский парк")
+
+    def test_catalog_map_card_styles_load_with_the_map(self):
+        page_css = Path(finders.find("css/pages/catalog_places.css")).read_text(encoding="utf-8")
+        bundle = finders.find("css/pages/catalog_map.css")
+        self.assertIsNotNone(bundle)
+        map_css = Path(bundle).read_text(encoding="utf-8")
+        for selector in (".catalog-map-card-shell", ".catalog-map-members", ".catalog-map-venue"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(f"{selector} {{", page_css)
+                self.assertIn(f"{selector} {{", map_css)
 
     def test_subcategory_styles_are_in_the_catalog_controls_bundle(self):
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")

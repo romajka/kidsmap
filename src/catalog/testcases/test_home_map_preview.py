@@ -66,6 +66,16 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotIn(f"{selector} {{", shared_css)
                 self.assertIn(f"{selector} {{", overlay_css)
 
+    def test_map_motion_styles_load_with_the_explorer(self):
+        preview_css = Path(finders.find("css/pages/home_map_fx.css")).read_text(encoding="utf-8")
+        overlay_css = Path(finders.find("css/pages/home_map_overlays.css")).read_text(encoding="utf-8")
+        self.assertIn("#home-map {", preview_css)
+        self.assertIn(".home-map-head h2::after {", preview_css)
+        for selector in (".kmfx-expand", ".kmfx-close", ".kmfx-expanded .home-explorer-workspace"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(f"{selector} {{", preview_css)
+                self.assertIn(f"{selector} {{", overlay_css)
+
     def test_leaflet_pin_and_cluster_styles_load_with_the_interactive_map(self):
         shared_css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
         bundle = finders.find("css/components/public_interactive_maps.css")

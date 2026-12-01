@@ -8,6 +8,7 @@ from config.public_scripts import PublicBundleFinder
 HOME_AFISHA_STYLES = ("components/event_visuals.css", "pages/afisha_shared.css")
 FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
 FILTER_RANGE_STYLES = "components/km_range_controls.css"
+INTERACTIVE_MAP_STYLES = ("components/leaflet_public_markers.css", "components/google_maps.css")
 SPECIALIST_BASE = "pages/specialists_base.css"
 SPECIALIST_DISCOVERY = "pages/specialist_discovery.css"
 SPECIALIST_TOKENS = "components/specialist_visual_tokens.css"
@@ -25,9 +26,8 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/components/km_controls_catalog_bundle.css": (
             *FILTER_CONTROL_STYLES, "components/km_catalog_controls.css", FILTER_RANGE_STYLES,
         ),
-        "css/components/public_interactive_maps.css": (
-            "components/leaflet_public_markers.css", "components/google_maps.css",
-        ),
+        "css/components/public_interactive_maps.css": INTERACTIVE_MAP_STYLES,
+        "css/pages/catalog_map.css": ("pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES),
         "css/pages/afisha_home.css": HOME_AFISHA_STYLES,
         "css/pages/afisha.css": (*HOME_AFISHA_STYLES, "pages/afisha_routes.css"),
         "css/pages/afisha-calendar-bundle.css": ("pages/afisha-collections.css", "pages/afisha-calendar.css"),

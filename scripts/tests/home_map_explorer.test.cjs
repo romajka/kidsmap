@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require(process.env.KIDSMAP_JSDOM || '../../.tmp/phone-dom/node_modules/jsdom');
 const source=fs.readFileSync('static/js/home_map.js','utf8');
+const motion=fs.readFileSync('static/js/home_map_fx.js','utf8');
 const paging=fs.readFileSync('static/js/map_paging.js','utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
@@ -63,7 +64,7 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
  <div id="home-map-extra-filters" hidden><select name="district"><option value="">All</option><option value="baku_yasamal">Yasamal</option></select>
  <input name="age_from" type="number" min="0" max="18"><input name="age_to" type="number" min="0" max="18">
  <button type="button" data-home-search-reset>Reset</button></div>` : ''}</form>
- <div role="tablist"><button data-home-explorer-tab="map" id="map-tab" role="tab" aria-selected="true">Карта</button><button data-home-explorer-tab="list" id="list-tab" role="tab" aria-selected="false">Список</button></div>
+ <div class="home-explorer-tabs" role="tablist"><button data-home-explorer-tab="map" id="map-tab" role="tab" aria-selected="true">Карта</button><button data-home-explorer-tab="list" id="list-tab" role="tab" aria-selected="false">Список</button></div>
  <p data-home-explorer-status role="status"></p><div data-home-explorer-list><ol data-home-map-list></ol><div data-home-explorer-empty hidden><img src="/static/img/mappy/mappy-empty.webp" alt=""><p>Мест пока нет</p></div></div>
  <div data-home-explorer-map><div id="home-map" data-map-endpoint="/api/map/points/" data-details-label="Подробнее" data-empty-label="Мест пока нет"></div><p id="home-map-note" hidden></p></div>
  <div data-home-map-guide><p data-home-map-guide-text></p></div>
@@ -114,6 +115,25 @@ test('interactive map styles start with the provider and precede later CSS overr
   provider.callback([{intersectionRatio:0.9}]);
   assert.equal(t.d.querySelectorAll('link[href="' + overlayCss + '"]').length, 1);
  } finally { t.close(); }
+});
+test('the motion controls wait for the overlay stylesheet and stay hidden when it fails', async () => {
+ const overlayCss = '/static/home-map-overlays.css';
+ for (const loaded of [true, false]) {
+  const t = setup(undefined, {overlayCss});
+  try {
+   t.d.querySelector('[data-home-explorer-map]').className = 'home-map-container';
+   t.d.querySelector('[data-home-explorer-list]').className = 'home-explorer-workspace';
+   t.w.eval(motion);
+   const expand = () => t.d.querySelector('.kmfx-expand');
+   assert.equal(expand(), null);
+   if (loaded) t.d.getElementById('list-tab').focus();
+   else t.observers.find(observer => observer.target.id === 'home-map').callback([{intersectionRatio:0.25}]);
+   const css = t.d.querySelector('link[href="' + overlayCss + '"]');
+   css.dispatchEvent(new t.w.Event(loaded ? 'load' : 'error'));
+   await tick();
+   assert.equal(Boolean(expand()), loaded);
+  } finally { t.close(); }
+ }
 });
 test('advanced filters stay open while editing and dismiss without clearing selections', () => {
  const t=setup(undefined,{toolbar:true});

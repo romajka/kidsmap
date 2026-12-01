@@ -3,11 +3,21 @@
  * full-screen mode for the map.
  * It only decorates the DOM that home_map.js renders; data, filters,
  * selection and paging stay in home_map.js. */
-(function () {
+(async function () {
   "use strict";
 
   const root = document.querySelector("[data-home-map-explorer]");
   if (!root || root.dataset.kmfxReady) return;
+  if (document.currentScript?.dataset.homeMapOverlayCss) {
+    root.dataset.kmfxReady = "loading";
+    const loaded = await new Promise(resolve => {
+      root.addEventListener("kidsmap:home-map-overlay-ready", event => resolve(event.detail), {once: true});
+    });
+    if (!loaded) {
+      delete root.dataset.kmfxReady;
+      return;
+    }
+  }
   root.dataset.kmfxReady = "1";
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -255,7 +265,7 @@
     nudgeMap();
     window.requestAnimationFrame(nudgeMap);
     closeBtn.focus({preventScroll: true});
-    try { history.pushState({kmfxMap: true}, ""); ownHistory = true; } catch (e) { ownHistory = false; }
+    try { history.pushState({kmfxMap: true}, ""); ownHistory = true; } catch { ownHistory = false; }
   }
 
   function close(fromHistory) {
@@ -288,7 +298,7 @@
       });
       window.setTimeout(once, 600);
     }
-    if (!fromHistory && ownHistory) { ownHistory = false; try { history.back(); } catch (e) { /* ignore */ } }
+    if (!fromHistory && ownHistory) { ownHistory = false; try { history.back(); } catch { /* ignore */ } }
     ownHistory = false;
   }
 

@@ -76,6 +76,7 @@ module.exports = async (page, url, width) => {
       map.scrollIntoViewIfNeeded(),
     ]);
     await page.locator('#home-map[data-map-bootstrap-started="1"]').waitFor({ state: 'attached' });
+    await page.locator('[data-home-map-explorer][data-kmfx-ready="1"]').waitFor({ state: 'attached' });
     if (overlayRequests !== 1 || providerStyleRequests !== 1) {
       throw new Error('Expected one request per live map stylesheet near the map');
     }

@@ -16,6 +16,7 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
   <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}" />
+  {% if not is_new_page %}<template data-catalog-map-styles="{% static 'css/pages/catalog_map.css' %}"></template>{% endif %}
   {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_polish.css' %}" />{% endif %}
   {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_layout.css' %}" />{% endif %}
   {% include "catalog/includes/pagination_styles.html" %}
@@ -667,7 +668,6 @@
   {% include "catalog/includes/list_seo_queries.html" %}
 
   {% if not is_new_page %}
-    <template data-catalog-map-styles="{% static 'css/components/public_interactive_maps.css' %}"></template>
     <script src="{% static 'js/kidsmap_map_pins.js' %}"></script>
     <script src="{% static 'js/google_maps_motion.js' %}"></script>
     <script src="{% static 'js/google_maps_markers.js' %}"></script>
