@@ -2,24 +2,6 @@
    UNIFIED PLACE CARD STYLES & ANIMATIONS
    ========================================== */
 
-/* Layout & Grid Alignment */
-.page-place_list .grid:not(.results-list-mode),
-.new-timeline-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
-  gap: 24px !important;
-  align-items: stretch !important;
-}
-
-@media (max-width: 640px) {
-
-  .page-place_list .grid:not(.results-list-mode),
-  .new-timeline-grid {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-  }
-}
-
 /* Card Container - Higher Specificity to override legacy rules */
 .page-place_list .grid .card.place-card,
 .new-timeline-grid .card.place-card,

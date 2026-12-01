@@ -49,7 +49,15 @@ class PublicStaticStylesTests(SimpleTestCase):
             ),
             (
                 "css/pages/catalog_list_presentation.css",
-                ("css/pages/catalog_polish.css", "css/pages/catalog_layout.css", "css/pages/catalog_list_presentation_cards.css"),
+                (
+                    "css/pages/catalog_polish.css", "css/pages/catalog_layout.css",
+                    "css/pages/catalog_list_card_summary.css", "css/pages/catalog_list_card_layout.css",
+                    "css/pages/catalog_list_place_cards.css",
+                ),
+            ),
+            (
+                "css/pages/catalog_event_presentation.css",
+                ("css/pages/catalog_polish.css", "css/pages/catalog_layout.css", "css/pages/catalog_list_card_layout.css"),
             ),
             (
                 "css/pages/catalog_list_presentation_base.css",

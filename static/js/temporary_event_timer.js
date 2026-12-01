@@ -71,19 +71,28 @@
     }
   }
 
-  function boot() {
-    var timers = Array.prototype.slice.call(document.querySelectorAll("[data-temporary-event-timer]"));
-    if (!timers.length) return;
+  var timers = [];
+  var interval = null;
 
+  function tick() {
     timers.forEach(updateTimer);
-    window.setInterval(function () {
-      timers.forEach(updateTimer);
-    }, 1000);
   }
 
+  function refreshTimers() {
+    timers = document.querySelectorAll("[data-temporary-event-timer]");
+    if (timers.length) {
+      tick();
+      if (interval === null) interval = window.setInterval(tick, 1000);
+    } else if (interval !== null) {
+      window.clearInterval(interval);
+      interval = null;
+    }
+  }
+
+  window.kidsMapRefreshTemporaryEventTimers = refreshTimers;
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
+    document.addEventListener("DOMContentLoaded", refreshTimers);
   } else {
-    boot();
+    refreshTimers();
   }
 })();

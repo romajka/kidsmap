@@ -1145,6 +1145,7 @@
         if (currentBanner && nextBanner) nextBanner.replaceWith(currentBanner);
         currentTopStack.replaceWith(nextTopStack);
         currentMainColumn.replaceWith(nextMainColumn);
+        window.kidsMapRefreshTemporaryEventTimers?.();
         observePlaceCards(nextMainColumn);
         syncOfferDetails(nextMainColumn);
         window.kidsMapBindSelectTargets(nextTopStack);
@@ -1243,8 +1244,12 @@
           .then(async function (html) {
             if (requestId !== requestSequence || controller.signal.aborted) return;
             const nextDocument = new DOMParser().parseFromString(html, "text/html");
-            if (nextDocument.querySelector(".catalog-main-column .grid > .card:not(.card-placeholder)")) {
-              const anchors = [...document.querySelectorAll("template[data-catalog-card-styles]")];
+            const results = ".catalog-main-column .grid > .card:not(.card-placeholder)";
+            if (nextDocument.querySelector(results)) {
+              const hasPlaces = nextDocument.querySelector(results + ".place-card") !== null;
+              const anchors = [...document.querySelectorAll("template[data-catalog-card-styles]")].filter(
+                anchor => hasPlaces || anchor.dataset.catalogCardStyles !== "place"
+              );
               const ready = await Promise.all(anchors.map(anchor => window.KidsMapLoadDeferredStyle?.(anchor)));
               if (requestId !== requestSequence || controller.signal.aborted) return;
               if (!ready.every(Boolean)) {
@@ -1383,7 +1388,8 @@
           if (mobileMedia.matches) return;
           if (event.target?.matches('[name="q"], [data-sort-submit]')) return;
           window.clearTimeout(liveFilterTimer);
-          liveFilterTimer = window.setTimeout(triggerSubmit, 220);
+          const eventTypeChanged = event.target?.matches('input[name="event_type"]');
+          liveFilterTimer = window.setTimeout(triggerSubmit, eventTypeChanged ? 0 : 220);
         });
       }
 
@@ -1473,10 +1479,6 @@
           renderCategoryOverflow();
         });
         renderCategoryOverflow();
-      });
-
-      document.querySelectorAll(".event-type-filter input[type='radio']").forEach(function(radio) {
-        radio.addEventListener("change", triggerSubmit);
       });
 
       document.querySelectorAll(".filter-select:not([data-sort-submit])").forEach(function(select) {

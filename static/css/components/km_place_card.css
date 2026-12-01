@@ -1,35 +1,3 @@
-/* "Ətraflı ›": chevron on the text's centre line, nudges on hover. */
-html body .card-go-btn:not(#kmc-a) {
-  align-items: center !important;
-}
-
-html body .card-go-btn:not(#kmc-a) .card-go-arrow {
-  display: inline-flex !important;
-  align-items: center !important;
-  line-height: 0 !important;
-  margin-left: 2px !important;
-  transform: none !important;
-  vertical-align: middle !important;
-  transition: transform 0.3s var(--kmc-spring) !important;
-}
-
-html body .card-go-btn:not(#kmc-a) .card-go-arrow svg {
-  display: block !important;
-  width: 16px !important;
-  height: 16px !important;
-}
-
-html body .card-go-btn:not(#kmc-a):hover .card-go-arrow {
-  transform: translateX(3px) !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html body:not(#kmc-a) .card-go-arrow {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
 /*
  * Place card (catalog, home rails, nearby, favourites): photo fills the frame,
  * light glass badges, compact info, clear buttons, soft motion.

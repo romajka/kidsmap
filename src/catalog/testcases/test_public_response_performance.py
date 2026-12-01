@@ -591,9 +591,15 @@ class PublicResponsePerformanceTests(TestCase):
         )
         events = self.client.get(reverse("place_list"), {"event_type": "temporary"})
         self.assertContains(events, 'class="card event-card"')
-        self.assertNotContains(events, "data-catalog-card-styles")
-        for stylesheet in card_styles:
+        self.assertNotContains(events, 'class="card place-card')
+        for stylesheet in (*card_styles, "/static/css/pages/catalog_list_presentation_cards.css"):
             self.assertContains(events, stylesheet, count=1)
+            self.assertContains(events, f'<template data-catalog-card-styles="place"><link rel="stylesheet" href="{stylesheet}"')
+        for stylesheet in (
+            "components/place_card_grid.css", "pages/catalog_event_presentation.css",
+            "components/card_action_alignment.css", "components/phone_reveal_base.css",
+        ):
+            self.assertContains(events, f'<link rel="stylesheet" href="/static/css/{stylesheet}"', count=1)
 
         layout = Path(finders.find(card_styles[0].removeprefix("/static/"))).read_text(encoding="utf-8")
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")

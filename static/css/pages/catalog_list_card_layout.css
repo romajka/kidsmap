@@ -1,0 +1,23 @@
+@media (max-width: 760px) {
+  .page-place_list .grid:not(.results-list-mode) .card-media {
+    aspect-ratio: 4 / 3 !important;
+  }
+
+  .page-place_list .grid:not(.results-list-mode) .card-body {
+    gap: 8px !important;
+    padding: 14px 16px 16px !important;
+  }
+}
+.page-place_list .grid:not(.results-list-mode) .card-location,
+.page-place_list .grid:not(.results-list-mode) .place-card .card-location,
+.page-place_list .card-location {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: auto !important;
+  min-height: 24px !important;
+  margin: 0 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+}

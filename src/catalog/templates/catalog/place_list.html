@@ -2,15 +2,24 @@
 {% load i18n static catalog_i18n l10n kidsmap_map catalog_pagination %}
 
 {% block place_card_refinements %}
-  {% if places or showing_events and events or timeline_places %}{{ block.super }}
+  {% if places or timeline_places %}{{ block.super }}
+  {% elif events %}
+    <link rel="stylesheet" href="{% static 'css/components/place_card_grid.css' %}">
+    <template data-catalog-card-styles="place">{{ block.super }}</template>
   {% elif not is_new_page %}<template data-catalog-card-styles>{{ block.super }}</template>{% endif %}
 {% endblock %}
 {% block place_card_styles %}
-  {% if places or showing_events and events or timeline_places %}{{ block.super }}
+  {% if places or timeline_places %}{{ block.super }}
+  {% elif events %}
+    <link rel="stylesheet" href="{% static 'css/components/card_action_alignment.css' %}">
+    <template data-catalog-card-styles="place">{{ block.super }}</template>
   {% elif not is_new_page %}<template data-catalog-card-styles>{{ block.super }}</template>{% endif %}
 {% endblock %}
 {% block phone_reveal_styles %}
-  {% if is_new_page %}{{ block.super }}{% else %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal_compact.css' %}">{% endif %}
+  {% if is_new_page %}{{ block.super }}{% elif events %}
+    <link rel="stylesheet" href="{% static 'css/components/phone_reveal_base.css' %}">
+    <template data-catalog-card-styles="place"><link rel="stylesheet" href="{% static 'css/components/phone_reveal_compact.css' %}"></template>
+  {% else %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal_compact.css' %}">{% endif %}
 {% endblock %}
 {% block filter_control_styles %}
   {% if is_new_page %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% else %}
@@ -50,7 +59,10 @@
   <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_expansion.css' %}"></noscript>
   {% if not is_new_page %}
     <template data-catalog-map-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_map.css' %}"></template>
-    {% if places or showing_events and events or timeline_places %}<link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation.css' %}" />{% else %}
+    {% if places %}<link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation.css' %}" />{% elif events %}
+      <link rel="stylesheet" href="{% static 'css/pages/catalog_event_presentation.css' %}">
+      <template data-catalog-card-styles="place"><link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_cards.css' %}"></template>
+    {% else %}
       <link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_base.css' %}" />
       <template data-catalog-card-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_cards.css' %}"></template>
     {% endif %}

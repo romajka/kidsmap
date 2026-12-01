@@ -1612,6 +1612,12 @@ class TestPublicPagesSmoke(TestCase):
             site.events_section_enabled = True
             site.specialists_section_enabled = True
             site.save(update_fields=["events_section_enabled", "specialists_section_enabled"])
+            category, _ = Category.objects.get_or_create(code="ART", defaults={"name": "QA events"})
+            start = timezone.now() + timedelta(days=2)
+            Event.objects.create(
+                name="QA catalog CSS event", status=Event.STATUS_PUBLISHED, category=category,
+                start_datetime=start, end_datetime=start + timedelta(hours=2),
+            )
             for index in range(13):
                 Specialist.objects.create(
                     name=f"QA teacher {index}", status=Specialist.STATUS_PUBLISHED, is_active=True,
@@ -1639,6 +1645,18 @@ class TestPublicPagesSmoke(TestCase):
                     with self.subTest(language=language, catalog="empty"), override(language):
                         response = self.client.get(reverse("place_list"), {"q": "empty-css-budget-fixture"})
                         self.assertContains(response, "data-catalog-card-styles")
+                        self.assertNotContains(response, 'class="card place-card')
+                        raw, gzip, brotli = initial_stylesheet_sizes(
+                            response.content.decode(response.charset), manifest_root,
+                        )
+                        self.assertGreater(raw, 0)
+                        self.assertLessEqual(raw, 300_000)
+                        self.assertLessEqual(gzip, 60_000)
+                        self.assertLessEqual(brotli, 60_000)
+
+                    with self.subTest(language=language, catalog="events"), override(language):
+                        response = self.client.get(reverse("place_list"), {"event_type": "temporary"})
+                        self.assertContains(response, 'class="card event-card"')
                         self.assertNotContains(response, 'class="card place-card')
                         raw, gzip, brotli = initial_stylesheet_sizes(
                             response.content.decode(response.charset), manifest_root,

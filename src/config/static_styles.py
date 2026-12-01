@@ -12,7 +12,8 @@ FILTER_MENU_STYLES = "components/km_filter_menus.css"
 FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
 FILTER_RANGE_STYLES = "components/km_range_controls.css"
 PHONE_GROUP_STYLES = "components/phone_reveal_group.css"
-PHONE_STYLES = ("components/phone_reveal_compact.css", PHONE_GROUP_STYLES)
+PHONE_COMPACT_STYLES = ("components/phone_reveal_base.css", "components/phone_reveal_card.css")
+PHONE_STYLES = (*PHONE_COMPACT_STYLES, PHONE_GROUP_STYLES)
 INTERACTIVE_MAP_STYLES = ("components/leaflet_public_markers.css", "components/google_maps.css")
 GOOGLE_POPUP_STYLES = "components/google_info_window.css"
 LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
@@ -20,6 +21,10 @@ SUGGESTION_MOTION = "components/search_suggestion_motion.css"
 CATALOG_BASE_STYLES = ("pages/catalog_shared_base.css", "pages/catalog_list_base.css")
 CATALOG_CARD_STYLES = ("pages/catalog_shared_cards.css", "pages/catalog_list_cards.css")
 CATALOG_PRESENTATION = ("pages/catalog_polish.css", "pages/catalog_layout.css")
+CATALOG_CARD_LAYOUT = "pages/catalog_list_card_layout.css"
+CATALOG_CARD_PRESENTATION = (
+    "pages/catalog_list_card_summary.css", CATALOG_CARD_LAYOUT, "pages/catalog_list_place_cards.css",
+)
 HOME_LAYOUT_STYLES = ("pages/home_search.css", "pages/home_layout.css")
 SPECIALIST_BASE = "pages/specialists_base.css"
 SPECIALIST_DISCOVERY = "pages/specialist_discovery.css"
@@ -51,6 +56,7 @@ class PublicStyleFinder(PublicBundleFinder):
             "components/states.css", "components/map_fallback.css", "components/editor_form_states.css",
         ),
         "css/components/phone_reveal.css": PHONE_STYLES,
+        "css/components/phone_reveal_compact.css": PHONE_COMPACT_STYLES,
         "css/components/phone_reveal_detail.css": (*PHONE_STYLES, "components/place_contact_controls.css"),
         "css/components/public_interactive_maps.css": (
             GOOGLE_POPUP_STYLES, LEAFLET_POPUP_STYLES, *INTERACTIVE_MAP_STYLES,
@@ -62,8 +68,10 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/catalog_places_base.css": CATALOG_BASE_STYLES,
         "css/pages/catalog_places_cards.css": CATALOG_CARD_STYLES,
         "css/pages/catalog_newest.css": ("pages/catalog_shared_base.css", "pages/catalog_shared_cards.css"),
-        "css/pages/catalog_list_presentation.css": (*CATALOG_PRESENTATION, "pages/catalog_list_presentation_cards.css"),
+        "css/pages/catalog_list_presentation.css": (*CATALOG_PRESENTATION, *CATALOG_CARD_PRESENTATION),
         "css/pages/catalog_list_presentation_base.css": CATALOG_PRESENTATION,
+        "css/pages/catalog_list_presentation_cards.css": CATALOG_CARD_PRESENTATION,
+        "css/pages/catalog_event_presentation.css": (*CATALOG_PRESENTATION, CATALOG_CARD_LAYOUT),
         "css/pages/organization_public_v3_map.css": (LEAFLET_POPUP_STYLES, "pages/organization_public_v3.css"),
         "css/pages/catalog_search_suggestions.css": (SUGGESTION_MOTION, "pages/catalog_suggestions.css"),
         "css/pages/home_search_suggestions.css": (SUGGESTION_MOTION, "pages/home_suggestions.css"),
@@ -81,8 +89,10 @@ class PublicStyleFinder(PublicBundleFinder):
             *AFISHA_BASE_STYLES, "pages/event_suggest.css", AFISHA_CARD_VARIANTS, "pages/afisha_routes.css",
         ),
         "css/pages/afisha-calendar-bundle.css": ("pages/afisha-collections.css", "pages/afisha-calendar.css"),
+        "css/components/km_card.css": ("components/card_action_alignment.css", "components/km_place_card.css"),
         "css/components/km_card_refine.css": (
-            "components/place_card_layout.css", "components/km_card_refinement.css", "components/km_card_fx.css",
+            "components/place_card_grid.css", "components/place_card_layout.css",
+            "components/km_card_refinement.css", "components/km_card_fx.css",
         ),
         "css/pages/place_poster.css": ("components/photo_stack.css", "pages/place_poster_content.css"),
         "css/pages/public_entities.css": ("components/public_detail_shared.css", "pages/public_entity_layout.css"),
