@@ -35,10 +35,10 @@ class PublicBundleFinder(BaseFinder):
     def _process_storage(self):
         pid = os.getpid()
         if pid not in self.storages:
-            # Each worker owns the lifetime of its own generated files.
+            # A request may still be using a path from a short-lived finder.
             directory = mkdtemp(prefix="kidsmap-public-bundles-")
             storage = FileSystemStorage(location=directory)
-            Finalize(storage, rmtree, args=(directory,), kwargs={"ignore_errors": True}, exitpriority=10)
+            Finalize(None, rmtree, args=(directory,), kwargs={"ignore_errors": True}, exitpriority=10)
             self.storages.setdefault(pid, storage)
         return self.storages[pid]
 

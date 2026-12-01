@@ -79,3 +79,7 @@ class PublicScriptDeliveryTests(SimpleTestCase):
         source = path.read_bytes()
         rmtree(path.parent.parent)
         self.assertEqual(Path(finder.find(name)).read_bytes(), source)
+
+    def test_bundle_can_still_be_served_after_a_temporary_finder_is_released(self):
+        path = Path(PublicScriptFinder().find("js/public_shell.js"))
+        self.assertIn(b"kidsMapEmitAnalyticsEvent", path.read_bytes())
