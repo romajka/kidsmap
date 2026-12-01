@@ -148,6 +148,15 @@
     setInterval(function () { self.refreshBadges(); }, 20000);
   };
 
+  Layer.prototype.loadEventControls = function () {
+    const card = this.card;
+    const anchor = document.getElementById('home-event-controls-styles');
+    if (!anchor || card.classList.contains('has-event-controls')) return;
+    window.KidsMapLoadDeferredStyle?.(anchor)?.then(function (loaded) {
+      if (loaded) card.classList.add('has-event-controls');
+    });
+  };
+
   // "Всё / Места / Афиша": one segmented switch drives both layers.
   Layer.prototype.bindToggles = function () {
     var self = this;
@@ -176,7 +185,10 @@
     var switcher = this.section.querySelector('[data-km-modes]');
     if (switcher) switcher.dataset.mode = mode;
     this.section.classList.toggle('is-events-mode', mode === 'events');
-    if (mode === 'events') this.renderList();
+    if (mode === 'events') {
+      if (this.points.length) this.loadEventControls();
+      this.renderList();
+    }
     this.placeThumb();
     this.mapEl.dataset.kmPlaces = mode === 'events' ? 'off' : 'on';
     this.visible = mode !== 'places';
@@ -388,6 +400,7 @@
 
   Layer.prototype.show = function (kind, html, prepare) {
     var self = this;
+    if (kind !== 'place') this.loadEventControls();
     this.kind = kind;
     this.card.classList.toggle('km-evcard--place', kind === 'place');
     this.card.classList.toggle('km-evcard--venue', kind === 'venue');

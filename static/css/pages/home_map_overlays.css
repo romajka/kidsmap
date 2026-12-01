@@ -1144,6 +1144,14 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:active {
 .km-evcard__title a:hover { color: var(--ev-green); }
 .km-evcard__meta, .km-evcard__place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--ev-muted); }
 .km-evcard__place .material-symbols-rounded { font-size: 1rem; color: #f0476a; }
+.km-evcard:not(.has-event-controls) .km-timer { display: none; }
+.km-evcard:not(.has-event-controls) .km-ev-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--ev-deep);
+}
 .km-evcard .km-timer { padding: 8px 10px 9px; }
 .km-evcard .km-timer__num { font-size: 1.1rem; }
 .km-evcard__actions { display: flex; gap: 8px; }

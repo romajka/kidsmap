@@ -76,17 +76,21 @@
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}" />
 {% if hero_gallery_photos %}<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>{% endif %}
 {% if map_places %}
+  <link rel="stylesheet" href="{% static 'css/components/event_visuals.css' %}">
   {% if upcoming_events or home_map_events %}
-    <link rel="stylesheet" href="{% static 'css/components/home_map_event_controls.css' %}">
+    {% static 'css/components/event_controls.css' as home_event_controls_css %}
+    <template id="home-event-controls-styles"><link rel="stylesheet" href="{{ home_event_controls_css }}"></template>
+  {% endif %}
+{% endif %}
+{% if upcoming_events %}
+  {% if map_places %}
+    <noscript><link rel="stylesheet" href="{{ home_event_controls_css }}"></noscript>
+    {% static 'css/pages/home_afisha_cards.css' as home_afisha_cards_css %}
   {% else %}
-    <link rel="stylesheet" href="{% static 'css/components/event_visuals.css' %}">
+    {% static 'css/pages/afisha_home.css' as home_afisha_cards_css %}
   {% endif %}
-  {% if upcoming_events %}
-    <template id="home-afisha-card-styles"><link rel="stylesheet" href="{% static 'css/pages/home_afisha_cards.css' %}"></template>
-    <noscript><link rel="stylesheet" href="{% static 'css/pages/home_afisha_cards.css' %}"></noscript>
-  {% endif %}
-{% elif upcoming_events %}
-  <link rel="stylesheet" href="{% static 'css/pages/afisha_home.css' %}">
+  <template id="home-afisha-card-styles"><link rel="stylesheet" href="{{ home_afisha_cards_css }}"></template>
+  <noscript><link rel="stylesheet" href="{{ home_afisha_cards_css }}"></noscript>
 {% endif %}
 {% if upcoming_events %}
   {% static 'css/pages/home_sections_with_afisha.css' as home_section_css %}
@@ -800,7 +804,7 @@
 <template data-scripts-near="#how-it-works, #add-place, #faq" data-section-styles="#home-section-styles"></template>
 {% endif %}
 {% if upcoming_events %}
-<template data-scripts-near="[data-km-home-afisha]" data-section-styles="#home-afisha-card-styles, #home-section-styles">
+<template data-scripts-near="[data-km-home-afisha]" data-section-styles="#home-event-controls-styles, #home-afisha-card-styles, #home-section-styles">
   <script src="{% static 'js/home_afisha.js' %}" defer></script>
 </template>
 <template data-scripts-near="[data-event-suggest]">

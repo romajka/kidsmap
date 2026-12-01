@@ -11,6 +11,7 @@ async function setup(t, { hash = '#faq', navigation = 'navigate' } = {}) {
     '<template id="home-rail-card-refinements"></template>'
       + '<template id="home-rail-card-styles"></template>'
       + '<template id="home-specialist-styles"></template>'
+      + '<template id="home-event-controls-styles"></template>'
       + '<template id="home-afisha-card-styles"></template>'
       + '<template id="home-section-styles"></template>'
       + '<template id="home-scene-layout-styles"></template>'
@@ -48,7 +49,7 @@ test('realigns a direct FAQ link once after the earlier sections have styles', a
   const { requested, scrolls, finishStyles, finishFonts } = await setup(t);
   assert.deepEqual(requested, [
     'home-rail-card-refinements', 'home-rail-card-styles', 'home-specialist-styles',
-    'home-afisha-card-styles', 'home-section-styles', 'home-scene-layout-styles',
+    'home-event-controls-styles', 'home-afisha-card-styles', 'home-section-styles', 'home-scene-layout-styles',
   ]);
   assert.deepEqual(scrolls, []);
 
@@ -64,7 +65,7 @@ test('an Afisha deep link leaves the scene styles deferred', async t => {
   const { requested, scrolls, finishStyles, finishFonts } = await setup(t, { hash: '#home-afisha' });
   assert.deepEqual(requested, [
     'home-rail-card-refinements', 'home-rail-card-styles', 'home-specialist-styles',
-    'home-afisha-card-styles', 'home-section-styles',
+    'home-event-controls-styles', 'home-afisha-card-styles', 'home-section-styles',
   ]);
   finishStyles(true);
   finishFonts();

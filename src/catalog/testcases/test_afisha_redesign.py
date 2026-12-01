@@ -121,7 +121,11 @@ class AfishaDataTests(TestCase):
         home = self.client.get('/ru/')
         self.assertContains(home, 'id="home-afisha"')
         self.assertContains(home, 'data-km-timer')
-        self.assertContains(home, '/static/css/pages/afisha_home.css')
+        controls = '<link rel="stylesheet" href="/static/css/pages/afisha_home.css">'
+        self.assertContains(home, f'<template id="home-afisha-card-styles">{controls}</template>')
+        self.assertContains(home, f'<noscript>{controls}</noscript>')
+        self.assertContains(home, '/static/css/pages/afisha_home.css', count=2)
+        self.assertNotContains(home, 'id="home-event-controls-styles"')
         self.assertContains(home, '/static/css/pages/home_sections_with_afisha.css', count=1)
         self.assertNotContains(home, '/static/css/pages/home_sections.css')
         self.assertNotContains(home, '/static/css/pages/afisha.css')
@@ -181,10 +185,15 @@ class AfishaDataTests(TestCase):
         self.assertContains(home, f'<template id="home-section-styles">{link}</template>')
         self.assertContains(home, f"<noscript>{link}</noscript>")
         self.assertContains(home, href, count=2)
-        map_styles = "/static/css/components/home_map_event_controls.css"
+        visuals = "/static/css/components/event_visuals.css"
+        controls = "/static/css/components/event_controls.css"
+        controls_link = f'<link rel="stylesheet" href="{controls}">'
         card_styles = "/static/css/pages/home_afisha_cards.css"
         card_link = f'<link rel="stylesheet" href="{card_styles}">'
-        self.assertContains(home, map_styles, count=1)
+        self.assertContains(home, visuals, count=1)
+        self.assertContains(home, f'<template id="home-event-controls-styles">{controls_link}</template>')
+        self.assertContains(home, f"<noscript>{controls_link}</noscript>")
+        self.assertContains(home, controls, count=2)
         self.assertContains(home, f'<template id="home-afisha-card-styles">{card_link}</template>')
         self.assertContains(home, f"<noscript>{card_link}</noscript>")
         self.assertContains(home, card_styles, count=2)
@@ -195,9 +204,10 @@ class AfishaDataTests(TestCase):
         self.assertContains(
             home,
             'data-scripts-near="[data-km-home-afisha]" '
-            'data-section-styles="#home-afisha-card-styles, #home-section-styles"',
+            'data-section-styles="#home-event-controls-styles, #home-afisha-card-styles, #home-section-styles"',
         )
-        self.assertLess(html.index(map_styles), html.index(card_styles))
+        self.assertLess(html.index(visuals), html.index(controls))
+        self.assertLess(html.index(controls), html.index(card_styles))
         self.assertLess(html.index(card_styles), html.index(href))
         self.assertLess(html.index(href), html.index('id="home-map-provider-styles"'))
 
@@ -213,7 +223,13 @@ class AfishaDataTests(TestCase):
 
         self.assertContains(home, 'id="home-map-events"')
         self.assertNotContains(home, 'id="home-afisha"')
-        self.assertContains(home, "/static/css/components/home_map_event_controls.css", count=1)
+        controls = "/static/css/components/event_controls.css"
+        self.assertContains(home, "/static/css/components/event_visuals.css", count=1)
+        self.assertContains(home, controls, count=1)
+        self.assertContains(
+            home, '<template id="home-event-controls-styles">'
+            f'<link rel="stylesheet" href="{controls}"></template>',
+        )
         self.assertContains(home, 'id="home-event-timer-script"')
         self.assertContains(home, "/static/js/event_timer.js", count=1)
         self.assertNotContains(home, 'data-section-script="#home-event-timer-script"')
@@ -236,7 +252,7 @@ class AfishaDataTests(TestCase):
         self.assertNotContains(home, 'id="home-afisha"')
         self.assertNotContains(home, '/static/css/pages/home_sections_with_afisha.css')
         self.assertNotContains(home, '/static/css/pages/afisha_home.css')
-        self.assertNotContains(home, '/static/css/components/home_map_event_controls.css')
+        self.assertNotContains(home, '/static/css/components/event_controls.css')
         self.assertNotContains(home, '/static/css/pages/home_afisha_cards.css')
         self.assertNotContains(home, '/static/css/pages/afisha.css')
 

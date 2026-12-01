@@ -134,7 +134,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     }
     const sectionStyles = await page.evaluate(() => Promise.all(
       [
-        'home-specialist-styles', 'home-afisha-card-styles', 'home-section-styles',
+        'home-specialist-styles', 'home-event-controls-styles', 'home-afisha-card-styles', 'home-section-styles',
         'place-related-styles', 'place-reviews-layout', 'place-reviews-byline',
         'catalog-expansion-styles', 'catalog-seo-styles',
       ]
