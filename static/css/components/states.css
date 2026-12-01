@@ -1,4 +1,4 @@
-/* Shared field errors, empty results and map fallback. */
+/* Shared field errors and empty results. */
 
 /* ─── 3. Field Errors & Invalid State ─── */
 .is-invalid {
@@ -130,70 +130,6 @@
 
 .km-state-btn--secondary:hover {
   background-color: #e0e9e3;
-}
-
-/* ─── 6. Map Fallback Card ─── */
-.km-map-fallback-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 36px 24px;
-  min-height: 260px;
-  background: linear-gradient(145deg, #f8faf9, #f0f5f2);
-  border: 1px solid #e0e9e3;
-  border-radius: var(--radius-lg, 16px);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.02);
-}
-
-.km-map-fallback-icon {
-  font-size: 38px;
-  color: #64776a;
-  margin-bottom: 12px;
-}
-
-.km-map-fallback-title {
-  margin: 0 0 8px 0;
-  font-size: 1.12rem;
-  font-weight: 700;
-  color: #1e2b23;
-}
-
-.km-map-fallback-address {
-  margin: 0 0 20px 0;
-  font-size: 0.95rem;
-  color: #47584d;
-  max-width: 460px;
-  line-height: 1.5;
-}
-
-.km-map-fallback-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-}
-
-.km-map-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  background: var(--km-color-surface);
-  color: #1e2b23;
-  border: 1px solid #cad7ce;
-  border-radius: var(--radius-md, 12px);
-  text-decoration: none;
-  transition: all 0.15s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.km-map-btn:hover {
-  background: #f8faf9;
-  border-color: #91a798;
 }
 
 @media (max-width: 640px) {

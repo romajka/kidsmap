@@ -84,7 +84,7 @@ def initial_stylesheet_sizes(html, root):
     links = StylesheetLinks()
     links.feed(html)
     assets = set()
-    raw_total = brotli_total = 0
+    raw_total = gzip_total = brotli_total = 0
     while links.urls:
         url = urlparse(links.urls.pop())
         if url.netloc or not url.path.startswith("/static/") or url.path in assets:
@@ -92,15 +92,17 @@ def initial_stylesheet_sizes(html, root):
         assets.add(url.path)
         file = root / url.path.removeprefix("/static/")
         raw = file.stat().st_size
-        packed = file.with_name(file.name + ".br")
+        gzip = file.with_name(file.name + ".gz")
+        brotli = file.with_name(file.name + ".br")
         raw_total += raw
-        brotli_total += packed.stat().st_size if packed.is_file() else raw
+        gzip_total += gzip.stat().st_size if gzip.is_file() else raw
+        brotli_total += brotli.stat().st_size if brotli.is_file() else raw
         imports = re.findall(
             r"""@import\s+(?:url\(\s*)?["']?([^"'\s;)]+)""",
             file.read_text(encoding="utf-8"),
         )
         links.urls.extend(urljoin(url.path, name) for name in imports)
-    return raw_total, brotli_total
+    return raw_total, gzip_total, brotli_total
 
 
 class TestPublicPagesSmoke(TestCase):
@@ -1616,12 +1618,14 @@ class TestPublicPagesSmoke(TestCase):
                         with self.subTest(language=language, mode=mode):
                             response = self.client.get(afisha, {"view": "calendar"} if mode == "calendar" else {})
                             self.assertEqual(response.status_code, 200)
-                            raw, brotli = initial_stylesheet_sizes(
+                            raw, gzip, brotli = initial_stylesheet_sizes(
                                 response.content.decode(response.charset), manifest_root,
                             )
                             self.assertGreater(raw, 0)
                             self.assertLessEqual(raw, 300_000)
                             self.assertLessEqual(brotli, 60_000)
+                            if mode == "list":
+                                self.assertLessEqual(gzip, 60_000)
 
                     with override(language):
                         directory = reverse("specialist_list")
@@ -1629,12 +1633,13 @@ class TestPublicPagesSmoke(TestCase):
                         with self.subTest(language=language, specialist_page=page):
                             response = self.client.get(directory, {"page": page} if page > 1 else {})
                             self.assertContains(response, "QA teacher")
-                            raw, brotli = initial_stylesheet_sizes(
+                            raw, gzip, brotli = initial_stylesheet_sizes(
                                 response.content.decode(response.charset), manifest_root,
                             )
                             self.assertGreater(raw, 0)
                             self.assertLessEqual(raw, 300_000)
                             self.assertLessEqual(brotli, 60_000)
+                            self.assertLessEqual(gzip, 60_000)
 
             manifest_path = manifest_root / "staticfiles.json"
             self.assertTrue(manifest_path.exists())

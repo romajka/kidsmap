@@ -458,6 +458,36 @@ class PublicResponsePerformanceTests(TestCase):
             self.assertEqual(".km-dropzone-error-box {" in css, has_editor_styles)
             self.assertIn(".km-state-card {", css)
 
+    def test_map_fallback_styles_stay_with_the_detail_and_editor_assets(self):
+        shared = Path(finders.find("css/components/states.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".km-map-fallback-card {", shared)
+        self.assertNotIn(".km-map-btn {", shared)
+        for name in ("states_place_bundle.css", "states_editor_bundle.css"):
+            css = Path(finders.find(f"css/components/{name}")).read_text(encoding="utf-8")
+            self.assertIn(".km-map-fallback-card {", css)
+            self.assertIn(".km-map-btn {", css)
+        detail = "/static/css/components/states_place_bundle.css"
+        url = self.place.get_absolute_url()
+        self.assertNotContains(self.client.get(url), detail)
+        Place.objects.filter(pk=self.place.pk).update(lat=None, lng=None)
+        fallback = self.client.get(url)
+        self.assertContains(fallback, detail, count=1)
+        self.assertContains(fallback, 'class="km-map-fallback-card"')
+        SiteSettings.objects.filter(pk=self.cfg.pk).update(specialists_section_enabled=True)
+        for name in ("home", "place_list", "specialist_list"):
+            with self.subTest(name=name):
+                self.assertNotContains(self.client.get(reverse(name)), detail)
+
+    def test_legacy_wizard_styles_are_isolated_from_shared_pages(self):
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        legacy = Path(finders.find("css/pages/legacy_place_wizard.css")).read_text(encoding="utf-8")
+        for selector in (".km-preview-card {", ".km-verification-todo {", ".km-pricing-editor__guide {", ".ui-toggle {"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(selector, shared)
+                self.assertIn(selector, legacy)
+        self.assertIn(".field-check {", shared)
+        self.assertNotContains(self.client.get(reverse("home")), "/static/css/pages/legacy_place_wizard.css")
+
     def test_owner_tariff_styles_are_scoped_to_the_place_editor(self):
         stylesheet = b"/static/css/pages/legacy_owner_tariffs.css"
         owner = get_user_model().objects.create_user(username="tariff-styles")

@@ -1,4 +1,5 @@
-{% load i18n %}
+{% load i18n static %}
+<link rel="stylesheet" href="{% static 'css/pages/legacy_place_wizard.css' %}">
 {% get_current_language as CURRENT_LANGUAGE %}
 
 {{ km_place_taxonomy_picker|json_script:"km-place-taxonomy-config" }}
