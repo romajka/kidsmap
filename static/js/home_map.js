@@ -945,6 +945,7 @@
 
     let timer;
     let resetting = false;
+    let pendingExtra = null;
     const categoryPicker = bindHomeMapCategory(form, category, refreshMap);
     appliedHomeMapParams = readHomeMapForm(form);
 
@@ -964,19 +965,42 @@
 
     function setExtraOpen(open) {
       if (!extra || !filterToggle) return;
+      pendingExtra = null;
+      filterToggle.removeAttribute("aria-busy");
       extra.hidden = !open;
       filterToggle.setAttribute("aria-expanded", String(open));
       if (open) categoryPicker?.close();
     }
 
+    function toggleExtra() {
+      if (!extra.hidden || pendingExtra) {
+        setExtraOpen(false);
+        return;
+      }
+
+      const anchor = document.querySelector("template[data-home-filter-styles]");
+      const styles = window.KidsMapLoadDeferredStyle?.(anchor);
+      if (!styles) {
+        setExtraOpen(true);
+        return;
+      }
+
+      const opening = {};
+      pendingExtra = opening;
+      filterToggle.setAttribute("aria-busy", "true");
+      styles.then(() => {
+        if (pendingExtra === opening) setExtraOpen(true);
+      });
+    }
+
     function dismissExtraOutside(event) {
-      if (!extra.hidden && !extra.contains(event.target) && !filterToggle.contains(event.target)) {
+      if ((pendingExtra || !extra.hidden) && !extra.contains(event.target) && !filterToggle.contains(event.target)) {
         setExtraOpen(false);
       }
     }
 
     function dismissExtraOnEscape(event) {
-      if (extra.hidden || event.key !== "Escape" || event.defaultPrevented) return;
+      if ((extra.hidden && !pendingExtra) || event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       event.stopPropagation();
       setExtraOpen(false);
@@ -1027,7 +1051,7 @@
     }
     if (filterToggle && extra) {
       filterToggle.hidden = false;
-      filterToggle.addEventListener("click", () => setExtraOpen(extra.hidden));
+      filterToggle.addEventListener("click", toggleExtra);
       filterToggle.addEventListener("keydown", dismissExtraOnEscape);
       extra.addEventListener("keydown", dismissExtraOnEscape);
       document.addEventListener("pointerdown", dismissExtraOutside, true);

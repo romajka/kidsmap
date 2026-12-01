@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.core.management import call_command
 from django.templatetags.static import static
 from django.test import SimpleTestCase, override_settings
@@ -24,6 +25,15 @@ class PublicStaticStylesTests(SimpleTestCase):
     def test_admin_css_imports_rely_on_manifest_versioning(self):
         source = settings.BASE_DIR / "static/admin/css/kidsmap_admin.css"
         self.assertNotIn("?v=", source.read_text(encoding="utf-8"))
+
+    def test_public_base_bundles_keep_the_stylesheet_order(self):
+        for bundle, styles in (
+            ("css/public_theme.css", ("css/tokens.css", "css/components/icons.css")),
+            ("css/public_motion.css", ("css/motion.css", "css/components/motion_budget.css")),
+        ):
+            with self.subTest(bundle=bundle):
+                expected = b"".join(Path(finders.find(name)).read_bytes() + b"\n" for name in styles)
+                self.assertEqual(Path(finders.find(bundle)).read_bytes(), expected)
 
     def test_collectstatic_minifies_public_css_before_hashing(self):
         with TemporaryDirectory() as directory:

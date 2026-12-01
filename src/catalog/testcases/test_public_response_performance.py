@@ -138,7 +138,7 @@ class PublicResponsePerformanceTests(TestCase):
     def test_entry_form_controls_are_only_delivered_with_their_forms(self):
         entry_css = "/static/css/components/entry_form_controls.css"
         for url, styles in (
-            (reverse("home"), SHARED_FILTER_STYLES),
+            (reverse("home"), NATIVE_FIELD_STYLES),
             (reverse("place_list"), CATALOG_FILTER_STYLES),
             (self.place.get_absolute_url(), NATIVE_FIELD_STYLES),
         ):
@@ -167,7 +167,7 @@ class PublicResponsePerformanceTests(TestCase):
             events_section_enabled=True, specialists_section_enabled=True,
         )
         for route, stylesheet in (
-            ("home", SHARED_FILTER_STYLES), ("faq_page", NATIVE_FIELD_STYLES),
+            ("home", NATIVE_FIELD_STYLES), ("faq_page", NATIVE_FIELD_STYLES),
             ("events_landing", NATIVE_FIELD_STYLES), ("specialist_list", RANGE_FILTER_STYLES),
             ("place_list", CATALOG_FILTER_STYLES), ("place_new", SHARED_FILTER_STYLES),
         ):
@@ -395,7 +395,7 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertContains(detail_with_nearby, "data-nearby-rail")
         self.assertContains(detail_with_nearby, nearby_styles, count=1)
         card_pages = (
-            (reverse("home"), SHARED_FILTER_STYLES),
+            (reverse("home"), NATIVE_FIELD_STYLES),
             (reverse("place_list"), CATALOG_FILTER_STYLES),
             (reverse("place_new"), SHARED_FILTER_STYLES),
             (reverse("place_list") + "?q=empty-place-card-fixture", CATALOG_FILTER_STYLES),
@@ -409,7 +409,7 @@ class PublicResponsePerformanceTests(TestCase):
                     self.assertContains(response, stylesheet, count=1)
                 html = response.content.decode(response.charset)
                 self.assertNotContains(response, "/static/css/components/km_card_fx.css")
-                self.assertLess(html.index(card_styles[0]), html.index("/static/css/motion.css"))
+                self.assertLess(html.index(card_styles[0]), html.index("/static/css/public_motion.css"))
                 self.assertLess(html.index(styles), html.index(card_styles[1]))
 
         layout = Path(finders.find(card_styles[0].removeprefix("/static/"))).read_text(encoding="utf-8")
@@ -432,7 +432,7 @@ class PublicResponsePerformanceTests(TestCase):
         home = "/static/css/pages/home_search_suggestions.css"
         catalog = "/static/css/pages/catalog_search_suggestions.css"
         for name, styles, stylesheet, other in (
-            ("home", SHARED_FILTER_STYLES, home, catalog),
+            ("home", NATIVE_FIELD_STYLES, home, catalog),
             ("place_list", CATALOG_FILTER_STYLES, catalog, home),
         ):
             with self.subTest(name=name):
@@ -504,7 +504,7 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(url)
                 self.assertContains(response, expected.decode(), count=1)
                 self.assertContains(response, script, count=1)
-                self.assertLess(response.content.index(b"/static/css/motion.css"), response.content.index(expected))
+                self.assertLess(response.content.index(b"/static/css/public_motion.css"), response.content.index(expected))
                 self.assertLess(response.content.index(expected), response.content.index(b"/static/css/components/header.css"))
 
         for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):

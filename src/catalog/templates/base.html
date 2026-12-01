@@ -66,8 +66,7 @@
         gtag("config", "{{ google_analytics_measurement_id|escapejs }}");
       </script>
     {% endif %}
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/components/icons.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/public_theme.css' %}" />
     <style>
       @font-face {
         font-family: "Material Symbols Rounded";
@@ -117,11 +116,10 @@
     {% block extra_head %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/pages/doodle_background.css' %}" />
     {% comment %}
-      motion.css is the last layer on purpose: page-level CSS injected through
-      extra_head (e.g. catalog_places.css) would otherwise outrank it.
+      Keep the shared motion styles after extra_head so page-level CSS
+      such as catalog_places.css does not outrank them.
     {% endcomment %}
-    <link rel="stylesheet" href="{% static 'css/motion.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/components/motion_budget.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/public_motion.css' %}" />
     {% block navigation_motion %}{% endblock %}
     {% block phone_reveal_styles %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/components/header.css' %}">

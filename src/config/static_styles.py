@@ -28,6 +28,8 @@ class PublicStyleFinder(PublicBundleFinder):
     source_dir = "css"
     separator = b"\n"
     bundles = {
+        "css/public_theme.css": ("tokens.css", "components/icons.css"),
+        "css/public_motion.css": ("motion.css", "components/motion_budget.css"),
         "css/components/auth_forms_bundle.css": ("pages/auth_layout.css", "components/auth_forms.css"),
         "css/pages/auth_verify_bundle.css": ("pages/auth_layout.css", "pages/verify_email.css"),
         "css/components/km_controls.css": FILTER_CONTROL_STYLES,

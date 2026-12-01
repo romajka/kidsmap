@@ -95,6 +95,50 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
  w.eval(paging);w.eval(source);
  return{dom,w,d:w.document,requests,observers,close(){w.close();}};
 }
+test('advanced filters wait for their stylesheet and can cancel a pending open', async () => {
+ const t = setup(undefined, {toolbar:true});
+ try {
+  const toggle = t.d.querySelector('[data-home-filter-toggle]');
+  const panel = t.d.getElementById('home-map-extra-filters');
+  t.d.head.insertAdjacentHTML('beforeend', '<template data-home-filter-styles><link rel="stylesheet" href="/filters.css"></template><link id="native-fields" rel="stylesheet" href="/fields.css">');
+  t.w.eval(fs.readFileSync('static/js/lazy_sections.js', 'utf8'));
+  const stylesheet = () => t.d.querySelector('link[href="/filters.css"]');
+  assert.equal(stylesheet(), null);
+  toggle.click();
+  assert.equal(panel.hidden, true);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(toggle.getAttribute('aria-busy'), 'true');
+  assert.equal(stylesheet()?.nextElementSibling.id, 'native-fields');
+
+  toggle.dispatchEvent(new t.w.KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}));
+  assert.equal(toggle.hasAttribute('aria-busy'), false);
+  assert.equal(t.d.activeElement, toggle);
+  stylesheet().dispatchEvent(new t.w.Event('error'));
+  await tick();
+  assert.equal(panel.hidden, true);
+  assert.equal(stylesheet(), null);
+
+  toggle.click();
+  assert.equal(panel.hidden, true);
+  stylesheet().dispatchEvent(new t.w.Event('error'));
+  await tick();
+  assert.equal(panel.hidden, false);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(toggle.hasAttribute('aria-busy'), false);
+  toggle.click();
+
+  toggle.click();
+  const pending = stylesheet();
+  toggle.click();
+  toggle.click();
+  assert.equal(stylesheet(), pending);
+  pending.dispatchEvent(new t.w.Event('load'));
+  await tick();
+  assert.equal(panel.hidden, false);
+ } finally {
+  t.close();
+ }
+});
 test('interactive map styles start with the provider and precede later CSS overrides', async () => {
  const googleSrc = 'https://maps.example/sdk.js';
  const overlayCss = '/static/home-map-overlays.css';
