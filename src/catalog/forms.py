@@ -73,18 +73,6 @@ class SubcategorySelect(forms.Select):
         return option
 
 
-class MultipleFileInput(forms.ClearableFileInput):
-    allow_multiple_selected = True
-
-
-class MultipleFileField(forms.FileField):
-    def clean(self, data, initial=None):
-        if not data:
-            return []
-        files = data if isinstance(data, (list, tuple)) else [data]
-        return [super(MultipleFileField, self).clean(file_item, initial) for file_item in files]
-
-
 class PlaceScheduleEditorFormMixin:
     def _init_schedule_editor(self):
         if "schedule_mode" in self.fields:

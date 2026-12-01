@@ -1365,7 +1365,7 @@
       if (!state.panel.hidden) ensureCatalogMapInitialized();
       if (state.googleMap) {
         state.syncGooglePlaces();
-        google.maps.event.trigger(state.googleMap, 'resize');
+        window.google.maps.event.trigger(state.googleMap, "resize");
         revealCatalogResults(state);
       } else if (state.leafletMap) {
         state.syncLeafletPlaces();

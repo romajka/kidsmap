@@ -75,6 +75,7 @@ from config.views import serve_media_file
 User = get_user_model()
 
 from catalog.testcases.utils import *
+from catalog.testcases.utils import create_ready_place
 
 
 def create_reviewable_event(actor, *, name, published=False, **values):
