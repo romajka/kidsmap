@@ -2,10 +2,12 @@
 from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
 from django.contrib.staticfiles import finders
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -72,6 +74,18 @@ class AfishaDataTests(TestCase):
         return Event.objects.create(name='Afisha QA', name_az='Afisha QA', category=self.category,
             start_datetime=start, end_datetime=start + timedelta(hours=hours),
             status=Event.STATUS_PUBLISHED, **values)
+
+    def test_poster_background_is_applied_by_the_poster_stylesheet(self):
+        poster = {
+            "orientation": "landscape", "fx": 50, "fy": 50,
+            "thumb": "/media/afisha-thumbnail.webp", "src": "/media/afisha-cover.webp",
+            "width": 640, "height": 400,
+        }
+        html = render_to_string("catalog/includes/event_poster_media.html", {"poster": poster, "alt": "QA poster"})
+        self.assertIn("--poster-background:url('/media/afisha-thumbnail.webp')", html)
+        self.assertNotIn("background-image:url", html)
+        self.assertIn('src="/media/afisha-cover.webp"', html)
+        self.assertIn('loading="lazy"', html)
 
     def test_home_uses_public_reader_and_skips_cancelled(self):
         soon = self.event(self.now + timedelta(hours=5))
@@ -167,10 +181,44 @@ class AfishaDataTests(TestCase):
         self.assertContains(home, f'<template id="home-section-styles">{link}</template>')
         self.assertContains(home, f"<noscript>{link}</noscript>")
         self.assertContains(home, href, count=2)
+        map_styles = "/static/css/components/home_map_event_controls.css"
+        card_styles = "/static/css/pages/home_afisha_cards.css"
+        card_link = f'<link rel="stylesheet" href="{card_styles}">'
+        self.assertContains(home, map_styles, count=1)
+        self.assertContains(home, f'<template id="home-afisha-card-styles">{card_link}</template>')
+        self.assertContains(home, f"<noscript>{card_link}</noscript>")
+        self.assertContains(home, card_styles, count=2)
+        self.assertContains(home, 'id="home-event-timer-script"')
+        self.assertContains(home, 'data-section-script="#home-event-timer-script"')
+        self.assertContains(home, "/static/js/event_timer.js", count=1)
+        self.assertNotContains(home, "/static/css/pages/afisha_home.css")
         self.assertContains(
-            home, 'data-scripts-near="[data-km-home-afisha]" data-section-styles="#home-section-styles"',
+            home,
+            'data-scripts-near="[data-km-home-afisha]" '
+            'data-section-styles="#home-afisha-card-styles, #home-section-styles"',
         )
+        self.assertLess(html.index(map_styles), html.index(card_styles))
+        self.assertLess(html.index(card_styles), html.index(href))
         self.assertLess(html.index(href), html.index('id="home-map-provider-styles"'))
+
+    def test_home_with_only_map_events_does_not_load_event_card_styles(self):
+        create_quality_place(name_az="Home map event QA", lat=40.4, lng=49.8)
+        self.event(
+            self.now + timedelta(hours=3),
+            venue_snapshot={"lat": 40.41, "lng": 49.83, "label": "QA Venue"},
+        )
+
+        with patch("catalog.services.event_afisha.upcoming_events_for_home", return_value=[]):
+            home = self.client.get("/ru/")
+
+        self.assertContains(home, 'id="home-map-events"')
+        self.assertNotContains(home, 'id="home-afisha"')
+        self.assertContains(home, "/static/css/components/home_map_event_controls.css", count=1)
+        self.assertContains(home, 'id="home-event-timer-script"')
+        self.assertContains(home, "/static/js/event_timer.js", count=1)
+        self.assertNotContains(home, 'data-section-script="#home-event-timer-script"')
+        self.assertNotContains(home, "/static/css/pages/home_afisha_cards.css")
+        self.assertNotContains(home, "/static/css/pages/afisha_home.css")
 
     def test_home_map_without_events_loads_only_the_shared_visuals(self):
         create_quality_place(name_az='Afisha map style QA', lat=40.4, lng=49.8)
@@ -188,6 +236,8 @@ class AfishaDataTests(TestCase):
         self.assertNotContains(home, 'id="home-afisha"')
         self.assertNotContains(home, '/static/css/pages/home_sections_with_afisha.css')
         self.assertNotContains(home, '/static/css/pages/afisha_home.css')
+        self.assertNotContains(home, '/static/css/components/home_map_event_controls.css')
+        self.assertNotContains(home, '/static/css/pages/home_afisha_cards.css')
         self.assertNotContains(home, '/static/css/pages/afisha.css')
 
     def test_active_filters_stay_collapsed_and_pagination_keeps_the_exact_age(self):

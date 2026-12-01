@@ -8,7 +8,8 @@
     if (!target?.matches("#home-sp-title, #home-afisha, #how-it-works, #add-place, #faq")) return;
 
     const styles = document.querySelectorAll(
-      "#home-rail-card-refinements, #home-rail-card-styles, #home-specialist-styles, #home-section-styles",
+      "#home-rail-card-refinements, #home-rail-card-styles, #home-specialist-styles,"
+      + " #home-afisha-card-styles, #home-section-styles",
     );
     if (!styles.length) return;
 

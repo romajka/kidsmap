@@ -11,6 +11,7 @@ async function setup(t, { hash = '#faq', navigation = 'navigate' } = {}) {
     '<template id="home-rail-card-refinements"></template>'
       + '<template id="home-rail-card-styles"></template>'
       + '<template id="home-specialist-styles"></template>'
+      + '<template id="home-afisha-card-styles"></template>'
       + '<template id="home-section-styles"></template><section id="faq"></section>',
     { url: 'https://kidsmap.test/ru/' + hash, runScripts: 'outside-only' },
   );
@@ -43,7 +44,8 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
 test('realigns a direct FAQ link once after the earlier sections have styles', async t => {
   const { requested, scrolls, finishStyles, finishFonts } = await setup(t);
   assert.deepEqual(requested, [
-    'home-rail-card-refinements', 'home-rail-card-styles', 'home-specialist-styles', 'home-section-styles',
+    'home-rail-card-refinements', 'home-rail-card-styles', 'home-specialist-styles',
+    'home-afisha-card-styles', 'home-section-styles',
   ]);
   assert.deepEqual(scrolls, []);
 

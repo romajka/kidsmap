@@ -1,62 +1,3 @@
-/* ─── LIVE COUNTDOWN: rolling digits, flip tiles, minute progress ─── */
-.km-timer { position: relative; overflow: hidden; }
-.km-timer__clock { align-items: stretch; }
-.km-timer__seg { position: relative; }
-.km-timer__seg::after { /* flip-card fold line */
-  content: ""; position: absolute; left: 8%; right: 8%; top: 44%; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(13, 40, 25, 0.09), transparent);
-}
-.km-timer__num { display: inline-flex; justify-content: center; }
-.km-timer__digit { position: relative; display: inline-block; width: 0.62em; height: 1.08em; overflow: hidden; }
-.km-timer__digit i { position: absolute; inset: 0; font-style: normal; line-height: 1.08em; text-align: center; }
-.km-timer__digit i.is-out { animation: km-digit-out 0.45s cubic-bezier(.5, 0, .7, .4) forwards; }
-.km-timer__digit i.is-in { animation: km-digit-in 0.45s cubic-bezier(.2, .9, .3, 1.2) both; }
-@keyframes km-digit-out { to { transform: translateY(-105%) scaleY(0.7); opacity: 0; filter: blur(1.5px); } }
-@keyframes km-digit-in { from { transform: translateY(105%) scaleY(0.7); opacity: 0; filter: blur(1.5px); } to { transform: none; opacity: 1; filter: none; } }
-.km-timer__colon { align-self: center; margin: 0 -2px; font-weight: 800; font-size: 1rem; color: var(--t-accent); animation: km-colon 1s steps(1, end) infinite; }
-.km-timer__seg.is-zero + .km-timer__colon { display: none; }
-.km-timer[data-state="ended"] .km-timer__colon { display: none; }
-@keyframes km-colon { 50% { opacity: 0.15; } }
-/* seconds tile fills along the bottom as the minute passes */
-.km-timer__seg[data-unit="s"]::before {
-  content: ""; position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 0 3px 3px 0;
-  /* scaleX instead of width: the same bar, but the browser does not re-lay out the page every frame */
-  width: 100%; transform: scaleX(var(--km-sec, 0)); transform-origin: 0 50%;
-  background: var(--t-accent); opacity: 0.55; transition: transform 0.95s linear;
-}
-.km-timer.is-wrap .km-timer__seg[data-unit="s"]::before { transition: none; }
-/* tiles flip in when the timer comes alive */
-.km-timer.is-live .km-timer__seg { animation: km-tile-in 0.6s var(--ev-spring) backwards; }
-.km-timer.is-live .km-timer__seg:nth-child(3) { animation-delay: 0.06s; }
-.km-timer.is-live .km-timer__seg:nth-child(5) { animation-delay: 0.12s; }
-.km-timer.is-live .km-timer__seg:nth-child(7) { animation-delay: 0.18s; }
-@keyframes km-tile-in { from { opacity: 0; transform: perspective(260px) rotateX(-80deg); } to { opacity: 1; transform: none; } }
-/* last hour: urgent heartbeat */
-.km-timer.is-urgent { --t-accent: #e5341d; --t-soft: #ffebe6; }
-.km-timer.is-urgent .km-timer__seg { animation: km-heartbeat 1s ease-in-out infinite; }
-.km-timer.is-urgent .km-timer__label { animation: km-label-nudge 2s ease-in-out infinite; }
-@keyframes km-heartbeat { 0%, 100% { transform: none; } 12% { transform: scale(1.06); } 24% { transform: none; } }
-@keyframes km-label-nudge { 0%, 85%, 100% { transform: none; } 90% { transform: translateX(3px); } 95% { transform: translateX(-2px); } }
-/* running: how much of the event has already gone */
-.km-timer[data-state="running"]::after {
-  content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%;
-  transform: scaleX(var(--km-run, 0)); transform-origin: 0 50%;
-  background: linear-gradient(90deg, #39c06e, #0f8a3e); border-radius: 0 4px 4px 0; transition: transform 1s linear;
-}
-.km-timer[data-state="running"]::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
-  transform: translateX(-100%); animation: km-timer-sheen 3.2s ease-in-out infinite;
-}
-@keyframes km-timer-sheen { 60%, 100% { transform: translateX(100%); } }
-.km-timer__num.is-flip { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .km-timer__digit i, .km-timer__colon, .km-timer.is-live .km-timer__seg, .km-timer.is-urgent .km-timer__seg,
-  .km-timer.is-urgent .km-timer__label, .km-timer[data-state="running"]::before { animation: none !important; }
-  .km-timer__seg[data-unit="s"]::before, .km-timer[data-state="running"]::after { transition: none; }
-}
-.km-timer--mini .km-timer__colon, .km-timer--mini .km-timer__seg::after { display: none; }
-
 /* ─── EVENT LANGUAGE BADGES ─── */
 .km-ev-card__langs, .event-langs {
   display: inline-flex; align-items: center; gap: 3px;
@@ -110,6 +51,7 @@
   position: absolute;
   inset: -12%;                     /* hides the light rim blur leaves at the edges */
   z-index: -1;
+  background-image: var(--poster-background);
   background-size: cover;
   background-position: center;
   filter: blur(20px) saturate(1.4) brightness(0.72);

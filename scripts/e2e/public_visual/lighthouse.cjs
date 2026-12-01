@@ -25,6 +25,7 @@ function sample(report, origin) {
     performance,
     cssBytes: size('Stylesheet'),
     jsBytes: size('Script'),
+    imageBytes: size('Image'),
     jsRequests: requests.filter(request => request.resourceType === 'Script').length,
     requests: requests.length,
     lcpMs: report.audits['largest-contentful-paint'].numericValue,

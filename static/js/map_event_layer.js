@@ -98,7 +98,7 @@
   }
 
   function timerMarkup(p, L) {
-    return '<div class="km-timer km-timer--card" data-km-timer data-state="' + esc(p.phase) + '"' +
+    return '<div class="km-timer km-timer--card" data-km-timer data-km-timer-pending data-state="' + esc(p.phase) + '"' +
       ' data-start="' + esc(p.start) + '" data-end="' + esc(p.end) + '"' +
       ' data-l-upcoming="' + esc(L.tUpcoming) + '" data-l-soon="' + esc(L.tSoon) + '"' +
       ' data-l-running="' + esc(L.tRunning) + '" data-l-ended="' + esc(L.tEnded) + '">' +
@@ -547,6 +547,9 @@
 
   Layer.prototype.open = function (p, back) {
     var L = this.L, self = this;
+    if (!window.KidsMapTimers && window.KidsMapLoadDeferredScript) {
+      window.KidsMapLoadDeferredScript(document.getElementById('home-event-timer-script'));
+    }
     var whenChip = phaseOf(p, Date.now()) === 'running' ? '<span class="km-ev-chip km-ev-chip--live"><i aria-hidden="true"></i>' + esc(L.now) + '</span>'
       : p.when === 'today' ? '<span class="km-ev-chip km-ev-chip--hot">' + esc(L.today) + '</span>'
       : p.when === 'tomorrow' ? '<span class="km-ev-chip km-ev-chip--warm">' + esc(L.tomorrow) + '</span>'

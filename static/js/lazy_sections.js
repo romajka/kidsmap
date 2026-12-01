@@ -11,21 +11,30 @@
     });
   }
 
-  const deferredStyles = new WeakMap();
+  const deferredAssets = new WeakMap();
 
-  function loadDeferredStyle(anchor) {
-    const source = anchor?.content.querySelector('link[rel="stylesheet"][href]');
+  function loadDeferredAsset(source, anchor) {
     if (!source) return;
-    if (!deferredStyles.has(anchor)) {
+    if (!deferredAssets.has(source)) {
       const ready = loadAsset(source, anchor).then(() => true, () => {
-        deferredStyles.delete(anchor);
+        deferredAssets.delete(source);
         return false;
       });
-      deferredStyles.set(anchor, ready);
+      deferredAssets.set(source, ready);
     }
-    return deferredStyles.get(anchor);
+    return deferredAssets.get(source);
   }
+
+  function loadDeferredStyle(anchor) {
+    return loadDeferredAsset(anchor?.content.querySelector('link[rel="stylesheet"][href]'), anchor);
+  }
+
+  function loadDeferredScript(anchor) {
+    return loadDeferredAsset(anchor?.content.querySelector("script[src]"));
+  }
+
   window.KidsMapLoadDeferredStyle = loadDeferredStyle;
+  window.KidsMapLoadDeferredScript = loadDeferredScript;
 
   const searchAnchor = document.querySelector("template[data-search-suggestion-styles]");
   if (searchAnchor) window.KidsMapLoadSearchStyles = () => loadDeferredStyle(searchAnchor);
@@ -35,6 +44,7 @@
     if (!targets.length) continue;
     const styleAnchors = group.dataset.sectionStyles
       ? Array.from(document.querySelectorAll(group.dataset.sectionStyles)) : [];
+    const scriptAnchor = group.dataset.sectionScript ? document.querySelector(group.dataset.sectionScript) : null;
     const sources = Array.from(group.content.querySelectorAll('link[rel="stylesheet"][href], script[src]'));
     let pending = false;
     let observer;
@@ -47,6 +57,7 @@
           const ready = await Promise.all(styleAnchors.map(loadDeferredStyle));
           if (!ready.every(Boolean)) return;
         }
+        if (scriptAnchor && !(await loadDeferredScript(scriptAnchor))) return;
         while (sources.length) {
           const source = sources[0];
           const optionalStyle = source.matches("link[data-section-optional]");

@@ -89,6 +89,12 @@
     root.classList.add('is-live');
     root.__kmTimer = { root: root, start: start, end: end, segs: segs, label: root.querySelector('[data-km-timer-label]'), short: root.querySelector('[data-km-timer-short]'), visible: !watch };
     timers.push(root.__kmTimer);
+    if (root.hasAttribute('data-km-timer-pending')) {
+      quiet = true;
+      render(root.__kmTimer, Date.now());
+      quiet = false;
+      root.removeAttribute('data-km-timer-pending');
+    }
     if (watch) watch.observe(root);
   }
 

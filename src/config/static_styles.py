@@ -5,7 +5,9 @@ from whitenoise.storage import CompressedManifestStaticFilesStorage
 from config.public_scripts import PublicBundleFinder
 
 
-AFISHA_BASE_STYLES = ("components/event_visuals.css", "pages/afisha_shared.css")
+HOME_MAP_EVENT_STYLES = ("components/event_visuals.css", "components/event_controls.css")
+AFISHA_CARD_STYLES = "pages/afisha_shared.css"
+AFISHA_BASE_STYLES = (*HOME_MAP_EVENT_STYLES, AFISHA_CARD_STYLES)
 AFISHA_CARD_VARIANTS = "pages/afisha_card_variants.css"
 FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
 FILTER_RANGE_STYLES = "components/km_range_controls.css"
@@ -55,7 +57,9 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/home_scene_layout.css": ("pages/home_how_it_works.css", "pages/home_join.css"),
         "css/pages/home_sections_with_afisha.css": ("pages/home_afisha_rail.css", "pages/home_sections.css"),
         "css/pages/public_review_lists.css": ("pages/legacy_reviews.css", "pages/review_list_layout.css"),
+        "css/components/home_map_event_controls.css": HOME_MAP_EVENT_STYLES,
         "css/pages/afisha_home.css": (*AFISHA_BASE_STYLES, AFISHA_CARD_VARIANTS),
+        "css/pages/home_afisha_cards.css": (AFISHA_CARD_STYLES, AFISHA_CARD_VARIANTS),
         "css/pages/afisha.css": (
             *AFISHA_BASE_STYLES, "pages/event_suggest.css", AFISHA_CARD_VARIANTS, "pages/afisha_routes.css",
         ),

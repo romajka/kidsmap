@@ -128,3 +128,37 @@ test('a section waits for its styles at their original cascade positions and can
     assert.equal(head.querySelectorAll('script').length, 1);
   } finally { window.close(); }
 });
+
+test('an on-demand script and a visible rail share one request and retry after a load failure', async () => {
+  const dom = new JSDOM(
+    '<template id="timer"><script src="/timer.js" defer></script></template>'
+    + '<section id="rail"></section>'
+    + '<template data-scripts-near="#rail" data-section-script="#timer"></template>',
+    {runScripts: 'outside-only'},
+  );
+  const { window } = dom;
+  try {
+    window.IntersectionObserver = class { observe() {} disconnect() {} };
+    window.eval(fs.readFileSync('static/js/lazy_sections.js', 'utf8'));
+
+    const timer = window.document.getElementById('timer');
+    const rail = window.document.getElementById('rail');
+    const scripts = () => [...window.document.head.querySelectorAll('script[src="/timer.js"]')];
+    const first = window.KidsMapLoadDeferredScript(timer);
+    rail.dispatchEvent(new window.Event('focusin'));
+    assert.equal(scripts().length, 1);
+    scripts()[0].dispatchEvent(new window.Event('error'));
+    assert.equal(await first, false);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(scripts(), []);
+
+    rail.dispatchEvent(new window.Event('focusin'));
+    const retry = window.KidsMapLoadDeferredScript(timer);
+    assert.equal(scripts().length, 1);
+    assert(scripts()[0].defer);
+    scripts()[0].dispatchEvent(new window.Event('load'));
+    assert.equal(await retry, true);
+    assert.equal(window.KidsMapLoadDeferredScript(timer), retry);
+    assert.equal(scripts().length, 1);
+  } finally { window.close(); }
+});
