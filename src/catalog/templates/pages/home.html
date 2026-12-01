@@ -741,7 +741,15 @@
 {% if home_specialists.mode == 'featured' %}<template data-scripts-near="[data-spx]"><script src="{% static 'js/home_specialists.js' %}" defer></script></template>{% endif %}
 {% if home_rail_places %}<template data-scripts-near="[data-places-rail]"><script src="{% static 'js/home_places_rail.js' %}" defer></script></template>{% endif %}
 {% if upcoming_events or home_map_events %}<template data-scripts-near="[data-km-timer], [data-km-home-afisha]"><script src="{% static 'js/event_timer.js' %}" defer></script></template>{% endif %}
-{% if upcoming_events %}<template data-scripts-near="[data-km-home-afisha], [data-event-suggest-form]"><script src="{% static 'js/home_afisha.js' %}" defer></script><script src="{% static 'js/event_suggest.js' %}" defer></script></template>{% endif %}
+{% if upcoming_events %}
+<template data-scripts-near="[data-km-home-afisha]">
+  <script src="{% static 'js/home_afisha.js' %}" defer></script>
+</template>
+<template data-scripts-near="[data-event-suggest]">
+  <link rel="stylesheet" href="{% static 'css/pages/event_suggest.css' %}">
+  <script src="{% static 'js/event_suggest.js' %}" defer></script>
+</template>
+{% endif %}
 
 
 

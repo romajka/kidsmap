@@ -1,9 +1,11 @@
 """Afisha redesign: shared counters, card phases, compact calendar split, home block."""
 from datetime import datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
+from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -107,10 +109,22 @@ class AfishaDataTests(TestCase):
         self.assertContains(home, 'data-km-timer')
         self.assertContains(home, '/static/css/pages/afisha_home.css')
         self.assertNotContains(home, '/static/css/pages/afisha.css')
+        html = home.content.decode(home.charset)
+        _, group, modal = html.partition('<template data-scripts-near="[data-event-suggest]">')
+        self.assertTrue(group)
+        modal = modal.partition("</template>")[0]
+        stylesheet = "/static/css/pages/event_suggest.css"
+        self.assertIn(f'href="{stylesheet}"', modal)
+        self.assertLess(modal.index(stylesheet), modal.index("/static/js/event_suggest.js"))
+        self.assertContains(home, stylesheet, count=1)
         listing = self.client.get('/ru/afisha/')
         self.assertContains(listing, '/static/css/pages/afisha.css')
         self.assertContains(listing, 'data-km-timer')
         self.assertContains(listing, 'data-event-card')
+        for asset, has_dialog in (("afisha_home.css", False), ("afisha.css", True), ("event_suggest.css", True)):
+            with self.subTest(asset=asset):
+                css = Path(finders.find(f"css/pages/{asset}")).read_text(encoding="utf-8")
+                self.assertEqual("dialog.km-suggest[open]" in css, has_dialog)
 
     def test_afisha_loads_native_fields_and_only_the_active_view_styles(self):
         listing = self.client.get('/ru/afisha/')
