@@ -122,9 +122,9 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       ));
     }
     if (await page.locator('[data-places-rail]').count()) {
-      const stylesReady = await page.evaluate(() => Promise.all(['home-rail-card-refinements', 'home-rail-card-styles']
+      const stylesReady = await page.evaluate(() => Promise.all(['home-rail-card-refinements', 'home-rail-presentation-styles', 'home-rail-card-styles']
         .map(id => window.KidsMapLoadDeferredStyle(document.getElementById(id)))));
-      assert.deepEqual(stylesReady, [true, true], 'Homepage rail styles needed for full-page capture');
+      assert(stylesReady.every(Boolean), 'Homepage rail styles needed for full-page capture');
     }
     const nearby = page.locator('[data-nearby]');
     if (await nearby.count()) {
@@ -135,7 +135,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     const sectionStyles = await page.evaluate(() => Promise.all(
       [
         'home-specialist-styles', 'home-event-controls-styles', 'home-afisha-card-styles', 'home-section-styles',
-        'home-phone-styles',
+        'home-phone-styles', 'home-scene-presentation-styles',
         'place-related-styles', 'place-reviews-layout', 'place-reviews-byline',
         'catalog-expansion-styles', 'catalog-seo-styles',
       ]

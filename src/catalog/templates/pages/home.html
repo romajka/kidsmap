@@ -71,6 +71,12 @@
   <noscript><link rel="stylesheet" href="{{ home_specialist_css }}"></noscript>
 {% endif %}
 <link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}" />
+{% if home_rail_places %}
+<template id="home-rail-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_rail_presentation.css' %}"></template>
+<noscript><link rel="stylesheet" href="{% static 'css/pages/home_rail_presentation.css' %}"></noscript>
+{% endif %}
+<template id="home-scene-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></template>
+<noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></noscript>
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}" />
 <template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}"></script></template>
 {% if hero_gallery_photos %}<link rel="stylesheet" href="{% static 'css/components/photo_stack.css' %}" />{% endif %}
@@ -788,7 +794,7 @@
 {% endif %}
 {% if home_rail_places %}
 <template data-scripts-near="[data-places-rail]" data-section-styles="#home-phone-styles"></template>
-<template data-scripts-near="[data-places-rail]" data-section-styles="#home-rail-card-refinements, #home-rail-card-styles">
+<template data-scripts-near="[data-places-rail]" data-section-styles="#home-rail-card-refinements, #home-rail-presentation-styles, #home-rail-card-styles">
   <script src="{% static 'js/home_places_rail.js' %}" defer></script>
 </template>
 {% endif %}
@@ -798,7 +804,7 @@
 {% if upcoming_events %}
 <template data-scripts-near="[data-km-timer], [data-km-home-afisha]" data-section-script="#home-event-timer-script"></template>
 {% endif %}
-<template data-scripts-near="#how-it-works, #add-place, #faq" data-section-styles="#home-section-styles"></template>
+<template data-scripts-near="#how-it-works, #add-place, #faq" data-section-styles="#home-section-styles, #home-scene-presentation-styles"></template>
 {% if upcoming_events %}
 <template data-scripts-near="[data-km-home-afisha]" data-section-styles="#home-event-controls-styles, #home-afisha-card-styles, #home-section-styles">
   <script src="{% static 'js/home_afisha.js' %}" defer></script>

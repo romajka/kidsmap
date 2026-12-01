@@ -474,42 +474,6 @@ body.page-home .home-map-explorer .home-map-popup-drawer {
   display: none !important;
 }
 
-/* Guide Keyframe Animations */
-@keyframes mappy-guide-breathe {
-  0%, 100% {
-    transform: translateY(0) scale(1, 1);
-  }
-  50% {
-    transform: translateY(-2px) scale(0.985, 1.02);
-  }
-}
-
-@keyframes mappy-guide-happy-bounce {
-  0% { transform: translateY(0) scale(1, 1); }
-  25% { transform: translateY(2px) scale(1.06, 0.94); }
-  50% { transform: translateY(-6px) scale(0.95, 1.06); }
-  75% { transform: translateY(-1px) scale(1.02, 0.98); }
-  100% { transform: translateY(0) scale(1, 1); }
-}
-
-@keyframes mappy-guide-nod {
-  0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  28% { transform: translateY(-4px) scale(1.03, 1.03) rotate(-3deg); }
-  58% { transform: translateY(1px) scale(0.98, 0.98) rotate(2deg); }
-  82% { transform: translateY(-1px) scale(1.01, 1.01) rotate(-1deg); }
-  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
-}
-
-@keyframes mappy-guide-arrive {
-  from { opacity: 0; transform: translateY(8px) scale(0.92); }
-  65% { opacity: 1; transform: translateY(-3px) scale(1.02); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes popup-slide-up {
-  0% { opacity: 0; transform: translateY(14px) scale(0.98); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-
 /* Focus */
 body.page-home .home-map-explorer .home-explorer-tabs button:focus-visible {
   outline: 3px solid var(--brand-turf, #136f38);

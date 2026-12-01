@@ -131,7 +131,7 @@ class AfishaDataTests(TestCase):
         self.assertContains(home, f'<noscript>{sections}</noscript>')
         self.assertContains(home, '/static/css/pages/home_sections_with_afisha.css', count=2)
         self.assertContains(home, 'data-scripts-near="#how-it-works, #add-place, #faq" '
-                                  'data-section-styles="#home-section-styles"')
+                                  'data-section-styles="#home-section-styles, #home-scene-presentation-styles"')
         self.assertNotContains(home, '/static/css/pages/home_sections.css')
         self.assertNotContains(home, '/static/css/pages/afisha.css')
         html = home.content.decode(home.charset)

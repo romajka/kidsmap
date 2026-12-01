@@ -1622,7 +1622,12 @@ class TestPublicPagesSmoke(TestCase):
                 Specialist.objects.create(
                     name=f"QA teacher {index}", status=Specialist.STATUS_PUBLISHED, is_active=True,
                 )
-            create_ready_place(name="QA no-map homepage", lat=None, lng=None)
+            place = create_ready_place(name="QA CSS budget homepage", lat=None, lng=None)
+            gallery_image = settings.BASE_DIR / "static/img/guides/choice-judo.webp"
+            SiteGalleryImage.objects.create(
+                placement=SiteGalleryImage.PLACEMENT_HOME_HERO, is_active=True,
+                image=SimpleUploadedFile("qa-hero-budget.webp", gallery_image.read_bytes(), content_type="image/webp"),
+            )
             with override_settings(
                 DEBUG=False, STATIC_ROOT=manifest_root, STATIC_URL="/static/", STORAGES=production_storages,
             ):
@@ -1692,6 +1697,23 @@ class TestPublicPagesSmoke(TestCase):
                             self.assertLessEqual(brotli, 60_000)
                             self.assertLessEqual(gzip, 60_000)
 
+                Place.objects.filter(pk=place.pk).update(lat=40.41, lng=49.85)
+                cache.clear()
+                for language in ("az", "ru", "en"):
+                    with self.subTest(language=language, home="with map"), override(language):
+                        response = self.client.get(reverse("home"))
+                        self.assertContains(response, 'id="home-map-section"')
+                        self.assertContains(response, 'data-places-rail')
+                        self.assertContains(response, 'data-km-pstack-card')
+                        raw, gzip, brotli = initial_stylesheet_sizes(
+                            response.content.decode(response.charset), manifest_root,
+                        )
+                        self.assertLessEqual(raw, 300_000)
+                        self.assertLessEqual(gzip, 60_000)
+                        self.assertLessEqual(brotli, 60_000)
+
+                Place.objects.filter(pk=place.pk).update(lat=None, lng=None)
+                cache.clear()
                 self.assert_place_detail_css_budgets(manifest_root)
                 for language in ("az", "ru", "en"):
                     with override(language):
