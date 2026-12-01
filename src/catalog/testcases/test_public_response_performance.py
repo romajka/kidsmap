@@ -341,8 +341,14 @@ class PublicResponsePerformanceTests(TestCase):
         PlaceReview.objects.create(place=self.place, rating=5, text="Хорошо", author_name="User")
         response = self.client.get(url)
         self.assertContains(response, "detail-reviews-list")
-        self.assertContains(response, legacy, count=1)
-        self.assertContains(response, official, count=1)
+        for anchor, stylesheet in (("place-reviews-layout", legacy), ("place-reviews-byline", official)):
+            with self.subTest(stylesheet=stylesheet):
+                self.assertContains(response, stylesheet, count=2)
+                self.assertContains(response, f'<template id="{anchor}"><link rel="stylesheet" href="{stylesheet}">')
+                self.assertContains(response, f'<noscript><link rel="stylesheet" href="{stylesheet}"></noscript>')
+        self.assertContains(
+            response, 'data-scripts-near="#reviews" data-section-styles="#place-reviews-layout, #place-reviews-byline"',
+        )
         self.assertLess(
             response.content.index(legacy.encode()), response.content.index(b"/static/css/pages/detail.css"),
         )
@@ -363,7 +369,10 @@ class PublicResponsePerformanceTests(TestCase):
         )
         response = self.client.get(url)
         self.assertContains(response, "detail-entity-card--event")
-        self.assertContains(response, related, count=1)
+        self.assertContains(response, related, count=2)
+        self.assertContains(response, f'<template id="place-related-styles"><link rel="stylesheet" href="{related}">')
+        self.assertContains(response, f'<noscript><link rel="stylesheet" href="{related}"></noscript>')
+        self.assertContains(response, 'data-scripts-near="#specialists, #events" data-section-styles="#place-related-styles"')
         self.assertLess(
             response.content.index(b"/static/css/pages/detail.css"), response.content.index(related.encode()),
         )

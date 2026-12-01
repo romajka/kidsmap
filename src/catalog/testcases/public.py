@@ -10,6 +10,7 @@ from unittest.mock import patch
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
 from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
@@ -62,6 +63,7 @@ from catalog.testcases.auth_flow import (
 )
 from catalog.services.tracking import GA4_CONVERSION_EVENT_NAMES, TRACKED_EVENT_NAMES
 from catalog.testcases.tracking import TestGoogleAnalyticsEvents, TestSiteVisitMiddleware, TestTrackingController
+from catalog.testcases.utils import create_ready_place
 from config.views import serve_media_file
 User = get_user_model()
 
@@ -1649,6 +1651,8 @@ class TestPublicPagesSmoke(TestCase):
                             self.assertLessEqual(brotli, 60_000)
                             self.assertLessEqual(gzip, 60_000)
 
+                self.assert_place_detail_css_budgets(manifest_root)
+
             manifest_path = manifest_root / "staticfiles.json"
             self.assertTrue(manifest_path.exists())
 
@@ -1685,6 +1689,38 @@ class TestPublicPagesSmoke(TestCase):
             self.assertIn("admin/css/kidsmap_taxonomy.css", paths)
             self.assertIn("admin/js/kidsmap_place_changelist.js", paths)
             self.assertIn("admin/js/kidsmap_place_form.js", paths)
+
+    def assert_place_detail_css_budgets(self, manifest_root):
+        place = create_ready_place(name="QA place detail CSS", lat=40.4, lng=49.8)
+        for state in ("basic", "related", "review"):
+            if state == "related":
+                create_ready_place(name="QA nearby CSS", lat=40.401, lng=49.801)
+                start = timezone.now() + timedelta(days=2)
+                Event.objects.create(
+                    name="QA event CSS",
+                    related_place=place,
+                    category_id=place.category_id,
+                    status=Event.STATUS_PUBLISHED,
+                    start_datetime=start,
+                    end_datetime=start + timedelta(hours=2),
+                )
+            if state == "review":
+                PlaceReview.objects.create(place=place, rating=5, text="Sample review for CSS.", author_name="QA")
+            cache.clear()
+            for language in ("az", "ru", "en"):
+                with self.subTest(place_detail=state, language=language), override(language):
+                    response = self.client.get(place.get_absolute_url())
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(bool(response.context["nearby_places"]), state != "basic")
+                    self.assertEqual(bool(response.context["place_events"]), state != "basic")
+                    self.assertEqual(bool(response.context["place_reviews"]), state == "review")
+                    raw, gzip, brotli = initial_stylesheet_sizes(
+                        response.content.decode(response.charset), manifest_root,
+                    )
+                    self.assertGreater(raw, 0)
+                    self.assertLessEqual(raw, 300_000)
+                    self.assertLessEqual(gzip, 60_000)
+                    self.assertLessEqual(brotli, 60_000)
 
     @override_settings(MEDIA_CACHE_MAX_AGE=3600)
     def test_media_serve_view_sets_cache_headers(self):

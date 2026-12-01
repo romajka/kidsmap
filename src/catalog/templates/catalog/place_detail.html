@@ -21,14 +21,23 @@
   <template data-place-nearby-styles><link rel="stylesheet" href="{% static 'css/components/km_card.css' %}"></template>
   <noscript>{{ block.super }}</noscript>
 {% endif %}{% endblock %}
-{% block site_styles %}{{ block.super }}{% if place_reviews %}<link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}" />{% endif %}{% endblock %}
+{% block site_styles %}{{ block.super }}{% if place_reviews %}
+  <template id="place-reviews-layout"><link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}"></template>
+  <noscript><link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}"></noscript>
+{% endif %}{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/pages/detail.css' %}" />
-  {% if place_specialists or place_events %}<link rel="stylesheet" href="{% static 'css/pages/place_related.css' %}" />{% endif %}
+  {% if place_specialists or place_events %}
+    <template id="place-related-styles"><link rel="stylesheet" href="{% static 'css/pages/place_related.css' %}"></template>
+    <noscript><link rel="stylesheet" href="{% static 'css/pages/place_related.css' %}"></noscript>
+  {% endif %}
   <link rel="stylesheet" href="{% static 'css/components/public_detail_shared.css' %}" />
   <link rel="stylesheet" href="{% static 'css/pages/detail_polish.css' %}" />
   <link rel="stylesheet" href="{% static 'css/pages/detail_refresh.css' %}" />
-  {% if place_reviews %}<link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}">{% endif %}
+  {% if place_reviews %}
+    <template id="place-reviews-byline"><link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}"></template>
+    <noscript><link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}"></noscript>
+  {% endif %}
   <link rel="stylesheet" href="{% static 'css/pages/place_tickets.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}">
   {% if nearby_places %}
@@ -655,6 +664,12 @@
 {% endblock %}
 {% block extra_body %}
   <script src="{% static 'js/place_detail_bundle.js' %}" defer></script>
+  {% if place_specialists or place_events %}
+    <template data-scripts-near="#specialists, #events" data-section-styles="#place-related-styles"></template>
+  {% endif %}
+  {% if place_reviews %}
+    <template data-scripts-near="#reviews" data-section-styles="#place-reviews-layout, #place-reviews-byline"></template>
+  {% endif %}
   {% if place.is_temporary %}
     <script src="{% static 'js/temporary_event_timer.js' %}" defer></script>
   {% endif %}

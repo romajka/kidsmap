@@ -132,6 +132,12 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       await page.waitForFunction(() => [...document.querySelectorAll('template[data-place-nearby-styles]')]
         .every(anchor => anchor.nextElementSibling?.sheet));
     }
+    const detailStyles = await page.evaluate(() => Promise.all(
+      ['place-related-styles', 'place-reviews-layout', 'place-reviews-byline']
+        .map(id => document.getElementById(id)).filter(Boolean)
+        .map(anchor => window.KidsMapLoadDeferredStyle(anchor)),
+    ));
+    assert(detailStyles.every(Boolean), 'Place section styles needed for full-page capture');
     const footer = page.locator('.site-footer');
     if (await footer.count()) {
       await footer.dispatchEvent('focusin');
