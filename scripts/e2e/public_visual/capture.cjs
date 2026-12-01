@@ -103,6 +103,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       await toggle.click();
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
       await page.locator('#km-mobile-drawer').waitFor({ state: 'visible' });
+      await page.mouse.move(0, 0);
     }
     // Capture the hydrated below-fold map in full-page screenshots without altering
     // the page's initial request timing in the separate Lighthouse run.
