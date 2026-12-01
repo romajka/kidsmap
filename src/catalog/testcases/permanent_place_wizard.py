@@ -127,9 +127,22 @@ class PermanentPlaceWizardTests(TestCase):
         regular=OwnerPlaceCreateForm(data=self.data(schedule_mode='regular'),files={'photo':self.photo()})
         self.assertFalse(regular.is_valid())
         self.assertIn('structured_schedule',regular.errors)
-        schedule=[{'weekday':'mon','is_closed':False,'is_24_hours':False,'intervals':[{'start':'09:00','end':'12:00'}]}]
-        self.create(schedule_mode='regular',structured_schedule=json.dumps(schedule),
-            name_az='Schedule fixture regular',address='Nizami 20')
+        schedule = [
+            {'weekday': 'mon', 'is_closed': False, 'is_24_hours': False,
+             'intervals': [{'start': '09:00', 'end': '12:00'}]},
+        ]
+        partial = OwnerPlaceCreateForm(
+            data=self.data(schedule_mode='regular', structured_schedule=json.dumps(schedule)),
+            files={'photo': self.photo()},
+        )
+        self.assertFalse(partial.is_valid())
+        self.assertIn('structured_schedule', partial.errors)
+        schedule.extend(
+            {'weekday': day, 'is_closed': True, 'is_24_hours': False, 'intervals': []}
+            for day in ('tue', 'wed', 'thu', 'fri', 'sat', 'sun')
+        )
+        self.create(schedule_mode='regular', structured_schedule=json.dumps(schedule),
+                    name_az='Schedule fixture regular', address='Nizami 20')
 
     def test_addon_only_and_inactive_plans_do_not_pass(self):
         for plan in [dict(product_type='deposit',price_kind='exact',price='10'),dict(product_type='lesson',price_kind='on_request',is_active=False)]:

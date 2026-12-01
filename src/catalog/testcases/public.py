@@ -534,9 +534,9 @@ class TestPublicPagesSmoke(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Results on the map")
-        self.assertContains(response, "The interactive map will be available after Google Maps is configured.")
+        self.assertContains(response, "The interactive map is temporarily unavailable. The list of places is still available.")
         self.assertNotContains(response, "Результаты на карте")
-        self.assertNotContains(response, "Интерактивная карта станет доступна после настройки Google Maps.")
+        self.assertNotContains(response, "Интерактивная карта временно недоступна. Можно пользоваться списком мест.")
 
     def test_az_catalog_page_localizes_catalog_seo_strings(self):
         response = self.client.get("/catalog/")
