@@ -133,7 +133,10 @@ async function capture(browser, fixture, origin, name, route, width, output, men
         .every(anchor => anchor.nextElementSibling?.sheet));
     }
     const sectionStyles = await page.evaluate(() => Promise.all(
-      ['place-related-styles', 'place-reviews-layout', 'place-reviews-byline', 'catalog-expansion-styles', 'catalog-seo-styles']
+      [
+        'home-specialist-styles', 'home-section-styles', 'place-related-styles', 'place-reviews-layout', 'place-reviews-byline',
+        'catalog-expansion-styles', 'catalog-seo-styles',
+      ]
         .map(id => document.getElementById(id)).filter(Boolean)
         .map(anchor => window.KidsMapLoadDeferredStyle(anchor)),
     ));

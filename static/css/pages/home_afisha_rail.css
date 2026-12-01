@@ -133,7 +133,6 @@
 .km-home-afisha__add .material-symbols-rounded { font-size: 1.1rem; transition: transform 0.4s var(--ev-spring); }
 .km-home-afisha__add:hover { color: var(--ev-hot); }
 .km-home-afisha__add:hover .material-symbols-rounded { transform: rotate(90deg); }
-.km-home-afisha { order: 3; }
 .km-home-afisha.is-scrollable:not(.is-at-start) .km-home-afisha__track { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 64px); mask-image: linear-gradient(90deg, transparent 0, #000 64px); }
 .km-home-afisha.is-scrollable:not(.is-at-end) .km-home-afisha__track { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent 100%); }
 .km-home-afisha.is-scrollable:not(.is-at-start):not(.is-at-end) .km-home-afisha__track { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 64px, #000 calc(100% - 64px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 64px, #000 calc(100% - 64px), transparent 100%); }

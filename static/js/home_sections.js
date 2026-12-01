@@ -1,4 +1,41 @@
 // Home page section behaviour, moved out of home.html (cached between visits).
+
+  (function () {
+    const navigation = performance.getEntriesByType("navigation")[0];
+    if (navigation && navigation.type !== "navigate") return;
+    const hash = window.location.hash;
+    const target = document.getElementById(hash.slice(1));
+    if (!target?.matches("#home-sp-title, #home-afisha, #how-it-works, #add-place, #faq")) return;
+
+    const styles = document.querySelectorAll(
+      "#home-rail-card-refinements, #home-rail-card-styles, #home-specialist-styles, #home-section-styles",
+    );
+    if (!styles.length) return;
+
+    // The native fragment scroll can run before the sections above it have their final height.
+    const interaction = new AbortController();
+    const cancel = () => interaction.abort();
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(event, cancel, { passive: true, signal: interaction.signal });
+    }
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        if (interaction.signal.aborted || !window.KidsMapLoadDeferredStyle) return;
+        const pageLoaded = document.readyState === "complete" ? undefined : new Promise(resolve => {
+          window.addEventListener("load", resolve, { once: true });
+        });
+        await Promise.all([...Array.from(styles, window.KidsMapLoadDeferredStyle), pageLoaded]);
+        await document.fonts?.ready;
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        if (!interaction.signal.aborted && window.location.hash === hash) {
+          target.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+      } finally {
+        interaction.abort();
+      }
+    }, { once: true });
+  })();
+
   (function () {
     document.querySelectorAll("[data-review-stars]").forEach(function (picker) {
       const input = picker.parentElement.querySelector("[data-rating-input]");

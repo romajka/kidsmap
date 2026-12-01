@@ -12,11 +12,6 @@
     max-width: 100%;
     box-sizing: border-box;
     overflow: hidden;
-    scroll-margin-top: 100px;
-  }
-
-  #how-it-works {
-    scroll-margin-top: 96px;
   }
 
   @media (max-width: 960px) {
@@ -298,22 +293,10 @@
   }
 
 /* ── Audit follow-ups (2026-11-06) ─────────────────────────────────────── */
-/* Generic feature ticker ("Kateqoriya, yaş və rayon filtrləri…") says nothing
-   a parent can use; the rail and the map above already show it. */
-body.page-home .home-benefits-marquee { display: none; }
 /* Owner block: keep the real numbers, drop the mock feature tiles that repeat
    the checklist on the left. */
 /* FAQ header: the catalog button is the 4th "open catalog" on the page. */
 body.page-home .home-faq-header-actions a[href$="/catalog/"] { display: none; }
-/* Popular searches scroll sideways: fade the edge so it reads as "more". */
-body.page-home .home-search-popular-chips {
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
-          mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
-  padding-right: 40px;
-  scroll-padding-right: 40px;
-}
-
-
 /* ==========================================================================
    Compact unified #add-place & #faq (2026-11-25)
    ========================================================================== */
@@ -430,10 +413,6 @@ body.page-home #faq .home-faq-list {
 
 body.page-home #faq .home-faq-question {
   padding: 12px 16px;
-}
-
-body.page-home #faq .home-faq-list[data-faq-compact="true"]:not(.is-expanded) .home-faq-item:nth-child(n+4) {
-  display: none;
 }
 
 body.page-home #faq .home-faq-foot-row {

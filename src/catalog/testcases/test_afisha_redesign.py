@@ -154,6 +154,24 @@ class AfishaDataTests(TestCase):
         self.assertNotContains(calendar, '/static/css/pages/afisha-collections.css')
         self.assertContains(calendar, 'data-km-calendar')
 
+    def test_home_map_defers_the_below_fold_afisha_presentation(self):
+        create_quality_place(name_az="Afisha with map", lat=40.4, lng=49.8)
+        self.event(self.now + timedelta(hours=30))
+
+        home = self.client.get("/ru/")
+        html = home.content.decode(home.charset)
+        href = "/static/css/pages/home_sections_with_afisha.css"
+        link = f'<link rel="stylesheet" href="{href}">'
+        self.assertContains(home, 'id="home-map-section"')
+        self.assertContains(home, 'id="home-afisha"')
+        self.assertContains(home, f'<template id="home-section-styles">{link}</template>')
+        self.assertContains(home, f"<noscript>{link}</noscript>")
+        self.assertContains(home, href, count=2)
+        self.assertContains(
+            home, 'data-scripts-near="[data-km-home-afisha]" data-section-styles="#home-section-styles"',
+        )
+        self.assertLess(html.index(href), html.index('id="home-map-provider-styles"'))
+
     def test_home_map_without_events_loads_only_the_shared_visuals(self):
         create_quality_place(name_az='Afisha map style QA', lat=40.4, lng=49.8)
 
@@ -161,9 +179,12 @@ class AfishaDataTests(TestCase):
 
         self.assertContains(home, 'id="home-map-section"')
         self.assertContains(home, '/static/css/components/event_visuals.css')
+        self.assertContains(home, '<template id="home-map-provider-styles"></template>')
         self.assertContains(
-            home, 'id="home-map-provider-styles" href="/static/css/pages/home_sections.css"', count=1,
+            home, '<template id="home-section-styles">'
+            '<link rel="stylesheet" href="/static/css/pages/home_sections.css"></template>',
         )
+        self.assertContains(home, "/static/css/pages/home_sections.css", count=2)
         self.assertNotContains(home, 'id="home-afisha"')
         self.assertNotContains(home, '/static/css/pages/home_sections_with_afisha.css')
         self.assertNotContains(home, '/static/css/pages/afisha_home.css')

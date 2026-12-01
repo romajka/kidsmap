@@ -335,3 +335,21 @@ body.page-home .home-hero-copy > .km-rot { animation: km-h1-rise .7s .12s cubic-
   .km-rot.is-live .km-rot__word.is-out { opacity: 0; }
   .km-rot.is-live .km-rot__words { transition: none !important; }
 }
+
+/* Keep the hero and native fragment targets stable while section styles load. */
+body.page-home .home-search-popular-chips {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+          mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+  padding-right: 40px;
+  scroll-padding-right: 40px;
+}
+
+body.page-home .home-benefits-marquee { display: none; }
+.km-home-afisha { order: 3; }
+#how-it-works { scroll-margin-top: 96px; }
+:is(#home-sp-title, #home-afisha, #faq) { scroll-margin-top: 96px; }
+#add-place { scroll-margin-top: 100px; }
+
+body.page-home #faq .home-faq-list[data-faq-compact="true"]:not(.is-expanded) .home-faq-item:nth-child(n+4) {
+  display: none;
+}

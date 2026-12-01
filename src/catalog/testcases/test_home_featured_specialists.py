@@ -7,6 +7,7 @@ from django.urls import reverse
 from catalog.controllers.home_controller import HomeController
 from catalog.models import SiteSettings, Specialist
 from catalog.services.staff_roles import VOLUNTEER_GROUP
+from catalog.testcases.utils import create_ready_place
 
 
 class HomeFeaturedSpecialistsTests(TestCase):
@@ -49,6 +50,24 @@ class HomeFeaturedSpecialistsTests(TestCase):
                 self.assertEqual(page.context["home_specialists"]["mode"], mode)
                 self.assertContains(page, "css/pages/home_specialists.css", count=1)
                 self.assertNotContains(page, "css/pages/home_specialists_featured.css")
+
+    def test_specialist_styles_load_on_approach_after_the_map(self):
+        create_ready_place(lat=40.41, lng=49.88)
+        for featured in (False, True):
+            with self.subTest(featured=featured):
+                if featured:
+                    self.person("Featured", is_home_featured=True)
+                page = self.client.get("/ru/")
+                variant = "_featured" if featured else ""
+                url = f"/static/css/pages/home_specialists{variant}.css"
+                link = f'<link rel="stylesheet" href="{url}">'
+                self.assertContains(page, 'id="home-map-section"')
+                self.assertContains(page, f'<template id="home-specialist-styles">{link}</template>')
+                self.assertContains(page, f"<noscript>{link}</noscript>")
+                self.assertContains(
+                    page, 'data-scripts-near=".home-specialists" data-section-styles="#home-specialist-styles"',
+                )
+                self.assertContains(page, url, count=2)
 
     def test_featured_people_follow_admin_order_and_skip_hidden_profiles(self):
         third = self.person("Third", is_home_featured=True, home_featured_order=3)
