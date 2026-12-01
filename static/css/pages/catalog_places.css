@@ -761,44 +761,6 @@ body.page-place_list.filters-drawer-open [data-filters-drawer] {
   font-weight: 700;
 }
 
-.catalog-map-desktop-card,
-.catalog-map-mobile-sheet {
-  position: absolute;
-  z-index: 6;
-}
-
-.catalog-map-desktop-card {
-  width: min(348px, calc(100% - 24px));
-}
-
-.catalog-map-desktop-card::after {
-  content: "";
-  position: absolute;
-  left: 24px;
-  bottom: -10px;
-  width: 20px;
-  height: 20px;
-  border-right: 1px solid #cfe8d8;
-  border-bottom: 1px solid #cfe8d8;
-  background: #fff;
-  transform: rotate(45deg);
-  box-shadow: 10px 10px 24px rgba(31, 41, 51, 0.05);
-}
-
-.catalog-map-desktop-card.is-below::after {
-  top: -10px;
-  bottom: auto;
-  transform: rotate(225deg);
-  box-shadow: -10px -10px 24px rgba(31, 41, 51, 0.05);
-}
-
-.catalog-map-mobile-sheet {
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 2px);
-}
-
 .catalog-map-empty,
 .catalog-map-loading {
   min-height: 240px;
@@ -846,14 +808,6 @@ body.page-place_list.filters-drawer-open [data-filters-drawer] {
 
   .catalog-map-head {
     align-items: center;
-  }
-
-  .catalog-map-desktop-card {
-    display: none !important;
-  }
-
-  .catalog-map-mobile-sheet {
-    width: 100%;
   }
 }
 

@@ -35,6 +35,8 @@
   {% if not is_new_page %}
     <template data-catalog-map-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_map.css' %}"></template>
     <link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation.css' %}" />
+    <template data-catalog-filter-sheet-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_filter_sheet.css' %}"></template>
+    <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_filter_sheet.css' %}"></noscript>
   {% endif %}
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}

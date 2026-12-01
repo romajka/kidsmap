@@ -329,6 +329,8 @@
       if (!openButtons.length || !closeBtn || !backdrop || !drawer) return;
 
       const mobileMedia = window.matchMedia("(max-width: 820px)");
+      const drawerStyles = document.querySelector("template[data-catalog-filter-sheet-styles]");
+      let pendingOpen = null;
       let pendingFilterFocus = "";
       let activeOpenButton = null;
       let drawerOpen = false;
@@ -407,13 +409,41 @@
         }
       }
 
-      document.addEventListener("click", function (event) {
+      function prepareDrawerStyles() {
+        if (mobileMedia.matches) return window.KidsMapLoadDeferredStyle?.(drawerStyles);
+      }
+
+      function cancelPendingOpen() {
+        pendingOpen?.trigger.removeAttribute("aria-busy");
+        pendingOpen = null;
+      }
+
+      document.addEventListener("pointerdown", function (event) {
+        if (event.target.closest("[data-filters-open]")) prepareDrawerStyles();
+        else cancelPendingOpen();
+      });
+
+      document.addEventListener("click", async function (event) {
         const openTrigger = event.target.closest("[data-filters-open]");
-        if (openTrigger) {
+        if (openTrigger && mobileMedia.matches) {
           event.preventDefault();
-          if (window.kidsMapCloseQuickMenus) {
-            window.kidsMapCloseQuickMenus();
+          const canceled = pendingOpen?.trigger === openTrigger;
+          cancelPendingOpen();
+          if (canceled) return;
+
+          const styles = prepareDrawerStyles();
+          if (styles) {
+            const request = { trigger: openTrigger };
+            pendingOpen = request;
+            openTrigger.setAttribute("aria-busy", "true");
+            // The base stylesheet keeps the form usable if these enhancements fail.
+            await styles;
+            if (pendingOpen !== request) return;
+            cancelPendingOpen();
+            if (!openTrigger.isConnected) return;
           }
+
+          window.kidsMapCloseQuickMenus?.();
           pendingFilterFocus = openTrigger.dataset.filterFocus || "";
           activeOpenButton = openTrigger;
           setDrawerOpen(true);
@@ -427,6 +457,8 @@
       });
 
       document.addEventListener("focusin", function (event) {
+        if (event.target.closest("[data-filters-open]")) prepareDrawerStyles();
+        else cancelPendingOpen();
         lastDrawerFocus = drawer.contains(event.target) ? event.target : null;
         if (drawerOpen && !drawer.contains(event.target)) focusDrawer();
       });
@@ -442,13 +474,13 @@
       }
 
       document.addEventListener("keydown", function (event) {
-        if (!drawerOpen) return;
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && (pendingOpen || drawerOpen)) {
           event.preventDefault();
+          cancelPendingOpen();
           setDrawerOpen(false, true);
           return;
         }
-        if (event.key !== "Tab") return;
+        if (!drawerOpen || event.key !== "Tab") return;
         const controls = drawerControls();
         const first = controls[0] || closeBtn;
         const last = controls[controls.length - 1] || closeBtn;
@@ -461,6 +493,7 @@
       });
 
       function handleViewportChange() {
+        cancelPendingOpen();
         // A media change can hide the focused control before this callback;
         // Chromium then focuses BODY without another focusin event.
         const focusWasInside = drawer.contains(document.activeElement) ||

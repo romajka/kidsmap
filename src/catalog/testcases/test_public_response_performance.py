@@ -116,10 +116,27 @@ class PublicResponsePerformanceTests(TestCase):
         bundle = finders.find("css/pages/catalog_map.css")
         self.assertIsNotNone(bundle)
         map_css = Path(bundle).read_text(encoding="utf-8")
-        for selector in (".catalog-map-card-shell", ".catalog-map-members", ".catalog-map-venue"):
+        for selector in (
+            ".catalog-map-card-shell", ".catalog-map-members", ".catalog-map-venue",
+            ".catalog-map-desktop-card", ".catalog-map-mobile-sheet",
+        ):
             with self.subTest(selector=selector):
                 self.assertNotIn(f"{selector} {{", page_css)
                 self.assertIn(f"{selector} {{", map_css)
+
+    def test_catalog_filter_sheet_styles_are_loaded_on_intent(self):
+        stylesheet = "/static/css/pages/catalog_filter_sheet.css"
+        link = f'<link rel="stylesheet" href="{stylesheet}">'
+        response = self.client.get(reverse("place_list"))
+        self.assertContains(response, f'<template data-catalog-filter-sheet-styles>{link}</template>')
+        self.assertContains(response, f'<noscript>{link}</noscript>')
+        self.assertContains(response, stylesheet, count=2)
+        self.assertNotContains(self.client.get(reverse("place_new")), stylesheet)
+
+        bundle = Path(finders.find("css/pages/catalog_list_presentation.css")).read_text(encoding="utf-8")
+        self.assertNotIn("@keyframes kmc-sheet-in", bundle)
+        sheet = Path(finders.find(stylesheet.removeprefix("/static/"))).read_text(encoding="utf-8")
+        self.assertIn("@keyframes kmc-sheet-in", sheet)
 
     def test_subcategory_styles_are_in_the_catalog_controls_bundle(self):
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
