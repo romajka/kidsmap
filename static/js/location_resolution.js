@@ -49,12 +49,14 @@
       var metro = form.querySelector('[name="metro"]');
       var savedMetro = metro ? metro.value : null;
       applying = true;
+      var previousCity = city.value;
       city.value = cityKey || '';
-      city.dispatchEvent(new Event('change', {bubbles: true}));
+      if (city.value !== previousCity) city.dispatchEvent(new Event('change', {bubbles: true}));
       if (pending && metro) metro.value = savedMetro;
       district.disabled = cityKey !== 'baku';
+      var previousDistrict = district.value;
       district.value = districtKey || '';
-      district.dispatchEvent(new Event('change', {bubbles: true}));
+      if (district.value !== previousDistrict) district.dispatchEvent(new Event('change', {bubbles: true}));
       applying = false;
     }
     function update() {

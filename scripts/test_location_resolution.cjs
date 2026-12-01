@@ -259,3 +259,16 @@ for (const coordinatesFirst of [false, true]) {
     } finally { f.dom.window.close(); }
   });
 }
+
+test('an identical stored point does not mark its saved region or district as edited', async () => {
+  const f = fixture({values: {lat: '40.4093', lng: '49.8671', region: 'baku', district: 'baku_narimanov'}});
+  const changes = [];
+  f.form.addEventListener('change', event => changes.push(event.target.name));
+  try {
+    await flush();
+    f.pending[0].resolve(response('baku_narimanov'));
+    await flush();
+    assert.equal(f.form.querySelector('[data-location-resolution]').dataset.status, 'resolved');
+    assert.deepEqual(changes, []);
+  } finally { f.dom.window.close(); }
+});
