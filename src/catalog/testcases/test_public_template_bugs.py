@@ -157,21 +157,32 @@ class PublicTemplateBugTests(TestCase):
             'ru': 'Ориентировочные часы посещения — ежедневно 09:00–18:00',
             'en': 'Indicative visiting hours are 09:00–18:00 daily',
         }
-        note = '. Confirm the last admission time before visiting.'
+        captions = {
+            'az': 'Hər gün · təxmini',
+            'ru': 'Ежедневно · ориентировочно',
+            'en': 'Daily · approximate',
+        }
+        note = 'Confirm the last admission time before visiting.'
         place = create_quality_place(
             schedule='', schedule_mode='variable',
-            **{f'schedule_note_{lang}': headline + note for lang, headline in headlines.items()},
+            **{f'schedule_note_{lang}': f'{headline}. {note}' for lang, headline in headlines.items()},
         )
-        for lang, headline in headlines.items():
+        for lang, caption in captions.items():
             with self.subTest(lang=lang), override(lang):
                 response = self.client.get(place.get_absolute_url())
                 self.assertEqual(response.status_code, 200)
                 html = response.content.decode()
                 poster = html.split('<header class="place-poster', 1)[1].split('</header>', 1)[0]
                 schedule = html.split('<section id="schedule"', 1)[1].split('</section>', 1)[0]
-                self.assertInHTML(f'<strong>{headline}</strong>', '<header>' + poster.split('>', 1)[1] + '</header>')
-                self.assertNotIn(note.strip(), poster)
-                self.assertEqual(schedule.count(headline + note), 1)
+                self.assertInHTML('<strong>09:00–18:00</strong>', '<header>' + poster.split('>', 1)[1] + '</header>')
+                self.assertIn(f'<small>{caption}</small>', poster)
+                self.assertNotIn(note, poster)
+                self.assertIn('class="detail-schedule-247 detail-schedule-week-card"', schedule)
+                self.assertEqual(schedule.count('class="detail-schedule-247__day"'), 7)
+                self.assertIn('<strong class="detail-schedule-247__title">09:00–18:00</strong>', schedule)
+                self.assertIn(caption, schedule)
+                self.assertEqual(schedule.count(note), 1)
+                self.assertNotIn('detail-schedule-247__day--today', schedule)
                 self.assertNotIn('place-ticket__open', poster)
                 self.assertNotIn('openingHoursSpecification', json.loads(response.context['place_schema_json']))
 
@@ -284,6 +295,21 @@ class PublicTemplateBugTests(TestCase):
              for row in schema["openingHoursSpecification"]],
             [("Monday", "11:00", "17:00"), ("Wednesday", "11:00", "17:00")],
         )
+
+    def test_confirmed_uniform_week_shows_all_days_and_keeps_opening_hours_schema(self):
+        place = create_quality_place(schedule="", schedule_mode="regular")
+        for weekday in ("mon", "tue", "wed", "thu", "fri", "sat", "sun"):
+            day = PlaceScheduleDay.objects.create(place=place, weekday=weekday, is_closed=False)
+            PlaceScheduleInterval.objects.create(schedule_day=day, start_time=time(9), end_time=time(18))
+
+        with override("en"):
+            response = self.client.get(place.get_absolute_url())
+
+        self.assertContains(response, '<strong class="detail-schedule-247__title">09:00–18:00</strong>', html=True)
+        self.assertContains(response, 'class="detail-schedule-247__day-name"', count=7)
+        self.assertContains(response, 'aria-current="date"')
+        schema = json.loads(response.context["place_schema_json"])
+        self.assertEqual(len(schema["openingHoursSpecification"]), 7)
 
     def test_events_mode_without_public_sessions_omits_the_schedule(self):
         place = create_quality_place(schedule_mode="events")

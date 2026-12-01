@@ -98,10 +98,12 @@ body.page-place_detail .place-poster .place-poster__title {
 .place-ticket__fact:last-child { border-right: 0; }
 .place-ticket__fact dt { color: #67756c; font-size: .76rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
 .place-ticket__fact dd { display: grid; gap: 3px; margin: 0; }
-.place-ticket__fact dd > strong, body.page-place_detail .place-ticket .detail-decision__price-value {
+.place-ticket__fact dd > strong, .place-ticket__hours > strong, body.page-place_detail .place-ticket .detail-decision__price-value {
   color: var(--pp-ink); font: 850 clamp(1.25rem, 1.8vw, 1.55rem)/1.15 var(--font-display); letter-spacing: -.01em;
 }
 body.page-place_detail .place-ticket .detail-decision__price-value--soft { font-size: 1.05rem; color: #4b5a51; }
+.place-ticket__hours { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.place-ticket__hours > strong { font-variant-numeric: tabular-nums; }
 .place-ticket__fact small { color: #5b6b62; font-size: .8rem; }
 .place-ticket__more { width: fit-content; color: var(--pp-ink); font-size: .8rem; font-weight: 700; text-decoration: none; border-bottom: 1px solid rgb(13 74 42 / 30%); }
 .place-ticket__more:hover { border-bottom-color: currentColor; }

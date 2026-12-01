@@ -85,11 +85,8 @@
                   </div>
                 </div>
               {% elif pricing_summary.schedule_week|uniform_week %}
-                <div class="detail-week-uniform">
-                  <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
-                  <span class="detail-week-uniform__days">{% trans "Ежедневно" %}</span>
-                  <strong class="detail-week-uniform__time">{{ pricing_summary.schedule_week|uniform_week }}</strong>
-                </div>
+                {% trans "Ежедневно" as daily_label %}
+                {% include "catalog/includes/place_week_schedule_card.html" with hours=pricing_summary.schedule_week|uniform_week caption=daily_label days=pricing_summary.schedule_week only %}
               {% elif pricing_summary.schedule_week %}
                 <ul class="detail-week" tabindex="0" aria-labelledby="place-schedule-title">
                   {% for day in pricing_summary.schedule_week %}
@@ -105,7 +102,12 @@
                   {% endfor %}
                 </ul>
               {% elif place.schedule_mode == 'variable' %}
-                <p class="detail-schedule__note">{{ pricing_summary.schedule_rows.0.time }}</p>
+                {% if variable_schedule %}
+                  {% include "catalog/includes/place_week_schedule_card.html" with hours=variable_schedule.hours caption=variable_schedule.caption suffix=variable_schedule.suffix days=variable_schedule.days only %}
+                  {% if variable_schedule.note %}<p class="detail-schedule__note">{{ variable_schedule.note }}</p>{% endif %}
+                {% else %}
+                  <p class="detail-schedule__note">{{ pricing_summary.schedule_rows.0.time }}</p>
+                {% endif %}
               {% elif pricing_summary.schedule_rows %}
                 <ul class="detail-schedule-rows">
                   {% for row in pricing_summary.schedule_rows %}

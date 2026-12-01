@@ -66,6 +66,9 @@
       {% if presentation.translation_fallback %}<p class="public-notice" data-translation-fallback>{% translate "Часть текста показана на азербайджанском. Перевод пока не добавлен." context "Place detail" %}</p>{% endif %}
 
       {% place_description_parts presentation.description as place_description %}
+      {% if place.schedule_mode == 'variable' %}
+        {% variable_schedule_parts pricing_summary.schedule_rows.0.time language as variable_schedule %}
+      {% endif %}
       {% include "catalog/includes/place_poster.html" %}
 
       <div class="detail-body detail-body--poster">
