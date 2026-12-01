@@ -34681,3 +34681,158 @@ msgstr "Doldurulmalıdır"
 msgctxt "Saved place draft"
 msgid "Удалить черновик"
 msgstr "Qaralamanı sil"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Данные изменились"
+msgstr "Məlumat dəyişib"
+
+#: src/catalog/templates/pages/includes/organization_join_request.html
+msgctxt "Organization connection recovery"
+msgid "Данные изменились. Старое согласие больше не действует."
+msgstr "Məlumat dəyişib. Əvvəlki razılıq artıq qüvvədə deyil."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Если карточка недоступна, новый запрос должен начать её текущий владелец."
+msgstr "Məkan əlçatan deyilsə, yeni sorğunu onun hazırkı sahibi başlatmalıdır."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Запрос изменился или срок подтверждения истёк."
+msgstr "Sorğu dəyişib və ya təsdiq müddəti bitib."
+
+#: src/catalog/templates/pages/organization_connection_error.html
+msgctxt "Organization connection recovery"
+msgid "Запрос изменился или уже обработан. Проверьте текущие связи."
+msgstr "Sorğu köhnəlib və ya artıq işlənib. Əlaqələri yenidən yoxlayın."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Запрос на подключение"
+msgstr "Qoşulma sorğusu"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Запрос отменён"
+msgstr "Sorğu ləğv edildi"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Запрос уже обработан. Отсоединение существующей связи — отдельное действие."
+msgstr "Sorğu artıq işlənib. Mövcud əlaqə ayrıca ayrılır."
+
+#: src/catalog/templates/pages/includes/organization_join_request.html
+msgctxt "Organization connection recovery"
+msgid "Информационная связь: проверяет KidsMap"
+msgstr "Məlumat əlaqəsi: KidsMap yoxlayır"
+
+#: src/catalog/templates/pages/includes/organization_join_request.html src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Недоступная карточка"
+msgstr "Əlçatan olmayan məkan"
+
+#: src/catalog/templates/pages/includes/organization_join_request.html src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Недоступная организация"
+msgstr "Əlçatan olmayan təşkilat"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Ничего не отменено. Обновите сведения."
+msgstr "Heç nə ləğv edilmədi. Məlumatı yeniləyin."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Новый запрос потребует новых согласий владельцев."
+msgstr "Yeni sorğu üçün sahiblərin yeni razılığı lazımdır."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Обновить сведения"
+msgstr "Məlumatı yenilə"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Ожидает подтверждения"
+msgstr "Təsdiq gözlənilir"
+
+#: src/catalog/templates/pages/includes/organization_join_request.html
+msgctxt "Organization connection recovery"
+msgid "Ожидает подтверждения владельцев."
+msgstr "Sahiblərin təsdiqi gözlənilir."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Отмена не отсоединяет место и не меняет фото, занятия, цены, расписание или права доступа."
+msgstr "Ləğv məkanı şəbəkədən ayırmır, foto, məşğələ, qiymət, cədvəl və giriş hüquqlarını dəyişmir."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Отменить запрос"
+msgstr "Sorğunu ləğv et"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Отменяем…"
+msgstr "Ləğv edilir…"
+
+#: src/catalog/templates/pages/includes/organization_join_request.html
+msgctxt "Organization connection recovery"
+msgid "Просмотреть и отменить"
+msgstr "Bax və ləğv et"
+
+#: src/catalog/templates/pages/includes/organization_connection_rows.html
+msgctxt "Organization connection recovery"
+msgid "Просмотреть и отменить запрос"
+msgstr "Sorğuya bax və ləğv et"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Создать новый запрос"
+msgstr "Yeni sorğu yarat"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Старый запрос останется в истории. Подключение автоматически не произойдёт."
+msgstr "Əvvəlki sorğu tarixçədə qalacaq. Qoşulma avtomatik olmayacaq."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Явно отмените этот запрос, затем создайте новый. Старые согласия в него не переносятся."
+msgstr "Sorğunu açıq şəkildə ləğv edin, sonra yenisini yaradın. Əvvəlki razılıqlar yeni sorğuya keçmir."
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Запросить присоединение"
+msgstr "Qoşulma istə"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Запросы на согласование"
+msgstr "Təsdiq gözləyən sorğular"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Недоступная организация"
+msgstr "Əlçatan olmayan təşkilat"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Подключить место к организации"
+msgstr "Məkanı təşkilata qoş"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Связи с организациями"
+msgstr "Təşkilat əlaqələri"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Сетевой филиал"
+msgstr "Şəbəkə filialı"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "У ваших мест пока нет связей с организациями."
+msgstr "Məkanlarınızın təşkilatlarla əlaqəsi hələ yoxdur."

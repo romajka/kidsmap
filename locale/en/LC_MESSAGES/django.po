@@ -34517,3 +34517,158 @@ msgstr "Needs completion"
 msgctxt "Saved place draft"
 msgid "Удалить черновик"
 msgstr "Discard draft"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Данные изменились"
+msgstr "Details changed"
+
+#: src/catalog/templates/pages/includes/organization_join_request.html
+msgctxt "Organization connection recovery"
+msgid "Данные изменились. Старое согласие больше не действует."
+msgstr "Details changed. Previous consent is no longer valid."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Если карточка недоступна, новый запрос должен начать её текущий владелец."
+msgstr "If the place is unavailable, its current owner must start a new request."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Запрос изменился или срок подтверждения истёк."
+msgstr "The request changed or confirmation expired."
+
+#: src/catalog/templates/pages/organization_connection_error.html
+msgctxt "Organization connection recovery"
+msgid "Запрос изменился или уже обработан. Проверьте текущие связи."
+msgstr "This request has changed or was already processed. Check your connections again."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Запрос на подключение"
+msgstr "Connection request"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Запрос отменён"
+msgstr "Request canceled"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Запрос уже обработан. Отсоединение существующей связи — отдельное действие."
+msgstr "The request has been processed. Detaching an existing connection is a separate action."
+
+#: src/catalog/templates/pages/includes/organization_join_request.html
+msgctxt "Organization connection recovery"
+msgid "Информационная связь: проверяет KidsMap"
+msgstr "Information link: KidsMap review"
+
+#: src/catalog/templates/pages/includes/organization_join_request.html src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Недоступная карточка"
+msgstr "Unavailable place"
+
+#: src/catalog/templates/pages/includes/organization_join_request.html src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Недоступная организация"
+msgstr "Unavailable organization"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Ничего не отменено. Обновите сведения."
+msgstr "Nothing was canceled. Reload the details."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Новый запрос потребует новых согласий владельцев."
+msgstr "A new request requires fresh consent from the owners."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Обновить сведения"
+msgstr "Reload details"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Ожидает подтверждения"
+msgstr "Awaiting confirmation"
+
+#: src/catalog/templates/pages/includes/organization_join_request.html
+msgctxt "Organization connection recovery"
+msgid "Ожидает подтверждения владельцев."
+msgstr "Waiting for owner confirmation."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Отмена не отсоединяет место и не меняет фото, занятия, цены, расписание или права доступа."
+msgstr "Cancellation does not detach the place or change photos, activities, prices, schedules or access rights."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Отменить запрос"
+msgstr "Cancel request"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Отменяем…"
+msgstr "Canceling…"
+
+#: src/catalog/templates/pages/includes/organization_join_request.html
+msgctxt "Organization connection recovery"
+msgid "Просмотреть и отменить"
+msgstr "Review & cancel"
+
+#: src/catalog/templates/pages/includes/organization_connection_rows.html
+msgctxt "Organization connection recovery"
+msgid "Просмотреть и отменить запрос"
+msgstr "Review and cancel request"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Создать новый запрос"
+msgstr "Create new request"
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Старый запрос останется в истории. Подключение автоматически не произойдёт."
+msgstr "The old request stays in history. No connection will be made automatically."
+
+#: src/catalog/templates/pages/organization_join_recovery.html
+msgctxt "Organization connection recovery"
+msgid "Явно отмените этот запрос, затем создайте новый. Старые согласия в него не переносятся."
+msgstr "Cancel this request explicitly, then create a new one. Previous consents will not carry over."
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Запросить присоединение"
+msgstr "Request connection"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Запросы на согласование"
+msgstr "Pending affiliation requests"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Недоступная организация"
+msgstr "Unavailable organization"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Подключить место к организации"
+msgstr "Connect place to organization"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Связи с организациями"
+msgstr "Organization links"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "Сетевой филиал"
+msgstr "Network branch"
+
+#: src/catalog/templates/pages/owner_connections.html
+msgctxt "Owner organization connections"
+msgid "У ваших мест пока нет связей с организациями."
+msgstr "Your places have no organization connections yet."
