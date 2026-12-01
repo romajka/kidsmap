@@ -28,6 +28,17 @@ def place_description_parts(value):
 
 
 @register.filter
+def short_schedule_note(value):
+    """Show a compact time range with the editor's original qualification."""
+    text = (value or "").strip()
+    first_sentence = re.split(r"\n|(?<=[.!?])\s+", text, maxsplit=1)[0].rstrip(".").strip()
+    if len(first_sentence) > 72:
+        return ""
+    time_range = r"\b(?:[01]?\d|2[0-3]):[0-5]\d\s*[-–—]\s*(?:[01]?\d|2[0-3]):[0-5]\d\b"
+    return first_sentence if re.search(time_range, first_sentence) else ""
+
+
+@register.filter
 def uniform_week(week):
     """'10:00–22:30' when all seven days are open with the same hours, else ''."""
     days = list(week or [])
