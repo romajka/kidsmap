@@ -1,0 +1,19 @@
+{% if full_specs or variations.language or variations.age %}
+  <span class="event-slot-specs">
+    {% if full_specs or variations.language %}
+      {% with languages=show.language_list %}
+        {% if languages %}
+          <span>
+            <span aria-hidden="true">{% for item in languages %}{{ item.short }}{% if not forloop.last %}/{% endif %}{% endfor %}</span>
+            <span class="visually-hidden">{% for item in languages %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+          </span>
+        {% else %}
+          <span>{% if language == 'az' %}Dil göstərilməyib{% elif language == 'en' %}Language unlisted{% else %}Язык не указан{% endif %}</span>
+        {% endif %}
+      {% endwith %}
+    {% endif %}
+    {% if full_specs or variations.age %}
+      <span>{% if show.age_display %}{{ show.age_display }} {% if language == 'az' %}yaş{% elif language == 'en' %}y.o.{% else %}лет{% endif %}{% else %}{% if language == 'az' %}Yaş göstərilməyib{% elif language == 'en' %}Age unlisted{% else %}Возраст не указан{% endif %}{% endif %}</span>
+    {% endif %}
+  </span>
+{% endif %}

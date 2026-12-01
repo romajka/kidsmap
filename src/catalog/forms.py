@@ -28,9 +28,8 @@ from catalog.services.event_languages import EventLanguagesField
 from catalog.forms_specialist_pricing import SpecialistPricingFormMixin
 from catalog.specialist_forms import SpecialistPhotoField
 from catalog.services.place_schedule import (
-    build_default_schedule_payload,
     dump_schedule_payload,
-    is_meaningful_schedule,
+    schedule_editor_display_days,
     serialize_place_schedule,
     validate_schedule_payload,
 )
@@ -72,18 +71,6 @@ class SubcategorySelect(forms.Select):
             option["attrs"]["data-label-ru"] = instance.name_i18n("ru")
             option["attrs"]["data-label-en"] = instance.name_i18n("en")
         return option
-
-
-class MultipleFileInput(forms.ClearableFileInput):
-    allow_multiple_selected = True
-
-
-class MultipleFileField(forms.FileField):
-    def clean(self, data, initial=None):
-        if not data:
-            return []
-        files = data if isinstance(data, (list, tuple)) else [data]
-        return [super(MultipleFileField, self).clean(file_item, initial) for file_item in files]
 
 
 class PlaceScheduleEditorFormMixin:
@@ -138,17 +125,7 @@ class PlaceScheduleEditorFormMixin:
         self.schedule_editor_payload = raw_value
         self.schedule_editor_errors = {}
         self.cleaned_schedule_days = payload
-        self.schedule_editor_days = [
-            {
-                "weekday": day["weekday"],
-                "is_closed": day["is_closed"],
-                "is_24_hours": day["is_24_hours"],
-                "intervals": day["intervals"],
-                "errors": [],
-                "is_unknown": not payload,
-            }
-            for day in (payload or build_default_schedule_payload())
-        ]
+        self.schedule_editor_days = schedule_editor_display_days(payload)
         self.schedule_legacy_value = (getattr(instance, "schedule", "") or "").strip()
         self.fields["schedule"].widget = forms.HiddenInput()
 
@@ -160,17 +137,7 @@ class PlaceScheduleEditorFormMixin:
         self.schedule_editor_payload = raw_value
         self.schedule_editor_errors = validation.errors if schedule_mode == Place.SCHEDULE_MODE_REGULAR or '__all__' in validation.errors else {}
         self.cleaned_schedule_days = validation.days
-        self.schedule_editor_days = [
-            {
-                "weekday": day["weekday"],
-                "is_closed": day["is_closed"],
-                "is_24_hours": day["is_24_hours"],
-                "intervals": day["intervals"],
-                "errors": self.schedule_editor_errors.get(day["weekday"], []),
-                "is_unknown": not validation.days,
-            }
-            for day in (validation.days or build_default_schedule_payload())
-        ]
+        self.schedule_editor_days = schedule_editor_display_days(validation.days, self.schedule_editor_errors)
 
         if self.schedule_editor_errors:
             self.add_error("structured_schedule", _("Проверьте расписание работы."))

@@ -1,6 +1,6 @@
 """Shared form taxonomy for admin pickers and the ChatGPT JSON instruction."""
 from django.db.models import Count
-from django.utils.translation import get_language
+from django.utils.translation import get_language, gettext as _
 
 from catalog.models import Place, Subcategory
 
@@ -69,6 +69,10 @@ def build_place_taxonomy_config(form):
             "az": {"category":"Kateqoriyanı seçin...", "category_search":"Kateqoriya axtarın...", "category_empty":"Kateqoriya tapılmadı", "subcategory":"Alt kateqoriyanı seçin...", "category_first":"Əvvəlcə kateqoriyanı seçin", "subcategory_search":"Alt kateqoriya axtarın...", "subcategory_empty":"Alt kateqoriya tapılmadı"},
             "en": {"category":"Select a category...", "category_search":"Search categories...", "category_empty":"No categories found", "subcategory":"Select a subcategory...", "category_first":"Select a category first", "subcategory_search":"Search subcategories...", "subcategory_empty":"No subcategories found"},
         }.get((get_language() or "az").split("-")[0], {"category":"Select a category...", "category_search":"Search categories...", "category_empty":"No categories found", "subcategory":"Select a subcategory...", "category_first":"Select a category first", "subcategory_search":"Search subcategories...", "subcategory_empty":"No subcategories found"}),
+        "import_errors": {
+            "category": _("Выберите категорию места."),
+            "subcategory": _("Подкатегория относится к другой категории — выберите подходящую."),
+        },
         "categories": categories,
         "subcategories": subcategories,
         "regions": regions,

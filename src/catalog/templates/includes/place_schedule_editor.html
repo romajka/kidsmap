@@ -19,6 +19,7 @@
     data-preview-empty-label="{% translate "Расписание пока неизвестно." context "place schedule editor" %}"
     data-select-days-label="{% translate "Выберите дни" context "place schedule editor" %}"
     data-legacy-title="{% translate "Старое расписание" context "place schedule editor" %}"
+    data-mark-day-off-label="{% if CURRENT_LANGUAGE == 'az' %}Bağlı kimi qeyd et{% elif CURRENT_LANGUAGE == 'en' %}Mark closed{% else %}Отметить выходным{% endif %}"
   >
     {{ legacy_field }}
     {{ structured_field }}
@@ -35,18 +36,15 @@
     </div>
 
     <div class="km-schedule-editor__mode">
-      <label for="{{ form.schedule_mode.id_for_label }}" class="km-schedule-editor__mode-label">
+      <label id="{{ editor_id }}-mode-label" for="{{ form.schedule_mode.id_for_label }}" class="km-schedule-editor__mode-label">
         {% translate "Тип расписания" context "place schedule editor" %}
       </label>
       {{ form.schedule_mode }}
       {{ form.schedule_mode.errors }}
-      <p class="km-schedule-editor__mode-help">
-        {% translate "Для театров и событийных площадок выберите «По мероприятиям»." context "place schedule editor" %}
-      </p>
     </div>
 
     <div role="group" data-km-editor-field data-km-schedule-validation data-km-validation-name="structured_schedule" tabindex="-1" aria-label="{% translate "Расписание работы" context "place schedule editor" %}"></div>
-    <div class="km-schedule-editor__mode-summary" data-km-schedule-mode-summary hidden></div>
+    <div class="km-schedule-editor__mode-summary" id="{{ editor_id }}-mode-help" data-km-schedule-mode-summary data-km-schedule-mode-help role="status" hidden></div>
 
     <div class="km-schedule-editor__events-action" data-km-schedule-events-action hidden>
       <div>
@@ -62,17 +60,6 @@
       {% else %}
         <span>{% translate "Сначала сохраните карточку как черновик." context "place schedule editor" %}</span>
       {% endif %}
-    </div>
-
-    <div class="km-schedule-editor__mode-notes" data-km-schedule-mode-notes hidden>
-      <p class="km-schedule-editor__mode-help">
-        {% translate "При необходимости добавьте короткое пояснение для посетителя." context "place schedule editor" %}
-      </p>
-      <div class="km-schedule-editor__note-grid">
-        <div>{{ form.schedule_note_az.label_tag }}{{ form.schedule_note_az }}{{ form.schedule_note_az.errors }}</div>
-        <div>{{ form.schedule_note_ru.label_tag }}{{ form.schedule_note_ru }}{{ form.schedule_note_ru.errors }}</div>
-        <div>{{ form.schedule_note_en.label_tag }}{{ form.schedule_note_en }}{{ form.schedule_note_en.errors }}</div>
-      </div>
     </div>
 
     <div data-km-schedule-regular>
@@ -126,7 +113,7 @@
         {% for day in form.schedule_editor_days %}
           <div id="{{ editor_id }}-row-{{ day.weekday }}" class="km-schedule-editor__row{% if day.errors %} has-errors{% endif %}{% if day.is_closed %} is-closed-row{% else %} is-open-row{% endif %}" data-km-schedule-row="{{ day.weekday }}">
             <div class="km-schedule-editor__day">
-              <span class="km-day-name">
+              <span class="km-day-name" id="{{ editor_id }}-weekday-{{ day.weekday }}">
                 {% if day.weekday == 'mon' %}{% translate "Понедельник" context "place schedule editor" %}
                 {% elif day.weekday == 'tue' %}{% translate "Вторник" context "place schedule editor" %}
                 {% elif day.weekday == 'wed' %}{% translate "Среда" context "place schedule editor" %}
@@ -168,6 +155,9 @@
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     <span>{% translate "Указать часы" context "place schedule editor" %}</span>
                   </button>
+                  {% if day.is_unknown %}
+                    <button type="button" class="km-schedule-editor__quick-open-btn" data-km-schedule-close-day="{{ day.weekday }}" aria-describedby="{{ editor_id }}-weekday-{{ day.weekday }}">{% if CURRENT_LANGUAGE == 'az' %}Bağlı kimi qeyd et{% elif CURRENT_LANGUAGE == 'en' %}Mark closed{% else %}Отметить выходным{% endif %}</button>
+                  {% endif %}
                 </div>
               {% elif day.is_24_hours %}
                 <span class="km-schedule-editor__state-copy km-schedule-editor__state-copy--active">
@@ -244,6 +234,18 @@
       <div class="km-schedule-editor__preview-body" data-km-schedule-preview></div>
     </div>
     </div>
+
+    <details class="km-schedule-editor__mode-notes" data-km-schedule-mode-notes{% if form.schedule_note_az.errors or form.schedule_note_ru.errors or form.schedule_note_en.errors %} open{% endif %} hidden>
+      <summary>{% if CURRENT_LANGUAGE == "az" %}Ziyarət şərtləri{% elif CURRENT_LANGUAGE == "en" %}Visiting conditions{% else %}Условия посещения{% endif %}</summary>
+      <p class="km-schedule-editor__mode-help">
+        {% if CURRENT_LANGUAGE == "az" %}Məsələn, son giriş vaxtı, bayram günlərində dəyişiklik və ya cari qrafiki haradan öyrənmək olar.{% elif CURRENT_LANGUAGE == "en" %}For example, last admission, holiday exceptions or where to check the current hours.{% else %}Укажите дополнительные условия, например время последнего входа, праздничные исключения или где уточнить актуальный график.{% endif %}
+      </p>
+      <div class="km-schedule-editor__note-grid">
+        <div>{{ form.schedule_note_az.label_tag }}{{ form.schedule_note_az }}{{ form.schedule_note_az.errors }}</div>
+        <div>{{ form.schedule_note_ru.label_tag }}{{ form.schedule_note_ru }}{{ form.schedule_note_ru.errors }}</div>
+        <div>{{ form.schedule_note_en.label_tag }}{{ form.schedule_note_en }}{{ form.schedule_note_en.errors }}</div>
+      </div>
+    </details>
 
     <div class="km-schedule-editor__toast" data-km-schedule-toast hidden></div>
 

@@ -137,13 +137,6 @@ body.page-home .home-hero.reveal-item { animation: none; }
     min-height: 0;
   }
   body.page-home .home-hero .mappy-portrait:not(#kmc-a) { height: 132px; margin-top: 0; }
-  body.page-home .home-hero .mappy-cloud:not(#kmc-a) { margin-left: -6px; }
-  body.page-home .home-hero :is(.mappy-bubble, .mappy-content:hover .mappy-bubble):not(#kmc-a) {
-    max-width: 300px;
-    min-height: 92px;
-    padding: 22px 30px 24px;
-    font-size: 13.5px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

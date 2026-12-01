@@ -1,13 +1,49 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from datetime import time
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
-from django.utils.translation import get_language, gettext as _, gettext_noop, override
+from django.utils.translation import get_language, gettext as _, gettext_lazy, gettext_noop, override
+
+from catalog.services.place_editorial import split_public_text
+
+
+SCHEDULE_NOTE_FIELDS = ("schedule_note_az", "schedule_note_ru", "schedule_note_en")
+SCHEDULE_TEXT_FIELDS = ("schedule", *SCHEDULE_NOTE_FIELDS)
+TICKET_CALENDAR_SCHEDULE_ERROR = gettext_lazy(
+    "Уберите из расписания места часы, взятые из календаря продажи билетов."
+)
+_TICKET_OPERATOR = r"\biTicket\b(?:\.az)?(?:['’]s|[-–]d[əa])?"
+_TICKET_CALENDAR = r"(?:(?:təqvim|cədvəl|календар|расписани)\w{0,12}|calendar|schedule)"
+_TICKET_CALENDAR_ATTRIBUTION = re.compile(
+    rf"(?:{_TICKET_OPERATOR}[\s:]+(?:{_TICKET_CALENDAR}|lists\b|shows\b|указывает\b|показывает\b)"
+    rf"|{_TICKET_CALENDAR}\s+(?:(?:в|на|of|on|from)\s+)?{_TICKET_OPERATOR})",
+    re.IGNORECASE,
+)
+_CLOCK_TIME = re.compile(r"\b[0-9]{1,2}:[0-5][0-9]\b")
+
+_BOOKING_CALENDAR = re.compile(
+    r"\b(?:(?:ticket(?:ing)?|booking|reservation)\s+calendar"
+    r"|(?:календар|расписани)\w*\s+(?:продаж\w+\s+билет\w*|бронировани\w*)"
+    r"|(?:bilet satışı|rezervasiya|bron)\s+təqvim\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def is_ticket_calendar_hours(value: str) -> bool:
+    """Recognize clocks explicitly attributed to the ticket calendar."""
+    if not value:
+        return False
+    return any(
+        _CLOCK_TIME.search(sentence)
+        and (_TICKET_CALENDAR_ATTRIBUTION.search(sentence) or _BOOKING_CALENDAR.search(sentence))
+        for sentence in re.split(r"(?<=[.!?;])\s+|[\r\n]+", value)
+    )
 
 
 WEEKDAY_ORDER = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -40,10 +76,6 @@ SCHEDULE_MODE_COPY = {
         "by_appointment": "По предварительной записи",
         "variable": "Переменное расписание",
         "events": "Ближайшие мероприятия",
-        "variable_default": "Расписание меняется. Уточняйте актуальное время у организации.",
-        "events_empty": "Ближайшие мероприятия пока не добавлены.",
-        "regular_note": "Актуальное время лучше уточнить перед посещением.",
-        "always_open_note": "Открыто круглосуточно 24/7.",
     },
     "az": {
         "regular": "Cədvəl",
@@ -51,10 +83,6 @@ SCHEDULE_MODE_COPY = {
         "by_appointment": "Əvvəlcədən qeydiyyatla",
         "variable": "Dəyişən cədvəl",
         "events": "Yaxın tədbirlər",
-        "variable_default": "Cədvəl dəyişir. Aktual vaxtı təşkilatdan dəqiqləşdirin.",
-        "events_empty": "Yaxın tədbirlər hələ əlavə edilməyib.",
-        "regular_note": "Ziyarətdən əvvəl aktual vaxtı dəqiqləşdirmək məsləhətdir.",
-        "always_open_note": "24/7 açıqdır, fasiləsiz.",
     },
     "en": {
         "regular": "Schedule",
@@ -62,10 +90,6 @@ SCHEDULE_MODE_COPY = {
         "by_appointment": "By appointment",
         "variable": "Variable schedule",
         "events": "Upcoming events",
-        "variable_default": "The schedule changes. Confirm the current time with the organization.",
-        "events_empty": "No upcoming events have been added yet.",
-        "regular_note": "Confirm the current time before visiting.",
-        "always_open_note": "Open 24/7, without breaks.",
     },
 }
 
@@ -121,19 +145,17 @@ def schedule_mode_label(place, language=None) -> str:
     return SCHEDULE_MODE_COPY[lang].get(mode, SCHEDULE_MODE_COPY[lang]["regular"])
 
 
-def schedule_mode_note(place, language=None) -> str:
-    lang = _schedule_lang(language)
-    mode = getattr(place, "schedule_mode", "regular") or "regular"
-    custom_note = ""
-    if hasattr(place, "schedule_note_i18n"):
-        custom_note = (place.schedule_note_i18n(lang) or "").strip()
-    if custom_note:
-        return custom_note
-    if mode == "variable":
-        return SCHEDULE_MODE_COPY[lang]["variable_default"]
-    if mode == "regular":
-        return SCHEDULE_MODE_COPY[lang]["regular_note"]
-    return ""
+def _public_schedule_note(place, lang) -> str:
+    if not hasattr(place, "schedule_note_i18n"):
+        return ""
+    note = (place.schedule_note_i18n(lang) or "").strip()
+    return "" if is_ticket_calendar_hours(note) else split_public_text(note)[0]
+
+
+def _is_closed_place(place) -> bool:
+    return getattr(place, "operating_state", "") == "closed" and bool(
+        getattr(place, "operating_state_approved_at", None)
+    )
 
 
 def _format_event_date(value, lang: str) -> str:
@@ -213,11 +235,29 @@ def dump_schedule_payload(days: list[dict[str, object]]) -> str:
 
 def is_meaningful_schedule(days: list[dict[str, object]]) -> bool:
     for day in days or []:
+        if day.get("is_closed"):
+            continue
         if day.get("is_24_hours"):
             return True
-        if not day.get("is_closed") and (day.get("intervals") or []):
-            return True
+        for interval in day.get("intervals") or []:
+            start, end = _parse_time(interval.get("start")), _parse_time(interval.get("end"))
+            if start is not None and end is not None and start != end:
+                return True
     return False
+
+
+def is_complete_week(days: list[dict[str, object]]) -> bool:
+    return {day["weekday"] for day in days} == set(WEEKDAY_ORDER)
+
+
+def schedule_editor_display_days(days, errors=None):
+    known_days = {day["weekday"]: day for day in days}
+    return [
+        {**known_days.get(day["weekday"], day),
+         "is_unknown": day["weekday"] not in known_days,
+         "errors": (errors or {}).get(day["weekday"], [])}
+        for day in build_default_schedule_payload()
+    ]
 
 
 def weekday_full_label(weekday: str, language=None) -> str:
@@ -316,7 +356,7 @@ def validate_schedule_payload(raw_value) -> ScheduleValidationResult:
         if any(isinstance(day.get(flag), (dict, list)) for flag in ('is_closed', 'is_24_hours')):
             invalid = True
     if invalid:
-        return ScheduleValidationResult(days=build_default_schedule_payload(),
+        return ScheduleValidationResult(days=[],
             errors={'__all__': [_("Проверьте расписание работы.")]})
     if not raw_days:
         return ScheduleValidationResult(days=[], errors={})
@@ -332,8 +372,14 @@ def validate_schedule_payload(raw_value) -> ScheduleValidationResult:
     errors: dict[str, list[str]] = {}
 
     for weekday in WEEKDAY_ORDER:
-        day_payload = indexed_raw.get(weekday, {})
-        is_closed = _coerce_bool(day_payload.get("is_closed", True))
+        day_payload = indexed_raw.get(weekday)
+        if day_payload is None:
+            continue
+        if day_payload.get("is_closed") is None and not (
+            _coerce_bool(day_payload.get("is_24_hours")) or day_payload.get("intervals")
+        ):
+            continue
+        is_closed = _coerce_bool(day_payload.get("is_closed", False))
         is_24_hours = _coerce_bool(day_payload.get("is_24_hours", False))
         raw_intervals = day_payload.get("intervals") or []
         normalized_intervals: list[dict[str, str]] = []
@@ -459,10 +505,20 @@ def serialize_place_schedule(place) -> list[dict[str, object]]:
         if start is not None:
             day["intervals"].append({"start": start.strftime("%H:%M"), "end": end.strftime("%H:%M")})
 
-    if not days_by_weekday:
-        return []
+    return [days_by_weekday[weekday] for weekday in WEEKDAY_ORDER if weekday in days_by_weekday]
 
-    return [days_by_weekday.get(day["weekday"], day) for day in build_default_schedule_payload()]
+
+def public_weekly_schedule_days(place) -> list[dict[str, object]]:
+    """Read usable stored days without inventing a day off for a missing day."""
+    days = []
+    for day in serialize_place_schedule(place):
+        if day["is_closed"] or day["is_24_hours"]:
+            days.append(day)
+            continue
+        intervals = [item for item in day["intervals"] if item["start"] != item["end"]]
+        if intervals:
+            days.append({**day, "intervals": intervals})
+    return days
 
 
 @transaction.atomic
@@ -550,7 +606,10 @@ def build_schedule_rows(days: list[dict[str, object]], language=None) -> list[di
 
     for day in days:
         signature = schedule_signature(day)
-        if current_signature is None or signature == current_signature:
+        if current_signature is None or (
+            signature == current_signature and
+            WEEKDAY_ORDER.index(day["weekday"]) == WEEKDAY_ORDER.index(current_group[-1]["weekday"]) + 1
+        ):
             current_group.append(day)
             current_signature = signature
             continue
@@ -569,55 +628,76 @@ def build_schedule_summary(days: list[dict[str, object]], language=None) -> str:
     )
 
 
-def build_public_schedule_rows(place, language=None, *, event_limit=3) -> list[dict[str, object]]:
-    """Build one public row shape for weekly, variable and event schedules."""
-    lang = _schedule_lang(language)
-    mode = getattr(place, "schedule_mode", "regular") or "regular"
-    copy = SCHEDULE_MODE_COPY[lang]
+def _text_schedule_row(text):
+    return {"days": "", "time": text, "lines": [text], "is_closed": False, "url": ""}
 
-    if mode == "always_open":
-        text = copy["always_open"]
-        return [{"days": "", "time": text, "lines": [text], "is_closed": False, "url": ""}]
 
-    if mode == "by_appointment":
-        text = copy["by_appointment"]
-        return [{"days": "", "time": text, "lines": [text], "is_closed": False, "url": ""}]
-
+def _public_schedule_rows(place, lang, mode, days, note, event_limit):
+    if mode in {"always_open", "by_appointment"}:
+        return [_text_schedule_row(SCHEDULE_MODE_COPY[lang][mode])]
     if mode == "variable":
-        text = schedule_mode_note(place, lang)
-        return [{"days": "", "time": text, "lines": [text], "is_closed": False, "url": ""}]
-
+        return [_text_schedule_row(note)] if note else []
     if mode == "events":
-        events = _upcoming_place_events(place, event_limit)
-        if not events:
-            text = copy["events_empty"]
-            return [{"days": "", "time": text, "lines": [text], "is_closed": False, "url": ""}]
         rows = []
-        for event in events:
+        for event in _upcoming_place_events(place, event_limit):
+            name = (event.name_i18n(lang) or "").strip()
+            if not name:
+                continue
             starts_at = timezone.localtime(event.start_datetime) if timezone.is_aware(event.start_datetime) else event.start_datetime
-            event_text = f"{starts_at:%H:%M} · {event.name_i18n(lang)}"
+            event_text = f"{starts_at:%H:%M} · {name}"
             rows.append({
+                **_text_schedule_row(event_text),
                 "days": _format_event_date(event.start_datetime, lang),
-                "time": event_text,
-                "lines": [event_text],
-                "is_closed": False,
                 "url": event.get_absolute_url(),
             })
         return rows
 
-    if getattr(place, "has_structured_schedule", False):
-        weekly_rows = build_schedule_rows(serialize_place_schedule(place), lang)
+    if days:
         public_rows = []
-        all_day_label = "24h" if lang == "en" else ("24 saat" if lang == "az" else "круглосуточно")
-        for row in weekly_rows:
-            lines = [all_day_label] if row["is_24_hours"] else row["lines"]
+        all_day_label = {"en": "24h", "az": "24 saat", "ru": "круглосуточно"}[lang]
+        for row in build_schedule_rows(days, lang):
+            lines = [all_day_label] if row["is_24_hours"] and not row["is_closed"] else row["lines"]
             public_rows.append({**row, "lines": lines, "time": ", ".join(lines), "url": ""})
         return public_rows
 
     legacy_text = (getattr(place, "schedule", "") or "").strip()
-    if legacy_text:
-        return [{"days": "", "time": legacy_text, "lines": [legacy_text], "is_closed": False, "url": ""}]
+    if not is_ticket_calendar_hours(legacy_text):
+        text, _credits = split_public_text(legacy_text)
+        if text:
+            return [_text_schedule_row(text)]
     return []
+
+
+def build_public_schedule_rows(place, language=None, *, event_limit=3) -> list[dict[str, object]]:
+    if _is_closed_place(place):
+        return []
+    lang = _schedule_lang(language)
+    mode = getattr(place, "schedule_mode", "regular") or "regular"
+    days = public_weekly_schedule_days(place) if mode == "regular" else []
+    return _public_schedule_rows(place, lang, mode, days, _public_schedule_note(place, lang), event_limit)
+
+
+def build_place_detail_schedule(place, language=None) -> dict[str, object]:
+    """Use one set of public facts for the poster and schedule section."""
+    if _is_closed_place(place):
+        return {"rows": [], "week": [], "open_status": {}, "note": "", "has_details": False}
+
+    lang = _schedule_lang(language)
+    mode = getattr(place, "schedule_mode", "regular") or "regular"
+    days = public_weekly_schedule_days(place) if mode == "regular" else []
+    note = _public_schedule_note(place, lang)
+    rows = _public_schedule_rows(place, lang, mode, days, note, 3)
+    has_details = bool(rows or note)
+    if len(rows) == 1 and rows[0]["time"] == note:
+        note = ""
+
+    return {
+        "rows": rows,
+        "week": _public_schedule_week(days, lang),
+        "open_status": _open_status(mode, days, lang),
+        "note": note,
+        "has_details": has_details,
+    }
 
 
 def build_public_schedule_summary(place, language=None) -> str:
@@ -642,22 +722,15 @@ def _day_display_lines(day: dict[str, object], language=None) -> list[str]:
     return [f"{item['start']}–{item['end']}" for item in day.get("intervals") or []]
 
 
-def build_public_schedule_week(place, language=None) -> list[dict[str, object]]:
-    """Seven per-day cells for the detail card grid; empty when there is no weekly schedule.
-
-    Reads the same prefetched ``schedule_days__intervals`` as the grouped rows,
-    so it costs no extra query on the place detail page.
-    """
-    mode = getattr(place, "schedule_mode", "regular") or "regular"
-    if mode != "regular" or not getattr(place, "has_structured_schedule", False):
+def _public_schedule_week(days, lang) -> list[dict[str, object]]:
+    if not days:
         return []
 
-    lang = _schedule_lang(language)
     with override(lang):
         labels = {day: _(label) for day, label in SHORT_DAY_LABELS.items()}
     today = _today_weekday_key()
     cells = []
-    for day in serialize_place_schedule(place):
+    for day in days:
         weekday = day["weekday"]
         cells.append(
             {
@@ -674,53 +747,47 @@ def build_public_schedule_week(place, language=None) -> list[dict[str, object]]:
 
 
 def build_open_status(place, language=None) -> dict[str, object]:
-    """Current opening status; only a whole day off is labelled closed today.
-
-    Returns an empty dict when the schedule cannot answer the question, so the
-    template can simply skip the marker instead of guessing.
-    """
+    """Current opening status, or an empty result when the schedule cannot answer."""
+    if _is_closed_place(place):
+        return {}
     mode = getattr(place, "schedule_mode", "regular") or "regular"
+    days = public_weekly_schedule_days(place) if mode == "regular" else []
+    return _open_status(mode, days, _schedule_lang(language))
+
+
+def _open_status(mode, days, lang) -> dict[str, object]:
     if mode == "always_open":
-        lang = _schedule_lang(language)
-        time_text = _localized_around_clock_label(lang)
-        return {"is_open": True, "label": OPEN_STATUS_COPY[lang]["open"], "time": time_text}
-    if mode != "regular" or not getattr(place, "has_structured_schedule", False):
+        return {"is_open": True, "label": OPEN_STATUS_COPY[lang]["open"], "time": _localized_around_clock_label(lang)}
+    if not days:
         return {}
 
-    lang = _schedule_lang(language)
     today = _today_weekday_key()
-    day = next(
-        (item for item in serialize_place_schedule(place) if item["weekday"] == today),
-        None,
-    )
-    if day is None:
+    by_weekday = {day["weekday"]: day for day in days}
+    day = by_weekday.get(today)
+    yesterday = by_weekday.get(WEEKDAY_ORDER[WEEKDAY_ORDER.index(today) - 1])
+    now = timezone.localtime().strftime("%H:%M")
+    # Legacy schedules can still have intervals that continue after midnight.
+    overnight = [] if not yesterday or yesterday["is_closed"] else [
+        item for item in yesterday["intervals"] if item["end"] < item["start"]
+    ]
+    continuing_until = max((item["end"] for item in overnight if now < item["end"]), default="")
+    if continuing_until and (not day or day["is_closed"]):
+        return {"is_open": True, "label": CURRENT_STATUS_COPY[lang]["open"], "time": f"00:00–{continuing_until}"}
+    if not day:
         return {}
-
-    lines = _day_display_lines(day, lang)
-
     if day["is_closed"]:
-        return {"is_open": False, "label": OPEN_STATUS_COPY[lang]["closed"], "time": ""}
+        label = CURRENT_STATUS_COPY[lang]["closed"] if overnight else OPEN_STATUS_COPY[lang]["closed"]
+        return {"is_open": False, "label": label, "time": ""}
+    lines = _day_display_lines(day, lang)
     if day["is_24_hours"]:
-        return {"is_open": True, "label": OPEN_STATUS_COPY[lang]["open"], "time": lines[0] if lines else ""}
+        return {"is_open": True, "label": OPEN_STATUS_COPY[lang]["open"], "time": lines[0]}
 
-    now = timezone.localtime().time()
-    is_open = False
-    for interval in day.get("intervals") or []:
-        start_value = _parse_time(interval.get("start"))
-        end_value = _parse_time(interval.get("end"))
-        if start_value is None or end_value is None:
-            continue
-        if end_value <= start_value:
-            # Interval runs past midnight.
-            if now >= start_value or now < end_value:
-                is_open = True
-                break
-        elif start_value <= now < end_value:
-            is_open = True
-            break
-
-    if not lines:
-        return {}
+    is_open = bool(continuing_until) or any(
+        item["start"] <= now and (now < item["end"] or item["end"] < item["start"])
+        for item in day["intervals"]
+    )
+    if continuing_until:
+        lines.insert(0, f"00:00–{continuing_until}")
     return {
         "is_open": is_open,
         "label": CURRENT_STATUS_COPY[lang]["open" if is_open else "closed"],

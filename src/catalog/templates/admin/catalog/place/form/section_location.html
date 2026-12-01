@@ -1,4 +1,5 @@
 {% load i18n kidsmap_map %}
+{% get_current_language as contact_language %}
 {% with form=adminform.form obj=adminform.form.instance %}
   <div
     class="km-pf-location"
@@ -120,7 +121,7 @@
             <span>{% translate "Так можно быстро уточнить координаты без ручного ввода." %}</span>
           </div>
           <div class="km-pf-mappanel__tools">
-            <button type="button" class="km-pf-btn km-pf-btn--primary km-pf-btn--sm" data-km-place-location-confirm>
+            <button type="button" class="km-pf-btn km-pf-btn--primary km-pf-btn--sm" data-km-place-location-confirm aria-describedby="km-location-resolution-status">
               <svg class="km-i" viewBox="0 0 960 960" aria-hidden="true" focusable="false"><use href="#kmi-check"></use></svg>{% translate "Подтвердить точку" %}
             </button>
             <button type="button" class="km-pf-btn km-pf-btn--ghost km-pf-btn--sm" data-km-place-location-recenter title="{% translate 'Центрировать по маркеру' %}">
@@ -220,6 +221,7 @@
           <div class="km-pf-disclosure__body km-pf-contact-socials__body">
             {% include "admin/catalog/place/form/_field.html" with field=form.instagram optional=True %}
             {% include "admin/catalog/place/form/_field.html" with field=form.website optional=True %}
+            <p class="help">{% if contact_language == "az" %}Məkanın və ya onu idarə edən qurumun rəsmi saytını daxil edin. Bilet keçidini aşağıda ayrıca əlavə edin.{% elif contact_language == "en" %}Enter the official website of the venue or its operator. Add a separate ticket link below.{% else %}Укажите официальный сайт места или управляющей организации. Ссылку на билеты добавьте отдельно ниже.{% endif %}</p>
             {% include "catalog/includes/place_public_links_editor.html" %}
           </div>
         </details>

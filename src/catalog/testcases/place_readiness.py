@@ -38,7 +38,7 @@ class PlaceReadinessRulesTests(TestCase):
             ("subcategory", {"subcategory": None}),
             ("region", {"district": ""}),
             ("address", {"address": ""}),
-            ("coordinates", {"lat": None, "lng": None}),
+            ("coordinates", {"lat": None, "lng": None, "district": "baku_narimanov"}),
             ("age", {"age_from": None}),
             ("price", {"with_pricing_plan": False, "price_from": None, "price_to": None}),
             ("phone", {"phone1": ""}),
@@ -75,7 +75,7 @@ class PlaceReadinessRulesTests(TestCase):
 
             self.assertEqual([item.code for item in location_items], ["region", "address", "coordinates", "phone", "schedule"])
             self.assertEqual(sum(item.is_complete for item in location_items), 4)
-            self.assertEqual(location_items[0].requirement.field, "district")
+            self.assertEqual(location_items[0].requirement.field, "region")
             self.assertEqual(location_items[0].label, "Район / регион")
 
     @override("ru")
@@ -101,6 +101,39 @@ class PlaceReadinessRulesTests(TestCase):
 
                 # "Always open", "By events", "By appointment", "Variable" satisfy schedule readiness.
                 self.assertTrue(evaluate_place_readiness(place).is_ready)
+
+    def test_ticket_calendar_cannot_publish_a_museum_as_a_variable_schedule(self):
+        from django.contrib.auth import get_user_model
+        from django.core.exceptions import ValidationError
+        from catalog.services import publication
+
+        staff = get_user_model().objects.create_superuser(username="schedule-review")
+        examples = (
+            ("az", "iTicket təqvimində 1–31 dekabr hər gün 09:00–17:30 seansları var."),
+            ("ru", "В календаре iTicket с 1 по 31 декабря есть сеансы с 09:00 до 17:30."),
+            ("en", "iTicket lists daily sessions from 09:00 to 17:30."),
+            ("az", "Bilet satışı təqvimində 16:30 seansı göstərilir."),
+            ("ru", "В календаре продажи билетов указан сеанс на 16:30."),
+            ("en", "The booking calendar shows a session at 16:30."),
+        )
+        for lang, note in examples:
+            with self.subTest(lang=lang, note=note):
+                place = create_ready_place(
+                    with_schedule_days=False, schedule="", schedule_mode="variable",
+                    status=Place.STATUS_DRAFT, **{f"schedule_note_{lang}": note},
+                )
+                self.assertFalse(evaluate_place_readiness(place).is_ready)
+                with self.assertRaises(ValidationError):
+                    publication.publish(actor=staff, place_id=place.pk, expected_version=place.content_version)
+                place.refresh_from_db()
+                self.assertEqual(place.status, Place.STATUS_DRAFT)
+                self.assertEqual(getattr(place, f"schedule_note_{lang}"), note)
+
+    def test_a_booking_instruction_can_accompany_an_independent_schedule(self):
+        place = create_ready_place(
+            schedule_note_en="Last admission is at 17:30. Book a session through iTicket.",
+        )
+        self.assertTrue(evaluate_place_readiness(place).is_ready)
 
     def test_custom_price_badge_does_not_satisfy_price_requirement_in_tariffs_mode(self):
         for badge_text in ("Бесплатно", "Вход бесплатный", "Цена зависит от мероприятия"):
@@ -316,6 +349,15 @@ class PlaceReadinessConsistencyTests(TestCase):
         self.assertEqual(quality.errors, readiness.quality_codes)
         self.assertEqual(quality.score, readiness.percentage)
 
+    def test_cached_region_cannot_make_a_foreign_point_publishable(self):
+        place = create_ready_place(status=Place.STATUS_DRAFT, is_active=False)
+        Place.objects.filter(pk=place.pk).update(lat=41.699, lng=44.802)
+        place.refresh_from_db()
+
+        readiness = evaluate_place_readiness(place)
+        self.assertEqual(readiness.completed_count, 11)
+        self.assertEqual([issue.code for issue in readiness.issues], ["region"])
+
     def test_a_ready_card_is_also_visible_in_the_public_catalog(self):
         place = create_ready_place()
 
@@ -362,7 +404,7 @@ class PlaceAdminFormReadinessTests(TestCase):
             "category": place.category_id,
             "subcategory": place.subcategory_id or "",
             "region": "baku",
-            "district": "baku_yasamal",
+            "district": "baku_narimanov",
             "metro": "",
             "address": place.address,
             "lat": place.lat,
@@ -521,15 +563,15 @@ class PlaceAdminFormReadinessTests(TestCase):
             ["subcategory"],
         )
 
-    def test_location_section_names_the_missing_district(self):
+    def test_location_section_names_the_unresolved_region(self):
         from catalog.domain_admin.place import PlaceAdmin, PlaceAdminForm
         from django.contrib.admin.sites import AdminSite
 
         with override("ru"):
             place = create_ready_place()
-            form = PlaceAdminForm(data=self._payload(place, district="", lat="0", lng="0"), instance=place)
+            form = PlaceAdminForm(data=self._payload(place, district="", lat="40.394863", lng="49.959879"), instance=place)
             self.assertFalse(form.is_valid())
-            self.assertIn("district", form.errors)
+            self.assertIn("region", form.errors)
 
             admin_instance = PlaceAdmin(Place, AdminSite())
             summary = admin_instance._build_place_form_summary(form=form, obj=place)

@@ -9,7 +9,7 @@
   <template id="home-rail-card-styles">{{ block.super }}</template>
   <noscript>{{ block.super }}</noscript>
 {% endif %}{% endblock %}
-{% block filter_control_styles %}{% if map_places %}<template data-home-filter-styles><link rel="stylesheet" href="{% static 'css/components/km_filter_widgets.css' %}"></template>{% endif %}{{ block.super }}{% endblock %}
+{% block filter_control_styles %}{% if map_places %}<template data-home-filter-styles><link rel="stylesheet" href="{% static 'css/pages/home_map_filter_controls.css' %}"></template>{% endif %}{{ block.super }}{% endblock %}
 {% block catalog_search_styles %}{% if map_places %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/pages/home_search_suggestions.css' %}"></template>{% endif %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
@@ -686,7 +686,6 @@
     </p>
   </div>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"{% filter escapejs %}{% trans "Как быстро найти кружок для ребёнка?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% trans "Выберите категорию, регион, метро или возраст в поиске на главной. Карта и список кружков помогут быстро сравнить варианты и открыть подходящую карточку." %}{% endfilter %}"}},{"@type":"Question","name":"{% filter escapejs %}{% trans "Есть ли фильтры по возрасту, району и цене?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% translate "Да. Фильтры по возрасту ребёнка, региону, метро, категории и цене работают одновременно. Выбранный возраст должен входить в возрастной диапазон места. При выборе возраста места без возрастных данных не показываются. Ссылкой на поиск можно делиться." context "Home page" %}{% endfilter %}"}},{"@type":"Question","name":"{% filter escapejs %}{% trans "Нужно ли регистрироваться, чтобы смотреть каталог?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% trans "Нет, смотреть каталог, карту и карточки кружков можно без регистрации. Аккаунт нужен, если вы хотите ставить лайки, оставлять отзывы или управлять своими кружками." %}{% endfilter %}"}},{"@type":"Question","name":"{% filter escapejs %}{% trans "Как оставить отзыв или поставить лайк?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% trans "Откройте карточку кружка или страницу отзывов, войдите в аккаунт и оставьте оценку, текстовый отзыв или реакцию. Это помогает другим родителям быстрее выбирать." %}{% endfilter %}"}}{% if home_specialists %},{"@type":"Question","name":"{% filter escapejs %}{% translate "Как специалисту разместить анкету?" context "Home page" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% translate "Нажмите «Создать анкету специалиста», заполните анкету и отправьте её на проверку. Анкета бесплатна и появится в каталоге после проверки KidsMap." context "Home page" %}{% endfilter %}"}}{% endif %}]}</script>
 
 <script>
   (function initHomeFaqAccordion() {

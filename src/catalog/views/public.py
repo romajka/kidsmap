@@ -899,12 +899,13 @@ def event_detail(request, slug, pk=None):
         if start and end and timezone.is_aware(start) and timezone.is_aware(end):
             previous_periods.append({'start':start.astimezone(ZoneInfo('Asia/Baku')), 'end':end.astimezone(ZoneInfo('Asia/Baku'))})
     from catalog.services.event_images import gallery as event_gallery, poster as event_poster
-    from catalog.services.event_sessions import other_show_dates, sibling_sessions
+    from catalog.services.event_sessions import other_show_dates, session_variations, sibling_sessions
     sessions = sibling_sessions(event) if not event.has_ended else []
     poster = event_poster(event)
     context = {'event':event, 'language':language, 'event_online':event.event_format == 'online',
         'event_poster': poster, 'event_gallery_items': event_gallery(event),
         'event_sessions': sessions,
+        'session_variations': session_variations(sessions),
         'other_show_dates': other_show_dates(event, listed=sessions),
         'event_venue':event_venue,
         'related_place_presentation': related_place_presentation,

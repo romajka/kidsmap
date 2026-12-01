@@ -1,13 +1,20 @@
 """Rules for query strings on public URLs.
 
-Only list/search pages own query parameters. Detail and account pages always use
-their canonical path; ``next`` belongs exclusively to the authentication flow.
+List/search pages own query parameters. The homepage accepts campaign tags on
+entry, and ``next`` belongs exclusively to the authentication flow.
 """
 
 from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.urls import Resolver404, resolve
+
+
+HOME_CAMPAIGN_QUERY_PARAMS = frozenset({
+    "utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_content", "utm_term",
+    "utm_source_platform", "utm_creative_format", "utm_marketing_tactic",
+    "gclid", "dclid", "gclsrc", "gbraid", "wbraid", "gad_source", "gad_campaignid",
+})
 
 
 PUBLIC_QUERY_PARAMS = {
@@ -85,13 +92,12 @@ def canonical_public_path(path: str) -> str:
     return path
 
 
-def allowed_query_params_for_path(path: str) -> set[str]:
-    return PUBLIC_QUERY_PARAMS.get(resolve_url_name(canonical_public_path(path)), set())
-
-
-def filtered_query_string_for_path(path: str, params) -> str:
-    """Return only query parameters owned by the route at ``path``."""
-    allowed = allowed_query_params_for_path(path)
+def filtered_query_string_for_path(path: str, params, *, include_home_campaign: bool = False) -> str:
+    """Filter route parameters, preserving campaign tags only on homepage entry."""
+    route = resolve_url_name(canonical_public_path(path))
+    allowed = PUBLIC_QUERY_PARAMS.get(route, set())
+    if include_home_campaign and route == "home":
+        allowed = allowed | HOME_CAMPAIGN_QUERY_PARAMS
     if not allowed:
         return ""
 
@@ -99,7 +105,7 @@ def filtered_query_string_for_path(path: str, params) -> str:
     for key in list(clean_params.keys()):
         if key not in allowed:
             del clean_params[key]
-    if resolve_url_name(canonical_public_path(path)) == "place_list":
+    if route == "place_list":
         # Only unambiguous defaults are redundant. Keep invalid/repeated values
         # for the paginator's existing fallback and noindex handling.
         for key, default in (("page", "1"), ("sort", "new")):

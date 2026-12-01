@@ -1,5 +1,5 @@
 {% extends "base_with_place_cards.html" %}
-{% load i18n static catalog_i18n l10n place_detail_extras %}
+{% load i18n static catalog_i18n l10n place_detail_extras event_editorial %}
 
 {% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded-Public.woff2' %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
@@ -48,7 +48,7 @@
 {% endblock %}
 
 {% block content %}
-  {% with gallery=place.gallery_files language=request.LANGUAGE_CODE %}
+  {% with gallery=place.gallery_files language=request.LANGUAGE_CODE place_address=place.address_i18n instagram_url=place.instagram_url %}
   <section class="detail-wrap{% if presentation.contacts.has_contact %} detail-wrap--sticky-cta{% endif %}">
 
     <article class="detail-page">
@@ -65,6 +65,7 @@
       {% if place.operating_state == 'closed' and place.operating_state_approved_at %}<p class="public-notice" data-operating-state="closed">{% translate "Это место закрыто. Карточка сохранена для истории; расписание и цены больше не актуальны." context "Place detail" %}</p>{% endif %}
       {% if presentation.translation_fallback %}<p class="public-notice" data-translation-fallback>{% translate "Часть текста показана на азербайджанском. Перевод пока не добавлен." context "Place detail" %}</p>{% endif %}
 
+      {% place_description_parts presentation.description as place_description %}
       {% include "catalog/includes/place_poster.html" %}
 
       <div class="detail-body detail-body--poster">
@@ -77,28 +78,29 @@
             {% for activity in activities %}<article><h3><a href="{{ activity.url }}">{{ activity.name }}</a></h3>{% if activity.description %}<p>{{ activity.description|truncatechars:180 }}</p>{% endif %}{% include "catalog/includes/public_offerings.html" with groups=activity.groups %}</article>{% endfor %}
           </section>{% endif %}
 
-          {% if presentation.description and presentation.description|length > 280 %}
+          {% if place_description.body %}
             <section id="about" class="detail-card">
               <h2 class="detail-card__title">{% trans "О месте" %}</h2>
-              <div class="detail-prose" lang="{{ presentation.description_language }}">{{ presentation.description|linebreaks }}</div>
+              <div class="detail-prose" lang="{{ presentation.description_language }}">{{ place_description.body|linebreaks }}</div>
             </section>
           {% endif %}
 
-          {% if pricing_summary.has_price or pricing_summary.plans or pricing_summary.schedule_rows or place.extra_conditions_i18n or place.additional_info_i18n %}
+          {% public_visit_notes place presentation.photo_credits as visit_notes %}
+          {% if pricing_summary.show_pricing or visit_notes.conditions or visit_notes.info or visit_notes.photo_credits %}
             {% include "catalog/includes/detail_pricing.html" %}
           {% endif %}
 
-          {% if pricing_summary.schedule_week or pricing_summary.schedule_rows or place.schedule_mode == 'always_open' or place.schedule_mode == 'by_appointment' or place.schedule_mode == 'variable' %}
+          {% if pricing_summary.schedule_has_details %}
             {% include "catalog/includes/detail_schedule.html" %}
           {% endif %}
 
-          {% if place.age_program_note or place.offers_adult_classes or place.is_temporary or place.lesson_duration_display %}
+          {% if place.age_program_note or place.offers_adult_classes or place.lesson_duration_display or place.is_temporary and place.temporary_start or place.is_temporary and place.temporary_end %}
           <section id="facts" class="detail-card detail-card--facts">
             <h2 class="detail-card__title">
               <span class="material-symbols-rounded detail-card__title-icon" aria-hidden="true">info</span>
               <span>{% trans "Основные сведения" %}</span>
             </h2>
-            {% if place.is_temporary %}
+            {% if place.is_temporary and place.temporary_start or place.is_temporary and place.temporary_end %}
               {% include "catalog/includes/temporary_event_badge.html" with place=place language=language variant="detail" %}
             {% endif %}
             <div class="detail-facts">
@@ -120,7 +122,7 @@
                   <strong class="detail-facts__value">{% trans "Да" %}</strong>
                 </div>
               {% endif %}
-              {% if place.is_temporary and place.temporary_start or place.temporary_end %}
+              {% if place.is_temporary and place.temporary_start or place.is_temporary and place.temporary_end %}
                 <div class="detail-facts__item detail-facts__item--wide">
                   <span class="detail-label detail-facts__label">
                     <span class="material-symbols-rounded" aria-hidden="true">event</span>
@@ -220,8 +222,12 @@
                     <div class="detail-entity-card__body">
                       <div class="detail-entity-card__eyebrow">
                         <span class="material-symbols-rounded" aria-hidden="true">calendar_today</span>
-                        <span>{{ item.start_datetime|date:"d.m.Y H:i" }}</span>
-                        {% if item.age %} · {{ item.age }}{% endif %}
+                        {% if item.group.multi %}
+                          <span>{{ item.start_datetime|date:"d.m.Y" }} · {% sessions_label item.group.sessions|length language %}</span>
+                        {% else %}
+                          <span>{{ item.start_datetime|date:"d.m.Y H:i" }}</span>
+                        {% endif %}
+                        {% if item.age and not item.group.variations.age %} · {{ item.age }}{% endif %}
                       </div>
                       <h3 class="detail-entity-card__title">
                         {% if events_section_enabled and item.url %}
@@ -230,6 +236,9 @@
                           <span>{{ item.name }}</span>
                         {% endif %}
                       </h3>
+                      {% if item.group.multi and events_section_enabled %}
+                        {% include 'catalog/includes/event_group_times.html' with group=item.group slots_class='detail-entity-card__slots' slot_class='detail-entity-card__slot' %}
+                      {% endif %}
                       <div class="detail-entity-card__footer">
                         {% if item.price %}
                           <span class="detail-entity-card__price">{{ item.price }}</span>
@@ -265,11 +274,11 @@
                 {% endif %}
               </div>
 
-              {% if place.address %}
+              {% if place_address %}
                 <div class="detail-map__location-bar">
                   <div class="detail-map__location-info">
                     <span class="material-symbols-rounded detail-map__location-icon" aria-hidden="true">location_on</span>
-                    <span class="detail-map__address-text">{{ place.address_i18n }}</span>
+                    <span class="detail-map__address-text">{{ place_address }}</span>
                     {% if place.metro %}
                       <span class="detail-map__metro-pill">
                         <span class="detail-map__metro-icon">M</span>
@@ -277,7 +286,7 @@
                       </span>
                     {% endif %}
                   </div>
-                  <button type="button" class="detail-map__copy-btn" data-copy-address="{{ place.address_i18n }}" data-copied-label="{% trans 'Скопировано!' %}" title="{% trans 'Скопировать адрес' %}">
+                  <button type="button" class="detail-map__copy-btn" data-copy-address="{{ place_address }}" data-copied-label="{% trans 'Скопировано!' %}" title="{% trans 'Скопировать адрес' %}">
                     <svg class="km-copy-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     <span class="km-copy-text">{% trans "Скопировать" %}</span>
                   </button>
@@ -321,7 +330,7 @@
                 </div>
               {% endif %}
             </section>
-          {% else %}
+          {% elif place_address %}
             <section id="map" class="detail-card detail-card--map">
               <div class="km-map-fallback-card">
                 <span class="material-symbols-rounded km-map-fallback-icon" aria-hidden="true">location_off</span>
@@ -329,15 +338,13 @@
                   {% translate "Интерактивная карта недоступна" context "Place detail" %}
                 </h3>
                 <p class="km-map-fallback-address">
-                  {% if place.address %}{{ place.address_i18n }}{% else %}{% translate "Точный адрес уточняется организатором" context "Place detail" %}{% endif %}
+                  {{ place_address }}
                 </p>
                 <div class="km-map-fallback-links">
-                  {% if place.address %}
-                    <a class="km-map-btn" href="https://www.google.com/maps/search/?api=1&query={{ place.address|urlencode }}" target="_blank" rel="noopener noreferrer">
-                      <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
-                      <span>Google Maps</span>
-                    </a>
-                  {% endif %}
+                  <a class="km-map-btn" href="https://www.google.com/maps/search/?api=1&query={{ place_address|urlencode }}" target="_blank" rel="noopener noreferrer">
+                    <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+                    <span>Google Maps</span>
+                  </a>
                 </div>
               </div>
             </section>
@@ -433,10 +440,14 @@
           <div class="detail-decision">
 
           <div class="detail-decision__head">
-            <div class="detail-decision__idents">
-              <h2 class="detail-decision__title">{% trans "Контакты" %}</h2>
-              {% include "catalog/includes/favorite_social_proof.html" %}
-            </div>
+            {% if presentation.contacts.has_whatsapp or presentation.contacts.website_url or map_open_url or instagram_url or presentation.contacts.public_links or favorite_social_proof.visible %}
+              <div class="detail-decision__idents">
+                {% if presentation.contacts.has_whatsapp or presentation.contacts.website_url or map_open_url or instagram_url or presentation.contacts.public_links %}
+                  <h2 class="detail-decision__title">{% trans "Контакты" %}</h2>
+                {% endif %}
+                {% include "catalog/includes/favorite_social_proof.html" %}
+              </div>
+            {% endif %}
 
             {% if request.user.is_authenticated %}
               <form method="post" action="{% url 'toggle_place_like' place.id %}" class="like-form detail-like-form" data-like-form>
@@ -473,6 +484,7 @@
             {% endif %}
           </div>
 
+          {% if presentation.contacts.has_whatsapp or presentation.contacts.website_url or map_open_url or instagram_url or presentation.contacts.public_links %}
           <div class="detail-decision__cta detail-decision__cta--no-phone">
 
             <div class="detail-decision__cta-row">
@@ -521,10 +533,10 @@
                   </span>
                 </a>
               {% endif %}
-              {% if place.instagram %}
+              {% if instagram_url %}
                 <a
                   class="detail-cta detail-cta--ghost detail-cta--instagram"
-                  href="{{ place.instagram_url }}"
+                  href="{{ instagram_url }}"
                   target="_blank"
                   rel="noopener"
                   data-track-event="social_click"
@@ -567,6 +579,7 @@
             </div>
           </div>
 
+          {% endif %}
           {% if presentation.contacts.administration_name %}
             <section class="detail-contacts__secondary" data-administration-contact aria-labelledby="administration-contact-label administration-contact-name">
               <span class="detail-contacts__secondary-label" id="administration-contact-label">

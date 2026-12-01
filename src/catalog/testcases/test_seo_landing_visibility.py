@@ -80,11 +80,7 @@ class SeoLandingIndexabilityTests(TestCase):
                     '<meta name="robots" content="noindex,follow" />',
                     html=False,
                 )
-                self.assertContains(
-                    response,
-                    '<meta name="googlebot" content="noindex,follow" />',
-                    html=False,
-                )
+                self.assertNotContains(response, '<meta name="googlebot"')
                 self.assertContains(response, count_label)
                 self.assertContains(
                     response,

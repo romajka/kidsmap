@@ -76,3 +76,16 @@ class EventShowLinkTests(TestCase):
         nav = self.links(event)
         self.assertIn('href="/ru/event/next-day/"', nav)
         self.assertNotIn('href="/ru/event/evening/"', nav)
+
+    def test_4kids_event_id_connects_localized_ticket_pages_and_shows_age(self):
+        saturday = self.event('new-year-saturday', 2,
+                              registration_url='https://4kids.az/ru/events/more/3506-new-year')
+        self.event('new-year-sunday', 3, languages='en', age_from=10, age_to=14,
+                   registration_url='https://4kids.az/az/events/more/3506-yeni-il')
+        self.event('different-edition', 4, registration_url='https://4kids.az/ru/events/more/3507-new-year')
+
+        nav = self.links(saturday)
+        self.assertIn('href="/ru/event/new-year-sunday/"', nav)
+        self.assertIn('10-14 лет', nav)
+        self.assertIn('Английский', nav)
+        self.assertNotIn('different-edition', nav)

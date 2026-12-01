@@ -156,6 +156,16 @@
     scan(document);
     if (started) return;
     started = true;
+    document.documentElement.classList.add('km-showtimes-ready');
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-event-times-toggle]');
+      if (!button) return;
+      var list = button.closest('.km-ev-card__times');
+      var expanded = list.classList.toggle('is-expanded');
+      button.dataset.expandLabel ||= button.getAttribute('aria-label');
+      button.setAttribute('aria-label', expanded ? button.dataset.collapseLabel : button.dataset.expandLabel);
+      button.setAttribute('aria-expanded', String(expanded));
+    });
     // Align ticks to wall-clock seconds so all timers roll together.
     setTimeout(function () { tick(); setInterval(tick, 1000); }, 1000 - (Date.now() % 1000));
   }

@@ -87,6 +87,25 @@ class PlaceWorkflowReadinessTests(CandidateMediaFixture, TestCase):
             self.assertEqual(result['error_count'],0)
             self.assertFalse(any(q['sql'].lstrip().upper().startswith(('INSERT','UPDATE','DELETE')) for q in queries))
 
+    def test_readiness_check_reports_ticket_calendar_in_the_schedule_section(self):
+        from django.utils.translation import override
+        from catalog.services.place_schedule import TICKET_CALENDAR_SCHEDULE_ERROR
+
+        for actor, suffix in ((self.owner, ""), (self.staff, "?surface=admin")):
+            with self.subTest(surface=suffix):
+                self.client.force_login(actor)
+                response = self.client.post(reverse("place_editor_preview_new") + suffix, {
+                    "_km_check_required": "1",
+                    "schedule_mode": "variable",
+                    "schedule_note_az": "iTicket təqvimində hər gün 09:00–17:30 seansları var.",
+                })
+                item = next(item for item in response.json()["readiness"]["items"] if item["code"] == "schedule")
+                self.assertEqual(item["section"], 2)
+                self.assertFalse(item["complete"])
+                with override(response.wsgi_request.LANGUAGE_CODE):
+                    self.assertEqual(item["message"], str(TICKET_CALENDAR_SCHEDULE_ERROR))
+                self.assertNotIn("iTicket", item["message"])
+
     def test_main_photo_is_a_required_media_field(self):
         response=self.client.post(reverse('place_editor_preview_new'),{'_km_check_required':'1','name_az':'A valid name','description_az':'Description','price_mode':'free','schedule_mode':'always_open'})
         ready=response.json()['readiness']

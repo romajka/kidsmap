@@ -166,3 +166,31 @@
     gap: 12px;
   }
 }
+
+.detail-entity-card__slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.detail-entity-card__slot {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--tint-turf-050, #edf7f1);
+  color: var(--brand-spruce);
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+.detail-entity-card__slot .event-slot-specs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+@media (pointer: coarse) { .detail-entity-card__slot { min-height: 44px; } }

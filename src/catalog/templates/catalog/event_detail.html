@@ -38,7 +38,7 @@
       {% if event_sessions|length > 1 %}
         <div class="event-sessions">
           <p class="event-sessions__label"><span class="material-symbols-rounded" aria-hidden="true">schedule</span>{% day_month event.start_datetime language %} · {% sessions_label event_sessions|length language %}</p>
-          <ul class="event-sessions__list">{% for session in event_sessions %}<li><a class="event-session{% if session.ended %} is-ended{% endif %}" href="{{ session.url }}"{% if session.event.pk == event.pk %} aria-current="true"{% endif %}>{% timezone 'Asia/Baku' %}<time datetime="{{ session.start|date:'c' }}">{{ session.start|date:'H:i' }}</time>{% endtimezone %}<span class="event-session__note">{% if session.event.pk == event.pk %}{% trans "выбран" %}{% elif session.ended %}{% trans "прошёл" %}{% else %}{% trans "выбрать" %}{% endif %}</span></a></li>{% endfor %}</ul>
+          <ul class="event-sessions__list">{% for session in event_sessions %}<li><a class="event-session{% if session.ended %} is-ended{% endif %}" href="{{ session.url }}"{% if session.event.pk == event.pk %} aria-current="true"{% endif %}>{% timezone 'Asia/Baku' %}<time datetime="{{ session.start|date:'c' }}">{{ session.start|date:'H:i' }}</time>{% endtimezone %}{% include 'catalog/includes/event_session_specs.html' with show=session.event variations=session_variations %}<span class="event-session__note">{% if session.event.pk == event.pk %}{% trans "выбран" %}{% elif session.ended %}{% trans "прошёл" %}{% else %}{% trans "выбрать" %}{% endif %}</span></a></li>{% endfor %}</ul>
         </div>
       {% endif %}
       {% if other_show_dates %}
@@ -50,7 +50,7 @@
                 <a class="event-session" href="{{ show.get_absolute_url }}">
                   <span class="event-session__note">{{ show.start_datetime|date:'d.m.Y' }}</span>
                   <time datetime="{{ show.start_datetime|date:'c' }}">{{ show.start_datetime|date:'H:i' }}</time>
-                  {% if show.language_list %}<span class="event-session__note">{% for item in show.language_list %}{{ item.code|upper }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+                  {% include 'catalog/includes/event_session_specs.html' with full_specs=True %}
                 </a>
               </li>
             {% endfor %}{% endtimezone %}

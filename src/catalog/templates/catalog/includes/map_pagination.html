@@ -1,7 +1,7 @@
 {% load i18n %}
 <div class="home-map-pagination" data-map-pagination="{{ map_kind }}" data-map-endpoint="{% url 'public_map' %}"{% if map_kind == "catalog" %} data-language="{{ request.LANGUAGE_CODE }}" data-count="{{ catalog_map_places_count }}"{% endif %}
-  data-shown-label="{% translate "Показано: {shown} / {total}" context "Catalog map pagination" %}"
-  data-more-label="{% translate "Загрузить места" context "Catalog map pagination" %}"
+  data-shown-label="{% if map_kind == 'catalog' %}{% if request.LANGUAGE_CODE == 'az' %}Xəritədə: {shown} / {total}{% elif request.LANGUAGE_CODE == 'en' %}On the map: {shown} of {total}{% else %}На карте: {shown} из {total}{% endif %}{% elif request.LANGUAGE_CODE == 'az' %}Göstərilir: {shown} / {total}{% elif request.LANGUAGE_CODE == 'en' %}Shown: {shown} / {total}{% else %}Показано: {shown} / {total}{% endif %}"
+  data-more-label="{% if map_kind == 'catalog' %}{% if request.LANGUAGE_CODE == 'az' %}Xəritəyə daha çox məkan əlavə et{% elif request.LANGUAGE_CODE == 'en' %}Load more places on map{% else %}Загрузить ещё на карту{% endif %}{% elif request.LANGUAGE_CODE == 'az' %}Daha çox məkan göstər{% elif request.LANGUAGE_CODE == 'en' %}Show more places{% else %}Загрузить места{% endif %}"
   data-loading-label="{% translate "Загрузка…" context "Catalog map pagination" %}"
   data-retry-label="{% translate "Повторить" context "Catalog map pagination" %}"
   data-error-label="{% translate "Не удалось загрузить места. Повторите попытку." context "Catalog map pagination" %}">

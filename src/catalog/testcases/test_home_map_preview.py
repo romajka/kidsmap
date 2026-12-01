@@ -49,12 +49,20 @@ class HomeMapPreviewTests(TestCase):
                 self.assertEqual(html.count("css/components/public_interactive_maps.css"), 1)
                 deferred_filters = (
                     '<template data-home-filter-styles><link rel="stylesheet" '
-                    'href="/static/css/components/km_filter_widgets.css"></template>'
+                    'href="/static/css/pages/home_map_filter_controls.css"></template>'
                 )
                 self.assertContains(response, deferred_filters, count=1)
                 self.assertLess(html.index(deferred_filters), html.index("/static/css/components/km_native_fields.css"))
                 self.assertNotContains(response, "/static/css/components/km_controls.css")
                 self.assertNotContains(response, "output=embed")
+
+    def test_home_map_age_menu_styles_are_only_in_the_optional_filter_bundle(self):
+        path = finders.find("css/pages/home_map_filter_controls.css")
+        stylesheet = Path(path).read_text()
+        self.assertIn(".km-age-dropdown", stylesheet)
+        for name in ("home_layout_bundle.css", "home_layout_map_bundle.css"):
+            main_layout = Path(finders.find(f"css/pages/{name}")).read_text()
+            self.assertNotIn(".km-age-dropdown", main_layout)
 
     def test_home_without_coordinates_keeps_catalog_link_and_skips_map_assets(self):
         Place.objects.filter(pk=self.place.pk).update(lat=None, lng=None)

@@ -242,7 +242,6 @@ def _catalog_filter_summary(selected: dict, *, is_new_page: bool) -> list[str]:
 
 def build_sitewide_schema_payload(*, request, site_name: str, logo_url: str = "", social_urls: list[str] | None = None) -> dict:
     home_url = _absolute_uri(request, "/")
-    catalog_url = _absolute_uri(request, reverse("place_list"))
     resolved_logo_url = _absolute_uri(request, logo_url or static("img/logo.svg"))
 
     organization = {
@@ -261,11 +260,6 @@ def build_sitewide_schema_payload(*, request, site_name: str, logo_url: str = ""
         "name": site_name,
         "alternateName": "kidsmap.az",
         "url": home_url,
-        "potentialAction": {
-            "@type": "SearchAction",
-            "target": f"{catalog_url}?q={{search_term_string}}",
-            "query-input": "required name=search_term_string",
-        },
     }
 
     return {
@@ -405,8 +399,12 @@ def _place_description(place, language_code: str) -> str:
             bits.append(_("метро %(metro)s") % {"metro": get_metro_translation(place.metro, lang)})
         if place.age_display:
             bits.append(_("возраст %(age)s") % {"age": place.age_display})
-        if place.price_range_display:
-            bits.append(_("цена %(price)s") % {"price": place.price_range_display})
+        from catalog.services.pricing_plans import build_public_price_summary
+        price = build_public_price_summary(place, lang)
+        if price["kind"] != "on_request" and not (
+            place.operating_state == "closed" and place.operating_state_approved_at
+        ):
+            bits.append(_("цена %(price)s") % {"price": price["label"]})
         return _truncate_text(". ".join(bits) + ".", 180)
 
 
@@ -442,8 +440,9 @@ def build_place_seo_payload(place, request, language_code):
             "@type": "PostalAddress",
             "addressCountry": "AZ",
         }
-        if place.address:
-            address_payload["streetAddress"] = place.address
+        street_address = place.address_i18n(lang)
+        if street_address:
+            address_payload["streetAddress"] = street_address
         if place.district:
             from catalog.services.locations import get_location_translation
             address_payload["addressLocality"] = get_location_translation(place.district, lang)
@@ -484,28 +483,20 @@ def build_place_seo_payload(place, request, language_code):
                 }
             ]
         elif not closed and schedule_mode == Place.SCHEDULE_MODE_REGULAR:
+            from catalog.services.place_schedule import public_weekly_schedule_days
+
             opening_hours = []
-            for day in place.schedule_days.prefetch_related("intervals").all():
-                if day.is_closed:
+            for day in public_weekly_schedule_days(place):
+                if day["is_closed"]:
                     continue
-                day_schema = SCHEMA_WEEKDAY_MAP.get(day.weekday)
-                if not day_schema:
-                    continue
-                if day.is_24_hours:
+                intervals = [{"start": "00:00", "end": "23:59"}] if day["is_24_hours"] else day["intervals"]
+                for interval in intervals:
                     opening_hours.append({
                         "@type": "OpeningHoursSpecification",
-                        "dayOfWeek": [day_schema],
-                        "opens": "00:00",
-                        "closes": "23:59",
+                        "dayOfWeek": [SCHEMA_WEEKDAY_MAP[day["weekday"]]],
+                        "opens": interval["start"],
+                        "closes": interval["end"],
                     })
-                else:
-                    for interval in day.intervals.all():
-                        opening_hours.append({
-                            "@type": "OpeningHoursSpecification",
-                            "dayOfWeek": [day_schema],
-                            "opens": interval.start_time.strftime("%H:%M"),
-                            "closes": interval.end_time.strftime("%H:%M"),
-                        })
             if opening_hours:
                 schema["openingHoursSpecification"] = opening_hours
 

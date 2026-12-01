@@ -15,7 +15,6 @@
     <title>{% block title %}KidsMap{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}{% trans 'Каталог детских кружков и секций по Азербайджану: спорт, творчество, музыка, образование.' %}{% endblock %}" />
     <meta name="robots" content="{% block robots_meta %}{{ robots_content }}{% endblock %}" />
-    <meta name="googlebot" content="{% block googlebot_meta %}{{ robots_content }}{% endblock %}" />
     <link rel="canonical" href="{{ canonical_url }}" />
     <link rel="describedby" type="text/plain" href="{% url 'llms_txt' %}" />
     {% for code, url in alternate_urls.items %}
@@ -54,8 +53,8 @@
     {% block twitter_image %}{% if social_image %}<meta name="twitter:image" content="{{ social_image.url }}" />
     <meta name="twitter:image:alt" content="{{ social_image.alt }}" />{% endif %}{% endblock %}
     {% endwith %}
-    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo-mark.svg' %}" />
-    <link rel="apple-touch-icon" href="{% static 'img/logo-mark.svg' %}" />
+    <link rel="icon" type="image/png" sizes="180x180" href="{% static 'img/kidsmap-icon-180.png' %}" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/kidsmap-icon-180.png' %}" />
     {% include "includes/yandex_metrica.html" %}
     {% if google_analytics_enabled and not site_preview %}
       <script async src="https://www.googletagmanager.com/gtag/js?id={{ google_analytics_measurement_id|urlencode }}"></script>

@@ -2,7 +2,10 @@
 
 import json
 from html.parser import HTMLParser
+from urllib.robotparser import RobotFileParser
 
+from PIL import Image
+from django.contrib.staticfiles import finders
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.utils.translation import override
 
@@ -20,6 +23,7 @@ class _HeadParser(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.links = []
+        self.meta = []
         self.schemas = []
         self._json_parts = None
         self.feed(html)
@@ -28,6 +32,8 @@ class _HeadParser(HTMLParser):
         attrs = dict(attrs)
         if tag == "link":
             self.links.append(attrs)
+        elif tag == "meta":
+            self.meta.append(attrs)
         elif tag == "script" and attrs.get("type") == "application/ld+json":
             self._json_parts = []
 
@@ -62,7 +68,7 @@ class SiteBrandSchemaTests(SimpleTestCase):
                 for schema in payload.values():
                     self.assertEqual(schema["url"], "https://kidsmap.az/")
 
-    def test_domain_fallback_preserves_brand_profiles_and_localized_search(self):
+    def test_domain_fallback_preserves_brand_profiles(self):
         for language, prefix in LANGUAGE_PATHS:
             with self.subTest(language=language):
                 payload = self.payload(language, prefix)
@@ -73,10 +79,7 @@ class SiteBrandSchemaTests(SimpleTestCase):
                 self.assertEqual(organization["name"], "KidsMap")
                 self.assertEqual(organization["sameAs"], PROFILES)
                 self.assertEqual(organization["logo"], "https://kidsmap.az/static/img/logo.svg")
-                self.assertEqual(
-                    website["potentialAction"]["target"],
-                    f"https://kidsmap.az{prefix}/catalog/?q={{search_term_string}}",
-                )
+                self.assertNotIn("potentialAction", website)
 
 
 @override_settings(PUBLIC_BASE_URL="https://kidsmap.az")
@@ -95,10 +98,7 @@ class HomepageSiteBrandTests(TestCase):
                 self.assertEqual(websites[0]["url"], "https://kidsmap.az/")
                 self.assertEqual(organizations[0]["url"], "https://kidsmap.az/")
                 self.assertEqual(websites[0].get("alternateName"), "kidsmap.az")
-                self.assertEqual(
-                    websites[0]["potentialAction"]["target"],
-                    f"https://kidsmap.az{prefix}/catalog/?q={{search_term_string}}",
-                )
+                self.assertNotIn("potentialAction", websites[0])
                 canonicals = [link["href"] for link in head.links if link.get("rel") == "canonical"]
                 self.assertEqual(canonicals, [f"https://kidsmap.az{prefix}/"])
                 alternates = {
@@ -111,3 +111,57 @@ class HomepageSiteBrandTests(TestCase):
                     "en": "https://kidsmap.az/en/",
                     "x-default": "https://kidsmap.az/",
                 })
+
+    def test_homepages_use_one_robots_tag_and_keep_the_visible_faq(self):
+        for language, prefix in LANGUAGE_PATHS:
+            with self.subTest(language=language):
+                response = self.client.get(f"{prefix}/")
+                self.assertContains(response, 'class="home-faq-item"')
+                head = _HeadParser(response.content.decode())
+                rules = [tag["content"] for tag in head.meta if tag.get("name") == "robots"]
+                self.assertEqual(len(rules), 1)
+                self.assertIn("max-image-preview:large", rules[0].split(","))
+                self.assertFalse(any(tag.get("name") == "googlebot" for tag in head.meta))
+                self.assertFalse(any(schema.get("@type") == "FAQPage" for schema in head.schemas))
+
+    def test_home_links_a_square_png_for_search_and_ios(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        head = _HeadParser(response.content.decode())
+        icons = {link["rel"]: link for link in head.links if link.get("rel") in {"icon", "apple-touch-icon"}}
+        self.assertEqual(icons["icon"]["href"], icons["apple-touch-icon"]["href"])
+        self.assertEqual(icons["icon"]["type"], "image/png")
+        for icon in icons.values():
+            self.assertEqual(icon["sizes"], "180x180")
+        asset = finders.find(icons["icon"]["href"].removeprefix("/static/"))
+        self.assertIsNotNone(asset)
+        with Image.open(asset) as image:
+            self.assertEqual(image.format, "PNG")
+            self.assertEqual(image.size, (180, 180))
+
+    def test_legacy_favicon_redirects_to_the_crawlable_png(self):
+        icon_path = "/static/img/kidsmap-icon-180.png"
+        self.assertRedirects(self.client.get("/favicon.ico"), icon_path, fetch_redirect_response=False)
+        response = self.client.get("/robots.txt")
+        self.assertEqual(response.status_code, 200)
+        robots = RobotFileParser()
+        robots.parse(response.content.decode().splitlines())
+        for path in ("/favicon.ico", icon_path):
+            self.assertTrue(robots.can_fetch("Googlebot-Image", f"https://kidsmap.az{path}"))
+
+    def test_home_campaign_tags_survive_without_entering_seo_urls(self):
+        query = "utm_source=qa&utm_medium=cpc&utm_campaign=synthetic&gclid=synthetic"
+        for language, prefix in LANGUAGE_PATHS:
+            with self.subTest(language=language):
+                path = f"{prefix}/"
+                response = self.client.get(f"{path}?{query}")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.wsgi_request.META["QUERY_STRING"], query)
+                head = _HeadParser(response.content.decode())
+                canonical = [link["href"] for link in head.links if link.get("rel") == "canonical"]
+                self.assertEqual(canonical, [f"https://kidsmap.az{path}"])
+                self.assertEqual(response.context["language_switch_query"], "")
+                self.assertTrue(all("?" not in url for url in response.context["alternate_urls"].values()))
+                self.assertRedirects(self.client.get(f"{path}?{query}&unknown=1"), f"{path}?{query}", status_code=301)
+        self.assertRedirects(self.client.get(f"/az/?{query}"), f"/?{query}", status_code=301)
+        self.assertRedirects(self.client.get("/?unknown=1"), "/", status_code=301)

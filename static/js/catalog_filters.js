@@ -1106,6 +1106,7 @@
         const currentMapPanel = currentMainColumn.querySelector('[data-catalog-map-panel]');
         const nextMapPanel = nextMainColumn.querySelector('[data-catalog-map-panel]');
         if (currentMapPanel && nextMapPanel) {
+          currentMapPanel.querySelector('[data-catalog-map-fullscreen][open]')?.close();
           ['.catalog-map-meta', '[data-map-pagination]'].forEach(selector => {
             const current = currentMapPanel.querySelector(selector);
             const next = nextMapPanel.querySelector(selector);

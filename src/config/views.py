@@ -95,7 +95,6 @@ def robots_txt(request):
         "Allow: /",
         "Disallow: /healthz",
         "Disallow: /i18n/",
-        "Disallow: /favicon.ico",
         "",
     ]
 
@@ -151,7 +150,9 @@ def redirect_legacy_default_language_prefix(request, path=""):
             target = moved_place_specialist_url(language=settings.LANGUAGE_CODE, **match.kwargs)
             if target:
                 return HttpResponsePermanentRedirect(target)
-    query_string = filtered_query_string_for_path(target_path, request.GET)
+    query_string = filtered_query_string_for_path(
+        target_path, request.GET, include_home_campaign=request.method in {"GET", "HEAD"},
+    )
     if query_string:
         target_path = f"{target_path}?{query_string}"
     return HttpResponsePermanentRedirect(target_path)

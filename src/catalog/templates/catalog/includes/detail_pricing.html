@@ -1,16 +1,16 @@
-{% load i18n static catalog_i18n l10n place_detail_extras %}            <section id="pricing" class="detail-card detail-card--pricing">
+{% load i18n static catalog_i18n l10n place_detail_extras %}            <section {% if pricing_summary.show_pricing %}id="pricing" {% endif %}class="detail-card detail-card--pricing">
               <div class="detail-card__head">
-                <h2 class="detail-card__title">{{ pricing_summary.strings.title }}</h2>
-                {% if pricing_summary.plans %}
+                <h2 class="detail-card__title">{% if pricing_summary.show_pricing %}{{ pricing_summary.strings.title }}{% else %}{% trans "Дополнительная информация" %}{% endif %}</h2>
+                {% if pricing_summary.show_pricing and pricing_summary.plans %}
                   <span class="detail-card__aside">{{ pricing_summary.tariff_count|tariff_count }}</span>
                 {% endif %}
               </div>
 
-              {% if not pricing_summary.plans and pricing_summary.strings.subtitle %}
-                <p class="detail-note">{{ pricing_summary.strings.subtitle }}</p>
+              {% if pricing_summary.show_pricing and not pricing_summary.plans and pricing_summary.public_price_label %}
+                <p class="detail-note"><strong>{{ pricing_summary.public_price_label|money }}</strong></p>
               {% endif %}
 
-              {% if not pricing_summary.plans and pricing_summary.format_label %}
+              {% if pricing_summary.show_pricing and not pricing_summary.plans and pricing_summary.format_label %}
                 <div class="detail-pricing-meta">
                   <span class="detail-pricing-meta__item">
                     <span class="detail-label">{% trans "Формат" %}:</span>
@@ -25,7 +25,7 @@
                 </div>
               {% endif %}
 
-              {% if pricing_summary.plans %}
+              {% if pricing_summary.show_pricing and pricing_summary.plans %}
                 <div class="detail-plans" id="pricing-plans-container">
                   {% for plan in pricing_summary.plans %}
                     {% if plan.group_label %}{% ifchanged plan.group_key %}

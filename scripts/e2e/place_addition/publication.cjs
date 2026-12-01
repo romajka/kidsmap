@@ -16,6 +16,10 @@ async function publish(ctx,item){
  const id=item.editUrl.match(/\/(\d+)\/(?:edit|change)\//)?.[1];H.assert(id,'Saved place ID');
  const edit=ctx.fixture.origin+`/admin/catalog/place/${id}/change/`;
  await p.goto(edit);await p.locator('[data-place-accordion-expand-all]').click();
+ await p.waitForFunction(() => {
+  const button = document.querySelector('[name=_publish_place]');
+  return button && !button.disabled;
+ });
  const publish=p.locator('[name=_publish_place]').first();H.assert(await publish.isEnabled(),'Complete candidate can publish');
  const response=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes(`/place/${id}/change/`));
  await publish.click();

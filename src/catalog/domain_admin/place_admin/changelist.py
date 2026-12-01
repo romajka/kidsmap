@@ -236,12 +236,12 @@ class PlaceAdminChangelistMixin:
         revision = (getattr(obj, "volunteer_revision", None)
                     if getattr(obj, "km_saved_candidate_allowed", False) else None)
         if self._list_readiness(obj).is_ready and revision is not None:
-            if revision.status in {"draft", "rejected"} and not evaluate_place_readiness(obj).is_ready:
+            if revision.status == "rejected":
                 blockers.append({
                     "label": _("Проверить рабочую версию"), "anchor": "verification",
-                    "message": _("Поля рабочей версии заполнены, но основная карточка ещё не готова. Отправьте рабочую версию на проверку перед публикацией."),
+                    "message": _("Рабочая версия отклонена. Откройте карточку и сохраните исправления перед публикацией."),
                 })
-            elif revision.status == "pending":
+            elif revision.status in {"draft", "pending"}:
                 from catalog.services import publication
                 live = publication.snapshot(obj, "place")
                 conflict = (revision.schema_version != publication.SCHEMA_VERSION or

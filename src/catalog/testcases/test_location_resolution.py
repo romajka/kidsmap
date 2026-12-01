@@ -5,7 +5,7 @@ from catalog.services import district_geometry as geometry
 
 
 def square(key, left, right, holes=()):
-    return {'type': 'Feature', 'properties': {'district': key}, 'geometry': {
+    return {'type': 'Feature', 'properties': {'key': key}, 'geometry': {
         'type': 'Polygon', 'coordinates': [
             [[left, 0], [right, 0], [right, 2], [left, 2], [left, 0]], *holes]}}
 
@@ -17,6 +17,18 @@ class LocationResolutionTests(SimpleTestCase):
         self.assertEqual((result.status, result.city_key, result.district_key),
                          ('resolved', 'baku', 'baku_narimanov'))
         self.assertTrue(result.dataset_version)
+
+    def test_official_regions_and_country_coverage(self):
+        for point, expected in (
+            ((39.765482, 46.752536), ('resolved', 'shusha', '')),
+            ((38.7739, 48.415), ('resolved', 'lerik', '')),
+            ((40.6828, 46.3606), ('resolved', 'ganja', '')),
+            ((39.2089, 45.4122), ('resolved', 'nakhchivan', '')),
+            ((41.699, 44.802), ('outside_country', '', '')),
+        ):
+            with self.subTest(point=point):
+                result = geometry.resolve_location(*point)
+                self.assertEqual((result.status, result.city_key, result.district_key), expected)
 
     def resolve(self, lat, lng, features):
         self.assertTrue(callable(getattr(geometry, 'resolve_location', None)), 'Missing coordinate resolver')
@@ -38,7 +50,7 @@ class LocationResolutionTests(SimpleTestCase):
     def test_hole_and_multipolygon_island(self):
         hole = [[.5, .5], [1.5, .5], [1.5, 1.5], [.5, 1.5], [.5, .5]]
         feature = square('baku_sabail', 0, 2, [hole])
-        self.assertEqual(self.resolve(1, 1, [feature]).status, 'outside_coverage')
+        self.assertEqual(self.resolve(1, 1, [feature]).status, 'outside_country')
         self.assertEqual(self.resolve(1, .5, [feature]).status, 'ambiguous')
         feature['geometry'] = {'type': 'MultiPolygon', 'coordinates': [feature['geometry']['coordinates'], square('x', 3, 4)['geometry']['coordinates']]}
         self.assertEqual(self.resolve(1, 3.5, [feature]).district_key, 'baku_sabail')
@@ -46,7 +58,7 @@ class LocationResolutionTests(SimpleTestCase):
     def test_invalid_and_uncovered_coordinates(self):
         for lat, lng in [(None, None), ('', ''), (float('nan'), 49), (40, float('inf')), (91, 49), (40, 181), ('bad', 49)]:
             self.assertEqual(self.resolve(lat, lng, []).status, 'invalid_coordinates')
-        self.assertEqual(self.resolve(0, 0, []).status, 'outside_coverage')
+        self.assertEqual(self.resolve(0, 0, []).status, 'outside_country')
 
     def test_unavailable_dataset_is_explicit(self):
         self.assertTrue(callable(getattr(geometry, 'resolve_location', None)), 'Missing coordinate resolver')

@@ -138,10 +138,10 @@ class NegativeValidationAuditTests(TestCase):
         self.assertIn("district", form.errors)
 
     def test_baku_requires_valid_baku_district(self):
-        """region=baku without district is rejected."""
+        """Baku without a resolved district fails the region requirement."""
         form = PlaceAdminForm(data={"region": "baku", "district": ""})
         form.full_clean()
-        self.assertIn("district", form.errors)
+        self.assertIn("region", form.errors)
 
     def test_invalid_age_range_rejected(self):
         """age_from > age_to is rejected by model clean."""

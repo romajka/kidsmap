@@ -52,6 +52,9 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/organization_public_v3_map.css": (LEAFLET_POPUP_STYLES, "pages/organization_public_v3.css"),
         "css/pages/catalog_search_suggestions.css": (SUGGESTION_MOTION, "pages/catalog_suggestions.css"),
         "css/pages/home_search_suggestions.css": (SUGGESTION_MOTION, "pages/home_suggestions.css"),
+        "css/pages/home_map_filter_controls.css": (
+            "components/km_filter_widgets.css", "pages/home_map_age.css",
+        ),
         "css/pages/home_layout_bundle.css": HOME_LAYOUT_STYLES,
         "css/pages/home_layout_map_bundle.css": (*HOME_LAYOUT_STYLES, "pages/home_map_explorer.css"),
         "css/pages/home_scene_layout.css": ("pages/home_how_it_works.css", "pages/home_join.css"),

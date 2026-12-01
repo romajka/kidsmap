@@ -9,6 +9,8 @@ from django.db.models.functions import Concat, Length, Lower, Replace
 from django.db.models.lookups import Contains, Regex
 from django.utils.translation import gettext_lazy as _
 
+from catalog.services.place_schedule import TICKET_CALENDAR_SCHEDULE_ERROR
+
 
 PLACE_STATUS_PUBLISHED = "published"
 REVIEW_STATUS_APPROVED = "approved"
@@ -30,6 +32,7 @@ PLACE_QUALITY_ERROR_LABELS = {
     "invalid_age_range": _("Возраст: «до» не может быть меньше «от»."),
     "missing_phone": _("Телефон: укажите номер телефона."),
     "legacy_price_not_migrated": _("Цена: перенесите старую цену в тарифы или добавьте тариф «Бесплатно»."),
+    "ticket_calendar_schedule": TICKET_CALENDAR_SCHEDULE_ERROR,
     "legacy_schedule_not_migrated": _("Расписание: перенесите старый текст расписания в редактор дней."),
     "description_length": _("Описание: рекомендуем не менее 120 символов."),
     "cover_photo_as_main": _("Фото: как главное используется резервное фото."),

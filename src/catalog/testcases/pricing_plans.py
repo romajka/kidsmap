@@ -641,6 +641,13 @@ class PublicPricingSummaryTests(TestCase):
             response = self.client.get(self.place.get_absolute_url())
             sooner_url = sooner.get_absolute_url()
         self.assertContains(response, "Ближайшие мероприятия")
-        self.assertContains(response, "Цена и мероприятия")
+        self.assertNotContains(response, 'id="pricing"')
         self.assertContains(response, "Ближайший спектакль")
         self.assertContains(response, f'href="{sooner_url}"', html=False)
+
+        self.place.price_mode = Place.PRICE_MODE_EVENTS
+        self.place.save(update_fields=["price_mode"])
+        with override("ru"):
+            response = self.client.get(self.place.get_absolute_url())
+        self.assertContains(response, 'id="pricing"')
+        self.assertContains(response, "Цена и мероприятия")

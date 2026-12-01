@@ -358,10 +358,18 @@ class PlaceController:
             qs = qs.none()
             calendar_events = []
 
-        paginator = Paginator(qs, 12)
-        page_obj = paginator.get_page(request.GET.get("page"))
-        events = list(page_obj.object_list)
-        from catalog.services.event_sessions import group_sessions
+        from catalog.services.event_sessions import group_sessions, paginate_session_groups
+
+        page_number = request.GET.get("page")
+        if not events_when and events_mode == 'list':
+            page_obj, events, results_total, first_event_position = paginate_session_groups(
+                qs, page_number, per_page=12)
+        else:
+            page_obj = Paginator(qs, 12).get_page(page_number)
+            events = list(page_obj.object_list)
+            results_total = page_obj.paginator.count
+            first_event_position = page_obj.start_index()
+        event_calendar['selected_groups'] = group_sessions(event_calendar['selected_events'], now=now)
         # Showtimes of one show on one day share a card; history stays one card per event.
         event_groups = group_sessions(events, now=now) if not events_when else [
             {'event': event, 'sessions': [], 'multi': False} for event in events]
@@ -386,7 +394,7 @@ class PlaceController:
         )
 
         # --- i18n strings ---
-        count_label = listings_word(page_obj.paginator.count, language_code)
+        count_label = listings_word(results_total, language_code)
         if language_code == "az":
             seo_title = "Bakıda uşaqlar üçün tədbirlər afişası | KidsMap"
             heading = "Bakıda uşaqlar üçün tədbirlər"
@@ -444,7 +452,8 @@ class PlaceController:
             "event_format_choices": Event._meta.get_field('event_format').choices,
             "event_language_choices": event_language_choices(language_code),
             "page_obj": page_obj,
-            "results_total": page_obj.paginator.count,
+            "first_event_position": first_event_position,
+            "results_total": results_total,
             "results_count_label": results_count_label,
             "language": language_code,
             "query_without_page": query_without_page,
@@ -957,19 +966,21 @@ class PlaceController:
 
         place_events = []
         if enabled_sections['events'] and not new_preview:
-            from django.utils import timezone
-            events_qs = (
-                place.events.filter(
-                    status="published",
-                    deleted_at__isnull=True,
-                    occurrence_state="scheduled",
-                    end_datetime__gte=timezone.now(),
-                )
-                .order_by("start_datetime")[:6]
-            )
-            for ev in events_qs:
+            from catalog.services.event_sessions import group_sessions, paginate_session_groups
+
+            now = timezone.now()
+            events_qs = place.events.filter(
+                status="published",
+                deleted_at__isnull=True,
+                occurrence_state="scheduled",
+                end_datetime__gte=now,
+            ).order_by("start_datetime", "pk")
+            _, events, _, _ = paginate_session_groups(events_qs, 1, per_page=6)
+            for group in group_sessions(events, now=now):
+                ev = group['event']
                 place_events.append({
                     "event": ev,
+                    "group": group,
                     "name": ev.name_i18n(request.LANGUAGE_CODE),
                     "url": ev.get_absolute_url(),
                     "start_datetime": ev.start_datetime,
