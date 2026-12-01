@@ -1,0 +1,22 @@
+/*
+ * Specialists: directory cards, filters and the profile page.
+ * Same family as the place page (KidsMap green, Chiron headings, white cards on a
+ * pale page), adapted to people: the portrait and name lead, everything else is quiet.
+ * One orchestrated motion moment (the profile header); the rest only answers actions.
+ * ":not(#ksp-a):not(#ksp-b)" lifts specificity over the older !important rules.
+ */
+
+:root {
+  --ksp-green: #167a3f;
+  --ksp-green-deep: #0e5f30;
+  --ksp-mint: #e9f6ee;
+  --ksp-mint-2: #d6efe0;
+  --ksp-ink: #15231b;
+  --ksp-text: #36483d;
+  --ksp-muted: #677a6e;
+  --ksp-line: #e3ebe6;
+  --ksp-amber: #e59a0b;
+  --ksp-display: var(--font-display, "Chiron GoRound TC Public", system-ui, sans-serif);
+  --ksp-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ksp-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

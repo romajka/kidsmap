@@ -1,0 +1,7 @@
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.sp-detail, .sp-mobile-contact, .km-specialists-page, .km-filters-panel) *,
+  html body :is(.sp-mobile-contact, .km-filters-panel) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

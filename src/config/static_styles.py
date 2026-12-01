@@ -8,6 +8,10 @@ from config.public_scripts import PublicBundleFinder
 HOME_AFISHA_STYLES = ("components/event_visuals.css", "pages/afisha_shared.css")
 FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
 FILTER_RANGE_STYLES = "components/km_range_controls.css"
+SPECIALIST_BASE = "pages/specialists_base.css"
+SPECIALIST_DISCOVERY = "pages/specialist_discovery.css"
+SPECIALIST_TOKENS = "components/specialist_visual_tokens.css"
+SPECIALIST_MOTION = "components/specialist_motion.css"
 
 
 class PublicStyleFinder(PublicBundleFinder):
@@ -32,6 +36,17 @@ class PublicStyleFinder(PublicBundleFinder):
         ),
         "css/pages/place_poster.css": ("components/photo_stack.css", "pages/place_poster_content.css"),
         "css/pages/public_entities.css": ("components/public_detail_shared.css", "pages/public_entity_layout.css"),
+        "css/pages/specialists.css": (
+            SPECIALIST_BASE, SPECIALIST_DISCOVERY, "pages/specialist_directory.css", SPECIALIST_TOKENS,
+            "pages/specialists_refresh.css", SPECIALIST_MOTION, "pages/specialists_portrait.css",
+        ),
+        "css/pages/specialist_profile_visuals.css": (
+            SPECIALIST_TOKENS, "pages/specialist_profile_refresh.css", SPECIALIST_MOTION,
+            "pages/specialist_profile_portrait.css",
+        ),
+        "css/pages/specialists_owner.css": (
+            SPECIALIST_BASE, "pages/specialist_editor_layout.css", SPECIALIST_DISCOVERY,
+        ),
     }
 
 

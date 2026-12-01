@@ -11,7 +11,7 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
-from catalog.models import Place, PlaceScheduleDay, PlaceScheduleInterval, SiteSettings
+from catalog.models import Place, PlaceScheduleDay, PlaceScheduleInterval, SiteSettings, Specialist
 from catalog.repositories.django_repositories import DjangoPlaceRepository
 from catalog.services.place_schedule import serialize_place_schedule
 from catalog.services.public_presentation import prepare_cards
@@ -192,6 +192,36 @@ class PublicResponsePerformanceTests(TestCase):
         html = response.content.decode(response.charset)
         self.assertLess(html.index(shared_css), html.index(entry_css))
         self.assertLess(html.index(entry_css), html.index("/static/css/components/km_nav.css"))
+
+    def test_specialist_styles_follow_the_directory_profile_and_editor(self):
+        SiteSettings.objects.filter(pk=self.cfg.pk).update(specialists_section_enabled=True)
+        person = Specialist.objects.create(name="QA specialist", status="published", is_active=True)
+        directory = "css/pages/specialists.css"
+        profile = "css/pages/specialist_profile_visuals.css"
+        editor = "css/pages/specialists_owner.css"
+
+        self.client.force_login(get_user_model().objects.create_user(username="specialist-style-owner"))
+        for url, expected in (
+            (reverse("specialist_list"), directory),
+            (person.get_absolute_url(), profile),
+            (reverse("specialist_workspace_proposal"), editor),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                for candidate in (directory, profile, editor):
+                    self.assertContains(response, f'/static/{candidate}"', count=int(candidate == expected))
+
+        for bundle, included, excluded in (
+            (directory, ".sp-directory-card", ".km-head-title-group {"),
+            (profile, ".sp-photo-dialog::backdrop", ".sp-directory-card"),
+            (editor, ".km-head-title-group {", ".sp-photo-dialog::backdrop"),
+        ):
+            with self.subTest(bundle=bundle):
+                source = finders.find(bundle)
+                self.assertIsNotNone(source)
+                styles = Path(source).read_text(encoding="utf-8")
+                self.assertIn(included, styles)
+                self.assertNotIn(excluded, styles)
 
     def test_event_datetime_styles_are_scoped_to_the_owner_form(self):
         picker_css = "/static/css/components/owner_event_datetime.css"
