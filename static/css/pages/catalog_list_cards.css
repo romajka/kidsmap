@@ -295,38 +295,6 @@
   stroke: #ef4444 !important;
 }
 
-.page-place_list .card.place-card .card-price-pill {
-  position: absolute !important;
-  bottom: 10px !important;
-  left: 10px !important;
-  z-index: 4 !important;
-  display: inline-flex !important;
-  align-items: baseline !important;
-  gap: 4px !important;
-  padding: 5px 12px !important;
-  background: linear-gradient(135deg, #136f38 0%, #1f8a4c 100%) !important;
-  color: var(--km-color-surface) !important;
-  border-radius: var(--radius-xl, 24px) !important;
-  font-weight: 800 !important;
-  font-size: 13px !important;
-  letter-spacing: -0.01em !important;
-  box-shadow: 0 4px 12px rgba(31, 138, 76, 0.35), 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  backdrop-filter: blur(8px) !important;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease !important;
-}
-
-.page-place_list .card.place-card:hover .card-price-pill {
-  transform: scale(1.04) !important;
-  box-shadow: 0 6px 16px rgba(31, 138, 76, 0.45) !important;
-}
-
-.page-place_list .card.place-card .card-price-pill__amount {
-  font-size: 14px !important;
-  font-weight: 900 !important;
-  color: var(--km-color-surface) !important;
-}
-
 .page-place_list .grid:not(.results-list-mode) .card-body {
   padding: 14px 16px !important;
   display: flex !important;

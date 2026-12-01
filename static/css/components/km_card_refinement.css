@@ -1,18 +1,10 @@
 /* ── KidsMap Card Overrides ── */
-/* 1. Hide duplicate price chip and green circle dot under photo */
-.card-price-pill::before {
-  display: none !important;
-  content: none !important;
-}
-
-/* 2. Hide red emoji pushpin pseudo-elements completely */
+/* Location badges have their own icon. */
 .page-place_list .card-location::before,
 .card-location::before {
   display: none !important;
   content: none !important;
 }
-
-/* 3. Style custom SVG location pin in KidsMap emerald green */
 
 /* ═══ Catalog card, desktop refinement (2026-11-26) ═══
    Nine cards on a screen read as nine green buttons; the card itself is the
@@ -46,7 +38,6 @@ body#top .place-card:not(#kc-a):not(#kc-b) {
   --pc-paper: #f3f8f4;
   --pc-perf: #cddbd1;
 }
-body#top .place-card .card-price-pill:not(#kc-a):not(#kc-b) { display: none !important; }
 body#top .place-card .card-stub-price { pointer-events: none; }
 body#top .place-card .card-contact-toggle:not(#kc-a):not(#kc-b),
 body#top .place-card .card-bottom-row .card-contact-toggle:not(#kc-a):not(#kc-b):not(#kc-r) {

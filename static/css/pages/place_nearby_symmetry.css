@@ -239,7 +239,6 @@ body.page-place_detail .detail-nearby__item > .place-card:not(#kc-a):not(#kc-b):
 }
 
 /* same rows on every card in the rail */
-body.page-place_detail .detail-nearby__item .place-card .card-price-pill:not(#kc-a):not(#kc-b) { display: none !important; }
 body.page-place_detail .detail-nearby__item .place-card .card-body:not(#kc-a):not(#kc-b):not(#kc-r) {
   flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; gap: 8px !important;
   padding: 14px 16px 0 !important;

@@ -910,6 +910,7 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, f'data-place-id="{place.pk}"', html=False)
         self.assertContains(response, 'class="card place-card"', html=False)
         self.assertContains(response, "card-go-btn", html=False)
+        self.assertNotContains(response, "card-media-blur-bg")
 
     def test_home_place_card_reveals_first_number_on_demand(self):
         place = create_quality_place(
@@ -2790,6 +2791,8 @@ class TestCatalogEnhancements(TestCase):
         self.assertContains(detail_response, "Бесплатно")
         self.assertNotContains(detail_response, "0 AZN")
         self.assertContains(catalog_response, "Бесплатно")
+        self.assertContains(catalog_response, '<span class="card-stub-price">Бесплатно</span>', html=True)
+        self.assertNotContains(catalog_response, "card-price-pill")
 
     def test_owner_place_form_uses_tariffs_instead_of_legacy_price_fields(self):
         with override("ru"):

@@ -50,20 +50,6 @@
   line-height: 1.5;
 }
 
-.page-place_list .card.place-card .card-price-pill {
-  background: var(--brand-turf) !important;
-  box-shadow: none !important;
-  border-radius: var(--radius-md, 12px) !important;
-  padding: 7px 12px !important;
-  max-width: calc(100% - 20px);
-  box-sizing: border-box;
-}
-
-.page-place_list .card.place-card:hover .card-price-pill {
-  transform: none !important;
-  box-shadow: none !important;
-}
-
 .page-place_list .card.place-card .like-btn {
   width: 44px !important;
   height: 44px !important;

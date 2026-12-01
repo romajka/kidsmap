@@ -72,25 +72,6 @@
   text-decoration: none !important;
 }
 
-/* Blur-Fill Background Photo */
-.card.place-card .card-media-blur-bg {
-  position: absolute !important;
-  inset: -10px !important;
-  background-size: cover !important;
-  background-position: center !important;
-  filter: blur(14px) brightness(0.85) !important;
-  transform: scale(1.15) !important;
-  opacity: 0.7 !important;
-  pointer-events: none !important;
-  z-index: 1 !important;
-  transition: transform 0.4s ease, opacity 0.3s ease !important;
-}
-
-.card.place-card:hover .card-media-blur-bg {
-  opacity: 0.82 !important;
-  transform: scale(1.22) !important;
-}
-
 /* Foreground Main Photo */
 .card.place-card .card-media-img {
   position: relative !important;
@@ -155,38 +136,6 @@
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-}
-
-/* Prominent Price Pill (Floating on Media) */
-.card.place-card .card-price-pill {
-  position: absolute !important;
-  bottom: 10px !important;
-  left: 10px !important;
-  z-index: 4 !important;
-  display: inline-flex !important;
-  align-items: baseline !important;
-  gap: 4px !important;
-  padding: 5px 12px !important;
-  background: linear-gradient(135deg, #136f38 0%, #1f8a4c 100%) !important;
-  color: #ffffff !important;
-  border-radius: var(--radius-xl, 24px) !important;
-  font-weight: 800 !important;
-  font-size: 13px !important;
-  letter-spacing: -0.01em !important;
-  box-shadow: 0 4px 12px rgba(31, 138, 76, 0.35), 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  backdrop-filter: blur(8px) !important;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease !important;
-}
-
-.card.place-card:hover .card-price-pill {
-  transform: scale(1.04) !important;
-  box-shadow: 0 6px 16px rgba(31, 138, 76, 0.45) !important;
-}
-
-.card.place-card .card-price-pill__amount {
-  font-size: 14px !important;
-  font-weight: 900 !important;
 }
 
 /* Favorite/Like Heart Button */
@@ -434,18 +383,4 @@
   border-color: #4cbc6f !important;
   color: #0e562b !important;
   transform: scale(1.04) !important;
-}
-
-/* Contact Drawer - Strictly Hidden by Default */
-
-@keyframes cardDrawerSlideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }

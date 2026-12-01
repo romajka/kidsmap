@@ -3,7 +3,7 @@ const { readFileSync } = require('node:fs');
 const test = require('node:test');
 const { JSDOM } = require(process.env.KIDSMAP_JSDOM || 'jsdom');
 
-function setup(t) {
+function setup(t, extraFields = "") {
   const dom = new JSDOM(`
     <template data-catalog-filter-sheet-styles><link rel="stylesheet" href="/sheet.css"></template>
     <template data-catalog-filter-menu-styles><link rel="stylesheet" href="/menus.css"></template>
@@ -14,6 +14,7 @@ function setup(t) {
     <form id="filters-form" data-filters-drawer>
       <button type="button" data-filters-close>Close</button>
       <input name="age_from">
+      ${extraFields}
     </form>`, { url: 'https://kidsmap.test/ru/catalog/', runScripts: 'outside-only' });
   const { window } = dom;
   const { document } = window;
@@ -116,3 +117,24 @@ test('menu styles load once on intent and a failed request leaves the quick menu
   assert.equal(trigger.getAttribute('aria-expanded'), 'true');
   assert.equal(document.querySelectorAll('link[href="/menus.css"]').length, 1);
 });
+
+const districtField = '<select class="filter-select" name="district">'
+  + '<option value="baku">Baku</option><option value="absheron">Absheron</option></select>';
+
+for (const [state, initial] of [['initial', true], ['inserted', false]]) {
+  test(`a change to the ${state} desktop select submits once`, async t => {
+    const { window, media, drawer } = setup(t, initial ? districtField : '');
+    media.matches = false;
+    if (!initial) drawer.insertAdjacentHTML('beforeend', districtField);
+    const requests = [];
+    drawer.requestSubmit = () => requests.push(new window.FormData(drawer).get('district'));
+
+    const select = drawer.elements.district;
+    select.value = 'absheron';
+    select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    const immediateRequests = [...requests];
+    await new Promise(resolve => setTimeout(resolve, 260));
+    assert.deepEqual(requests, ['absheron']);
+    assert.deepEqual(immediateRequests, ['absheron']);
+  });
+}

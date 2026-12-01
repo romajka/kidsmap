@@ -8,7 +8,6 @@
       {% with public_image=place.public_image_file %}
       {% if public_image %}
       {% responsive_image public_image as card_image %}
-      <div class="card-media-blur-bg" style="background-image: url('{{ card_image.preview }}');" aria-hidden="true"></div>
       <img class="card-media-img" src="{{ card_image.src }}"
         {% if card_image.srcset %}srcset="{{ card_image.srcset }}" sizes="{% if request.resolver_match.url_name == 'home' %}(max-width: 760px) 280px, 320px{% else %}{% if request.resolver_match.url_name == 'place_list' %}(max-width: 820px) clamp(96px, 32vw, 150px){% else %}(max-width: 760px) calc(100vw - 28px){% endif %}, (max-width: 1100px) calc((100vw - 64px) / 2), 320px{% endif %}" width="{{ card_image.width }}" height="{{ card_image.height }}"{% endif %}
         alt="{{ presentation.name }}" {% if card_priority %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async"
@@ -42,13 +41,6 @@
     <span class="card-event-badge"
       title="{% trans 'Временное мероприятие' %}"
       aria-label="{% trans 'Временное мероприятие' %}"></span>
-    {% endif %}
-
-    {% if presentation.prices.label %}
-    <div class="card-price-pill{% if presentation.prices.label|length > 13 %} card-price-pill--long{% endif %}">
-      <span class="card-price-pill__amount">{{ presentation.prices.label }}</span>
-
-    </div>
     {% endif %}
 
     {% if request.user.is_authenticated %}

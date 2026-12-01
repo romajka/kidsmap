@@ -14,9 +14,6 @@ html body .place-card:not(#kc-a):not(#kc-b) {
   --pc-pad: 16px;
 }
 
-/* the price moves from the photo to the stub */
-html body .place-card .card-price-pill:not(#kc-a):not(#kc-b) { display: none !important; }
-
 /* ── body: a column whose stub is always last and at the bottom ── */
 html body .place-card .card-body:not(#kc-a):not(#kc-b) {
   display: flex !important; flex-direction: column !important; gap: 8px !important;
@@ -126,7 +123,6 @@ html body .place-card .card-bottom-row:not(#kc-a):not(#kc-b):not(#kc-r) { justif
   /* decorative layers of the old card must not become grid cells */
   #top.page-place_list .grid .place-card:not(#kc-a):not(#kc-b):not(#kc-r)::before,
   #top.page-place_list .grid .place-card:not(#kc-a):not(#kc-b):not(#kc-r)::after { display: none !important; }
-  #top.page-place_list .grid .place-card .card-media-blur-bg:not(#kc-a):not(#kc-b) { display: none !important; }
 }
 html body .place-card .card-bottom-row .card-contact-toggle:not(#kc-a):not(#kc-b):not(#kc-r) {
   display: grid !important; place-items: center !important; width: 42px !important; height: 42px !important; padding: 0 !important;

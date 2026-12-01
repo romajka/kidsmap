@@ -1106,13 +1106,6 @@
             window.kidsMapBindSelectTargets(block);
           }
         }
-        // Значение из чипа попадает в select, а отправляет форму именно его
-        // change — у свежевставленного узла слушателя ещё нет.
-        const select = block && block.querySelector(".filter-select");
-        if (select && select.dataset.submitBound !== "true") {
-          select.dataset.submitBound = "true";
-          select.addEventListener("change", triggerSubmit);
-        }
       }
 
       function replaceCatalogFragment(nextDocument, scrollTop, url) {
@@ -1388,6 +1381,11 @@
           if (mobileMedia.matches) return;
           if (event.target?.matches('[name="q"], [data-sort-submit]')) return;
           window.clearTimeout(liveFilterTimer);
+          // Select changes bubble here even after AJAX replaces the subcategory.
+          if (event.target?.matches("select.filter-select")) {
+            triggerSubmit();
+            return;
+          }
           const eventTypeChanged = event.target?.matches('input[name="event_type"]');
           liveFilterTimer = window.setTimeout(triggerSubmit, eventTypeChanged ? 0 : 220);
         });
@@ -1479,10 +1477,6 @@
           renderCategoryOverflow();
         });
         renderCategoryOverflow();
-      });
-
-      document.querySelectorAll(".filter-select:not([data-sort-submit])").forEach(function(select) {
-        select.addEventListener("change", triggerSubmit);
       });
 
       document.querySelectorAll("[data-age-from][data-age-to]").forEach(function(btn) {

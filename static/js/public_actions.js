@@ -159,9 +159,6 @@
               const container = img.closest(".card-media");
               if (!container || container.querySelector(".image-placeholder")) return;
               const mediaLink = img.closest(".card-media-link");
-              container.querySelectorAll(".card-media-blur-bg").forEach(function (background) {
-                background.remove();
-              });
               img.remove();
               const categoryTemplate = container.querySelector("template[data-card-image-placeholder]");
               const categoryPlaceholder = categoryTemplate && categoryTemplate.content.firstElementChild;
