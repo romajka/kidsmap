@@ -34736,3 +34736,389 @@ msgstr "Choose an area and your child’s age. I’ll show you activities on the
 msgctxt "Mappy helper options"
 msgid "Показать подсказку"
 msgstr "Show tip"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place readiness"
+msgid "Заполнение сохранённой версии"
+msgstr "Saved version completeness"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place readiness"
+msgid "Обязательные данные заполнены"
+msgstr "Required details complete"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place readiness"
+msgid "Требуются данные"
+msgstr "Needs completion"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place readiness"
+msgid "Обязательные шаги и требования"
+msgstr "Required steps checklist"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place readiness"
+msgid "Все готовы"
+msgstr "All done"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place readiness"
+msgid "Заполнено"
+msgstr "Complete"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place readiness"
+msgid "Заполнить шаг"
+msgstr "Complete step"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place readiness"
+msgid "Заполнить"
+msgstr "Fill in"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place readiness"
+msgid "Не заполнено"
+msgstr "Missing"
+
+#: src/catalog/templates/pages/includes/owner_place_review_state.html
+msgctxt "Owner place review status"
+msgid "Сохранённая версия"
+msgstr "Saved version"
+
+#: src/catalog/templates/pages/includes/owner_place_review_state.html
+msgctxt "Owner place review status"
+msgid "Модератор просит доработать"
+msgstr "The moderator asked for changes"
+
+#: src/catalog/templates/pages/includes/owner_place_review_state.html
+msgctxt "Owner place review status"
+msgid "Модератор отклонил"
+msgstr "The moderator declined it"
+
+#: src/catalog/templates/pages/includes/owner_place_review_state.html
+msgctxt "Owner place review status"
+msgid "Замечание модератора"
+msgstr "Moderator note"
+
+#: src/catalog/templates/pages/includes/owner_place_review_state.html
+msgctxt "Owner place review status"
+msgid "Исправьте отмеченное и отправьте на проверку снова."
+msgstr "Fix what's noted and submit it for review again."
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "Вы педагог или специалист? Создайте карточку специалиста"
+msgstr "Are you a teacher or specialist? Create a specialist profile"
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "Базовое размещение бесплатно"
+msgstr "Free basic listing"
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "Мест уже в каталоге"
+msgstr "Active places in catalog"
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "24 часа"
+msgstr "24 hours"
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "Быстрая модерация"
+msgstr "Fast moderation"
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "Напрямую"
+msgstr "Direct"
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "Родители звонят вам сами"
+msgstr "Parents call you themselves"
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "Подробно"
+msgstr "Details"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Тариф"
+msgstr "Plan"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Заполните все три поля"
+msgstr "Fill in all three fields"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Удалить"
+msgstr "Remove"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Вид тарифа"
+msgstr "Plan type"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Выберите тариф"
+msgstr "Choose plan"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Месячный абонемент"
+msgstr "Monthly subscription"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Пакет занятий"
+msgstr "Lesson package"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Полная стоимость, ₼"
+msgstr "Total price, ₼"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "напр. 200"
+msgstr "e.g. 200"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Количество занятий"
+msgstr "Number of lessons"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Занятий в месяц"
+msgstr "Lessons per month"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "Занятий в пакете"
+msgstr "Lessons in package"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_row.html
+msgctxt "Specialist lesson pricing"
+msgid "напр. 8"
+msgstr "e.g. 8"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "Цена в прежней анкете"
+msgstr "Previous profile price"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "от"
+msgstr "from"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "до"
+msgstr "up to"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "Укажите точную цену разового занятия."
+msgstr "Enter the exact price of one lesson."
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "Тип занятия"
+msgstr "Lesson type"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "Цена за занятие, ₼"
+msgstr "Price per lesson, ₼"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "Если занятие бесплатное, укажите 0."
+msgstr "Enter 0 if the lesson is free."
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "Длительность, мин"
+msgstr "Duration, min"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "₼ за занятие"
+msgstr "₼ per lesson"
+
+#. Preserve {n} for the pricing form.
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "Тариф {n}"
+msgstr "Plan {n}"
+
+#. The discount placeholder includes the percentage sign.
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+#, python-format
+msgctxt "Specialist lesson pricing"
+msgid "на %(discount)s дешевле разового занятия"
+msgstr "%(discount)s cheaper than a single lesson"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "как разовое занятие"
+msgstr "same as a single lesson"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "дороже разового занятия — проверьте цену"
+msgstr "more than a single lesson — check the price"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "Абонементы и пакеты"
+msgstr "Subscriptions and packages"
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "Если есть месячный абонемент или пакет занятий, добавьте его: укажите полную стоимость и число занятий, цену одного занятия посчитаем сами. Не нужно — оставьте пустым."
+msgstr "Offer a monthly subscription or a lesson package? Add it with the total price and number of lessons — we work out the price per lesson. Leave empty if you don't need it."
+
+#: src/catalog/templates/pages/includes/specialist_pricing_fields.html
+msgctxt "Specialist lesson pricing"
+msgid "Добавить ещё тариф"
+msgstr "Add another plan"
+
+#: src/catalog/templates/pages/includes/specialist_field_badge.html
+msgctxt "Specialist form guidance"
+msgid "Желательно"
+msgstr "Recommended"
+
+#: src/catalog/templates/pages/includes/specialist_field_badge.html
+msgctxt "Specialist form guidance"
+msgid "Обязательно"
+msgstr "Required"
+
+#: src/catalog/templates/pages/account_favorites.html
+msgctxt "Account favorites"
+msgid "Открыть каталог"
+msgstr "Open catalog"
+
+#: src/catalog/templates/pages/account_favorites.html
+msgctxt "Account favorites"
+msgid "Профиль специалиста"
+msgstr "Specialist profile"
+
+#: src/catalog/templates/pages/account_favorites.html
+msgctxt "Account favorites"
+msgid "Убрать из избранного"
+msgstr "Remove from favorites"
+
+#: src/catalog/templates/pages/account_favorites.html
+msgctxt "Account favorites"
+msgid "В избранном пусто"
+msgstr "Favorites is empty"
+
+#: src/catalog/templates/pages/account_favorites.html
+msgctxt "Account favorites"
+msgid "Нажмите на сердечко в каталоге — место сохранится здесь."
+msgstr "Click on the heart icon in the catalog — the place will be saved here."
+
+#: src/catalog/templates/pages/account_favorites.html
+msgctxt "Account favorites"
+msgid "Перейти в каталог"
+msgstr "Go to catalog"
+
+#: src/catalog/templates/pages/account_email_change.html
+msgctxt "Account email change"
+msgid "Подтвердите смену email"
+msgstr "Confirm email change"
+
+#: src/catalog/templates/pages/account_email_change.html
+msgctxt "Account email change"
+msgid "Шестизначный код"
+msgstr "Six-digit code"
+
+#: src/catalog/templates/pages/account_email_change.html
+msgctxt "Account email change"
+msgid "Подтвердить новый email"
+msgstr "Confirm new email"
+
+#: src/catalog/templates/pages/account_email_change.html
+msgctxt "Account email change"
+msgid "Повторная отправка доступна через 60 секунд."
+msgstr "You can resend the code after 60 seconds."
+
+#: src/catalog/templates/pages/account_email_change.html
+msgctxt "Account email change"
+msgid "Отправить код повторно"
+msgstr "Resend code"
+
+#: src/catalog/templates/pages/account_email_change.html
+msgctxt "Account email change"
+msgid "Отменить смену email"
+msgstr "Cancel email change"
+
+#: src/catalog/templates/pages/account_email_change.html
+msgctxt "Account email change"
+msgid "Нет смены email, ожидающей подтверждения."
+msgstr "There is no email change awaiting confirmation."
+
+#: src/catalog/templates/pages/account_email_change.html
+msgctxt "Account email change"
+msgid "Вернуться к настройкам профиля"
+msgstr "Back to profile settings"
+
+#: src/catalog/templates/pages/account_email_change.html
+#, python-format
+msgctxt "Account email change"
+msgid "Мы отправили код на <strong>%(email)s</strong>. Он действует 10 минут. До подтверждения работает ваш прежний email."
+msgstr "We sent a code to <strong>%(email)s</strong>. It expires in 10 minutes. Your previous email remains active until confirmation."
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+#, python-format
+msgctxt "Owner place readiness"
+msgid "осталось %(remaining)s"
+msgstr "%(remaining)s left"
+
+#: src/catalog/templates/pages/account_favorites.html
+#, python-format
+msgctxt "Account favorites"
+msgid "С нами с %(joined)s"
+msgstr "Joined: %(joined)s"
+
+#: src/catalog/templates/pages/account_favorites.html
+msgctxt "Account favorites"
+msgid "Редактировать профиль"
+msgstr "Edit profile"
+
+#: src/catalog/templates/pages/account_favorites.html
+msgctxt "Account favorites"
+msgid "Избранные места"
+msgstr "Favorite Places"
+
+#: src/catalog/templates/pages/account_favorites.html
+msgctxt "Account favorites heading"
+msgid "Избранные места"
+msgstr "Favorite places"
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "Быстрая публикация карточки и прямой поток обращений от заинтересованных родителей."
+msgstr "Publish your venue quickly and start connecting directly with interested parents."
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "Готовы разместить свой детский центр на KidsMap?"
+msgstr "Ready to list your kids club on KidsMap?"
+
+#: src/catalog/templates/pages/add_place.html
+msgctxt "Add place information"
+msgid "Пройдите простую регистрацию и создайте карточку своего центра всего за пару минут."
+msgstr "Create an account and publish your venue details in just a few minutes."

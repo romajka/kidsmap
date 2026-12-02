@@ -1,15 +1,15 @@
 {% extends "base_with_place_cards.html" %}
 {% load i18n static catalog_i18n %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
 
 {% block title %}
-  {% if has_moved_favorites %}{% translate "Избранное" %}{% elif CURRENT_LANGUAGE == "az" %}Seçilmiş məkanlar{% elif CURRENT_LANGUAGE == "en" %}Favorite Places{% else %}Избранные места{% endif %}
+  {% if has_moved_favorites %}{% translate "Избранное" %}{% else %}{% translate "Избранные места" context "Account favorites" %}{% endif %}
 {% endblock %}
 {% block title_plain %}
-  {% if has_moved_favorites %}{% translate "Избранное" %}{% elif CURRENT_LANGUAGE == "az" %}Seçilmiş məkanlar{% elif CURRENT_LANGUAGE == "en" %}Favorite Places{% else %}Избранные места{% endif %} | KidsMap
+  {% if has_moved_favorites %}{% translate "Избранное" %}{% else %}{% translate "Избранные места" context "Account favorites" %}{% endif %} | KidsMap
 {% endblock %}
 {% block title_plain_twitter %}
-  {% if has_moved_favorites %}{% translate "Избранное" %}{% elif CURRENT_LANGUAGE == "az" %}Seçilmiş məkanlar{% elif CURRENT_LANGUAGE == "en" %}Favorite Places{% else %}Избранные места{% endif %} | KidsMap
+  {% if has_moved_favorites %}{% translate "Избранное" %}{% else %}{% translate "Избранные места" context "Account favorites" %}{% endif %} | KidsMap
 {% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
@@ -41,26 +41,14 @@
     <div class="account-user-meta">
       <span class="material-symbols-rounded">event_available</span>
       <span>
-        {% if CURRENT_LANGUAGE == "az" %}
-          Qeydiyyat: {{ request.user.date_joined|date:"d.m.Y" }}
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Joined: {{ request.user.date_joined|date:"d.m.Y" }}
-        {% else %}
-          С нами с {{ request.user.date_joined|date:"d.m.Y" }}
-        {% endif %}
+        {% blocktranslate with joined=request.user.date_joined|date:"d.m.Y" context "Account favorites" %}С нами с {{ joined }}{% endblocktranslate %}
       </span>
     </div>
     <div class="account-user-actions">
       <a href="{% url 'account_settings' %}" class="account-edit-profile-btn">
         <span class="material-symbols-rounded">edit</span>
         <span>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Profili redaktə et
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Edit profile
-          {% else %}
-            Редактировать профиль
-          {% endif %}
+          {% translate "Редактировать профиль" context "Account favorites" %}
         </span>
       </a>
     </div>
@@ -79,17 +67,13 @@
           <h2>
             {% if has_moved_favorites %}
               {% translate "Избранное" %}
-            {% elif CURRENT_LANGUAGE == "az" %}
-              Seçilmiş məkanlar
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Favorite places
             {% else %}
-              Избранные места
+              {% translate "Избранные места" context "Account favorites heading" %}
             {% endif %}
             <span class="account-badge-counter">{{ favorites_count }}</span>
           </h2>
           <a href="{% url 'place_list' %}" class="account-link-all">
-            <span>{% if CURRENT_LANGUAGE == "az" %}Kataloqu aç{% elif CURRENT_LANGUAGE == "en" %}Open catalog{% else %}Открыть каталог{% endif %}</span>
+            <span>{% translate "Открыть каталог" context "Account favorites" %}</span>
             <span class="material-symbols-rounded">arrow_forward</span>
           </a>
         </div>
@@ -103,11 +87,11 @@
                     <span class="material-symbols-rounded fav-chip-icon" aria-hidden="true">school</span>
                     {{ entry.name }}
                   </a>
-                  <p>{% if CURRENT_LANGUAGE == "az" %}Mütəxəssis profili{% elif CURRENT_LANGUAGE == "en" %}Specialist profile{% else %}Профиль специалиста{% endif %}</p>
+                  <p>{% translate "Профиль специалиста" context "Account favorites" %}</p>
                   <form action="{% url 'account_favorites' %}" method="post">
                     {% csrf_token %}
                     <button class="account-fav-chip-link" type="submit" name="remove_moved_favorite" value="{{ entry.like_id }}">
-                      {% if CURRENT_LANGUAGE == "az" %}Seçilmişlərdən çıxar{% elif CURRENT_LANGUAGE == "en" %}Remove from favorites{% else %}Убрать из избранного{% endif %}
+                      {% translate "Убрать из избранного" context "Account favorites" %}
                     </button>
                   </form>
                 </article>
@@ -119,10 +103,10 @@
         {% else %}
           <div class="account-empty-first-card">
             <span class="material-symbols-rounded empty-card-icon">favorite</span>
-            <h3>{% if CURRENT_LANGUAGE == "az" %}Seçilmişlər boşdur{% elif CURRENT_LANGUAGE == "en" %}Favorites is empty{% else %}В избранном пусто{% endif %}</h3>
-            <p>{% if CURRENT_LANGUAGE == "az" %}Kataloqda ürək işarəsinə toxunun — məkan burada saxlanacaq.{% elif CURRENT_LANGUAGE == "en" %}Click on the heart icon in the catalog — the place will be saved here.{% else %}Нажмите на сердечко в каталоге — место сохранится здесь.{% endif %}</p>
+            <h3>{% translate "В избранном пусто" context "Account favorites" %}</h3>
+            <p>{% translate "Нажмите на сердечко в каталоге — место сохранится здесь." context "Account favorites" %}</p>
             <a href="{% url 'place_list' %}" class="account-btn-action">
-              {% if CURRENT_LANGUAGE == "az" %}Kataloqa keç{% elif CURRENT_LANGUAGE == "en" %}Go to catalog{% else %}Перейти в каталог{% endif %}
+              {% translate "Перейти в каталог" context "Account favorites" %}
             </a>
           </div>
         {% endif %}

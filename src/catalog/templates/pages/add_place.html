@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static public_breadcrumbs catalog_i18n %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
 
 {% block title %}{{ content.title }} — KidsMap{% endblock %}
 {% block title_plain %}{{ content.title }} — KidsMap{% endblock %}
@@ -77,7 +77,7 @@
           </a>
         </div>
         {% if is_specialists_section_enabled %}
-          <p class="add-place-hero__note add-place-hero__specialists"><a href="{% url 'specialist_landing' %}">{% if CURRENT_LANGUAGE == "az" %}Müəllim və ya mütəxəssissiniz? Mütəxəssis kartı yaradın{% elif CURRENT_LANGUAGE == "en" %}Are you a teacher or specialist? Create a specialist profile{% else %}Вы педагог или специалист? Создайте карточку специалиста{% endif %} →</a></p>
+          <p class="add-place-hero__note add-place-hero__specialists"><a href="{% url 'specialist_landing' %}">{% translate "Вы педагог или специалист? Создайте карточку специалиста" context "Add place information" %} →</a></p>
         {% endif %}
 
         <p class="add-place-hero__note">
@@ -97,7 +97,7 @@
       <div class="add-place-stat-info">
         <span class="add-place-stat-value">0 AZN</span>
         <span class="add-place-stat-label">
-          {% if CURRENT_LANGUAGE == "az" %}Əsas yerləşdirmə pulsuzdur{% elif CURRENT_LANGUAGE == "en" %}Free basic listing{% else %}Базовое размещение бесплатно{% endif %}
+          {% translate "Базовое размещение бесплатно" context "Add place information" %}
         </span>
       </div>
     </div>
@@ -109,7 +109,7 @@
       <div class="add-place-stat-info">
         <span class="add-place-stat-value">{{ places_count|default:"0" }}</span>
         <span class="add-place-stat-label">
-          {% if CURRENT_LANGUAGE == "az" %}Aktiv məkan kataloqda{% elif CURRENT_LANGUAGE == "en" %}Active places in catalog{% else %}Мест уже в каталоге{% endif %}
+          {% translate "Мест уже в каталоге" context "Add place information" %}
         </span>
       </div>
     </div>
@@ -119,9 +119,9 @@
         <span class="material-symbols-rounded">verified_user</span>
       </div>
       <div class="add-place-stat-info">
-        <span class="add-place-stat-value">{% if CURRENT_LANGUAGE == "az" %}24 saat{% elif CURRENT_LANGUAGE == "en" %}24 hours{% else %}24 часа{% endif %}</span>
+        <span class="add-place-stat-value">{% translate "24 часа" context "Add place information" %}</span>
         <span class="add-place-stat-label">
-          {% if CURRENT_LANGUAGE == "az" %}Sürətli moderasiya{% elif CURRENT_LANGUAGE == "en" %}Fast moderation{% else %}Быстрая модерация{% endif %}
+          {% translate "Быстрая модерация" context "Add place information" %}
         </span>
       </div>
     </div>
@@ -131,9 +131,9 @@
         <span class="material-symbols-rounded">call</span>
       </div>
       <div class="add-place-stat-info">
-        <span class="add-place-stat-value">{% if CURRENT_LANGUAGE == "az" %}Birbaşa{% elif CURRENT_LANGUAGE == "en" %}Direct{% else %}Напрямую{% endif %}</span>
+        <span class="add-place-stat-value">{% translate "Напрямую" context "Add place information" %}</span>
         <span class="add-place-stat-label">
-          {% if CURRENT_LANGUAGE == "az" %}Valideynlər sizə özləri zəng edir{% elif CURRENT_LANGUAGE == "en" %}Parents call you themselves{% else %}Родители звонят вам сами{% endif %}
+          {% translate "Родители звонят вам сами" context "Add place information" %}
         </span>
       </div>
     </div>
@@ -145,13 +145,7 @@
       <span class="add-place-section-badge">KidsMap</span>
       <h2 class="add-place-section-title" id="business-process-title">{{ content.steps_title }}</h2>
       <p class="add-place-section-sub">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Məkanınızı qeydiyyatdan keçirib dərhal yeni şagirdlər cəlb etməyə başlayın.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Publish your venue quickly and start connecting directly with interested parents.
-        {% else %}
-          Быстрая публикация карточки и прямой поток обращений от заинтересованных родителей.
-        {% endif %}
+        {% translate "Быстрая публикация карточки и прямой поток обращений от заинтересованных родителей." context "Add place information" %}
       </p>
     </div>
 
@@ -178,7 +172,7 @@
   <section class="add-place-details-wrapper" aria-labelledby="business-details-title">
     <div class="add-place-section-head">
       <span class="add-place-section-badge">
-        {% if CURRENT_LANGUAGE == "az" %}Ətraflı məlumat{% elif CURRENT_LANGUAGE == "en" %}Details{% else %}Подробно{% endif %}
+        {% translate "Подробно" context "Add place information" %}
       </span>
       <h2 class="add-place-section-title" id="business-details-title">{{ content.details_title }}</h2>
       <p class="add-place-section-sub">{{ content.details_intro }}</p>
@@ -217,22 +211,10 @@
   <section class="add-place-cta-card">
     <div class="add-place-cta-info">
       <h2 class="add-place-cta-title">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Məkanınızı KidsMap-də yerləşdirməyə hazırsınız?
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Ready to list your kids club on KidsMap?
-        {% else %}
-          Готовы разместить свой детский центр на KidsMap?
-        {% endif %}
+        {% translate "Готовы разместить свой детский центр на KidsMap?" context "Add place information" %}
       </h2>
       <p class="add-place-cta-desc">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Qeydiyyatdan keçin və bir neçə dəqiqə ərzində məkanınızın kartını yaradın.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Create an account and publish your venue details in just a few minutes.
-        {% else %}
-          Пройдите простую регистрацию и создайте карточку своего центра всего за пару минут.
-        {% endif %}
+        {% translate "Пройдите простую регистрацию и создайте карточку своего центра всего за пару минут." context "Add place information" %}
       </p>
     </div>
 
