@@ -1034,8 +1034,8 @@ class Event(models.Model):
         if self.age_from is not None:
             return f"{self.age_from}+"
         if self.age_to is not None:
-            from catalog.services.phone_numbers import contact_copy
-            return contact_copy(f'до {self.age_to}', f'{self.age_to}-dək', f'up to {self.age_to}')
+            from catalog.services.ui_translation import pgettext
+            return pgettext("Event age", "до {age}").format(age=self.age_to)
         return ""
 
     @property

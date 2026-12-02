@@ -1,15 +1,16 @@
 """Shared contact editing; model and publication validation use phone_numbers too."""
+from functools import partial
+
+import phonenumbers
 from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator
-from django.utils.translation import get_language
-import phonenumbers
 
 from catalog.services.phone_numbers import format_phone, normalize_phone, normalize_whatsapp, require_administration_name
+from catalog.services.ui_translation import pgettext as site_pgettext
 
 
-def text(ru, az, en):
-    return {'az': az, 'en': en}.get((get_language() or 'ru').split('-')[0], ru)
+pgettext = partial(site_pgettext, default="ru", fallback="ru")
 
 
 def configure_contact_form(form):
@@ -28,25 +29,46 @@ def configure_contact_form(form):
         field.widget.attrs.update({'autocomplete': 'tel', 'inputmode': 'tel', 'maxlength': '80', 'placeholder': '+994 50 123 45 67', 'data-km-phone': '1'})
         field.widget.attrs.pop('data-km-az-phone', None)
         form.initial[name] = format_phone(original, default_region=region)
-        field.help_text = text('Местный номер — по выбранной стране. Для другой страны укажите +код. Формат не подтверждает существование номера.', 'Yerli nömrə seçilmiş ölkəyə görə yoxlanılır. Başqa ölkə üçün +kod daxil edin. Format nömrənin mövcudluğunu təsdiqləmir.', 'Local numbers use the selected country. For another country include +code. Formatting does not confirm that a number exists.')
-        if compact:
-            field.help_text = text('Номер Азербайджана: 050 123 45 67 или +994 50 123 45 67. Для другой страны укажите +код.', 'Azərbaycan nömrəsi: 050 123 45 67 və ya +994 50 123 45 67. Başqa ölkə üçün +kod daxil edin.', 'Azerbaijan number: 050 123 45 67 or +994 50 123 45 67. For another country include +code.')
-        if 'phone_country' not in form.fields:
-            field.help_text = text('Местные номера — Азербайджан (+994). Для другой страны укажите +код. Формат не подтверждает существование номера.', 'Yerli nömrələr üçün Azərbaycan (+994) istifadə olunur. Başqa ölkə üçün +kod daxil edin. Format nömrənin mövcudluğunu təsdiqləmir.', 'Local numbers default to Azerbaijan (+994). For another country include +code. Formatting does not confirm that a number exists.')
         if name in ('whatsapp_number', 'whatsapp'):
-            field.help_text = text('Номер с кодом страны или ссылка https://wa.me/номер. Наличие аккаунта не проверяется.', 'Ölkə kodu ilə nömrə və ya https://wa.me/nömrə keçidi. Hesabın mövcudluğu yoxlanılmır.', 'Number with country code or https://wa.me/number. Account existence is not verified.')
-            field.label = 'WhatsApp' if name == 'whatsapp' else text('Отдельный номер WhatsApp', 'Ayrıca WhatsApp nömrəsi', 'Separate WhatsApp number')
+            field.help_text = pgettext(
+                "Contact form",
+                "Номер с кодом страны или ссылка https://wa.me/номер. Наличие аккаунта не проверяется.",
+            )
+            field.label = 'WhatsApp' if name == 'whatsapp' else pgettext("Contact form", "Отдельный номер WhatsApp")
+        elif 'phone_country' not in form.fields:
+            field.help_text = pgettext(
+                "Contact form",
+                "Местные номера — Азербайджан (+994). Для другой страны укажите +код. "
+                "Формат не подтверждает существование номера.",
+            )
+        elif compact:
+            field.help_text = pgettext(
+                "Contact form",
+                "Номер Азербайджана: 050 123 45 67 или +994 50 123 45 67. Для другой страны укажите +код.",
+            )
+        else:
+            field.help_text = pgettext(
+                "Contact form",
+                "Местный номер — по выбранной стране. Для другой страны укажите +код. "
+                "Формат не подтверждает существование номера.",
+            )
     if 'administration_name' in form.fields:
-        form.fields['administration_name'].label = text('Ответственная организация', 'Məsul təşkilat', 'Responsible organization')
+        form.fields['administration_name'].label = pgettext("Contact form", "Ответственная организация")
     if 'administration_phone' in form.fields:
         field = form.fields['administration_phone']
-        field.label = text('Официальный телефон организации', 'Təşkilatın rəsmi telefonu', 'Official organization phone')
-        field.help_text = text('Укажите номер из официального источника организации.',
-                               'Nömrəni təşkilatın rəsmi mənbəsindən götürün.',
-                               'Use the number published by the organization.')
+        field.label = pgettext("Contact form", "Официальный телефон организации")
+        field.help_text = pgettext("Contact form", "Укажите номер из официального источника организации.")
     if 'phone_country' in form.fields:
         original = form.initial.get('phone_country') or getattr(form.instance, 'phone_country', 'AZ') or 'AZ'
-        form.fields['phone_country'] = forms.ChoiceField(required=True, label=text('Страна местного номера', 'Yerli nömrənin ölkəsi', 'Country for local numbers'), choices=[(r, f'{r} (+{phonenumbers.country_code_for_region(r)})') for r in sorted(phonenumbers.SUPPORTED_REGIONS)], widget=forms.Select(attrs={'class': 'field'}))
+        form.fields['phone_country'] = forms.ChoiceField(
+            required=True,
+            label=pgettext("Contact form", "Страна местного номера"),
+            choices=[
+                (region, f'{region} (+{phonenumbers.country_code_for_region(region)})')
+                for region in sorted(phonenumbers.SUPPORTED_REGIONS)
+            ],
+            widget=forms.Select(attrs={'class': 'field'}),
+        )
         form.initial['phone_country'] = original
         if compact:
             form.fields['phone_country'].widget = forms.HiddenInput(attrs={'data-km-local-default':'AZ'})
@@ -55,11 +77,17 @@ def configure_contact_form(form):
         original = (form.initial.get('whatsapp_mode') or getattr(instance, 'whatsapp_mode', 'legacy')) if getattr(instance, 'pk', None) else 'same'
         if compact and not getattr(instance, 'pk', None):
             original = 'none'
-        choices = [('same', text('WhatsApp совпадает с телефоном', 'WhatsApp telefon nömrəsi ilə eynidir', 'WhatsApp uses the phone number')), ('separate', text('Отдельный номер WhatsApp', 'Ayrıca WhatsApp nömrəsi', 'Separate WhatsApp number')), ('none', text('WhatsApp отсутствует', 'WhatsApp yoxdur', 'No WhatsApp'))]
-        if compact:
-            choices[-1] = ('none', text('Не указывать WhatsApp', 'WhatsApp göstərilməsin', 'Do not show WhatsApp'))
+        missing_whatsapp = (
+            pgettext("Contact form", "Не указывать WhatsApp")
+            if compact else pgettext("Contact form", "WhatsApp отсутствует")
+        )
+        choices = [
+            ('same', pgettext("Contact form", "WhatsApp совпадает с телефоном")),
+            ('separate', pgettext("Contact form", "Отдельный номер WhatsApp")),
+            ('none', missing_whatsapp),
+        ]
         if original == 'legacy':
-            choices.insert(0, ('legacy', text('Как в существующей карточке', 'Mövcud kartdakı kimi', 'Keep existing behavior')))
+            choices.insert(0, ('legacy', pgettext("Contact form", "Как в существующей карточке")))
         form.fields['whatsapp_mode'] = forms.ChoiceField(choices=choices, label='WhatsApp', widget=forms.Select(attrs={'class': 'field'}))
         form.initial['whatsapp_mode'] = original
     if form.is_bound:
@@ -83,10 +111,14 @@ def _contact_input_region(form, name, value, region):
 
 def _contact_error(form, error):
     if getattr(form, 'compact_contact_fields', False) and getattr(error, 'code', None) == 'invalid_phone':
-        return ValidationError(text(
-            'Укажите корректный номер: 050 123 45 67 или +994 50 123 45 67. Для другой страны используйте международный +код.',
-            'Düzgün nömrə daxil edin: 050 123 45 67 və ya +994 50 123 45 67. Başqa ölkə üçün beynəlxalq +kod istifadə edin.',
-            'Enter a valid number: 050 123 45 67 or +994 50 123 45 67. For another country use the international +code.'),code='invalid_phone')
+        return ValidationError(
+            pgettext(
+                "Contact form",
+                "Укажите корректный номер: 050 123 45 67 или +994 50 123 45 67. "
+                "Для другой страны используйте международный +код.",
+            ),
+            code='invalid_phone',
+        )
     return error
 
 
@@ -113,7 +145,7 @@ def clean_contact_form(form, cleaned):
         except ValidationError as exc:
             form.add_error('administration_name', exc)
     if cleaned.get('whatsapp_mode') == 'separate' and not cleaned.get('whatsapp_number') and 'whatsapp_number' not in form.errors:
-        form.add_error('whatsapp_number', text('Укажите отдельный номер WhatsApp.', 'Ayrıca WhatsApp nömrəsini daxil edin.', 'Enter the separate WhatsApp number.'))
+        form.add_error('whatsapp_number', pgettext("Contact form", "Укажите отдельный номер WhatsApp."))
     return cleaned
 
 

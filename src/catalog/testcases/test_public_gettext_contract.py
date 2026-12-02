@@ -81,3 +81,13 @@ class EditorGettextContractTests(SimpleTestCase):
                     pgettext("Legacy place wizard", "Выберите категорию"),
                     select_category,
                 )
+
+    def test_contact_labels_and_event_price_messages_use_distinct_gettext_contexts(self):
+        for language, organization, price in (
+            ("az", "Məsul təşkilat", "15 AZN-dan"),
+            ("ru", "Ответственная организация", "от 15 AZN"),
+            ("en", "Responsible organization", "from 15 AZN"),
+        ):
+            with self.subTest(language=language), override(language):
+                self.assertEqual(pgettext("Contact form", "Ответственная организация"), organization)
+                self.assertEqual(pgettext("Event price", "от {value}").format(value="15 AZN"), price)

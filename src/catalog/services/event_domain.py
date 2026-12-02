@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from catalog.models import Event, Organization, Specialist, Place
 from catalog.services.staff_roles import is_volunteer
-from catalog.services.phone_numbers import contact_copy
+from catalog.services.ui_translation import pgettext
 
 CONTENT_FIELDS = frozenset(
     {
@@ -268,7 +268,7 @@ def review_event(*, actor, event_id, expected_updated_at, decision, reason="", a
     """
     if decision not in {"approve", "return"}:
         raise ValidationError(
-            contact_copy("Выберите решение модерации.", "Moderasiya qərarını seçin.", "Choose a review decision.")
+            pgettext("Event moderation", "Выберите решение модерации.")
         )
     if decision == "approve":
         actor, event = _locked(
@@ -292,21 +292,13 @@ def review_event(*, actor, event_id, expected_updated_at, decision, reason="", a
         _version(event, expected_updated_at)
     if event.status != "pending":
         raise ValidationError(
-            contact_copy(
-                "Рассмотреть можно только мероприятие на проверке.",
-                "Yalnız yoxlamada olan tədbirə baxmaq olar.",
-                "Only pending events can be reviewed.",
-            )
+            pgettext("Event moderation", "Рассмотреть можно только мероприятие на проверке.")
         )
     if decision == "approve":
         return _publish_locked(event, allow_missing_organizer=allow_missing_organizer)
     if not isinstance(reason, str) or not reason.strip():
         raise ValidationError(
-            contact_copy(
-                "Укажите, что нужно исправить.",
-                "Nəyin düzəldilməli olduğunu qeyd edin.",
-                "Explain what needs to be corrected.",
-            )
+            pgettext("Event moderation", "Укажите, что нужно исправить.")
         )
     event.status = "rejected"
     event.rejection_reason = reason.strip()[:2000]

@@ -23,8 +23,8 @@ def _event_required_missing(event: Event) -> list[str]:
     # Organisers must say which language the event is held in; staff may still
     # publish older or imported events without it.
     if not str(getattr(event, 'languages', '') or '').strip():
-        from catalog.services.phone_numbers import contact_copy
-        missing.append(contact_copy('Укажите язык проведения.', 'Tədbirin dilini seçin.', 'Choose the event language.'))
+        from catalog.services.ui_translation import pgettext
+        missing.append(pgettext("Event publication", "Укажите язык проведения."))
     return missing
 
 
