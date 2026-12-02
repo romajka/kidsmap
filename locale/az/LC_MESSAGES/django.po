@@ -35286,3 +35286,408 @@ msgstr "Məkanınızı KidsMap-də yerləşdirməyə hazırsınız?"
 msgctxt "Add place information"
 msgid "Пройдите простую регистрацию и создайте карточку своего центра всего за пару минут."
 msgstr "Qeydiyyatdan keçin və bir neçə dəqiqə ərzində məkanınızın kartını yaradın."
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "Открыто круглосуточно · 24/7"
+msgstr "Günün 24 saatı açıqdır · 7/24"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "Каждый день, без выходных · Понедельник — Воскресенье"
+msgstr "Fasiləsiz və istirahət günləri olmadan · Bazar ertəsi — Bazar"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "Пн"
+msgstr "B.e"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "24ч"
+msgstr "24s"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "Вт"
+msgstr "Ç.a"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "Ср"
+msgstr "Çər"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "Чт"
+msgstr "C.a"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "Пт"
+msgstr "Cüm"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "Сб"
+msgstr "Şən"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "Вс"
+msgstr "Baz"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "По предварительной записи"
+msgstr "Əvvəlcədən qeydiyyatla"
+
+#: src/catalog/templates/catalog/includes/detail_schedule.html
+msgctxt "Place schedule"
+msgid "Точное время и дата визита согласовываются индивидуально перед посещением"
+msgstr "Dəqiq vaxt və gün fərdi olaraq razılaşdırılır"
+
+#. Keep {name} for JavaScript.
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "Открыть место на карте: {name}"
+msgstr "Xəritədə məkanı aç: {name}"
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "Интерактивная карта временно недоступна. Можно пользоваться списком мест."
+msgstr "İnteraktiv xəritə hazırda əlçatan deyil. Məkanların siyahısı açıqdır."
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "Фон карты загружается дольше обычного."
+msgstr "Xəritənin fonu gecikir."
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "Не удалось загрузить карту. Список мест остаётся доступен."
+msgstr "Xəritəni yükləmək mümkün olmadı. Məkanların siyahısından istifadə edə bilərsiniz."
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "Результаты на карте"
+msgstr "Xəritədə nəticələr"
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "Показаны только кружки, которые соответствуют текущим фильтрам."
+msgstr "Yalnız cari filtrlərə uyğun məkanlar göstərilir."
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "Открыть карту на весь экран"
+msgstr "Xəritəni tam ekranda aç"
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "На весь экран"
+msgstr "Tam ekran"
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "Выйти из полноэкранного режима"
+msgstr "Tam ekrandan çıx"
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "Свернуть карту"
+msgstr "Tam ekrandan çıx"
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+msgctxt "Catalog map interface"
+msgid "Закрыть карту"
+msgstr "Xəritəni bağla"
+
+#: src/catalog/templates/catalog/includes/list_map_panel.html
+#, python-format
+msgctxt "Catalog map interface"
+msgid "%(total)s карточка остаётся в списке без координат карты."
+msgid_plural "%(total)s карточки остаются в списке без координат карты."
+msgstr[0] "%(total)s məkan yalnız siyahıda göstərilir: xəritə koordinatları yoxdur."
+msgstr[1] "%(total)s məkan yalnız siyahıda göstərilir: xəritə koordinatları yoxdur."
+
+#: src/catalog/templates/catalog/event_detail.html
+msgctxt "Event detail interface"
+msgid "Все мероприятия"
+msgstr "Bütün tədbirlər"
+
+#: src/catalog/templates/catalog/event_detail.html
+msgctxt "Event detail interface"
+msgid "Возраст"
+msgstr "Yaş"
+
+#: src/catalog/templates/catalog/event_detail.html
+msgctxt "Event detail interface"
+msgid "Онлайн-мероприятие"
+msgstr "Onlayn tədbir"
+
+#: src/catalog/templates/catalog/event_detail.html
+msgctxt "Event detail interface"
+msgid "Другие сеансы"
+msgstr "Digər seanslar"
+
+#: src/catalog/templates/catalog/event_detail.html
+msgctxt "Event detail interface"
+msgid "Стоимость"
+msgstr "Qiymət"
+
+#: src/catalog/templates/catalog/event_detail.html
+msgctxt "Event detail interface"
+msgid "Открыть афишу целиком"
+msgstr "Afişaya tam ölçüdə bax"
+
+#: src/catalog/templates/catalog/event_detail.html
+msgctxt "Event detail interface"
+msgid "Прежние даты"
+msgstr "Əvvəlki tarixlər"
+
+#: src/catalog/templates/catalog/event_detail.html
+msgctxt "Event detail interface"
+msgid "Цена не указана"
+msgstr "Qiymət göstərilməyib"
+
+#: src/catalog/templates/catalog/includes/event_gallery.html
+msgctxt "Event photo viewer"
+msgid "карусель"
+msgstr "karusel"
+
+#: src/catalog/templates/catalog/includes/event_gallery.html
+msgctxt "Event photo viewer"
+msgid "Фотогалерея"
+msgstr "Fotoqalereya"
+
+#: src/catalog/templates/catalog/includes/event_gallery.html src/catalog/templates/catalog/includes/event_lightbox.html
+msgctxt "Event photo viewer"
+msgid "Предыдущее фото"
+msgstr "Əvvəlki şəkil"
+
+#: src/catalog/templates/catalog/includes/event_gallery.html
+msgctxt "Event photo viewer"
+msgid "Открыть фото"
+msgstr "Şəkli aç"
+
+#: src/catalog/templates/catalog/includes/event_gallery.html src/catalog/templates/catalog/includes/event_lightbox.html
+msgctxt "Event photo viewer"
+msgid "Следующее фото"
+msgstr "Növbəti şəkil"
+
+#: src/catalog/templates/catalog/includes/event_gallery.html
+msgctxt "Event photo viewer"
+msgid "Фото"
+msgstr "Şəkil"
+
+#: src/catalog/templates/catalog/includes/event_lightbox.html
+msgctxt "Event photo viewer"
+msgid "Загрузка фото…"
+msgstr "Şəkil yüklənir…"
+
+#: src/catalog/templates/catalog/includes/event_lightbox.html
+msgctxt "Event photo viewer"
+msgid "Не удалось загрузить фото."
+msgstr "Şəkli yükləmək mümkün olmadı."
+
+#: src/catalog/templates/catalog/includes/event_lightbox.html
+msgctxt "Event photo viewer"
+msgid "Закрыть"
+msgstr "Bağla"
+
+#: src/catalog/templates/catalog/includes/event_visit.html
+msgctxt "Event venue and contacts"
+msgid "Онлайн-формат"
+msgstr "Onlayn format"
+
+#: src/catalog/templates/catalog/includes/event_visit.html
+msgctxt "Event venue and contacts"
+msgid "Место и адрес"
+msgstr "Məkan və ünvan"
+
+#: src/catalog/templates/catalog/includes/event_visit.html
+msgctxt "Event venue and contacts"
+msgid "Мероприятие проходит дистанционно."
+msgstr "Tədbir onlayn keçirilir."
+
+#: src/catalog/templates/catalog/includes/event_visit.html
+msgctxt "Event venue and contacts"
+msgid "Точный адрес уточните у организатора."
+msgstr "Dəqiq ünvanı təşkilatçıdan öyrənin."
+
+#: src/catalog/templates/catalog/includes/event_visit.html
+msgctxt "Event venue and contacts"
+msgid "Организатор"
+msgstr "Təşkilatçı"
+
+#: src/catalog/templates/catalog/includes/event_visit.html
+msgctxt "Event venue and contacts"
+msgid "Контакты"
+msgstr "Əlaqə"
+
+#: src/catalog/templates/catalog/includes/event_more.html
+msgctxt "Event recommendations"
+msgid "Это событие отменено"
+msgstr "Bu tədbir ləğv edilib"
+
+#: src/catalog/templates/catalog/includes/event_more.html
+msgctxt "Event recommendations"
+msgid "Это событие уже прошло"
+msgstr "Bu tədbir artıq keçib"
+
+#: src/catalog/templates/catalog/includes/event_more.html
+msgctxt "Event recommendations"
+msgid "Ближайшее у этого организатора"
+msgstr "Bu təşkilatçıdan növbəti tədbirlər"
+
+#: src/catalog/templates/catalog/includes/event_more.html
+msgctxt "Event recommendations"
+msgid "А вот что будет дальше"
+msgstr "Bəs bundan sonra nə var"
+
+#: src/catalog/templates/catalog/includes/event_more.html
+msgctxt "Event recommendations"
+msgid "Ещё у этого организатора"
+msgstr "Bu təşkilatçıdan daha çox"
+
+#: src/catalog/templates/catalog/includes/event_more.html
+msgctxt "Event recommendations"
+msgid "Ещё в афише"
+msgstr "Afişada daha çox"
+
+#: src/catalog/templates/catalog/includes/event_more.html
+msgctxt "Event recommendations"
+msgid "Вся афиша"
+msgstr "Bütün afişa"
+
+#: src/catalog/templates/catalog/includes/event_suggest_cta.html
+msgctxt "Event suggestion invitation"
+msgid "Проводите мероприятие?"
+msgstr "Tədbir keçirirsiniz?"
+
+#: src/catalog/templates/catalog/includes/event_suggest_cta.html
+msgctxt "Event suggestion invitation"
+msgid "Добавьте в афишу"
+msgstr "Afişaya əlavə edin"
+
+#: src/catalog/templates/catalog/includes/event_suggest_cta.html
+msgctxt "Event suggestion invitation"
+msgid "Добавить мероприятие"
+msgstr "Tədbir əlavə etmək"
+
+#: src/catalog/templates/catalog/includes/event_suggest_cta.html
+msgctxt "Event suggestion invitation"
+msgid "ноя"
+msgstr "noy"
+
+#: src/catalog/templates/catalog/includes/event_suggest_cta.html
+msgctxt "Event suggestion invitation"
+msgid "Проводите мероприятие для детей?"
+msgstr "Uşaqlar üçün tədbir keçirirsiniz?"
+
+#: src/catalog/templates/catalog/includes/event_suggest_cta.html
+msgctxt "Event suggestion invitation"
+msgid "Напишите нам — бесплатно добавим в афишу и на карту, чтобы его увидели родители."
+msgstr "Bizə yazın — afişaya pulsuz əlavə edək, xəritədə göstərək və valideynlərə çatdıraq."
+
+#: src/catalog/templates/catalog/includes/event_suggest_cta.html
+msgctxt "Event suggestion invitation"
+msgid "Оставить заявку"
+msgstr "Müraciət göndər"
+
+#: src/catalog/templates/catalog/includes/event_suggest_cta.html
+msgctxt "Event suggestion invitation"
+msgid "Написать письмо"
+msgstr "Məktub yaz"
+
+#: src/catalog/templates/includes/specialist_journey.html
+msgctxt "Specialist profile steps"
+msgid "Шаги анкеты"
+msgstr "Anket yolu"
+
+#: src/catalog/templates/includes/specialist_journey.html
+msgctxt "Specialist profile steps"
+msgid "После входа откроется анкета"
+msgstr "Daxil olduqdan sonra anket açılacaq"
+
+#: src/catalog/templates/includes/specialist_journey.html
+msgctxt "Specialist profile steps"
+msgid "Дальше на почту придёт код из 6 цифр"
+msgstr "Sonra e-poçtunuza 6 rəqəmli kod gələcək"
+
+#: src/catalog/templates/includes/specialist_journey.html
+msgctxt "Specialist profile steps"
+msgid "Код отправлен на вашу почту"
+msgstr "Kod e-poçtunuza göndərildi"
+
+#: src/catalog/templates/includes/specialist_journey.html
+msgctxt "Specialist profile steps"
+msgid "После отправки KidsMap проверит анкету"
+msgstr "Göndərdikdən sonra KidsMap anketi yoxlayacaq"
+
+#: src/catalog/templates/includes/specialist_journey.html
+msgctxt "Specialist profile steps"
+msgid "Результат появится в кабинете"
+msgstr "Nəticəni kabinetdə görəcəksiniz"
+
+#: src/catalog/templates/includes/specialist_journey.html
+msgctxt "Specialist profile steps"
+msgid "Аккаунт"
+msgstr "Hesab"
+
+#: src/catalog/templates/includes/specialist_journey.html
+msgctxt "Specialist profile steps"
+msgid "Почта"
+msgstr "E-poçt"
+
+#: src/catalog/templates/includes/specialist_journey.html
+msgctxt "Specialist profile steps"
+msgid "Анкета"
+msgstr "Anket"
+
+#: src/catalog/templates/includes/specialist_journey.html
+msgctxt "Specialist profile steps"
+msgid "Проверка"
+msgstr "Yoxlama"
+
+#: src/catalog/templates/includes/specialist_journey.html
+#, python-format
+msgctxt "Specialist profile steps"
+msgid "Шаг %(step)s из 4"
+msgstr "Addım %(step)s/4"
+
+#: src/catalog/templates/auth/includes/specialist_entry.html
+msgctxt "Specialist account entry"
+msgid "Анкета специалиста"
+msgstr "Mütəxəssis anketi"
+
+#: src/catalog/templates/auth/includes/specialist_entry.html
+msgctxt "Specialist account entry"
+msgid "Сначала создайте аккаунт. Анкету заполните и отправите на проверку следующим шагом."
+msgstr "Əvvəlcə hesab yaradın. Anketi sonra doldurub yoxlamaya göndərəcəksiniz."
+
+#: src/catalog/templates/auth/includes/specialist_entry.html
+msgctxt "Specialist account entry"
+msgid "Войдите в KidsMap, чтобы открыть анкету. Её можно сохранить как черновик и заполнить позже."
+msgstr "Anketinizi açmaq üçün KidsMap hesabınıza daxil olun. Qaralamanı saxlayıb sonra davam edə bilərsiniz."
+
+#: src/catalog/templates/auth/includes/specialist_entry.html
+msgctxt "Specialist account entry"
+msgid "Уже есть аккаунт?"
+msgstr "Artıq hesabınız var?"
+
+#: src/catalog/templates/auth/includes/specialist_entry.html
+msgctxt "Specialist account entry"
+msgid "Войти"
+msgstr "Daxil ol"
+
+#: src/catalog/templates/auth/includes/specialist_entry.html
+msgctxt "Specialist account entry"
+msgid "Впервые на KidsMap?"
+msgstr "KidsMap-də yenisiniz?"
+
+#: src/catalog/templates/auth/includes/specialist_entry.html
+msgctxt "Specialist account entry"
+msgid "Создать аккаунт"
+msgstr "Hesab yarat"

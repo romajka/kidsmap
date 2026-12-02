@@ -11,13 +11,13 @@
 
 {% block content %}
 <article class="event-detail-page">
-  <a class="event-back" href="{% url 'events_landing' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>{% if language == 'az' %}Bütün tədbirlər{% elif language == 'en' %}All events{% else %}Все мероприятия{% endif %}</a>
+  <a class="event-back" href="{% url 'events_landing' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>{% language language|default:"ru" %}{% translate "Все мероприятия" context "Event detail interface" %}{% endlanguage %}</a>
   <header class="event-poster{% if not event_poster %} event-poster--no-photo{% else %} event-poster--{{ event_poster.orientation }}{% if event_poster.ratio %} event-poster--sized{% endif %}{% endif %}">
     <div class="event-poster-intro">
       <div class="event-poster-meta">
         {% if event.get_category_display %}<span class="event-category"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>{{ event.get_category_display }}</span>{% endif %}
         {% if event.language_list %}<span class="event-langs" title="{% for item in event.language_list %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"><span class="material-symbols-rounded" aria-hidden="true">translate</span>{% for item in event.language_list %}<span>{{ item.flag }} {{ item.name }}</span>{% endfor %}</span>{% endif %}
-        {% if event.age_display %}<span class="event-age"><span class="visually-hidden">{% if language == 'az' %}Yaş{% elif language == 'en' %}Age{% else %}Возраст{% endif %} </span>{{ event.age_display }}</span>{% endif %}
+        {% if event.age_display %}<span class="event-age"><span class="visually-hidden">{% language language|default:"ru" %}{% translate "Возраст" context "Event detail interface" %}{% endlanguage %} </span>{{ event.age_display }}</span>{% endif %}
       </div>
       <h1>{{ event.name_i18n }}</h1>
       {% include 'catalog/includes/event_state.html' %}
@@ -26,7 +26,7 @@
           <span class="material-symbols-rounded" aria-hidden="true">{% if event_online %}videocam{% else %}location_on{% endif %}</span>
           <div>
             {% if event_online %}
-              <strong>{% if language == 'az' %}Onlayn tədbir{% elif language == 'en' %}Online event{% else %}Онлайн-мероприятие{% endif %}</strong>
+              <strong>{% language language|default:"ru" %}{% translate "Онлайн-мероприятие" context "Event detail interface" %}{% endlanguage %}</strong>
             {% else %}
               {% if related_place_presentation %}<a class="event-venue-link" href="{{ related_place_presentation.url }}" lang="{{ related_place_presentation.name_language }}">{{ event_venue.label }}</a>
               {% elif event_venue.label %}<strong>{{ event_venue.label }}</strong>{% endif %}
@@ -43,7 +43,7 @@
       {% endif %}
       {% if other_show_dates %}
         <nav class="event-sessions" id="other-show-dates" aria-labelledby="other-show-dates-heading">
-          <h2 class="event-sessions__label" id="other-show-dates-heading">{% if language == 'az' %}Digər seanslar{% elif language == 'en' %}Other showtimes{% else %}Другие сеансы{% endif %}</h2>
+          <h2 class="event-sessions__label" id="other-show-dates-heading">{% language language|default:"ru" %}{% translate "Другие сеансы" context "Event detail interface" %}{% endlanguage %}</h2>
           <ul class="event-sessions__list">
             {% timezone 'Asia/Baku' %}{% for show in other_show_dates %}
               <li>
@@ -63,8 +63,8 @@
       <dl class="event-ticket-facts">
         {% include 'catalog/includes/event_ticket_dates.html' %}
         <div class="event-ticket-price">
-          <dt>{% if language == 'az' %}Qiymət{% elif language == 'en' %}Price{% else %}Стоимость{% endif %}</dt>
-          <dd>{% if event.price_display %}{{ event.price_display }}{% elif language == 'az' %}Qiymət göstərilməyib{% elif language == 'en' %}Price not listed{% else %}Цена не указана{% endif %}</dd>
+          <dt>{% language language|default:"ru" %}{% translate "Стоимость" context "Event detail interface" %}{% endlanguage %}</dt>
+          <dd>{% if event.price_display %}{{ event.price_display }}{% else %}{% language language|default:"ru" %}{% translate "Цена не указана" context "Event detail interface" %}{% endlanguage %}{% endif %}</dd>
           {% if event_ticket_availability_label %}<dd class="event-price-note">{{ event_ticket_availability_label }}</dd>{% endif %}
           {% if event.price_mode != 'legacy' and event.price_text %}<dd class="event-price-note">{{ event.price_text }}</dd>{% endif %}
         </div>
@@ -79,7 +79,7 @@
 
     {% if event_poster %}
       <div class="event-detail-media">
-        <a class="event-cover event-photo-link{% if event_poster.ratio %} event-cover--sized{% endif %}"{% if event_poster.ratio %} style="--ratio:{{ event_poster.ratio }}"{% endif %} data-km-lb-open="0" href="{{ event_poster.full }}" aria-label="{% if language == 'az' %}Afişaya tam ölçüdə bax{% elif language == 'en' %}View the full poster{% else %}Открыть афишу целиком{% endif %}">
+        <a class="event-cover event-photo-link{% if event_poster.ratio %} event-cover--sized{% endif %}"{% if event_poster.ratio %} style="--ratio:{{ event_poster.ratio }}"{% endif %} data-km-lb-open="0" href="{{ event_poster.full }}" aria-label="{% language language|default:"ru" %}{% translate "Открыть афишу целиком" context "Event detail interface" %}{% endlanguage %}">
           {% include 'catalog/includes/event_poster_media.html' with poster=event_poster alt=event.name_i18n eager=True whole=True sizes='(max-width: 767px) 92vw, 460px' %}
           <span class="event-expand material-symbols-rounded" aria-hidden="true">open_in_full</span>
         </a>
@@ -112,7 +112,7 @@
 
   {% if event_previous_periods %}
     <section class="event-history">
-      <h2>{% if language == 'az' %}Əvvəlki tarixlər{% elif language == 'en' %}Previous dates{% else %}Прежние даты{% endif %}</h2>
+      <h2>{% language language|default:"ru" %}{% translate "Прежние даты" context "Event detail interface" %}{% endlanguage %}</h2>
       <ul>{% for period in event_previous_periods %}<li>{% timezone 'Asia/Baku' %}{{ period.start|date:'d.m.Y H:i' }} – {{ period.end|date:'d.m.Y H:i' }}{% endtimezone %} (Asia/Baku)</li>{% endfor %}</ul>
     </section>
   {% endif %}

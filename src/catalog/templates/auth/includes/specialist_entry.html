@@ -1,21 +1,21 @@
 {% load i18n %}
-{% get_current_language as lang %}
+
 <div class="register-form-head specialist-auth-intro">
   {% include "includes/specialist_journey.html" with step=1 signin=signup|yesno:",1" %}
-  <h1>{% if lang == "az" %}Mütəxəssis anketi{% elif lang == "en" %}Specialist profile{% else %}Анкета специалиста{% endif %}</h1>
+  <h1>{% translate "Анкета специалиста" context "Specialist account entry" %}</h1>
   {% if signup %}
-    <p>{% if lang == "az" %}Əvvəlcə hesab yaradın. Anketi sonra doldurub yoxlamaya göndərəcəksiniz.{% elif lang == "en" %}Create an account first. You fill in the profile and send it for review after that.{% else %}Сначала создайте аккаунт. Анкету заполните и отправите на проверку следующим шагом.{% endif %}</p>
+    <p>{% translate "Сначала создайте аккаунт. Анкету заполните и отправите на проверку следующим шагом." context "Specialist account entry" %}</p>
   {% else %}
-    <p>{% if lang == "az" %}Anketinizi açmaq üçün KidsMap hesabınıza daxil olun. Qaralamanı saxlayıb sonra davam edə bilərsiniz.{% elif lang == "en" %}Sign in to KidsMap to open your profile form. You can save a draft and finish it later.{% else %}Войдите в KidsMap, чтобы открыть анкету. Её можно сохранить как черновик и заполнить позже.{% endif %}</p>
+    <p>{% translate "Войдите в KidsMap, чтобы открыть анкету. Её можно сохранить как черновик и заполнить позже." context "Specialist account entry" %}</p>
   {% endif %}
 </div>
 <form method="post" action="{% if signup %}{% url 'account_login' %}{% else %}{% url 'account_register' %}{% endif %}" class="specialist-auth-switch" data-auth-navigation>
   {% include "includes/auth_navigation_fields.html" with auth_next=next_url auth_intent_value=auth_intent %}
   {% if signup %}
-    <span>{% if lang == "az" %}Artıq hesabınız var?{% elif lang == "en" %}Already have an account?{% else %}Уже есть аккаунт?{% endif %}</span>
-    <button type="submit" class="auth-navigation-button auth-navigation-text">{% if lang == "az" %}Daxil ol{% elif lang == "en" %}Sign in{% else %}Войти{% endif %}</button>
+    <span>{% translate "Уже есть аккаунт?" context "Specialist account entry" %}</span>
+    <button type="submit" class="auth-navigation-button auth-navigation-text">{% translate "Войти" context "Specialist account entry" %}</button>
   {% else %}
-    <span>{% if lang == "az" %}KidsMap-də yenisiniz?{% elif lang == "en" %}New to KidsMap?{% else %}Впервые на KidsMap?{% endif %}</span>
-    <button type="submit" class="auth-navigation-button auth-navigation-text">{% if lang == "az" %}Hesab yarat{% elif lang == "en" %}Create an account{% else %}Создать аккаунт{% endif %}</button>
+    <span>{% translate "Впервые на KidsMap?" context "Specialist account entry" %}</span>
+    <button type="submit" class="auth-navigation-button auth-navigation-text">{% translate "Создать аккаунт" context "Specialist account entry" %}</button>
   {% endif %}
 </form>

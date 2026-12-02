@@ -13,40 +13,36 @@
         data-no-rating-label="{% translate "Нет отзывов" context "Place catalog" %}"
         data-no-address-label="{% translate "Адрес уточняется" context "Place catalog" %}"
         data-no-image-label="{% translate "Нет фото" context "Place catalog" %}"
-        data-marker-label="{% if language == 'az' %}Xəritədə məkanı aç: {name}{% elif language == 'en' %}Open place on map: {name}{% else %}Открыть место на карте: {name}{% endif %}"
+        data-marker-label="{% language language|default:"ru" %}{% translate "Открыть место на карте: {name}" context "Catalog map interface" %}{% endlanguage %}"
         data-empty-message="{% translate "По текущим фильтрам пока нет карточек с координатами." context "Place catalog" %}"
-        data-fallback-message="{% if language == 'az' %}İnteraktiv xəritə hazırda əlçatan deyil. Məkanların siyahısı açıqdır.{% elif language == 'en' %}The interactive map is temporarily unavailable. The list of places is still available.{% else %}Интерактивная карта временно недоступна. Можно пользоваться списком мест.{% endif %}"
-        data-tiles-message="{% if language == 'az' %}Xəritənin fonu gecikir.{% elif language == 'en' %}The map background is taking longer to load.{% else %}Фон карты загружается дольше обычного.{% endif %}"
+        data-fallback-message="{% language language|default:"ru" %}{% translate "Интерактивная карта временно недоступна. Можно пользоваться списком мест." context "Catalog map interface" %}{% endlanguage %}"
+        data-tiles-message="{% language language|default:"ru" %}{% translate "Фон карты загружается дольше обычного." context "Catalog map interface" %}{% endlanguage %}"
         data-loading-message="{% translate "Загружаем карту…" context "Place catalog" %}"
-        data-error-message="{% if language == 'az' %}Xəritəni yükləmək mümkün olmadı. Məkanların siyahısından istifadə edə bilərsiniz.{% elif language == 'en' %}Could not load the map. You can still use the list of places.{% else %}Не удалось загрузить карту. Список мест остаётся доступен.{% endif %}"
+        data-error-message="{% language language|default:"ru" %}{% translate "Не удалось загрузить карту. Список мест остаётся доступен." context "Catalog map interface" %}{% endlanguage %}"
         data-retry-label="{% translate "Попробовать снова" context "Place catalog" %}"
         hidden
       >
         <div class="catalog-map-head">
           <div class="catalog-map-copy">
-            <h2>{% if language == "az" %}Xəritədə nəticələr{% elif language == "en" %}Results on the map{% else %}Результаты на карте{% endif %}</h2>
-            <p class="meta">{% if language == "az" %}Yalnız cari filtrlərə uyğun məkanlar göstərilir.{% elif language == "en" %}Only places matching the current filters are shown.{% else %}Показаны только кружки, которые соответствуют текущим фильтрам.{% endif %}</p>
+            <h2>{% language language|default:"ru" %}{% translate "Результаты на карте" context "Catalog map interface" %}{% endlanguage %}</h2>
+            <p class="meta">{% language language|default:"ru" %}{% translate "Показаны только кружки, которые соответствуют текущим фильтрам." context "Catalog map interface" %}{% endlanguage %}</p>
           </div>
           <div class="catalog-map-actions">
             <button type="button" class="catalog-map-expand" data-catalog-map-expand aria-haspopup="dialog" aria-controls="catalog-map-fullscreen" hidden
-              aria-label="{% if language == 'az' %}Xəritəni tam ekranda aç{% elif language == 'en' %}Open full-screen map{% else %}Открыть карту на весь экран{% endif %}">
+              aria-label="{% language language|default:"ru" %}{% translate "Открыть карту на весь экран" context "Catalog map interface" %}{% endlanguage %}">
               <span class="material-symbols-rounded" aria-hidden="true">fullscreen</span>
-              <span class="catalog-map-expand-label">{% if language == 'az' %}Tam ekran{% elif language == 'en' %}Full screen{% else %}На весь экран{% endif %}</span>
+              <span class="catalog-map-expand-label">{% language language|default:"ru" %}{% translate "На весь экран" context "Catalog map interface" %}{% endlanguage %}</span>
             </button>
-            <button type="button" class="catalog-map-close" data-catalog-map-close aria-label="{% if language == 'az' %}Xəritəni bağla{% elif language == 'en' %}Close map{% else %}{% trans 'Закрыть карту' %}{% endif %}">×</button>
+            <button type="button" class="catalog-map-close" data-catalog-map-close aria-label="{% language language|default:"ru" %}{% translate "Закрыть карту" context "Catalog map interface" %}{% endlanguage %}">×</button>
           </div>
         </div>
 
         <div class="catalog-map-meta">
           {% if catalog_map_missing_count %}
             <span class="catalog-map-note">
-              {% if language == "az" %}
-                {{ catalog_map_missing_count }} məkan yalnız siyahıda göstərilir: xəritə koordinatları yoxdur.
-              {% elif language == "en" %}
-                {{ catalog_map_missing_count }} places remain in the list without map coordinates.
-              {% else %}
-                {% blocktrans count total=catalog_map_missing_count %}{{ total }} карточка остаётся в списке без координат карты.{% plural %}{{ total }} карточки остаются в списке без координат карты.{% endblocktrans %}
-              {% endif %}
+              {% language language|default:"ru" %}
+                {% blocktranslate count total=catalog_map_missing_count context "Catalog map interface" %}{{ total }} карточка остаётся в списке без координат карты.{% plural %}{{ total }} карточки остаются в списке без координат карты.{% endblocktranslate %}
+              {% endlanguage %}
             </span>
           {% endif %}
         </div>
@@ -67,11 +63,11 @@
         </div>
         <dialog class="catalog-map-fullscreen" id="catalog-map-fullscreen" data-catalog-map-fullscreen aria-labelledby="catalog-map-fullscreen-title">
           <header class="catalog-map-fullscreen-head">
-            <h2 id="catalog-map-fullscreen-title">{% if language == 'az' %}Xəritədə nəticələr{% elif language == 'en' %}Results on the map{% else %}Результаты на карте{% endif %}</h2>
+            <h2 id="catalog-map-fullscreen-title">{% language language|default:"ru" %}{% translate "Результаты на карте" context "Catalog map interface" %}{% endlanguage %}</h2>
             <button type="button" class="catalog-map-expand" data-catalog-map-exit autofocus
-              aria-label="{% if language == 'az' %}Tam ekrandan çıx{% elif language == 'en' %}Exit full screen{% else %}Выйти из полноэкранного режима{% endif %}">
+              aria-label="{% language language|default:"ru" %}{% translate "Выйти из полноэкранного режима" context "Catalog map interface" %}{% endlanguage %}">
               <span class="material-symbols-rounded" aria-hidden="true">fullscreen_exit</span>
-              <span class="catalog-map-expand-label">{% if language == 'az' %}Tam ekrandan çıx{% elif language == 'en' %}Exit full screen{% else %}Свернуть карту{% endif %}</span>
+              <span class="catalog-map-expand-label">{% language language|default:"ru" %}{% translate "Свернуть карту" context "Catalog map interface" %}{% endlanguage %}</span>
             </button>
           </header>
           <div class="catalog-map-fullscreen-body" data-catalog-map-fullscreen-body></div>

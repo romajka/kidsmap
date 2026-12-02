@@ -1,9 +1,34 @@
 """Bounded map transport keeps every public business reachable without huge HTML."""
-from django.test import TestCase
+
+from django.template.loader import render_to_string
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
-from catalog.models import Place, Location
+from django.utils.translation import override
+
+from catalog.models import Location, Place
 from catalog.testcases.utils import create_ready_place
+
+
+class PublicMapCopyTests(SimpleTestCase):
+    def test_missing_coordinates_use_localized_plural_forms(self):
+        cases = (
+            ("az", 5, "5 məkan yalnız siyahıda göstərilir: xəritə koordinatları yoxdur."),
+            ("en", 1, "1 place remains in the list without map coordinates."),
+            ("en", 2, "2 places remain in the list without map coordinates."),
+            ("ru", 1, "1 карточка остаётся в списке без координат карты."),
+            ("ru", 2, "2 карточки остаются в списке без координат карты."),
+            ("ru", 5, "5 карточек остаётся в списке без координат карты."),
+            ("ru", 11, "11 карточек остаётся в списке без координат карты."),
+            ("ru", 21, "21 карточка остаётся в списке без координат карты."),
+        )
+        for language, count, expected in cases:
+            with self.subTest(language=language, count=count), override(language):
+                html = render_to_string(
+                    "catalog/includes/list_map_panel.html",
+                    {"language": language, "catalog_map_missing_count": count},
+                )
+                self.assertIn(expected, html)
 
 
 class PublicMapPagingTests(TestCase):

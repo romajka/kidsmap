@@ -25,10 +25,10 @@
                     </div>
                     <div class="detail-schedule-247__info">
                       <strong class="detail-schedule-247__title">
-                        {% if language == 'az' %}Günün 24 saatı açıqdır · 7/24{% elif language == 'en' %}Open 24/7 · Round the clock{% else %}Открыто круглосуточно · 24/7{% endif %}
+                        {% language language|default:"ru" %}{% translate "Открыто круглосуточно · 24/7" context "Place schedule" %}{% endlanguage %}
                       </strong>
                       <p class="detail-schedule-247__desc">
-                        {% if language == 'az' %}Fasiləsiz və istirahət günləri olmadan · Bazar ertəsi — Bazar{% elif language == 'en' %}Open daily, no days off · Monday to Sunday{% else %}Каждый день, без выходных · Понедельник — Воскресенье{% endif %}
+                        {% language language|default:"ru" %}{% translate "Каждый день, без выходных · Понедельник — Воскресенье" context "Place schedule" %}{% endlanguage %}
                       </p>
                     </div>
                   </div>
@@ -36,32 +36,32 @@
                   <div class="detail-schedule-247__week" aria-label="{% trans 'Дни недели' %}">
                     {% now "w" as current_weekday_num %}
                     <div class="detail-schedule-247__day{% if current_weekday_num == '1' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}B.e{% elif language == 'en' %}Mon{% else %}Пн{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
+                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Пн" context "Place schedule" %}{% endlanguage %}</span>
+                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
                     </div>
                     <div class="detail-schedule-247__day{% if current_weekday_num == '2' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}Ç.a{% elif language == 'en' %}Tue{% else %}Вт{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
+                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Вт" context "Place schedule" %}{% endlanguage %}</span>
+                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
                     </div>
                     <div class="detail-schedule-247__day{% if current_weekday_num == '3' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}Çər{% elif language == 'en' %}Wed{% else %}Ср{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
+                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Ср" context "Place schedule" %}{% endlanguage %}</span>
+                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
                     </div>
                     <div class="detail-schedule-247__day{% if current_weekday_num == '4' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}C.a{% elif language == 'en' %}Thu{% else %}Чт{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
+                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Чт" context "Place schedule" %}{% endlanguage %}</span>
+                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
                     </div>
                     <div class="detail-schedule-247__day{% if current_weekday_num == '5' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}Cüm{% elif language == 'en' %}Fri{% else %}Пт{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
+                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Пт" context "Place schedule" %}{% endlanguage %}</span>
+                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
                     </div>
                     <div class="detail-schedule-247__day{% if current_weekday_num == '6' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}Şən{% elif language == 'en' %}Sat{% else %}Сб{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
+                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Сб" context "Place schedule" %}{% endlanguage %}</span>
+                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
                     </div>
                     <div class="detail-schedule-247__day{% if current_weekday_num == '0' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% if language == 'az' %}Baz{% elif language == 'en' %}Sun{% else %}Вс{% endif %}</span>
-                      <span class="detail-schedule-247__day-time">{% if language == 'az' %}24s{% elif language == 'en' %}24h{% else %}24ч{% endif %}</span>
+                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Вс" context "Place schedule" %}{% endlanguage %}</span>
+                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
                     </div>
                   </div>
                 </div>
@@ -77,10 +77,10 @@
                   </div>
                   <div class="detail-schedule-special__info">
                     <strong class="detail-schedule-special__title">
-                      {% if language == 'az' %}Əvvəlcədən qeydiyyatla{% elif language == 'en' %}By prior appointment{% else %}По предварительной записи{% endif %}
+                      {% language language|default:"ru" %}{% translate "По предварительной записи" context "Place schedule" %}{% endlanguage %}
                     </strong>
                     <p class="detail-schedule-special__desc">
-                      {% if language == 'az' %}Dəqiq vaxt və gün fərdi olaraq razılaşdırılır{% elif language == 'en' %}Exact date and time are arranged individually before visit{% else %}Точное время и дата визита согласовываются индивидуально перед посещением{% endif %}
+                      {% language language|default:"ru" %}{% translate "Точное время и дата визита согласовываются индивидуально перед посещением" context "Place schedule" %}{% endlanguage %}
                     </p>
                   </div>
                 </div>
