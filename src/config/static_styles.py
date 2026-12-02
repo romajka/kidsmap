@@ -14,7 +14,9 @@ FILTER_RANGE_STYLES = "components/km_range_controls.css"
 PHONE_GROUP_STYLES = "components/phone_reveal_group.css"
 PHONE_COMPACT_STYLES = ("components/phone_reveal_base.css", "components/phone_reveal_card.css")
 PHONE_STYLES = (*PHONE_COMPACT_STYLES, PHONE_GROUP_STYLES)
-INTERACTIVE_MAP_STYLES = ("components/leaflet_public_markers.css", "components/google_maps.css")
+GOOGLE_MARKER_STYLES = "components/google_map_markers.css"
+GOOGLE_MAP_STYLES = (GOOGLE_MARKER_STYLES, "components/google_map_popup.css")
+INTERACTIVE_MAP_STYLES = ("components/leaflet_public_markers.css", *GOOGLE_MAP_STYLES)
 GOOGLE_POPUP_STYLES = "components/google_info_window.css"
 LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
 SUGGESTION_MOTION = "components/search_suggestion_motion.css"
@@ -72,8 +74,9 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/components/public_interactive_maps.css": (
             GOOGLE_POPUP_STYLES, LEAFLET_POPUP_STYLES, *INTERACTIVE_MAP_STYLES,
         ),
+        "css/components/google_maps.css": GOOGLE_MAP_STYLES,
         "css/pages/catalog_map.css": (
-            "pages/catalog_map_panel.css", "pages/catalog_map_cards.css", "components/google_maps.css",
+            "pages/catalog_map_panel.css", "pages/catalog_map_cards.css", GOOGLE_MARKER_STYLES,
             PHONE_GROUP_STYLES,
         ),
         "css/pages/catalog_places.css": (*CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES),

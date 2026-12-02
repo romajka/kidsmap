@@ -131,6 +131,22 @@ class HomeMapPreviewTests(TestCase):
                 self.assertFalse(f"{selector} {{" in shared_css, "Native popup CSS shipped on every page")
                 self.assertIn(f"{selector} {{", bundle)
 
+    def test_catalog_google_map_uses_its_own_card_without_native_popup_styles(self):
+        catalog = Path(finders.find("css/pages/catalog_map.css")).read_text(encoding="utf-8")
+        explorer = Path(finders.find("css/components/public_interactive_maps.css")).read_text(encoding="utf-8")
+        detail = Path(finders.find("css/components/google_maps.css")).read_text(encoding="utf-8")
+        self.assertIn(".catalog-map-mobile-sheet", catalog)
+        self.assertIn(".catalog-map-venue::-webkit-scrollbar", catalog)
+        self.assertIn("#home-map .gm-style-iw-d::-webkit-scrollbar-thumb {", explorer)
+        for styles in (explorer, detail):
+            self.assertNotIn(".catalog-map-mobile-sheet", styles)
+            self.assertNotIn(".catalog-map-venue::-webkit-scrollbar", styles)
+        for selector in (".gm-style-iw-c", ".gm-style-iw-chr", "@keyframes km-popup-spring-in"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(selector, catalog)
+                self.assertIn(selector, explorer)
+                self.assertIn(selector, detail)
+
     def test_map_motion_styles_load_with_the_explorer(self):
         preview_css = Path(finders.find("css/pages/home_map_fx.css")).read_text(encoding="utf-8")
         overlay_css = Path(finders.find("css/pages/home_map_overlays.css")).read_text(encoding="utf-8")

@@ -320,3 +320,43 @@
 .catalog-map-card-price { margin: 8px 16px; font-weight: 600; }
 
 .catalog-map-offers { margin: 8px 16px; padding-left: 16px; }
+
+.catalog-map-venue::-webkit-scrollbar {
+  width: 5px;
+}
+
+.catalog-map-venue::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.catalog-map-venue::-webkit-scrollbar-thumb {
+  background: var(--brand-celadon, #a8d59b);
+  border-radius: var(--radius-pill, 999px);
+}
+
+.catalog-map-venue::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-turf, #136f38);
+}
+
+@media (max-width: 767px) {
+  [data-catalog-map] .catalog-map-mobile-sheet {
+    max-height: min(70%, calc(100% - 120px), 360px);
+    overflow-y: auto;
+    bottom: 28px;
+  }
+  [data-catalog-map] .catalog-map-card-main { grid-template-columns: 72px minmax(0, 1fr); }
+  [data-catalog-map] .catalog-map-card-media,
+  [data-catalog-map] .catalog-map-card-image { width: 72px; }
+  [data-catalog-map] .catalog-map-card-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-catalog-map] .catalog-map-card-actions > :last-child:nth-child(3) { grid-column: 1 / -1; }
+}
+.kidsmap-map-empty-status {
+  position: absolute; z-index: 6; left: 12px; right: 58px; bottom: 28px;
+  padding: 12px; border-radius: var(--radius-md, 12px); background: white;
+  color: var(--text, #203c2d); box-shadow: 0 3px 12px rgba(19,65,38,.14);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-map-mobile-sheet { transition: none !important; }
+}
