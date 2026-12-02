@@ -5,7 +5,7 @@ from functools import lru_cache
 
 from django.core.exceptions import ValidationError
 from django.utils import timezone
-from django.utils.translation import npgettext_lazy, override, pgettext_lazy
+from django.utils.translation import npgettext_lazy, override, pgettext, pgettext_lazy
 
 from catalog.models.specialist_domain import SpecialistEmployment
 from catalog.services.age_display import format_age_range
@@ -249,7 +249,8 @@ def public_profile_context(specialist):
     visit_area = ""
     if "visit" in formats and specialist.visit_region_id:
         if specialist.visit_citywide:
-            coverage = {"az": "Bütün şəhər", "ru": "Весь город", "en": "Entire city"}[language]
+            with override(language):
+                coverage = pgettext("Specialist session formats", "Весь город")
         else:
             coverage = ", ".join(d.name_i18n(language) for d in specialist.visit_districts.filter(region_id=specialist.visit_region_id))
         if coverage:

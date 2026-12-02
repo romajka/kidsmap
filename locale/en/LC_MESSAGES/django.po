@@ -39198,3 +39198,142 @@ msgstr "The code is valid for {minutes} minutes. Policy: {version}."
 msgctxt "Account deletion code email"
 msgid "Если вы не запрашивали это действие, обратитесь в поддержку KidsMap."
 msgstr "If you did not request this action, contact KidsMap support."
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Онлайн"
+msgstr "Online"
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Формат уточняется"
+msgstr "Format to be confirmed"
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "У специалиста"
+msgstr "At the specialist’s location"
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Выезд к семье"
+msgstr "Home visits"
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Очно, место уточняется"
+msgstr "In person, location to be confirmed"
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Форматы занятий"
+msgstr "Session formats"
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Город выезда"
+msgstr "Home visit city"
+
+#: src/catalog/services/specialist_formats.py
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Specialist session formats"
+msgid "Весь город"
+msgstr "Entire city"
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Районы выезда"
+msgstr "Home visit districts"
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Выберите хотя бы один формат."
+msgstr "Select at least one format."
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Выберите город для выезда."
+msgstr "Choose a city for home visits."
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Отметьте «Весь город» или выберите районы выезда."
+msgstr "Select the entire city or choose home visit districts."
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Выберите районы из указанного города."
+msgstr "Choose districts within the selected city."
+
+#: src/catalog/services/specialist_formats.py
+msgctxt "Specialist session formats"
+msgid "Для приёма у специалиста укажите город и действующий центр или адрес."
+msgstr ""
+"For sessions at the specialist’s location, specify a city and an active "
+"centre or address."
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "Английский язык"
+msgstr "English"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "Математика"
+msgstr "Mathematics"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "Азербайджанский язык"
+msgstr "Azerbaijani"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "Русский язык"
+msgstr "Russian"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "Физика"
+msgstr "Physics"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "Химия"
+msgstr "Chemistry"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "Биология"
+msgstr "Biology"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "История"
+msgstr "History"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "География"
+msgstr "Geography"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "Информатика"
+msgstr "Computer science"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "Французский язык"
+msgstr "French"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist teaching subject"
+msgid "Немецкий язык"
+msgstr "German"
+
+#: src/catalog/services/specialist_subjects.py
+msgctxt "Specialist subject validation"
+msgid ""
+"Выберите хотя бы один предмет для репетитора или подготовки к экзаменам."
+msgstr "Choose at least one subject for tutoring or exam preparation."

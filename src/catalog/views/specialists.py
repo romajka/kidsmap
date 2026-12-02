@@ -72,7 +72,9 @@ def specialist_list(request, collection_slug=None):
         Prefetch('practice_locations', queryset=SpecialistPracticeLocation.objects.filter(is_active=True)
                  .select_related('place', 'region', 'district', 'metro')), 'specializations')
 
-    from catalog.services.specialist_subjects import SUBJECTS, TUTOR_CODES, subject_item, profile_subjects
+    from catalog.services.specialist_subjects import (
+        SUBJECTS, TUTOR_CODES, matching_subject_codes, profile_subjects, subject_item,
+    )
     from catalog.services.age_display import format_age_range
     from catalog.services.specialist_presentation import specialist_card_price
 
@@ -91,8 +93,7 @@ def specialist_list(request, collection_slug=None):
     # 1. Search Query
     q = (filters.get("q") or "").strip()
     if q:
-        subject_matches = [code for code, labels in SUBJECTS.items()
-                           if any(q.casefold() in label.casefold() for label in labels[:3])]
+        subject_matches = matching_subject_codes(q)
         qs = qs.filter(
             models.Q(name__icontains=q)
             | models.Q(name_alt__icontains=q)

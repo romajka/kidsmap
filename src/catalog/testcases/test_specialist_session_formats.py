@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.http import QueryDict
 from django.test import TestCase
+from django.utils.translation import override, pgettext
 
 from catalog.testcases.specialist_document_fixtures import portrait_upload
 from catalog.models import District, Region, SpecialistSpecialization
@@ -62,6 +63,13 @@ class SpecialistSessionFormsTests(TestCase):
                     self.assertEqual(tuple(form['session_formats'].value()), codes)
                     if 'visit' in codes:
                         self.assertEqual(form['visit_districts'].value(), [self.district.pk])
+
+    def test_form_uses_the_contextual_translation_for_the_office_format(self):
+        with override('az'):
+            label = pgettext('Specialist session formats', 'У специалиста')
+            self.assertEqual(label, 'Mütəxəssisin qəbul yerində')
+            form, _ = proposal_forms(actor=self.author, data=self.data(('office',)))
+            self.assertEqual(dict(form.fields['session_formats'].choices)['office'], label)
 
     def test_invalid_area_and_incomplete_drafts(self):
         cases = [
