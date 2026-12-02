@@ -36452,3 +36452,608 @@ msgstr "%(title)s. Сейчас в этой подборке нет событи
 msgctxt "Catalog open price range"
 msgid "от {price}"
 msgstr "от {price}"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff formats"
+msgid "Групповые"
+msgstr "Групповые"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff formats"
+msgid "Индивидуальные"
+msgstr "Индивидуальные"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff formats"
+msgid "Свободное посещение"
+msgstr "Свободное посещение"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff billing"
+msgid "за занятие"
+msgstr "за занятие"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff billing"
+msgid "за месяц"
+msgstr "за месяц"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff billing"
+msgid "пакет"
+msgstr "пакет"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff billing"
+msgid "за посещение"
+msgstr "за посещение"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff billing"
+msgid "входной билет"
+msgstr "входной билет"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff groups"
+msgid "Входные билеты"
+msgstr "Входные билеты"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff groups"
+msgid "Разовые посещения"
+msgstr "Разовые посещения"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff groups"
+msgid "Занятия и пакеты"
+msgstr "Занятия и пакеты"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff groups"
+msgid "Абонементы"
+msgstr "Абонементы"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff groups"
+msgid "Курсы"
+msgstr "Курсы"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff groups"
+msgid "Лагеря"
+msgstr "Лагеря"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff groups"
+msgid "События и экскурсии"
+msgstr "События и экскурсии"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff groups"
+msgid "Аренда"
+msgstr "Аренда"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff groups"
+msgid "Дополнительные платежи"
+msgstr "Дополнительные платежи"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Цена и занятия"
+msgstr "Цена и занятия"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Формат, частота и варианты оплаты"
+msgstr "Формат, частота и варианты оплаты"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Цена"
+msgstr "Цена"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "за занятие"
+msgstr "за занятие"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "за посещение"
+msgstr "за посещение"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "входной билет"
+msgstr "входной билет"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "в месяц"
+msgstr "в месяц"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "за пакет"
+msgstr "за пакет"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "занятие"
+msgstr "занятие"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "посещение"
+msgstr "посещение"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "месяц"
+msgstr "месяц"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "пакет"
+msgstr "пакет"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Рабочие часы"
+msgstr "Рабочие часы"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Занятия по предварительной записи"
+msgstr "Занятия по предварительной записи"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Время занятий уточняйте у организации"
+msgstr "Время занятий уточняйте у организации"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Часы уточняются"
+msgstr "Часы уточняются"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Смотреть расписание"
+msgstr "Смотреть расписание"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Тарифы"
+msgstr "Тарифы"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Показать все тарифы"
+msgstr "Показать все тарифы"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Скрыть тарифы"
+msgstr "Скрыть тарифы"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Цена уточняется у организации"
+msgstr "Цена уточняется у организации"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Бесплатно"
+msgstr "Бесплатно"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Групповые"
+msgstr "Групповые"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Индивидуальные"
+msgstr "Индивидуальные"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place tariff details"
+msgid "Свободное посещение"
+msgstr "Свободное посещение"
+
+#: src/catalog/services/pricing_plans.py
+#, python-brace-format
+msgctxt "Place tariff details"
+msgid "{count} раза в неделю"
+msgstr "{count} раза в неделю"
+
+#: src/catalog/services/pricing_plans.py
+#, python-brace-format
+msgctxt "Place tariff details"
+msgid "{count} раз в месяц"
+msgstr "{count} раз в месяц"
+
+#: src/catalog/services/pricing_plans.py
+#, python-brace-format
+msgctxt "Place tariff details"
+msgid "{count} минут"
+msgstr "{count} минут"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place pricing for events"
+msgid "Цена и мероприятия"
+msgstr "Цена и мероприятия"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Place pricing for events"
+msgid "Билеты и даты ближайших событий"
+msgstr "Билеты и даты ближайших событий"
+
+#: src/catalog/services/pricing_plans.py
+#, python-format
+msgctxt "Place lesson frequency"
+msgid "%(count)s раз в неделю"
+msgid_plural "%(count)s раза в неделю"
+msgstr[0] "%(count)s раз в неделю"
+msgstr[1] "%(count)s раза в неделю"
+msgstr[2] "%(count)s раза в неделю"
+
+#: src/catalog/services/pricing_plans.py
+#, python-format
+msgctxt "Place lesson frequency"
+msgid "%(count)s раз в месяц"
+msgid_plural "%(count)s раза в месяц"
+msgstr[0] "%(count)s раз в месяц"
+msgstr[1] "%(count)s раза в месяц"
+msgstr[2] "%(count)s раза в месяц"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Public place price"
+msgid "Бесплатно"
+msgstr "Бесплатно"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Public place price"
+msgid "Вход бесплатный"
+msgstr "Вход бесплатный"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Public place price"
+msgid "Цена зависит от мероприятия"
+msgstr "Цена зависит от мероприятия"
+
+#: src/catalog/services/pricing_plans.py
+#, python-brace-format
+msgctxt "Public place price"
+msgid "От {value} ₼"
+msgstr "От {value} ₼"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Public place price"
+msgid "Цена уточняется"
+msgstr "Цена уточняется"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Public place price"
+msgid "Есть бесплатные и платные варианты"
+msgstr "Есть бесплатные и платные варианты"
+
+#: src/catalog/services/pricing_plans.py
+msgctxt "Public place price"
+msgid " / месяц"
+msgstr " / месяц"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s вход"
+msgid_plural "%(count)s входов"
+msgstr[0] "%(count)s вход"
+msgstr[1] "%(count)s входа"
+msgstr[2] "%(count)s входов"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s посещение"
+msgid_plural "%(count)s посещений"
+msgstr[0] "%(count)s посещение"
+msgstr[1] "%(count)s посещения"
+msgstr[2] "%(count)s посещений"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s занятие"
+msgid_plural "%(count)s занятий"
+msgstr[0] "%(count)s занятие"
+msgstr[1] "%(count)s занятия"
+msgstr[2] "%(count)s занятий"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s минута"
+msgid_plural "%(count)s минут"
+msgstr[0] "%(count)s минута"
+msgstr[1] "%(count)s минуты"
+msgstr[2] "%(count)s минут"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s час"
+msgid_plural "%(count)s часов"
+msgstr[0] "%(count)s час"
+msgstr[1] "%(count)s часа"
+msgstr[2] "%(count)s часов"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s день"
+msgid_plural "%(count)s дней"
+msgstr[0] "%(count)s день"
+msgstr[1] "%(count)s дня"
+msgstr[2] "%(count)s дней"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s неделя"
+msgid_plural "%(count)s недель"
+msgstr[0] "%(count)s неделя"
+msgstr[1] "%(count)s недели"
+msgstr[2] "%(count)s недель"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s месяц"
+msgid_plural "%(count)s месяцев"
+msgstr[0] "%(count)s месяц"
+msgstr[1] "%(count)s месяца"
+msgstr[2] "%(count)s месяцев"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s год"
+msgid_plural "%(count)s лет"
+msgstr[0] "%(count)s год"
+msgstr[1] "%(count)s года"
+msgstr[2] "%(count)s лет"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s курс"
+msgid_plural "%(count)s курсов"
+msgstr[0] "%(count)s курс"
+msgstr[1] "%(count)s курса"
+msgstr[2] "%(count)s курсов"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s мероприятие"
+msgid_plural "%(count)s мероприятий"
+msgstr[0] "%(count)s мероприятие"
+msgstr[1] "%(count)s мероприятия"
+msgstr[2] "%(count)s мероприятий"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s смена"
+msgid_plural "%(count)s смен"
+msgstr[0] "%(count)s смена"
+msgstr[1] "%(count)s смены"
+msgstr[2] "%(count)s смен"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s человек"
+msgid_plural "%(count)s человек"
+msgstr[0] "%(count)s человек"
+msgstr[1] "%(count)s человека"
+msgstr[2] "%(count)s человек"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s семья"
+msgid_plural "%(count)s семей"
+msgstr[0] "%(count)s семья"
+msgstr[1] "%(count)s семьи"
+msgstr[2] "%(count)s семей"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff quantity"
+msgid "%(count)s группа"
+msgid_plural "%(count)s групп"
+msgstr[0] "%(count)s группа"
+msgstr[1] "%(count)s группы"
+msgstr[2] "%(count)s групп"
+
+#: src/catalog/services/pricing_terms.py
+#, python-format
+msgctxt "Place tariff instalment count"
+msgid "%(count)s платёж"
+msgid_plural "%(count)s платежей"
+msgstr[0] "%(count)s платёж"
+msgstr[1] "%(count)s платежа"
+msgstr[2] "%(count)s платежей"
+
+#: src/catalog/services/pricing_terms.py
+msgctxt "Place recurring billing period"
+msgid "день"
+msgstr "день"
+
+#: src/catalog/services/pricing_terms.py
+msgctxt "Place recurring billing period"
+msgid "неделю"
+msgstr "неделю"
+
+#: src/catalog/services/pricing_terms.py
+msgctxt "Place recurring billing period"
+msgid "месяц"
+msgstr "месяц"
+
+#: src/catalog/services/pricing_terms.py
+msgctxt "Place recurring billing period"
+msgid "год"
+msgstr "год"
+
+#: src/catalog/services/pricing_terms.py
+msgctxt "Place tariff terms"
+msgid "Разовая оплата"
+msgstr "Разовая оплата"
+
+#: src/catalog/services/pricing_terms.py
+#, python-brace-format
+msgctxt "Place tariff terms"
+msgid "Оплата: раз в {value}"
+msgstr "Оплата: раз в {value}"
+
+#: src/catalog/services/pricing_terms.py
+#, python-brace-format
+msgctxt "Place tariff terms"
+msgid "Рассрочка: {value}"
+msgstr "Рассрочка: {value}"
+
+#: src/catalog/services/pricing_terms.py
+#, python-brace-format
+msgctxt "Place tariff terms"
+msgid "Включено: {value}"
+msgstr "Включено: {value}"
+
+#: src/catalog/services/pricing_terms.py
+msgctxt "Place tariff terms"
+msgid "Безлимит посещений"
+msgstr "Безлимит посещений"
+
+#: src/catalog/services/pricing_terms.py
+#, python-brace-format
+msgctxt "Place tariff terms"
+msgid "Срок использования: {value}"
+msgstr "Срок использования: {value}"
+
+#: src/catalog/services/pricing_terms.py
+#, python-brace-format
+msgctxt "Place tariff terms"
+msgid "Предложение с {value}"
+msgstr "Предложение с {value}"
+
+#: src/catalog/services/pricing_terms.py
+#, python-brace-format
+msgctxt "Place tariff terms"
+msgid "Предложение до {value}"
+msgstr "Предложение до {value}"
+
+#: src/catalog/services/specialist_presentation.py
+#, python-format
+msgctxt "Specialist lesson count"
+msgid "%(count)s занятие"
+msgid_plural "%(count)s занятий"
+msgstr[0] "%(count)s занятие"
+msgstr[1] "%(count)s занятия"
+msgstr[2] "%(count)s занятий"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "Любой возраст"
+msgstr "Любой возраст"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "лет"
+msgstr "лет"
+
+#: src/catalog/services/specialist_presentation.py
+#, python-brace-format
+msgctxt "Public specialist labels"
+msgid "от {value} AZN"
+msgstr "от {value} AZN"
+
+#: src/catalog/services/specialist_presentation.py
+#, python-brace-format
+msgctxt "Public specialist labels"
+msgid "до {value} AZN"
+msgstr "до {value} AZN"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "Собственный кабинет"
+msgstr "Собственный кабинет"
+
+#: src/catalog/services/specialist_presentation.py
+#, python-brace-format
+msgctxt "Public specialist labels"
+msgid "{amount} ₼ за занятие"
+msgstr "{amount} ₼ за занятие"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "по адресу приёма"
+msgstr "по адресу приёма"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "Бесплатно"
+msgstr "Бесплатно"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "Месячный абонемент"
+msgstr "Месячный абонемент"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "Пакет занятий"
+msgstr "Пакет занятий"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "Разовое занятие"
+msgstr "Разовое занятие"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "в месяц"
+msgstr "в месяц"
+
+#: src/catalog/services/specialist_presentation.py
+#, python-brace-format
+msgctxt "Public specialist labels"
+msgid "выгода {value}%"
+msgstr "выгода {value}%"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "мин"
+msgstr "мин"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Public specialist labels"
+msgid "занятие"
+msgstr "занятие"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Specialist language names"
+msgid "Азербайджанский"
+msgstr "Азербайджанский"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Specialist language names"
+msgid "Русский"
+msgstr "Русский"
+
+#: src/catalog/services/specialist_presentation.py
+msgctxt "Specialist language names"
+msgid "Английский"
+msgstr "Английский"

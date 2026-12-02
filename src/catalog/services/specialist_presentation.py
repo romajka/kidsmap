@@ -1,9 +1,12 @@
 """Public labels and consent/date presentation; no inferred identity or consent."""
 import math
 from decimal import Decimal, ROUND_HALF_UP
+from functools import lru_cache
 
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.utils.translation import npgettext_lazy, override, pgettext_lazy
+
 from catalog.models.specialist_domain import SpecialistEmployment
 from catalog.services.age_display import format_age_range
 from catalog.services.specialist_formats import profile_format_codes, public_format_label
@@ -13,44 +16,44 @@ from catalog.services.public_presentation import language_code, visible
 
 
 _LABELS = {
-    'az': {
-        'any_age': 'Hər hansı yaş', 'years': 'yaş',
-        'from_price': '{value} AZN-dən', 'to_price': '{value} AZN-dək',
-        'languages': ('Azərbaycan dili', 'Rus dili', 'İngilis dili'),
-        'private_office': 'Şəxsi kabinet',
-        'per_lesson': '{amount} ₼ / dərs', 'at_location': 'qəbul yerində',
-        'free': 'Pulsuz', 'month': 'Aylıq abunəlik', 'package': 'Dərs paketi',
-        'single': 'Birdəfəlik dərs', 'per_month': 'ayda', 'saving': '{value}% qənaət',
-    },
-    'ru': {
-        'any_age': 'Любой возраст', 'years': 'лет',
-        'from_price': 'от {value} AZN', 'to_price': 'до {value} AZN',
-        'languages': ('Азербайджанский', 'Русский', 'Английский'),
-        'private_office': 'Собственный кабинет',
-        'per_lesson': '{amount} ₼ за занятие', 'at_location': 'по адресу приёма',
-        'free': 'Бесплатно', 'month': 'Месячный абонемент', 'package': 'Пакет занятий',
-        'single': 'Разовое занятие', 'per_month': 'в месяц', 'saving': 'выгода {value}%',
-    },
-    'en': {
-        'any_age': 'Any age', 'years': 'years',
-        'from_price': 'from {value} AZN', 'to_price': 'up to {value} AZN',
-        'languages': ('Azerbaijani', 'Russian', 'English'),
-        'private_office': 'Private office',
-        'per_lesson': '{amount} ₼ per lesson', 'at_location': 'at a practice location',
-        'free': 'Free', 'month': 'Monthly subscription', 'package': 'Lesson package',
-        'single': 'Single lesson', 'per_month': 'per month', 'saving': 'save {value}%',
-    },
+    "any_age": pgettext_lazy("Public specialist labels", "Любой возраст"),
+    "years": pgettext_lazy("Public specialist labels", "лет"),
+    "from_price": pgettext_lazy("Public specialist labels", "от {value} AZN"),
+    "to_price": pgettext_lazy("Public specialist labels", "до {value} AZN"),
+    "private_office": pgettext_lazy("Public specialist labels", "Собственный кабинет"),
+    "per_lesson": pgettext_lazy("Public specialist labels", "{amount} ₼ за занятие"),
+    "at_location": pgettext_lazy("Public specialist labels", "по адресу приёма"),
+    "free": pgettext_lazy("Public specialist labels", "Бесплатно"),
+    "month": pgettext_lazy("Public specialist labels", "Месячный абонемент"),
+    "package": pgettext_lazy("Public specialist labels", "Пакет занятий"),
+    "single": pgettext_lazy("Public specialist labels", "Разовое занятие"),
+    "per_month": pgettext_lazy("Public specialist labels", "в месяц"),
+    "saving": pgettext_lazy("Public specialist labels", "выгода {value}%"),
+    "minutes": pgettext_lazy("Public specialist labels", "мин"),
+    "session": pgettext_lazy("Public specialist labels", "занятие"),
 }
+_LANGUAGE_NAMES = {
+    "az": pgettext_lazy("Specialist language names", "Азербайджанский"),
+    "ru": pgettext_lazy("Specialist language names", "Русский"),
+    "en": pgettext_lazy("Specialist language names", "Английский"),
+}
+_LESSON_COUNT = npgettext_lazy("Specialist lesson count", "%(count)s занятие", "%(count)s занятий", number="count")
+
+
+@lru_cache(maxsize=64)
+def _label(key, language):
+    # The compiled text is static for the lifetime of a worker.
+    with override(language):
+        return str(_LABELS[key])
 
 
 def _legacy_price(low, high, language):
-    words = _LABELS[language]
     if low is not None and high is not None:
         return format_price_range(low, high, language)['full']
     if low is not None:
-        return words['from_price'].format(value=format_price_amount(low))
+        return _label('from_price', language).format(value=format_price_amount(low))
     if high is not None:
-        return words['to_price'].format(value=format_price_amount(high))
+        return _label('to_price', language).format(value=format_price_amount(high))
     return ''
 
 
@@ -63,21 +66,13 @@ def _tariff_amount(amount, language):
 
 def _lesson_price_label(amount, language):
     if Decimal(str(amount)) == 0:
-        return _LABELS[language]['free']
-    return _LABELS[language]['per_lesson'].format(amount=_tariff_amount(amount, language))
+        return _label('free', language)
+    return _label('per_lesson', language).format(amount=_tariff_amount(amount, language))
 
 
 def _sessions_label(count, language):
-    if language == 'az':
-        return f'{count} dərs'
-    if language == 'en':
-        return f'{count} lesson' + ('' if count == 1 else 's')
-    tail = count % 100
-    if 11 <= tail <= 14:
-        word = 'занятий'
-    else:
-        word = {1: 'занятие', 2: 'занятия', 3: 'занятия', 4: 'занятия'}.get(count % 10, 'занятий')
-    return f'{count} {word}'
+    with override(language):
+        return _LESSON_COUNT % {"count": count}
 
 
 def specialist_card_price(specialist, language, locations=(), *, lower=None, upper=None):
@@ -85,7 +80,7 @@ def specialist_card_price(specialist, language, locations=(), *, lower=None, upp
     if amount is not None:
         sorted_price = getattr(specialist, '_single_price', None)
         if sorted_price is not None and sorted_price != amount:
-            return f"{_lesson_price_label(sorted_price, language)} · {_LABELS[language]['at_location']}"
+            return f"{_lesson_price_label(sorted_price, language)} · {_label('at_location', language)}"
         if (lower is None or lower <= amount) and (upper is None or amount <= upper):
             return _lesson_price_label(amount, language)
         # This profile matched an active location at a different price.
@@ -93,7 +88,7 @@ def specialist_card_price(specialist, language, locations=(), *, lower=None, upp
                 and (lower is None or lower <= loc.price_per_session)
                 and (upper is None or loc.price_per_session <= upper)]
         if fees:
-            return f"{_lesson_price_label(min(fees), language)} · {_LABELS[language]['at_location']}"
+            return f"{_lesson_price_label(min(fees), language)} · {_label('at_location', language)}"
         return ''
 
     low, high = specialist.price_from, specialist.price_to
@@ -104,10 +99,10 @@ def specialist_card_price(specialist, language, locations=(), *, lower=None, upp
     price = _legacy_price(low, high, language)
     if not price:
         return ''
-    unit = {'az': 'dəq', 'ru': 'мин', 'en': 'min'}[language]
-    session = {'az': 'seans', 'ru': 'занятие', 'en': 'session'}[language]
     if specialist.duration_minutes:
-        session = f'{specialist.duration_minutes} {unit}'
+        session = f"{specialist.duration_minutes} {_label('minutes', language)}"
+    else:
+        session = _label('session', language)
     return f'{price} / {session}'
 
 
@@ -124,20 +119,19 @@ def public_lesson_packages(specialist, language):
             continue
         total = Decimal(row['amount'])
         unit = (total / row['sessions']).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
-        words = _LABELS[language]
         sessions = _sessions_label(row['sessions'], language)
         if row['period'] == 'month':
-            sessions = f"{sessions} {words['per_month']}"
+            sessions = f"{sessions} {_label('per_month', language)}"
         base = specialist.lesson_price
         saving = 0
         if base and unit < base:
             saving = int(((base - unit) * 100 / base).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
         packages.append({
             'period': row['period'], 'sessions': row['sessions'],
-            'title': words[row['period']], 'sessions_label': sessions,
+            'title': _label(row['period'], language), 'sessions_label': sessions,
             'total': _tariff_amount(total, language),
             'unit_price': _lesson_price_label(unit, language) if row['sessions'] > 1 else '',
-            'saving_label': words['saving'].format(value=saving) if saving >= 1 else '',
+            'saving_label': _label('saving', language).format(value=saving) if saving >= 1 else '',
         })
     return packages
 
@@ -146,22 +140,20 @@ def public_single_lesson(specialist, language):
     """The always-bookable single lesson shown first in the pricing card."""
     if specialist.lesson_price is None:
         return None
-    words = _LABELS[language]
     details = []
     if specialist.lesson_type:
         details.append(str(specialist.get_lesson_type_display()))
     if specialist.duration_minutes:
-        unit = {'az': 'dəq', 'ru': 'мин', 'en': 'min'}[language]
+        unit = _label('minutes', language)
         details.append(f'{specialist.duration_minutes} {unit}')
     free = specialist.lesson_price == 0
     return {
-        'title': words['single'], 'details': ' · '.join(details), 'is_free': free,
-        'total': words['free'] if free else f"{_tariff_amount(specialist.lesson_price, language)} ₼",
+        'title': _label('single', language), 'details': ' · '.join(details), 'is_free': free,
+        'total': _label('free', language) if free else f"{_tariff_amount(specialist.lesson_price, language)} ₼",
     }
 
 
 def _public_labels(specialist, language):
-    words = _LABELS[language]
     price = (_lesson_price_label(specialist.lesson_price, language) if specialist.lesson_price is not None
              else _legacy_price(specialist.price_from, specialist.price_to, language) or '—')
     age = format_age_range(specialist.age_from, specialist.age_to, language)
@@ -172,15 +164,17 @@ def _public_labels(specialist, language):
         whatsapp = ''
     rating = specialist.rating_avg or 0
     rating_percent = max(0, min(100, round(rating * 20))) if math.isfinite(rating) else 0
+    with override(language):
+        languages = [str(label) for code, label in _LANGUAGE_NAMES.items()
+                     if getattr(specialist, f'language_{code}')]
     return {
         'price_label': price,
         'packages': public_lesson_packages(specialist, language),
         'single_lesson': public_single_lesson(specialist, language),
-        'age_label': f"{age} {words['years']}" if age else words['any_age'],
+        'age_label': f"{age} {_label('years', language)}" if age else _label('any_age', language),
         'phone_href': f'tel:{phone}' if phone else '',
         'whatsapp_url': f'https://wa.me/{whatsapp.lstrip("+")}' if whatsapp else '',
-        'languages': [label for code, label in zip(('az', 'ru', 'en'), words['languages'])
-                      if getattr(specialist, f'language_{code}')],
+        'languages': languages,
         'rating_percent': rating_percent,
         'format_label': public_format_label(specialist, language) or '—',
     }
@@ -199,7 +193,7 @@ def _map_locations(locations, language):
         result.append({
             'lat': lat, 'lng': lng, 'address': location.address or '',
             # Preserve the existing unlink-only behavior for hidden place names.
-            'place_name': location.place.name_i18n(language) if location.place else _LABELS[language]['private_office'],
+            'place_name': location.place.name_i18n(language) if location.place else _label('private_office', language),
         })
     return result
 
