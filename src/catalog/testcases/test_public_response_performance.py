@@ -55,7 +55,7 @@ class PublicResponsePerformanceTests(TestCase):
         for name, url, page_styles in (
             ("catalog", reverse("place_list"), None),
             ("newest", reverse("place_new"), '/static/css/pages/catalog_newest_site.css'),
-            ("place", self.place.get_absolute_url(), '/static/css/site_page_styles.css'),
+            ("place", self.place.get_absolute_url(), '/static/css/pages/detail.css'),
         ):
             with self.subTest(page=name):
                 response = self.client.get(url, follow=True)
@@ -64,8 +64,21 @@ class PublicResponsePerformanceTests(TestCase):
                     self.assertContains(response, page_styles, count=1)
                     shared_position = response.content.index(shared.encode())
                     self.assertLess(shared_position, response.content.index(page_styles.encode()))
-                if name != "place":
-                    self.assertNotContains(response, '/static/css/site_page_styles.css')
+                self.assertNotContains(response, '/static/css/site_page_styles.css')
+                self.assertNotContains(response, '/static/css/site_form_styles.css')
+
+    def test_public_page_styles_load_with_their_page(self):
+        for name, stylesheet in (
+            ("home", "home_redesign.css"),
+            ("faq_page", "faq.css"),
+            ("site_reviews", "public_review_lists.css"),
+        ):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, f'/static/css/pages/{stylesheet}', count=1)
+                self.assertNotContains(response, '/static/css/site_page_styles.css')
+                self.assertNotContains(response, '/static/css/site_form_styles.css')
+        self.assertContains(self.client.get(reverse("account_login")), '/static/css/site_form_styles.css', count=1)
 
     def test_footer_styles_and_controls_are_deferred_on_pages_with_a_footer(self):
         stylesheet = '/static/css/components/site_footer.css'
@@ -950,7 +963,7 @@ class PublicResponsePerformanceTests(TestCase):
 
     def test_legacy_wizard_styles_are_isolated_from_shared_pages(self):
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
-        page_styles = Path(finders.find("css/site_page_styles.css")).read_text(encoding="utf-8")
+        page_styles = Path(finders.find("css/site_form_styles.css")).read_text(encoding="utf-8")
         legacy = Path(finders.find("css/pages/legacy_place_wizard.css")).read_text(encoding="utf-8")
         for selector in (
             ".km-preview-card {", ".km-verification-todo {", ".km-pricing-editor__guide {", ".ui-toggle {",

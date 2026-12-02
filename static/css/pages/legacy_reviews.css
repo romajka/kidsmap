@@ -1,3 +1,60 @@
+/* Review ratings and reduced motion. */
+
+.review-star {
+  border: none;
+  background: transparent;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.14s ease, color 0.18s ease;
+}
+
+.review-star:hover {
+  transform: translateY(-1px) scale(1.06);
+}
+.trust-stars {
+  letter-spacing: 1px;
+  color: #ffc247;
+  font-size: 18px;
+}
+.review-star {
+  color: rgba(168, 213, 155, 0.55);
+}
+
+.review-star.active {
+  color: #c94a4a;
+}
+.review-star {
+  width: 48px;
+  height: 48px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+@keyframes placeReviewCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .place-reviews-page .place-review-card,
+  .place-reviews-hero,
+  .place-reviews-score,
+  .place-reviews-eyebrow,
+  .place-reviews-page .reviews-polished-toolbar .link-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Shared layout for public review sections and review lists. */
 
 .review-form {

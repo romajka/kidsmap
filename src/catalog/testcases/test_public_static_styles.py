@@ -81,21 +81,26 @@ class PublicStaticStylesTests(SimpleTestCase):
 
     def test_shared_site_styles_skip_page_specific_rules(self):
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
-        page_styles = Path(finders.find("css/site_page_styles.css")).read_text(encoding="utf-8")
         for selector in (".topbar", ".km-tree-dropdown", ".home-map", ".listing-placeholder-image"):
             self.assertIn(f"{selector} {{", shared)
-            self.assertNotIn(f"{selector} {{", page_styles)
-        for selector in (
-            ".place-gallery__slide", ".home-map-catalog-link", ".faq-grid",
-            ".auth-panel", ".legal-document", ".pac-container",
+        for stylesheet, selectors in (
+            ("css/pages/detail.css", (".place-gallery__slide",)),
+            ("css/pages/home_redesign.css", (".home-map-catalog-link",)),
+            ("css/pages/seo_landing.css", (".faq-grid",)),
+            ("css/pages/legacy_reviews.css", (".review-star",)),
+            ("css/pages/legal.css", (".legal-document",)),
+            ("css/site_form_styles.css", (".auth-panel", ".pac-container")),
         ):
-            self.assertFalse(f"{selector} {{" in shared, f"{selector} was included in the shared stylesheet")
-            self.assertIn(f"{selector} {{", page_styles)
+            with self.subTest(stylesheet=stylesheet):
+                source = Path(finders.find(stylesheet)).read_text(encoding="utf-8")
+                for selector in selectors:
+                    self.assertFalse(f"{selector} {{" in shared, f"{selector} was in the shared stylesheet")
+                    self.assertIn(f"{selector} {{", source)
 
     def test_registration_fields_are_in_the_auth_form_bundle(self):
         selector = ".register-field-input::placeholder"
         site = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
-        page_styles = Path(finders.find("css/site_page_styles.css")).read_text(encoding="utf-8")
+        page_styles = Path(finders.find("css/site_form_styles.css")).read_text(encoding="utf-8")
         forms = Path(finders.find("css/components/auth_forms_bundle.css")).read_text(encoding="utf-8")
         self.assertNotIn(selector, site)
         self.assertNotIn(selector, page_styles)

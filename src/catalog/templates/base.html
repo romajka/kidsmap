@@ -99,7 +99,7 @@
     <link rel="preload" href="{% static 'fonts/chiron/ChironGoRoundTC-PublicSubset.woff2' %}" as="font" type="font/woff2" crossorigin>
     {% block owner_tariff_styles %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/core.css' %}" />
-    {% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" /><link rel="stylesheet" href="{% static 'css/site_page_styles.css' %}" />{% endblock %}
+    {% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" />{% block site_form_styles %}<link rel="stylesheet" href="{% static 'css/site_form_styles.css' %}" />{% endblock %}{% endblock %}
     {% if request.resolver_match.url_name != 'owner_place_create' and request.resolver_match.url_name != 'owner_place_edit' and request.resolver_match.url_name != 'owner_event_create' and request.resolver_match.url_name != 'owner_event_edit' %}
     <template id="site-footer-styles"><link rel="stylesheet" href="{% static 'css/components/site_footer.css' %}"></template>
     <noscript><link rel="stylesheet" href="{% static 'css/components/site_footer.css' %}"></noscript>

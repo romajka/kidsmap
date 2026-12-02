@@ -1,8 +1,98 @@
-/* Place card — redesign.
-   Page-scoped styles for catalog/place_detail.html. Shared components
-   (.detail-wrap, .review-item, .km-breadcrumbs, .rating-stars) live in
-   site.css; everything below either composes with them or overrides them
-   inside .detail-page. Colours come from the :root tokens only. */
+/* Place gallery, metadata and reviews. */
+
+.detail-wrap {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.place-gallery__slide {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #f4f7f5, #ebf2ee);
+}
+
+.place-gallery__image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.place-gallery__thumbs {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.place-gallery__thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.kv {
+  margin: 8px 0;
+}
+
+.kv b {
+  display: inline-block;
+  min-width: 138px;
+}
+
+.meta-label {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.meta-value {
+  margin-top: 4px;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.meta-value a {
+  color: #1e5b97;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.detail-reviews {
+  margin-top: 16px;
+}
+
+.detail-reviews h2 {
+  margin: 0 0 10px;
+  font-size: clamp(22px, 3vw, 30px);
+}
+
+@media (max-width: 760px) {
+  .kv b {
+    min-width: 114px;
+  }
+  .meta-value {
+    font-size: 17px;
+  }
+}
+.meta-value a {
+  color: var(--brand-spruce);
+}
+
+.meta-value a:hover {
+  color: var(--brand-turf);
+}
+
+/* Place card layout and controls. */
 
 :root {
   --detail-ease: cubic-bezier(.2, .8, .3, 1);
