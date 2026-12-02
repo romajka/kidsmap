@@ -288,7 +288,6 @@ main,
 }
 
 .hero {
-  background: linear-gradient(180deg, #dbf3dc, #c9ecce);
   border: 1px solid #b6ddbd;
   border-radius: var(--radius-xl, 24px);
   box-shadow: var(--shadow);
@@ -301,7 +300,6 @@ main,
 }
 
 .hero-text h1 {
-  font-family: var(--font-display);
   margin: 0;
   font-size: clamp(34px, 4vw, 52px);
 }
@@ -337,7 +335,6 @@ main,
 
 .panel {
   margin-top: 14px;
-  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg, 16px);
   box-shadow: var(--shadow);
@@ -350,15 +347,9 @@ main,
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md, 12px);
-  background: #fff;
-  color: #356151;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
-}
-
-.page-place_list .mobile-filters-close:hover {
-  background: #f4fbf6;
 }
 
 .site-footer {
@@ -614,7 +605,6 @@ body.modal-open .km-back-to-top {
   font-size: 15px;
   line-height: 1.35;
   font-weight: 700;
-  background: var(--form-bg-soft);
   box-shadow: var(--form-field-shadow);
   transition:
     border-color 0.18s ease,
@@ -632,12 +622,6 @@ textarea.field {
   min-height: 124px;
   padding-top: 16px;
   resize: vertical;
-}
-
-.field:hover,
-.filter-select:hover {
-  border-color: var(--form-border-hover);
-  box-shadow: 0 12px 24px rgba(19, 111, 56, 0.08), var(--form-field-shadow);
 }
 
 .field:focus,
@@ -767,20 +751,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   -moz-appearance: none;
   padding-right: 50px;
   cursor: pointer;
-  background-image:
-    linear-gradient(45deg, transparent 50%, #2f8f57 50%),
-    linear-gradient(135deg, #2f8f57 50%, transparent 50%),
-    var(--form-bg-soft);
-  background-position:
-    calc(100% - 18px) calc(50% - 3px),
-    calc(100% - 12px) calc(50% - 3px),
-    center;
-  background-size:
-    7px 7px,
-    7px 7px,
-    100% 100%;
-  background-repeat: no-repeat;
-  min-height: 52px;
 }
 
 
@@ -824,7 +794,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   height: 5px;
   transform: translateY(-50%);
   border-radius: var(--radius-pill, 999px);
-  background: #d1ded5;
 }
 
 .range-slider {
@@ -913,7 +882,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   display: inline-flex;
   align-items: center;
   font-weight: 800;
-  color: #2d6f4c;
   background: linear-gradient(180deg, #f7fff9, #eef9f2);
   border: 1px solid #cde5d3;
   border-radius: var(--radius-pill, 999px);
@@ -941,8 +909,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 }
 
 .active-filter-chip {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
   text-decoration: none;
   border: 1px solid #cde2d2;
@@ -1092,8 +1058,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   font-weight: 700;
   border-radius: var(--radius-pill, 999px);
   border: 1px solid #c7ddcb;
-  background: #f1fbf4;
-  color: #1d6a43;
   padding: 6px 11px;
 }
 
@@ -1102,9 +1066,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 }
 
 .chip-link.active {
-  border-color: #4dbb69;
-  background: linear-gradient(180deg, #5acc68, #3ab555);
-  color: #fff;
   box-shadow: 0 8px 14px rgba(49, 145, 73, 0.2);
 }
 
@@ -1119,7 +1080,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
-  display: inline-block;
   transition:
     transform 0.16s ease,
     box-shadow 0.2s ease,
@@ -1129,14 +1089,10 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 .btn,
 .details-btn {
-  color: #fff;
-  background: linear-gradient(180deg, #52c95d, var(--green));
   box-shadow: var(--btn-shadow);
 }
 
 .details-btn {
-  color: #fff;
-  background: linear-gradient(180deg, #52c95d, var(--green));
   border: none;
   box-shadow: var(--btn-shadow);
 }
@@ -1157,13 +1113,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 }
 
 .link-btn {
-  background: #eef5f0;
-  color: var(--ink);
   box-shadow: 0 6px 12px rgba(80, 110, 96, 0.14);
-}
-
-.link-btn:hover {
-  background: #e6f0ea;
 }
 
 .link-btn:active {
@@ -1372,7 +1322,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 
 :is(.page-place_list, .page-place_new) .meta-price-value {
-  color: #0e6f43;
   font-weight: 900;
   font-size: 19px;
   letter-spacing: 0.01em;
@@ -1505,10 +1454,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   overflow: hidden;
   aspect-ratio: 1 / 1;
   height: auto;
-  background:
-    radial-gradient(circle at 82% 20%, #ffe58e 0 22px, transparent 23px),
-    radial-gradient(circle at 26% 74%, #90d492 0 38px, transparent 39px),
-    linear-gradient(180deg, #cbefff, #8fd58f);
 }
 
 .card-media img {
@@ -1527,10 +1472,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   place-items: center;
   align-content: center;
   gap: 8px;
-  background:
-    radial-gradient(circle at 25% 74%, rgba(255, 255, 255, 0.18) 0 38px, transparent 39px),
-    radial-gradient(circle at 82% 20%, rgba(255, 255, 255, 0.22) 0 22px, transparent 23px),
-    linear-gradient(180deg, #9fd3a5, #70b983);
 }
 
 .image-placeholder-icon {
@@ -1581,8 +1522,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 .chip {
   display: inline-block;
   margin-top: 8px;
-  background: #e9f8ef;
-  color: #227546;
 }
 
 .event-badge-row {
@@ -1604,15 +1543,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   border: 1px solid #c8dfcf;
 }
 
-.event-badge.permanent {
-  background: #ecf9ef;
-  color: #1f7c45;
-}
-
-.event-badge.temporary {
-  background: #fff4e8;
-}
-
 .meta {
   margin: 7px 0 0;
   color: var(--muted);
@@ -1626,7 +1556,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   gap: 8px;
   padding: 4px 8px;
   border-radius: var(--radius-pill, 999px);
-  background: #f2fbf5;
   border: 1px solid #d2e7d8;
 }
 
@@ -1668,7 +1597,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 .rating-text {
   font-size: 14px;
   font-weight: 700;
-  color: #296347;
 }
 
 .details-btn {
@@ -1708,15 +1636,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 .cta-btn:active {
   transform: translateY(2px) scale(0.98);
-}
-
-.cta-call {
-  background: linear-gradient(180deg, #45cc64, #1fa94b);
-  border-color: #1f9a45;
-}
-
-.cta-instagram {
-  background: linear-gradient(135deg, #f58529, #dd2a7b 45%, #8134af 78%, #515bd4);
 }
 
 .like-form {
@@ -1821,8 +1740,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   padding: 0 14px;
   border-radius: var(--radius-pill, 999px);
   border: 1px solid #c8ddd0;
-  background: #f6fcf7;
-  color: #1f5c3c;
   text-decoration: none;
   font-weight: 800;
   transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease;
@@ -1831,7 +1748,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 .page-item:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 14px rgba(63, 123, 87, 0.16);
-  background: #edf8f0;
 }
 
 .page-item.active {
@@ -1927,18 +1843,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 }
 
 .reveal-item {
-  opacity: 0;
-  transform: translateY(18px) scale(0.985);
-  transition:
-    opacity 0.42s ease,
-    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--reveal-order, 0) * 45ms);
   will-change: transform, opacity;
-}
-
-.reveal-item.is-visible {
-  opacity: 1;
-  transform: none;
 }
 
 
@@ -2117,13 +2022,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   box-shadow: 0 0 0 3px rgba(168, 213, 155, 0.3);
 }
 
-.filter-select {
-  background-image:
-    linear-gradient(45deg, transparent 50%, #136f38 50%),
-    linear-gradient(135deg, #136f38 50%, transparent 50%),
-    linear-gradient(180deg, #fcfcfc, #fcfcfc);
-}
-
 .range-filter-track::before {
   background: rgba(168, 213, 155, 0.45);
 }
@@ -2215,12 +2113,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   border-color: rgba(19, 111, 56, 0.2);
 }
 
-.event-badge.temporary {
-  background: rgba(201, 74, 74, 0.12);
-  color: #c94a4a;
-  border-color: rgba(201, 74, 74, 0.35);
-}
-
 .rating-row {
   background: rgba(168, 213, 155, 0.1);
   border-color: rgba(19, 111, 56, 0.22);
@@ -2270,7 +2162,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 
   .topbar {
-    grid-template-columns: 1fr;
     justify-items: start;
   }
 
@@ -2316,13 +2207,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
     justify-content: center;
   }
 
-
-  .site-shell {
-    margin-top: 8px;
-  }
-
   .topbar {
-    grid-template-columns: auto 1fr auto;
     grid-template-areas:
       "brand . lang"
       "nav nav nav";
@@ -2337,10 +2222,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
   .auth-switch {
     display: inline-flex;
-  }
-
-  .lang-switch {
-    width: auto;
   }
 
   .hero-text p {
@@ -2561,7 +2442,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 }
 
 .image-placeholder-text {
-  color: #fcfcfc;
   text-shadow: 0 2px 0 rgba(13, 73, 36, 0.28);
 }
 
@@ -2802,9 +2682,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 }
 
 /* Header compact menus: single account button + compact language dropdown. */
-.topbar {
-  z-index: 30;
-}
 
 .topbar-right {
   gap: 8px;
@@ -2827,21 +2704,12 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 @media (max-width: 760px) {
   .topbar {
-    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "brand"
       "controls"
       "nav";
   }
 
-
-
-}
-
-@media (max-width: 520px) {
-  .topbar {
-    row-gap: 6px;
-  }
 
 
 }
@@ -2882,8 +2750,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   height: 44px;
   border-radius: var(--radius-pill, 999px);
   border: 1px solid #b8ddc0;
-  background: linear-gradient(180deg, #ffffff, #effaf1);
-  box-shadow: 0 4px 12px rgba(43, 112, 68, 0.14);
   text-decoration: none;
   transition:
     transform 0.16s ease,
@@ -2924,11 +2790,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 .user-entry-link:hover,
 .user-entry-link:focus-visible {
   transform: translateY(-1px);
-  box-shadow: 0 7px 16px rgba(43, 112, 68, 0.18);
-}
-
-.user-entry-link:focus-visible {
-  outline: none;
 }
 
 
@@ -3007,10 +2868,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 }
 
 @media (max-width: 520px) {
-  .lang-flag-icon {
-    width: 19px;
-    height: 19px;
-  }
 
   .icon-only-btn {
     width: 40px;
@@ -3022,17 +2879,13 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
    move navigation into a single horizontal rail, and tighten hero spacing. */
 @media (max-width: 760px) {
   .topbar {
-    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "brand controls"
       "nav nav";
-    row-gap: 8px;
-    column-gap: 8px;
   }
 
 
   .topbar-right {
-    grid-area: controls;
     width: auto;
     min-width: fit-content;
     justify-content: flex-end;
@@ -3048,9 +2901,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 }
 
 @media (max-width: 520px) {
-  .topbar {
-    row-gap: 7px;
-  }
 
   .user-entry-link {
     padding-inline: 6px;
@@ -3098,8 +2948,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 @media (max-width: 760px) {
   .topbar {
-    row-gap: 7px;
-    column-gap: 10px;
     padding: 8px 10px 9px;
   }
 
@@ -3137,46 +2985,9 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 }
 
-@media (max-width: 520px) {
-  .site-shell {
-    width: calc(100% - 10px);
-  }
-
-  .topbar {
-    padding: 7px 8px 8px;
-  }
-
-  .logo-slot {
-    width: 38px;
-    height: 38px;
-  }
-
-  .topbar-right {
-    gap: 5px;
-    padding: 3px;
-  }
-
-  .user-entry-link {
-    width: 38px;
-    min-width: 38px;
-    height: 38px;
-  }
-
-
-}
-
 /* Final mobile header fit fix: keep full KidsMap wordmark visible by
    shrinking auxiliary controls instead of truncating the brand. */
 @media (max-width: 640px) {
-  .topbar {
-    column-gap: 6px;
-  }
-
-
-
-  .topbar-right {
-    border-color: transparent;
-  }
 
   .user-entry-link {
     width: 36px;
@@ -3199,12 +3010,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 
 @media (max-width: 760px) {
-
-  .topbar {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "brand mobile controls";
-    align-items: center;
-  }
 
   .topbar-right {
     justify-self: end;
@@ -3325,7 +3130,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   gap: 4px;
   padding: 6px 12px;
   border-radius: var(--radius-md, 12px);
-  background: rgba(0, 0, 0, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.22),
@@ -3381,25 +3185,17 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   html,
   body {
     width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
   }
 
 
   .site-shell {
     box-sizing: border-box;
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
     padding: 8px 6px 28px;
-    overflow-x: hidden;
   }
 
   .topbar {
     box-sizing: border-box;
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto auto !important;
-    grid-template-areas: "brand mobile controls" !important;
     column-gap: 8px !important;
     row-gap: 0 !important;
     width: 100% !important;
@@ -3965,11 +3761,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 /* Unified mobile hero system for generated 4:3 banners. Keep this block late
    so older page-specific mobile rules cannot split text and image apart. */
 @media (max-width: 820px) {
-  .topbar {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "brand mobile controls";
-    align-items: center;
-  }
 
   .topbar-right {
     grid-area: controls;
@@ -4327,15 +4118,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
     justify-self: end;
     flex-wrap: nowrap;
   }
-
-}
-
-@media (max-width: 560px) {
-  .topbar {
-    column-gap: 7px;
-    padding: 8px 10px;
-  }
-
 
 }
 

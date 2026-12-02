@@ -125,19 +125,6 @@
   line-height: 20px !important;
 }
 
-.page-place_list .km-filter-head-reset {
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  color: #136f38 !important;
-  text-decoration: none !important;
-  transition: color 0.15s ease;
-}
-
-.page-place_list .km-filter-head-reset:hover {
-  text-decoration: underline !important;
-  color: #087b43 !important;
-}
-
 /* 2. Filter Groups & Labels */
 .page-place_list .catalog-layout .filters-catalog .km-filter-group {
   margin-bottom: 14px !important;
@@ -376,9 +363,7 @@
 
 /* 4. Action Buttons Matching Specialists */
 .page-place_list .catalog-layout .filters-catalog .km-filter-actions {
-  display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 10px !important;
   margin-top: 18px !important;
   padding-top: 14px !important;
   border-top: 1px solid #eef3f0 !important;
@@ -674,15 +659,6 @@
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 18px !important;
-  height: 18px !important;
-  padding: 0 5px !important;
-  border-radius: var(--radius-pill, 999px) !important;
-  font-size: 11px !important;
-  font-weight: 750 !important;
-  line-height: 1 !important;
-  background: #e0e9e3 !important;
-  color: #47584d !important;
   transition: all 0.16s ease !important;
 }
 
@@ -1056,13 +1032,6 @@
   .page-place_list .results-view-btn__icon {
     width: 13px !important;
     height: 13px !important;
-  }
-
-  .page-place_list .results-view-btn .results-map-count {
-    min-width: 16px !important;
-    height: 16px !important;
-    font-size: 10px !important;
-    padding: 0 4px !important;
   }
 }
 

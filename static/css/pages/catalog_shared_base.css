@@ -41,14 +41,9 @@
 .catalog-hero-search {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   gap: 10px;
-  border: 1px solid #d3e5da;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 12px 28px rgba(19, 111, 56, 0.1);
 }
 
 .catalog-hero-search__icon {
-  margin-left: 10px;
-  border: 2px solid #136f38;
   position: relative;
 }
 
@@ -106,15 +101,6 @@
   .catalog-hero-search button[type="submit"] {
     min-height: 38px;
   }
-}
-
-.filter-panel {
-  background: #fdfefd;
-  border-color: #cfe2d4;
-}
-
-.filter-panel-catalog {
-  background: #fdfefd;
 }
 
 .filter-submit-label {

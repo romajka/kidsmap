@@ -264,10 +264,6 @@ html body .km-cat-list__more:not(#kmc-a):not(#kmc-b) {
   cursor: pointer !important;
 }
 
-html body .km-cat-list__more:not(#kmc-a):hover {
-  background: #f2f8f4 !important;
-}
-
 html body .km-cat-list__more:not(#kmc-a) svg {
   width: 16px !important;
   height: 16px !important;
