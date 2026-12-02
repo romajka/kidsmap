@@ -17,6 +17,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import override, pgettext
 from django.views.decorators.http import require_POST
 from django.views.decorators.cache import never_cache
 from django.views import View
@@ -775,6 +776,9 @@ class UserPasswordResetView(auth_views.PasswordResetView):
     success_url = reverse_lazy("password_reset_done")
 
     def form_valid(self, form):
+        language = (getattr(self.request, "LANGUAGE_CODE", None) or "az").split("-")[0]
+        if language not in ("az", "ru", "en"):
+            language = "ru"
         opts = {
             "use_https": self.request.is_secure(),
             "token_generator": self.token_generator,
@@ -783,7 +787,7 @@ class UserPasswordResetView(auth_views.PasswordResetView):
             "subject_template_name": self.subject_template_name,
             "request": self.request,
             "html_email_template_name": self.html_email_template_name,
-            "extra_email_context": self.extra_email_context,
+            "extra_email_context": {"LANGUAGE_CODE": language, **(self.extra_email_context or {})},
         }
         form.save(**opts)
         is_ajax = (
@@ -792,13 +796,11 @@ class UserPasswordResetView(auth_views.PasswordResetView):
             or "application/json" in self.request.headers.get("accept", "")
         )
         if is_ajax:
-            language = (getattr(self.request, "LANGUAGE_CODE", None) or "az").split("-")[0]
-            if language == "az":
-                msg = "Şifrənin bərpası üçün təlimat e-poçt ünvanınıza göndərildi."
-            elif language == "en":
-                msg = "Password reset instructions have been sent to your email."
-            else:
-                msg = "Письмо со ссылкой для смены пароля отправлено на ваш email."
+            with override(language):
+                msg = pgettext(
+                    "Password reset response",
+                    "Письмо со ссылкой для смены пароля отправлено на ваш email.",
+                )
             return JsonResponse({"ok": True, "message": msg})
         return HttpResponseRedirect(self.get_success_url())
 

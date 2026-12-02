@@ -36035,3 +36035,364 @@ msgstr "Start a new application"
 msgctxt "Specialist workspace interface"
 msgid "Фото появится после одобрения. Профиль останется на сайте во время проверки."
 msgstr "Your photo will appear after approval. Your profile stays on the site during review."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/contacts.html
+msgctxt "Public contact page"
+msgid "Время ответа: <strong>15–30 минут</strong>"
+msgstr "Response time: <strong>15–30 mins</strong>"
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/contacts.html
+msgctxt "Public contact page"
+msgid "<strong>Баку, Азербайджан</strong> (Все регионы)"
+msgstr "<strong>Baku, Azerbaijan</strong> (All regions)"
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/contacts.html
+msgctxt "Public contact page"
+msgid "Режим: <strong>Ежедневно 09:00 – 20:00</strong>"
+msgstr "Hours: <strong>Daily 09:00 – 20:00</strong>"
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/contacts.html
+msgctxt "Public contact page"
+msgid "Нет, создание базовой карточки с фотографиями, описанием, расписанием и контактами в каталоге <strong>абсолютно бесплатно</strong>. Вы можете зарегистрироваться и добавить кружок в любое время."
+msgstr "No, creating a basic place listing with photos, descriptions, schedules, and contact details is <strong>completely free</strong>. You can register and publish your club anytime."
+
+#: src/catalog/templates/pages/contacts.html
+msgctxt "Public contact page"
+msgid "Добавить свой кружок"
+msgstr "Add Your Venue"
+
+#: src/catalog/templates/pages/contacts.html
+msgctxt "Public contact page"
+msgid "Выберите удобный способ связи: прямой звонок, email или быстрое сообщение в WhatsApp."
+msgstr "Choose the most convenient way to reach us: phone, email or WhatsApp."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/contacts.html
+#, python-format
+msgctxt "Public contact page"
+msgid "Напишите нам на <a href=\"mailto:%(contact_email)s\">email</a> или в <a href=\"%(whatsapp_url)s\" target=\"_blank\" rel=\"noopener\">WhatsApp</a> со ссылкой на карточку и нужными правками. Мы оперативно всё проверим и обновим."
+msgstr "Reach out via <a href=\"mailto:%(contact_email)s\">email</a> or <a href=\"%(whatsapp_url)s\" target=\"_blank\" rel=\"noopener\">WhatsApp</a> with the listing URL and correction. We will review and update it promptly."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/review_rules.html
+msgctxt "Public review rules"
+msgid "<strong>Личный опыт:</strong> вы или ваш ребёнок действительно посещали занятия в этом месте."
+msgstr "<strong>Personal experience:</strong> you or your child actually attended classes or visited the place."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/review_rules.html
+msgctxt "Public review rules"
+msgid "<strong>Конкретика и детали:</strong> педагоги, обстановка, чистота, подход к детям и результаты занятий."
+msgstr "<strong>Specific details:</strong> instructors, facilities, class pace, cleanliness, and child's progress."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/review_rules.html
+msgctxt "Public review rules"
+msgid "<strong>Конструктивный тон:</strong> вежливое и взвешенное описание как плюсов, так и зон роста."
+msgstr "<strong>Constructive tone:</strong> respectful and balanced description of both pros and cons."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/review_rules.html
+msgctxt "Public review rules"
+msgid "<strong>Актуальность:</strong> недавний опыт (за последние 1–2 года) наиболее полезен другим семьям."
+msgstr "<strong>Relevance:</strong> recent experience (last 1–2 years) is most helpful to other families."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/review_rules.html
+msgctxt "Public review rules"
+msgid "<strong>Оскорбления и агрессия:</strong> грубость, угрозы, нецензурная лексика и переход на личности."
+msgstr "<strong>Abuse and profanity:</strong> insults, aggressive language, harassment, or personal attacks."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/review_rules.html
+msgctxt "Public review rules"
+msgid "<strong>Спам и реклама:</strong> сторонние ссылки, промокоды, реклама других услуг и навязчивый пиар."
+msgstr "<strong>Spam & advertising:</strong> third-party URLs, phone numbers, self-promotion, or affiliate links."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/review_rules.html
+msgctxt "Public review rules"
+msgid "<strong>Накрутка рейтинга:</strong> заказные, фейковые отзывы или намеренное занижение рейтинга конкурентов."
+msgstr "<strong>Rating manipulation:</strong> fake reviews, paid reviews, or attacks on competitors."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/review_rules.html
+msgctxt "Public review rules"
+msgid "<strong>Персональные данные:</strong> публикация чужих личных телефонов, адресов и частной переписки."
+msgstr "<strong>Personal data:</strong> publishing others' private phone numbers, home addresses, or credentials."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/review_rules.html
+#, python-format
+msgctxt "Public review rules"
+msgid "Если вы заметили отзыв, нарушающий правила, напишите нам на <a href=\"mailto:%(contact_email)s\">email</a> или через <a href=\"%(contact_url)s\">страницу контактов</a> с ссылкой на карточку."
+msgstr "If you notice a review that breaches community standards, contact us via <a href=\"mailto:%(contact_email)s\">email</a> or our <a href=\"%(contact_url)s\">Contact Page</a> with the link and reason."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/review_rules.html
+msgctxt "Public review rules"
+msgid "Дата последнего обновления: <strong>03 сентября 2026</strong>"
+msgstr "Last updated: <strong>September 03, 2026</strong>"
+
+#: src/catalog/templates/pages/listing_rules.html
+msgctxt "Public listing rules"
+msgid "Кто может добавить место"
+msgstr "Who Can Add a Place"
+
+#: src/catalog/templates/pages/listing_rules.html
+msgctxt "Public listing rules"
+msgid "Тарифы и цены"
+msgstr "Tariff / Pricing"
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/listing_rules.html
+msgctxt "Public listing rules"
+msgid "<strong>Возраст:</strong> Указывайте реальные возрастные границы набора (например: 4 – 12 лет). Если секция принимает детей от определённого возраста без верхней границы, включается параметр «Без верхней границы возраста»."
+msgstr "<strong>Age:</strong> Specify the actual participant age boundaries (e.g., 4 to 12 years). If the activity welcomes all ages above a minimum, enable \"Open-ended upper age\"."
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/listing_rules.html
+msgctxt "Public listing rules"
+msgid "<strong>Расписание:</strong> Для регулярных занятий отмечаются рабочие дни недели и часы. Для индивидуальных студий предусмотрен специальный режим «По предварительной записи»."
+msgstr "<strong>Schedule:</strong> For regular classes, configure days of the week and operating hours. For appointment-based studios, select \"By appointment\"."
+
+#: src/catalog/templates/pages/listing_rules.html
+msgctxt "Public listing rules"
+msgid "Контакты и ссылки"
+msgstr "Contacts & Social Links"
+
+#: src/catalog/templates/pages/listing_rules.html
+msgctxt "Public listing rules"
+msgid "Обработка дубликатов"
+msgstr "Duplicate Listing Policy"
+
+#: src/catalog/templates/pages/listing_rules.html
+msgctxt "Public listing rules"
+msgid "Проверка модератором"
+msgstr "Moderator Review"
+
+#. Keep the HTML elements and link placeholders.
+#: src/catalog/templates/pages/listing_rules.html
+#, python-format
+msgctxt "Public listing rules"
+msgid "Если заведение переехало, изменило цены, контакты или прекратило работу, любой посетитель может сообщить об этом через <a href=\"%(contact_url)s\">страницу контактов</a> или по почте <a href=\"mailto:info@kidsmap.az\">info@kidsmap.az</a> с ссылкой на карточку."
+msgstr "If a venue has moved, updated its fees, changed phone numbers, or closed down, users can notify our team via our <a href=\"%(contact_url)s\">Contact Page</a> or by emailing <a href=\"mailto:info@kidsmap.az\">info@kidsmap.az</a> with the listing URL."
+
+#: src/catalog/templates/auth/legal_consent.html
+msgctxt "Account document consent"
+msgid "Подтверждение документов"
+msgstr "Confirm account documents"
+
+#: src/catalog/templates/auth/legal_consent.html
+msgctxt "Account document consent"
+msgid "Завершите регистрацию"
+msgstr "Finish creating your account"
+
+#: src/catalog/templates/auth/legal_consent.html
+msgctxt "Account document consent"
+msgid "Условия для аккаунта обновились"
+msgstr "Your account terms have changed"
+
+#: src/catalog/templates/auth/legal_consent.html
+msgctxt "Account document consent"
+msgid "Ознакомьтесь с документами, чтобы создать аккаунт KidsMap."
+msgstr "Review these documents to create your KidsMap account."
+
+#: src/catalog/templates/auth/legal_consent.html
+msgctxt "Account document consent"
+msgid "Ознакомьтесь с действующими документами и подтвердите согласие, чтобы продолжить работу с аккаунтом."
+msgstr "Review the current documents and confirm your agreement to continue using your account."
+
+#: src/catalog/templates/auth/legal_consent.html
+msgctxt "Account document consent"
+msgid "Создать аккаунт"
+msgstr "Create account"
+
+#: src/catalog/templates/auth/legal_consent.html
+msgctxt "Account document consent"
+msgid "Подтвердить и продолжить"
+msgstr "Confirm and continue"
+
+#: src/catalog/templates/auth/legal_consent.html
+msgctxt "Account document consent"
+msgid "Вернуться ко входу"
+msgstr "Back to sign in"
+
+#: src/catalog/templates/auth/legal_consent.html
+msgctxt "Account document consent"
+msgid "Выйти из аккаунта"
+msgstr "Sign out"
+
+#: src/catalog/templates/auth/legal_consent.html
+msgctxt "Account document consent"
+msgid "Удалить аккаунт"
+msgstr "Delete account"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Аналитика места"
+msgstr "Place analytics"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Мои места"
+msgstr "My places"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Последние 30 дней"
+msgstr "Last 30 days"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Сбор данных за этот период недоступен или ещё не включён."
+msgstr "Data collection is unavailable for this period."
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Метрики места"
+msgstr "Place metrics"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Просмотры"
+msgstr "Views"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "к прошлому периоду"
+msgstr "vs previous period"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Уникальные посетители"
+msgstr "Unique visitors"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Пользователи, сохранившие место"
+msgstr "Users who saved this Place"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Контактные действия"
+msgstr "Contact actions"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Маршруты"
+msgstr "Directions"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Надёжный сбор с"
+msgstr "Reliable collection since"
+
+#: src/catalog/templates/pages/owner_analytics.html
+msgctxt "Owner place analytics"
+msgid "Обновлено"
+msgstr "Updated"
+
+#: src/catalog/templates/auth/password_reset_email.html
+msgctxt "Password reset email"
+msgid "Восстановление пароля — KidsMap"
+msgstr "Password Reset — KidsMap"
+
+#: src/catalog/templates/auth/password_reset_email.html
+msgctxt "Password reset email"
+msgid "Ссылка для сброса пароля от вашего аккаунта KidsMap. Если вы не запрашивали сброс, проигнорируйте письмо."
+msgstr "Password reset link for your KidsMap account. If you did not request this, you can safely ignore this email."
+
+#: src/catalog/templates/auth/password_reset_email.html
+msgctxt "Password reset email"
+msgid "Восстановление пароля"
+msgstr "Password Reset"
+
+#: src/catalog/templates/auth/password_reset_email.html src/catalog/templates/auth/password_reset_email.txt
+msgctxt "Password reset email"
+msgid "Здравствуйте!"
+msgstr "Hello!"
+
+#: src/catalog/templates/auth/password_reset_email.html src/catalog/templates/auth/password_reset_email.txt
+msgctxt "Password reset email"
+msgid "Мы получили запрос на сброс пароля для вашего аккаунта KidsMap."
+msgstr "We received a request to reset the password for your KidsMap account."
+
+#: src/catalog/templates/auth/password_reset_email.html src/catalog/templates/auth/password_reset_email.txt
+msgctxt "Password reset email"
+msgid "Аккаунт:"
+msgstr "Account:"
+
+#: src/catalog/templates/auth/password_reset_email.html src/catalog/templates/auth/password_reset_email.txt
+msgctxt "Password reset email"
+msgid "логин:"
+msgstr "username:"
+
+#: src/catalog/templates/auth/password_reset_email.html
+msgctxt "Password reset email"
+msgid "Чтобы создать новый пароль, нажмите кнопку ниже:"
+msgstr "To create a new password, click the button below:"
+
+#: src/catalog/templates/auth/password_reset_email.html
+msgctxt "Password reset email"
+msgid "Восстановить пароль"
+msgstr "Reset Password"
+
+#: src/catalog/templates/auth/password_reset_email.html
+msgctxt "Password reset email"
+msgid "Если кнопка не нажимается, скопируйте и откройте эту ссылку в браузере:"
+msgstr "If the button above does not work, copy and paste this link into your browser:"
+
+#: src/catalog/templates/auth/password_reset_email.html src/catalog/templates/auth/password_reset_email.txt
+msgctxt "Password reset email"
+msgid "Безопасность:"
+msgstr "Security note:"
+
+#: src/catalog/templates/auth/password_reset_email.html
+msgctxt "Password reset email"
+msgid "Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо — ваш текущий пароль останется прежним, а доступ к аккаунту защищён."
+msgstr "If you did not request a password reset, simply ignore this email — your current password remains unchanged and your account is secure."
+
+#: src/catalog/templates/auth/password_reset_email.html src/catalog/templates/auth/password_reset_email.txt
+msgctxt "Password reset email"
+msgid "Ссылка действительна в течение 3 дней."
+msgstr "The link is valid for 3 days."
+
+#: src/catalog/templates/auth/password_reset_email.html src/catalog/templates/auth/password_reset_email.txt
+msgctxt "Password reset email"
+msgid "каталог детских мест Азербайджана"
+msgstr "Directory of children's places in Azerbaijan"
+
+#: src/catalog/templates/auth/password_reset_email.html
+msgctxt "Password reset email"
+msgid "Все права защищены."
+msgstr "All rights reserved."
+
+#: src/catalog/templates/auth/password_reset_email.html
+msgctxt "Password reset email"
+msgid "Это служебное уведомление, отправленное для безопасности вашего аккаунта."
+msgstr "This is an automated service notification regarding your account security."
+
+#: src/catalog/templates/auth/password_reset_subject.txt
+msgctxt "Password reset email"
+msgid "KidsMap — Восстановление пароля"
+msgstr "KidsMap — Password Reset"
+
+#: src/catalog/templates/auth/password_reset_email.txt
+msgctxt "Password reset email"
+msgid "Чтобы создать новый пароль, откройте ссылку:"
+msgstr "Open the link below to set a new password:"
+
+#: src/catalog/templates/auth/password_reset_email.txt
+msgctxt "Password reset email plain text"
+msgid "Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо — ваш текущий пароль останется прежним, а доступ к аккаунту защищён."
+msgstr "If you did not request a password reset, simply ignore this email — your password remains unchanged and your account is secure."
+
+#: src/catalog/views/account.py
+msgctxt "Password reset response"
+msgid "Письмо со ссылкой для смены пароля отправлено на ваш email."
+msgstr "Password reset instructions have been sent to your email."

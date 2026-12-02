@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static public_breadcrumbs %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
 
 {% block title %}{{ page_title }}{% endblock %}
 {% block title_plain %}{{ page_title }}{% endblock %}
@@ -56,12 +56,8 @@
       <p class="contacts-hero-lead">
         {% if site_contacts_text %}
           {{ site_contacts_text|linebreaksbr }}
-        {% elif CURRENT_LANGUAGE == "az" %}
-          Sizin üçün uyğun əlaqə üsulunu seçin: zəng, email və ya WhatsApp.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Choose the most convenient way to reach us: phone, email or WhatsApp.
         {% else %}
-          Выберите удобный способ связи: прямой звонок, email или быстрое сообщение в WhatsApp.
+          {% translate "Выберите удобный способ связи: прямой звонок, email или быстрое сообщение в WhatsApp." context "Public contact page" %}
         {% endif %}
       </p>
       </div>
@@ -74,37 +70,25 @@
         <div class="contacts-hero-chip">
           <span class="material-symbols-rounded">schedule</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Cavab müddəti: <strong>15–30 dəqiqə</strong>
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Response time: <strong>15–30 mins</strong>
-            {% else %}
-              Время ответа: <strong>15–30 минут</strong>
-            {% endif %}
+
+              {% blocktranslate context "Public contact page" %}Время ответа: <strong>15–30 минут</strong>{% endblocktranslate %}
+
           </span>
         </div>
         <div class="contacts-hero-chip">
           <span class="material-symbols-rounded">location_on</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Bakı, Azərbaycan</strong> (Bütün regionlar)
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Baku, Azerbaijan</strong> (All regions)
-            {% else %}
-              <strong>Баку, Азербайджан</strong> (Все регионы)
-            {% endif %}
+
+              {% blocktranslate context "Public contact page" %}<strong>Баку, Азербайджан</strong> (Все регионы){% endblocktranslate %}
+
           </span>
         </div>
         <div class="contacts-hero-chip">
           <span class="material-symbols-rounded">headset_mic</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              İş vaxtı: <strong>Hər gün 09:00 – 20:00</strong>
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Hours: <strong>Daily 09:00 – 20:00</strong>
-            {% else %}
-              Режим: <strong>Ежедневно 09:00 – 20:00</strong>
-            {% endif %}
+
+              {% blocktranslate context "Public contact page" %}Режим: <strong>Ежедневно 09:00 – 20:00</strong>{% endblocktranslate %}
+
           </span>
         </div>
       </div>
@@ -509,13 +493,9 @@
         <div class="faq-acc-body-wrap">
           <div class="faq-acc-body-inner">
             <p>
-              {% if CURRENT_LANGUAGE == "az" %}
-                Xeyr, əsas dərnək kartının yaradılması, fotoşəkillərin, təsvirin, iş qrafikinin və əlaqə nömrələrinin kataloqda yerləşdirilməsi <strong>tamamilə pulsuzdur</strong>. Qeydiyyatdan keçib dərhal məkanınızı əlavə edə bilərsiniz.
-              {% elif CURRENT_LANGUAGE == "en" %}
-                No, creating a basic place listing with photos, descriptions, schedules, and contact details is <strong>completely free</strong>. You can register and publish your club anytime.
-              {% else %}
-                Нет, создание базовой карточки с фотографиями, описанием, расписанием и контактами в каталоге <strong>абсолютно бесплатно</strong>. Вы можете зарегистрироваться и добавить кружок в любое время.
-              {% endif %}
+
+                {% blocktranslate context "Public contact page" %}Нет, создание базовой карточки с фотографиями, описанием, расписанием и контактами в каталоге <strong>абсолютно бесплатно</strong>. Вы можете зарегистрироваться и добавить кружок в любое время.{% endblocktranslate %}
+
             </p>
             <div class="faq-acc-actions">
               <a href="{% url 'owner_place_create' %}" class="faq-acc-cta-link">
@@ -584,13 +564,9 @@
         <div class="faq-acc-body-wrap" data-nosnippet>
           <div class="faq-acc-body-inner">
             <p>
-              {% if CURRENT_LANGUAGE == "az" %}
-                Bizə birbaşa <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> və ya <a href="{% if footer_whatsapp_url %}{{ footer_whatsapp_url }}{% else %}https://wa.me/994554979723{% endif %}" target="_blank" rel="noopener">WhatsApp</a> vasitəsilə məkanın linkini və düzəlişi göndərə bilərsiniz. Komandamız məlumatı dərhal dəqiqləşdirib yeniləyəcəkdir.
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Reach out via <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> or <a href="{% if footer_whatsapp_url %}{{ footer_whatsapp_url }}{% else %}https://wa.me/994554979723{% endif %}" target="_blank" rel="noopener">WhatsApp</a> with the listing URL and correction. We will review and update it promptly.
-              {% else %}
-                Напишите нам на <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> или в <a href="{% if footer_whatsapp_url %}{{ footer_whatsapp_url }}{% else %}https://wa.me/994554979723{% endif %}" target="_blank" rel="noopener">WhatsApp</a> со ссылкой на карточку и нужными правками. Мы оперативно всё проверим и обновим.
-              {% endif %}
+
+                {% blocktranslate with contact_email=footer_email|default:'info@kidsmap.az' whatsapp_url=footer_whatsapp_url|default:'https://wa.me/994554979723' context "Public contact page" %}Напишите нам на <a href="mailto:{{ contact_email }}">email</a> или в <a href="{{ whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a> со ссылкой на карточку и нужными правками. Мы оперативно всё проверим и обновим.{% endblocktranslate %}
+
             </p>
             <div class="faq-acc-actions">
               <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}" class="faq-acc-cta-link">
@@ -628,7 +604,7 @@
       </a>
       <a class="faq-btn faq-btn--outline" href="{% url 'owner_place_create' %}">
         <span class="material-symbols-rounded">add_circle</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Məkan əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add Your Venue{% else %}Добавить свой кружок{% endif %}</span>
+        <span>{% translate "Добавить свой кружок" context "Public contact page" %}</span>
       </a>
     </div>
   </section>

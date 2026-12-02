@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static public_breadcrumbs %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
 
 {% block title %}{{ page_title }}{% endblock %}
 {% block title_plain %}{{ page_title }}{% endblock %}
@@ -237,13 +237,9 @@
           <h2 class="rules-section-title">
             <span class="rules-section-num">1</span>
             <span>
-              {% if CURRENT_LANGUAGE == "az" %}
-                Kim məkan əlavə edə bilər
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Who Can Add a Place
-              {% else %}
-                Кто может добавить место
-              {% endif %}
+
+                {% translate "Кто может добавить место" context "Public listing rules" %}
+
             </span>
           </h2>
         </div>
@@ -387,7 +383,7 @@
             <div class="rules-criterion-card">
               <div class="rules-criterion-icon"><span class="material-symbols-rounded">payments</span></div>
               <div class="rules-criterion-text">
-                <span class="rules-criterion-title">9. {% if CURRENT_LANGUAGE == "az" %}Qiymət / Tariflər{% elif CURRENT_LANGUAGE == "en" %}Tariff / Pricing{% else %}Тарифы и цены{% endif %}</span>
+                <span class="rules-criterion-title">9. {% translate "Тарифы и цены" context "Public listing rules" %}</span>
                 <span class="rules-criterion-desc">{% translate "Хотя бы 1 заполненный тариф или «Бесплатно»" context "Legal listing rules" %}</span>
               </div>
             </div>
@@ -470,22 +466,14 @@
         </div>
         <div class="rules-section-body">
           <p>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Yaş:</strong> Qrupların qəbul etdiyi real uşaq yaşını göstərin (məsələn: 4 – 12 yaş). Əgər dərnək yuxarı yaş məhdudiyyəti qoymursa, «Yuxarı hədsiz» seçimi aktivləşdirilir.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Age:</strong> Specify the actual participant age boundaries (e.g., 4 to 12 years). If the activity welcomes all ages above a minimum, enable "Open-ended upper age".
-            {% else %}
-              <strong>Возраст:</strong> Указывайте реальные возрастные границы набора (например: 4 – 12 лет). Если секция принимает детей от определённого возраста без верхней границы, включается параметр «Без верхней границы возраста».
-            {% endif %}
+
+              {% blocktranslate context "Public listing rules" %}<strong>Возраст:</strong> Указывайте реальные возрастные границы набора (например: 4 – 12 лет). Если секция принимает детей от определённого возраста без верхней границы, включается параметр «Без верхней границы возраста».{% endblocktranslate %}
+
           </p>
           <p>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Cədvəl:</strong> Həftəlik rejimdə iş günləri və saatlar daxil edilir. Fərdi tədris mərkəzləri üçün «İlkin yazı ilə / By appointment» rejimi seçilə bilər.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Schedule:</strong> For regular classes, configure days of the week and operating hours. For appointment-based studios, select "By appointment".
-            {% else %}
-              <strong>Расписание:</strong> Для регулярных занятий отмечаются рабочие дни недели и часы. Для индивидуальных студий предусмотрен специальный режим «По предварительной записи».
-            {% endif %}
+
+              {% blocktranslate context "Public listing rules" %}<strong>Расписание:</strong> Для регулярных занятий отмечаются рабочие дни недели и часы. Для индивидуальных студий предусмотрен специальный режим «По предварительной записи».{% endblocktranslate %}
+
           </p>
         </div>
       </article>
@@ -513,13 +501,9 @@
           <h2 class="rules-section-title">
             <span class="rules-section-num">8</span>
             <span>
-              {% if CURRENT_LANGUAGE == "az" %}
-                Əlaqə məlumatları və sosial şəbəkələr
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Contacts & Social Links
-              {% else %}
-                Контакты и ссылки
-              {% endif %}
+
+                {% translate "Контакты и ссылки" context "Public listing rules" %}
+
             </span>
           </h2>
         </div>
@@ -556,13 +540,9 @@
           <h2 class="rules-section-title">
             <span class="rules-section-num">10</span>
             <span>
-              {% if CURRENT_LANGUAGE == "az" %}
-                Təkrarlanan kartların qarşısının alınması
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Duplicate Listing Policy
-              {% else %}
-                Обработка дубликатов
-              {% endif %}
+
+                {% translate "Обработка дубликатов" context "Public listing rules" %}
+
             </span>
           </h2>
         </div>
@@ -597,7 +577,7 @@
 
             <div class="rules-flow-step">
               <span class="rules-flow-step__badge">2</span>
-              <span class="rules-flow-step__title">{% if CURRENT_LANGUAGE == "az" %}Moderator yoxlaması{% elif CURRENT_LANGUAGE == "en" %}Moderator Review{% else %}Проверка модератором{% endif %}</span>
+              <span class="rules-flow-step__title">{% translate "Проверка модератором" context "Public listing rules" %}</span>
               <p class="rules-flow-step__desc">{% translate "Проверка корректности, категорий, контактов и отсутствия дублей." context "Legal listing rules" %}</p>
             </div>
 
@@ -639,13 +619,9 @@
         </div>
         <div class="rules-section-body">
           <p>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Əgər məkanda qiymət, cədvəl və ya ünvan dəyişibsə, yaxud müəssisə fəaliyyətini dayandırıbsa, valideynlər və ziyarətçilər <a href="{% url 'contacts' %}">əlaqə səhifəsi</a> və ya birbaşa <a href="mailto:info@kidsmap.az">info@kidsmap.az</a> vasitəsilə məkanın linkini göndərərək məlumat verə bilərlər.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              If a venue has moved, updated its fees, changed phone numbers, or closed down, users can notify our team via our <a href="{% url 'contacts' %}">Contact Page</a> or by emailing <a href="mailto:info@kidsmap.az">info@kidsmap.az</a> with the listing URL.
-            {% else %}
-              Если заведение переехало, изменило цены, контакты или прекратило работу, любой посетитель может сообщить об этом через <a href="{% url 'contacts' %}">страницу контактов</a> или по почте <a href="mailto:info@kidsmap.az">info@kidsmap.az</a> с ссылкой на карточку.
-            {% endif %}
+            {% url 'contacts' as contact_url %}
+              {% blocktranslate context "Public listing rules" %}Если заведение переехало, изменило цены, контакты или прекратило работу, любой посетитель может сообщить об этом через <a href="{{ contact_url }}">страницу контактов</a> или по почте <a href="mailto:info@kidsmap.az">info@kidsmap.az</a> с ссылкой на карточку.{% endblocktranslate %}
+
           </p>
         </div>
       </article>

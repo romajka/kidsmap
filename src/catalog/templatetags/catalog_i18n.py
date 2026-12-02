@@ -7,6 +7,11 @@ from catalog.services.place_editorial import photo_credit_lines, split_public_te
 register = template.Library()
 
 
+@register.filter
+def password_email_language(value):
+    return value if value in ("az", "en") else "ru"
+
+
 @register.simple_tag
 def localized_content(obj, field):
     from catalog.services.localized_content import localized_content as display

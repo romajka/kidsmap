@@ -284,13 +284,14 @@ class TestPasswordResetIdentifierSupport(TestCase):
             is_active=True,
         )
 
-        response = self.client.post(
-            reverse("password_reset"),
-            data={"email": "reset_user"},
-        )
+        with override("ru"):
+            response = self.client.post(
+                reverse("password_reset"),
+                data={"email": "reset_user"},
+            )
 
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.headers["Location"], reverse("password_reset_done"))
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response.headers["Location"], reverse("password_reset_done"))
         self.assertEqual(len(mail.outbox), 1)
         sent_email = mail.outbox[0]
         self.assertEqual(sent_email.to, ["reset-user@example.com"])

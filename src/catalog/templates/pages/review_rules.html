@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static public_breadcrumbs %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
 
 {% block title %}{{ page_title }}{% endblock %}
 {% block title_plain %}{{ page_title }}{% endblock %}
@@ -91,49 +91,33 @@
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #136f38; font-size: 19px; flex-shrink: 0;">task_alt</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Şəxsi təcrübə:</strong> siz və ya uşağınız həqiqətən bu məkanda məşğələlərdə iştirak etmisiniz.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Personal experience:</strong> you or your child actually attended classes or visited the place.
-            {% else %}
-              <strong>Личный опыт:</strong> вы или ваш ребёнок действительно посещали занятия в этом месте.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Личный опыт:</strong> вы или ваш ребёнок действительно посещали занятия в этом месте.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #136f38; font-size: 19px; flex-shrink: 0;">task_alt</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Konkret detallar:</strong> müəllimlər, şərait, dərslərin gedişatı, təmizlik və uşağın təəssüratları.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Specific details:</strong> instructors, facilities, class pace, cleanliness, and child's progress.
-            {% else %}
-              <strong>Конкретика и детали:</strong> педагоги, обстановка, чистота, подход к детям и результаты занятий.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Конкретика и детали:</strong> педагоги, обстановка, чистота, подход к детям и результаты занятий.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #136f38; font-size: 19px; flex-shrink: 0;">task_alt</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Mədəni və konstruktiv ton:</strong> həm müsbət, həm də çatışmayan cəhətlərin təmkinli təsviri.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Constructive tone:</strong> respectful and balanced description of both pros and cons.
-            {% else %}
-              <strong>Конструктивный тон:</strong> вежливое и взвешенное описание как плюсов, так и зон роста.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Конструктивный тон:</strong> вежливое и взвешенное описание как плюсов, так и зон роста.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #136f38; font-size: 19px; flex-shrink: 0;">task_alt</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Aktuallıq:</strong> son 1–2 ildə baş tutmuş təcrübə digər valideynlər üçün ən faydalısıdır.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Relevance:</strong> recent experience (last 1–2 years) is most helpful to other families.
-            {% else %}
-              <strong>Актуальность:</strong> недавний опыт (за последние 1–2 года) наиболее полезен другим семьям.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Актуальность:</strong> недавний опыт (за последние 1–2 года) наиболее полезен другим семьям.{% endblocktranslate %}
+
           </span>
         </div>
       </div>
@@ -149,49 +133,33 @@
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #c94a4a; font-size: 19px; flex-shrink: 0;">block</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Təhqir və aqressiya:</strong> nalayiq sözlər, şəxsi hücumlar, qərəz və hədə-qorxu məzmunu.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Abuse and profanity:</strong> insults, aggressive language, harassment, or personal attacks.
-            {% else %}
-              <strong>Оскорбления и агрессия:</strong> грубость, угрозы, нецензурная лексика и переход на личности.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Оскорбления и агрессия:</strong> грубость, угрозы, нецензурная лексика и переход на личности.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #c94a4a; font-size: 19px; flex-shrink: 0;">block</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Spam və reklam:</strong> kənar sayt linkləri, telefon nömrələri, kommersiya elanları.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Spam & advertising:</strong> third-party URLs, phone numbers, self-promotion, or affiliate links.
-            {% else %}
-              <strong>Спам и реклама:</strong> сторонние ссылки, промокоды, реклама других услуг и навязчивый пиар.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Спам и реклама:</strong> сторонние ссылки, промокоды, реклама других услуг и навязчивый пиар.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #c94a4a; font-size: 19px; flex-shrink: 0;">block</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Süni reytinq və saxtakarlıq:</strong> rəqibləri qaralama və ya öz məkanını süni tərifləmə.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Rating manipulation:</strong> fake reviews, paid reviews, or attacks on competitors.
-            {% else %}
-              <strong>Накрутка рейтинга:</strong> заказные, фейковые отзывы или намеренное занижение рейтинга конкурентов.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Накрутка рейтинга:</strong> заказные, фейковые отзывы или намеренное занижение рейтинга конкурентов.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #c94a4a; font-size: 19px; flex-shrink: 0;">block</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Fərdi məlumatlar:</strong> digər şəxslərin şəxsi telefonları, soyadları, pasport məlumatları.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Personal data:</strong> publishing others' private phone numbers, home addresses, or credentials.
-            {% else %}
-              <strong>Персональные данные:</strong> публикация чужих личных телефонов, адресов и частной переписки.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Персональные данные:</strong> публикация чужих личных телефонов, адресов и частной переписки.{% endblocktranslate %}
+
           </span>
         </div>
       </div>
@@ -393,13 +361,9 @@
           {% translate "Возможность пожаловаться на отзыв" context "Legal review rules" %}
         </h4>
         <p>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Əgər hər hansı rəyin qaydaları pozduğunu görürsünüzsə, bizə <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> və ya <a href="{% url 'contacts' %}">əlaqə bölməsi</a> vasitəsilə məkanın linkini və səbəbi bildirə bilərsiniz.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            If you notice a review that breaches community standards, contact us via <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> or our <a href="{% url 'contacts' %}">Contact Page</a> with the link and reason.
-          {% else %}
-            Если вы заметили отзыв, нарушающий правила, напишите нам на <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> или через <a href="{% url 'contacts' %}">страницу контактов</a> с ссылкой на карточку.
-          {% endif %}
+          {% url 'contacts' as contact_url %}
+            {% blocktranslate with contact_email=footer_email|default:'info@kidsmap.az' context "Public review rules" %}Если вы заметили отзыв, нарушающий правила, напишите нам на <a href="mailto:{{ contact_email }}">email</a> или через <a href="{{ contact_url }}">страницу контактов</a> с ссылкой на карточку.{% endblocktranslate %}
+
         </p>
       </div>
     </div>
@@ -425,13 +389,9 @@
     <div class="rules-date-badge">
       <span class="material-symbols-rounded">event_note</span>
       <span>
-        {% if CURRENT_LANGUAGE == "az" %}
-          Son yenilənmə tarixi: <strong>03 sentyabr 2026</strong>
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Last updated: <strong>September 03, 2026</strong>
-        {% else %}
-          Дата последнего обновления: <strong>03 сентября 2026</strong>
-        {% endif %}
+
+          {% blocktranslate context "Public review rules" %}Дата последнего обновления: <strong>03 сентября 2026</strong>{% endblocktranslate %}
+
       </span>
     </div>
     <div class="rules-footer-actions">
