@@ -81,7 +81,6 @@
   .page-place_list .card-go-btn {
     min-height: 46px;
     border-radius: var(--radius-lg, 16px);
-    font-size: 14px;
   }
 
   .page-place_list .card-contact-toggle {
@@ -95,27 +94,14 @@
 .page-place_list .grid:not(.results-list-mode) .card {
   /* Keep the cover image flush with the card edge, like the homepage cards. */
   padding: 0 !important;
-  border-radius: var(--radius-lg, 16px) !important;
   border: 1px solid #dbe8df !important;
-  background: var(--km-color-surface) !important;
   box-shadow: 0 4px 20px rgba(18, 53, 35, 0.03) !important;
   display: flex !important;
   flex-direction: column !important;
   align-self: stretch !important;
 }
 
-.page-place_list .grid:not(.results-list-mode) .card-body {
-  padding: 16px 0 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-  flex: 1 1 auto !important;
-}
-
 .page-place_list .grid:not(.results-list-mode) .card h3 {
-  margin: 0 !important;
-  font-size: 18px !important;
-  line-height: 24px !important;
   height: 48px !important;
   /* Strict height for 2 lines */
   min-height: 48px !important;
@@ -128,10 +114,6 @@
 .page-place_list .grid:not(.results-list-mode) .card h3 a {
   color: #193126 !important;
   font-weight: 800 !important;
-}
-
-.page-place_list .grid:not(.results-list-mode) .card h3 a:hover {
-  color: var(--km-color-primary) !important;
 }
 
 .page-place_list .grid:not(.results-list-mode) .card-description {
@@ -160,14 +142,10 @@
 }
 
 .page-place_list .grid:not(.results-list-mode) .card-meta-chip {
-  height: 28px !important;
   min-height: 28px !important;
-  padding: 0 10px !important;
-  border-radius: var(--radius-sm, 8px) !important;
   border: 1px solid #dbe8df !important;
   background: #f6fbf8 !important;
   box-sizing: border-box !important;
-  font-weight: 700 !important;
   display: inline-flex !important;
   align-items: center !important;
   line-height: 26px !important;
@@ -221,14 +199,11 @@
 .page-place_list .grid:not(.results-list-mode) .card {
   border-radius: var(--radius-lg, 16px) !important;
   border: 1px solid #e0e9e3 !important;
-  background: var(--km-color-surface) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
   overflow: hidden !important;
 }
 
 .page-place_list .grid:not(.results-list-mode) .card:hover {
-  transform: translateY(-4px) !important;
   box-shadow: 0 16px 32px -4px rgba(31, 41, 51, 0.08), 0 4px 12px rgba(0, 0, 0, 0.03) !important;
   border-color: #cad7ce !important;
 }

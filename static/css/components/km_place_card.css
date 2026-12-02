@@ -99,22 +99,9 @@ html body .place-card .image-placeholder:not(#kc-a):not(#kc-b) {
   background: transparent !important;
 }
 
-html body .place-card .image-placeholder-icon:not(#kc-a):not(#kc-b) {
-  width: 44px !important;
-  height: 44px !important;
-  color: #8fb39c !important;
-  opacity: 0.9 !important;
-}
-
 html body .place-card .image-placeholder-icon:not(#kc-a) svg {
   width: 100% !important;
   height: 100% !important;
-}
-
-html body .place-card .image-placeholder-text:not(#kc-a):not(#kc-b) {
-  color: #7a9584 !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
 }
 
 /* ============ Badges on the photo ============ */
@@ -216,7 +203,6 @@ html body .place-card .like-btn:not(#kc-a) .like-svg-icon {
 html body .place-card .like-btn.active:not(#kc-a) .like-svg-icon {
   fill: #e5484d !important;
   stroke: #e5484d !important;
-  animation: kc-heart 0.45s var(--kc-spring);
 }
 
 @keyframes kc-heart {
@@ -240,14 +226,9 @@ html body .place-card .card-body > *:not(#kc-a):not(#kc-b) {
 }
 
 html body .place-card .card-title:not(#kc-a):not(#kc-b) {
-  display: -webkit-box !important;
-  -webkit-box-orient: vertical !important;
-  -webkit-line-clamp: 2 !important;
-  overflow: hidden !important;
   min-height: 0 !important;
   font-size: 17px !important;
   font-weight: 850 !important;
-  line-height: 1.28 !important;
   letter-spacing: -0.01em !important;
 }
 
@@ -295,9 +276,7 @@ html body .place-card .card-meta-chip--type:not(#kc-a):not(#kc-b) {
 /* Location: plain text line with icons, no stacked pills */
 html body .place-card .card-location:not(#kc-a):not(#kc-b) {
   display: flex !important;
-  flex-wrap: nowrap !important;
   align-items: center !important;
-  gap: 10px !important;
   min-height: 0 !important;
   overflow: hidden !important;
   color: var(--kc-muted) !important;
@@ -343,14 +322,8 @@ html body .place-card .km-loc-badge__icon:not(#kc-a) {
 }
 
 html body .place-card .card-description:not(#kc-a):not(#kc-b) {
-  display: -webkit-box !important;
-  -webkit-box-orient: vertical !important;
-  -webkit-line-clamp: 2 !important;
-  overflow: hidden !important;
   min-height: 0 !important;
   color: #4b5e52 !important;
-  font-size: 13.5px !important;
-  line-height: 1.45 !important;
 }
 
 html body .place-card .card-description.is-empty:not(#kc-a):not(#kc-b) {
@@ -376,8 +349,6 @@ html body .place-card .card-rating-row:not(#kc-a):not(#kc-b) {
   align-items: center !important;
   gap: 6px !important;
   min-height: 0 !important;
-  margin-top: auto !important;
-  padding-top: 2px !important;
 }
 
 html body .place-card .card-score:not(#kc-a):not(#kc-b) {
@@ -409,10 +380,6 @@ html body .place-card .card-map-missing:not(#kc-a):not(#kc-b) {
 }
 
 /* ============ Buttons ============ */
-
-html body .place-card .card-action-stack:not(#kc-a):not(#kc-b) {
-  margin-top: 4px !important;
-}
 
 html body .place-card .card-bottom-row:not(#kc-a):not(#kc-b) {
   display: flex !important;
@@ -493,10 +460,6 @@ html body .place-card .card-bottom-row > :is(a, button):not(.card-go-btn):not(#k
 @media (max-width: 760px) {
   html body .card.place-card:not(#kc-a):not(#kc-b) {
     border-radius: 20px !important;
-  }
-
-  html body .place-card .card-media:not(#kc-a):not(#kc-b) {
-    aspect-ratio: 16 / 10 !important;
   }
 
   html body .place-card .card-body:not(#kc-a):not(#kc-b) {

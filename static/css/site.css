@@ -2,16 +2,6 @@
 
 
 /* Desktop hero baseline: 1300 x 455 for the main visual sections. */
-@media (min-width: 821px) {
-
-  .page-place_list .hero {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 0;
-    height: auto;
-    aspect-ratio: 1300 / 455;
-  }
-}
 
 .site-shell {
   width: min(1300px, calc(100% - 28px));
@@ -246,16 +236,13 @@
 
 .topbar-right {
   display: inline-flex;
-  align-items: center;
   justify-content: flex-end;
-  gap: 8px;
 }
 
 .auth-switch {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
 }
 
 .auth-logout-form {
@@ -271,7 +258,6 @@
   border-radius: 0;
   border: 0;
   background: var(--logo-url) center/contain no-repeat;
-  background-color: transparent;
   flex-shrink: 0;
   transition:
     transform 0.22s ease,
@@ -628,7 +614,6 @@ body.modal-open .km-back-to-top {
   font-size: 15px;
   line-height: 1.35;
   font-weight: 700;
-  color: var(--ink);
   background: var(--form-bg-soft);
   box-shadow: var(--form-field-shadow);
   transition:
@@ -685,11 +670,6 @@ textarea.field {
   .event-type-filter {
     gap: 4px;
     padding: 4px;
-  }
-
-  .event-type-option {
-    padding: 0 4px;
-    font-size: 9.5px;
   }
 }
 
@@ -768,8 +748,7 @@ textarea.field {
 .filter-select[aria-invalid="true"],
 .field.is-invalid,
 .filter-select.is-invalid,
-label:has(.auth-field-error) .field,
-label:has(.auth-field-error) .filter-select {
+label:has(.auth-field-error) :is(.field, .filter-select) {
   border-color: var(--form-error-border);
   background: linear-gradient(180deg, #fffefe, rgba(201, 74, 74, 0.03));
   box-shadow: 0 0 0 3px rgba(201, 74, 74, 0.08), var(--form-field-shadow);
@@ -1564,7 +1543,6 @@ label:has(.auth-field-error) .filter-select {
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 800;
-  color: #e7fff0;
   text-shadow: 0 2px 0 rgba(40, 102, 56, 0.3);
 }
 
@@ -1605,10 +1583,6 @@ label:has(.auth-field-error) .filter-select {
   margin-top: 8px;
   background: #e9f8ef;
   color: #227546;
-  border-radius: var(--radius-pill, 999px);
-  padding: 2px 10px;
-  font-size: 14px;
-  font-weight: 700;
 }
 
 .event-badge-row {
@@ -1637,8 +1611,6 @@ label:has(.auth-field-error) .filter-select {
 
 .event-badge.temporary {
   background: #fff4e8;
-  color: #9a5f1f;
-  border-color: #efd1ad;
 }
 
 .meta {
@@ -1745,7 +1717,6 @@ label:has(.auth-field-error) .filter-select {
 
 .cta-instagram {
   background: linear-gradient(135deg, #f58529, #dd2a7b 45%, #8134af 78%, #515bd4);
-  border-color: #a9358e;
 }
 
 .like-form {
@@ -1968,16 +1939,10 @@ label:has(.auth-field-error) .filter-select {
 .review-star {
   border: none;
   background: transparent;
-  color: #cfd9d2;
   font-size: 28px;
   line-height: 1;
   cursor: pointer;
-  padding: 0 2px;
   transition: transform 0.14s ease, color 0.18s ease;
-}
-
-.review-star.active {
-  color: #ffbf3a;
 }
 
 .review-star:hover {
@@ -2079,10 +2044,7 @@ label:has(.auth-field-error) .filter-select {
 
 /* Accessible: Prefers Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  .page-home .km-ambient-spot,
-  .page-home .km-decor-vector,
-  .page-home .animate-on-scroll,
-  .page-home .home-step-lite-card,
+  .page-home :is(.km-ambient-spot, .km-decor-vector, .animate-on-scroll, .home-step-lite-card),
   .custom-leaflet-marker.is-active::after,
   .custom-leaflet-marker.leaflet-popup-open::after {
     animation: none !important;
@@ -2437,16 +2399,12 @@ label:has(.auth-field-error) .filter-select {
 }
 
 .field-check {
-  width: 54px;
-  height: 32px;
   border-radius: var(--radius-pill, 999px);
   background: linear-gradient(180deg, #f7faf7, #eef4ef);
 }
 
 .field-check::before {
   content: "";
-  width: 24px;
-  height: 24px;
   border-radius: 50%;
   transform: translateX(-10px);
   background: #ffffff;
@@ -2880,7 +2838,6 @@ label:has(.auth-field-error) .filter-select {
   }
 
   .site-shell {
-    width: calc(100% - 14px);
     margin-top: 8px;
   }
 
@@ -2889,25 +2846,17 @@ label:has(.auth-field-error) .filter-select {
     grid-template-areas:
       "brand . lang"
       "nav nav nav";
-    gap: 8px;
-    padding: 10px 12px;
-    align-items: center;
   }
 
   .topbar-right {
     grid-area: lang;
     display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    justify-self: end;
     position: static;
     z-index: 3;
-    width: auto;
   }
 
   .auth-switch {
     display: inline-flex;
-    gap: 4px;
   }
 
   .lang-switch {
@@ -3062,15 +3011,6 @@ label:has(.auth-field-error) .filter-select {
   .filters>.range-filter {
     grid-column: 1 / -1;
     padding: 8px;
-  }
-
-  .site-shell {
-    width: calc(100% - 10px);
-  }
-
-  .logo-slot {
-    width: 50px;
-    height: 50px;
   }
 
   .hero-text h1 {
@@ -3388,57 +3328,30 @@ label:has(.auth-field-error) .filter-select {
     align-items: center;
   }
 
-  .auth-switch {
-    flex-wrap: nowrap;
-  }
-
 }
 
 /* Final mobile pass: keep header/search stable on narrow screens. */
 @media (max-width: 760px) {
-  .site-shell {
-    width: calc(100% - 12px);
-  }
 
   .topbar {
-    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "brand lang"
       "nav nav";
     gap: 8px;
-    padding: 9px 10px;
-  }
-
-
-  .logo-slot {
-    width: 48px;
-    height: 48px;
   }
 
   .topbar-right {
     min-width: 0;
-    gap: 4px;
   }
 
   .auth-switch {
     gap: 4px;
-    flex-wrap: nowrap;
   }
 }
 
 @media (max-width: 520px) {
   .topbar {
     gap: 6px;
-    padding: 8px;
-  }
-
-  .logo-slot {
-    width: 42px;
-    height: 42px;
-  }
-
-  .topbar-right {
-    gap: 3px;
   }
 
 
@@ -3448,9 +3361,7 @@ label:has(.auth-field-error) .filter-select {
 
 /* Header compact menus: single account button + compact language dropdown. */
 .topbar {
-  position: relative;
   z-index: 30;
-  overflow: visible;
 }
 
 .topbar-right {
@@ -3479,16 +3390,6 @@ label:has(.auth-field-error) .filter-select {
       "brand"
       "controls"
       "nav";
-    align-items: stretch;
-  }
-
-
-  .topbar-right {
-    grid-area: controls;
-    width: 100%;
-    justify-content: flex-end;
-    justify-self: end;
-    gap: 4px;
   }
 
 
@@ -3533,8 +3434,6 @@ label:has(.auth-field-error) .filter-select {
 
 .user-entry-link {
   position: relative;
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
   width: 44px;
   min-width: 44px;
@@ -3583,7 +3482,6 @@ label:has(.auth-field-error) .filter-select {
 .user-entry-link:hover,
 .user-entry-link:focus-visible {
   transform: translateY(-1px);
-  border-color: #97d1a7;
   box-shadow: 0 7px 16px rgba(43, 112, 68, 0.18);
 }
 
@@ -3663,12 +3561,6 @@ label:has(.auth-field-error) .filter-select {
     min-width: 42px;
   }
 
-  .user-entry-link {
-    width: 42px;
-    min-width: 42px;
-    height: 42px;
-  }
-
 
 }
 
@@ -3682,12 +3574,6 @@ label:has(.auth-field-error) .filter-select {
     width: 40px;
     min-width: 40px;
   }
-
-  .user-entry-link {
-    width: 40px;
-    min-width: 40px;
-    height: 40px;
-  }
 }
 
 /* Final mobile header compaction pass: keep brand and controls on one row,
@@ -3698,10 +3584,8 @@ label:has(.auth-field-error) .filter-select {
     grid-template-areas:
       "brand controls"
       "nav nav";
-    align-items: center;
     row-gap: 8px;
     column-gap: 8px;
-    padding: 8px 10px 10px;
   }
 
 
@@ -3709,10 +3593,7 @@ label:has(.auth-field-error) .filter-select {
     grid-area: controls;
     width: auto;
     min-width: fit-content;
-    justify-self: end;
     justify-content: flex-end;
-    align-items: center;
-    gap: 6px;
   }
 
   .user-entry-link,
@@ -3726,23 +3607,10 @@ label:has(.auth-field-error) .filter-select {
 
 @media (max-width: 520px) {
   .topbar {
-    padding: 8px;
     row-gap: 7px;
   }
 
-  .logo-slot {
-    width: 44px;
-    height: 44px;
-  }
-
-  .topbar-right {
-    gap: 4px;
-  }
-
   .user-entry-link {
-    min-width: 38px;
-    width: 38px;
-    height: 38px;
     padding-inline: 6px;
   }
 
@@ -3809,7 +3677,6 @@ label:has(.auth-field-error) .filter-select {
   }
 
   .user-entry-link {
-    min-height: 40px;
     height: 40px;
   }
 
@@ -3866,25 +3733,13 @@ label:has(.auth-field-error) .filter-select {
 
 
   .topbar-right {
-    gap: 4px;
-    padding: 2px;
-    background: transparent;
     border-color: transparent;
-    box-shadow: none;
   }
 
   .user-entry-link {
     width: 36px;
     min-width: 36px;
     height: 36px;
-    min-height: 36px;
-  }
-
-
-
-  .lang-flag-icon {
-    width: 18px;
-    height: 18px;
   }
 }
 
@@ -4193,8 +4048,7 @@ label:has(.auth-field-error) .filter-select {
     align-items: center !important;
   }
 
-  .topbar-right .auth-switch,
-  .topbar-right .header-menu {
+  .topbar-right :is(.auth-switch, .header-menu) {
     min-width: 0;
     flex: 0 0 auto;
   }
@@ -4862,9 +4716,7 @@ label:has(.auth-field-error) .filter-select {
     margin: 10px 0 18px;
   }
 
-  .mobile-page-hero-actions .btn,
-  .mobile-page-hero-actions .link-btn,
-  .mobile-page-hero-actions .btn-secondary {
+  .mobile-page-hero-actions :is(.btn, .link-btn, .btn-secondary) {
     box-sizing: border-box;
     display: inline-flex;
     width: 100%;
@@ -5187,11 +5039,6 @@ label:has(.auth-field-error) .filter-select {
     row-gap: 0;
   }
 
-  .topbar .logo-slot {
-    width: 48px;
-    height: 48px;
-  }
-
   .topbar .topbar-right {
     grid-area: controls;
     width: auto;
@@ -5206,11 +5053,6 @@ label:has(.auth-field-error) .filter-select {
   .topbar {
     column-gap: 7px;
     padding: 8px 10px;
-  }
-
-  .topbar .logo-slot {
-    width: 40px;
-    height: 40px;
   }
 
 
@@ -5371,8 +5213,7 @@ form[data-review-submission][hidden],
 }
 
 /* Shared Place cards: public offers retain their local group context. */
-:is(.place-card, .new-timeline-grid) .card-matched-offers,
-:is(.place-card, .new-timeline-grid) .card-offer-groups { list-style: none; margin: 0; padding: 0; }
+:is(.place-card, .new-timeline-grid) :is(.card-matched-offers, .card-offer-groups) { list-style: none; margin: 0; padding: 0; }
 :is(.place-card, .new-timeline-grid) .card-matched-offers { display: grid; gap: 12px; margin-block: 12px; }
 :is(.place-card, .new-timeline-grid) .card-offer-groups { display: grid; gap: 6px; margin-top: 4px; }
 :is(.place-card, .new-timeline-grid) .card-offer-groups li { display: flex; flex-wrap: wrap; gap: 4px 8px; }

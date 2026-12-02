@@ -49,8 +49,7 @@
   box-shadow: none;
 }
 
-.page-place_list .filters-catalog .desktop-category-chip,
-.page-place_list .filters-catalog .mobile-category-chip {
+.page-place_list .filters-catalog :is(.desktop-category-chip, .mobile-category-chip) {
   border-color: transparent !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -92,14 +91,8 @@
     gap: 12px !important;
   }
 
-  .page-place_list .catalog-layout .catalog-top-stack {
-    margin-bottom: 0 !important;
-    gap: 8px !important;
-  }
-
   .page-place_list .catalog-layout .results-toolbar {
     margin-bottom: 0 !important;
-    box-shadow: none !important;
   }
 
   /* Preserve contain-fit images: posters must keep all their original text. */

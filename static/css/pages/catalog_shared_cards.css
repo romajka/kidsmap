@@ -11,10 +11,7 @@
 }
 
 :is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-media {
-  aspect-ratio: 1 / 1;
-  height: auto;
   border-radius: var(--radius-lg, 16px);
-  overflow: hidden;
   background: #e8edf0;
 }
 
@@ -195,8 +192,6 @@
 
 :is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn.active {
   background: #f3f9f2;
-  border-color: #cde7c5;
-  color: #1f8a4c;
   box-shadow: 0 4px 12px rgba(31, 138, 76, 0.15);
 }
 
