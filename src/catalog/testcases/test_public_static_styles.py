@@ -106,6 +106,25 @@ class PublicStaticStylesTests(SimpleTestCase):
                     self.assertFalse(f"{selector} {{" in shared, f"{selector} was in the shared stylesheet")
                     self.assertIn(f"{selector} {{", source)
 
+    def test_catalog_filter_layout_is_scoped_to_catalog_bundles(self):
+        catalog_selectors = (".mobile-quick-filter {", ".event-type-option {")
+        shared_selectors = (".desktop-category-chip {", ".mobile-category-chip {", ".active-filter-chip {")
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        for selector in (*catalog_selectors, *shared_selectors):
+            self.assertNotIn(selector, shared)
+        for asset in ("catalog_places.css", "catalog_places_base.css"):
+            with self.subTest(asset=asset):
+                source = Path(finders.find(f"css/pages/{asset}")).read_text(encoding="utf-8")
+                for selector in (*catalog_selectors, *shared_selectors):
+                    self.assertIn(selector, source)
+        for asset in ("catalog_newest.css", "catalog_newest_base.css"):
+            with self.subTest(asset=asset):
+                source = Path(finders.find(f"css/pages/{asset}")).read_text(encoding="utf-8")
+                for selector in shared_selectors:
+                    self.assertIn(selector, source)
+                for selector in catalog_selectors:
+                    self.assertNotIn(selector, source)
+
     def test_registration_fields_are_in_the_auth_form_bundle(self):
         selector = ".register-field-input::placeholder"
         site = Path(finders.find("css/site.css")).read_text(encoding="utf-8")

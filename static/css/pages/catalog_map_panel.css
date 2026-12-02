@@ -77,17 +77,6 @@
   font-weight: 700;
 }
 
-.catalog-map-loading-content {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.catalog-map-loading-content p {
-  margin: 0;
-}
-
 .catalog-map-loading .ui-loader {
   width: 26px;
   height: 26px;
