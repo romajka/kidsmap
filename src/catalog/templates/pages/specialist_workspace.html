@@ -90,7 +90,7 @@
         {% endif %}
         {% if not my_specialist %}
           <div class="sw-new-application">
-            <a href="{% url 'specialist_workspace_proposal' %}"><span class="material-symbols-rounded" aria-hidden="true">add</span>{% if language == 'az' %}Yeni anketə başla{% elif language == 'en' %}Start a new application{% else %}Начать новую анкету{% endif %}</a>
+            <a href="{% url 'specialist_workspace_proposal' %}"><span class="material-symbols-rounded" aria-hidden="true">add</span>{% translate "Начать новую анкету" context "Specialist workspace interface" %}</a>
           </div>
         {% endif %}
         {% if owned_organizations %}<section class="sw-card"><h2>{% trans 'Специалисты организации' %}</h2><ul class="sw-rows">{% for org in owned_organizations %}<li><a href="{% url 'organization_specialists' org.pk %}">{% if language == 'ru' %}{{ org.name_ru|default:org.name_az }}{% elif language == 'en' %}{{ org.name_en|default:org.name_az }}{% else %}{{ org.name_az }}{% endif %}</a></li>{% endfor %}</ul></section>{% endif %}
@@ -103,7 +103,7 @@
           {{ form.non_field_errors }}
           {% include 'pages/includes/specialist_portrait.html' %}
           {% if specialist.status == 'published' %}
-            <p>{% if language == 'az' %}Foto təsdiqdən sonra profildə görünəcək. Yoxlama zamanı profil saytda qalacaq.{% elif language == 'en' %}Your photo will appear after approval. Your profile stays on the site during review.{% else %}Фото появится после одобрения. Профиль останется на сайте во время проверки.{% endif %}</p>
+            <p>{% translate "Фото появится после одобрения. Профиль останется на сайте во время проверки." context "Specialist workspace interface" %}</p>
           {% endif %}
           <div class="sw-actions"><button class="sw-button sw-primary" type="submit">{% trans 'Загрузить фото' %}</button><a class="sw-button" href="{% url 'specialist_workspace_index' %}">{% trans 'Отмена' %}</a></div>
         </form>

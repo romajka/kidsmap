@@ -36061,3 +36061,141 @@ msgstr "Qaralama səhifələri"
 msgctxt "Owner place editing access"
 msgid "Место можно редактировать только в статусе черновика или после отклонения."
 msgstr "Məkan yalnız qaralama və ya rədd edildikdən sonra redaktə oluna bilər."
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+msgctxt "Specialist qualification editor"
+msgid "Выберите JPG, PNG или PDF"
+msgstr "JPG, PNG və ya PDF seçin"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+#, python-format
+msgctxt "Specialist qualification editor"
+msgid "Выберите непустой файл размером до %(per_file_mb)s МБ"
+msgstr "Boş olmayan və %(per_file_mb)s MB həddini aşmayan fayl seçin"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+msgctxt "Specialist qualification editor"
+msgid "Сохраните черновик, затем добавьте этот файл"
+msgstr "Qaralamanı saxlayın, sonra bu faylı əlavə edin"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+#, python-format
+msgctxt "Specialist qualification editor"
+msgid "В заявке может быть до %(document_limit)s документов"
+msgstr "Anketdə ən çox %(document_limit)s sənəd ola bilər"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+msgctxt "Specialist qualification editor"
+msgid "Документов в заявке"
+msgstr "Anketdəki sənədlər"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+msgctxt "Specialist qualification editor"
+msgid "Дипломы и сертификаты"
+msgstr "Diplomlar və sertifikatlar"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+msgctxt "Specialist qualification editor"
+msgid "Добавить документы"
+msgstr "Sənədləri əlavə edin"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+#, python-format
+msgctxt "Specialist qualification editor"
+msgid "JPG, PNG или PDF · до %(per_file_mb)s МБ на файл. До %(document_limit)s документов, до %(per_save_mb)s МБ за одно сохранение."
+msgstr "JPG, PNG və ya PDF · hər fayl %(per_file_mb)s MB-dək. Ən çox %(document_limit)s sənəd, hər saxlamada %(per_save_mb)s MB-dək."
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+msgctxt "Specialist qualification editor"
+msgid "Закройте на копии личные данные, которые хотите скрыть."
+msgstr "Paylaşmaq istəmədiyiniz şəxsi məlumatları faylda örtün."
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+msgctxt "Specialist qualification editor"
+msgid "Чтобы добавить следующий файл, сохраните черновик."
+msgstr "Növbəti faylı əlavə etmək üçün qaralamanı saxlayın."
+
+#: src/catalog/templates/pages/includes/specialist_qualification_editor.html
+msgctxt "Specialist qualification editor"
+msgid "Если вы приложили новые документы, выберите эти файлы повторно. Ранее сохранённые документы остались в черновике."
+msgstr "Yeni sənəd əlavə etmisinizsə, faylı yenidən seçin. Əvvəl saxlanılan sənədlər qaralamada qalır."
+
+#: src/catalog/templates/pages/includes/specialist_qualification_row.html
+msgctxt "Specialist qualification editor"
+msgid "Посмотреть сохранённый документ"
+msgstr "Sənədə bax"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_row.html
+msgctxt "Specialist qualification editor"
+msgid "Файл документа"
+msgstr "Sənədin faylı"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_row.html
+msgctxt "Specialist qualification editor"
+msgid "Тип документа"
+msgstr "Sənədin növü"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_row.html
+msgctxt "Specialist qualification editor"
+msgid "Название документа"
+msgstr "Sənədin adı"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_row.html
+msgctxt "Specialist qualification editor"
+msgid "Показывать в моём профиле"
+msgstr "Profilimdə göstərilsin"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_row.html
+msgctxt "Specialist qualification editor"
+msgid "Появится после подтверждения профиля и проверки документа."
+msgstr "Valideynlər sənədi profiliniz təsdiqləndikdən və sənəd yoxlanıldıqdan sonra görəcəklər."
+
+#: src/catalog/templates/pages/includes/specialist_qualification_row.html
+msgctxt "Specialist qualification editor"
+msgid "Убрать из заявки"
+msgstr "Müraciətdən çıxar"
+
+#: src/catalog/templates/pages/includes/specialist_qualification_row.html
+msgctxt "Specialist qualification editor"
+msgid "Документ"
+msgstr "Sənəd"
+
+#: src/catalog/templates/pages/includes/specialist_review_documents.html
+msgctxt "Specialist document review"
+msgid "Проверка документов"
+msgstr "Sənədlərin yoxlanması"
+
+#: src/catalog/templates/pages/includes/specialist_review_documents.html
+msgctxt "Specialist document review"
+msgid "Виден в профиле"
+msgstr "Profildə görünür"
+
+#: src/catalog/templates/pages/includes/specialist_review_documents.html
+msgctxt "Specialist document review"
+msgid "Специалист разрешил показ. Сейчас документ скрыт."
+msgstr "Mütəxəssis bu sənədi göstərməyi seçib. Hazırda sənəd gizlidir."
+
+#: src/catalog/templates/pages/includes/specialist_review_documents.html
+msgctxt "Specialist document review"
+msgid "Скрыт от родителей"
+msgstr "Valideynlərə göstərilmir"
+
+#: src/catalog/templates/pages/includes/specialist_review_documents.html
+msgctxt "Specialist document review"
+msgid "Документы пока не поступили."
+msgstr "Sənəd göndərilməyib."
+
+#: src/catalog/templates/pages/includes/specialist_review_documents.html
+msgctxt "Specialist document review"
+msgid "Если специалист приложил дипломы или сертификаты, они появятся здесь после подтверждения личности."
+msgstr "Mütəxəssis diplom və ya sertifikat əlavə edibsə, şəxsiyyəti təsdiqləndikdən sonra həmin sənədlər burada görünəcək."
+
+#: src/catalog/templates/pages/specialist_workspace.html
+msgctxt "Specialist workspace interface"
+msgid "Начать новую анкету"
+msgstr "Yeni anketə başla"
+
+#: src/catalog/templates/pages/specialist_workspace.html
+msgctxt "Specialist workspace interface"
+msgid "Фото появится после одобрения. Профиль останется на сайте во время проверки."
+msgstr "Foto təsdiqdən sonra profildə görünəcək. Yoxlama zamanı profil saytda qalacaq."
