@@ -35307,3 +35307,196 @@ msgstr "Телефон берётся из организации"
 msgctxt "Organization branch workspace"
 msgid "Местный телефон или телефон не указан"
 msgstr "Местный телефон или телефон не указан"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Организации"
+msgstr "Организации"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Найдите свою сеть — выберите удобный филиал"
+msgstr "Найдите свою сеть — выберите удобный филиал"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Образовательные центры, творческие студии и спортивные сети. Все опубликованные филиалы организации — на одной странице."
+msgstr "Образовательные центры, творческие студии и спортивные сети. Все опубликованные филиалы организации — на одной странице."
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Название или направление"
+msgstr "Название или направление"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Район / регион"
+msgstr "Район / регион"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Все районы"
+msgstr "Все районы"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Найти"
+msgstr "Найти"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Организаций найдено"
+msgstr "Организаций найдено"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Филиалов"
+msgstr "Филиалов"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Фотографии филиалов"
+msgstr "Фотографии филиалов"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Филиалы пока не добавлены"
+msgstr "Филиалы пока не добавлены"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Об организации и филиалах"
+msgstr "Об организации и филиалах"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Ничего не нашли"
+msgstr "Ничего не нашли"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Попробуйте другое название или выберите другой район."
+msgstr "Попробуйте другое название или выберите другой район."
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Сбросить фильтры"
+msgstr "Сбросить фильтры"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Часть текста показана на азербайджанском."
+msgstr "Часть текста показана на азербайджанском."
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Сеть центров"
+msgstr "Сеть центров"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Единая сеть филиалов"
+msgstr "Единая сеть филиалов"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Один бренд — удобные локации по всему городу"
+msgstr "Один бренд — удобные локации по всему городу"
+
+#: src/catalog/controllers/organization_directory.py
+msgctxt "Organization directory"
+msgid "Смотреть сеть и филиалы"
+msgstr "Смотреть сеть и филиалы"
+
+#: src/catalog/controllers/event_suggest.py
+msgctxt "Event suggestion result"
+msgid "Оставьте телефон или e-mail — иначе мы не сможем ответить."
+msgstr "Оставьте телефон или e-mail — иначе мы не сможем ответить."
+
+#: src/catalog/controllers/event_suggest.py
+msgctxt "Event suggestion result"
+msgid "Спасибо! Заявка отправлена. Мы свяжемся с вами в ближайшее время."
+msgstr "Спасибо! Заявка отправлена. Мы свяжемся с вами в ближайшее время."
+
+#: src/catalog/controllers/event_suggest.py
+msgctxt "Event suggestion result"
+msgid "Слишком много заявок с этого адреса. Попробуйте позже или напишите нам в WhatsApp."
+msgstr "Слишком много заявок с этого адреса. Попробуйте позже или напишите нам в WhatsApp."
+
+#: src/catalog/controllers/event_suggest.py
+msgctxt "Event suggestion result"
+msgid "Не удалось отправить письмо. Напишите нам в WhatsApp или на e-mail — мы ответим."
+msgstr "Не удалось отправить письмо. Напишите нам в WhatsApp или на e-mail — мы ответим."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change result"
+msgid "Код отправлен на новый email. До подтверждения действует прежний адрес."
+msgstr "Код отправлен на новый email. До подтверждения действует прежний адрес."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change result"
+msgid "Email изменён и подтверждён."
+msgstr "Email изменён и подтверждён."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change result"
+msgid "Смена email отменена."
+msgstr "Смена email отменена."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change result"
+msgid "Введите действующий шестизначный код из письма."
+msgstr "Введите действующий шестизначный код из письма."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change result"
+msgid "Срок действия кода истёк. Запросите новый код."
+msgstr "Срок действия кода истёк. Запросите новый код."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change result"
+msgid "Попытки закончились. Запросите новый код."
+msgstr "Попытки закончились. Запросите новый код."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change result"
+msgid "Запрос изменился или уже обработан. Начните смену email заново."
+msgstr "Запрос изменился или уже обработан. Начните смену email заново."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change result"
+msgid "Этот email уже используется. Укажите другой адрес."
+msgstr "Этот email уже используется. Укажите другой адрес."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change result"
+msgid "Укажите корректный email."
+msgstr "Укажите корректный email."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change result"
+msgid "Не удалось отправить код. Адрес не изменён. Попробуйте позже."
+msgstr "Не удалось отправить код. Адрес не изменён. Попробуйте позже."
+
+#: src/catalog/services/email_change.py
+#, python-format
+msgctxt "Account email change result"
+msgid "Повторная отправка доступна через %(seconds)s сек."
+msgstr "Повторная отправка доступна через %(seconds)s сек."
+
+#: src/catalog/services/email_change.py
+msgctxt "Account email change email"
+msgid "KidsMap: подтверждение смены email"
+msgstr "KidsMap: подтверждение смены email"
+
+#: src/catalog/services/email_change.py
+#, python-format
+msgctxt "Account email change email"
+msgid "Код смены email: %(code)s\nДействует 10 минут. Если вы не запрашивали смену, проигнорируйте письмо."
+msgstr "Код смены email: %(code)s\nДействует 10 минут. Если вы не запрашивали смену, проигнорируйте письмо."
+
+#: src/catalog/services/email_change.py
+#, python-format
+msgctxt "Account email change email"
+msgid "Код смены email: %(code)s\nДействует 10 минут."
+msgstr "Код смены email: %(code)s\nДействует 10 минут."

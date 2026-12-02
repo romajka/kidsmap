@@ -1,22 +1,48 @@
 """Public directory: only approved networks and current published affiliations."""
 from urllib.parse import urlencode
+
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
 from django.shortcuts import render
+from django.utils.translation import override, pgettext
 from django.views.decorators.http import require_safe
+
 from catalog.models import Organization, Place
 from catalog.services.content_quality import published_place_queryset
 from catalog.services.locations import get_all_districts_flat_choices
+from catalog.services.organization_state import social_links
 from catalog.services.public_presentation import language_code, public_url, translated
 from catalog.services.responsive_images import responsive_image
-from catalog.services.organization_state import social_links
 
 
-COPY = {
-    'ru': dict(title='Организации', intro='Найдите свою сеть — выберите удобный филиал', description='Образовательные центры, творческие студии и спортивные сети. Все опубликованные филиалы организации — на одной странице.', search='Название или направление', district='Район / регион', all='Все районы', submit='Найти', results='Организаций найдено', branches='Филиалов', photos='Фотографии филиалов', empty_branches='Филиалы пока не добавлены', open='Об организации и филиалах', empty='Ничего не нашли', empty_text='Попробуйте другое название или выберите другой район.', reset='Сбросить фильтры', fallback='Часть текста показана на азербайджанском.', network_tag='Сеть центров', network_banner_title='Единая сеть филиалов', network_banner_sub='Один бренд — удобные локации по всему городу', view_network='Смотреть сеть и филиалы'),
-    'az': dict(title='Təşkilatlar', intro='Uyğun şəbəkəni tapın — rahat filial seçin', description='Təhsil mərkəzləri, yaradıcılıq studiyaları və idman şəbəkələri. Təşkilatın bütün dərc edilmiş filialları bir səhifədə.', search='Ad və ya istiqamət', district='Rayon / region', all='Bütün rayonlar', submit='Axtar', results='Tapılan təşkilatlar', branches='Filiallar', photos='Filialların fotoları', empty_branches='Filiallar hələ əlavə edilməyib', open='Təşkilat və filiallar haqqında', empty='Nəticə tapılmadı', empty_text='Başqa ad və ya rayon seçməyə çalışın.', reset='Filtrləri sıfırla', fallback='Mətnin bir hissəsi azərbaycanca göstərilir.', network_tag='Mərkəzlər şəbəkəsi', network_banner_title='Vahid filial şəbəkəsi', network_banner_sub='Bir brend — şəhər boyu rahat məkanlar', view_network='Şəbəkəyə və filiallara bax'),
-    'en': dict(title='Organizations', intro='Find your network — choose a nearby branch', description='Education centers, creative studios and sports networks. Explore every published branch of an organization in one place.', search='Name or activity', district='District / region', all='All districts', submit='Search', results='Organizations found', branches='Branches', photos='Branch photos', empty_branches='No branches added yet', open='Organization and branches', empty='No organizations found', empty_text='Try another name or choose a different district.', reset='Reset filters', fallback='Some text is shown in Azerbaijani.', network_tag='Network of centers', network_banner_title='Unified branch network', network_banner_sub='One brand — convenient locations across the city', view_network='View network and branches'),
-}
+def _directory_copy(language):
+    with override(language):
+        return {
+            "title": pgettext("Organization directory", "Организации"),
+            "intro": pgettext("Organization directory", "Найдите свою сеть — выберите удобный филиал"),
+            "description": pgettext(
+                "Organization directory",
+                "Образовательные центры, творческие студии и спортивные сети. "
+                "Все опубликованные филиалы организации — на одной странице.",
+            ),
+            "search": pgettext("Organization directory", "Название или направление"),
+            "district": pgettext("Organization directory", "Район / регион"),
+            "all": pgettext("Organization directory", "Все районы"),
+            "submit": pgettext("Organization directory", "Найти"),
+            "results": pgettext("Organization directory", "Организаций найдено"),
+            "branches": pgettext("Organization directory", "Филиалов"),
+            "photos": pgettext("Organization directory", "Фотографии филиалов"),
+            "empty_branches": pgettext("Organization directory", "Филиалы пока не добавлены"),
+            "open": pgettext("Organization directory", "Об организации и филиалах"),
+            "empty": pgettext("Organization directory", "Ничего не нашли"),
+            "empty_text": pgettext("Organization directory", "Попробуйте другое название или выберите другой район."),
+            "reset": pgettext("Organization directory", "Сбросить фильтры"),
+            "fallback": pgettext("Organization directory", "Часть текста показана на азербайджанском."),
+            "network_tag": pgettext("Organization directory", "Сеть центров"),
+            "network_banner_title": pgettext("Organization directory", "Единая сеть филиалов"),
+            "network_banner_sub": pgettext("Organization directory", "Один бренд — удобные локации по всему городу"),
+            "view_network": pgettext("Organization directory", "Смотреть сеть и филиалы"),
+        }
 
 
 def confirmed_branches():
@@ -34,7 +60,7 @@ def organization_list(request):
     from catalog.services.features import require_organizations_section_enabled
     require_organizations_section_enabled()
     lang = language_code(getattr(request, 'LANGUAGE_CODE', 'az'))
-    text = COPY[lang]
+    text = _directory_copy(lang)
     query = request.GET.get('q', '').strip()[:200]
     district = request.GET.get('district', '').strip()[:100]
     districts = get_all_districts_flat_choices(lang)

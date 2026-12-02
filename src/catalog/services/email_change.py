@@ -1,10 +1,10 @@
 """Actor-bound staged mailbox change, separate from registration/login OTPs."""
-from dataclasses import dataclass
-from datetime import timedelta
-from math import ceil
 import re
 import secrets
 import uuid
+from dataclasses import dataclass
+from datetime import timedelta
+from math import ceil
 
 from allauth.account.models import EmailAddress
 from django.conf import settings
@@ -15,42 +15,40 @@ from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.utils import timezone
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override, pgettext, pgettext_lazy
 
 from catalog.models import PendingEmailChange, UserEmailVerification
 from catalog.services.email_identity import normalize_email
 
-
-COPY = {
-    'sent': ('Код отправлен на новый email. До подтверждения действует прежний адрес.',
-             'Kod yeni e-poçta göndərildi. Təsdiqədək əvvəlki ünvan qüvvədədir.',
-             'A code was sent to the new email. Your previous address stays active until confirmation.'),
-    'confirmed': ('Email изменён и подтверждён.', 'E-poçt dəyişdirildi və təsdiqləndi.', 'Email changed and verified.'),
-    'cancelled': ('Смена email отменена.', 'E-poçt dəyişikliyi ləğv edildi.', 'Email change cancelled.'),
-    'invalid': ('Введите действующий шестизначный код из письма.', 'Məktubdakı etibarlı altırəqəmli kodu daxil edin.',
-                'Enter the valid six-digit code from the email.'),
-    'expired': ('Срок действия кода истёк. Запросите новый код.', 'Kodun vaxtı bitib. Yeni kod istəyin.',
-                'The code expired. Request a new code.'),
-    'attempts': ('Попытки закончились. Запросите новый код.', 'Cəhdlər bitib. Yeni kod istəyin.',
-                 'No attempts left. Request a new code.'),
-    'unavailable': ('Запрос изменился или уже обработан. Начните смену email заново.',
-                    'Sorğu dəyişib və ya artıq tamamlanıb. E-poçt dəyişikliyini yenidən başladın.',
-                    'The request changed or was already handled. Start the email change again.'),
-    'duplicate': ('Этот email уже используется. Укажите другой адрес.', 'Bu e-poçt artıq istifadə olunur. Başqa ünvan daxil edin.',
-                  'This email is already in use. Enter another address.'),
-    'email': ('Укажите корректный email.', 'Düzgün e-poçt daxil edin.', 'Enter a valid email.'),
-    'mail': ('Не удалось отправить код. Адрес не изменён. Попробуйте позже.',
-             'Kodu göndərmək alınmadı. Ünvan dəyişməyib. Sonra yenidən cəhd edin.',
-             'The code could not be sent. Your address has not changed. Try again later.'),
-    'cooldown': ('Повторная отправка доступна через %(seconds)s сек.',
-                 'Kodu %(seconds)s saniyədən sonra yenidən göndərmək olar.',
-                 'You can send another code in %(seconds)s seconds.'),
+EMAIL_CHANGE_MESSAGES = {
+    "sent": pgettext_lazy(
+        "Account email change result", "Код отправлен на новый email. До подтверждения действует прежний адрес.",
+    ),
+    "confirmed": pgettext_lazy("Account email change result", "Email изменён и подтверждён."),
+    "cancelled": pgettext_lazy("Account email change result", "Смена email отменена."),
+    "invalid": pgettext_lazy("Account email change result", "Введите действующий шестизначный код из письма."),
+    "expired": pgettext_lazy("Account email change result", "Срок действия кода истёк. Запросите новый код."),
+    "attempts": pgettext_lazy("Account email change result", "Попытки закончились. Запросите новый код."),
+    "unavailable": pgettext_lazy(
+        "Account email change result", "Запрос изменился или уже обработан. Начните смену email заново.",
+    ),
+    "duplicate": pgettext_lazy("Account email change result", "Этот email уже используется. Укажите другой адрес."),
+    "email": pgettext_lazy("Account email change result", "Укажите корректный email."),
+    "mail": pgettext_lazy(
+        "Account email change result", "Не удалось отправить код. Адрес не изменён. Попробуйте позже.",
+    ),
+    "cooldown": pgettext_lazy("Account email change result", "Повторная отправка доступна через %(seconds)s сек."),
 }
 
 
+def _email_language():
+    return (get_language() or "az").split("-")[0]
+
+
 def copy(key, **values):
-    language = (get_language() or 'az').split('-')[0]
-    return COPY[key][{'ru': 0, 'az': 1, 'en': 2}.get(language, 1)] % values
+    language = _email_language()
+    with override(language if language in ("az", "en", "ru") else "az"):
+        return str(EMAIL_CHANGE_MESSAGES[key]) % values
 
 
 class EmailChangeError(ValidationError):
@@ -97,20 +95,28 @@ def _clear(pending):
     pending.save(update_fields=['code_hash', 'expires_at', 'attempts_left', 'source_email', 'email', 'updated_at'])
 
 
+def _challenge_message(code):
+    language = _email_language()
+    with override(language if language in ("az", "en", "ru") else "az"):
+        subject = pgettext("Account email change email", "KidsMap: подтверждение смены email")
+        if language in ("az", "en", "ru"):
+            body = pgettext(
+                "Account email change email",
+                "Код смены email: %(code)s\n"
+                "Действует 10 минут. Если вы не запрашивали смену, проигнорируйте письмо.",
+            )
+        else:
+            body = pgettext("Account email change email", "Код смены email: %(code)s\nДействует 10 минут.")
+    return subject, body % {"code": code}
+
+
 def _send_challenge(actor, email, pending, now):
     _cooldown(pending, now)
     _destination_available(actor, email)
     code = f'{secrets.randbelow(1_000_000):06d}'
     try:
-        sent = send_mail(
-            {'ru': 'KidsMap: подтверждение смены email', 'az': 'KidsMap: e-poçt dəyişikliyinin təsdiqi',
-             'en': 'KidsMap: confirm email change'}.get((get_language() or 'az').split('-')[0], 'KidsMap: e-poçt dəyişikliyinin təsdiqi'),
-            {'ru': 'Код смены email: %(code)s\nДействует 10 минут. Если вы не запрашивали смену, проигнорируйте письмо.',
-             'az': 'E-poçt dəyişikliyi kodu: %(code)s\n10 dəqiqə qüvvədədir. Sorğu göndərməmisinizsə, məktubu nəzərə almayın.',
-             'en': 'Email change code: %(code)s\nValid for 10 minutes. If you did not request this change, ignore this email.'}
-            .get((get_language() or 'az').split('-')[0], 'E-poçt dəyişikliyi kodu: %(code)s\n10 dəqiqə qüvvədədir.') % {'code': code},
-            settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False,
-        )
+        subject, body = _challenge_message(code)
+        sent = send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [email], fail_silently=False)
         if sent != 1:
             raise OSError('mail_not_sent')
     except Exception:
