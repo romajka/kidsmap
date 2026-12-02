@@ -47,13 +47,16 @@ SPECIALIST_PROFILE_STYLES = (
 ACCOUNT_PAGE_FRAME = "pages/account_page_frame.css"
 ACCOUNT_PROFILE_COMMON = "pages/account_profile_common.css"
 ACCOUNT_PROFILE_DETAILS = "pages/account_profile_details.css"
+PUBLIC_THEME_STYLES = ("tokens.css", "components/icons.css")
 
 
 class PublicStyleFinder(PublicBundleFinder):
     source_dir = "css"
     separator = b"\n"
     bundles = {
-        "css/public_theme.css": ("tokens.css", "components/icons.css"),
+        "css/public_theme.css": (*PUBLIC_THEME_STYLES, "icon_font.css"),
+        "css/public_theme_home.css": (*PUBLIC_THEME_STYLES, "icon_font_home.css"),
+        "css/public_theme_subset.css": (*PUBLIC_THEME_STYLES, "icon_font_subset.css"),
         "css/public_motion.css": ("motion.css", "components/motion_budget.css"),
         "css/components/auth_forms_bundle.css": (
             "components/auth_entry_fields.css", "pages/auth_layout.css", "components/auth_forms.css",

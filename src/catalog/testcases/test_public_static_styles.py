@@ -28,7 +28,18 @@ class PublicStaticStylesTests(SimpleTestCase):
 
     def test_public_base_bundles_keep_the_stylesheet_order(self):
         for bundle, styles in (
-            ("css/public_theme.css", ("css/tokens.css", "css/components/icons.css")),
+            (
+                "css/public_theme.css",
+                ("css/tokens.css", "css/components/icons.css", "css/icon_font.css"),
+            ),
+            (
+                "css/public_theme_home.css",
+                ("css/tokens.css", "css/components/icons.css", "css/icon_font_home.css"),
+            ),
+            (
+                "css/public_theme_subset.css",
+                ("css/tokens.css", "css/components/icons.css", "css/icon_font_subset.css"),
+            ),
             ("css/public_motion.css", ("css/motion.css", "css/components/motion_budget.css")),
             (
                 "css/pages/catalog_places.css",
@@ -69,6 +80,17 @@ class PublicStaticStylesTests(SimpleTestCase):
             with self.subTest(bundle=bundle):
                 expected = b"".join(Path(finders.find(name)).read_bytes() + b"\n" for name in styles)
                 self.assertEqual(Path(finders.find(bundle)).read_bytes(), expected)
+
+    def test_icon_font_bundles_use_their_own_font_and_suppress_fallback_text(self):
+        for bundle, font in (
+            ("public_theme.css", "MaterialSymbolsRounded.woff2"),
+            ("public_theme_home.css", "MaterialSymbolsRounded-Home.woff2"),
+            ("public_theme_subset.css", "MaterialSymbolsRounded-Public.woff2"),
+        ):
+            with self.subTest(bundle=bundle):
+                source = Path(finders.find(f"css/{bundle}")).read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r"\.\./fonts/(MaterialSymbolsRounded[^\"]*\.woff2)", source), [font])
+                self.assertIn("html:not(.km-icons-ready) .material-symbols-rounded", source)
 
     def test_catalog_chooser_styles_load_separately_from_map_pins(self):
         catalog = Path(finders.find("css/pages/catalog_map.css")).read_text(encoding="utf-8")

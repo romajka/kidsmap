@@ -2,7 +2,7 @@
 {% load i18n static l10n catalog_i18n public_breadcrumbs catalog_pagination %}
 
 {% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_controls_ranges_bundle.css' %}">{% endblock %}
-{% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded-Public.woff2' %}{% endblock %}
+{% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded-Public.woff2" stylesheet="css/public_theme_subset.css" only %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 

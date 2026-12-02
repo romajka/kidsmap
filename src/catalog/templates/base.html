@@ -58,43 +58,9 @@
     {% include "includes/yandex_metrica.html" %}
     {% if google_analytics_enabled and not site_preview %}
       <script async src="https://www.googletagmanager.com/gtag/js?id={{ google_analytics_measurement_id|urlencode }}"></script>
-      <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag("js", new Date());
-        gtag("config", "{{ google_analytics_measurement_id|escapejs }}");
-      </script>
     {% endif %}
-    <link rel="stylesheet" href="{% static 'css/public_theme.css' %}" />
-    <style>
-      @font-face {
-        font-family: "Material Symbols Rounded";
-        src: url("{% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded.woff2' %}{% endblock %}") format("woff2");
-        font-style: normal;
-        font-weight: 100 700;
-        font-display: swap;
-      }
-      /* Icon-font glyphs are ligature words ("tune", "login"…). Until the font is ready,
-         keep them invisible and one icon wide, so the words never flash or push the layout. */
-      html:not(.km-icons-ready) .material-symbols-rounded,
-      html:not(.km-icons-ready) .material-symbols-outlined {
-        color: transparent !important;
-        max-width: 1em !important;
-        overflow: hidden !important;
-      }
-    </style>
-    <script>
-      (function (d) {
-        var h = d.documentElement, done = false;
-        function ready() { if (!done) { done = true; h.classList.add("km-icons-ready"); } }
-        if (!d.fonts || !d.fonts.load) { ready(); return; }
-        d.fonts.load('24px "Material Symbols Rounded"', "home").then(function (list) {
-          if (list && list.length) ready();
-        }, ready);
-        // Never keep icons hidden forever if the font fails.
-        window.setTimeout(ready, 12000);
-      })(document);
-    </script>
+    {% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded.woff2" stylesheet="css/public_theme.css" only %}{% endblock %}
+    <script defer src="{% static 'js/public_head.js' %}"{% if google_analytics_enabled and not site_preview %} data-measurement-id="{{ google_analytics_measurement_id }}"{% endif %}></script>
     <link rel="stylesheet" href="{% static 'css/components/auth_navigation.css' %}" />
     <link rel="preload" href="{% static 'fonts/chiron/ChironGoRoundTC-PublicSubset.woff2' %}" as="font" type="font/woff2" crossorigin>
     {% block owner_tariff_styles %}{% endblock %}
@@ -221,60 +187,6 @@
     {% if queued_analytics_events %}
       {{ queued_analytics_events|json_script:"kidsmap-queued-analytics-events" }}
     {% endif %}
-    {% if analytics_events or queued_analytics_events %}
-      <script>
-        document.addEventListener("DOMContentLoaded", function () {
-          if (typeof window.kidsMapEmitAnalyticsEvent !== "function") return;
-
-          ["kidsmap-analytics-events", "kidsmap-queued-analytics-events"].forEach(function (elementId) {
-            const payload = document.getElementById(elementId);
-            if (!payload) return;
-
-            let events = [];
-            try {
-              events = JSON.parse(payload.textContent || "[]");
-            } catch (err) {
-              events = [];
-            }
-
-            events.forEach(function (eventItem) {
-              window.kidsMapEmitAnalyticsEvent(eventItem);
-            });
-          });
-        }, {once: true});
-      </script>
-    {% endif %}
-    <script>
-      (function () {
-        function mountLoadingState(button) {
-          if (!button || button.classList.contains("is-loading")) return;
-          const text = (button.dataset.loadingLabel || button.textContent || "").trim();
-          button.dataset.loadingLabel = text;
-          button.innerHTML =
-            '<span class="ui-loader" aria-hidden="true"></span>' +
-            '<span class="btn-loading-text">' + text + "</span>";
-          button.classList.add("is-loading");
-          button.setAttribute("aria-busy", "true");
-          button.disabled = true;
-        }
-
-        document.addEventListener("submit", function (event) {
-          const form = event.target;
-          if (!(form instanceof HTMLFormElement) || !form.matches("[data-loading-form]")) return;
-          if (event.defaultPrevented) return;
-
-          const submitter =
-            event.submitter ||
-            form.querySelector("[data-loading-button]") ||
-            form.querySelector('button[type="submit"], input[type="submit"]');
-          if (!submitter || submitter.hasAttribute("data-no-loading")) return;
-
-          window.requestAnimationFrame(function () {
-            mountLoadingState(submitter);
-          });
-        });
-      })();
-    </script>
     {% comment "Chat temporarily disabled at owner's request; retain embed for possible reactivation." %}
     {% if CURRENT_LANGUAGE == "az" %}
       {# Azerbaijani Tawk.to widget. Add the RU and EN widget IDs here once created. #}

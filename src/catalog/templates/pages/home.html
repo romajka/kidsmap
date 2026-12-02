@@ -27,7 +27,7 @@
 <script type="application/ld+json">{{ home_featured_schema_json|safe }}</script>
 {% endif %}
 {% endblock %}
-{% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded-Home.woff2' %}{% endblock %}
+{% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded-Home.woff2" stylesheet="css/public_theme_home.css" only %}{% endblock %}
 {% block image_preload %}
 {% with photo=hero_gallery_photos.0 %}
 {% if photo %}

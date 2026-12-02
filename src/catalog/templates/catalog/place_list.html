@@ -28,7 +28,7 @@
   {% endif %}
 {% endblock %}
 {% block catalog_search_styles %}{% if not is_new_page %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_search_suggestions.css' %}"></template>{% endif %}{% endblock %}
-{% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded-Public.woff2' %}{% endblock %}
+{% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded-Public.woff2" stylesheet="css/public_theme_subset.css" only %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}

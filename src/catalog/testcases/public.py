@@ -1060,7 +1060,7 @@ class TestPublicPagesSmoke(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "https://www.googletagmanager.com/gtag/js?id=G-TEST123")
-        self.assertContains(response, 'gtag("config", "G\\u002DTEST123")')
+        self.assertContains(response, 'data-measurement-id="G-TEST123"', html=False)
 
     def test_home_without_photo_stack_skips_gallery_assets(self):
         SiteGalleryImage.objects.filter(placement=SiteGalleryImage.PLACEMENT_HOME_HERO).delete()

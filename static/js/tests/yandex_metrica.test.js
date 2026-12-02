@@ -77,7 +77,7 @@ test("third-party tracker failure does not break contact actions", () => {
 
 test("the actual shared emitter forwards once even when gtag is absent", () => {
   const source = fs.readFileSync(path.join(__dirname, "../public_actions.js"), "utf8");
-  const emitter = source.match(/function emitAnalyticsEvent\(eventItem\) \{[\s\S]*?\n          \}/)[0];
+  const emitter = source.match(/function emitAnalyticsEvent\(eventItem\) \{[\s\S]*?\n\s*\}(?=\n\n\s*window\.kidsMapEmitAnalyticsEvent)/)[0];
   const f = fixture(); f.run();
   const context = vm.createContext({ window: f.window, sendGoogleAnalyticsEvent: () => {} });
   vm.runInContext(emitter + '; emitAnalyticsEvent({name:"phone_click",params:{email:"private"}});', context);
