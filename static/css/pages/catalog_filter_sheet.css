@@ -1,3 +1,87 @@
+/* Mobile filter controls, loaded on intent. The base styles handle opening and closing the sheet. */
+@media (max-width: 760px) {
+
+  .page-place_list .catalog-layout .filters-catalog>label.filter-district,
+  .page-place_list .catalog-layout .filters-catalog>label.filter-metro {
+    gap: 10px;
+  }
+
+  .page-place_list .catalog-layout .filters-catalog .filter-mobile-tools {
+    display: grid;
+    gap: 8px;
+  }
+
+  .page-place_list .mobile-filters-head h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 520px) {
+
+  .page-place_list .catalog-layout .filters-catalog .icon-search.icon-only-btn {
+    width: 46px;
+    min-width: 46px;
+    min-height: 46px;
+  }
+
+  .page-place_list .catalog-layout .filters-catalog .icon-search.icon-only-btn::before {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+}
+@media (max-width: 760px) {
+
+  .page-place_list .catalog-layout .filters-catalog .icon-search.icon-only-btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    gap: 8px;
+    border-radius: var(--radius-lg, 16px);
+    padding: 0 18px;
+  }
+
+  .page-place_list .catalog-layout .filters-catalog .filter-submit-label {
+    display: inline;
+    line-height: 1;
+  }
+}
+@media (max-width: 820px) {
+
+  .page-place_list .mobile-filters-head h2 {
+    margin: 0;
+    color: #1f2933;
+    font-size: 20px;
+    line-height: 1.1;
+  }
+
+  .page-place_list .catalog-layout .filters-catalog .field,
+  .page-place_list .catalog-layout .filters-catalog .filter-select {
+    min-height: 50px;
+    border-radius: var(--radius-lg, 16px);
+    border-color: #d5eadc;
+    background: #fcfffd;
+    font-weight: 750;
+  }
+
+  .page-place_list .catalog-layout .filters-catalog>.filter-category>.filter-select {
+    display: none;
+  }
+
+  .page-place_list .catalog-layout .filters-catalog .icon-search.icon-only-btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    border-radius: var(--radius-lg, 16px);
+  }
+}
+@media (max-width: 760px) {
+
+  .page-place_list .mobile-filters-head h2::after {
+    content: "";
+  }
+}
 /* ============ Phone filters: compact bottom sheet ============ */
 @media (max-width: 760px) {
   body.page-place_list .filters-catalog:not(#kmc-a):not(#kmc-b) {

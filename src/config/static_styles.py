@@ -51,7 +51,9 @@ class PublicStyleFinder(PublicBundleFinder):
     bundles = {
         "css/public_theme.css": ("tokens.css", "components/icons.css"),
         "css/public_motion.css": ("motion.css", "components/motion_budget.css"),
-        "css/components/auth_forms_bundle.css": ("pages/auth_layout.css", "components/auth_forms.css"),
+        "css/components/auth_forms_bundle.css": (
+            "components/auth_entry_fields.css", "pages/auth_layout.css", "components/auth_forms.css",
+        ),
         "css/pages/auth_verify_bundle.css": ("pages/auth_layout.css", "pages/verify_email.css"),
         "css/components/km_controls.css": (FILTER_MENU_STYLES, *FILTER_CONTROL_STYLES),
         "css/components/km_controls_ranges_bundle.css": (

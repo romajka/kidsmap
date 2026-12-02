@@ -40,8 +40,7 @@
 }
 
 .page-place_list .catalog-layout .filters-catalog > label,
-.page-place_list .catalog-layout .filters-catalog > .range-filter,
-.page-place_list .catalog-layout .filters-catalog .filter-price-section {
+.page-place_list .catalog-layout .filters-catalog > .range-filter {
   padding: 14px 0;
   border: 0;
   border-bottom: 1px solid var(--tint-line-200);
@@ -80,8 +79,7 @@
   }
 
   .page-place_list .catalog-faq-hero .faq-hero-badge,
-  .page-place_list .hero.catalog-faq-hero .hero-intro-text,
-  .page-place_list .catalog-faq-hero .catalog-hero-tags {
+  .page-place_list .hero.catalog-faq-hero .hero-intro-text {
     display: none !important;
   }
 

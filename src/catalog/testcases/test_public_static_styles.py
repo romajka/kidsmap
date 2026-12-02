@@ -71,6 +71,23 @@ class PublicStaticStylesTests(SimpleTestCase):
                 expected = b"".join(Path(finders.find(name)).read_bytes() + b"\n" for name in styles)
                 self.assertEqual(Path(finders.find(bundle)).read_bytes(), expected)
 
+    def test_hidden_mobile_filter_details_are_in_the_filter_sheet(self):
+        selector = ".page-place_list .mobile-filters-head h2::after"
+        sheet = Path(finders.find("css/pages/catalog_filter_sheet.css")).read_text(encoding="utf-8")
+        self.assertIn(selector, sheet)
+        for bundle in ("catalog_places.css", "catalog_places_base.css"):
+            initial = Path(finders.find(f"css/pages/{bundle}")).read_text(encoding="utf-8")
+            self.assertNotIn(selector, initial)
+            self.assertIn(".page-place_list .mobile-filters-backdrop[hidden]", initial)
+
+    def test_registration_fields_are_in_the_auth_form_bundle(self):
+        selector = ".register-field-input::placeholder"
+        site = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        forms = Path(finders.find("css/components/auth_forms_bundle.css")).read_text(encoding="utf-8")
+        self.assertNotIn(selector, site)
+        self.assertIn(selector, forms)
+        self.assertIn(".auth-field-error::before", site)
+
     def test_collectstatic_minifies_public_css_before_hashing(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
