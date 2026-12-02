@@ -746,20 +746,12 @@ def account_login(request):
             request.session.set_expiry(int(getattr(settings, "SESSION_COOKIE_AGE", 1209600)))
         else:
             request.session.set_expiry(0)
-        if language == "az":
-            messages.success(request, "Hesabınıza daxil oldunuz.")
-        elif language == "en":
-            messages.success(request, "You are now signed in.")
-        else:
-            messages.success(request, _("Вы вошли в аккаунт."))
+        with override(language if language in ("az", "ru", "en") else "ru"):
+            messages.success(request, pgettext("Public login page", "Вы вошли в аккаунт."))
         return redirect(_resolve_safe_next_url(request, reverse("account_profile")))
 
-    if language == "az":
-        meta_description = "KidsMap hesabınıza daxil olun."
-    elif language == "en":
-        meta_description = "Sign in to your KidsMap account."
-    else:
-        meta_description = _("Вход в аккаунт KidsMap.")
+    with override(language if language in ("az", "ru", "en") else "ru"):
+        meta_description = pgettext("Public login page", "Вход в аккаунт KidsMap.")
 
     return render(
         request,

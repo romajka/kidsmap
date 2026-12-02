@@ -7,9 +7,22 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils.translation import override
+
+from catalog.forms import RegistrationForm
 
 
 class RegistrationConsentTests(TestCase):
+    def test_registration_password_error_follows_each_forms_language(self):
+        expected = (
+            ("az", "Şifrələr eyni deyil. Hər iki xanada eyni şifrəni yazın."),
+            ("en", "Passwords do not match. Enter the same password in both fields."),
+            ("ru", "Пароли не совпадают. Введите одинаковый пароль в обоих полях."),
+        )
+        for language, message in expected:
+            with self.subTest(language=language), override(language):
+                self.assertEqual(str(RegistrationForm().error_messages["password_mismatch"]), message)
+
     def signup(self, **extra):
         data = {
             "first_name": "Leyla", "last_name": "Aliyeva",

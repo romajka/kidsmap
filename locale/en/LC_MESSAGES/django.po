@@ -39337,3 +39337,257 @@ msgctxt "Specialist subject validation"
 msgid ""
 "Выберите хотя бы один предмет для репетитора или подготовки к экзаменам."
 msgstr "Choose at least one subject for tutoring or exam preparation."
+
+#: src/catalog/forms.py
+msgctxt "Registration placeholder"
+msgid "напр. Айнур"
+msgstr "e.g. Aynur"
+
+#: src/catalog/forms.py
+msgctxt "Registration placeholder"
+msgid "напр. Мамедова"
+msgstr "e.g. Mammadova"
+
+#: src/catalog/forms.py
+msgctxt "Registration placeholder"
+msgid "name@mail.ru"
+msgstr "name@mail.com"
+
+#: src/catalog/forms.py
+msgctxt "Registration placeholder"
+msgid "Минимум 8 символов"
+msgstr "At least 8 characters"
+
+#: src/catalog/forms.py
+msgctxt "Registration placeholder"
+msgid "Повторите пароль"
+msgstr "Repeat the password"
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration field"
+msgid "Имя"
+msgstr "First name"
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration field"
+msgid "Фамилия"
+msgstr "Last name"
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration field"
+msgid "Email"
+msgstr "Email"
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration field"
+msgid "Телефон"
+msgstr "Phone"
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration field"
+msgid "Пароль"
+msgstr "Password"
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration field"
+msgid "Повторите пароль"
+msgstr "Repeat password"
+
+#: src/catalog/forms.py
+msgctxt "Public login form"
+msgid "Email"
+msgstr "Email"
+
+#: src/catalog/forms.py
+msgctxt "Public login form"
+msgid "Введите email"
+msgstr "Enter your email address"
+
+#: src/catalog/forms.py
+msgctxt "Public login form"
+msgid "Укажите email."
+msgstr "Enter your email."
+
+#: src/catalog/forms.py
+msgctxt "Public login form"
+msgid "Введите пароль"
+msgstr "Enter your password"
+
+#: src/catalog/forms.py
+msgctxt "Public login form"
+msgid ""
+"Email не подтвержден. Подтвердите email кодом из письма, затем повторите "
+"вход."
+msgstr "This account has not been verified yet. Check your email."
+
+#: src/catalog/forms.py
+msgctxt "Public login form"
+msgid "Пароль"
+msgstr "Password"
+
+#: src/catalog/forms.py
+msgctxt "Public login form"
+msgid "Укажите пароль."
+msgstr "Enter your password."
+
+#: src/catalog/forms.py
+msgctxt "Public login form"
+msgid "Запомнить меня"
+msgstr "Remember me"
+
+#: src/catalog/forms.py
+msgctxt "Public login form"
+msgid "Неверный email или пароль."
+msgstr "Incorrect email or password."
+
+#: src/catalog/forms.py
+msgctxt "Public login form"
+msgid "Укажите корректный email."
+msgstr "Enter a valid email address."
+
+#: src/catalog/forms.py
+#, python-brace-format
+msgctxt "Specialist numeric form field example"
+msgid "напр. {value}"
+msgstr "e.g. {value}"
+
+#: src/catalog/google_auth.py
+msgctxt "Google sign-in error"
+msgid "Не удалось войти через Google. Попробуйте ещё раз."
+msgstr "Could not sign in with Google. Please try again."
+
+#: src/catalog/google_auth.py
+msgctxt "Google sign-in error"
+msgid ""
+"Google не передал подтверждённый email. Используйте другой способ входа."
+msgstr "Google did not provide a verified email. Use another sign-in method."
+
+#: src/catalog/google_auth.py
+msgctxt "Google sign-in error"
+msgid "Вход через Google отменён. Вы можете попробовать снова."
+msgstr "Google sign-in was cancelled. You can try again."
+
+#: src/catalog/google_auth.py
+msgctxt "Google sign-in error"
+msgid ""
+"Не удалось связать Google с аккаунтом. Войдите обычным способом или "
+"обратитесь в поддержку."
+msgstr ""
+"Could not link Google to this account. Sign in another way or contact "
+"support."
+
+#: src/catalog/google_auth.py
+msgctxt "Google sign-in error"
+msgid ""
+"Этот аккаунт неактивен. Завершите обычную регистрацию или обратитесь в "
+"поддержку."
+msgstr ""
+"This account is inactive. Complete your existing registration or contact "
+"support."
+
+#: src/catalog/auth_throttle_middleware.py
+msgctxt "Authentication attempt limit"
+msgid "Слишком много попыток. Повторите позже."
+msgstr "Too many attempts. Please try again later."
+
+#: src/catalog/auth_throttle_middleware.py
+msgctxt "Authentication attempt limit"
+msgid ""
+"Вход и восстановление пароля временно недоступны. Повторите через минуту."
+msgstr ""
+"Sign-in and password reset are temporarily unavailable. Please try again in "
+"a minute."
+
+#: src/catalog/auth_throttle_middleware.py
+msgctxt "Authentication attempt limit"
+msgid "Вернуться"
+msgstr "Go back"
+
+#: src/catalog/auth_throttle_middleware.py
+#, python-brace-format
+msgctxt "Authentication attempt limit"
+msgid "Повторите через {seconds} сек."
+msgstr "Try again in {seconds} seconds."
+
+#: src/catalog/domain_admin/review_versions.py
+msgctxt "Review reply visibility action"
+msgid "Восстановить ответ"
+msgstr "Restore reply"
+
+#: src/catalog/domain_admin/review_versions.py
+msgctxt "Review reply visibility action"
+msgid "Скрыть ответ"
+msgstr "Hide reply"
+
+#: src/catalog/templates/admin/catalog/placereview/change_form.html
+msgctxt "Admin place review history"
+msgid ""
+"История отзыва доступна только для чтения. Решение по новой редакции "
+"принимается в проверке KidsMap."
+msgstr ""
+"Review history is read-only. Decide on a new version in KidsMap review."
+
+#: src/catalog/templates/admin/catalog/placereview/change_form.html
+msgctxt "Admin place review history"
+msgid "Открыть проверку KidsMap"
+msgstr "Open KidsMap review"
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration field"
+msgid "Я согласен с правилами и политикой конфиденциальности."
+msgstr "I agree to the rules and privacy policy."
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration validation"
+msgid "Укажите имя."
+msgstr "Enter your first name."
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration validation"
+msgid "Укажите фамилию."
+msgstr "Enter your last name."
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration validation"
+msgid "Укажите email."
+msgstr "Enter your email address."
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration validation"
+msgid "Укажите корректный email."
+msgstr "Enter a valid email address."
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration validation"
+msgid "Укажите номер мобильного телефона."
+msgstr "Enter your mobile number."
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration validation"
+msgid "Введите пароль."
+msgstr "Enter your password."
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration validation"
+msgid "Введите пароль ещё раз."
+msgstr "Enter your password again."
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration validation"
+msgid "Подтвердите согласие с правилами и политикой конфиденциальности."
+msgstr "Confirm that you agree to the rules and privacy policy."
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijani registration validation"
+msgid "Пароли не совпадают. Введите одинаковый пароль в обоих полях."
+msgstr "Passwords do not match. Enter the same password in both fields."
+
+#: src/catalog/views/account.py
+msgctxt "Public login page"
+msgid "Вы вошли в аккаунт."
+msgstr "You are now signed in."
+
+#: src/catalog/views/account.py
+msgctxt "Public login page"
+msgid "Вход в аккаунт KidsMap."
+msgstr "Sign in to your KidsMap account."

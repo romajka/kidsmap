@@ -3,21 +3,18 @@ import logging
 from django.http import HttpResponse, JsonResponse
 from django.utils.html import format_html
 from django.utils.deprecation import MiddlewareMixin
+from django.utils.translation import override, pgettext, pgettext_lazy
 
 from catalog.services.auth_throttle import retry_after
 
 logger = logging.getLogger(__name__)
 
-_COPY = {
-    'ru': ('Слишком много попыток. Повторите позже.',
-           'Вход и восстановление пароля временно недоступны. Повторите через минуту.',
-           'Вернуться', 'Повторите через {seconds} сек.'),
-    'az': ('Həddindən çox cəhd. Bir qədər sonra yenidən yoxlayın.',
-           'Giriş və şifrənin bərpası müvəqqəti əlçatan deyil. Bir dəqiqə sonra yenidən yoxlayın.',
-           'Geri qayıt', '{seconds} saniyə sonra yenidən yoxlayın.'),
-    'en': ('Too many attempts. Please try again later.',
-           'Sign-in and password reset are temporarily unavailable. Please try again in a minute.',
-           'Go back', 'Try again in {seconds} seconds.'),
+_FAILURES = {
+    'rate_limited': pgettext_lazy("Authentication attempt limit", "Слишком много попыток. Повторите позже."),
+    'temporarily_unavailable': pgettext_lazy(
+        "Authentication attempt limit",
+        "Вход и восстановление пароля временно недоступны. Повторите через минуту.",
+    ),
 }
 
 
@@ -40,16 +37,20 @@ class AuthThrottleMiddleware(MiddlewareMixin):
             seconds = retry_after(request, action)
             if not seconds:
                 return None
-            status, code, copy_index = 429, 'rate_limited', 0
+            status, code = 429, 'rate_limited'
         except Exception:
             # Fail closed; never render DB/cache-dependent base templates or
             # expose backend exceptions, submitted identities or passwords.
-            seconds, status, code, copy_index = 60, 503, 'temporarily_unavailable', 1
+            seconds, status, code = 60, 503, 'temporarily_unavailable'
             logger.error('Authentication throttle unavailable', extra={'action': action})
         language = getattr(request, 'LANGUAGE_CODE', 'az').split('-')[0]
-        language = language if language in _COPY else 'az'
-        message = _COPY[language][copy_index]
-        wait_message = _COPY[language][3].format(seconds=seconds)
+        language = language if language in ('az', 'ru', 'en') else 'az'
+        with override(language):
+            message = str(_FAILURES[code])
+            wait_message = pgettext("Authentication attempt limit", "Повторите через {seconds} сек.").format(
+                seconds=seconds
+            )
+            back_label = pgettext("Authentication attempt limit", "Вернуться")
         ajax = (request.headers.get('x-requested-with') == 'XMLHttpRequest'
                 or request.POST.get('is_ajax') == '1'
                 or 'application/json' in request.headers.get('accept', ''))
@@ -69,7 +70,7 @@ class AuthThrottleMiddleware(MiddlewareMixin):
                 'h1{font-size:clamp(1.5rem,5vw,2rem);line-height:1.25}'
                 '.brand,a{color:#136f38}a{display:inline-block;padding:.5rem 0;font-weight:600}'
                 'a:focus-visible{outline:3px solid #136f38;outline-offset:4px}',
-                message, wait_message, request.path, _COPY[language][2]), status=status)
+                message, wait_message, request.path, back_label), status=status)
         response['Retry-After'] = str(seconds)
         response['Cache-Control'] = 'no-store, private'
         response['X-Robots-Tag'] = 'noindex, nofollow'

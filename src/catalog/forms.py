@@ -388,74 +388,63 @@ class RegistrationForm(LegalAgreementMixin, UserCreationForm):
         self.fields["password2"].error_messages.update(
             {"required": _("Повторите пароль, чтобы подтвердить ввод.")}
         )
+        self.error_messages = self.error_messages.copy()
         self._apply_registration_copy()
 
     def _apply_registration_copy(self) -> None:
         language = (get_language() or "az").split("-")[0]
-        placeholders = {
-            "first_name": {
-                "az": "məs. Aynur",
-                "en": "e.g. Aynur",
-                "ru": "напр. Айнур",
-            },
-            "last_name": {
-                "az": "məs. Məmmədova",
-                "en": "e.g. Mammadova",
-                "ru": "напр. Мамедова",
-            },
-            "email": {
-                "az": "ad@mail.az",
-                "en": "name@mail.com",
-                "ru": "name@mail.ru",
-            },
-            "phone": {
-                "az": "50 123 45 67",
-                "en": "50 123 45 67",
-                "ru": "50 123 45 67",
-            },
-            "password1": {
-                "az": "Ən az 8 simvol",
-                "en": "At least 8 characters",
-                "ru": "Минимум 8 символов",
-            },
-            "password2": {
-                "az": "Şifrəni təkrar yazın",
-                "en": "Repeat the password",
-                "ru": "Повторите пароль",
-            },
-        }
-        for field_name, variants in placeholders.items():
-            self.fields[field_name].widget.attrs["placeholder"] = variants.get(language, variants["ru"])
-
-        if language != "az":
-            return
-
-        self.fields["first_name"].label = "Ad"
-        self.fields["last_name"].label = "Soyad"
-        self.fields["email"].label = "E-poçt"
-        self.fields["phone"].label = "Telefon"
-        self.fields["password1"].label = "Şifrə"
-        self.fields["password2"].label = "Şifrəni təkrarlayın"
-        self.fields["agreement"].label = "Qaydalar və Şəxsi məlumatların mühafizəsi siyasəti ilə razıyam."
-        self.fields["first_name"].help_text = ""
-        self.fields["last_name"].help_text = ""
-        self.fields["email"].help_text = ""
-        self.fields["phone"].help_text = ""
-        self.fields["first_name"].error_messages["required"] = "Adınızı daxil edin."
-        self.fields["last_name"].error_messages["required"] = "Soyadınızı daxil edin."
-        self.fields["email"].error_messages.update(
-            {
-                "required": "E-poçt ünvanınızı daxil edin.",
-                "invalid": "Düzgün e-poçt ünvanı daxil edin.",
+        with override(language if language in ("az", "ru", "en") else "ru"):
+            placeholders = {
+                "first_name": pgettext("Registration placeholder", "напр. Айнур"),
+                "last_name": pgettext("Registration placeholder", "напр. Мамедова"),
+                "email": pgettext("Registration placeholder", "name@mail.ru"),
+                "phone": "50 123 45 67",
+                "password1": pgettext("Registration placeholder", "Минимум 8 символов"),
+                "password2": pgettext("Registration placeholder", "Повторите пароль"),
             }
-        )
-        self.fields["phone"].error_messages["required"] = "Mobil nömrənizi daxil edin."
-        self.fields["password1"].error_messages["required"] = "Şifrəni daxil edin."
-        self.fields["password2"].error_messages["required"] = "Şifrəni yenidən daxil edin."
-        self.fields["agreement"].error_messages["required"] = (
-            "Qaydalar və məxfilik siyasəti ilə razı olduğunuzu təsdiqləyin."
-        )
-        self.error_messages["password_mismatch"] = "Şifrələr eyni deyil. Hər iki xanada eyni şifrəni yazın."
+        for field_name, placeholder in placeholders.items():
+            self.fields[field_name].widget.attrs["placeholder"] = placeholder
+
+        if language == "az":
+            with override("az"):
+                self.fields["first_name"].label = pgettext("Azerbaijani registration field", "Имя")
+                self.fields["last_name"].label = pgettext("Azerbaijani registration field", "Фамилия")
+                self.fields["email"].label = pgettext("Azerbaijani registration field", "Email")
+                self.fields["phone"].label = pgettext("Azerbaijani registration field", "Телефон")
+                self.fields["password1"].label = pgettext("Azerbaijani registration field", "Пароль")
+                self.fields["password2"].label = pgettext("Azerbaijani registration field", "Повторите пароль")
+                self.fields["agreement"].label = pgettext(
+                    "Azerbaijani registration field", "Я согласен с правилами и политикой конфиденциальности."
+                )
+                for field_name in ("first_name", "last_name", "email", "phone"):
+                    self.fields[field_name].help_text = ""
+                self.fields["first_name"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation", "Укажите имя."
+                )
+                self.fields["last_name"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation", "Укажите фамилию."
+                )
+                self.fields["email"].error_messages.update(
+                    required=pgettext("Azerbaijani registration validation", "Укажите email."),
+                    invalid=pgettext("Azerbaijani registration validation", "Укажите корректный email."),
+                )
+                self.fields["phone"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation", "Укажите номер мобильного телефона."
+                )
+                self.fields["password1"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation", "Введите пароль."
+                )
+                self.fields["password2"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation", "Введите пароль ещё раз."
+                )
+                self.fields["agreement"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation",
+                    "Подтвердите согласие с правилами и политикой конфиденциальности.",
+                )
+                self.error_messages["password_mismatch"] = pgettext(
+                    "Azerbaijani registration validation",
+                    "Пароли не совпадают. Введите одинаковый пароль в обоих полях.",
+                )
 
     def clean_email(self):
         email = (self.cleaned_data.get("email") or "").strip().lower()
@@ -537,40 +526,23 @@ class LoginForm(AuthenticationForm):
 
     def _apply_login_copy(self) -> None:
         language = (get_language() or "ru").split("-")[0]
-        if language == "az":
-            self.fields["username"].label = "E-poçt"
-            self.fields["username"].widget.attrs["placeholder"] = "ad@mail.az"
-            self.fields["username"].error_messages.update(
-                {
-                    "required": "E-poçt ünvanı tələb olunur.",
-                    "invalid": "Düzgün e-poçt ünvanı daxil edin.",
-                }
+        with override(language if language in ("az", "en") else "ru"):
+            username = self.fields["username"]
+            password = self.fields["password"]
+            username.label = pgettext("Public login form", "Email")
+            username.widget.attrs["placeholder"] = pgettext("Public login form", "Введите email")
+            username.error_messages["required"] = pgettext("Public login form", "Укажите email.")
+            password.widget.attrs["placeholder"] = pgettext("Public login form", "Введите пароль")
+            self.error_messages["inactive"] = pgettext(
+                "Public login form", "Email не подтвержден. Подтвердите email кодом из письма, затем повторите вход."
             )
-            self.fields["password"].label = "Şifrə"
-            self.fields["password"].widget.attrs["placeholder"] = "Şifrənizi daxil edin"
-            self.fields["password"].error_messages["required"] = "Şifrə tələb olunur."
-            self.fields["remember_me"].label = "Məni xatırla"
-            self.error_messages["invalid_login"] = "E-poçt və ya şifrə yanlışdır."
-            self.error_messages["inactive"] = "Bu hesab aktivləşdirilməyib. E-poçtunuzu yoxlayın."
-            return
-
-        if language == "en":
-            self.fields["username"].label = "Email"
-            self.fields["username"].widget.attrs["placeholder"] = "Enter your email address"
-            self.fields["username"].error_messages["required"] = "Enter your email."
-            self.fields["password"].label = "Password"
-            self.fields["password"].widget.attrs["placeholder"] = "Enter your password"
-            self.fields["password"].error_messages["required"] = "Enter your password."
-            self.fields["remember_me"].label = "Remember me"
-            self.error_messages["invalid_login"] = "Incorrect email or password."
-            self.error_messages["inactive"] = "This account has not been verified yet. Check your email."
-            return
-
-        self.fields["username"].label = "Email"
-        self.fields["username"].widget.attrs["placeholder"] = "Введите email"
-        self.fields["username"].error_messages["required"] = "Укажите email."
-        self.fields["password"].widget.attrs["placeholder"] = "Введите пароль"
-        self.error_messages["inactive"] = "Email не подтвержден. Подтвердите email кодом из письма, затем повторите вход."
+            if language in ("az", "en"):
+                password.label = pgettext("Public login form", "Пароль")
+                password.error_messages["required"] = pgettext("Public login form", "Укажите пароль.")
+                self.fields["remember_me"].label = pgettext("Public login form", "Запомнить меня")
+                self.error_messages["invalid_login"] = pgettext("Public login form", "Неверный email или пароль.")
+            if language == "az":
+                username.error_messages["invalid"] = pgettext("Public login form", "Укажите корректный email.")
 
     def clean(self):
         login_value = (self.cleaned_data.get("username") or "").strip()
@@ -2380,12 +2352,14 @@ class OwnerSpecialistForm(SpecialistPricingFormMixin, SpecialistFormatsFormMixin
         for name in ('lesson_type', 'lesson_price'):
             self.fields[name].widget.attrs['aria-required'] = 'true'
         # Numeric hints read as examples, not as values already filled in.
-        example_prefix = {'az': 'məs. ', 'en': 'e.g. ', 'ru': 'напр. '}.get((get_language() or 'az').split('-')[0], 'məs. ')
+        language = (get_language() or 'az').split('-')[0]
+        with override(language if language in ('az', 'ru', 'en') else 'az'):
+            example = pgettext("Specialist numeric form field example", "напр. {value}")
         for name in ('experience_years', 'age_from', 'age_to', 'price_from', 'price_to', 'duration_minutes', 'lesson_price'):
             field = self.fields.get(name)
             hint = field.widget.attrs.get('placeholder', '') if field else ''
             if hint[:1].isdigit():
-                field.widget.attrs['placeholder'] = example_prefix + hint
+                field.widget.attrs['placeholder'] = example.format(value=hint)
         for name in ('name_alt','education_az','education_ru','education_en','experience_info_az','experience_info_ru','experience_info_en'):
             self.fields[name].widget.attrs.update({'class':'field'})
         self.fields['experience_years'].widget.attrs['min']=0
