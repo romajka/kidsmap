@@ -1,9 +1,30 @@
 """Admin presentation for the existing restricted proposal form; no write policy."""
+from django.utils.translation import get_language, override
 from django.utils.translation import gettext as _
 
 from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 from catalog.services.place_readiness import evaluate_form_readiness
 from catalog.volunteer_forms import CONTENT_FIELDS
+
+
+def navigation_copy():
+    language = (get_language() or "en").split("-", 1)[0]
+    if language not in ("az", "ru", "en"):
+        return None
+    with override(language):
+        return {
+            "title": pgettext("Volunteer editor navigation", "Сохранить изменения перед выходом?"),
+            "body": pgettext("Volunteer editor navigation", "Можно сохранить черновик и продолжить позже."),
+            "stay": pgettext("Volunteer editor navigation", "Продолжить заполнение"),
+            "save": pgettext("Volunteer editor navigation", "Сохранить и выйти"),
+            "discard": pgettext("Volunteer editor navigation", "Выйти без сохранения"),
+            "error": pgettext(
+                "Volunteer editor navigation",
+                "Не удалось сохранить. Проверьте данные и попробуйте ещё раз.",
+            ),
+            "checking": pgettext("Volunteer editor navigation", "Проверяем изменения…"),
+            "saved": pgettext("Volunteer editor navigation", "Черновик сохранён"),
+        }
 
 
 def editor_context(form):

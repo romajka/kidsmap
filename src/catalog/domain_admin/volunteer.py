@@ -23,7 +23,7 @@ from catalog.services.place_schedule import build_schedule_summary
 from catalog.volunteer_forms import CONTENT_FIELDS
 from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 from catalog.services.volunteer_dashboard import dashboard_context, workspace_places, display_card
-from catalog.services.volunteer_editor import editor_context
+from catalog.services.volunteer_editor import editor_context, navigation_copy
 from catalog.services.place_taxonomy_config import build_place_taxonomy_config
 from catalog.repositories.django_repositories import DjangoPlaceChangeAuditRepository
 from catalog.services.moderation_sla import submission_message
@@ -153,6 +153,7 @@ def edit(request, place_id=None):
     return render(request, "edit", title=_("Редактировать место") if place_id else _("Добавить место"),
                   form=form, adminform={"form": form}, sections=form.sections(), place=place,
                   revision=revision, conflict=conflict, volunteer_editor=True, km_place_taxonomy_picker=build_place_taxonomy_config(form), **editor_context(form),
+                  volunteer_navigation_copy=navigation_copy(),
                   km_place_draft_config=config_for(user=request.user, place=place, surface='volunteer'),
                   google_maps_api_key=settings.GOOGLE_MAPS_API_KEY,
                   card=display_card(workspace_places(request.user).get(pk=place.pk)) if place.pk else None,

@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_place_urls.css' %}">
 <script src="{% static 'admin/js/kidsmap_place_urls.js' %}" defer></script>{{ block.super }}
 <script src="{% static 'admin/js/kidsmap_place_json_import.js' %}" defer></script>
+{{ volunteer_navigation_copy|json_script:"km-volunteer-editor-copy" }}
 <script src="{% static 'admin/js/volunteer_place_form.js' %}" defer></script>
 <script src="{% static 'js/place_site_preview.js' %}" defer></script>
 <script src="{% static 'js/kidsmap_native_draft_media.js' %}" defer></script>

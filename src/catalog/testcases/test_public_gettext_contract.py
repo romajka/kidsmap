@@ -91,3 +91,13 @@ class EditorGettextContractTests(SimpleTestCase):
             with self.subTest(language=language), override(language):
                 self.assertEqual(pgettext("Contact form", "Ответственная организация"), organization)
                 self.assertEqual(pgettext("Event price", "от {value}").format(value="15 AZN"), price)
+
+    def test_place_editors_localize_taxonomy_search_and_volunteer_navigation(self):
+        for language, search, stay in (
+            ("az", "Kateqoriya axtarın...", "Doldurmağa davam et"),
+            ("ru", "Поиск категории...", "Продолжить заполнение"),
+            ("en", "Search categories...", "Keep editing"),
+        ):
+            with self.subTest(language=language), override(language):
+                self.assertEqual(pgettext("Staff taxonomy picker", "Поиск категории..."), search)
+                self.assertEqual(pgettext("Volunteer editor navigation", "Продолжить заполнение"), stay)
