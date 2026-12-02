@@ -15,6 +15,7 @@ from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import override, pgettext
 
 from catalog.models import (
     AccountDeletionAudit,
@@ -219,48 +220,22 @@ def verify_status_token(subject_reference: UUID | str, token: str) -> bool:
 
 
 def _send_confirmation_email(*, email: str, code: str, purpose: str, language_code: str, policy: RetentionPolicy) -> None:
-    language = _normalize_language(language_code)
-    if purpose == AccountDeletionRequest.CodePurpose.CANCEL:
-        subjects = {
-            "az": "KidsMap hesab silinməsinin ləğvi üçün kod",
-            "en": "Code to cancel KidsMap account deletion",
-            "ru": "Код отмены удаления аккаунта KidsMap",
-        }
-        intros = {
-            "az": "Hesabın silinməsini ləğv etmək üçün kod:",
-            "en": "Code to cancel account deletion:",
-            "ru": "Код для отмены удаления аккаунта:",
-        }
-    else:
-        subjects = {
-            "az": "KidsMap hesabının silinməsi üçün təsdiq kodu",
-            "en": "KidsMap account deletion confirmation code",
-            "ru": "Код подтверждения удаления аккаунта KidsMap",
-        }
-        intros = {
-            "az": "Hesabın silinməsini təsdiqləmək üçün kod:",
-            "en": "Code to confirm account deletion:",
-            "ru": "Код для подтверждения удаления аккаунта:",
-        }
-    minutes = _code_ttl_minutes()
-    validity = {
-        "az": f"Kod {minutes} dəqiqə ərzində etibarlıdır. Siyasət: {policy.version}.",
-        "en": f"The code is valid for {minutes} minutes. Policy: {policy.version}.",
-        "ru": f"Код действует {minutes} минут. Политика: {policy.version}.",
-    }
-    safety = {
-        "az": "Bu əməliyyatı siz tələb etməmisinizsə, KidsMap dəstəyi ilə əlaqə saxlayın.",
-        "en": "If you did not request this action, contact KidsMap support.",
-        "ru": "Если вы не запрашивали это действие, обратитесь в поддержку KidsMap.",
-    }
-    body = (
-        f"{intros[language]} {code}\n\n"
-        f"{validity[language]}\n"
-        f"{safety[language]}"
-    )
+    with override(_normalize_language(language_code)):
+        if purpose == AccountDeletionRequest.CodePurpose.CANCEL:
+            subject = pgettext("Account deletion cancellation email", "Код отмены удаления аккаунта KidsMap")
+            intro = pgettext("Account deletion cancellation email", "Код для отмены удаления аккаунта:")
+        else:
+            subject = pgettext("Account deletion confirmation email", "Код подтверждения удаления аккаунта KidsMap")
+            intro = pgettext("Account deletion confirmation email", "Код для подтверждения удаления аккаунта:")
+        validity = pgettext(
+            "Account deletion code email", "Код действует {minutes} минут. Политика: {version}."
+        ).format(minutes=_code_ttl_minutes(), version=policy.version)
+        safety = pgettext(
+            "Account deletion code email", "Если вы не запрашивали это действие, обратитесь в поддержку KidsMap."
+        )
     send_mail(
-        subject=subjects[language],
-        message=body,
+        subject=subject,
+        message=f"{intro} {code}\n\n{validity}\n{safety}",
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[email],
         fail_silently=False,

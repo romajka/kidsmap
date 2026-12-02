@@ -37517,3 +37517,119 @@ msgid ""
 msgstr ""
 "Правила добавления и модерации карточек детских кружков и секций на "
 "платформе KidsMap. 12 обязательных критериев готовности."
+
+#: src/catalog/controllers/home_controller.py
+msgctxt "Home search map action"
+msgid "Показать на карте"
+msgstr "Показать на карте"
+
+#: src/catalog/controllers/home_controller.py
+#, python-brace-format
+msgctxt "Home specialist count"
+msgid "{count} специалист"
+msgid_plural "{count} специалистов"
+msgstr[0] "{count} специалист"
+msgstr[1] "{count} специалиста"
+msgstr[2] "{count} специалистов"
+
+#: src/catalog/controllers/home_controller.py
+#, python-brace-format
+msgctxt "Home specialist experience"
+msgid "Стаж {years} год"
+msgid_plural "Стаж {years} лет"
+msgstr[0] "Стаж {years} год"
+msgstr[1] "Стаж {years} года"
+msgstr[2] "Стаж {years} лет"
+
+#: src/catalog/controllers/home_controller.py
+#, python-brace-format
+msgctxt "Home specialist student ages"
+msgid "Возраст {span}"
+msgstr "Возраст {span}"
+
+#: src/catalog/controllers/home_controller.py
+msgctxt "Home rotating topic"
+msgid "Дзюдо"
+msgstr "Дзюдо"
+
+#: src/catalog/controllers/home_controller.py
+msgctxt "Home rotating topic"
+msgid "Программирование"
+msgstr "Программирование"
+
+#: src/catalog/controllers/home_controller.py
+msgctxt "Home rotating topic"
+msgid "Спортивные секции"
+msgstr "Спортивные секции"
+
+#: src/catalog/controllers/home_controller.py
+msgctxt "Home rotating topic"
+msgid "Творческие кружки"
+msgstr "Творческие кружки"
+
+#: src/catalog/controllers/home_controller.py
+msgctxt "Home rotating topic"
+msgid "Курсы"
+msgstr "Курсы"
+
+#: src/catalog/controllers/home_controller.py
+#, python-brace-format
+msgctxt "Home rotating specialist title"
+msgid "{label} для детей"
+msgstr "{label} для детей"
+
+#: src/catalog/views/specialists.py
+msgctxt "Specialist directory legacy format filter"
+msgid "Очно"
+msgstr "Очно"
+
+#: src/catalog/views/specialists.py
+#, python-brace-format
+msgctxt "Specialist directory age range filter"
+msgid "{low}–{high} лет"
+msgstr "{low}–{high} лет"
+
+#: src/catalog/views/specialists.py
+#, python-brace-format
+msgctxt "Specialist directory result count"
+msgid "Найден {count} специалист"
+msgid_plural "Найдено {count} специалистов"
+msgstr[0] "Найден {count} специалист"
+msgstr[1] "Найдено {count} специалиста"
+msgstr[2] "Найдено {count} специалистов"
+
+#: src/catalog/views/specialists.py
+msgctxt "Specialist directory card age unit"
+msgid "лет"
+msgstr "лет"
+
+#: src/catalog/services/account_deletion.py
+msgctxt "Account deletion cancellation email"
+msgid "Код отмены удаления аккаунта KidsMap"
+msgstr "Код отмены удаления аккаунта KidsMap"
+
+#: src/catalog/services/account_deletion.py
+msgctxt "Account deletion cancellation email"
+msgid "Код для отмены удаления аккаунта:"
+msgstr "Код для отмены удаления аккаунта:"
+
+#: src/catalog/services/account_deletion.py
+msgctxt "Account deletion confirmation email"
+msgid "Код подтверждения удаления аккаунта KidsMap"
+msgstr "Код подтверждения удаления аккаунта KidsMap"
+
+#: src/catalog/services/account_deletion.py
+msgctxt "Account deletion confirmation email"
+msgid "Код для подтверждения удаления аккаунта:"
+msgstr "Код для подтверждения удаления аккаунта:"
+
+#: src/catalog/services/account_deletion.py
+#, python-brace-format
+msgctxt "Account deletion code email"
+msgid "Код действует {minutes} минут. Политика: {version}."
+msgstr "Код действует {minutes} минут. Политика: {version}."
+
+#: src/catalog/services/account_deletion.py
+msgctxt "Account deletion code email"
+msgid "Если вы не запрашивали это действие, обратитесь в поддержку KidsMap."
+msgstr "Если вы не запрашивали это действие, обратитесь в поддержку KidsMap."

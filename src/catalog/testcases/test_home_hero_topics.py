@@ -2,6 +2,7 @@
 import re
 
 from django.test import TestCase
+from django.utils.translation import override, pgettext
 
 
 class HomeHeroTopicsTests(TestCase):
@@ -27,6 +28,14 @@ class HomeHeroTopicsTests(TestCase):
                 # only the first word is reachable by keyboard until the script takes turns
                 self.assertEqual(block.count('tabindex="-1"'), len(links) - 1)
                 self.assertIn("home_hero_rotator.js", html)
+
+    def test_hero_topic_uses_the_contextual_translation(self):
+        for language, prefix, word, _title in self.languages:
+            with self.subTest(language=language), override(language):
+                label = pgettext("Home rotating topic", "Дзюдо")
+                self.assertEqual(label, word)
+                response = self.client.get(prefix + "/")
+                self.assertContains(response, f">{label}</a>")
 
     def test_popular_chip_keys_are_attached_to_the_matching_words(self):
         html = self.client.get("/ru/").content.decode()

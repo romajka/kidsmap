@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import override, pgettext
+from django.utils.translation import npgettext, override, pgettext
 from django.views.decorators.http import require_POST
 from ..forms import OwnerSpecialistForm
 from ..models import Specialist
@@ -244,7 +244,9 @@ def specialist_list(request, collection_slug=None):
             'remove_url': rebuild_url('subject'),
         })
     choices = dict(format_choices(language))
-    legacy_offline_label = {"ru": "Очно", "az": "Əyani", "en": "In person"}[language]
+    with override(language):
+        legacy_offline_label = pgettext("Specialist directory legacy format filter", "Очно")
+        open_price_pattern = pgettext("Specialist directory open-ended minimum price", "от {amount}")
     for code in formats:
         remaining = [value for value in formats if value != code]
         params = specialist_query_params.copy()
@@ -277,12 +279,10 @@ def specialist_list(request, collection_slug=None):
                 "remove_url": rebuild_url("metro")
             })
     if (age_from or age_to) and not (age_from in {"", "0"} and age_to in {"", "18"}):
-        if language == "az":
-            age_label = f"{age_from or '0'}–{age_to or '18'} yaş"
-        elif language == "en":
-            age_label = f"{age_from or '0'}–{age_to or '18'} years"
-        else:
-            age_label = f"{age_from or '0'}–{age_to or '18'} лет"
+        with override(language):
+            age_label = pgettext("Specialist directory age range filter", "{low}–{high} лет").format(
+                low=age_from or "0", high=age_to or "18",
+            )
         active_filter_chips.append({
             "label": f"{_('Возраст')}: {age_label}",
             "remove_url": rebuild_url("age_from", "age_to", "age")
@@ -295,12 +295,8 @@ def specialist_list(request, collection_slug=None):
     if price_from or price_to:
         if price_to:
             price_label = f"{price_from or '0'}–{price_to} ₼"
-        elif language == "az":
-            price_label = f"{price_from} ₼-dən"
-        elif language == "en":
-            price_label = f"from {price_from} ₼"
         else:
-            price_label = f"от {price_from} ₼"
+            price_label = open_price_pattern.format(amount=f"{price_from} ₼")
         active_filter_chips.append({
             "label": price_label,
             "remove_url": rebuild_url("price_from", "price_to")
@@ -429,22 +425,13 @@ def specialist_list(request, collection_slug=None):
 
     # Count specialists matching the current filters
     count = paginator.count
-    if language == "az":
-        results_count_label = f"{count} mütəxəssis tapıldı"
-    elif language == "en":
-        results_count_label = f"Found {count} specialist" if count == 1 else f"Found {count} specialists"
-    else:
-        rem10 = count % 10
-        rem100 = count % 100
-        if rem10 == 1 and rem100 != 11:
-            results_count_label = f"Найден {count} специалист"
-        elif 2 <= rem10 <= 4 and not (12 <= rem100 <= 14):
-            results_count_label = f"Найдено {count} специалиста"
-        else:
-            results_count_label = f"Найдено {count} специалистов"
+    with override(language):
+        results_count_label = npgettext(
+            "Specialist directory result count", "Найден {count} специалист", "Найдено {count} специалистов", count,
+        ).format(count=count)
+        age_unit = pgettext("Specialist directory card age unit", "лет")
 
     # Enrich specialist cards with strictly ordered and preformatted metadata
-    age_unit = {"az": "yaş", "ru": "лет", "en": "yrs"}[language]
     for specialist in page_obj:
         # Check if photo exists on storage
         specialist.has_valid_photo = False
@@ -512,9 +499,7 @@ def specialist_list(request, collection_slug=None):
         if item != collection
     ]
 
-    open_price_prefix, _amount_placeholder, open_price_suffix = pgettext(
-        "Specialist directory open-ended minimum price", "от {amount}"
-    ).partition("{amount}")
+    open_price_prefix, _amount_placeholder, open_price_suffix = open_price_pattern.partition("{amount}")
     context = {
         "collection": collection,
         "directory_url": directory_url,
