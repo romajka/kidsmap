@@ -35500,3 +35500,12 @@ msgstr "Код смены email: %(code)s\nДействует 10 минут. Е�
 msgctxt "Account email change email"
 msgid "Код смены email: %(code)s\nДействует 10 минут."
 msgstr "Код смены email: %(code)s\nДействует 10 минут."
+
+#: src/catalog/templates/catalog/place_detail.html
+#, python-format
+msgctxt "Nearby places radius"
+msgid "%(total)s место в радиусе %(radius)s %(unit)s"
+msgid_plural "%(total)s места в радиусе %(radius)s %(unit)s"
+msgstr[0] "%(total)s место в радиусе %(radius)s %(unit)s"
+msgstr[1] "%(total)s места в радиусе %(radius)s %(unit)s"
+msgstr[2] "%(total)s мест в радиусе %(radius)s %(unit)s"

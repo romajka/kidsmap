@@ -368,9 +368,20 @@
                   </h2>
                   {% if first.nearby_km is not None and last.nearby_km is not None %}
                     <p class="detail-nearby__sub">
-                      {% if language == 'az' %}{{ nearby_places|length }} məkan · {% if last.nearby_km < 1 %}{% widthratio last.nearby_km 1 1000 %} m{% else %}{{ last.nearby_km|floatformat:"-1" }} km{% endif %} radiusda
-                      {% elif language == 'en' %}{{ nearby_places|length }} places within {% if last.nearby_km < 1 %}{% widthratio last.nearby_km 1 1000 %} m{% else %}{{ last.nearby_km|floatformat:"-1" }} km{% endif %}
-                      {% else %}{{ nearby_places|length }} {% if nearby_places|length == 1 %}место{% elif nearby_places|length < 5 %}места{% else %}мест{% endif %} в радиусе {% if last.nearby_km < 1 %}{% widthratio last.nearby_km 1 1000 %} м{% else %}{{ last.nearby_km|floatformat:"-1" }} км{% endif %}{% endif %}
+                      {% if last.nearby_km < 1 %}
+                        {% widthratio last.nearby_km 1 1000 as radius_value %}
+                        {% language language|supported_language %}{% translate "м" context "Nearby distance units" as radius_unit %}{% endlanguage %}
+                      {% else %}
+                        {% firstof last.nearby_km|floatformat:"-1" as radius_value %}
+                        {% language language|supported_language %}{% translate "км" context "Nearby distance units" as radius_unit %}{% endlanguage %}
+                      {% endif %}
+                      {% language language|supported_language %}
+                        {% blocktranslate trimmed count total=nearby_places|length with radius=radius_value unit=radius_unit context "Nearby places radius" %}
+                          {{ total }} место в радиусе {{ radius }} {{ unit }}
+                        {% plural %}
+                          {{ total }} места в радиусе {{ radius }} {{ unit }}
+                        {% endblocktranslate %}
+                      {% endlanguage %}
                     </p>
                   {% endif %}
                 </div>

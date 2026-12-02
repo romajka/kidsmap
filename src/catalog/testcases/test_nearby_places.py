@@ -1,4 +1,5 @@
 """A public detail page recommends places using the same points as the map."""
+from django.template.defaultfilters import floatformat
 from django.test import TestCase
 from django.utils import timezone
 from django.utils.translation import override
@@ -23,6 +24,27 @@ class NearbyPlacesTests(TestCase):
         response = self.client.get(origin.get_absolute_url())
         self.assertEqual(response.status_code, 200)
         return [(place.pk, place.nearby_km) for place in response.context['nearby_places']]
+
+    def test_nearby_radius_uses_localized_units_and_counts(self):
+        origin = self.place('Library')
+        cases = (
+            (1, 0.1, '1 məkan · 100 m radiusda', '1 место в радиусе 100 м', '1 place within 100 m'),
+            (2, 2.2, '2 məkan · {radius} km radiusda', '2 места в радиусе {radius} км', '2 places within {radius} km'),
+            (5, 2.2, '5 məkan · {radius} km radiusda', '5 мест в радиусе {radius} км', '5 places within {radius} km'),
+        )
+        existing = 0
+        for count, distance, *captions in cases:
+            for index in range(existing, count):
+                self.place(f'Nearby venue {index}', lat=40.4105 if index == 0 else 40.43)
+            existing = count
+            for language, caption in zip(('az', 'ru', 'en'), captions, strict=True):
+                with self.subTest(language=language, count=count), override(language):
+                    response = self.client.get(origin.get_absolute_url())
+                    near = response.context['nearby_places']
+                    self.assertEqual(len(near), count)
+                    self.assertEqual(near[-1].nearby_km, distance)
+                    expected = caption.format(radius=floatformat(distance, '-1'))
+                    self.assertContains(response, f'<p class="detail-nearby__sub">{expected}</p>', html=True)
 
     def test_neighbour_beyond_first_two_thousand_public_records(self):
         origin = self.place('Library')
