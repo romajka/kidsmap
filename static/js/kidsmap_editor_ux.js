@@ -1,11 +1,24 @@
 /* Opt-in editor interaction contract. Business validation remains on the server. */
 (() => {
   'use strict';
-  const lang=(document.documentElement.lang||'az').split('-')[0];
-  const copy={ru:{phone:'В телефоне используйте цифры, пробелы, скобки, дефис и + в начале.',title:'Проверьте отмеченные поля',chars:'символов',lines:'строк',required:'Заполните это поле.',invalid:'Проверьте формат значения.',long:'Сократите текст до указанного ограничения.'},az:{phone:'Telefon üçün rəqəmlər, boşluq, mötərizə, defis və əvvəlində + istifadə edin.',title:'İşarələnmiş sahələri yoxlayın',chars:'simvol',lines:'sətir',required:'Bu sahəni doldurun.',invalid:'Dəyərin formatını yoxlayın.',long:'Mətni göstərilən həddə qədər qısaldın.'},en:{phone:'Use digits, spaces, parentheses, hyphens and one leading + in a phone number.',title:'Check the highlighted fields',chars:'characters',lines:'lines',required:'Complete this field.',invalid:'Check the value format.',long:'Shorten the text to the stated limit.'}}[lang]||{};
-  const text={...{phone:'Use digits and an international +code.',title:'Check the highlighted fields',chars:'characters',lines:'lines',required:'Complete this field.',invalid:'Check the value format.',long:'Shorten the text to the stated limit.'},...copy};
+  const pageLanguage = (document.documentElement.lang || 'az').split('-')[0];
+  const config = JSON.parse(document.getElementById('km-place-editor-interaction')?.textContent || 'null');
+  const text = config?.fields || {
+    phone: 'Use digits and an international +code.',
+    title: 'Check the highlighted fields',
+    chars: 'characters',
+    lines: 'lines',
+    required: 'Complete this field.',
+    invalid: 'Check the value format.',
+    long: 'Shorten the text to the stated limit.',
+  };
   const states=new WeakMap(),attentionTimers=new WeakMap();let nextId=0;
-  const checkCopy={ru:{busy:'Проверяем данные…',ready:'Обязательные данные заполнены. Откройте предпросмотр перед отправкой.',changed:'Данные изменились во время проверки. Проверьте заполнение ещё раз.',failed:'Проверка не завершилась. Введённые данные остались в форме. Повторите попытку.'},az:{busy:'Məlumatlar yoxlanılır…',ready:'Məcburi məlumatlar doldurulub. Göndərməzdən əvvəl ön baxışı açın.',changed:'Yoxlama zamanı məlumatlar dəyişib. Yenidən yoxlayın.',failed:'Yoxlama tamamlanmadı. Daxil etdiyiniz məlumatlar formadadır. Yenidən cəhd edin.'},en:{busy:'Checking entries…',ready:'Required entries are complete. Open the preview before submitting.',changed:'Entries changed during the check. Check the form again.',failed:'The check did not finish. Your entries remain in the form. Try again.'}}[lang]||{busy:'Checking…',ready:'Required entries are complete.',changed:'Check again after editing.',failed:'Try the check again.'};
+  const checkCopy = config?.check || {
+    busy: 'Checking…',
+    ready: 'Required entries are complete.',
+    changed: 'Check again after editing.',
+    failed: 'Try the check again.',
+  };
   const wrapper=input=>input?.closest('[data-km-editor-field],[data-pw-field],[data-pf-field],.owner-tariff-field,[data-tariff-editor]')||input?.parentElement;
   function target(form,name,path) {
     if(name==='structured_schedule'){
@@ -247,7 +260,7 @@
       if(event.submitter?.hasAttribute('data-km-preview')){
         if(form.photoEditor?.blocking()){event.preventDefault();event.stopImmediatePropagation();setErrors(form,{gallery_images:[form.photoEditor.validationMessage()]});form.dispatchEvent(new CustomEvent('km:submit-invalid',{bubbles:true,detail:{submitter:event.submitter,outcome:'pending'}}));return;}
         let language=form.querySelector('[name=_km_preview_language]');if(!language){language=document.createElement('input');language.type='hidden';language.name='_km_preview_language';form.append(language);}
-        language.value=form.querySelector('[data-pc-preview-language],[data-pf-preview-language]')?.value||lang;
+        language.value=form.querySelector('[data-pc-preview-language],[data-pf-preview-language]')?.value||pageLanguage;
       }
       let index=0;
       for(const input of form.querySelectorAll('input,textarea,select')) {

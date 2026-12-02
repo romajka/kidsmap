@@ -1,5 +1,6 @@
 from django import template
-from django.utils.translation import get_language, pgettext
+from django.utils.html import json_script
+from django.utils.translation import get_language, override, pgettext
 
 from catalog.services.place_editorial import photo_credit_lines, split_public_text
 
@@ -10,6 +11,54 @@ register = template.Library()
 @register.filter
 def supported_language(value, fallback="ru"):
     return value if value in ("az", "ru", "en") else fallback
+
+
+@register.simple_tag
+def place_editor_interaction_config(default_language="az"):
+    """Serialize the messages used by the shared place editors."""
+    language = (get_language() or default_language).split("-", 1)[0]
+    if language not in ("az", "ru", "en"):
+        return json_script(None, "km-place-editor-interaction")
+    with override(language):
+        config = {
+            "fields": {
+                "phone": pgettext(
+                    "Place editor field feedback",
+                    "В телефоне используйте цифры, пробелы, скобки, дефис и + в начале.",
+                ),
+                "title": pgettext("Place editor field feedback", "Проверьте отмеченные поля"),
+                "chars": pgettext("Place editor field feedback", "символов"),
+                "lines": pgettext("Place editor field feedback", "строк"),
+                "required": pgettext("Place editor field feedback", "Заполните это поле."),
+                "invalid": pgettext("Place editor field feedback", "Проверьте формат значения."),
+                "long": pgettext("Place editor field feedback", "Сократите текст до указанного ограничения."),
+            },
+            "check": {
+                "busy": pgettext("Place editor validation feedback", "Проверяем данные…"),
+                "ready": pgettext(
+                    "Place editor validation feedback",
+                    "Обязательные данные заполнены. Откройте предпросмотр перед отправкой.",
+                ),
+                "changed": pgettext(
+                    "Place editor validation feedback",
+                    "Данные изменились во время проверки. Проверьте заполнение ещё раз.",
+                ),
+                "failed": pgettext(
+                    "Place editor validation feedback",
+                    "Проверка не завершилась. Введённые данные остались в форме. Повторите попытку.",
+                ),
+            },
+            "recovery": {
+                "notice": pgettext(
+                    "Place draft photo recovery",
+                    "Часть фотографий не успела загрузиться до закрытия страницы. "
+                    "Уже загруженные фото восстановлены. "
+                    "Добавьте недостающие заново или сохраните только доступные.",
+                ),
+                "keep": pgettext("Place draft photo recovery", "Сохранить доступные фотографии"),
+            },
+        }
+    return json_script(config, "km-place-editor-interaction")
 
 
 @register.simple_tag

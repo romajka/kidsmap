@@ -1,11 +1,12 @@
 {% extends "admin/change_form.html" %}
-{% load i18n admin_urls static admin_modify %}
+{% load i18n admin_urls static admin_modify catalog_i18n %}
 
 {% block extrahead %}
 {{ km_place_draft_config|json_script:'km-staff-draft-config' }}
 {{ adminform.form.editor_error_targets|json_script:'km-editor-error-targets' }}
 {{ adminform.form.editor_errors|json_script:'km-editor-errors' }}
 <link rel="stylesheet" href="{% static 'css/components/kidsmap_editor_ux.css' %}">
+{% place_editor_interaction_config "en" %}
 <script src="{% static 'js/kidsmap_editor_ux.js' %}" defer></script>
 <script src="{% static 'js/kidsmap_contact_fields.js' %}" defer></script>
 

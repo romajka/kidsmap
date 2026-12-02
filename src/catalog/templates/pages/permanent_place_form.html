@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static catalog_i18n %}
 {% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% endblock %}
 {% block title %}{{ form.wizard_copy.title }} | KidsMap{% endblock %}
 {% block owner_tariff_styles %}<link rel="stylesheet" href="{% static 'css/pages/legacy_owner_tariffs.css' %}" />{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/components/kidsmap_editor_ux.css' %}">
+{% place_editor_interaction_config %}
 <script src="{% static 'js/kidsmap_editor_ux.js' %}" defer></script>
 <link rel="stylesheet" href="{% static 'css/components/kidsmap_schedule_editor.css' %}">
 <link rel="stylesheet" href="{% static 'css/pages/permanent_place_wizard.css' %}">
