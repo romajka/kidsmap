@@ -30,7 +30,6 @@ class PublicStaticStylesTests(SimpleTestCase):
         for bundle, styles in (
             ("css/public_theme.css", ("css/tokens.css", "css/components/icons.css")),
             ("css/public_motion.css", ("css/motion.css", "css/components/motion_budget.css")),
-            ("css/site_newest.css", ("css/site.css", "css/pages/catalog_newest_site.css")),
             (
                 "css/pages/catalog_places.css",
                 ("css/pages/catalog_shared_base.css", "css/pages/catalog_list_base.css",
@@ -79,6 +78,26 @@ class PublicStaticStylesTests(SimpleTestCase):
             initial = Path(finders.find(f"css/pages/{bundle}")).read_text(encoding="utf-8")
             self.assertNotIn(selector, initial)
             self.assertIn(".page-place_list .mobile-filters-backdrop[hidden]", initial)
+
+    def test_catalog_site_styles_skip_rules_for_other_pages(self):
+        full = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        catalogs = {}
+        for asset in ("css/site_catalog.css", "css/site_newest.css"):
+            with self.subTest(asset=asset):
+                source = finders.find(asset)
+                self.assertTrue(source, f"Missing catalog stylesheet {asset}")
+                catalog = Path(source).read_text(encoding="utf-8")
+                catalogs[asset] = catalog
+                for selector in (".topbar", ".km-tree-dropdown", ".home-map", ".listing-placeholder-image"):
+                    self.assertIn(f"{selector} {{", catalog)
+                for selector in (
+                    ".place-gallery__slide", ".home-map-catalog-link", ".faq-grid",
+                    ".auth-panel", ".legal-document", ".pac-container",
+                ):
+                    self.assertIn(f"{selector} {{", full)
+                    self.assertFalse(f"{selector} {{" in catalog, f"{selector} was included in {asset}")
+        newest_rules = Path(finders.find("css/pages/catalog_newest_site.css")).read_text(encoding="utf-8")
+        self.assertEqual(catalogs["css/site_newest.css"], catalogs["css/site_catalog.css"] + newest_rules + "\n")
 
     def test_registration_fields_are_in_the_auth_form_bundle(self):
         selector = ".register-field-input::placeholder"

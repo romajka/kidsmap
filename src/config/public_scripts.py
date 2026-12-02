@@ -55,13 +55,15 @@ class PublicBundleFinder(BaseFinder):
         target = Path(self._process_storage().path(path))
         if self.signatures.get(path) != signature or not target.is_file():
             target.parent.mkdir(parents=True, exist_ok=True)
+            content = self.bundle_content(path, sources)
             with NamedTemporaryFile(dir=target.parent, delete=False) as output:
-                for source in sources:
-                    output.write(source.read_bytes())
-                    output.write(self.separator)
+                output.write(content)
             os.replace(output.name, target)
             self.signatures[path] = signature
         return [str(target)] if find_all else str(target)
+
+    def bundle_content(self, path, sources):
+        return b"".join(source.read_bytes() + self.separator for source in sources)
 
     def list(self, ignore_patterns):
         for path in self.bundles:

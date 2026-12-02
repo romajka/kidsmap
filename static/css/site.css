@@ -1841,11 +1841,13 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   box-shadow: 0 8px 14px rgba(49, 145, 73, 0.2);
 }
 
+/* Exclude from catalog: place details and reviews */
 .detail-wrap {
   display: grid;
   gap: 12px;
   min-width: 0;
 }
+/* End catalog exclusion */
 
 .listing-placeholder-image {
   width: 100%;
@@ -1856,6 +1858,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 
 
+/* Exclude from catalog: place details and reviews */
 .place-gallery__slide {
   height: 100%;
   width: 100%;
@@ -1948,10 +1951,12 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 .review-star:hover {
   transform: translateY(-1px) scale(1.06);
 }
+/* End catalog exclusion */
 
 
 /* Home hero should blend with page background without a panel-like block. */
 
+/* Exclude from catalog: homepage sections */
 .hero-cloud {
   position: absolute;
   width: 94px;
@@ -2027,6 +2032,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   font-weight: 700;
   font-size: 15px;
 }
+/* End catalog exclusion */
 
 .card {
   transition: transform 0.2s ease, box-shadow 0.25s ease;
@@ -2113,6 +2119,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   transform: none;
 }
 
+/* Exclude from catalog: homepage sections */
 .trust-stars {
   letter-spacing: 1px;
   color: #ffc247;
@@ -2190,6 +2197,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 .home-map-catalog-link:hover {
   transform: translateY(-1px);
 }
+/* End catalog exclusion */
 
 .home-map {
   width: 100%;
@@ -2267,6 +2275,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   }
 }
 
+/* Exclude from catalog: FAQ */
 .faq-grid {
   display: grid;
   gap: 10px;
@@ -2296,7 +2305,9 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   font-weight: 700;
   text-align: left;
 }
+/* End catalog exclusion */
 
+/* Exclude from catalog: authentication and account forms */
 .auth-panel {
   max-width: 720px;
   margin-left: auto;
@@ -2438,6 +2449,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   cursor: not-allowed;
   box-shadow: none;
 }
+/* End catalog exclusion */
 
 .chip {
   border: 1px solid var(--line);
@@ -2472,6 +2484,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   background: rgba(201, 74, 74, 0.16);
 }
 
+/* Exclude from catalog: place editor address lookup */
 .pac-container {
   z-index: 2200;
   border: 1px solid rgba(180, 209, 189, 0.92);
@@ -2509,6 +2522,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   font-size: 14px;
   color: var(--ink);
 }
+/* End catalog exclusion */
 
 .btn-primary-submit:disabled,
 .btn-primary-submit.is-disabled {
@@ -2520,6 +2534,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 }
 
 
+/* Exclude from catalog: place editor address lookup */
 .km-address-search-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -2536,6 +2551,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   white-space: nowrap;
   border-radius: var(--radius-md, 12px);
 }
+/* End catalog exclusion */
 
 .required-mark {
   color: #c94a4a;
@@ -2545,6 +2561,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 /* Owner place wizard: reference compact layout. */
 
+/* Exclude from catalog: place editor address lookup */
 @media (max-width: 760px) {
 
   .km-address-search-row {
@@ -2556,6 +2573,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   }
 
 }
+/* End catalog exclusion */
 
 /* Palette lock: keep primary UI colors within the approved KidsMap set. */
 .topbar,
@@ -2747,6 +2765,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 
 
+/* Exclude from catalog: homepage sections */
 .home-steps h2 {
   color: var(--brand-turf);
 }
@@ -2773,7 +2792,9 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   background: linear-gradient(180deg, #fcfcfc, rgba(168, 213, 155, 0.1));
   border-color: rgba(19, 111, 56, 0.2);
 }
+/* End catalog exclusion */
 
+/* Exclude from catalog: FAQ */
 .faq-card {
   background: linear-gradient(180deg, #fcfcfc, rgba(168, 213, 155, 0.1));
   border-color: rgba(19, 111, 56, 0.2);
@@ -2782,6 +2803,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 .faq-question {
   color: var(--brand-turf);
 }
+/* End catalog exclusion */
 
 @media (max-width: 1100px) {
 
@@ -2833,9 +2855,11 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
     justify-content: center;
   }
 
+  /* Exclude from catalog: homepage sections */
   body.page-home {
     background-attachment: scroll, scroll, scroll, scroll;
   }
+  /* End catalog exclusion */
 
   .site-shell {
     margin-top: 8px;
@@ -2880,18 +2904,25 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
     grid-template-columns: 1fr;
   }
 
+  /* Exclude from catalog: place details and reviews */
   .kv b {
     min-width: 114px;
   }
+  /* End catalog exclusion */
 
+  /* Exclude from catalog: homepage sections */
   .home-grid2 {
     grid-template-columns: 1fr;
   }
+  /* End catalog exclusion */
 
+  /* Exclude from catalog: place details and reviews */
   .meta-value {
     font-size: 17px;
   }
+  /* End catalog exclusion */
 
+  /* Exclude from catalog: FAQ */
   .faq-question {
     font-size: clamp(20px, 6vw, 28px);
   }
@@ -2899,6 +2930,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   .faq-answer {
     font-size: 18px;
   }
+  /* End catalog exclusion */
 }
 
 @keyframes likePop {
@@ -3039,11 +3071,14 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 }
 
 /* Final palette normalization pass (rare states, detail pages, mobile states). */
+/* Exclude from catalog: FAQ */
 .faq-question,
 .trust-card h3 {
   color: var(--brand-turf);
 }
+/* End catalog exclusion */
 
+/* Exclude from catalog: place details and reviews */
 .meta-value a {
   color: var(--brand-spruce);
 }
@@ -3051,6 +3086,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 .meta-value a:hover {
   color: var(--brand-turf);
 }
+/* End catalog exclusion */
 
 .page-place_list .mobile-filters-close,
 .lang-current,
@@ -3079,10 +3115,12 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   box-shadow: 0 8px 14px rgba(13, 73, 36, 0.2);
 }
 
+/* Exclude from catalog: FAQ */
 .faq-card {
   border-color: var(--tone-border);
   background: #fdfefd;
 }
+/* End catalog exclusion */
 
 /* Remove decorative gradient fills from content cards and panels. */
 .panel,
@@ -3116,6 +3154,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   text-shadow: 0 2px 0 rgba(13, 73, 36, 0.28);
 }
 
+/* Exclude from catalog: place details and reviews */
 .review-star {
   color: rgba(168, 213, 155, 0.55);
 }
@@ -3123,6 +3162,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 .review-star.active {
   color: #c94a4a;
 }
+/* End catalog exclusion */
 
 .event-badge {
   border-color: var(--tone-border);
@@ -3842,6 +3882,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   align-items: center;
 }
 
+/* Exclude from catalog: place details and reviews */
 .review-star {
   width: 48px;
   height: 48px;
@@ -3849,7 +3890,9 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   place-items: center;
   padding: 0;
 }
+/* End catalog exclusion */
 
+/* Exclude from catalog: authentication and account forms */
 .field-check {
   width: 48px;
   height: 28px;
@@ -3864,6 +3907,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 .field-check:checked::before {
   transform: translateX(9px);
 }
+/* End catalog exclusion */
 
 .btn:focus-visible,
 .link-btn:focus-visible,
@@ -3883,6 +3927,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
     0 10px 20px rgba(13, 73, 36, 0.12);
 }
 
+/* Exclude from catalog: homepage sections */
 @media (max-width: 760px) {
 
   .home-map-head {
@@ -3910,6 +3955,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 
 }
+/* End catalog exclusion */
 
 /* Keep the homepage search button identical across local and collected static CSS.
    This override is intentionally late and specific so it wins over older duplicate rules. */
@@ -4145,9 +4191,11 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   line-height: 1.55;
 }
 
+/* Exclude from catalog: legal documents */
 .legal-page {
   gap: 24px;
 }
+/* End catalog exclusion */
 
 /* Shared public breadcrumbs: place card, catalog, SEO landings */
 .km-breadcrumbs {
@@ -4215,6 +4263,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   }
 }
 
+/* Exclude from catalog: legal documents */
 .legal-toc {
   position: sticky;
   top: 96px;
@@ -4252,9 +4301,11 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   outline: 3px solid rgba(13, 122, 71, 0.28);
   outline-offset: 3px;
 }
+/* End catalog exclusion */
 
 @media (max-width: 760px) {
 
+  /* Exclude from catalog: legal documents */
   .legal-toc {
     position: static;
   }
@@ -4267,6 +4318,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   .legal-document {
     padding: 18px 16px;
   }
+  /* End catalog exclusion */
 
 
   body.page-place_list.filters-drawer-open [data-filters-drawer],
@@ -4328,6 +4380,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 /* Public reviews of catalog listings */
 
+/* Exclude from catalog: place details and reviews */
 @keyframes placeReviewCardIn {
   from {
     opacity: 0;
@@ -4351,7 +4404,9 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
     transition: none !important;
   }
 }
+/* End catalog exclusion */
 
+/* Exclude from catalog: legal documents */
 @media print {
   .legal-page {
     margin: 0;
@@ -4372,11 +4427,13 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
     background: #fff;
   }
 }
+/* End catalog exclusion */
 
 .mobile-catalog-controls {
   display: none;
 }
 
+/* Exclude from catalog: authentication and account forms */
 @media (max-width: 760px) {
 
   .auth-form .field,
@@ -4395,6 +4452,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
     font-size: 16px !important;
   }
 }
+/* End catalog exclusion */
 
 @media (max-width: 820px) {
 

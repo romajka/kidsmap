@@ -53,7 +53,7 @@ class PublicResponsePerformanceTests(TestCase):
     def test_footer_styles_and_controls_are_deferred_on_pages_with_a_footer(self):
         stylesheet = '/static/css/components/site_footer.css'
         script = '/static/js/site_footer.js'
-        for name in ("home", "place_list", "account_login"):
+        for name, site_css in (("home", "site.css"), ("place_list", "site_catalog.css"), ("account_login", "site.css")):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, f'<template id="site-footer-styles"><link rel="stylesheet" href="{stylesheet}">')
@@ -63,7 +63,7 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(response, script, count=1)
                 self.assertContains(response, 'aria-expanded="true" disabled')
                 html = response.content.decode(response.charset)
-                self.assertLess(html.index('/static/css/site.css'), html.index(stylesheet))
+                self.assertLess(html.index(f'/static/css/{site_css}'), html.index(stylesheet))
                 self.assertLess(html.index(stylesheet), html.index('/static/css/components/foundation.css'))
 
         self.client.force_login(get_user_model().objects.create_user(username="footer-assets"))
@@ -139,7 +139,9 @@ class PublicResponsePerformanceTests(TestCase):
     def test_catalog_map_styles_load_with_the_map(self):
         initial_css = "\n".join(
             Path(finders.find(source)).read_text(encoding="utf-8")
-            for source in ("css/site.css", "css/pages/catalog_places.css", "css/pages/catalog_list_presentation.css")
+            for source in (
+                "css/site_catalog.css", "css/pages/catalog_places.css", "css/pages/catalog_list_presentation.css",
+            )
         )
         bundle = finders.find("css/pages/catalog_map.css")
         self.assertIsNotNone(bundle)
@@ -206,13 +208,17 @@ class PublicResponsePerformanceTests(TestCase):
     def test_location_tree_options_styles_follow_the_widget(self):
         stylesheet = "/static/css/components/location_tree_options.css"
         anchor = f'<template id="location-tree-options-styles"><link rel="stylesheet" href="{stylesheet}">'
-        for name, script in (("place_list", "catalog_filters_bundle.js"), ("home", "home_sections_bundle.js")):
+        pages = (
+            ("place_list", "catalog_filters_bundle.js", b"/static/css/site_catalog.css"),
+            ("home", "home_sections_bundle.js", b"/static/css/site.css"),
+        )
+        for name, script, site_css in pages:
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, anchor)
                 self.assertContains(response, stylesheet, count=1)
                 self.assertContains(response, f'src="/static/js/{script}"', count=1)
-                self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(anchor.encode()))
+                self.assertLess(response.content.index(site_css), response.content.index(anchor.encode()))
         self.assertNotContains(self.client.get(reverse("place_new")), stylesheet)
 
         base = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
