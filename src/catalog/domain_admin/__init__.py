@@ -660,11 +660,11 @@ def _kidsmap_each_context(self, request):
         })
     from catalog.services.moderation_queue import allowed_kinds
     if allowed_kinds(request.user):
-        from catalog.services.permanent_place_rules import copy as t
+        from catalog.services.permanent_place_rules import editor_pgettext as pgettext
         context['kidsmap_sidebar_sections'].append({
-            'key': 'moderation_sla', 'label': t('Сроки модерации', 'Moderasiya müddətləri', 'Moderation deadlines'),
+            'key': 'moderation_sla', 'label': pgettext("Moderation deadline navigation", "Сроки модерации"),
             'icon': 'fas fa-clock', 'active': False,
-            'items': [{'label': t('Сроки модерации', 'Moderasiya müddətləri', 'Moderation deadlines'), 'url': reverse('admin:moderation_sla'),
+            'items': [{'label': pgettext("Moderation deadline navigation", "Сроки модерации"), 'url': reverse('admin:moderation_sla'),
                        'icon': 'fas fa-clock', 'active': getattr(request.resolver_match, 'url_name', '') == 'moderation_sla'}],
         })
     from .navigation import merge_moderation_sections

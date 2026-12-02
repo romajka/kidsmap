@@ -1,32 +1,40 @@
-from catalog.services.permanent_place_rules import copy
+from django.utils.functional import lazy
+
+from catalog.services.permanent_place_rules import editor_pgettext
+
+pgettext_lazy = lazy(editor_pgettext, str)
 
 STATUS_LABELS = {
-    "open": ("Открытые", "Açıq", "Open"),
-    "all": ("Все", "Hamısı", "All"),
-    "submitted": ("Подана", "Göndərilib", "Submitted"),
-    "second_review": ("На повторной проверке", "Təkrar baxışda", "Under review"),
-    "approved": ("Удовлетворена", "Təmin edilib", "Upheld"),
-    "rejected": ("Отклонена", "Rədd edilib", "Denied"),
+    "open": pgettext_lazy("Moderation appeal status", "Открытые"),
+    "all": pgettext_lazy("Moderation appeal status", "Все"),
+    "submitted": pgettext_lazy("Moderation appeal status", "Подана"),
+    "second_review": pgettext_lazy("Moderation appeal status", "На повторной проверке"),
+    "approved": pgettext_lazy("Moderation appeal status", "Удовлетворена"),
+    "rejected": pgettext_lazy("Moderation appeal status", "Отклонена"),
 }
 KIND_LABELS = {
-    "place": ("Место", "Məkan", "Place"),
-    "volunteer_revision": ("Заявка на публикацию", "Dərc üçün müraciət", "Publication request"),
-    "publication_request": ("Заявка на публикацию места", "Məkanın dərci üçün müraciət", "Place publication request"),
-    "specialist": ("Анкета специалиста", "Mütəxəssis anketi", "Specialist profile"),
-    "event": ("Событие", "Tədbir", "Event"),
-    "place_review": ("Отзыв о месте", "Məkan haqqında rəy", "Place review"),
-    "specialist_review": ("Отзыв о специалисте", "Mütəxəssis haqqında rəy", "Specialist review"),
-    "activity_review": ("Отзыв о занятии", "Məşğələ haqqında rəy", "Activity review"),
-    "event_review": ("Отзыв о событии", "Tədbir haqqında rəy", "Event review"),
-    "site_review": ("Отзыв о KidsMap", "KidsMap haqqında rəy", "KidsMap review"),
+    "place": pgettext_lazy("Moderation appeal type", "Место"),
+    "volunteer_revision": pgettext_lazy("Moderation appeal type", "Заявка на публикацию"),
+    "publication_request": pgettext_lazy("Moderation appeal type", "Заявка на публикацию места"),
+    "specialist": pgettext_lazy("Moderation appeal type", "Анкета специалиста"),
+    "event": pgettext_lazy("Moderation appeal type", "Событие"),
+    "place_review": pgettext_lazy("Moderation appeal type", "Отзыв о месте"),
+    "specialist_review": pgettext_lazy("Moderation appeal type", "Отзыв о специалисте"),
+    "activity_review": pgettext_lazy("Moderation appeal type", "Отзыв о занятии"),
+    "event_review": pgettext_lazy("Moderation appeal type", "Отзыв о событии"),
+    "site_review": pgettext_lazy("Moderation appeal type", "Отзыв о KidsMap"),
 }
 
 
 def kind_label(kind):
-    return copy(*KIND_LABELS[kind])
+    return str(KIND_LABELS[kind])
+
+
+def status_label(status):
+    return str(STATUS_LABELS[status])
 
 
 def present(appeal):
     appeal.kind_label = kind_label(appeal.kind)
-    appeal.status_label = copy(*STATUS_LABELS[appeal.status])
+    appeal.status_label = status_label(appeal.status)
     return appeal

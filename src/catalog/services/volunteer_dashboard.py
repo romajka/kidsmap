@@ -10,7 +10,7 @@ from catalog.services.volunteer_places import own_places, candidate_from_payload
 from catalog.services.place_readiness import evaluate_readiness, readiness_data_from_place
 from catalog.services.place_schedule import is_complete_week, is_meaningful_schedule, build_schedule_summary, serialize_place_schedule
 from catalog.services.moderation_sla import submission_message
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
 def _(message):
     return pgettext_lazy("volunteer dashboard", message)
@@ -60,8 +60,11 @@ def display_card(place):
     note = revision.review_note if proposed and revision.review_note else place.rejection_reason if state == 'rejected' else ''
     can_delete_draft = can_delete_working_place(place, revision)
     return dict(place=place, candidate=candidate, name=name, state=state, status=label, explanation=explanation,
-        delete_confirm=t('Переместить эту карточку в корзину?', 'Bu kartı səbətə köçürmək istəyirsiniz?', 'Move this card to trash?'),
-        delete_label=t('Удалить карточку', 'Kartı sil', 'Delete card'),
+        delete_confirm=pgettext(
+            "Volunteer workspace dashboard",
+            "Переместить эту карточку в корзину?",
+        ),
+        delete_label=pgettext("Volunteer workspace dashboard", "Удалить карточку"),
         action=action, action_url=reverse('admin:volunteer_detail' if state=='pending' else 'admin:volunteer_edit', args=[place.pk]),
         detail_url=reverse('admin:volunteer_detail',args=[place.pk]), edit_url=reverse('admin:volunteer_edit',args=[place.pk]),
         photo_url=reverse('admin:volunteer_photo',args=[place.pk,'main']) if candidate.photo or candidate.cover_photo else '',

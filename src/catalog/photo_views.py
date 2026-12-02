@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 
 from catalog.controllers.owner_places_controller import OwnerPlacesController
 from catalog.services.image_uploads import normalize_uploaded_image, MAX_IMAGE_BATCH_BYTES
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
 logger = logging.getLogger(__name__)
 
@@ -56,13 +56,16 @@ def owner_photo_thumbnail(request, pk, photo_id):
 @require_POST
 def prepare_owner_photo(request):
     if not request.user.is_authenticated:
-        return JsonResponse({'error': t('Войдите в аккаунт.', 'Hesaba daxil olun.', 'Please sign in.')}, status=403)
+        return JsonResponse({'error': pgettext("Place photo editor feedback", "Войдите в аккаунт.")}, status=403)
     uploads = [file for _, files in request.FILES.lists() for file in files]
     if len(uploads) != 1 or 'photo' not in request.FILES:
-        return JsonResponse({'error': t('Выберите одну фотографию.', 'Bir şəkil seçin.', 'Choose one photo.')}, status=422)
+        return JsonResponse({'error': pgettext("Place photo editor feedback", "Выберите одну фотографию.")}, status=422)
     key = f'photo-prepare:{request.user.pk}'
     if not cache.add(key, True, timeout=120):
-        return JsonResponse({'error': t('Дождитесь обработки предыдущего фото и повторите.', 'Əvvəlki şəklin hazırlanmasını gözləyin və təkrarlayın.', 'Wait for the previous photo and retry.')}, status=429)
+        return JsonResponse({'error': pgettext(
+            "Place photo editor feedback",
+            "Дождитесь обработки предыдущего фото и повторите.",
+        )}, status=429)
     try:
         normalized = normalize_uploaded_image(uploads[0])
         return HttpResponse(normalized.read(), content_type='image/webp')
@@ -70,7 +73,10 @@ def prepare_owner_photo(request):
         return JsonResponse({'error': ' '.join(exc.messages)}, status=422)
     except Exception:
         logger.exception('Photo preparation failed for user %s', request.user.pk)
-        return JsonResponse({'error': t('Ошибка обработки. Попробуйте ещё раз.', 'Emal xətası. Yenidən cəhd edin.', 'Processing failed. Please retry.')}, status=503)
+        return JsonResponse({'error': pgettext(
+            "Place photo editor feedback",
+            "Ошибка обработки. Попробуйте ещё раз.",
+        )}, status=503)
     finally:
         cache.delete(key)
 
@@ -80,7 +86,10 @@ def prepare_owner_photo(request):
 def save_owner_photos(request, pk=None):
     explicit_save_cutoff = timezone.now()
     if not request.user.is_authenticated:
-        return JsonResponse({'ok': False, 'errors': {'__all__': [t('Войдите в аккаунт.', 'Hesaba daxil olun.', 'Please sign in.')]}}, status=403)
+        return JsonResponse({'ok': False, 'errors': {'__all__': [pgettext(
+            "Place photo editor feedback",
+            "Войдите в аккаунт.",
+        )]}}, status=403)
     try:
         request_id = str(UUID(request.POST.get('photo_request_id', '')))
     except ValueError:
@@ -94,11 +103,17 @@ def save_owner_photos(request, pk=None):
             queue_editor_result(request, action=feedback['action'], message=feedback['message'])
         return JsonResponse(cached)
     if not cache.add(key, 'saving', timeout=300):
-        return JsonResponse({'ok': False, 'errors': {'__all__': [t('Сохранение ещё выполняется. Повторите через несколько секунд.', 'Saxlama davam edir. Bir neçə saniyədən sonra təkrarlayın.', 'Still saving. Retry in a few seconds.')]}}, status=409)
+        return JsonResponse({'ok': False, 'errors': {'__all__': [pgettext(
+            "Place photo editor feedback",
+            "Сохранение ещё выполняется. Повторите через несколько секунд.",
+        )]}}, status=409)
     success = False
     try:
         if sum(file.size for _, files in request.FILES.lists() for file in files) > MAX_IMAGE_BATCH_BYTES:
-            return JsonResponse({'ok': False, 'errors': {'gallery_images': [t('Общий размер фото — до 22 МБ.', 'Şəkillərin ümumi ölçüsü 22 MB-dəkdir.', 'Photos must total at most 22 MB.')]}}, status=422)
+            return JsonResponse({'ok': False, 'errors': {'gallery_images': [pgettext(
+                "Place photo editor feedback",
+                "Общий размер фото — до 22 МБ.",
+            )]}}, status=422)
         data = request.POST.copy()
         data.update(is_temporary='', temporary_start='', temporary_end='')
         action = data.get('form_action', 'save_draft')

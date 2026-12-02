@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 from catalog.models import Place, PlaceChangeAudit
 from catalog.services.moderation_queue import allowed_kinds, matches_queue_type, queue_rows
 from catalog.services.moderation_sla import policy_hours
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
 
 @require_GET
@@ -25,11 +25,11 @@ def queue(request):
     from catalog.services.moderation_hub import kind_label
     type_filters = []
     if 'place' in permitted or 'place_revision' in permitted:
-        type_filters.append(('place', t('Места', 'Məkanlar', 'Places')))
+        type_filters.append(('place', pgettext("Moderation deadline admin", "Места")))
     if any(kind.endswith('_review') for kind in permitted):
-        type_filters.append(('review', t('Отзывы', 'Rəylər', 'Reviews')))
+        type_filters.append(('review', pgettext("Moderation deadline admin", "Отзывы")))
     if 'place_revision' in permitted:
-        type_filters.append(('proposals', t('Предложения', 'Təkliflər', 'Proposals')))
+        type_filters.append(('proposals', pgettext("Moderation deadline admin", "Предложения")))
         type_filters.extend((kind, kind_label(kind)) for kind in
             ('organization', 'program', 'activity', 'offering_group'))
     if 'affiliation' in permitted:
@@ -44,30 +44,48 @@ def queue(request):
     rows = [row for row in by_type if not selected_sla or row['sla'].status == selected_sla]
     totals = Counter(row['content_type'] for row in by_sla)
     totals['proposals'] = sum(totals[kind] for kind in ('organization', 'program', 'activity', 'offering_group'))
-    type_chips = [('', t('Все', 'Hamısı', 'All'), len(by_sla))]
+    type_chips = [('', pgettext("Moderation deadline admin", "Все"), len(by_sla))]
     type_chips.extend((kind, label, totals[kind]) for kind, label in type_filters
                       if kind in {'place', 'review', 'proposals', 'affiliation'})
-    statuses = [('', t('Все', 'Hamısı', 'All')), ('pending', t('На модерации', 'Moderasiyada', 'Pending')),
-        ('needs_changes', t('Нужна доработка', 'Düzəliş lazımdır', 'Needs changes')),
-        ('approved', t('Одобрено', 'Təsdiqlənib', 'Approved')), ('rejected', t('Отклонено', 'Rədd edilib', 'Rejected'))]
-    sla_statuses = [('', t('Все', 'Hamısı', 'All')), ('fresh', t('В норме', 'Normada', 'On track')),
-        ('warning', t('Скоро срок', 'Müddət yaxınlaşır', 'Due soon')), ('critical', t('Критично', 'Kritik', 'Critical')),
-        ('breached', t('Просрочено', 'Müddət keçib', 'Overdue')),
-        ('paused', t('Пауза', 'Dayandırılıb', 'Paused')), ('completed', t('Рассмотрено', 'Baxılıb', 'Completed')),
-        ('unconfigured', t('Срок не задан', 'Müddət təyin edilməyib', 'No deadline configured'))]
-    kinds = {'place': t('Место', 'Məkan', 'Place'), 'place_revision': t('Правки места', 'Məkan düzəlişləri', 'Place revision'),
-        'place_review': t('Отзыв о месте', 'Məkan rəyi', 'Place review'), 'site_review': t('Отзыв о сайте', 'Sayt rəyi', 'Site review'),
-        'specialist_review': t('Отзыв о специалисте', 'Mütəxəssis rəyi', 'Specialist review'),
-        'activity_review': t('Отзыв о занятии', 'Məşğələ rəyi', 'Activity review'),
-        'event_review': t('Отзыв о мероприятии', 'Tədbir rəyi', 'Event review'),
+    statuses = [('', pgettext("Moderation deadline admin", "Все")), ('pending', pgettext(
+        "Moderation deadline admin",
+        "На модерации",
+    )),
+        ('needs_changes', pgettext("Moderation deadline admin", "Нужна доработка")),
+        ('approved', pgettext("Moderation deadline admin", "Одобрено")), ('rejected', pgettext(
+            "Moderation deadline admin",
+            "Отклонено",
+        ))]
+    sla_statuses = [('', pgettext("Moderation deadline admin", "Все")), ('fresh', pgettext("Moderation deadline admin", "В норме")),
+        ('warning', pgettext("Moderation deadline admin", "Скоро срок")), ('critical', pgettext(
+            "Moderation deadline admin",
+            "Критично",
+        )),
+        ('breached', pgettext("Moderation deadline admin", "Просрочено")),
+        ('paused', pgettext("Moderation deadline admin", "Пауза")), ('completed', pgettext(
+            "Moderation deadline admin",
+            "Рассмотрено",
+        )),
+        ('unconfigured', pgettext("Moderation deadline admin", "Срок не задан"))]
+    kinds = {'place': pgettext("Moderation deadline admin", "Место"), 'place_revision': pgettext(
+        "Moderation deadline admin",
+        "Правки места",
+    ),
+        'place_review': pgettext("Moderation deadline admin", "Отзыв о месте"), 'site_review': pgettext(
+            "Moderation deadline admin",
+            "Отзыв о сайте",
+        ),
+        'specialist_review': pgettext("Moderation deadline admin", "Отзыв о специалисте"),
+        'activity_review': pgettext("Moderation deadline admin", "Отзыв о занятии"),
+        'event_review': pgettext("Moderation deadline admin", "Отзыв о мероприятии"),
         **{kind + '_revision': kind_label(kind) for kind in ('organization', 'program', 'activity', 'offering_group')},
-        'affiliation': t('Информационная связь', 'Məlumat əlaqəsi', 'Informational link')}
+        'affiliation': pgettext("Moderation deadline admin", "Информационная связь")}
     for row in rows:
         row['kind_label'] = kinds[row['kind']]
         row['status_label'] = dict(statuses).get(row['status'], row['status'])
         row['sla_label'] = dict(sla_statuses).get(row['sla'].status, row['sla'].status)
     return TemplateResponse(request, 'admin/moderation_sla.html', {
-        **admin.site.each_context(request), 'title': t('Сроки модерации', 'Moderasiya müddətləri', 'Moderation deadlines'),
+        **admin.site.each_context(request), 'title': pgettext("Moderation deadline admin", "Сроки модерации"),
         'page': Paginator(rows, 50).get_page(request.GET.get('page')), 'counts': dict(counts),
         'statuses': statuses[1:] + [('all', statuses[0][1])], 'sla_statuses': sla_statuses,
         'type_filters': type_filters, 'type_chips': type_chips,
@@ -77,21 +95,43 @@ def queue(request):
                           if kind in {'place', 'review'}],
         'backlog_warning': bool(settings.MODERATION_QUEUE_BACKLOG_THRESHOLD and sum(row['status'] == 'pending' for row in rows) > settings.MODERATION_QUEUE_BACKLOG_THRESHOLD),
         'copy': {
-            'type': t('Тип', 'Növ', 'Type'), 'status': t('Статус', 'Status', 'Status'),
-            'material': t('Материал', 'Material', 'Material'), 'received': t('Поступило', 'Daxil olub', 'Received'),
-            'age': t('Часов на проверке', 'Yoxlamada saat', 'Hours in review'), 'deadline': t('Дедлайн', 'Son müddət', 'Deadline'),
-            'remaining': t('Осталось часов', 'Qalan saat', 'Hours remaining'), 'filter': t('Применить', 'Tətbiq et', 'Apply'),
-            'places': t('Места', 'Məkanlar', 'Places'), 'reviews': t('Отзывы', 'Rəylər', 'Reviews'),
-            'proposals': t('Предложения', 'Təkliflər', 'Proposals'), 'links': t('Связи', 'Əlaqələr', 'Links'),
-            'all': t('Все', 'Hamısı', 'All'), 'from': t('С даты', 'Tarixdən', 'From date'), 'to': t('По дату', 'Tarixədək', 'To date'),
-            'empty': t('В этой очереди нет материалов.', 'Bu növbədə material yoxdur.', 'No materials in this queue.'),
-            'note': t('Календарное время. SLA — срок рассмотрения, не обещание публикации. На доработке отсчёт приостановлен; повторная отправка начинает новый срок.', 'Təqvim vaxtı. SLA baxılma müddətidir, yayımlanma vədi deyil. Düzəliş zamanı hesablanma dayanır; yenidən göndərmə yeni müddət başlayır.', 'Calendar time. SLA is a review deadline, not a publication promise. Requested changes pause the clock; resubmission starts a new period.'),
-            'reason': t('Что нужно исправить', 'Nəyi düzəltməli', 'What needs changing'),
-            'needs_changes': t('На доработку', 'Düzəlişə qaytar', 'Request changes'),
-            'estimated': t('Дата приблизительная', 'Təxmini tarix', 'Estimated date'),
-            'hours_unit': t('ч', 'saat', 'h'),
-            'no_deadline': t('Срок не задан', 'Müddət təyin edilməyib', 'No deadline configured'),
-            'backlog': t('Превышен порог необработанных заявок.', 'Baxılmamış müraciət həddi aşılıb.', 'Pending queue threshold exceeded.'),
+            'type': pgettext("Moderation deadline admin", "Тип"), 'status': pgettext("Moderation deadline admin", "Статус"),
+            'material': pgettext("Moderation deadline admin", "Материал"), 'received': pgettext(
+                "Moderation deadline admin",
+                "Поступило",
+            ),
+            'age': pgettext("Moderation deadline admin", "Часов на проверке"), 'deadline': pgettext(
+                "Moderation deadline admin",
+                "Дедлайн",
+            ),
+            'remaining': pgettext("Moderation deadline admin", "Осталось часов"), 'filter': pgettext(
+                "Moderation deadline admin",
+                "Применить",
+            ),
+            'places': pgettext("Moderation deadline admin", "Места"), 'reviews': pgettext("Moderation deadline admin", "Отзывы"),
+            'proposals': pgettext("Moderation deadline admin", "Предложения"), 'links': pgettext(
+                "Moderation deadline admin",
+                "Связи",
+            ),
+            'all': pgettext("Moderation deadline admin", "Все"), 'from': pgettext("Moderation deadline admin", "С даты"), 'to': pgettext(
+                "Moderation deadline admin",
+                "По дату",
+            ),
+            'empty': pgettext("Moderation deadline admin", "В этой очереди нет материалов."),
+            'note': pgettext(
+                "Moderation deadline admin",
+                "Календарное время. SLA — срок рассмотрения, не обещание публикации. На доработке отсчёт "
+                "приостановлен; повторная отправка начинает новый срок.",
+            ),
+            'reason': pgettext("Moderation deadline admin", "Что нужно исправить"),
+            'needs_changes': pgettext("Moderation deadline admin", "На доработку"),
+            'estimated': pgettext("Moderation deadline admin", "Дата приблизительная"),
+            'hours_unit': pgettext("Moderation deadline admin", "ч"),
+            'no_deadline': pgettext("Moderation deadline admin", "Срок не задан"),
+            'backlog': pgettext(
+                "Moderation deadline admin",
+                "Превышен порог необработанных заявок.",
+            ),
         },
     })
 
@@ -116,7 +156,7 @@ def needs_changes(request, place_id):
     from catalog.repositories.django_repositories import DjangoPlaceChangeAuditRepository
     DjangoPlaceChangeAuditRepository().create_entries(place=place, changed_by=request.user,
         source=PlaceChangeAudit.SOURCE_ADMIN, changes={'status': ('pending', 'needs_changes'), 'rejection_reason': (old_reason, reason)})
-    messages.success(request, t('Отправлено на доработку.', 'Düzəlişə göndərildi.', 'Changes requested.'))
+    messages.success(request, pgettext("Moderation deadline admin", "Отправлено на доработку."))
     return redirect('admin:moderation_sla')
 
 

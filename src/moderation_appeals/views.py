@@ -8,11 +8,11 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 from . import services, sources
 from .forms import AppealForm, DecisionForm
 from .models import Appeal
-from .presentation import STATUS_LABELS, kind_label, present
+from .presentation import STATUS_LABELS, kind_label, present, status_label
 
 
 def _key(decision):
@@ -37,7 +37,7 @@ def _inbox(request, *, invalid_decision=None, bound_form=None, status=200):
     # Two authorized people may receive the same specialist decision. Share its
     # appeal status, never the other applicant's identity, explanation or proof.
     shared = {
-        (kind, pk, version): t(*STATUS_LABELS[state])
+        (kind, pk, version): status_label(state)
         for kind, pk, version, state in Appeal.objects.filter(
             kind="specialist", source_id__in=[d.source_id for d in available if d.kind == "specialist"],
         ).values_list("kind", "source_id", "source_version", "status")
@@ -78,9 +78,9 @@ def submit(request, kind, source_id, version):
             return redirect("appeal_inbox")
         if exc.code in {"stale", "forbidden"}:
             raise Http404 from exc
-        form.add_error(None, t("Проверьте данные заявки.", "Müraciətin məlumatlarını yoxlayın.", "Check the appeal details."))
+        form.add_error(None, pgettext("Moderation appeal actions", "Проверьте данные заявки."))
         return _inbox(request, invalid_decision=_key(decision), bound_form=form, status=409)
-    messages.success(request, t("Апелляция подана.", "Apellyasiya göndərildi.", "Appeal submitted."))
+    messages.success(request, pgettext("Moderation appeal actions", "Апелляция подана."))
     return redirect(reverse("appeal_inbox", fragment=f"appeal-{appeal.pk}"))
 
 
@@ -99,8 +99,8 @@ def queue(request):
     page = Paginator(rows.order_by("submitted_at", "pk"), 40).get_page(request.GET.get("page"))
     page.object_list = [present(row) for row in page.object_list]
     return render(request, "moderation_appeals/queue.html", {
-        **admin.site.each_context(request), "title": t("Апелляции", "Apellyasiyalar", "Appeals"),
-        "appeals": page, "status": status, "filters": [(key, t(*labels)) for key, labels in STATUS_LABELS.items()],
+        **admin.site.each_context(request), "title": pgettext("Moderation appeal actions", "Апелляции"),
+        "appeals": page, "status": status, "filters": [(key, status_label(key)) for key in STATUS_LABELS],
     })
 
 
@@ -133,14 +133,18 @@ def review(request, pk):
             if exc.code == "forbidden":
                 raise PermissionDenied from exc
             appeal = get_object_or_404(scoped, pk=pk)
-            appeal_error = t("Состояние апелляции изменилось. Проверьте её статус.",
-                             "Apellyasiyanın vəziyyəti dəyişib. Statusunu yoxlayın.",
-                             "The appeal has changed. Check its status.")
+            appeal_error = pgettext(
+                "Moderation appeal actions",
+                "Состояние апелляции изменилось. Проверьте её статус.",
+            )
             status = 409
         if status == 200:
             return redirect("appeal_review", pk=pk)
     return render(request, "moderation_appeals/review.html", {
-        **admin.site.each_context(request), "title": t("Рассмотрение апелляции", "Apellyasiyaya baxış", "Appeal review"),
+        **admin.site.each_context(request), "title": pgettext(
+            "Moderation appeal actions",
+            "Рассмотрение апелляции",
+        ),
         "appeal": present(appeal), "form": form, "can_claim": services.can_claim(request.user, appeal),
         "can_decide": services.can_decide(request.user, appeal),
         "source_url": sources.admin_source_url(appeal.kind, appeal.source_id), "appeal_error": appeal_error,

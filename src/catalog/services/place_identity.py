@@ -17,7 +17,7 @@ from django.utils import timezone
 from catalog.models import Place, ServerDraft
 from catalog.services import publication
 from catalog.services.content_quality import public_place_queryset
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
 ACTIVE = ('draft', 'pending', 'rejected')
 NAMES = ('name_az', 'name_ru', 'name_en', 'name')
@@ -262,10 +262,15 @@ def guard_new_place(actor, candidate, *, exclude_draft_id=None, distinct_branch=
     blocked = next((row for row in result['results'] if row['classification'] in ('confirmed','probable','possible_branch')
                     and not (distinct_branch and row['branch_override_allowed'])),None)
     if blocked:
-        reference = f"#{blocked['id']}" if blocked['id'] is not None else t('ваш личный черновик','şəxsi qaralamanız','your private draft')
-        message = t('Возможный дубль: %(reference)s. Сравните обе версии. Для отдельного филиала укажите другой адрес и подтвердите создание филиала.',
-            'Mümkün dublikat: %(reference)s. Hər iki versiyanı müqayisə edin. Ayrıca filial üçün başqa ünvan göstərin və filialı təsdiqləyin.',
-            'Possible duplicate: %(reference)s. Compare both versions. For a separate branch provide a different address and confirm branch creation.') % {'reference':reference}
+        reference = f"#{blocked['id']}" if blocked['id'] is not None else pgettext(
+            "Place identity checks",
+            "ваш личный черновик",
+        )
+        message = pgettext(
+            "Place identity checks",
+            "Возможный дубль: %(reference)s. Сравните обе версии. Для отдельного филиала укажите другой адрес и "
+            "подтвердите создание филиала.",
+        ) % {'reference':reference}
         error = ValidationError(message,code='place_identity_duplicate')
         error.identity_result = blocked
         raise error

@@ -122,13 +122,24 @@ def prepare_moderation_save(instance, kwargs, *, previous=None, terminal=('appro
 
 
 def submission_message(content_type):
-    from catalog.services.permanent_place_rules import copy as t
+    from catalog.services.permanent_place_rules import editor_pgettext as pgettext
     from django.utils.translation import gettext
     hours = policy_hours(content_type)
-    rules = t('правилам сообщества, требованиям к отзывам и политике конфиденциальности', 'icma qaydalarına, rəy tələblərinə və məxfilik siyasətinə', 'community rules, review requirements and privacy policy') if content_type == 'review' else t('требованиям KidsMap', 'KidsMap tələblərinə', 'KidsMap requirements')
+    rules = pgettext(
+        "Moderation deadline intervals",
+        "правилам сообщества, требованиям к отзывам и политике конфиденциальности",
+    ) if content_type == 'review' else pgettext(
+        "Moderation deadline intervals",
+        "требованиям KidsMap",
+    )
     receipt = gettext('Мы получили ваш отзыв. Он появится на сайте после проверки модератором.') + ' ' if content_type == 'review' else ''
     if hours is None:
-        return receipt + t('Материал принят на модерацию. Решение появится после проверки.',
-                           'Material moderasiyaya qəbul edilib. Nəticə yoxlanışdan sonra bildiriləcək.',
-                           'Your submission is in moderation. A decision will follow after review.')
-    return receipt + t('На модерации. Рассмотрим материал в течение {hours} календарных часов на соответствие {rules}. Это срок рассмотрения, не гарантия публикации. Результат: публикация, отклонение или доработка.', 'Moderasiyadadır. Materialı {hours} təqvim saatı ərzində {rules} uyğunluq baxımından yoxlayacağıq. Bu baxılma müddətidir, yayımlanma zəmanəti deyil. Nəticə: yayımlanma, rədd və ya düzəliş.', 'On moderation. We will review the material within {hours} calendar hours for compliance with {rules}. This is a review deadline, not a publication guarantee. The outcome may be publication, rejection or requested changes.').format(hours=hours, rules=rules)
+        return receipt + pgettext(
+            "Moderation deadline intervals",
+            "Материал принят на модерацию. Решение появится после проверки.",
+        )
+    return receipt + pgettext(
+        "Moderation deadline intervals",
+        "На модерации. Рассмотрим материал в течение {hours} календарных часов на соответствие {rules}. Это срок "
+        "рассмотрения, не гарантия публикации. Результат: публикация, отклонение или доработка.",
+    ).format(hours=hours, rules=rules)

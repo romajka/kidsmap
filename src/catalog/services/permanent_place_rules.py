@@ -1,6 +1,6 @@
 """Publication requirements shared by the admin and the public place wizard."""
 from catalog.services.image_uploads import MAX_GALLERY_IMAGES
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override, pgettext
 
 
 def place_editor_language():
@@ -8,8 +8,13 @@ def place_editor_language():
     return language if language in ('az', 'ru', 'en') else 'ru'
 
 
-def copy(ru, az, en):
-    return {'ru': ru, 'az': az, 'en': en}[place_editor_language()]
+def editor_pgettext(context, message):
+    """Resolve editor text using the editor's supported-language fallback."""
+    language = place_editor_language()
+    if language == get_language():
+        return pgettext(context, message)
+    with override(language):
+        return pgettext(context, message)
 
 
 REQUIRED = ('name_az', 'subcategory', 'category', 'description_az', 'age_from', 'address', 'region', 'lat', 'lng', 'phone1')

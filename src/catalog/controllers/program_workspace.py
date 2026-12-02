@@ -7,7 +7,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 from catalog.models import Activity, Category, Subcategory, Organization, Program
 from catalog.services import business_team, publication
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
 
 class ProgramForm(forms.Form):
@@ -62,14 +62,14 @@ def _context(org, program, form=None):
     declined_changes = []
     if revision and revision.status == 'declined':
         labels = {
-            'name_az': t('Название (AZ)', 'Ad (AZ)', 'Name (AZ)'),
-            'name_ru': t('Название (RU)', 'Ad (RU)', 'Name (RU)'),
-            'name_en': t('Название (EN)', 'Ad (EN)', 'Name (EN)'),
-            'description_az': t('Описание (AZ)', 'Təsvir (AZ)', 'Description (AZ)'),
-            'description_ru': t('Описание (RU)', 'Təsvir (RU)', 'Description (RU)'),
-            'description_en': t('Описание (EN)', 'Təsvir (EN)', 'Description (EN)'),
-            'category': t('Категория', 'Kateqoriya', 'Category'),
-            'subcategory': t('Подкатегория', 'Alt kateqoriya', 'Subcategory'),
+            'name_az': pgettext("Organization program editor", "Название (AZ)"),
+            'name_ru': pgettext("Organization program editor", "Название (RU)"),
+            'name_en': pgettext("Organization program editor", "Название (EN)"),
+            'description_az': pgettext("Organization program editor", "Описание (AZ)"),
+            'description_ru': pgettext("Organization program editor", "Описание (RU)"),
+            'description_en': pgettext("Organization program editor", "Описание (EN)"),
+            'category': pgettext("Organization program editor", "Категория"),
+            'subcategory': pgettext("Organization program editor", "Подкатегория"),
         }
         for name, label in labels.items():
             if name not in revision.payload:
@@ -118,22 +118,22 @@ def _conflict_response(request, org_id, program_id, submitted, error):
     data['revision_version'] = revision.version if revision else 0
     form = ProgramForm(data)
     form.is_valid()
-    message = t(
-        'Другой редактор или вкладка уже сохранили изменения. Ваш ввод остался в форме. Сравните его с сохранённым вариантом и отправьте снова, если хотите заменить этот вариант.',
-        'Başqa redaktor və ya səhifə artıq dəyişiklikləri saxlayıb. Daxil etdikləriniz formada qalıb. Saxlanılmış variantla müqayisə edin və onu əvəz etmək istəyirsinizsə, yenidən göndərin.',
-        'Another editor or tab has saved changes. Your input remains in the form. Compare it with the saved version and submit again if you want to replace that version.',
+    message = pgettext(
+        "Organization program editor",
+        "Другой редактор или вкладка уже сохранили изменения. Ваш ввод остался в форме. Сравните его с "
+        "сохранённым вариантом и отправьте снова, если хотите заменить этот вариант.",
     )
     form.add_error(None, ValidationError(message, code=error.code))
     form.fields['name_az'].widget.attrs['aria-describedby'] = 'program-conflict-message'
     labels = {
-        'name_az': t('Название (AZ)', 'Ad (AZ)', 'Name (AZ)'),
-        'name_ru': t('Название (RU)', 'Ad (RU)', 'Name (RU)'),
-        'name_en': t('Название (EN)', 'Ad (EN)', 'Name (EN)'),
-        'description_az': t('Описание (AZ)', 'Təsvir (AZ)', 'Description (AZ)'),
-        'description_ru': t('Описание (RU)', 'Təsvir (RU)', 'Description (RU)'),
-        'description_en': t('Описание (EN)', 'Təsvir (EN)', 'Description (EN)'),
-        'category': t('Категория', 'Kateqoriya', 'Category'),
-        'subcategory': t('Подкатегория', 'Alt kateqoriya', 'Subcategory'),
+        'name_az': pgettext("Organization program editor", "Название (AZ)"),
+        'name_ru': pgettext("Organization program editor", "Название (RU)"),
+        'name_en': pgettext("Organization program editor", "Название (EN)"),
+        'description_az': pgettext("Organization program editor", "Описание (AZ)"),
+        'description_ru': pgettext("Organization program editor", "Описание (RU)"),
+        'description_en': pgettext("Organization program editor", "Описание (EN)"),
+        'category': pgettext("Organization program editor", "Категория"),
+        'subcategory': pgettext("Organization program editor", "Подкатегория"),
     }
     current = []
     for field, label in labels.items():
@@ -157,7 +157,10 @@ def program_save(request, org_id, program_id):
     branches_exist = Activity.objects.filter(program=program, archived_at__isnull=True, place__deleted_at__isnull=True).exists()
     if form.is_valid():
         if branches_exist and not form.cleaned_data['impact_confirmed']:
-            form.add_error('impact_confirmed', t('Проверьте затронутые филиалы перед отправкой.', 'Göndərməzdən əvvəl təsirlənən filialları yoxlayın.', 'Review affected branches before submitting.'))
+            form.add_error('impact_confirmed', pgettext(
+                "Organization program editor",
+                "Проверьте затронутые филиалы перед отправкой.",
+            ))
         else:
             patch = {name: form.cleaned_data[name] for name in ('name_az', 'name_ru', 'name_en', 'description_az', 'description_ru', 'description_en')}
             patch['category'] = form.cleaned_data['category'].pk if form.cleaned_data['category'] else None

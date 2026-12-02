@@ -43,3 +43,28 @@ class PublicGettextContractTests(SimpleTestCase):
                     count,
                 )
                 self.assertEqual(message % {"count": count}, expected)
+
+
+class EditorGettextContractTests(SimpleTestCase):
+    def test_moderation_labels_keep_status_and_scope_wording(self):
+        for language, pending, critical in (
+            ("az", "Yoxlamada", "Kritik müddət"),
+            ("ru", "На проверке", "Критический срок"),
+            ("en", "Pending", "Critical"),
+        ):
+            with self.subTest(language=language), override(language):
+                self.assertEqual(pgettext("Moderation hub", "На проверке"), pending)
+                self.assertEqual(pgettext("Moderation hub", "Критический срок"), critical)
+
+    def test_volunteer_editor_resolves_interpolated_help_in_supported_locales(self):
+        from catalog.services.permanent_place_rules import editor_pgettext
+
+        message = "Обязательных пунктов осталось: {count}. Нажмите «Исправить», чтобы перейти к полю."
+        for language, expected in (
+            ("az", "Qalan məcburi bəndlər: 2. Sahəyə keçmək üçün «Düzəlt» seçin."),
+            ("ru-RU", "Обязательных пунктов осталось: 2. Нажмите «Исправить», чтобы перейти к полю."),
+            ("en", "Required items remaining: 2. Select Fix to open the field."),
+            ("es", "Обязательных пунктов осталось: 2. Нажмите «Исправить», чтобы перейти к полю."),
+        ):
+            with self.subTest(language=language), override(language):
+                self.assertEqual(editor_pgettext("Volunteer place editor", message).format(count=2), expected)

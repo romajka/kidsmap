@@ -2,18 +2,18 @@ from django import forms
 from django.core.validators import URLValidator
 from django.utils.functional import lazy
 
-from catalog.services.permanent_place_rules import copy
+from catalog.services.permanent_place_rules import editor_pgettext
 
-tr = lazy(copy, str)
+pgettext_lazy = lazy(editor_pgettext, str)
 
 
 class AppealForm(forms.Form):
     explanation = forms.CharField(
-        label=tr("Почему вы не согласны?", "Nə üçün razı deyilsiniz?", "Why do you disagree?"),
+        label=pgettext_lazy("Moderation appeal form", "Почему вы не согласны?"),
         max_length=4000, widget=forms.Textarea(attrs={"rows": 4}),
     )
     evidence_url = forms.CharField(
-        label=tr("Ссылка на материалы", "Materiallara keçid", "Supporting link"),
+        label=pgettext_lazy("Moderation appeal form", "Ссылка на материалы"),
         max_length=2000, required=False,
         validators=[URLValidator(schemes=["http", "https"])],
         widget=forms.URLInput(attrs={"placeholder": "https://", "dir": "ltr"}),
@@ -22,6 +22,6 @@ class AppealForm(forms.Form):
 
 class DecisionForm(forms.Form):
     reason = forms.CharField(
-        label=tr("Обоснование решения", "Qərarın əsaslandırılması", "Reason for the decision"),
+        label=pgettext_lazy("Moderation appeal form", "Обоснование решения"),
         max_length=4000, widget=forms.Textarea(attrs={"rows": 4}),
     )

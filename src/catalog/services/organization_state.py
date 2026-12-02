@@ -13,7 +13,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import F, Q
 from django.urls import NoReverseMatch, reverse
 
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
 LINK_KINDS = ('business', 'informational')
 
@@ -167,44 +167,64 @@ def lifecycle(org, revision=False):
     note = (getattr(revision, 'review_note', '') or '') if rejected else ''
     public = is_public(org)
     if org.archived_at is not None:
-        return Lifecycle('archived', t('В архиве', 'Arxivdə', 'Archived'), 'muted', 'inventory_2',
-                         t('Организация скрыта и не редактируется.', 'Təşkilat gizlədilib.', 'Hidden and read-only.'), False)
+        return Lifecycle('archived', pgettext("Organization workspace checks", "В архиве"), 'muted', 'inventory_2',
+                         pgettext(
+                             "Organization workspace checks",
+                             "Организация скрыта и не редактируется.",
+                         ), False)
     if is_inconsistent(org) and not pending:
-        return Lifecycle('inconsistent', t('Требует решения модератора', 'Moderator qərarı lazımdır', 'Needs a moderator decision'),
+        return Lifecycle('inconsistent', pgettext(
+            "Organization workspace checks",
+            "Требует решения модератора",
+        ),
                          'danger', 'report',
-                         t('Отмечена опубликованной, но не была одобрена. На сайте не видна.',
-                           'Dərc kimi qeyd olunub, lakin təsdiqlənməyib. Saytda görünmür.',
-                           'Marked published but never approved. Not visible on the site.'), False, pending, rejected, note)
+                         pgettext(
+                             "Organization workspace checks",
+                             "Отмечена опубликованной, но не была одобрена. На сайте не видна.",
+                         ), False, pending, rejected, note)
     if public and pending:
-        return Lifecycle('published_review', t('Опубликована · правки на проверке', 'Dərc olunub · dəyişikliklər yoxlamada', 'Published · changes in review'),
+        return Lifecycle('published_review', pgettext(
+            "Organization workspace checks",
+            "Опубликована · правки на проверке",
+        ),
                          'good', 'published_with_changes',
-                         t('На сайте видна текущая версия. Новые сведения появятся после одобрения.',
-                           'Saytda cari versiya görünür. Yeni məlumatlar təsdiqdən sonra çıxacaq.',
-                           'The current version is live. New details appear after approval.'), True, True)
+                         pgettext(
+                             "Organization workspace checks",
+                             "На сайте видна текущая версия. Новые сведения появятся после одобрения.",
+                         ), True, True)
     if public and rejected:
-        return Lifecycle('published_changes', t('Опубликована · правки вернули', 'Dərc olunub · dəyişikliklər qaytarıldı', 'Published · changes returned'),
+        return Lifecycle('published_changes', pgettext(
+            "Organization workspace checks",
+            "Опубликована · правки вернули",
+        ),
                          'warn', 'rate_review',
-                         t('Исправьте правки по замечанию модератора и отправьте снова.',
-                           'Moderatorun qeydinə görə düzəldin və yenidən göndərin.',
-                           'Fix the changes per the moderator note and resubmit.'), True, False, True, note)
+                         pgettext(
+                             "Organization workspace checks",
+                             "Исправьте правки по замечанию модератора и отправьте снова.",
+                         ), True, False, True, note)
     if public:
-        return Lifecycle('published', t('Опубликована', 'Dərc olunub', 'Published'), 'good', 'verified',
-                         t('Организация видна в каталоге KidsMap.', 'Təşkilat KidsMap kataloqunda görünür.',
-                           'Visible in the KidsMap directory.'), True)
+        return Lifecycle('published', pgettext("Organization workspace checks", "Опубликована"), 'good', 'verified',
+                         pgettext(
+                             "Organization workspace checks",
+                             "Организация видна в каталоге KidsMap.",
+                         ), True)
     if pending:
-        return Lifecycle('pending', t('На проверке', 'Yoxlamada', 'In review'), 'info', 'hourglass_top',
-                         t('Модератор KidsMap проверяет сведения. Обычно это занимает до 24 часов.',
-                           'KidsMap moderatoru məlumatları yoxlayır. Adətən 24 saata qədər.',
-                           'A KidsMap moderator is reviewing it, usually within 24 hours.'), False, True)
+        return Lifecycle('pending', pgettext("Organization workspace checks", "На проверке"), 'info', 'hourglass_top',
+                         pgettext(
+                             "Organization workspace checks",
+                             "Модератор KidsMap проверяет сведения. Обычно это занимает до 24 часов.",
+                         ), False, True)
     if rejected:
-        return Lifecycle('needs_changes', t('Нужны исправления', 'Düzəliş lazımdır', 'Needs changes'), 'warn', 'edit_note',
-                         t('Модератор вернул сведения. Исправьте и отправьте снова.',
-                           'Moderator məlumatları qaytardı. Düzəldin və yenidən göndərin.',
-                           'The moderator returned it. Fix and resubmit.'), False, False, True, note)
-    return Lifecycle('draft', t('Черновик', 'Qaralama', 'Draft'), 'muted', 'draft',
-                     t('Заполните профиль и отправьте на проверку, чтобы появиться в каталоге.',
-                       'Profili doldurun və kataloqda görünmək üçün yoxlamaya göndərin.',
-                       'Complete the profile and submit it for review to appear in the directory.'), False)
+        return Lifecycle('needs_changes', pgettext("Organization workspace checks", "Нужны исправления"), 'warn', 'edit_note',
+                         pgettext(
+                             "Organization workspace checks",
+                             "Модератор вернул сведения. Исправьте и отправьте снова.",
+                         ), False, False, True, note)
+    return Lifecycle('draft', pgettext("Organization workspace checks", "Черновик"), 'muted', 'draft',
+                     pgettext(
+                         "Organization workspace checks",
+                         "Заполните профиль и отправьте на проверку, чтобы появиться в каталоге.",
+                     ), False)
 
 
 # --- branches -----------------------------------------------------------------
@@ -234,12 +254,12 @@ class BranchHealth:
 
 def stale_reason(place, org):
     if place.organization_relationship_kind not in LINK_KINDS:
-        return t('Тип связи не задан', 'Əlaqə növü yoxdur', 'Link type missing')
+        return pgettext("Organization workspace checks", "Тип связи не задан")
     if place.organization_join_place_ownership_version != place.ownership_version:
-        return t('У места сменился владелец', 'Məkanın sahibi dəyişib', 'The place changed owner')
+        return pgettext("Organization workspace checks", "У места сменился владелец")
     if place.organization_join_org_ownership_version != org.ownership_version:
-        return t('У организации сменился владелец', 'Təşkilatın sahibi dəyişib', 'The organization changed owner')
-    return t('Связь не подтверждена', 'Əlaqə təsdiqlənməyib', 'Link not confirmed')
+        return pgettext("Organization workspace checks", "У организации сменился владелец")
+    return pgettext("Organization workspace checks", "Связь не подтверждена")
 
 
 def branch_health(org, places=None):
@@ -292,14 +312,20 @@ def readiness(org, *, data=None, health=None):
     has = lambda name: bool(str(values.get(name) or '').strip())
     health = health or branch_health(org)
     items = [
-        ('name', t('Название на азербайджанском', 'Azərbaycan dilində ad', 'Azerbaijani name'), has('name_az'), True, 'org-about'),
-        ('translations', t('Название на русском или английском', 'Rus və ya ingilis dilində ad', 'Russian or English name'), has('name_ru') or has('name_en'), False, 'org-about'),
-        ('description', t('Описание от 80 символов', '80 simvoldan təsvir', 'Description, 80+ characters'), len(str(values.get('description_az') or '').strip()) >= 80, False, 'org-about'),
-        ('contacts', t('Телефон, WhatsApp или сайт', 'Telefon, WhatsApp və ya sayt', 'Phone, WhatsApp or website'), has('phone') or has('whatsapp') or has('website'), False, 'org-about'),
-        ('logo', t('Логотип', 'Loqo', 'Logo'), has('logo'), False, 'org-media'),
-        ('cover', t('Обложка', 'Örtük şəkli', 'Cover image'), has('cover_photo'), False, 'org-media'),
-        ('social', t('Соцсети', 'Sosial şəbəkələr', 'Social links'), has('instagram') or has('facebook') or has('tiktok'), False, 'org-about'),
-        ('branches', t('Хотя бы один подтверждённый филиал', 'Ən azı bir təsdiqlənmiş filial', 'At least one confirmed branch'), health.current_count > 0, False, 'org-branches'),
+        ('name', pgettext("Organization workspace checks", "Название на азербайджанском"), has('name_az'), True, 'org-about'),
+        ('translations', pgettext(
+            "Organization workspace checks",
+            "Название на русском или английском",
+        ), has('name_ru') or has('name_en'), False, 'org-about'),
+        ('description', pgettext("Organization workspace checks", "Описание от 80 символов"), len(str(values.get('description_az') or '').strip()) >= 80, False, 'org-about'),
+        ('contacts', pgettext("Organization workspace checks", "Телефон, WhatsApp или сайт"), has('phone') or has('whatsapp') or has('website'), False, 'org-about'),
+        ('logo', pgettext("Organization workspace checks", "Логотип"), has('logo'), False, 'org-media'),
+        ('cover', pgettext("Organization workspace checks", "Обложка"), has('cover_photo'), False, 'org-media'),
+        ('social', pgettext("Organization workspace checks", "Соцсети"), has('instagram') or has('facebook') or has('tiktok'), False, 'org-about'),
+        ('branches', pgettext(
+            "Organization workspace checks",
+            "Хотя бы один подтверждённый филиал",
+        ), health.current_count > 0, False, 'org-branches'),
     ]
     rows = [{'key': k, 'label': label, 'done': done, 'required': req, 'anchor': anchor} for k, label, done, req, anchor in items]
     done = sum(1 for r in rows if r['done'])
@@ -313,11 +339,11 @@ def steps(org, state, ready, health):
     profile_done = ready['can_submit']
     media_done = any(r['done'] for r in ready['items'] if r['key'] in ('logo', 'cover'))
     rows = [
-        ('profile', t('Профиль', 'Profil', 'Profile'), profile_done, '#org-about'),
-        ('media', t('Медиа', 'Media', 'Media'), media_done, '#org-media'),
-        ('branches', t('Филиалы', 'Filiallar', 'Branches'), health.current_count > 0, '#org-branches'),
-        ('review', t('Проверка', 'Yoxlama', 'Review'), state.review_pending or state.public, '#org-about'),
-        ('live', t('На сайте', 'Saytda', 'Live'), state.public, ''),
+        ('profile', pgettext("Organization workspace checks", "Профиль"), profile_done, '#org-about'),
+        ('media', pgettext("Organization workspace checks", "Медиа"), media_done, '#org-media'),
+        ('branches', pgettext("Organization workspace checks", "Филиалы"), health.current_count > 0, '#org-branches'),
+        ('review', pgettext("Organization workspace checks", "Проверка"), state.review_pending or state.public, '#org-about'),
+        ('live', pgettext("Organization workspace checks", "На сайте"), state.public, ''),
     ]
     current = next((i for i, row in enumerate(rows) if not row[2]), None)
     # The line fills up to the last step reached in order.

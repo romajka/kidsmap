@@ -5,7 +5,7 @@ from catalog.models import Activity, OrganizationPlaceRequest, VolunteerPlaceRev
 from catalog.services import publication
 from catalog.services.business_team import platform_has_action
 from catalog.services.moderation_sla import calculate_sla
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
 ENTITIES = frozenset((*publication.TARGETS, 'affiliation'))
 STATUSES = frozenset({'all', 'draft', 'pending', 'rejected', 'declined', 'approved', 'canceled'})
@@ -13,53 +13,53 @@ STATUSES = frozenset({'all', 'draft', 'pending', 'rejected', 'declined', 'approv
 
 def kind_label(kind):
     return {
-        'place': t('Место', 'Məkan', 'Place'),
-        'organization': t('Организация', 'Təşkilat', 'Organization'),
-        'program': t('Программа', 'Proqram', 'Program'),
-        'activity': t('Занятие', 'Məşğələ', 'Activity'),
-        'offering_group': t('Группа', 'Qrup', 'Group'),
-        'affiliation': t('Информационная связь', 'Məlumat əlaqəsi', 'Informational link'),
+        'place': pgettext("Moderation hub", "Место"),
+        'organization': pgettext("Moderation hub", "Организация"),
+        'program': pgettext("Moderation hub", "Программа"),
+        'activity': pgettext("Moderation hub", "Занятие"),
+        'offering_group': pgettext("Moderation hub", "Группа"),
+        'affiliation': pgettext("Moderation hub", "Информационная связь"),
     }[kind]
 
 def status_label(status):
     return {
-        'draft': t('Черновик', 'Qaralama', 'Draft'),
-        'pending': t('На проверке', 'Yoxlamada', 'Pending'),
-        'rejected': t('На доработке', 'Düzəlişdə', 'Needs changes'),
-        'declined': t('Отклонено', 'Rədd edilib', 'Rejected'),
-        'approved': t('Одобрено', 'Təsdiqlənib', 'Approved'),
-        'canceled': t('Возвращено', 'Geri qaytarılıb', 'Returned'),
+        'draft': pgettext("Moderation hub", "Черновик"),
+        'pending': pgettext("Moderation hub", "На проверке"),
+        'rejected': pgettext("Moderation hub", "На доработке"),
+        'declined': pgettext("Moderation hub", "Отклонено"),
+        'approved': pgettext("Moderation hub", "Одобрено"),
+        'canceled': pgettext("Moderation hub", "Возвращено"),
     }.get(status, status)
 
 def mode_label(mode):
-    return t('Новое', 'Yeni', 'New') if mode == 'new' else t('Правка', 'Düzəliş', 'Edit')
+    return pgettext("Moderation hub", "Новое") if mode == 'new' else pgettext("Moderation hub", "Правка")
 
 def sla_label(status):
     return {
-        'fresh': t('В срок', 'Vaxtında', 'On time'),
-        'warning': t('Близок срок', 'Müddət yaxınlaşır', 'Due soon'),
-        'critical': t('Критический срок', 'Kritik müddət', 'Critical'),
-        'breached': t('Срок истёк', 'Müddət bitib', 'Overdue'),
-        'paused': t('Пауза', 'Dayandırılıb', 'Paused'),
-        'completed': t('Рассмотрено', 'Baxılıb', 'Completed'),
-        'unknown': t('Без срока', 'Müddət yoxdur', 'No deadline'),
+        'fresh': pgettext("Moderation hub", "В срок"),
+        'warning': pgettext("Moderation hub", "Близок срок"),
+        'critical': pgettext("Moderation hub", "Критический срок"),
+        'breached': pgettext("Moderation hub", "Срок истёк"),
+        'paused': pgettext("Moderation hub", "Пауза"),
+        'completed': pgettext("Moderation hub", "Рассмотрено"),
+        'unknown': pgettext("Moderation hub", "Без срока"),
     }.get(status, status)
 
 def field_label(target, key):
     structured = {
-        'pricing_plans': t('Тарифы', 'Tariflər', 'Pricing plans'),
-        'nested_pricing': t('Тарифы по занятиям', 'Məşğələ tarifləri', 'Activity pricing'),
-        'structured_schedule': t('Расписание', 'Cədvəl', 'Schedule'),
-        'schedule': t('Расписание (старый текст)', 'Cədvəl (əvvəlki mətn)', 'Schedule (legacy text'),
-        'gallery': t('Галерея', 'Qalereya', 'Gallery'),
-        'location_override': t('Уточнение местоположения', 'Məkanın dəqiqləşdirilməsi', 'Location correction'),
+        'pricing_plans': pgettext("Moderation hub", "Тарифы"),
+        'nested_pricing': pgettext("Moderation hub", "Тарифы по занятиям"),
+        'structured_schedule': pgettext("Moderation hub", "Расписание"),
+        'schedule': pgettext("Moderation hub", "Расписание (старый текст)"),
+        'gallery': pgettext("Moderation hub", "Галерея"),
+        'location_override': pgettext("Moderation hub", "Уточнение местоположения"),
     }
     if key in structured:
         return structured[key]
     if key.startswith('name_'):
-        return f"{t('Название', 'Ad', 'Name')} ({key[-2:].upper()})"
+        return f"{pgettext("Moderation hub", "Название")} ({key[-2:].upper()})"
     if key.startswith('description_'):
-        return f"{t('Описание', 'Təsvir', 'Description')} ({key[-2:].upper()})"
+        return f"{pgettext("Moderation hub", "Описание")} ({key[-2:].upper()})"
     try:
         return str(target._meta.get_field(key).verbose_name)
     except Exception:
@@ -143,7 +143,7 @@ def _affiliation_row(item, now):
             and item.base_place_content_version == item.place.content_version),
         'current': {'organization_id': item.place.organization_id},
         'candidate': {'organization_id': item.organization_id, 'relationship_kind': 'informational'},
-        'changes': [(t('Организация', 'Təşkilat', 'Organization'), item.place.organization_id, item.organization_id)],
+        'changes': [(pgettext("Moderation hub", "Организация"), item.place.organization_id, item.organization_id)],
         'affected_branches': [item.place_id],
         'sla': calculate_sla('affiliation', submitted, now=now,
             completed_at=item.decided_at if item.status != 'pending' else None), 'request': item}
@@ -220,8 +220,8 @@ def detail(actor, source, row_id):
             from catalog.services.moderation_changes import review_copy
             row['review_copy'] = review_copy()
             if row['source'] == 'content' and row['new_or_edit'] == 'new':
-                row['review_copy']['now'] = t('В черновике', 'Qaralamada', 'In draft')
-                row['review_copy']['proposed'] = t('Для публикации', 'Dərc üçün', 'For publication')
+                row['review_copy']['now'] = pgettext("Moderation hub", "В черновике")
+                row['review_copy']['proposed'] = pgettext("Moderation hub", "Для публикации")
             row['display_changes'] = comparison_rows(row)
             return row
     from django.http import Http404

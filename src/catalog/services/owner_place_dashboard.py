@@ -7,7 +7,7 @@ from catalog.services.place_access import (
     PLACE_PERMISSION_EDIT, PLACE_PERMISSION_MANAGE_TEAM, PLACE_PERMISSION_MODERATE_REVIEWS,
     PLACE_PERMISSION_VIEW, PLACE_PERMISSION_VIEW_STATS, staff_has_place_permission,
 )
-from catalog.services.permanent_place_rules import copy as text
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 from catalog.services.place_readiness import evaluate_place_readiness, evaluate_saved_place_readiness
 from catalog.services.pricing_plans import legacy_price_values, normalize_pricing_plans, place_pricing_records
 from catalog.services.volunteer_places import candidate_from_payload
@@ -122,12 +122,12 @@ def project_owner_place(place, latest_request=None):
         if latest_request.status == latest_request.STATUS_REJECTED:
             note = latest_request.moderation_note or note
     labels = {
-        'draft': text('Черновик', 'Qaralama', 'Draft'),
-        'pending': text('На модерации', 'Moderasiyada', 'In review'),
-        'needs_changes': text('Нужна доработка', 'Düzəliş lazımdır', 'Needs changes'),
-        'rejected': text('Отклонено', 'Rədd edilib', 'Declined'),
-        'approved': text('Одобрено', 'Təsdiqlənib', 'Approved'),
-        'published': text('Опубликовано', 'Dərc olunub', 'Published'),
+        'draft': pgettext("Owner place dashboard", "Черновик"),
+        'pending': pgettext("Owner place dashboard", "На модерации"),
+        'needs_changes': pgettext("Owner place dashboard", "Нужна доработка"),
+        'rejected': pgettext("Owner place dashboard", "Отклонено"),
+        'approved': pgettext("Owner place dashboard", "Одобрено"),
+        'published': pgettext("Owner place dashboard", "Опубликовано"),
     }
     place.owner_workflow = {
         'status': state, 'label': labels.get(state, labels['draft']),
