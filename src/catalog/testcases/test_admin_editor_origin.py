@@ -52,6 +52,12 @@ class AdminEditorOriginTests(CandidateMediaFixture, TestCase):
         response = self.client.get('/ru/admin/catalog/place/add/?type=permanent', **self.host)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '"collectionUrl": "/admin/editor/drafts/"')
+        script = re.search(r'<script id="km-staff-draft-config" type="application/json">(.*?)</script>',
+                           response.content.decode())
+        self.assertIsNotNone(script)
+        copy = json.loads(script[1])["messages"]
+        self.assertEqual(copy["status"]["initial"], "Автосохранение включено")
+        self.assertEqual(copy["photo"]["ready"], "Фото выбрано, ожидает сохранения")
 
     def test_rendered_new_and_existing_staff_check_returns_json_without_writes(self):
         for url in ('/ru/admin/catalog/place/add/?type=permanent',

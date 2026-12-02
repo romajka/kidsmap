@@ -24,6 +24,50 @@ def _surface(user, surface):
         raise ValidationError('Invalid editor surface.')
 
 
+def _draft_editor_messages():
+    language = (get_language() or "en").split("-", 1)[0]
+    if language not in ("az", "ru", "en"):
+        return None
+    with override(language):
+        return {
+            "status": {
+                "initial": pgettext("Staff draft status", "Автосохранение включено"),
+                "dirty": pgettext("Staff draft status", "Есть несохранённые изменения"),
+                "saving": pgettext("Staff draft status", "Сохраняем черновик…"),
+                "saved": pgettext("Staff draft status", "Черновик сохранён"),
+                "failed": pgettext("Staff draft status", "Не удалось сохранить. Изменения остаются в форме."),
+                "conflict": pgettext(
+                    "Staff draft status",
+                    "Карточка изменилась. Откройте актуальную версию перед продолжением.",
+                ),
+                "restore": pgettext("Staff draft status", "Восстанавливаем черновик и фотографии…"),
+                "retry": pgettext("Staff draft status", "Повторить"),
+                "list": pgettext("Staff draft status", "Мои черновики"),
+                "current": pgettext("Staff draft status", "Открыть актуальную форму"),
+            },
+            "failure": {
+                "access": pgettext(
+                    "Staff draft failure",
+                    "Доступ истёк или изменился. Войдите снова и проверьте права.",
+                ),
+                "server": pgettext("Staff draft failure", "Сервер временно недоступен. Повторите сохранение."),
+                "network": pgettext("Staff draft failure", "Нет связи с сервером. Проверьте соединение."),
+                "validation": pgettext("Staff draft failure", "Проверьте формат заполненных полей и тарифов."),
+            },
+            "photo": {
+                "main": pgettext("Staff draft photo", "Сделать главным"),
+                "remove": pgettext("Staff draft photo", "Удалить"),
+                "replace": pgettext("Staff draft photo", "Заменить"),
+                "up": pgettext("Staff draft photo", "Выше"),
+                "down": pgettext("Staff draft photo", "Ниже"),
+                "saved": pgettext("Staff draft photo", "Сохранено в черновике"),
+                "saving": pgettext("Staff draft photo", "Сохраняем фото…"),
+                "error": pgettext("Staff draft photo", "Фото не сохранено. Повторите сохранение."),
+                "ready": pgettext("Staff draft photo", "Фото выбрано, ожидает сохранения"),
+            },
+        }
+
+
 @transaction.atomic
 def config_for(*, user, place=None, surface='admin'):
     # Rendering uses this request's authenticated user and middleware role cache.
@@ -39,7 +83,7 @@ def config_for(*, user, place=None, surface='admin'):
         'fields': sorted((publication.fields_for('place') - {'photo', 'cover_photo', 'gallery'}) | server_drafts.PLACE_EDITOR_DRAFT_FIELDS),
         'collectionUrl': reverse('admin_editor:server_draft_collection'),
         'listUrl': reverse('admin:volunteer_index' if surface == 'volunteer' else 'admin:catalog_place_changelist'),
-        'surface': surface}
+        'surface': surface, 'messages': _draft_editor_messages()}
 
 
 def working_draft_rows(*, user, surface='admin', query=''):
