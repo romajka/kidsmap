@@ -175,6 +175,14 @@ class PublicResponsePerformanceTests(TestCase):
                 )
                 self.assertContains(response, expected, count=1)
                 self.assertNotContains(response, unused)
+                chooser = (
+                    '<template data-catalog-map-chooser-styles><link rel="stylesheet" '
+                    'href="/static/css/components/google_map_chooser.css"></template>'
+                )
+                if api_key:
+                    self.assertContains(response, chooser, count=1)
+                else:
+                    self.assertNotContains(response, "data-catalog-map-chooser-styles")
 
     def test_catalog_map_styles_load_with_the_map(self):
         initial_css = "\n".join(

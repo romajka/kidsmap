@@ -165,7 +165,7 @@
   }
 
   // One local, non-modal chooser: rich cards for co-located places
-  function chooser(mapEl, openPlace) {
+  function chooser(mapEl, openPlace, prepareStyles) {
     let panel = null, trigger = null;
     function close(restore) {
       if (panel) panel.remove();
@@ -398,8 +398,24 @@
         panel.addEventListener(name, event => event.stopPropagation());
       });
 
-      mapEl.appendChild(panel);
-      list.querySelector('.kidsmap-map-chooser__card')?.focus({preventScroll: true});
+      const firstChoice = list.querySelector('.kidsmap-map-chooser__card');
+      if (!prepareStyles) {
+        mapEl.appendChild(panel);
+        firstChoice?.focus({preventScroll: true});
+        return;
+      }
+
+      const pendingPanel = panel;
+      const previousFocus = document.activeElement;
+      pendingPanel.hidden = true;
+      mapEl.appendChild(pendingPanel);
+      const reveal = (stylesReady) => {
+        if (panel !== pendingPanel) return;
+        if (!stylesReady) pendingPanel.classList.add('kidsmap-map-chooser--fallback');
+        pendingPanel.hidden = false;
+        if (document.activeElement === previousFocus) firstChoice?.focus({preventScroll: true});
+      };
+      Promise.resolve(prepareStyles()).then(reveal, () => reveal(false));
     }
 
     return {show, close};

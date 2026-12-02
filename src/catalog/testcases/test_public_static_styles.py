@@ -70,6 +70,15 @@ class PublicStaticStylesTests(SimpleTestCase):
                 expected = b"".join(Path(finders.find(name)).read_bytes() + b"\n" for name in styles)
                 self.assertEqual(Path(finders.find(bundle)).read_bytes(), expected)
 
+    def test_catalog_chooser_styles_load_separately_from_map_pins(self):
+        catalog = Path(finders.find("css/pages/catalog_map.css")).read_text(encoding="utf-8")
+        chooser = Path(finders.find("css/components/google_map_chooser.css")).read_text(encoding="utf-8")
+        home = Path(finders.find("css/components/public_interactive_maps.css")).read_text(encoding="utf-8")
+        self.assertIn(".kidsmap-marker-button {", catalog)
+        self.assertNotIn(".kidsmap-map-chooser__thumb-box {", catalog)
+        self.assertIn(".kidsmap-map-chooser__thumb-box {", chooser)
+        self.assertIn(".kidsmap-map-chooser__thumb-box {", home)
+
     def test_hidden_mobile_filter_details_are_in_the_filter_sheet(self):
         selector = ".page-place_list .mobile-filters-head h2::after"
         sheet = Path(finders.find("css/pages/catalog_filter_sheet.css")).read_text(encoding="utf-8")

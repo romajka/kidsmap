@@ -193,3 +193,55 @@ test('loading the catalog bundle leaves controls and a direct map link idle befo
     window.close();
   }
 });
+
+test('the shared marker chooser waits for catalog styles and ignores a closed panel', async () => {
+  const dom = new JSDOM('<div id="map"><button id="marker">Marker</button></div>',
+    {url: 'https://example.test/catalog/', runScripts: 'outside-only'});
+  const {window} = dom;
+  const {document} = window;
+  try {
+    window.matchMedia = () => ({matches: false, addEventListener() {}});
+    window.eval(fs.readFileSync('static/js/google_maps_motion.js', 'utf8'));
+    const map = document.getElementById('map');
+    const markerButton = document.getElementById('marker');
+    const marker = {
+      getElement: () => markerButton,
+      __kidsMapPlace: {members: [{id: 1, name: 'First'}, {id: 2, name: 'Second'}]},
+    };
+    const requests = [];
+    const selected = [];
+    const chooser = window.KidsMapGoogleMotion.chooser(map, place => selected.push(place.id),
+      () => new Promise(resolve => requests.push(resolve)));
+    const flush = () => new Promise(resolve => setImmediate(resolve));
+
+    markerButton.focus();
+    chooser.show([marker], marker);
+    assert.equal(map.querySelector('.kidsmap-map-chooser').hidden, true);
+    assert.equal(document.activeElement, markerButton);
+    chooser.close(true);
+    requests[0](true);
+    await flush();
+    assert.equal(map.querySelector('.kidsmap-map-chooser'), null);
+    assert.equal(document.activeElement, markerButton);
+
+    chooser.show([marker], marker);
+    requests[1](false);
+    await flush();
+    const fallback = map.querySelector('.kidsmap-map-chooser--fallback');
+    assert.equal(fallback.hidden, false);
+    assert.equal(document.activeElement, fallback.querySelector('li button'));
+    fallback.querySelectorAll('li button')[1].click();
+    assert.deepEqual(selected, [2]);
+
+    markerButton.focus();
+    chooser.show([marker], marker);
+    requests[2](true);
+    await flush();
+    const ready = map.querySelector('.kidsmap-map-chooser');
+    assert.equal(ready.hidden, false);
+    assert.equal(ready.classList.contains('kidsmap-map-chooser--fallback'), false);
+    assert.equal(document.activeElement, ready.querySelector('li button'));
+  } finally {
+    window.close();
+  }
+});

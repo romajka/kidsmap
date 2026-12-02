@@ -756,7 +756,12 @@
       setCatalogMapFeedback(state);
     });
     state.motion = window.KidsMapGoogleMotion.create(state.googleMap);
-    state.choice = window.KidsMapGoogleMotion.chooser(state.mapEl, (place, marker) => openActiveCard(state, place, marker));
+    const chooserStyles = document.querySelector("template[data-catalog-map-chooser-styles]");
+    state.choice = window.KidsMapGoogleMotion.chooser(
+      state.mapEl,
+      (place, marker) => openActiveCard(state, place, marker),
+      chooserStyles ? () => window.KidsMapLoadDeferredStyle?.(chooserStyles) : null,
+    );
     state.googleMap.addListener('zoom_changed', () => { closeActiveCard(state); state.choice.close(false); });
     const previousClusterKeys = new Set();
 

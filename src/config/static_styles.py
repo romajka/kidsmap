@@ -16,7 +16,9 @@ PHONE_COMPACT_STYLES = ("components/phone_reveal_base.css", "components/phone_re
 PHONE_STYLES = (*PHONE_COMPACT_STYLES, PHONE_GROUP_STYLES)
 GOOGLE_MARKER_STYLES = "components/google_map_markers.css"
 GOOGLE_MAP_STYLES = (GOOGLE_MARKER_STYLES, "components/google_map_popup.css")
-INTERACTIVE_MAP_STYLES = ("components/leaflet_public_markers.css", *GOOGLE_MAP_STYLES)
+INTERACTIVE_MAP_STYLES = (
+    "components/leaflet_public_markers.css", *GOOGLE_MAP_STYLES, "components/google_map_chooser.css",
+)
 GOOGLE_POPUP_STYLES = "components/google_info_window.css"
 LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
 SUGGESTION_MOTION = "components/search_suggestion_motion.css"
