@@ -79,33 +79,28 @@ class PublicStaticStylesTests(SimpleTestCase):
             self.assertNotIn(selector, initial)
             self.assertIn(".page-place_list .mobile-filters-backdrop[hidden]", initial)
 
-    def test_catalog_site_styles_skip_rules_for_other_pages(self):
-        full = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
-        catalogs = {}
-        for asset in ("css/site_catalog.css", "css/site_newest.css"):
-            with self.subTest(asset=asset):
-                source = finders.find(asset)
-                self.assertTrue(source, f"Missing catalog stylesheet {asset}")
-                catalog = Path(source).read_text(encoding="utf-8")
-                catalogs[asset] = catalog
-                for selector in (".topbar", ".km-tree-dropdown", ".home-map", ".listing-placeholder-image"):
-                    self.assertIn(f"{selector} {{", catalog)
-                for selector in (
-                    ".place-gallery__slide", ".home-map-catalog-link", ".faq-grid",
-                    ".auth-panel", ".legal-document", ".pac-container",
-                ):
-                    self.assertIn(f"{selector} {{", full)
-                    self.assertFalse(f"{selector} {{" in catalog, f"{selector} was included in {asset}")
-        newest_rules = Path(finders.find("css/pages/catalog_newest_site.css")).read_text(encoding="utf-8")
-        self.assertEqual(catalogs["css/site_newest.css"], catalogs["css/site_catalog.css"] + newest_rules + "\n")
+    def test_shared_site_styles_skip_page_specific_rules(self):
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        page_styles = Path(finders.find("css/site_page_styles.css")).read_text(encoding="utf-8")
+        for selector in (".topbar", ".km-tree-dropdown", ".home-map", ".listing-placeholder-image"):
+            self.assertIn(f"{selector} {{", shared)
+            self.assertNotIn(f"{selector} {{", page_styles)
+        for selector in (
+            ".place-gallery__slide", ".home-map-catalog-link", ".faq-grid",
+            ".auth-panel", ".legal-document", ".pac-container",
+        ):
+            self.assertFalse(f"{selector} {{" in shared, f"{selector} was included in the shared stylesheet")
+            self.assertIn(f"{selector} {{", page_styles)
 
     def test_registration_fields_are_in_the_auth_form_bundle(self):
         selector = ".register-field-input::placeholder"
         site = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        page_styles = Path(finders.find("css/site_page_styles.css")).read_text(encoding="utf-8")
         forms = Path(finders.find("css/components/auth_forms_bundle.css")).read_text(encoding="utf-8")
         self.assertNotIn(selector, site)
+        self.assertNotIn(selector, page_styles)
         self.assertIn(selector, forms)
-        self.assertIn(".auth-field-error::before", site)
+        self.assertIn(".auth-field-error::before", page_styles)
 
     def test_collectstatic_minifies_public_css_before_hashing(self):
         with TemporaryDirectory() as directory:

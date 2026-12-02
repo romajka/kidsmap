@@ -1,5 +1,3 @@
-import re
-
 from django.core.files.base import ContentFile
 from rcssmin import cssmin
 from whitenoise.storage import CompressedManifestStaticFilesStorage
@@ -48,13 +46,6 @@ ACCOUNT_PAGE_FRAME = "pages/account_page_frame.css"
 ACCOUNT_PROFILE_COMMON = "pages/account_profile_common.css"
 ACCOUNT_PROFILE_DETAILS = "pages/account_profile_details.css"
 
-CATALOG_STYLE_BUNDLES = {"css/site_catalog.css", "css/site_newest.css"}
-CATALOG_EXCLUSION = re.compile(
-    rb"^[ \t]*/\* Exclude from catalog: [^*\r\n]+ \*/\r?\n"
-    rb".*?^[ \t]*/\* End catalog exclusion \*/[ \t]*(?:\r?\n|$)",
-    re.MULTILINE | re.DOTALL,
-)
-
 
 class PublicStyleFinder(PublicBundleFinder):
     source_dir = "css"
@@ -91,8 +82,6 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/catalog_places.css": (*CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES),
         "css/pages/catalog_places_base.css": CATALOG_BASE_STYLES,
         "css/pages/catalog_places_cards.css": CATALOG_CARD_STYLES,
-        "css/site_catalog.css": ("site.css",),
-        "css/site_newest.css": ("site.css", "pages/catalog_newest_site.css"),
         "css/pages/catalog_newest_base.css": CATALOG_NEWEST_BASE,
         "css/pages/catalog_newest.css": (*CATALOG_NEWEST_BASE, "pages/catalog_shared_cards.css"),
         "css/pages/catalog_empty_results.css": CATALOG_EMPTY_STYLES,
@@ -141,16 +130,6 @@ class PublicStyleFinder(PublicBundleFinder):
             SPECIALIST_BASE, "pages/specialist_editor_layout.css", SPECIALIST_DISCOVERY,
         ),
     }
-
-    def bundle_content(self, path, sources):
-        content = super().bundle_content(path, sources)
-        if path not in CATALOG_STYLE_BUNDLES:
-            return content
-        # Omit page-specific rules without moving the shared rules in the cascade.
-        filtered, regions = CATALOG_EXCLUSION.subn(b"", content)
-        if not regions == content.count(b"/* Exclude from catalog: ") == content.count(b"/* End catalog exclusion */"):
-            raise ValueError(f"Unbalanced catalog stylesheet exclusions in {path}")
-        return filtered
 
 
 class _MinifiedCSS:

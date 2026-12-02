@@ -50,10 +50,27 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(response, 'class="results-count-text"', count=1)
                 self.assertNotContains(response, 'class="catalog-hero-stats"')
 
+    def test_catalog_and_place_use_the_same_shared_stylesheet(self):
+        shared = '/static/css/site.css'
+        for name, url, page_styles in (
+            ("catalog", reverse("place_list"), None),
+            ("newest", reverse("place_new"), '/static/css/pages/catalog_newest_site.css'),
+            ("place", self.place.get_absolute_url(), '/static/css/site_page_styles.css'),
+        ):
+            with self.subTest(page=name):
+                response = self.client.get(url, follow=True)
+                self.assertContains(response, shared, count=1)
+                if page_styles:
+                    self.assertContains(response, page_styles, count=1)
+                    shared_position = response.content.index(shared.encode())
+                    self.assertLess(shared_position, response.content.index(page_styles.encode()))
+                if name != "place":
+                    self.assertNotContains(response, '/static/css/site_page_styles.css')
+
     def test_footer_styles_and_controls_are_deferred_on_pages_with_a_footer(self):
         stylesheet = '/static/css/components/site_footer.css'
         script = '/static/js/site_footer.js'
-        for name, site_css in (("home", "site.css"), ("place_list", "site_catalog.css"), ("account_login", "site.css")):
+        for name in ("home", "place_list", "account_login"):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, f'<template id="site-footer-styles"><link rel="stylesheet" href="{stylesheet}">')
@@ -63,7 +80,7 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(response, script, count=1)
                 self.assertContains(response, 'aria-expanded="true" disabled')
                 html = response.content.decode(response.charset)
-                self.assertLess(html.index(f'/static/css/{site_css}'), html.index(stylesheet))
+                self.assertLess(html.index('/static/css/site.css'), html.index(stylesheet))
                 self.assertLess(html.index(stylesheet), html.index('/static/css/components/foundation.css'))
 
         self.client.force_login(get_user_model().objects.create_user(username="footer-assets"))
@@ -140,7 +157,7 @@ class PublicResponsePerformanceTests(TestCase):
         initial_css = "\n".join(
             Path(finders.find(source)).read_text(encoding="utf-8")
             for source in (
-                "css/site_catalog.css", "css/pages/catalog_places.css", "css/pages/catalog_list_presentation.css",
+                "css/site.css", "css/pages/catalog_places.css", "css/pages/catalog_list_presentation.css",
             )
         )
         bundle = finders.find("css/pages/catalog_map.css")
@@ -209,16 +226,16 @@ class PublicResponsePerformanceTests(TestCase):
         stylesheet = "/static/css/components/location_tree_options.css"
         anchor = f'<template id="location-tree-options-styles"><link rel="stylesheet" href="{stylesheet}">'
         pages = (
-            ("place_list", "catalog_filters_bundle.js", b"/static/css/site_catalog.css"),
-            ("home", "home_sections_bundle.js", b"/static/css/site.css"),
+            ("place_list", "catalog_filters_bundle.js"),
+            ("home", "home_sections_bundle.js"),
         )
-        for name, script, site_css in pages:
+        for name, script in pages:
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, anchor)
                 self.assertContains(response, stylesheet, count=1)
                 self.assertContains(response, f'src="/static/js/{script}"', count=1)
-                self.assertLess(response.content.index(site_css), response.content.index(anchor.encode()))
+                self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(anchor.encode()))
         self.assertNotContains(self.client.get(reverse("place_new")), stylesheet)
 
         base = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
@@ -704,7 +721,7 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotIn(".catalog-empty-state", filled_bundle)
 
     def test_newest_uses_shared_styles_without_regular_catalog_rules(self):
-        newest_site_asset = "css/site_newest.css"
+        newest_site_asset = "css/pages/catalog_newest_site.css"
         full = "/static/css/pages/catalog_newest.css"
         base = "/static/css/pages/catalog_newest_base.css"
         normal = self.client.get(reverse("place_list"))
@@ -933,12 +950,16 @@ class PublicResponsePerformanceTests(TestCase):
 
     def test_legacy_wizard_styles_are_isolated_from_shared_pages(self):
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        page_styles = Path(finders.find("css/site_page_styles.css")).read_text(encoding="utf-8")
         legacy = Path(finders.find("css/pages/legacy_place_wizard.css")).read_text(encoding="utf-8")
-        for selector in (".km-preview-card {", ".km-verification-todo {", ".km-pricing-editor__guide {", ".ui-toggle {"):
+        for selector in (
+            ".km-preview-card {", ".km-verification-todo {", ".km-pricing-editor__guide {", ".ui-toggle {",
+        ):
             with self.subTest(selector=selector):
                 self.assertNotIn(selector, shared)
+                self.assertNotIn(selector, page_styles)
                 self.assertIn(selector, legacy)
-        self.assertIn(".field-check {", shared)
+        self.assertIn(".field-check {", page_styles)
         self.assertNotContains(self.client.get(reverse("home")), "/static/css/pages/legacy_place_wizard.css")
 
     def test_owner_tariff_styles_are_scoped_to_the_place_editor(self):
