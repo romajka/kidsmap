@@ -37101,3 +37101,293 @@ msgid "%(total)s место в радиусе %(radius)s %(unit)s"
 msgid_plural "%(total)s места в радиусе %(radius)s %(unit)s"
 msgstr[0] "%(total)s place within %(radius)s %(unit)s"
 msgstr[1] "%(total)s places within %(radius)s %(unit)s"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Public place schedule mode"
+msgid "Расписание"
+msgstr "Schedule"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Public place schedule mode"
+msgid "Круглосуточно"
+msgstr "Round the clock / 24/7"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Public place schedule mode"
+msgid "По предварительной записи"
+msgstr "By appointment"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Public place schedule mode"
+msgid "Переменное расписание"
+msgstr "Variable schedule"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Public place schedule mode"
+msgid "Ближайшие мероприятия"
+msgstr "Upcoming events"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule weekday"
+msgid "Понедельник"
+msgstr "Monday"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule weekday"
+msgid "Вторник"
+msgstr "Tuesday"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule weekday"
+msgid "Среда"
+msgstr "Wednesday"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule weekday"
+msgid "Четверг"
+msgstr "Thursday"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule weekday"
+msgid "Пятница"
+msgstr "Friday"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule weekday"
+msgid "Суббота"
+msgstr "Saturday"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule weekday"
+msgid "Воскресенье"
+msgstr "Sunday"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule daily status"
+msgid "Сегодня открыто"
+msgstr "Open today"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule daily status"
+msgid "Сегодня закрыто"
+msgstr "Closed today"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule current status"
+msgid "Сейчас открыто"
+msgstr "Open now"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule current status"
+msgid "Сейчас закрыто"
+msgstr "Closed now"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "января"
+msgstr "Jan"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "февраля"
+msgstr "Feb"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "марта"
+msgstr "Mar"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "апреля"
+msgstr "Apr"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "мая"
+msgstr "May"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "июня"
+msgstr "Jun"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "июля"
+msgstr "Jul"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "августа"
+msgstr "Aug"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "сентября"
+msgstr "Sep"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "октября"
+msgstr "Oct"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "ноября"
+msgstr "Nov"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule event month"
+msgid "декабря"
+msgstr "Dec"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule closed day"
+msgid "Закрыто"
+msgstr "Closed"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule full day"
+msgid "Круглосуточно"
+msgstr "24 hours"
+
+#: src/catalog/services/place_schedule.py
+msgctxt "Place schedule short full day"
+msgid "круглосуточно"
+msgstr "24h"
+
+#: src/catalog/forms.py
+msgctxt "Place schedule editor"
+msgid "По дням недели"
+msgstr "Weekly schedule"
+
+#: src/catalog/forms.py
+msgctxt "Place schedule editor"
+msgid "Круглосуточно (24/7)"
+msgstr "Round the clock (24/7)"
+
+#: src/catalog/forms.py
+msgctxt "Place schedule editor"
+msgid "По предварительной записи"
+msgstr "By appointment"
+
+#: src/catalog/forms.py
+msgctxt "Place schedule editor"
+msgid "Переменный график"
+msgstr "Variable schedule"
+
+#: src/catalog/forms.py
+msgctxt "Place schedule editor"
+msgid "По мероприятиям"
+msgstr "By events"
+
+#: src/catalog/forms.py
+msgctxt "Place schedule editor"
+msgid "Выберите тип расписания"
+msgstr "Choose a schedule type"
+
+#: src/catalog/forms.py
+msgctxt "Place schedule editor"
+msgid "Примечание к расписанию"
+msgstr "Schedule note"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist directory"
+msgid "Педагоги и специалисты для детей в Баку"
+msgstr "Teachers and specialists for children in Baku"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist directory"
+msgid "Педагоги, репетиторы и детские специалисты в Баку"
+msgstr "Teachers, tutors and child specialists in Baku"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist directory"
+msgid "Подберите преподавателя для ребёнка по предмету, возрасту, языку и цене. Сравните анкеты для очных занятий в Баку, в других городах Азербайджана и онлайн."
+msgstr "Find a teacher for your child by subject, age, language and price. Compare in-person lessons in Baku and other cities in Azerbaijan, or choose online sessions."
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Репетиторы для детей в Баку"
+msgstr "Tutors for children in Baku"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Подберите репетитора по школьному предмету, району, языку занятий и стоимости урока."
+msgstr "Compare local tutors by school subject, area, teaching language and lesson price."
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Преподаватели английского языка в Баку"
+msgstr "English tutors in Baku"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Найдите учителя английского для ребёнка. Сравните опыт, возраст учеников, район и стоимость занятия."
+msgstr "Find an English teacher for your child. Compare experience, age groups, location and lesson price."
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Репетиторы по математике в Баку"
+msgstr "Math tutors in Baku"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Подберите преподавателя математики по классу, языку занятий и району. Сравните стоимость и опыт."
+msgstr "Find a math tutor by school grade, teaching language and area. Compare prices and experience."
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Репетиторы онлайн для детей"
+msgstr "Online tutors for children"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Выберите онлайн-репетитора по предмету, языку и стоимости. Занимайтесь из Баку или любого другого города."
+msgstr "Find a tutor for remote lessons from Baku or any other city. Compare subjects, languages and prices."
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Педагоги по подготовке к школе в Баку"
+msgstr "School readiness teachers in Baku"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Подберите педагога для дошкольника по возрасту, языку занятий и району."
+msgstr "Find a teacher for your preschooler by age group, lesson language and area."
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Учителя начальных классов в Баку"
+msgstr "Primary school teachers in Baku"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Найдите педагога для младшего школьника. Сравните языки занятий, расположение и стоимость урока."
+msgstr "Find a teacher for a primary school pupil. Compare teaching languages, locations and lesson prices."
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Детские логопеды в Баку"
+msgstr "Speech therapists for children in Baku"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Сравните опыт логопедов, язык консультаций, возраст детей и расположение. Свяжитесь со специалистом через его анкету."
+msgstr "Compare experience, consultation languages, age groups and locations. Contact the specialist through their profile."
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Детские психологи в Баку"
+msgstr "Child psychologists in Baku"
+
+#: src/catalog/services/specialist_collections.py
+msgctxt "Specialist collection"
+msgid "Посмотрите, с каким возрастом работает специалист, на каких языках принимает и где проводит консультации."
+msgstr "See which age groups each specialist works with, the languages they consult in and where they see families."
+
+#: src/catalog/views/specialists.py
+msgctxt "Specialist directory"
+msgid "Учителя начальных классов"
+msgstr "Primary school teachers"

@@ -80,14 +80,17 @@ class PlaceScheduleEditorFormMixin:
             # Older clients and saved browser drafts do not send this new field.
             # Treat an omitted value as the original weekly mode.
             self.fields["schedule_mode"].required = False
-            lang = (get_language() or "ru").split("-")[0]
-            mode_labels = {
-                "ru": ("По дням недели", "Круглосуточно (24/7)", "По предварительной записи", "Переменный график", "По мероприятиям"),
-                "az": ("Həftəlik cədvəl", "Günün 24 saatı (24/7)", "Əvvəlcədən qeydiyyatla", "Dəyişən cədvəl", "Tədbirlərə görə"),
-                "en": ("Weekly schedule", "Round the clock (24/7)", "By appointment", "Variable schedule", "By events"),
-            }
-            labels = mode_labels.get(lang, mode_labels["ru"])
-            placeholder = {"ru": "Выберите тип расписания", "az": "Cədvəl növünü seçin", "en": "Choose a schedule type"}.get(lang, "Выберите тип расписания")
+            language = place_editor_language() if get_language() else "ru"
+            with override(language):
+                labels = (
+                    pgettext("Place schedule editor", "По дням недели"),
+                    pgettext("Place schedule editor", "Круглосуточно (24/7)"),
+                    pgettext("Place schedule editor", "По предварительной записи"),
+                    pgettext("Place schedule editor", "Переменный график"),
+                    pgettext("Place schedule editor", "По мероприятиям"),
+                )
+                placeholder = pgettext("Place schedule editor", "Выберите тип расписания")
+                note_label = pgettext("Place schedule editor", "Примечание к расписанию")
             self.fields["schedule_mode"].choices = (("", placeholder),) + tuple(zip(
                 (
                     Place.SCHEDULE_MODE_REGULAR,
@@ -98,11 +101,6 @@ class PlaceScheduleEditorFormMixin:
                 ),
                 labels,
             ))
-            note_label = {
-                "ru": "Примечание к расписанию",
-                "az": "Cədvəl qeydi",
-                "en": "Schedule note",
-            }.get(lang, "Примечание к расписанию")
             for note_lang in ("az", "ru", "en"):
                 field_name = f"schedule_note_{note_lang}"
                 if field_name in self.fields:

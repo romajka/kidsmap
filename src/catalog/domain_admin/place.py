@@ -65,7 +65,7 @@ from catalog.services.place_readiness import (
     publication_blocked_message,
 )
 from catalog.services.pricing_plans import normalize_pricing_plans, pricing_audit_summary
-from catalog.services.place_schedule import FULL_DAY_LABELS, build_schedule_summary, serialize_place_schedule
+from catalog.services.place_schedule import build_schedule_summary, serialize_place_schedule
 from catalog.services.place_card_validation import validate_place_card
 from catalog.services.analytics_metrics import place_view_count
 from .queue_sorting import QueueSortingAdminMixin, QueueSortParameter

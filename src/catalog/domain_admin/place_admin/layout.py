@@ -29,7 +29,7 @@ from catalog.services.place_readiness import (
     PLACE_READINESS_REQUIREMENTS,
     evaluate_form_readiness,
 )
-from catalog.services.place_schedule import FULL_DAY_LABELS
+from catalog.services.place_schedule import weekday_full_label
 
 
 class PlaceAdminLayoutMixin:
@@ -543,7 +543,7 @@ class PlaceAdminLayoutMixin:
         errors = []
 
         for weekday, messages_for_day in getattr(form, "schedule_editor_errors", {}).items():
-            day_label = FULL_DAY_LABELS.get(weekday, weekday)
+            day_label = weekday_full_label(weekday, "ru")
             for message in messages_for_day:
                 errors.append({
                     "label": str(_("Расписание: %(day)s") % {"day": day_label}),

@@ -6,6 +6,8 @@ from urllib.parse import urlencode
 from django.db.models import Count, Q
 from django.http import QueryDict
 from django.urls import reverse
+from django.utils.functional import Promise
+from django.utils.translation import override, pgettext, pgettext_lazy
 
 from catalog.models import Specialist
 from catalog.services.specialist_filtering import specialist_format_match
@@ -14,26 +16,18 @@ from catalog.services.specialist_subjects import SUBJECTS, TUTOR_CODES
 
 MIN_INDEXABLE_SPECIALISTS = 3
 
-DIRECTORY_COPY = {
-    "ru": (
-        "Педагоги и специалисты для детей в Баку",
-        "Педагоги, репетиторы и детские специалисты в Баку",
-        "Подберите преподавателя для ребёнка по предмету, возрасту, языку и цене. "
-        "Сравните анкеты для очных занятий в Баку, в других городах Азербайджана и онлайн.",
-    ),
-    "az": (
-        "Bakıda uşaqlar üçün müəllimlər və mütəxəssislər",
-        "Bakıda müəllimlər, repetitorlar və uşaq mütəxəssisləri",
-        "Uşağınıza fənn, yaş, dil və qiymətə görə müəllim seçin. "
-        "Bakıda və Azərbaycanın digər şəhərlərində əyani, həmçinin onlayn məşğələlərə baxın.",
-    ),
-    "en": (
-        "Teachers and specialists for children in Baku",
-        "Teachers, tutors and child specialists in Baku",
-        "Find a teacher for your child by subject, age, language and price. "
-        "Compare in-person lessons in Baku and other cities in Azerbaijan, or choose online sessions.",
-    ),
-}
+
+def specialist_directory_copy(language):
+    with override(language if language in ("az", "ru", "en") else "az"):
+        return (
+            pgettext("Specialist directory", "Педагоги и специалисты для детей в Баку"),
+            pgettext("Specialist directory", "Педагоги, репетиторы и детские специалисты в Баку"),
+            pgettext(
+                "Specialist directory",
+                "Подберите преподавателя для ребёнка по предмету, возрасту, языку и цене. Сравните анкеты для "
+                "очных занятий в Баку, в других городах Азербайджана и онлайн.",
+            ),
+        )
 
 
 def public_specialists():
@@ -60,7 +54,7 @@ def filter_specialist_direction(queryset, specialization):
 class SpecialistCollection:
     slug: str
     specialization: str
-    copy: dict[str, tuple[str, str]]
+    copy: tuple[Promise, Promise]
     subject: str = ""
     region: str = "baku"
     format: str = ""
@@ -76,7 +70,9 @@ class SpecialistCollection:
         return QueryDict(urlencode({key: value for key, value in filters.items() if value}))
 
     def localized(self, language):
-        return self.copy.get(language, self.copy["az"])
+        title, description = self.copy
+        with override(language if language in ("az", "ru", "en") else "az"):
+            return str(title), str(description)
 
     def specialists(self, queryset):
         formats = (self.format,) if self.format else ()
@@ -87,46 +83,96 @@ class SpecialistCollection:
 
 SPECIALIST_COLLECTIONS = {
     item.slug: item for item in (
-        SpecialistCollection("tutors-baku", "tutor", {
-            "ru": ("Репетиторы для детей в Баку", "Подберите репетитора по школьному предмету, району, языку занятий и стоимости урока."),
-            "az": ("Bakıda uşaqlar üçün repetitorlar", "Məktəb fənni, rayon, dərsin dili və qiymətinə görə repetitor seçin."),
-            "en": ("Tutors for children in Baku", "Compare local tutors by school subject, area, teaching language and lesson price."),
-        }),
-        SpecialistCollection("english-teachers-baku", "tutor", {
-            "ru": ("Преподаватели английского языка в Баку", "Найдите учителя английского для ребёнка. Сравните опыт, возраст учеников, район и стоимость занятия."),
-            "az": ("Bakıda ingilis dili müəllimləri", "Uşağınız üçün ingilis dili müəllimi seçin. Təcrübəni, şagirdlərin yaşını, rayonu və dərsin qiymətini müqayisə edin."),
-            "en": ("English tutors in Baku", "Find an English teacher for your child. Compare experience, age groups, location and lesson price."),
-        }, subject="english_teacher"),
-        SpecialistCollection("math-tutors-baku", "tutor", {
-            "ru": ("Репетиторы по математике в Баку", "Подберите преподавателя математики по классу, языку занятий и району. Сравните стоимость и опыт."),
-            "az": ("Bakıda riyaziyyat repetitorları", "Sinif, tədris dili və rayona görə riyaziyyat müəllimi seçin. Dərsin qiymətini və müəllimin təcrübəsini müqayisə edin."),
-            "en": ("Math tutors in Baku", "Find a math tutor by school grade, teaching language and area. Compare prices and experience."),
-        }, subject="math_tutor"),
-        SpecialistCollection("online-tutors", "tutor", {
-            "ru": ("Репетиторы онлайн для детей", "Выберите онлайн-репетитора по предмету, языку и стоимости. Занимайтесь из Баку или любого другого города."),
-            "az": ("Uşaqlar üçün onlayn repetitorlar", "Fənnə, dilə və qiymətə görə onlayn repetitor seçin. Bakıdan və ya başqa şəhərdən dərsə qoşulun."),
-            "en": ("Online tutors for children", "Find a tutor for remote lessons from Baku or any other city. Compare subjects, languages and prices."),
-        }, region="", format="online"),
-        SpecialistCollection("school-prep-baku", "school_prep_teacher", {
-            "ru": ("Педагоги по подготовке к школе в Баку", "Подберите педагога для дошкольника по возрасту, языку занятий и району."),
-            "az": ("Bakıda məktəbə hazırlıq müəllimləri", "Uşağınızın yaşına, dərsin dilinə və rayona görə məktəbə hazırlıq müəllimi seçin."),
-            "en": ("School readiness teachers in Baku", "Find a teacher for your preschooler by age group, lesson language and area."),
-        }),
-        SpecialistCollection("primary-school-teachers-baku", "primary_teacher", {
-            "ru": ("Учителя начальных классов в Баку", "Найдите педагога для младшего школьника. Сравните языки занятий, расположение и стоимость урока."),
-            "az": ("Bakıda ibtidai sinif müəllimləri", "İbtidai sinif şagirdi üçün müəllim tapın. Tədris dilini, ünvanı və dərsin qiymətini müqayisə edin."),
-            "en": ("Primary school teachers in Baku", "Find a teacher for a primary school pupil. Compare teaching languages, locations and lesson prices."),
-        }),
-        SpecialistCollection("speech-therapists-baku", "speech_therapist", {
-            "ru": ("Детские логопеды в Баку", "Сравните опыт логопедов, язык консультаций, возраст детей и расположение. Свяжитесь со специалистом через его анкету."),
-            "az": ("Bakıda uşaq loqopedləri", "Loqopedlərin təcrübəsini, qəbul dilini, yaş qruplarını və ünvanını müqayisə edin. Anketdən mütəxəssislə əlaqə saxlayın."),
-            "en": ("Speech therapists for children in Baku", "Compare experience, consultation languages, age groups and locations. Contact the specialist through their profile."),
-        }),
-        SpecialistCollection("child-psychologists-baku", "child_psychologist", {
-            "ru": ("Детские психологи в Баку", "Посмотрите, с каким возрастом работает специалист, на каких языках принимает и где проводит консультации."),
-            "az": ("Bakıda uşaq psixoloqları", "Psixoloqun hansı yaş qrupu ilə işlədiyini, qəbul dilini və ünvanını öyrənin."),
-            "en": ("Child psychologists in Baku", "See which age groups each specialist works with, the languages they consult in and where they see families."),
-        }),
+        SpecialistCollection(
+            "tutors-baku", "tutor",
+            (
+                pgettext_lazy("Specialist collection", "Репетиторы для детей в Баку"),
+                pgettext_lazy(
+                    "Specialist collection",
+                    "Подберите репетитора по школьному предмету, району, языку занятий и стоимости урока.",
+                ),
+            ),
+        ),
+        SpecialistCollection(
+            "english-teachers-baku", "tutor",
+            (
+                pgettext_lazy("Specialist collection", "Преподаватели английского языка в Баку"),
+                pgettext_lazy(
+                    "Specialist collection",
+                    "Найдите учителя английского для ребёнка. Сравните опыт, возраст учеников, район и стоимость "
+                    "занятия.",
+                ),
+            ),
+            subject="english_teacher",
+        ),
+        SpecialistCollection(
+            "math-tutors-baku", "tutor",
+            (
+                pgettext_lazy("Specialist collection", "Репетиторы по математике в Баку"),
+                pgettext_lazy(
+                    "Specialist collection",
+                    "Подберите преподавателя математики по классу, языку занятий и району. Сравните стоимость и "
+                    "опыт.",
+                ),
+            ),
+            subject="math_tutor",
+        ),
+        SpecialistCollection(
+            "online-tutors", "tutor",
+            (
+                pgettext_lazy("Specialist collection", "Репетиторы онлайн для детей"),
+                pgettext_lazy(
+                    "Specialist collection",
+                    "Выберите онлайн-репетитора по предмету, языку и стоимости. Занимайтесь из Баку или любого "
+                    "другого города.",
+                ),
+            ),
+            region="",
+            format="online",
+        ),
+        SpecialistCollection(
+            "school-prep-baku", "school_prep_teacher",
+            (
+                pgettext_lazy("Specialist collection", "Педагоги по подготовке к школе в Баку"),
+                pgettext_lazy(
+                    "Specialist collection",
+                    "Подберите педагога для дошкольника по возрасту, языку занятий и району.",
+                ),
+            ),
+        ),
+        SpecialistCollection(
+            "primary-school-teachers-baku", "primary_teacher",
+            (
+                pgettext_lazy("Specialist collection", "Учителя начальных классов в Баку"),
+                pgettext_lazy(
+                    "Specialist collection",
+                    "Найдите педагога для младшего школьника. Сравните языки занятий, расположение и стоимость "
+                    "урока.",
+                ),
+            ),
+        ),
+        SpecialistCollection(
+            "speech-therapists-baku", "speech_therapist",
+            (
+                pgettext_lazy("Specialist collection", "Детские логопеды в Баку"),
+                pgettext_lazy(
+                    "Specialist collection",
+                    "Сравните опыт логопедов, язык консультаций, возраст детей и расположение. Свяжитесь со "
+                    "специалистом через его анкету.",
+                ),
+            ),
+        ),
+        SpecialistCollection(
+            "child-psychologists-baku", "child_psychologist",
+            (
+                pgettext_lazy("Specialist collection", "Детские психологи в Баку"),
+                pgettext_lazy(
+                    "Specialist collection",
+                    "Посмотрите, с каким возрастом работает специалист, на каких языках принимает и где проводит "
+                    "консультации.",
+                ),
+            ),
+        ),
     )
 }
 

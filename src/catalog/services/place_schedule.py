@@ -8,7 +8,7 @@ from datetime import time
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
-from django.utils.translation import get_language, gettext as _, gettext_lazy, gettext_noop, override
+from django.utils.translation import get_language, gettext as _, gettext_lazy, gettext_noop, override, pgettext_lazy
 
 from catalog.services.place_editorial import split_public_text
 
@@ -49,16 +49,6 @@ def is_ticket_calendar_hours(value: str) -> bool:
 WEEKDAY_ORDER = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 WEEKDAY_CHOICES = tuple((value, value) for value in WEEKDAY_ORDER)
 
-FULL_DAY_LABELS = {
-    "mon": "Понедельник",
-    "tue": "Вторник",
-    "wed": "Среда",
-    "thu": "Четверг",
-    "fri": "Пятница",
-    "sat": "Суббота",
-    "sun": "Воскресенье",
-}
-
 SHORT_DAY_LABELS = {
     "mon": gettext_noop("Пн"),
     "tue": gettext_noop("Вт"),
@@ -69,80 +59,70 @@ SHORT_DAY_LABELS = {
     "sun": gettext_noop("Вс"),
 }
 
-SCHEDULE_MODE_COPY = {
-    "ru": {
-        "regular": "Расписание",
-        "always_open": "Круглосуточно",
-        "by_appointment": "По предварительной записи",
-        "variable": "Переменное расписание",
-        "events": "Ближайшие мероприятия",
-    },
-    "az": {
-        "regular": "Cədvəl",
-        "always_open": "Günün 24 saatı",
-        "by_appointment": "Əvvəlcədən qeydiyyatla",
-        "variable": "Dəyişən cədvəl",
-        "events": "Yaxın tədbirlər",
-    },
-    "en": {
-        "regular": "Schedule",
-        "always_open": "Round the clock / 24/7",
-        "by_appointment": "By appointment",
-        "variable": "Variable schedule",
-        "events": "Upcoming events",
-    },
+SCHEDULE_MODE_LABELS = {
+    "regular": pgettext_lazy("Public place schedule mode", "Расписание"),
+    "always_open": pgettext_lazy("Public place schedule mode", "Круглосуточно"),
+    "by_appointment": pgettext_lazy("Public place schedule mode", "По предварительной записи"),
+    "variable": pgettext_lazy("Public place schedule mode", "Переменное расписание"),
+    "events": pgettext_lazy("Public place schedule mode", "Ближайшие мероприятия"),
 }
 
-FULL_DAY_LABELS_I18N = {
-    "ru": FULL_DAY_LABELS,
-    "az": {
-        "mon": "Bazar ertəsi",
-        "tue": "Çərşənbə axşamı",
-        "wed": "Çərşənbə",
-        "thu": "Cümə axşamı",
-        "fri": "Cümə",
-        "sat": "Şənbə",
-        "sun": "Bazar",
-    },
-    "en": {
-        "mon": "Monday",
-        "tue": "Tuesday",
-        "wed": "Wednesday",
-        "thu": "Thursday",
-        "fri": "Friday",
-        "sat": "Saturday",
-        "sun": "Sunday",
-    },
+CLOSED_DAY_LABEL = pgettext_lazy("Place schedule closed day", "Закрыто")
+FULL_DAY_LABEL = pgettext_lazy("Place schedule full day", "Круглосуточно")
+SHORT_FULL_DAY_LABEL = pgettext_lazy("Place schedule short full day", "круглосуточно")
+
+WEEKDAY_LABELS = {
+    "mon": pgettext_lazy("Place schedule weekday", "Понедельник"),
+    "tue": pgettext_lazy("Place schedule weekday", "Вторник"),
+    "wed": pgettext_lazy("Place schedule weekday", "Среда"),
+    "thu": pgettext_lazy("Place schedule weekday", "Четверг"),
+    "fri": pgettext_lazy("Place schedule weekday", "Пятница"),
+    "sat": pgettext_lazy("Place schedule weekday", "Суббота"),
+    "sun": pgettext_lazy("Place schedule weekday", "Воскресенье"),
 }
 
-OPEN_STATUS_COPY = {
-    "ru": {"open": "Сегодня открыто", "closed": "Сегодня закрыто", "today": "сегодня"},
-    "az": {"open": "Bu gün açıqdır", "closed": "Bu gün bağlıdır", "today": "bu gün"},
-    "en": {"open": "Open today", "closed": "Closed today", "today": "today"},
+TODAY_STATUS_LABELS = {
+    "open": pgettext_lazy("Place schedule daily status", "Сегодня открыто"),
+    "closed": pgettext_lazy("Place schedule daily status", "Сегодня закрыто"),
 }
 
-CURRENT_STATUS_COPY = {
-    "ru": {"open": "Сейчас открыто", "closed": "Сейчас закрыто"},
-    "az": {"open": "Hazırda açıqdır", "closed": "Hazırda bağlıdır"},
-    "en": {"open": "Open now", "closed": "Closed now"},
+CURRENT_STATUS_LABELS = {
+    "open": pgettext_lazy("Place schedule current status", "Сейчас открыто"),
+    "closed": pgettext_lazy("Place schedule current status", "Сейчас закрыто"),
 }
 
-EVENT_MONTHS = {
-    "ru": ("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"),
-    "az": ("yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"),
-    "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
-}
+EVENT_MONTHS = (
+    pgettext_lazy("Place schedule event month", "января"),
+    pgettext_lazy("Place schedule event month", "февраля"),
+    pgettext_lazy("Place schedule event month", "марта"),
+    pgettext_lazy("Place schedule event month", "апреля"),
+    pgettext_lazy("Place schedule event month", "мая"),
+    pgettext_lazy("Place schedule event month", "июня"),
+    pgettext_lazy("Place schedule event month", "июля"),
+    pgettext_lazy("Place schedule event month", "августа"),
+    pgettext_lazy("Place schedule event month", "сентября"),
+    pgettext_lazy("Place schedule event month", "октября"),
+    pgettext_lazy("Place schedule event month", "ноября"),
+    pgettext_lazy("Place schedule event month", "декабря"),
+)
 
 
 def _schedule_lang(language=None) -> str:
     lang = (language or get_language() or "ru").split("-")[0]
-    return lang if lang in SCHEDULE_MODE_COPY else "ru"
+    return lang if lang in ("az", "ru", "en") else "ru"
+
+
+def _schedule_label(message, language: str) -> str:
+    if language == get_language():
+        return str(message)
+    with override(language):
+        return str(message)
 
 
 def schedule_mode_label(place, language=None) -> str:
     lang = _schedule_lang(language)
     mode = getattr(place, "schedule_mode", "regular") or "regular"
-    return SCHEDULE_MODE_COPY[lang].get(mode, SCHEDULE_MODE_COPY[lang]["regular"])
+    return _schedule_label(SCHEDULE_MODE_LABELS.get(mode, SCHEDULE_MODE_LABELS["regular"]), lang)
 
 
 def _public_schedule_note(place, lang) -> str:
@@ -160,7 +140,7 @@ def _is_closed_place(place) -> bool:
 
 def _format_event_date(value, lang: str) -> str:
     local_value = timezone.localtime(value) if timezone.is_aware(value) else value
-    month = EVENT_MONTHS[lang][local_value.month - 1]
+    month = _schedule_label(EVENT_MONTHS[local_value.month - 1], lang)
     if lang == "en":
         return f"{month} {local_value.day}"
     return f"{local_value.day} {month}"
@@ -262,7 +242,8 @@ def schedule_editor_display_days(days, errors=None):
 
 def weekday_full_label(weekday: str, language=None) -> str:
     lang = _schedule_lang(language)
-    return FULL_DAY_LABELS_I18N.get(lang, FULL_DAY_LABELS_I18N["ru"]).get(weekday, weekday)
+    label = WEEKDAY_LABELS.get(weekday)
+    return _schedule_label(label, lang) if label is not None else weekday
 
 
 def weekday_short_label(weekday: str, language=None) -> str:
@@ -297,21 +278,11 @@ def _format_time(value: time) -> str:
 
 
 def _localized_closed_label(language=None) -> str:
-    lang = _schedule_lang(language)
-    if lang == "az":
-        return "Bağlıdır"
-    if lang == "en":
-        return "Closed"
-    return "Закрыто"
+    return _schedule_label(CLOSED_DAY_LABEL, _schedule_lang(language))
 
 
 def _localized_around_clock_label(language=None) -> str:
-    lang = _schedule_lang(language)
-    if lang == "az":
-        return "24 saat"
-    if lang == "en":
-        return "24 hours"
-    return "Круглосуточно"
+    return _schedule_label(FULL_DAY_LABEL, _schedule_lang(language))
 
 
 @dataclass(slots=True)
@@ -634,7 +605,7 @@ def _text_schedule_row(text):
 
 def _public_schedule_rows(place, lang, mode, days, note, event_limit):
     if mode in {"always_open", "by_appointment"}:
-        return [_text_schedule_row(SCHEDULE_MODE_COPY[lang][mode])]
+        return [_text_schedule_row(_schedule_label(SCHEDULE_MODE_LABELS[mode], lang))]
     if mode == "variable":
         return [_text_schedule_row(note)] if note else []
     if mode == "events":
@@ -654,7 +625,7 @@ def _public_schedule_rows(place, lang, mode, days, note, event_limit):
 
     if days:
         public_rows = []
-        all_day_label = {"en": "24h", "az": "24 saat", "ru": "круглосуточно"}[lang]
+        all_day_label = _schedule_label(SHORT_FULL_DAY_LABEL, lang)
         for row in build_schedule_rows(days, lang):
             lines = [all_day_label] if row["is_24_hours"] and not row["is_closed"] else row["lines"]
             public_rows.append({**row, "lines": lines, "time": ", ".join(lines), "url": ""})
@@ -757,7 +728,8 @@ def build_open_status(place, language=None) -> dict[str, object]:
 
 def _open_status(mode, days, lang) -> dict[str, object]:
     if mode == "always_open":
-        return {"is_open": True, "label": OPEN_STATUS_COPY[lang]["open"], "time": _localized_around_clock_label(lang)}
+        label = _schedule_label(TODAY_STATUS_LABELS["open"], lang)
+        return {"is_open": True, "label": label, "time": _localized_around_clock_label(lang)}
     if not days:
         return {}
 
@@ -772,15 +744,17 @@ def _open_status(mode, days, lang) -> dict[str, object]:
     ]
     continuing_until = max((item["end"] for item in overnight if now < item["end"]), default="")
     if continuing_until and (not day or day["is_closed"]):
-        return {"is_open": True, "label": CURRENT_STATUS_COPY[lang]["open"], "time": f"00:00–{continuing_until}"}
+        label = _schedule_label(CURRENT_STATUS_LABELS["open"], lang)
+        return {"is_open": True, "label": label, "time": f"00:00–{continuing_until}"}
     if not day:
         return {}
     if day["is_closed"]:
-        label = CURRENT_STATUS_COPY[lang]["closed"] if overnight else OPEN_STATUS_COPY[lang]["closed"]
+        labels = CURRENT_STATUS_LABELS if overnight else TODAY_STATUS_LABELS
+        label = _schedule_label(labels["closed"], lang)
         return {"is_open": False, "label": label, "time": ""}
     lines = _day_display_lines(day, lang)
     if day["is_24_hours"]:
-        return {"is_open": True, "label": OPEN_STATUS_COPY[lang]["open"], "time": lines[0]}
+        return {"is_open": True, "label": _schedule_label(TODAY_STATUS_LABELS["open"], lang), "time": lines[0]}
 
     is_open = bool(continuing_until) or any(
         item["start"] <= now and (now < item["end"] or item["end"] < item["start"])
@@ -790,6 +764,6 @@ def _open_status(mode, days, lang) -> dict[str, object]:
         lines.insert(0, f"00:00–{continuing_until}")
     return {
         "is_open": is_open,
-        "label": CURRENT_STATUS_COPY[lang]["open" if is_open else "closed"],
+        "label": _schedule_label(CURRENT_STATUS_LABELS["open" if is_open else "closed"], lang),
         "time": " · ".join(lines),
     }

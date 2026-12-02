@@ -7,19 +7,19 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import pgettext
+from django.utils.translation import override, pgettext
 from django.views.decorators.http import require_POST
 from ..forms import OwnerSpecialistForm
 from ..models import Specialist
 from ..services.owner_specialist_use_cases import save_owner_specialist_profile
 from ..services.features import require_specialists_section_enabled
 from ..services.specialist_collections import (
-    DIRECTORY_COPY,
     MIN_INDEXABLE_SPECIALISTS,
     SPECIALIST_COLLECTIONS,
     filter_specialist_direction,
     filter_specialist_subject,
     public_specialists,
+    specialist_directory_copy,
 )
 from .common import _engagement_login_required_response, _redirect_to_login
 from .public import _review_submission_response
@@ -497,13 +497,14 @@ def specialist_list(request, collection_slug=None):
             specialist, language, locations, lower=price_lower, upper=price_upper,
         )
 
-    heading, title, description = DIRECTORY_COPY.get(language, DIRECTORY_COPY["az"])
     if collection:
         heading, description = collection.localized(language)
         title = heading
-    if not collection and spec_code == "primary_teacher":
-        heading = {"az": "İbtidai sinif müəllimləri", "en": "Primary school teachers",
-                   "ru": "Учителя начальных классов"}.get(language, heading)
+    else:
+        heading, title, description = specialist_directory_copy(language)
+        if spec_code == "primary_teacher" and language in ("az", "ru", "en"):
+            with override(language):
+                heading = pgettext("Specialist directory", "Учителя начальных классов")
 
     popular_collections = [
         {"url": item.path(), "title": item.localized(language)[0]}
