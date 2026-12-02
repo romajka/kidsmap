@@ -11,7 +11,7 @@ from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext as _, override
+from django.utils.translation import gettext as _, npgettext, override, pgettext
 
 from catalog.services.public_cache import cached
 from catalog.services.catalog_aggregate_scope import aggregate_places, public_place_count
@@ -138,28 +138,17 @@ class PlaceController:
             page_number=page_obj.number,
         )
         total_results = page_obj.paginator.count
-        if showing_events:
-            if language_code == "az":
-                results_count_label = f"{total_results} tədbir tapıldı"
-            elif language_code == "en":
-                event_word = "event" if total_results == 1 else "events"
-                results_count_label = f"{total_results} {event_word} found"
+        with override(language_code):
+            if showing_events:
+                count_message = npgettext(
+                    "Place catalog result count",
+                    "Найдено %(count)s мероприятие",
+                    "Найдено %(count)s мероприятий",
+                    total_results,
+                )
             else:
-                mod_10 = total_results % 10
-                mod_100 = total_results % 100
-                if mod_10 == 1 and mod_100 != 11:
-                    event_word = "мероприятие"
-                elif mod_10 in {2, 3, 4} and mod_100 not in {12, 13, 14}:
-                    event_word = "мероприятия"
-                else:
-                    event_word = "мероприятий"
-                results_count_label = f"Найдено {total_results} {event_word}"
-        elif language_code == "az":
-            results_count_label = f"{total_results} məkan tapıldı"
-        elif language_code == "en":
-            results_count_label = f"Places found: {total_results}"
-        else:
-            results_count_label = f"Найдено мест: {total_results}"
+                count_message = pgettext("Place catalog result count", "Найдено мест: %(count)s")
+        results_count_label = count_message % {"count": total_results}
 
         filter_option_args = dict(
             language_code=language_code,
@@ -384,49 +373,36 @@ class PlaceController:
             selected_district=selected.get("district", ""),
         )
 
-        # --- i18n strings ---
         count_label = listings_word(results_total, language_code)
-        if language_code == "az":
-            seo_title = "Bakıda uşaqlar üçün tədbirlər afişası | KidsMap"
-            heading = "Bakıda uşaqlar üçün tədbirlər"
-            intro = "Bakıda bu gün və ya həftəsonu uşaqlarla hara getmək olar? Tamaşaları, sərgiləri və ustad dərslərini tarixə və yaşa görə seçin."
-            description = (
-                "Bakıda uşaqlar üçün tamaşalar, ustad dərsləri və ailəvi tədbirlər. "
-                "Bu gün və həftəsonu üçün tədbirləri tarixə, yaşa və rayona görə seçin."
+        with override(language_code if language_code in {"az", "en"} else "ru"):
+            seo_title = pgettext("Afisha index page", "Детская афиша Баку — мероприятия для детей | KidsMap")
+            heading = pgettext("Afisha index page", "Детская афиша Баку")
+            intro = pgettext(
+                "Afisha index page",
+                "Куда пойти с детьми в Баку сегодня или на выходных? "
+                "Выберите спектакль, выставку или мастер-класс по дате и возрасту ребёнка.",
             )
-            results_count_label = f"{count_label} tapıldı"
-            stat_label = f"Dərc olunub — bu gün və sonra: {active_total}"
-            search_placeholder = "Tədbir axtar..."
-        elif language_code == "en":
-            seo_title = "Kids’ Events in Baku — What’s On | KidsMap"
-            heading = "Kids’ events in Baku"
-            intro = "Wondering what to do with kids in Baku today or this weekend? Browse shows, exhibitions and workshops by date and age."
-            description = (
-                "Find kids’ shows, workshops and family events in Baku. "
-                "Browse what’s on today or this weekend by date, age and district."
-            )
-            results_count_label = f"{count_label} found"
-            stat_label = f"Published — today and later: {active_total}"
-            search_placeholder = "Search events..."
-        else:
-            seo_title = "Детская афиша Баку — мероприятия для детей | KidsMap"
-            heading = "Детская афиша Баку"
-            intro = "Куда пойти с детьми в Баку сегодня или на выходных? Выберите спектакль, выставку или мастер-класс по дате и возрасту ребёнка."
-            description = (
+            description = pgettext(
+                "Afisha index page",
                 "Спектакли, мастер-классы и семейные мероприятия в Баку. "
-                "Найдите событие на сегодня или выходные по дате, возрасту ребёнка и району."
+                "Найдите событие на сегодня или выходные по дате, возрасту ребёнка и району.",
             )
-            stat_label = f"Опубликовано — сегодня и далее: {active_total}"
-            results_count_label = "В расписании " + count_label
-            search_placeholder = "Найти мероприятие..."
-
-        if events_when:
-            from catalog.services.event_afisha import ru_plural
-            total = page_obj.paginator.count
-            results_count_label = {
-                'az': f"Keçmiş tədbirlər: {total}",
-                'en': f"Past events: {total}",
-            }.get(language_code, f"{total} " + ru_plural(total, 'прошедшее событие', 'прошедших события', 'прошедших событий'))
+            stat_label = pgettext("Afisha index page", "Опубликовано — сегодня и далее: %(count)s") % {
+                "count": active_total,
+            }
+            search_placeholder = pgettext("Afisha index page", "Найти мероприятие...")
+            if events_when:
+                total = page_obj.paginator.count
+                results_count_label = npgettext(
+                    "Afisha past events count",
+                    "%(count)s прошедшее событие",
+                    "%(count)s прошедших событий",
+                    total,
+                ) % {"count": total}
+            else:
+                results_count_label = pgettext("Afisha index page", "В расписании %(count_label)s") % {
+                    "count_label": count_label,
+                }
         from catalog.services.event_afisha import build_event_quick_stats
         from catalog.services.event_languages import choices as event_language_choices
         return {
@@ -540,163 +516,120 @@ class PlaceController:
             query = urlencode(next_params)
             return f"{base_url}?{query}" if query else base_url
 
-        query = str(selected.get("q") or "").strip()
-        if query:
-            if language_code == "az":
-                label = f"Axtarış: {query}"
-            elif language_code == "en":
-                label = f"Search: {query}"
-            else:
-                label = _("Поиск: %(value)s") % {"value": query}
-            chips.append({"label": label, "remove_url": remove_url("q")})
+        with override(language_code):
+            query = str(selected.get("q") or "").strip()
+            if query:
+                label = pgettext("Place catalog filter chip", "Поиск: %(value)s") % {"value": query}
+                chips.append({"label": label, "remove_url": remove_url("q")})
 
-        category = str(selected.get("category") or "").strip()
-        if category:
-            cat_obj = Category.objects.filter(code=category).first()
-            category_label = cat_obj.name_i18n(language_code) if cat_obj else category
-            if language_code == "az":
-                label = f"Kateqoriya: {category_label}"
-            elif language_code == "en":
-                label = f"Category: {category_label}"
-            else:
-                label = _("Категория: %(value)s") % {"value": category_label}
-            chips.append(
-                {
-                    "label": label,
-                    "compact_label": category_label,
-                    # Снимая категорию, снимаем и подкатегорию: без родителя
-                    # она не показывается в сайдбаре и осталась бы висеть
-                    # невидимым фильтром.
-                    "remove_url": remove_url("category", "subcategory"),
-                }
-            )
-
-        subcategory = str(selected.get("subcategory") or "").strip()
-        if subcategory:
-            sub_obj = Subcategory.objects.filter(pk=subcategory).first() if subcategory.isdigit() else None
-            subcategory_label = sub_obj.name_i18n(language_code) if sub_obj else subcategory
-            if language_code == "az":
-                label = f"Alt kateqoriya: {subcategory_label}"
-            elif language_code == "en":
-                label = f"Subcategory: {subcategory_label}"
-            else:
-                label = _("Подкатегория: %(value)s") % {"value": subcategory_label}
-            chips.append(
-                {
-                    "label": label,
-                    "compact_label": subcategory_label,
-                    "remove_url": remove_url("subcategory"),
-                }
-            )
-
-        district = str(selected.get("district") or "").strip()
-        if district:
-            from catalog.services.locations import get_all_districts_flat_choices
-
-            district_choices = dict(get_all_districts_flat_choices(language_code))
-            district_value = district_choices.get(district, _(district))
-            if language_code == "az":
-                label = district_value
-            elif language_code == "en":
-                label = f"District: {district_value}"
-            else:
-                label = _("Регион / район: %(value)s") % {"value": district_value}
-            chips.append(
-                {
-                    "label": label,
-                    "remove_url": remove_url("district"),
-                }
-            )
-
-        metro = str(selected.get("metro") or "").strip()
-        if metro:
-            from catalog.services.locations import get_metro_translation
-
-            metro_value = get_metro_translation(metro, language_code) or _(metro)
-            if language_code == "az":
-                label = metro_value
-            elif language_code == "en":
-                label = f"Metro: {metro_value}"
-            else:
-                label = _("Метро: %(value)s") % {"value": metro_value}
-            chips.append(
-                {
-                    "label": label,
-                    "remove_url": remove_url("metro"),
-                }
-            )
-
-        min_rating = str(selected.get("min_rating") or "").strip()
-        if min_rating:
-            if language_code == "az":
-                label = f"{min_rating}+ reytinq"
-            elif language_code == "en":
-                label = f"Rating {min_rating}+"
-            else:
-                label = _("Рейтинг от %(value)s") % {"value": min_rating}
-            chips.append(
-                {
-                    "label": label,
-                    "remove_url": remove_url("min_rating"),
-                }
-            )
-
-        event_type = str(selected.get("event_type") or "").strip()
-        if event_type and not force_new_only:
-            if language_code == "az":
-                event_label = "Müvəqqəti tədbirlər" if event_type == "temporary" else "Daimi məkanlar"
-            elif language_code == "en":
-                event_label = "Temporary events" if event_type == "temporary" else "Permanent places"
-            else:
-                event_label = _("Временные мероприятия") if event_type == "temporary" else _("Постоянные места")
-            chips.append({"label": event_label, "remove_url": remove_url("event_type")})
-
-        age_from = str(selected.get("age_from") or "").strip()
-        age_to = str(selected.get("age_to") or "").strip()
-        if (age_from or age_to) and not (age_from in {"", "0"} and age_to in {"", "18"}):
-            if language_code == "az":
-                age_label = f"{age_from or '0'}–{age_to or '18'} yaş"
-                label = age_label
-            elif language_code == "en":
-                age_label = f"{age_from or '0'}–{age_to or '18'} years"
-                label = f"Age: {age_label}"
-            else:
-                age_label = _("%(from)s–%(to)s лет") % {"from": age_from or "0", "to": age_to or "18"}
-                label = _("Возраст: %(value)s") % {"value": age_label}
-            chips.append({"label": label, "compact_label": age_label, "remove_url": remove_url("age", "age_from", "age_to")})
-
-        price_from = str(selected.get("price_from") or "").strip()
-        price_to = str(selected.get("price_to") or "").strip()
-        if not force_new_only and (price_from or price_to):
-            if price_to:
-                price_label = f"{price_from or '0'}–{price_to} ₼"
-            elif language_code == "az":
-                price_label = f"{price_from} ₼-dən"
-            elif language_code == "en":
-                price_label = f"from {price_from} ₼"
-            else:
-                price_label = f"от {price_from} ₼"
-            if language_code == "az":
-                label = price_label
-            elif language_code == "en":
-                label = f"Price: {price_label}"
-            else:
-                label = _("Цена: %(value)s") % {"value": price_label}
-            chips.append({"label": label, "compact_label": price_label, "remove_url": remove_url("price_from", "price_to", "price_max")})
-
-        if force_new_only:
-            days = str(selected.get("days") or "").strip()
-            if days and days != "30":
+            category = str(selected.get("category") or "").strip()
+            if category:
+                cat_obj = Category.objects.filter(code=category).first()
+                category_label = cat_obj.name_i18n(language_code) if cat_obj else category
+                label = pgettext("Place catalog filter chip", "Категория: %(value)s") % {"value": category_label}
                 chips.append(
                     {
-                        "label": _("За %(value)s дней") % {"value": days},
-                        "remove_url": remove_url("days"),
+                        "label": label,
+                        "compact_label": category_label,
+                        # Снимая категорию, снимаем и подкатегорию: без родителя
+                        # она не показывается в сайдбаре и осталась бы висеть
+                        # невидимым фильтром.
+                        "remove_url": remove_url("category", "subcategory"),
                     }
                 )
-            if str(selected.get("with_photo") or "").strip() == "1":
-                chips.append({"label": _("Только с фото"), "remove_url": remove_url("with_photo")})
-            if str(selected.get("verified") or "").strip() == "1":
-                chips.append({"label": _("Только проверенные"), "remove_url": remove_url("verified")})
+
+            subcategory = str(selected.get("subcategory") or "").strip()
+            if subcategory:
+                sub_obj = Subcategory.objects.filter(pk=subcategory).first() if subcategory.isdigit() else None
+                subcategory_label = sub_obj.name_i18n(language_code) if sub_obj else subcategory
+                label = pgettext("Place catalog filter chip", "Подкатегория: %(value)s") % {"value": subcategory_label}
+                chips.append(
+                    {
+                        "label": label,
+                        "compact_label": subcategory_label,
+                        "remove_url": remove_url("subcategory"),
+                    }
+                )
+
+            district = str(selected.get("district") or "").strip()
+            if district:
+                from catalog.services.locations import get_all_districts_flat_choices
+
+                district_choices = dict(get_all_districts_flat_choices(language_code))
+                district_value = district_choices.get(district, _(district))
+                label = pgettext("Place catalog filter chip", "Регион / район: %(value)s") % {"value": district_value}
+                chips.append(
+                    {
+                        "label": label,
+                        "remove_url": remove_url("district"),
+                    }
+                )
+
+            metro = str(selected.get("metro") or "").strip()
+            if metro:
+                from catalog.services.locations import get_metro_translation
+
+                metro_value = get_metro_translation(metro, language_code) or _(metro)
+                label = pgettext("Place catalog filter chip", "Метро: %(value)s") % {"value": metro_value}
+                chips.append(
+                    {
+                        "label": label,
+                        "remove_url": remove_url("metro"),
+                    }
+                )
+
+            min_rating = str(selected.get("min_rating") or "").strip()
+            if min_rating:
+                label = pgettext("Place catalog filter chip", "Рейтинг от %(value)s") % {"value": min_rating}
+                chips.append(
+                    {
+                        "label": label,
+                        "remove_url": remove_url("min_rating"),
+                    }
+                )
+
+            event_type = str(selected.get("event_type") or "").strip()
+            if event_type and not force_new_only:
+                event_label = (
+                    pgettext("Place catalog filter chip", "Временные мероприятия")
+                    if event_type == "temporary"
+                    else pgettext("Place catalog filter chip", "Постоянные места")
+                )
+                chips.append({"label": event_label, "remove_url": remove_url("event_type")})
+
+            age_from = str(selected.get("age_from") or "").strip()
+            age_to = str(selected.get("age_to") or "").strip()
+            if (age_from or age_to) and not (age_from in {"", "0"} and age_to in {"", "18"}):
+                age_label = pgettext("Place catalog filter chip", "%(from)s–%(to)s лет") % {
+                    "from": age_from or "0",
+                    "to": age_to or "18",
+                }
+                label = pgettext("Place catalog filter chip", "Возраст: %(value)s") % {"value": age_label}
+                chips.append({"label": label, "compact_label": age_label, "remove_url": remove_url("age", "age_from", "age_to")})
+
+            price_from = str(selected.get("price_from") or "").strip()
+            price_to = str(selected.get("price_to") or "").strip()
+            if not force_new_only and (price_from or price_to):
+                if price_to:
+                    price_label = f"{price_from or '0'}–{price_to} ₼"
+                else:
+                    price_label = pgettext("Place catalog filter chip", "от %(value)s ₼") % {"value": price_from}
+                label = pgettext("Place catalog filter chip", "Цена: %(value)s") % {"value": price_label}
+                chips.append({"label": label, "compact_label": price_label, "remove_url": remove_url("price_from", "price_to", "price_max")})
+
+            if force_new_only:
+                days = str(selected.get("days") or "").strip()
+                if days and days != "30":
+                    chips.append(
+                        {
+                            "label": _("За %(value)s дней") % {"value": days},
+                            "remove_url": remove_url("days"),
+                        }
+                    )
+                if str(selected.get("with_photo") or "").strip() == "1":
+                    chips.append({"label": _("Только с фото"), "remove_url": remove_url("with_photo")})
+                if str(selected.get("verified") or "").strip() == "1":
+                    chips.append({"label": _("Только проверенные"), "remove_url": remove_url("verified")})
 
         return chips
 
@@ -794,30 +727,14 @@ class PlaceController:
     def _review_prompt_chips(language: str | None = None) -> list[str]:
         """Short phrases the review composer appends to the textarea."""
         lang = (language or "az").split("-")[0].lower()
-        chips = {
-            "az": [
-                "Uşaqların xoşuna gəldi",
-                "Rahat çatmaq olur",
-                "Təmiz və təhlükəsizdir",
-                "Diqqətli personal",
-                "Qiymət münasibdir",
-            ],
-            "en": [
-                "Kids loved it",
-                "Easy to reach",
-                "Clean and safe",
-                "Attentive staff",
-                "Good value for money",
-            ],
-            "ru": [
-                "Понравилось детям",
-                "Удобно добираться",
-                "Чисто и безопасно",
-                "Внимательный персонал",
-                "Цена оправдана",
-            ],
-        }
-        return chips.get(lang, chips["az"])
+        with override(lang if lang in {"en", "ru"} else "az"):
+            return [
+                pgettext("Place review prompt", "Понравилось детям"),
+                pgettext("Place review prompt", "Удобно добираться"),
+                pgettext("Place review prompt", "Чисто и безопасно"),
+                pgettext("Place review prompt", "Внимательный персонал"),
+                pgettext("Place review prompt", "Цена оправдана"),
+            ]
 
     @staticmethod
     def _nearby_places(place, language_code: str, liked_ids, limit: int = 6) -> list:

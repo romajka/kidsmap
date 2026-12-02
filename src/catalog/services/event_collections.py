@@ -17,7 +17,7 @@ from django.db.models import Case, Count, Max, Q, When
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import Truncator
-from django.utils.translation import override, pgettext, pgettext_lazy
+from django.utils.translation import npgettext, override, pgettext, pgettext_lazy
 
 from catalog.services.afisha_urls import AFISHA_LANGUAGES, afisha_language
 from catalog.services.event_queries import BAKU, query_public_events
@@ -570,12 +570,9 @@ def seo_title(collection, language, categories=None) -> str:
 
 
 def listings_word(count, language) -> str:
-    if language == 'az':
-        return f'{count} qeyd'
-    if language == 'en':
-        return f'{count} listing' + ('' if count == 1 else 's')
-    from catalog.services.event_afisha import ru_plural
-    return f'{count} ' + ru_plural(count, 'запись', 'записи', 'записей')
+    with override(language if language in {"az", "en"} else "ru"):
+        message = npgettext("Afisha listings count", "%(count)s запись", "%(count)s записей", count)
+    return message % {"count": count}
 
 
 def meta_description(title, language, count) -> str:

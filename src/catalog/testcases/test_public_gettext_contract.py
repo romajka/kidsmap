@@ -1,5 +1,5 @@
 from django.test import SimpleTestCase
-from django.utils.translation import override, pgettext
+from django.utils.translation import npgettext, override, pgettext
 
 
 class PublicGettextContractTests(SimpleTestCase):
@@ -14,3 +14,32 @@ class PublicGettextContractTests(SimpleTestCase):
             ):
                 with self.subTest(context=context):
                     self.assertEqual(pgettext(context, message), message)
+
+    def test_place_catalog_filter_context_preserves_language_specific_prefixes(self):
+        for language, expected in (
+            ("az", "Bakı"),
+            ("ru", "Регион / район: Bakı"),
+            ("en", "District: Bakı"),
+        ):
+            with self.subTest(language=language), override(language):
+                message = pgettext("Place catalog filter chip", "Регион / район: %(value)s")
+                self.assertEqual(message % {"value": "Bakı"}, expected)
+
+    def test_place_catalog_event_count_preserves_its_plural_forms(self):
+        for language, count, expected in (
+            ("az", 0, "0 tədbir tapıldı"),
+            ("en", 1, "1 event found"),
+            ("en", 2, "2 events found"),
+            ("ru", 1, "Найдено 1 мероприятие"),
+            ("ru", 2, "Найдено 2 мероприятия"),
+            ("ru", 11, "Найдено 11 мероприятий"),
+            ("ru", 21, "Найдено 21 мероприятие"),
+        ):
+            with self.subTest(language=language, count=count), override(language):
+                message = npgettext(
+                    "Place catalog result count",
+                    "Найдено %(count)s мероприятие",
+                    "Найдено %(count)s мероприятий",
+                    count,
+                )
+                self.assertEqual(message % {"count": count}, expected)

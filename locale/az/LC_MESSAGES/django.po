@@ -40151,3 +40151,137 @@ msgstr "Xeyr"
 msgctxt "Place moderation comparison"
 msgid "Не указано"
 msgstr "Göstərilməyib"
+
+#, python-format
+msgctxt "Place catalog filter chip"
+msgid "Поиск: %(value)s"
+msgstr "Axtarış: %(value)s"
+
+#, python-format
+msgctxt "Place catalog filter chip"
+msgid "Категория: %(value)s"
+msgstr "Kateqoriya: %(value)s"
+
+#, python-format
+msgctxt "Place catalog filter chip"
+msgid "Подкатегория: %(value)s"
+msgstr "Alt kateqoriya: %(value)s"
+
+#, python-format
+msgctxt "Place catalog filter chip"
+msgid "Регион / район: %(value)s"
+msgstr "%(value)s"
+
+#, python-format
+msgctxt "Place catalog filter chip"
+msgid "Метро: %(value)s"
+msgstr "%(value)s"
+
+#, python-format
+msgctxt "Place catalog filter chip"
+msgid "Рейтинг от %(value)s"
+msgstr "%(value)s+ reytinq"
+
+msgctxt "Place catalog filter chip"
+msgid "Временные мероприятия"
+msgstr "Müvəqqəti tədbirlər"
+
+msgctxt "Place catalog filter chip"
+msgid "Постоянные места"
+msgstr "Daimi məkanlar"
+
+#, python-format
+msgctxt "Place catalog filter chip"
+msgid "%(from)s–%(to)s лет"
+msgstr "%(from)s–%(to)s yaş"
+
+#, python-format
+msgctxt "Place catalog filter chip"
+msgid "Возраст: %(value)s"
+msgstr "%(value)s"
+
+#, python-format
+msgctxt "Place catalog filter chip"
+msgid "от %(value)s ₼"
+msgstr "%(value)s ₼-dən"
+
+#, python-format
+msgctxt "Place catalog filter chip"
+msgid "Цена: %(value)s"
+msgstr "%(value)s"
+
+#, python-format
+msgctxt "Place catalog result count"
+msgid "Найдено мест: %(count)s"
+msgstr "%(count)s məkan tapıldı"
+
+msgctxt "Afisha index page"
+msgid "Детская афиша Баку — мероприятия для детей | KidsMap"
+msgstr "Bakıda uşaqlar üçün tədbirlər afişası | KidsMap"
+
+msgctxt "Afisha index page"
+msgid "Детская афиша Баку"
+msgstr "Bakıda uşaqlar üçün tədbirlər"
+
+msgctxt "Afisha index page"
+msgid "Куда пойти с детьми в Баку сегодня или на выходных? Выберите спектакль, выставку или мастер-класс по дате и возрасту ребёнка."
+msgstr "Bakıda bu gün və ya həftəsonu uşaqlarla hara getmək olar? Tamaşaları, sərgiləri və ustad dərslərini tarixə və yaşa görə seçin."
+
+msgctxt "Afisha index page"
+msgid "Спектакли, мастер-классы и семейные мероприятия в Баку. Найдите событие на сегодня или выходные по дате, возрасту ребёнка и району."
+msgstr "Bakıda uşaqlar üçün tamaşalar, ustad dərsləri və ailəvi tədbirlər. Bu gün və həftəsonu üçün tədbirləri tarixə, yaşa və rayona görə seçin."
+
+#, python-format
+msgctxt "Afisha index page"
+msgid "Опубликовано — сегодня и далее: %(count)s"
+msgstr "Dərc olunub — bu gün və sonra: %(count)s"
+
+msgctxt "Afisha index page"
+msgid "Найти мероприятие..."
+msgstr "Tədbir axtar..."
+
+#, python-format
+msgctxt "Afisha index page"
+msgid "В расписании %(count_label)s"
+msgstr "%(count_label)s tapıldı"
+
+msgctxt "Place review prompt"
+msgid "Понравилось детям"
+msgstr "Uşaqların xoşuna gəldi"
+
+msgctxt "Place review prompt"
+msgid "Удобно добираться"
+msgstr "Rahat çatmaq olur"
+
+msgctxt "Place review prompt"
+msgid "Чисто и безопасно"
+msgstr "Təmiz və təhlükəsizdir"
+
+msgctxt "Place review prompt"
+msgid "Внимательный персонал"
+msgstr "Diqqətli personal"
+
+msgctxt "Place review prompt"
+msgid "Цена оправдана"
+msgstr "Qiymət münasibdir"
+
+#, python-format
+msgctxt "Place catalog result count"
+msgid "Найдено %(count)s мероприятие"
+msgid_plural "Найдено %(count)s мероприятий"
+msgstr[0] "%(count)s tədbir tapıldı"
+msgstr[1] "%(count)s tədbir tapıldı"
+
+#, python-format
+msgctxt "Afisha past events count"
+msgid "%(count)s прошедшее событие"
+msgid_plural "%(count)s прошедших событий"
+msgstr[0] "Keçmiş tədbirlər: %(count)s"
+msgstr[1] "Keçmiş tədbirlər: %(count)s"
+
+#, python-format
+msgctxt "Afisha listings count"
+msgid "%(count)s запись"
+msgid_plural "%(count)s записей"
+msgstr[0] "%(count)s qeyd"
+msgstr[1] "%(count)s qeyd"
