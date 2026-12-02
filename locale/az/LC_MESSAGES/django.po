@@ -35691,3 +35691,373 @@ msgstr "KidsMap-də yenisiniz?"
 msgctxt "Specialist account entry"
 msgid "Создать аккаунт"
 msgstr "Hesab yarat"
+
+#: src/catalog/forms.py
+msgctxt "Permanent place form"
+msgid "Выберите категорию"
+msgstr "Kateqoriya seçin"
+
+#: src/catalog/forms.py
+msgctxt "Permanent place form"
+msgid "Выберите подкатегорию"
+msgstr "Alt kateqoriya seçin"
+
+#: src/catalog/forms.py
+msgctxt "Permanent place form"
+msgid "JPG, PNG, WEBP, HEIC/HEIF — до 15 МБ, 50 Мп и 12000 пикселей по стороне. После обработки — до 2 МБ на фото, до 22 МБ вместе с главным фото."
+msgstr "JPG, PNG, WEBP, HEIC/HEIF — 15 MB, 50 MP və hər tərəf 12000 pikselədək. Hazır şəkil 2 MB, bütün şəkillər 22 MB-dək."
+
+#: src/catalog/forms.py
+msgctxt "Permanent place form"
+msgid "Обязательно. Подробное описание помогает родителям и поиску."
+msgstr "Məcburidir. Ətraflı təsvir valideynlərə və axtarışa kömək edir."
+
+#: src/catalog/forms.py
+msgctxt "Permanent place form"
+msgid "Широта"
+msgstr "Enlik"
+
+#: src/catalog/forms.py
+msgctxt "Permanent place form"
+msgid "Долгота"
+msgstr "Uzunluq"
+
+#: src/catalog/forms.py
+msgctxt "Permanent place form"
+msgid "Формат занятий"
+msgstr "Məşğələ formatı"
+
+#: src/catalog/forms.py
+msgctxt "Permanent place form"
+msgid "Название AZ нужно для отправки; RU и EN можно добавить позже."
+msgstr "Göndərmək üçün AZ adı lazımdır; RU və EN daha sonra əlavə oluna bilər."
+
+#: src/catalog/forms.py
+msgctxt "Azerbaijan phone validation"
+msgid "Укажите корректный номер Азербайджана. Пример: +994 50 123 45 67"
+msgstr "Azərbaycan nömrəsini düzgün daxil edin. Nümunə: +994 50 123 45 67"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Повторить проверку"
+msgstr "Yenidən yoxla"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Проверка дублей"
+msgstr "Dublikatların yoxlanması"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Сравнение версий"
+msgstr "Versiyaların müqayisəsi"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Базовая запись и сохранённые правки показаны отдельно."
+msgstr "Əsas qeyd və saxlanmış dəyişikliklər ayrıca göstərilir."
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Проверены доступные вам записи и версии. Личные черновики других пользователей сюда не входят. Отсутствие совпадения не доказывает отсутствие во всей базе."
+msgstr "Sizə açıq olan qeydlər və versiyalar yoxlanılıb. Digər istifadəçilərin şəxsi qaralamaları daxil deyil. Uyğunluğun tapılmaması bütün bazada yoxluğunu sübut etmir."
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Срез данных"
+msgstr "Məlumatların tarixi"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Доступных записей"
+msgstr "Açıq qeydlər"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Версии"
+msgstr "Versiyalar"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Базовая запись"
+msgstr "Əsas qeyd"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Сохранённые правки"
+msgstr "Saxlanmış dəyişikliklər"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Ваш личный черновик"
+msgstr "Şəxsi qaralamanız"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Основана на старой версии — нужна сверка"
+msgstr "Köhnə versiyaya əsaslanır — yoxlama lazımdır"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Пустые поля базовой записи не означают, что их нет в сохранённых правках."
+msgstr "Əsas qeyddə boş sahələr saxlanmış dəyişikliklərdə də boşluq demək deyil."
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Сравнить версии"
+msgstr "Versiyaları müqayisə et"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Экспорт для проверки дублей (JSON)"
+msgstr "Dublikat yoxlaması üçün ixrac (JSON)"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Экспорт содержит все доступные записи, обе версии и ограничения охвата. Это файл для сверки, не для импорта в редактор."
+msgstr "İxrac bütün açıq qeydləri, hər iki versiyanı və əhatə məhdudiyyətlərini ehtiva edir. Bu fayl yoxlama üçündür, redaktora idxal üçün deyil."
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Открыть редактор"
+msgstr "Redaktoru aç"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "К списку мест"
+msgstr "Məkanlar siyahısına"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Название AZ/RU/EN"
+msgstr "Ad AZ/RU/EN"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Адрес"
+msgstr "Ünvan"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Телефон"
+msgstr "Telefon"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Сайт"
+msgstr "Sayt"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Instagram"
+msgstr "Instagram"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Координаты"
+msgstr "Koordinatlar"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Проверить"
+msgstr "Yoxla"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Сбросить"
+msgstr "Sıfırla"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Совпадений в доступных версиях не найдено."
+msgstr "Açıq versiyalarda uyğunluq tapılmadı."
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Проверка дублей не выполнена. Повторите её или откройте реестр."
+msgstr "Dublikat yoxlaması tamamlanmadı. Təkrar yoxlayın və ya reyestri açın."
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Проверяем доступные версии…"
+msgstr "Açıq versiyalar yoxlanılır…"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Совпадение места"
+msgstr "Eyni məkan"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Нужна ручная сверка"
+msgstr "Əl ilə yoxlama lazımdır"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Возможный отдельный филиал"
+msgstr "Mümkün ayrıca filial"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Общий контакт — проверьте филиал"
+msgstr "Ortaq əlaqə — filialı yoxlayın"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Совпал адрес"
+msgstr "Ünvan uyğun gəlir"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Рядом на карте"
+msgstr "Xəritədə yaxındır"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Все результаты и версии"
+msgstr "Bütün nəticələr və versiyalar"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Следующая"
+msgstr "Növbəti"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Предыдущая"
+msgstr "Əvvəlki"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Источник совпадения"
+msgstr "Uyğunluğun mənbəyi"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Поле"
+msgstr "Sahə"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Статус"
+msgstr "Status"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Видно на сайте"
+msgstr "Saytda görünür"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Не опубликовано"
+msgstr "Yayımlanmayıb"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "В удалённых"
+msgstr "Silinmişlərdə"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Отличается от базовой записи"
+msgstr "Əsas qeyddən fərqlənir"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Подтверждаю: это отдельный филиал с другим адресом"
+msgstr "Təsdiq edirəm: bu, başqa ünvanda ayrıca filialdır"
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Сначала сравните найденные карточки. Подтверждение не разрешает повтор той же карточки по тому же адресу."
+msgstr "Əvvəlcə tapılmış kartları müqayisə edin. Təsdiq eyni ünvandakı eyni kartın təkrarını icazəli etmir."
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Реестр изменился. Начните проверку заново или скачайте свежий экспорт."
+msgstr "Reyestr dəyişib. Yoxlamanı yenidən başlayın və ya təzə ixracı endirin."
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Это экспорт для сверки дублей. Для редактирования используйте обычный экспорт одной карточки."
+msgstr "Bu ixrac dublikat yoxlaması üçündür. Redaktə üçün bir kartın adi ixracını istifadə edin."
+
+#: src/catalog/services/place_identity_copy.py
+msgctxt "Place duplication review"
+msgid "Совпадений"
+msgstr "Uyğunluqlar"
+
+#: src/catalog/services/place_public_links.py
+msgctxt "Place contact links validation"
+msgid "Добавьте не больше 5 ссылок."
+msgstr "Ən çox 5 keçid əlavə edin."
+
+#: src/catalog/services/place_public_links.py
+msgctxt "Place contact links validation"
+msgid "Для ссылки нужны название и адрес."
+msgstr "Keçid üçün ad və ünvan lazımdır."
+
+#: src/catalog/services/place_public_links.py
+msgctxt "Place contact links validation"
+msgid "Название ссылки — от 1 до 80 символов, адрес — до 500."
+msgstr "Keçidin adı 1–80, ünvanı 500 simvoladək olmalıdır."
+
+#: src/catalog/services/place_public_links.py
+msgctxt "Place contact links validation"
+msgid "Укажите публичную ссылку с https:// или http://, без логина и пароля."
+msgstr "https:// və ya http:// ilə başlayan, giriş məlumatı olmayan açıq keçid göstərin."
+
+#: src/catalog/services/place_editor_drafts.py
+msgctxt "Place working drafts"
+msgid "Новое место"
+msgstr "Yeni məkan"
+
+#: src/catalog/services/place_editor_drafts.py
+msgctxt "Place working drafts"
+msgid "Незавершённые черновики"
+msgstr "Tamamlanmamış qaralamalar"
+
+#: src/catalog/services/place_editor_drafts.py
+msgctxt "Place working drafts"
+msgid "Сохранено"
+msgstr "Saxlanıldı"
+
+#: src/catalog/services/place_editor_drafts.py
+msgctxt "Place working drafts"
+msgid "Продолжить заполнение черновика"
+msgstr "Qaralamanı davam etdir"
+
+#: src/catalog/services/place_editor_drafts.py
+msgctxt "Place working drafts"
+msgid "Удалить черновик"
+msgstr "Qaralamanı sil"
+
+#: src/catalog/services/place_editor_drafts.py
+msgctxt "Place working drafts"
+msgid "Удалить эту рабочую копию? Опубликованная карточка останется без изменений."
+msgstr "Bu iş nüsxəsi silinsin? Dərc edilmiş kart dəyişməyəcək."
+
+#: src/catalog/services/place_editor_drafts.py
+msgctxt "Place working drafts"
+msgid "Оставить"
+msgstr "Saxla"
+
+#: src/catalog/services/place_editor_drafts.py
+msgctxt "Place working drafts"
+msgid "Не удалось удалить. Обновите страницу и попробуйте ещё раз."
+msgstr "Silmək alınmadı. Səhifəni yeniləyin və yenidən cəhd edin."
+
+#: src/catalog/services/place_editor_drafts.py
+msgctxt "Place working drafts"
+msgid "Карточка изменилась. Проверьте рабочую копию перед продолжением."
+msgstr "Kart dəyişib. Davam etməzdən əvvəl iş nüsxəsini yoxlayın."
+
+#: src/catalog/services/place_editor_drafts.py
+msgctxt "Place working drafts"
+msgid "Страницы черновиков"
+msgstr "Qaralama səhifələri"
+
+#: src/catalog/controllers/owner_places_controller.py
+msgctxt "Owner place editing access"
+msgid "Место можно редактировать только в статусе черновика или после отклонения."
+msgstr "Məkan yalnız qaralama və ya rədd edildikdən sonra redaktə oluna bilər."

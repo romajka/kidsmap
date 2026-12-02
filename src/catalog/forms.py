@@ -19,12 +19,13 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils.text import slugify
 from django.utils import timezone
-from django.utils.translation import get_language, gettext as translate, gettext_lazy as _
+from django.utils.translation import get_language, gettext as translate, gettext_lazy as _, override, pgettext
 from legalconsent.forms import AgreementCheckbox, LegalAgreementMixin
 
 from catalog.content_data import BAKU_METRO_STATIONS
 from catalog.models import CatalogContentSettings, Event, Place, UserProfile, Category, Subcategory, Specialist, SpecialistSpecialization, Region, District, MetroStation
 from catalog.services.event_languages import EventLanguagesField
+from catalog.services.permanent_place_rules import place_editor_language
 from catalog.forms_specialist_pricing import SpecialistPricingFormMixin
 from catalog.specialist_forms import SpecialistPhotoField
 from catalog.services.place_schedule import (
@@ -215,12 +216,15 @@ def _normalize_azerbaijan_phone_candidate(value: str) -> str:
 
 
 def _azerbaijan_phone_error() -> ValidationError:
-    language = (get_language() or "ru").split("-")[0]
-    if language == "az":
-        return ValidationError("Azərbaycan nömrəsini düzgün daxil edin. Nümunə: +994 50 123 45 67")
-    if language == "en":
-        return ValidationError("Enter a valid Azerbaijan phone number. Example: +994 50 123 45 67")
-    return ValidationError(_("Укажите корректный номер Азербайджана. Пример: +994 50 123 45 67"))
+    language = get_language()
+    if not language or language.split("-")[0] != place_editor_language():
+        return ValidationError(_("Укажите корректный номер Азербайджана. Пример: +994 50 123 45 67"))
+    return ValidationError(
+        pgettext(
+            "Azerbaijan phone validation",
+            "Укажите корректный номер Азербайджана. Пример: +994 50 123 45 67",
+        )
+    )
 
 
 def _format_azerbaijan_phone_for_input(value: str) -> str:
@@ -1279,8 +1283,8 @@ class OwnerPlaceEditForm(PublicLinksFormMixin, ContactPhoneFormMixin, PlaceSched
                 qs = Category.objects.filter(Q(is_active=True) | Q(code=instance.category_id))
             self.fields["category"].queryset = qs.order_by("order", "name_ru", "name")
             self.fields["category"].label_from_instance = lambda obj: obj.name_i18n(get_language())
-            from catalog.services.permanent_place_rules import copy as t
-            self.fields["category"].empty_label = t("Выберите категорию", "Kateqoriya seçin", "Select category")
+            with override(place_editor_language()):
+                self.fields["category"].empty_label = pgettext("Permanent place form", "Выберите категорию")
 
         if "subcategory" in self.fields:
             qs = Subcategory.active.all()
@@ -1288,8 +1292,8 @@ class OwnerPlaceEditForm(PublicLinksFormMixin, ContactPhoneFormMixin, PlaceSched
                 qs = Subcategory.objects.filter(Q(is_active=True) | Q(id=instance.subcategory_id))
             self.fields["subcategory"].queryset = qs.select_related("category").order_by("category__order", "order", "name_ru", "name")
             self.fields["subcategory"].label_from_instance = lambda obj: obj.name_i18n(get_language())
-            from catalog.services.permanent_place_rules import copy as t
-            self.fields["subcategory"].empty_label = t("Выберите подкатегорию", "Alt kateqoriya seçin", "Select subcategory")
+            with override(place_editor_language()):
+                self.fields["subcategory"].empty_label = pgettext("Permanent place form", "Выберите подкатегорию")
             self._coerce_bound_subcategory_value()
 
         self.fields["temporary_start"].input_formats = ["%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M"]
@@ -1405,16 +1409,26 @@ class OwnerPlaceEditForm(PublicLinksFormMixin, ContactPhoneFormMixin, PlaceSched
             open_age = self.data.get("age_open_ended") if self.is_bound else self.initial.get("age_open_ended")
             self.fields["age_from"].required = not bool(open_age)
             self.fields["age_to"].required = not bool(open_age)
-        from catalog.services.permanent_place_rules import copy as wizard_text
         self.fields["photo"].widget = forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp,.heic,.heif,.hif"})
         self.fields["gallery_images"].widget = PlainMultipleImageInput(attrs={"accept": "image/jpeg,image/png,image/webp,.heic,.heif,.hif"})
-        photo_help = wizard_text("JPG, PNG, WEBP, HEIC/HEIF — до 15 МБ, 50 Мп и 12000 пикселей по стороне. После обработки — до 2 МБ на фото, до 22 МБ вместе с главным фото.", "JPG, PNG, WEBP, HEIC/HEIF — 15 MB, 50 MP və hər tərəf 12000 pikselədək. Hazır şəkil 2 MB, bütün şəkillər 22 MB-dək.", "JPG, PNG, WEBP, HEIC/HEIF: up to 15 MB, 50 MP and 12000 px per side. Prepared photos: 2 MB each, 22 MB total.")
-        self.fields["photo"].help_text = self.fields["gallery_images"].help_text = photo_help
-        self.fields["description_az"].help_text = wizard_text("Обязательно. Подробное описание помогает родителям и поиску.", "Məcburidir. Ətraflı təsvir valideynlərə və axtarışa kömək edir.", "Required. A detailed description helps parents and search.")
-        self.fields["lat"].label = wizard_text("Широта", "Enlik", "Latitude")
-        self.fields["lng"].label = wizard_text("Долгота", "Uzunluq", "Longitude")
-        self.fields["lesson_format"].label = wizard_text("Формат занятий", "Məşğələ formatı", "Lesson format")
-        self.fields["name_az"].help_text = wizard_text("Название AZ нужно для отправки; RU и EN можно добавить позже.", "Göndərmək üçün AZ adı lazımdır; RU və EN daha sonra əlavə oluna bilər.", "An AZ name is needed to submit; RU and EN can be added later.")
+        with override(place_editor_language()):
+            photo_help = pgettext(
+                "Permanent place form",
+                "JPG, PNG, WEBP, HEIC/HEIF — до 15 МБ, 50 Мп и 12000 пикселей по стороне. После обработки — до 2 "
+                "МБ на фото, до 22 МБ вместе с главным фото.",
+            )
+            self.fields["photo"].help_text = self.fields["gallery_images"].help_text = photo_help
+            self.fields["description_az"].help_text = pgettext(
+                "Permanent place form",
+                "Обязательно. Подробное описание помогает родителям и поиску.",
+            )
+            self.fields["lat"].label = pgettext("Permanent place form", "Широта")
+            self.fields["lng"].label = pgettext("Permanent place form", "Долгота")
+            self.fields["lesson_format"].label = pgettext("Permanent place form", "Формат занятий")
+            self.fields["name_az"].help_text = pgettext(
+                "Permanent place form",
+                "Название AZ нужно для отправки; RU и EN можно добавить позже.",
+            )
         from catalog.services.permanent_place_rules import client_rules
         self.publication_rules = client_rules(self)
         for name in ("lat", "lng"):

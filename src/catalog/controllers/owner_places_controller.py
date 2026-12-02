@@ -14,7 +14,7 @@ from django.core.exceptions import PermissionDenied
 from itertools import chain
 from urllib.parse import urlencode
 from catalog.services.moderation_sla import submission_message
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, override, pgettext
 
 from catalog.forms import OwnerPlaceCreateForm, OwnerPlaceEditForm
 from catalog.interfaces.repositories import (
@@ -35,8 +35,8 @@ from catalog.services.place_readiness import (
     evaluate_readiness,
     readiness_data_from_form,
 )
+from catalog.services.permanent_place_rules import place_editor_language
 from catalog.services.pricing_plans import pricing_audit_summary
-from catalog.services.permanent_place_rules import copy as tr_copy
 from catalog.services.owner_place_use_cases import (
     OwnerAccessResult,
     build_owner_places_stats,
@@ -566,13 +566,14 @@ class OwnerPlacesController:
         if not self._has_permission(user=request.user, place=place, permission_code=PLACE_PERMISSION_EDIT):
             return OwnerPlaceActionResult(ok=False, message=_("Недостаточно прав для редактирования этой карточки."))
         if not self._is_user_editable_place(place):
+            with override(place_editor_language()):
+                message = pgettext(
+                    "Owner place editing access",
+                    "Место можно редактировать только в статусе черновика или после отклонения.",
+                )
             return OwnerPlaceActionResult(
                 ok=False,
-                message=tr_copy(
-                    ru="Место можно редактировать только в статусе черновика или после отклонения.",
-                    az="Məkan yalnız qaralama və ya rədd edildikdən sonra redaktə oluna bilər.",
-                    en="Place can only be edited in draft or rejected status.",
-                ),
+                message=message,
                 place=place,
             )
 

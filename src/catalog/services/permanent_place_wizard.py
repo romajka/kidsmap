@@ -1,14 +1,12 @@
 """Presentation for the permanent-place form; shared by create and edit."""
-from django.utils.translation import get_language, override, pgettext
 
+from django.utils.translation import override, pgettext
 
-def _form_language():
-    language = (get_language() or 'az').split('-')[0]
-    return language if language in ('az', 'ru', 'en') else 'ru'
+from catalog.services.permanent_place_rules import place_editor_language
 
 
 def localize_fields(form):
-    with override(_form_language()):
+    with override(place_editor_language()):
         labels = {
             'category': pgettext("permanent place field", "Категория"),
             'nature': pgettext("permanent place field", "Тип места"),
@@ -81,7 +79,7 @@ def localize_fields(form):
 
 
 def ui_copy():
-    with override(_form_language()):
+    with override(place_editor_language()):
         return dict(
 
             unsaved_title=pgettext("permanent place editor", "Есть несохранённые изменения"),
@@ -304,7 +302,7 @@ def build_steps(form):
         return [form[name] for name in names.split() if name in form.fields]
     def step(number, title, hint, names='', optional=''):
         return dict(number=number, title=title, hint=hint, fields=fields(names), optional=fields(optional))
-    with override(_form_language()):
+    with override(place_editor_language()):
         return [
             step(1, pgettext("permanent place editor", "О месте"), pgettext("permanent place editor", "Начните с названия, категории и описания."), 'name_az description_az nature category subcategory', 'name_ru description_ru name_en description_en'),
             step(2, pgettext("permanent place editor", "Для кого"), pgettext("permanent place editor", "Возраст относится к детским группам."), 'age_from age_to age_varies_by_program offers_adult_classes', 'lesson_duration_minutes lesson_format lessons_per_week lessons_per_month'),

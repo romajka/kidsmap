@@ -3,8 +3,13 @@ from catalog.services.image_uploads import MAX_GALLERY_IMAGES
 from django.utils.translation import get_language
 
 
+def place_editor_language():
+    language = (get_language() or 'az').split('-')[0]
+    return language if language in ('az', 'ru', 'en') else 'ru'
+
+
 def copy(ru, az, en):
-    return {'ru': ru, 'az': az, 'en': en}.get((get_language() or 'az').split('-')[0], ru)
+    return {'ru': ru, 'az': az, 'en': en}[place_editor_language()]
 
 
 REQUIRED = ('name_az', 'subcategory', 'category', 'description_az', 'age_from', 'address', 'region', 'lat', 'lng', 'phone1')
