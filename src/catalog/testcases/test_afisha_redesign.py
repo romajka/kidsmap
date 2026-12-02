@@ -38,6 +38,16 @@ class AfishaPresentationTests(SimpleTestCase):
         self.assertEqual(ru_events_label(21), '21 мероприятие')
         self.assertEqual(ru_events_label(43), '43 мероприятия')
 
+    def test_event_language_labels_follow_the_requested_locale(self):
+        from catalog.services.event_languages import choices, present
+
+        with translation.override('en'):
+            expected = translation.pgettext('Event language names', 'Турецкий')
+        self.assertEqual(expected, 'Turkish')
+        with translation.override('ru'):
+            self.assertEqual(dict(choices('en-GB'))['tr'], expected)
+            self.assertEqual(present('tr,az', 'unknown')[0]['name'], 'Azərbaycan dili')
+
     def test_phases_and_remaining_time(self):
         facts = card_facts(self.ev(50), now=self.now)
         self.assertEqual((facts['phase'], facts['when']), ('upcoming', 'later'))

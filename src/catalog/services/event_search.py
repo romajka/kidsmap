@@ -1,14 +1,28 @@
 """Search copy and structured facts derived from the published event occurrence."""
 
-from django.utils.translation import override
+from django.utils.translation import npgettext, override, pgettext, pgettext_lazy
 
 from catalog.services import event_languages
-from catalog.services.event_afisha import is_long_event, ru_plural
+from catalog.services.event_afisha import is_long_event
 from catalog.services.event_collections import format_day
 from catalog.services.event_queries import BAKU
 from catalog.services.locations import (
     AZERBAIJAN_REGIONS_MAP, BAKU_DISTRICTS_MAP, _normalize_location_segment, normalize_to_key,
 )
+
+
+_EVENT_STATUS_LABELS = {
+    "upcoming": pgettext_lazy("Public event status", "Предстоит"),
+    "ongoing": pgettext_lazy("Public event status", "Мероприятие идёт"),
+    "completed": pgettext_lazy("Public event status", "Завершено"),
+    "cancelled": pgettext_lazy("Public event status", "Отменено"),
+    "rescheduled": pgettext_lazy("Public event status", "Перенесено"),
+}
+
+
+def event_status_label(status, language):
+    with override(language if language in ("az", "ru", "en") else "az"):
+        return str(_EVENT_STATUS_LABELS.get(status, ""))
 
 
 def venue_geography(venue, language):
@@ -66,21 +80,18 @@ def _age_line(event, language):
     age = event.age_display
     if not age:
         return ""
-    if language == "az":
-        return f"Yaş — {age}"
-    if language == "en":
-        return f"Ages {age}"
-    low, high = event.age_from, event.age_to
-    if low is not None and high is not None:
-        bounds = str(low) if low == high else f"{low}–{high}"
-        label = f"{bounds} {ru_plural(high, 'год', 'года', 'лет')}"
-    elif low == 0:
-        label = "с рождения"
-    else:
-        bound = high if low is None else low
-        prefix = "до" if low is None else "от"
-        label = f"{prefix} {bound} {ru_plural(bound, 'года', 'лет', 'лет')}"
-    return f"Возраст — {label}"
+    if language == "ru":
+        low, high = event.age_from, event.age_to
+        if low is not None and high is not None:
+            bounds = str(low) if low == high else f"{low}–{high}"
+            age = npgettext("Public event age", "{age} год", "{age} лет", high).format(age=bounds)
+        elif low == 0:
+            age = pgettext("Public event age", "с рождения")
+        elif low is None:
+            age = npgettext("Public event age", "до {age} года", "до {age} лет", high).format(age=high)
+        else:
+            age = npgettext("Public event age", "от {age} года", "от {age} лет", low).format(age=low)
+    return pgettext("Public event age", "Возраст — {age}").format(age=age)
 
 
 def occurrence_copy(event, language, venue, geography, online):
@@ -95,53 +106,53 @@ def occurrence_copy(event, language, venue, geography, online):
     else:
         when = f"{date}, {start:%H:%M} – {format_day(end, language)}, {end:%H:%M}"
 
-    if online:
-        area = {"az": "onlayn", "ru": "онлайн", "en": "online"}[language]
-    elif geography.get("addressLocality") == AZERBAIJAN_REGIONS_MAP["baku"][language]:
-        area = {"az": "Bakıda", "ru": "в Баку", "en": "in Baku"}[language]
-    else:
-        area = geography.get("addressLocality") or geography.get("addressRegion", "")
-    separator = " — " if area in geography.values() else " "
-    area_suffix = separator + area if area and area.casefold() not in name.casefold() else ""
-    headline = name.strip() + area_suffix
-    label = (venue.get("label") or "").strip() if not online else ""
-    venue_for_title = label if label.casefold() not in name.casefold() else ""
-    tail = ", ".join(filter(None, (venue_for_title, when)))
-    title = f"{headline} — {tail} | KidsMap"
-
-    if event.occurrence_state == "cancelled":
-        status = {"az": "Ləğv edilib", "ru": "Отменено", "en": "Cancelled"}[language]
-    elif event.has_ended:
-        status = {"az": "Başa çatıb", "ru": "Завершено", "en": "Ended"}[language]
-    elif event.occurrence_state == "rescheduled":
-        status = {"az": "Vaxtı dəyişdirilib", "ru": "Перенесено", "en": "Rescheduled"}[language]
-    else:
-        status = ""
-
-    where = label or (venue.get("address") if not online else "")
-    first_sentence = f"{headline} — {when}"
-    if where:
-        first_sentence += f" ({where})"
-    first_sentence += "."
-    if status:
-        first_sentence = f"{status}. {first_sentence}"
-    details = []
     with override(language):
+        if online:
+            area = pgettext("Event search result", "онлайн")
+        elif geography.get("addressLocality") == AZERBAIJAN_REGIONS_MAP["baku"][language]:
+            area = pgettext("Event search result", "в Баку")
+        else:
+            area = geography.get("addressLocality") or geography.get("addressRegion", "")
+        separator = " — " if area in geography.values() else " "
+        area_suffix = separator + area if area and area.casefold() not in name.casefold() else ""
+        headline = name.strip() + area_suffix
+        label = (venue.get("label") or "").strip() if not online else ""
+        venue_for_title = label if label.casefold() not in name.casefold() else ""
+        tail = ", ".join(filter(None, (venue_for_title, when)))
+        title = f"{headline} — {tail} | KidsMap"
+
+        if event.occurrence_state == "cancelled":
+            status = str(_EVENT_STATUS_LABELS["cancelled"])
+        elif event.has_ended:
+            status = str(_EVENT_STATUS_LABELS["completed"])
+        elif event.occurrence_state == "rescheduled":
+            status = str(_EVENT_STATUS_LABELS["rescheduled"])
+        else:
+            status = ""
+
+        where = label or (venue.get("address") if not online else "")
+        first_sentence = f"{headline} — {when}"
+        if where:
+            first_sentence += f" ({where})"
+        first_sentence += "."
+        if status:
+            first_sentence = f"{status}. {first_sentence}"
+        details = []
         price = event.price_display if event.price_mode != "unknown" else ""
         if price:
-            details.append({"az": "Qiymət", "ru": "Стоимость", "en": "Admission"}[language] + f" — {price}")
+            details.append(pgettext("Event search result", "Стоимость — {price}").format(price=price))
         age_line = _age_line(event, language)
         if age_line:
             details.append(age_line)
-    languages = event_languages.present(event.languages, language)
-    if languages:
-        names = []
-        for item in languages:
-            name = item["name"]
-            if language == "ru" or (language == "az" and item["code"] != "az"):
-                name = name.replace("İ", "i").lower()
-            names.append(name)
-        spoken = ", ".join(names)
-        details.append({"az": "Tədbirin dili", "ru": "Язык проведения", "en": "Event language"}[language] + f" — {spoken}")
-    summary = " ".join([first_sentence, *(fact + "." for fact in details)])
-    return title, summary, [item["code"] for item in languages]
+        languages = event_languages.present(event.languages, language)
+        if languages:
+            names = []
+            for item in languages:
+                name = item["name"]
+                if language == "ru" or (language == "az" and item["code"] != "az"):
+                    name = name.replace("İ", "i").lower()
+                names.append(name)
+            spoken = ", ".join(names)
+            details.append(pgettext("Event search result", "Язык проведения — {languages}").format(languages=spoken))
+        summary = " ".join([first_sentence, *(fact + "." for fact in details)])
+        return title, summary, [item["code"] for item in languages]

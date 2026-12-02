@@ -8,7 +8,7 @@ import re
 from urllib.parse import urlsplit
 from django.core.exceptions import ValidationError
 from django.urls import reverse
-from django.utils.translation import get_language, override
+from django.utils.translation import get_language, override, pgettext
 from catalog.models import Place, Organization, Program, Activity
 from catalog.services.contact_policy import LEGACY_DIRECTORY_PHONE, contact_optional_for_place
 from catalog.services.organization_ownership import affiliation_current
@@ -170,28 +170,28 @@ def public_url(obj, language=None):
 
 def price_rows(group, language):
     rows = []
-    words = {'az': ('Pulsuz', 'Qiymət dəqiqləşdirilir', '-dən'), 'ru': ('Бесплатно', 'Цена уточняется', 'от'), 'en': ('Free', 'Price on request', 'from')}[language]
     plans = group._public_plans if hasattr(group, '_public_plans') else group.pricing_plan_records.filter(current_pricing_plan_q()).order_by('sort_order', 'pk')
     for plan in plans:
         if not pricing_plan_is_current(plan):
             continue
-        if plan.price_kind == 'free':
-            label = words[0]
-        elif plan.price_kind == 'on_request':
-            label = words[1]
-        elif plan.price_kind == 'range':
-            label = f'{format_price_amount(plan.price_min)}–{format_price_amount(plan.price_max)} {plan.currency}'
-        elif plan.price_kind == 'from':
-            amount = format_price_amount(plan.price_min)
-            label = f'{amount} {plan.currency}-dən' if language == 'az' else f'{words[2]} {amount} {plan.currency}'
-        else:
-            label = f'{format_price_amount(plan.price)} {plan.currency}'
+        with override(language):
+            if plan.price_kind == 'free':
+                label = pgettext("Offering public tariff", "Бесплатно")
+            elif plan.price_kind == 'on_request':
+                label = pgettext("Offering public tariff", "Цена уточняется")
+            elif plan.price_kind == 'range':
+                label = f'{format_price_amount(plan.price_min)}–{format_price_amount(plan.price_max)} {plan.currency}'
+            elif plan.price_kind == 'from':
+                label = pgettext("Offering public tariff", "от {amount} {currency}").format(
+                    amount=format_price_amount(plan.price_min), currency=plan.currency,
+                )
+            else:
+                label = f'{format_price_amount(plan.price)} {plan.currency}'
+            title = plan.title_i18n(language)
+            conditions = plan.conditions_i18n(language)
         unit = plan_billing_unit(plan, language)
         if unit and plan.price_kind not in {'free', 'on_request'}:
             label += ' / ' + unit
-        with override(language):
-            title = plan.title_i18n(language)
-            conditions = plan.conditions_i18n(language)
         rows.append({'id':plan.pk, 'title':title, 'label':label,
             'title_language': _price_text_language(plan, 'title', language),
             'conditions':conditions, 'conditions_language': _price_text_language(plan, 'conditions', language),
@@ -366,11 +366,8 @@ def present(obj, language=None, *, organizations_enabled=None, formatters=None):
                 setattr(price_place, 'custom_price_badge_' + code, '')
         prices = build_public_price_summary(price_place, lang)
         if prices['kind'] == 'mixed' and prices['max_price'] is None:
-            prices['card_label'] = {
-                'az': 'Pulsuz və ödənişli',
-                'ru': 'Бесплатно и платно',
-                'en': 'Free and paid',
-            }[lang]
+            with override(lang):
+                prices['card_label'] = pgettext("Public place card price", "Бесплатно и платно")
         prices['schema_offers'] = schema_offers(price_place, lang)
         result['prices'] = prices
     return result

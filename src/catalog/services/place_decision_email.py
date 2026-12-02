@@ -7,6 +7,7 @@ notification inbox, where the current edit link is authorized at click time.
 from django.conf import settings
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils.translation import override, pgettext_lazy
 
 DECISIONS = ('needs_changes', 'rejected')
 
@@ -16,64 +17,69 @@ _TONES = {
 }
 
 
+_COMMON_MESSAGES = {
+    "note_label": pgettext_lazy("Place moderation decision email", "Комментарий модератора"),
+    "place": pgettext_lazy("Place moderation decision email", "Место"),
+    "button": pgettext_lazy("Place moderation decision email", "Открыть в кабинете"),
+    "footer": pgettext_lazy(
+        "Place moderation decision email",
+        "Письмо отправлено, потому что модератор KidsMap проверил ваше место.",
+    ),
+}
+_DECISION_MESSAGES = {
+    ("needs_changes", True): {
+        "badge": pgettext_lazy("Place moderation decision email", "Нужна доработка"),
+        "lead": pgettext_lazy(
+            "Place moderation decision email",
+            "Правки к месту «{name}» вернули на доработку. "
+            "Текущая версия на сайте не меняется.",
+        ),
+        "next": pgettext_lazy(
+            "Place moderation decision email",
+            "Исправьте отмеченное и отправьте правки на проверку снова.",
+        ),
+    },
+    ("needs_changes", False): {
+        "badge": pgettext_lazy("Place moderation decision email", "Нужна доработка"),
+        "lead": pgettext_lazy("Place moderation decision email", "Модератор вернул место «{name}» на доработку."),
+        "next": pgettext_lazy(
+            "Place moderation decision email",
+            "Исправьте отмеченное и отправьте карточку на проверку снова — мы посмотрим её в ближайшее время.",
+        ),
+    },
+    ("rejected", True): {
+        "badge": pgettext_lazy("Place moderation decision email", "Отклонено"),
+        "lead": pgettext_lazy(
+            "Place moderation decision email",
+            "Правки к месту «{name}» отклонены. "
+            "Текущая версия на сайте не меняется.",
+        ),
+        "next": pgettext_lazy("Place moderation decision email", "Если есть вопросы, напишите нам на info@kidsmap.az."),
+    },
+    ("rejected", False): {
+        "badge": pgettext_lazy("Place moderation decision email", "Отклонено"),
+        "lead": pgettext_lazy(
+            "Place moderation decision email",
+            "Место «{name}» не прошло модерацию и не будет опубликовано.",
+        ),
+        "next": pgettext_lazy("Place moderation decision email", "Если есть вопросы, напишите нам на info@kidsmap.az."),
+    },
+}
+
+
 def _copy(decision, name, edits):
-    common = {
-        'az': {'note_label': 'Moderatorun şərhi', 'place': 'Məkan', 'button': 'Kabinetdə aç',
-               'footer': 'Bu məktub KidsMap-də məkanınız üzrə moderator qərarı ilə bağlı göndərilib.'},
-        'ru': {'note_label': 'Комментарий модератора', 'place': 'Место', 'button': 'Открыть в кабинете',
-               'footer': 'Письмо отправлено, потому что модератор KidsMap проверил ваше место.'},
-        'en': {'note_label': "Moderator's note", 'place': 'Place', 'button': 'Open your account',
-               'footer': 'You received this because a KidsMap moderator reviewed your place.'},
-    }
-    if decision == 'needs_changes' and edits:
-        text = {
-            'az': {'badge': 'Düzəliş lazımdır',
-                   'lead': f'«{name}» məkanına etdiyiniz dəyişikliklər düzəlişə qaytarıldı. Saytdakı hazırkı versiya dəyişmir.',
-                   'next': 'Qeydə uyğun düzəliş edin və dəyişiklikləri yenidən yoxlamaya göndərin.'},
-            'ru': {'badge': 'Нужна доработка',
-                   'lead': f'Правки к месту «{name}» вернули на доработку. Текущая версия на сайте не меняется.',
-                   'next': 'Исправьте отмеченное и отправьте правки на проверку снова.'},
-            'en': {'badge': 'Changes requested',
-                   'lead': f'Your edits to “{name}” were sent back for changes. The version on the site stays as is.',
-                   'next': "Fix what's noted and resubmit your edits for review."},
-        }
-    elif decision == 'needs_changes':
-        text = {
-            'az': {'badge': 'Düzəliş lazımdır',
-                   'lead': f'Moderator «{name}» məkanını düzəlişə qaytardı.',
-                   'next': 'Qeydə uyğun düzəliş edin və kartı yenidən yoxlamaya göndərin — tezliklə baxacağıq.'},
-            'ru': {'badge': 'Нужна доработка',
-                   'lead': f'Модератор вернул место «{name}» на доработку.',
-                   'next': 'Исправьте отмеченное и отправьте карточку на проверку снова — мы посмотрим её в ближайшее время.'},
-            'en': {'badge': 'Changes requested',
-                   'lead': f'A moderator sent “{name}” back for changes.',
-                   'next': "Fix what's noted and resubmit the listing — we'll review it shortly."},
-        }
-    elif edits:
-        text = {
-            'az': {'badge': 'Rədd edildi',
-                   'lead': f'«{name}» məkanına etdiyiniz dəyişikliklər qəbul edilmədi. Saytdakı hazırkı versiya dəyişmir.',
-                   'next': 'Sualınız varsa, info@kidsmap.az ünvanına yazın.'},
-            'ru': {'badge': 'Отклонено',
-                   'lead': f'Правки к месту «{name}» отклонены. Текущая версия на сайте не меняется.',
-                   'next': 'Если есть вопросы, напишите нам на info@kidsmap.az.'},
-            'en': {'badge': 'Declined',
-                   'lead': f'Your edits to “{name}” were declined. The version on the site stays as is.',
-                   'next': 'If you have questions, write to info@kidsmap.az.'},
-        }
-    else:
-        text = {
-            'az': {'badge': 'Rədd edildi',
-                   'lead': f'«{name}» məkanı moderasiyadan keçmədi və saytda dərc olunmayacaq.',
-                   'next': 'Sualınız varsa, info@kidsmap.az ünvanına yazın.'},
-            'ru': {'badge': 'Отклонено',
-                   'lead': f'Место «{name}» не прошло модерацию и не будет опубликовано.',
-                   'next': 'Если есть вопросы, напишите нам на info@kidsmap.az.'},
-            'en': {'badge': 'Declined',
-                   'lead': f'“{name}” did not pass moderation and will not be published.',
-                   'next': 'If you have questions, write to info@kidsmap.az.'},
-        }
-    return {lang: {**common[lang], **text[lang]} for lang in ('az', 'ru', 'en')}
+    state = 'needs_changes' if decision == 'needs_changes' else 'rejected'
+    messages = _DECISION_MESSAGES[state, bool(edits)]
+    result = {}
+    for language in ('az', 'ru', 'en'):
+        with override(language):
+            result[language] = {
+                **{key: str(label) for key, label in _COMMON_MESSAGES.items()},
+                'badge': str(messages['badge']),
+                'lead': messages['lead'].format(name=name),
+                'next': str(messages['next']),
+            }
+    return result
 
 
 def is_place_decision(item):

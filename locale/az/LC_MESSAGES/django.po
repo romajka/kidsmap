@@ -38793,3 +38793,464 @@ msgstr "Rus dili"
 msgctxt "Specialist language names"
 msgid "Английский"
 msgstr "İngilis dili"
+
+#: src/catalog/services/event_languages.py
+msgctxt "Event language names"
+msgid "Азербайджанский"
+msgstr "Azərbaycan dili"
+
+#: src/catalog/services/event_languages.py
+msgctxt "Event language names"
+msgid "Русский"
+msgstr "Rus dili"
+
+#: src/catalog/services/event_languages.py
+msgctxt "Event language names"
+msgid "Английский"
+msgstr "İngilis dili"
+
+#: src/catalog/services/event_languages.py
+msgctxt "Event language names"
+msgid "Турецкий"
+msgstr "Türk dili"
+
+#: src/catalog/services/event_search.py
+msgctxt "Public event status"
+msgid "Предстоит"
+msgstr "Qarşıdakı tədbir"
+
+#: src/catalog/services/event_search.py
+msgctxt "Public event status"
+msgid "Мероприятие идёт"
+msgstr "Tədbir keçirilir"
+
+#: src/catalog/services/event_search.py
+msgctxt "Public event status"
+msgid "Завершено"
+msgstr "Başa çatıb"
+
+#: src/catalog/services/event_search.py
+msgctxt "Public event status"
+msgid "Отменено"
+msgstr "Ləğv edilib"
+
+#: src/catalog/services/event_search.py
+msgctxt "Public event status"
+msgid "Перенесено"
+msgstr "Vaxtı dəyişdirilib"
+
+#: src/catalog/services/event_search.py
+#, python-brace-format
+msgctxt "Public event age"
+msgid "Возраст — {age}"
+msgstr "Yaş — {age}"
+
+#: src/catalog/services/event_search.py
+msgctxt "Public event age"
+msgid "с рождения"
+msgstr "doğuşdan"
+
+#: src/catalog/services/event_search.py
+#, python-brace-format
+msgctxt "Public event age"
+msgid "{age} год"
+msgid_plural "{age} лет"
+msgstr[0] "{age} yaş"
+msgstr[1] "{age} yaş"
+
+#: src/catalog/services/event_search.py
+#, python-brace-format
+msgctxt "Public event age"
+msgid "до {age} года"
+msgid_plural "до {age} лет"
+msgstr[0] "{age} yaşadək"
+msgstr[1] "{age} yaşadək"
+
+#: src/catalog/services/event_search.py
+#, python-brace-format
+msgctxt "Public event age"
+msgid "от {age} года"
+msgid_plural "от {age} лет"
+msgstr[0] "{age} yaşdan"
+msgstr[1] "{age} yaşdan"
+
+#: src/catalog/services/event_search.py
+msgctxt "Event search result"
+msgid "онлайн"
+msgstr "onlayn"
+
+#: src/catalog/services/event_search.py
+msgctxt "Event search result"
+msgid "в Баку"
+msgstr "Bakıda"
+
+#: src/catalog/services/event_search.py
+#, python-brace-format
+msgctxt "Event search result"
+msgid "Стоимость — {price}"
+msgstr "Qiymət — {price}"
+
+#: src/catalog/services/event_search.py
+#, python-brace-format
+msgctxt "Event search result"
+msgid "Язык проведения — {languages}"
+msgstr "Tədbirin dili — {languages}"
+
+#: src/catalog/services/place_decision_email.py
+msgctxt "Place moderation decision email"
+msgid "Комментарий модератора"
+msgstr "Moderatorun şərhi"
+
+#: src/catalog/services/place_decision_email.py
+msgctxt "Place moderation decision email"
+msgid "Место"
+msgstr "Məkan"
+
+#: src/catalog/services/place_decision_email.py
+msgctxt "Place moderation decision email"
+msgid "Открыть в кабинете"
+msgstr "Kabinetdə aç"
+
+#: src/catalog/services/place_decision_email.py
+msgctxt "Place moderation decision email"
+msgid "Письмо отправлено, потому что модератор KidsMap проверил ваше место."
+msgstr ""
+"Bu məktub KidsMap-də məkanınız üzrə moderator qərarı ilə bağlı göndərilib."
+
+#: src/catalog/services/place_decision_email.py
+msgctxt "Place moderation decision email"
+msgid "Нужна доработка"
+msgstr "Düzəliş lazımdır"
+
+#: src/catalog/services/place_decision_email.py
+#, python-brace-format
+msgctxt "Place moderation decision email"
+msgid ""
+"Правки к месту «{name}» вернули на доработку. Текущая версия на сайте не "
+"меняется."
+msgstr ""
+"«{name}» məkanına etdiyiniz dəyişikliklər düzəlişə qaytarıldı. Saytdakı "
+"hazırkı versiya dəyişmir."
+
+#: src/catalog/services/place_decision_email.py
+msgctxt "Place moderation decision email"
+msgid "Исправьте отмеченное и отправьте правки на проверку снова."
+msgstr ""
+"Qeydə uyğun düzəliş edin və dəyişiklikləri yenidən yoxlamaya göndərin."
+
+#: src/catalog/services/place_decision_email.py
+#, python-brace-format
+msgctxt "Place moderation decision email"
+msgid "Модератор вернул место «{name}» на доработку."
+msgstr "Moderator «{name}» məkanını düzəlişə qaytardı."
+
+#: src/catalog/services/place_decision_email.py
+msgctxt "Place moderation decision email"
+msgid ""
+"Исправьте отмеченное и отправьте карточку на проверку снова — мы посмотрим "
+"её в ближайшее время."
+msgstr ""
+"Qeydə uyğun düzəliş edin və kartı yenidən yoxlamaya göndərin — tezliklə "
+"baxacağıq."
+
+#: src/catalog/services/place_decision_email.py
+msgctxt "Place moderation decision email"
+msgid "Отклонено"
+msgstr "Rədd edildi"
+
+#: src/catalog/services/place_decision_email.py
+#, python-brace-format
+msgctxt "Place moderation decision email"
+msgid ""
+"Правки к месту «{name}» отклонены. Текущая версия на сайте не меняется."
+msgstr ""
+"«{name}» məkanına etdiyiniz dəyişikliklər qəbul edilmədi. Saytdakı hazırkı "
+"versiya dəyişmir."
+
+#: src/catalog/services/place_decision_email.py
+msgctxt "Place moderation decision email"
+msgid "Если есть вопросы, напишите нам на info@kidsmap.az."
+msgstr "Sualınız varsa, info@kidsmap.az ünvanına yazın."
+
+#: src/catalog/services/place_decision_email.py
+#, python-brace-format
+msgctxt "Place moderation decision email"
+msgid "Место «{name}» не прошло модерацию и не будет опубликовано."
+msgstr "«{name}» məkanı moderasiyadan keçmədi və saytda dərc olunmayacaq."
+
+#: src/catalog/services/public_presentation.py
+msgctxt "Offering public tariff"
+msgid "Бесплатно"
+msgstr "Pulsuz"
+
+#: src/catalog/services/public_presentation.py
+msgctxt "Offering public tariff"
+msgid "Цена уточняется"
+msgstr "Qiymət dəqiqləşdirilir"
+
+#: src/catalog/services/public_presentation.py
+#, python-brace-format
+msgctxt "Offering public tariff"
+msgid "от {amount} {currency}"
+msgstr "{amount} {currency}-dən"
+
+#: src/catalog/services/public_presentation.py
+msgctxt "Public place card price"
+msgid "Бесплатно и платно"
+msgstr "Pulsuz və ödənişli"
+
+#: src/catalog/views/public.py
+msgctxt "Afisha public illustration alt"
+msgid "Иллюстрация: семья на детском празднике с кукольным театром в Баку"
+msgstr ""
+"Bakıda ailəvi tədbirdə kukla tamaşasına baxan uşaqların illüstrasiyası"
+
+#: src/catalog/views/public.py
+msgctxt "About page SEO"
+msgid "О проекте KidsMap | Каталог детских кружков и секций в Баку"
+msgstr "KidsMap haqqında | Uşaq dərnəkləri və idman bölmələri kataloqu"
+
+#: src/catalog/views/public.py
+msgctxt "About page SEO"
+msgid ""
+"О проекте KidsMap: полный каталог детских кружков, спортивных секций и "
+"центров развития в Баку и Азербайджане."
+msgstr ""
+"KidsMap haqqında: Bakı və Аzərbaycanda uşaq dərnəkləri, bölmələr və inkişaf "
+"mərkəzləri kataloqu."
+
+#: src/catalog/views/public.py
+msgctxt "FAQ page SEO"
+msgid "Частые вопросы о KidsMap | FAQ"
+msgstr "KidsMap haqqında tez-tez verilən suallar | FAQ"
+
+#: src/catalog/views/public.py
+msgctxt "FAQ page SEO"
+msgid ""
+"Частые вопросы о KidsMap: поиск кружков для родителей, отзывы и размещение "
+"карточек для владельцев мест."
+msgstr ""
+"KidsMap haqqında tez-tez verilən suallar: valideynlər üçün dərnək axtarışı, "
+"rəylər və məkan sahibləri üçün kartın yerləşdirilməsi."
+
+#: src/catalog/views/public.py
+msgctxt "Support page SEO"
+msgid "Поддержка KidsMap | Связь с командой сайта"
+msgstr "KidsMap dəstəyi | Sayt komandası ilə əlaqə"
+
+#: src/catalog/views/public.py
+msgctxt "Support page SEO"
+msgid ""
+"Контакты поддержки сайта KidsMap. Цены, расписание и запись уточняйте у "
+"самого места по контактам в его карточке."
+msgstr ""
+"KidsMap saytının dəstək xidməti ilə əlaqə. Məkanların qiymətləri, cədvəli və"
+" qeydiyyat üçün onların kataloq səhifəsindəki əlaqə vasitələrindən istifadə "
+"edin."
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Разместите детское место на KidsMap"
+msgstr "Uşaq məkanınızı KidsMap-də yerləşdirin"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Разместите место"
+msgstr "Məkanınızı yerləşdirin"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Размещение на KidsMap"
+msgstr "KidsMap-də yerləşdirmə"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Базовое размещение бесплатно"
+msgstr "Əsas yerləşdirmə pulsuzdur"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid ""
+"Создайте карточку с фото, адресом, контактами, расписанием и ценой. После "
+"модерации она появится в каталоге."
+msgstr ""
+"Foto, ünvan, əlaqə məlumatları, iş qrafiki və qiyməti olan kart yaradın. "
+"Kart moderasiyadan sonra kataloqda dərc olunur."
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid ""
+"Перед публикацией мы проверяем полноту данных и соответствие правилам "
+"площадки."
+msgstr ""
+"Dərc edilməzdən əvvəl məlumatların dolğunluğunu və qaydalara uyğunluğunu "
+"yoxlayırıq."
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Добавить место"
+msgstr "Məkan əlavə et"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Найти карточку"
+msgstr "Kartı tap"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Как опубликовать карточку"
+msgstr "Kartı necə dərc etmək olar"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Создайте аккаунт"
+msgstr "Hesab yaradın"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Войдите или пройдите короткую регистрацию."
+msgstr "Daxil olun və ya qısa qeydiyyatdan keçin."
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Заполните карточку"
+msgstr "Kartı doldurun"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Добавьте фото, адрес, контакты, расписание и цену."
+msgstr "Foto, ünvan, kontaktlar, iş qrafiki və qiyməti əlavə edin."
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Отправьте на модерацию"
+msgstr "Moderasiyaya göndərin"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Мы проверим полноту данных и соответствие правилам."
+msgstr "Məlumatların dolğunluğunu və qaydalara uyğunluğunu yoxlayacağıq."
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Появитесь в каталоге"
+msgstr "Kataloqda görünün"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "После одобрения карточка станет доступна родителям."
+msgstr "Təsdiqdən sonra kart valideynlər üçün əlçatan olacaq."
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Всё о базовом размещении"
+msgstr "Əsas yerləşdirmə haqqında"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid ""
+"Создание карточки и размещение основной информации в каталоге бесплатны."
+msgstr "Kartı yaratmaq və əsas məlumatları kataloqda yerləşdirmək pulsuzdur."
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Что входит бесплатно"
+msgstr "Pulsuz nələr daxildir"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Фото и описание места"
+msgstr "Foto və məkanın təsviri"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Адрес и точка на карте"
+msgstr "Ünvan və xəritədə mövqe"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Телефон и другие контакты"
+msgstr "Telefon və digər əlaqə məlumatları"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Расписание и цена"
+msgstr "İş qrafiki və qiymət"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Что проверяет модерация"
+msgstr "Moderasiya nəyi yoxlayır"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Заполнены ли обязательные данные"
+msgstr "Məcburi məlumatların doldurulmasını"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Понятна ли информация и нет ли противоречий"
+msgstr "Məlumatların aydın və ziddiyyətsiz olmasını"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Соответствует ли содержание правилам KidsMap"
+msgstr "Məzmunun KidsMap qaydalarına uyğunluğunu"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Тестовые и неполные карточки не публикуются"
+msgstr "Test və natamam kartlar dərc edilmir"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Как обновить данные"
+msgstr "Məlumatları necə yeniləmək olar"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Откройте карточку в личном кабинете"
+msgstr "Şəxsi kabinetdə kartınızı açın"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Измените нужные поля"
+msgstr "Lazım olan sahələri dəyişin"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Отправьте обновлённые данные на проверку"
+msgstr "Yenilənmiş məlumatları yoxlamaya göndərin"
+
+#: src/catalog/views/public.py
+msgctxt "Add a place landing page"
+msgid "Изменения могут повторно пройти модерацию"
+msgstr "Dəyişikliklər yenidən moderasiya oluna bilər"
+
+#: src/catalog/views/public.py
+msgctxt "Review rules SEO"
+msgid "Правила отзывов | KidsMap"
+msgstr "Rəy qaydaları | KidsMap"
+
+#: src/catalog/views/public.py
+msgctxt "Review rules SEO"
+msgid ""
+"Правила публикации и модерации отзывов на платформе KidsMap. Рекомендации "
+"для родителей и секций."
+msgstr ""
+"KidsMap platformasında rəylərin yerləşdirilməsi, moderasiyası və icma "
+"qaydaları."
+
+#: src/catalog/views/public.py
+msgctxt "Listing rules SEO"
+msgid "Правила размещения мест | KidsMap"
+msgstr "Yerləşdirmə qaydaları | KidsMap"
+
+#: src/catalog/views/public.py
+msgctxt "Listing rules SEO"
+msgid ""
+"Правила добавления и модерации карточек детских кружков и секций на "
+"платформе KidsMap. 12 обязательных критериев готовности."
+msgstr ""
+"KidsMap platformasında dərnək və məkanların yerləşdirilməsi, 12 vacib tələb "
+"və moderasiya qaydaları."

@@ -3,22 +3,25 @@
 One plain text column keeps filtering portable (SQLite tests, PostgreSQL prod):
 a regex on whole codes, never a substring match.
 """
+from functools import lru_cache
+
 from django import forms
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override, pgettext_lazy
 
 CODES = ('az', 'ru', 'en', 'tr')
 
-NAMES = {
-    'az': {'az': 'Azərbaycan dili', 'ru': 'Rus dili', 'en': 'İngilis dili', 'tr': 'Türk dili'},
-    'ru': {'az': 'Азербайджанский', 'ru': 'Русский', 'en': 'Английский', 'tr': 'Турецкий'},
-    'en': {'az': 'Azerbaijani', 'ru': 'Russian', 'en': 'English', 'tr': 'Turkish'},
+_LANGUAGE_NAMES = {
+    "az": pgettext_lazy("Event language names", "Азербайджанский"),
+    "ru": pgettext_lazy("Event language names", "Русский"),
+    "en": pgettext_lazy("Event language names", "Английский"),
+    "tr": pgettext_lazy("Event language names", "Турецкий"),
 }
 FLAGS = {'az': '🇦🇿', 'ru': '🇷🇺', 'en': '🇬🇧', 'tr': '🇹🇷'}
 
 
 def _ui(language=None):
     code = (language or get_language() or 'az').split('-')[0]
-    return code if code in NAMES else 'az'
+    return code if code in ('az', 'ru', 'en') else 'az'
 
 
 def normalize(values):
@@ -33,14 +36,19 @@ def split(value):
     return [code for code in normalize(value).split(',') if code]
 
 
+@lru_cache(maxsize=3)
+def _language_names(language):
+    with override(language):
+        return {code: str(label) for code, label in _LANGUAGE_NAMES.items()}
+
+
 def choices(language=None):
-    names = NAMES[_ui(language)]
-    return [(code, names[code]) for code in CODES]
+    return list(_language_names(_ui(language)).items())
 
 
 def present(value, language=None):
     """[{'code': 'ru', 'short': 'RU', 'name': 'Русский', 'flag': '🇷🇺'}, …] for templates and JSON."""
-    names = NAMES[_ui(language)]
+    names = _language_names(_ui(language))
     return [{'code': code, 'short': code.upper(), 'name': names[code], 'flag': FLAGS[code]} for code in split(value)]
 
 
