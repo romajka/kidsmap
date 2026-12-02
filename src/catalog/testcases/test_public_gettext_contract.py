@@ -68,3 +68,16 @@ class EditorGettextContractTests(SimpleTestCase):
         ):
             with self.subTest(language=language), override(language):
                 self.assertEqual(editor_pgettext("Volunteer place editor", message).format(count=2), expected)
+
+    def test_appeal_and_legacy_place_editor_copy_remains_distinct(self):
+        for language, appeal_heading, select_category in (
+            ("az", "Apellyasiyalarım", "Kateqoriya seçin"),
+            ("ru", "Мои апелляции", "Выберите категорию"),
+            ("en", "My appeals", "Select category"),
+        ):
+            with self.subTest(language=language), override(language):
+                self.assertEqual(pgettext("Appeal inbox page", "Мои апелляции"), appeal_heading)
+                self.assertEqual(
+                    pgettext("Legacy place wizard", "Выберите категорию"),
+                    select_category,
+                )
