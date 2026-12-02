@@ -8,8 +8,8 @@ register = template.Library()
 
 
 @register.filter
-def password_email_language(value):
-    return value if value in ("az", "en") else "ru"
+def supported_language(value, fallback="ru"):
+    return value if value in ("az", "ru", "en") else fallback
 
 
 @register.simple_tag

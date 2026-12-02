@@ -399,7 +399,7 @@
                         <span class="detail-nearby__distance{% if forloop.first %} is-closest{% endif %}">
                           <span class="detail-nearby__route" aria-hidden="true"><i></i></span>
                           <span class="material-symbols-rounded" aria-hidden="true">{% if place.nearby_km < 2.5 %}directions_walk{% else %}directions_car{% endif %}</span>
-                          <b>{% if place.nearby_km < 1 %}{% widthratio place.nearby_km 1 1000 %} {% if language == 'ru' %}м{% else %}m{% endif %}{% else %}{{ place.nearby_km|floatformat:"-1" }} {% if language == 'ru' %}км{% else %}km{% endif %}{% endif %}</b>
+                          <b>{% if place.nearby_km < 1 %}{% widthratio place.nearby_km 1 1000 %} {% language language|supported_language:"en" %}{% translate "м" context "Nearby distance units" %}{% endlanguage %}{% else %}{{ place.nearby_km|floatformat:"-1" }} {% language language|supported_language:"en" %}{% translate "км" context "Nearby distance units" %}{% endlanguage %}{% endif %}</b>
                           {% if place.nearby_km < 2.5 %}<span class="detail-nearby__time">· {% widthratio place.nearby_km 1 12 as walk %}{% if walk == '0' %}1{% else %}{{ walk }}{% endif %} {% translate "мин пешком" context "Place detail" %}</span>{% endif %}
                           {% if forloop.first %}<span class="detail-nearby__badge">{% translate "Ближе всех" context "Place detail" %}</span>{% endif %}
                         </span>

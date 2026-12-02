@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static public_breadcrumbs catalog_pagination %}
+{% load i18n static public_breadcrumbs catalog_pagination %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
@@ -140,14 +140,14 @@
         {% if q or district %}
           {{ text.empty }}
         {% else %}
-          {% if CURRENT_LANGUAGE == 'az' %}Kataloqda hələ təşkilat yoxdur{% elif CURRENT_LANGUAGE == 'en' %}No organizations in the catalog yet{% else %}В каталоге пока нет опубликованных организаций{% endif %}
+          {% translate "В каталоге пока нет опубликованных организаций" context "Public organizations" %}
         {% endif %}
       </h3>
       <p class="km-state-card__desc">
         {% if q or district %}
           {{ text.empty_text }}
         {% else %}
-          {% if CURRENT_LANGUAGE == 'az' %}Tezliklə yeni şəbəkələr əlavə olunacaq. Siz həmçinin uşaq mərkəzləri kataloquna baxa bilərsiniz.{% elif CURRENT_LANGUAGE == 'en' %}New networks will be added soon. You can also explore our places catalog.{% else %}Скоро здесь появятся первые сети. Вы также можете ознакомиться со всеми детскими центрами в основном каталоге.{% endif %}
+          {% translate "Скоро здесь появятся первые сети. Вы также можете ознакомиться со всеми детскими центрами в основном каталоге." context "Public organizations" %}
         {% endif %}
       </p>
       <div class="km-state-card__actions">
@@ -159,7 +159,7 @@
         {% else %}
           <a href="{% url 'place_list' %}" class="km-state-btn km-state-btn--primary">
             <span class="material-symbols-rounded" aria-hidden="true">explore</span>
-            <span>{% if CURRENT_LANGUAGE == 'az' %}Bütün məkanlara bax{% elif CURRENT_LANGUAGE == 'en' %}Browse all places{% else %}Смотреть все заведения{% endif %}</span>
+            <span>{% translate "Смотреть все заведения" context "Public organizations" %}</span>
           </a>
         {% endif %}
       </div>

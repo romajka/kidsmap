@@ -1,18 +1,14 @@
 {% load i18n static catalog_i18n %}    <section class="empty-state catalog-empty-state{% if not site_settings.empty_results_image %} mappy-empty-state{% endif %}">
       {% if site_settings.empty_results_image %}
-        <img class="empty-custom-image" src="{{ site_settings.empty_results_image|optimized_photo_url }}" alt="{% if language == 'az' %}Hələ uyğun məkan tapılmadı{% else %}{% trans 'Ничего не найдено.' %}{% endif %}" loading="lazy" decoding="async" />
+        <img class="empty-custom-image" src="{{ site_settings.empty_results_image|optimized_photo_url }}" alt="{% language language|supported_language:"ru" %}{% translate "Ничего не найдено." context "Empty catalog image description" %}{% endlanguage %}" loading="lazy" decoding="async" />
       {% else %}
         {% include "includes/mappy_context.html" with mappy_mood="empty" %}
       {% endif %}
       <div class="mappy-empty-copy">
       {% if site_empty_results_text %}
         <h2>{{ site_empty_results_text }}</h2>
-      {% elif language == "az" %}
-        <h2>Uyğun məkan tapılmadı</h2>
-      {% elif language == "en" %}
-        <h2>No matching places yet</h2>
       {% else %}
-        <h2>{% trans "Ничего не найдено." %}</h2>
+        <h2>{% language language|supported_language:"ru" %}{% translate "Ничего не найдено." context "Catalog found no places" %}{% endlanguage %}</h2>
       {% endif %}
       <p>{% translate "Попробуйте другое название или уберите часть фильтров. Можно начать заново со всех мест." context "Place catalog" %}</p>
       <div class="empty-actions">

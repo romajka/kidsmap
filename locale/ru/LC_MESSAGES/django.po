@@ -34803,3 +34803,507 @@ msgstr "Если вы не запрашивали сброс пароля, пр�
 msgctxt "Password reset response"
 msgid "Письмо со ссылкой для смены пароля отправлено на ваш email."
 msgstr "Письмо со ссылкой для смены пароля отправлено на ваш email."
+
+#: src/catalog/templates/auth/includes/legal_agreement.html
+msgctxt "Legal agreement form"
+msgid "Документы аккаунта"
+msgstr "Документы аккаунта"
+
+#: src/catalog/templates/auth/includes/legal_agreement.html
+msgctxt "Legal agreement form"
+msgid "Версия"
+msgstr "Версия"
+
+#: src/catalog/templates/auth/includes/legal_agreement.html
+msgctxt "Legal agreement form"
+msgid "Откроется в новой вкладке"
+msgstr "Откроется в новой вкладке"
+
+#: src/catalog/templates/auth/includes/legal_agreement.html
+msgctxt "Legal agreement form"
+msgid "Я принимаю условия использования и политику конфиденциальности."
+msgstr "Я принимаю условия использования и политику конфиденциальности."
+
+#: src/catalog/templates/auth/register.html
+msgctxt "Registration instructions"
+msgid "Регистрация"
+msgstr "Регистрация"
+
+#: src/catalog/views/account.py
+msgctxt "Registration feedback"
+msgid "Осталось заполнить:"
+msgstr "Осталось заполнить:"
+
+#: src/catalog/views/account.py
+msgctxt "Registration feedback"
+msgid "Всё заполнено. Можно создавать аккаунт."
+msgstr "Всё заполнено. Можно создавать аккаунт."
+
+#: src/catalog/views/account.py
+msgctxt "Registration feedback"
+msgid "Заполните это поле"
+msgstr "Заполните это поле"
+
+#: src/catalog/views/account.py
+msgctxt "Registration feedback"
+msgid "Проверьте email, например name@mail.ru"
+msgstr "Проверьте email, например name@mail.ru"
+
+#: src/catalog/views/account.py
+msgctxt "Registration feedback"
+msgid "В номере должно быть 7–15 цифр"
+msgstr "В номере должно быть 7–15 цифр"
+
+#: src/catalog/views/account.py
+msgctxt "Registration feedback"
+msgid "Пароль не выполняет требования ниже"
+msgstr "Пароль не выполняет требования ниже"
+
+#: src/catalog/views/account.py
+msgctxt "Registration feedback"
+msgid "Пароли не совпадают"
+msgstr "Пароли не совпадают"
+
+#: src/catalog/views/account.py
+msgctxt "Registration feedback"
+msgid "Отметьте согласие"
+msgstr "Отметьте согласие"
+
+#: src/catalog/views/account.py
+msgctxt "Registration feedback"
+msgid "согласие"
+msgstr "согласие"
+
+#: src/catalog/templates/base.html
+msgctxt "Scroll to top accessible name"
+msgid "Наверх"
+msgstr "Наверх"
+
+#: src/catalog/templates/base.html
+msgctxt "Scroll to top tooltip"
+msgid "Наверх"
+msgstr "Наверх"
+
+#: src/catalog/templates/base.html
+msgctxt "Scroll to top visible label"
+msgid "Наверх"
+msgstr "Наверх"
+
+#: src/catalog/templates/catalog/includes/event_credit_links.html
+msgctxt "Event credits"
+msgid "Лицензия"
+msgstr "Лицензия"
+
+#: src/catalog/templates/catalog/includes/event_day_agenda.html
+msgctxt "Event day calendar"
+msgid "до"
+msgstr "до"
+
+#: src/catalog/templates/catalog/includes/event_day_agenda.html
+msgctxt "Event day calendar"
+msgid "Сейчас"
+msgstr "Сейчас"
+
+#: src/catalog/templates/catalog/includes/event_day_agenda.html
+msgctxt "Event day calendar"
+msgid "лет"
+msgstr "лет"
+
+#: src/catalog/templates/catalog/includes/event_day_agenda.html
+msgctxt "Event day calendar"
+msgid "Онлайн"
+msgstr "Онлайн"
+
+#: src/catalog/templates/catalog/includes/event_day_agenda.html
+msgctxt "Event day calendar"
+msgid "Бесплатно"
+msgstr "Бесплатно"
+
+#: src/catalog/templates/catalog/includes/event_group_times.html
+msgctxt "Event group times"
+msgid "Сеансы"
+msgstr "Сеансы"
+
+#: src/catalog/templates/catalog/includes/event_listing_card.html
+#, python-format
+msgctxt "Event listing card"
+msgid "до %(end_time)s"
+msgstr "до %(end_time)s"
+
+#: src/catalog/templates/catalog/includes/event_session_specs.html
+msgctxt "Event session details"
+msgid "Язык не указан"
+msgstr "Язык не указан"
+
+#: src/catalog/templates/catalog/includes/event_session_specs.html
+msgctxt "Event session details"
+msgid "лет"
+msgstr "лет"
+
+#: src/catalog/templates/catalog/includes/event_session_specs.html
+msgctxt "Event session details"
+msgid "Возраст не указан"
+msgstr "Возраст не указан"
+
+#: src/catalog/templates/catalog/includes/event_state.html
+msgctxt "Event current status"
+msgid "Отменено. Подробности уточните у организатора."
+msgstr "Отменено. Подробности уточните у организатора."
+
+#: src/catalog/templates/catalog/includes/event_state.html
+msgctxt "Event current status"
+msgid "Завершено"
+msgstr "Завершено"
+
+#: src/catalog/templates/catalog/includes/event_state.html
+msgctxt "Event current status"
+msgid "Перенесено"
+msgstr "Перенесено"
+
+#: src/catalog/templates/catalog/includes/event_state.html
+msgctxt "Event current status"
+msgid "Идёт сейчас"
+msgstr "Идёт сейчас"
+
+#: src/catalog/templates/catalog/includes/event_story.html
+msgctxt "Event description"
+msgid "О мероприятии"
+msgstr "О мероприятии"
+
+#: src/catalog/templates/catalog/includes/event_ticket_dates.html
+msgctxt "Event ticket dates"
+msgid "Дата"
+msgstr "Дата"
+
+#: src/catalog/templates/catalog/includes/event_ticket_dates.html
+msgctxt "Event ticket dates"
+msgid "По времени Баку"
+msgstr "По времени Баку"
+
+#: src/catalog/templates/catalog/includes/event_title_fallback.html
+msgctxt "Event title language"
+msgid "Название на азербайджанском"
+msgstr "Название на азербайджанском"
+
+#: src/catalog/templates/catalog/includes/list_empty_results.html
+msgctxt "Empty catalog image description"
+msgid "Ничего не найдено."
+msgstr "Ничего не найдено."
+
+#: src/catalog/templates/catalog/includes/list_empty_results.html
+msgctxt "Catalog found no places"
+msgid "Ничего не найдено."
+msgstr "Ничего не найдено."
+
+#: src/catalog/templates/catalog/organization_list.html
+msgctxt "Public organizations"
+msgid "В каталоге пока нет опубликованных организаций"
+msgstr "В каталоге пока нет опубликованных организаций"
+
+#: src/catalog/templates/catalog/organization_list.html
+msgctxt "Public organizations"
+msgid "Скоро здесь появятся первые сети. Вы также можете ознакомиться со всеми детскими центрами в основном каталоге."
+msgstr "Скоро здесь появятся первые сети. Вы также можете ознакомиться со всеми детскими центрами в основном каталоге."
+
+#: src/catalog/templates/catalog/organization_list.html
+msgctxt "Public organizations"
+msgid "Смотреть все заведения"
+msgstr "Смотреть все заведения"
+
+#: src/catalog/templates/catalog/place_detail.html
+msgctxt "Nearby distance units"
+msgid "м"
+msgstr "м"
+
+#: src/catalog/templates/catalog/place_detail.html
+msgctxt "Nearby distance units"
+msgid "км"
+msgstr "км"
+
+#: src/catalog/templates/catalog/place_list.html
+#, python-format
+msgctxt "Catalog results controls"
+msgid "Выбрано фильтров: %(filter_count)s"
+msgstr "Выбрано фильтров: %(filter_count)s"
+
+#: src/catalog/templates/catalog/place_list.html
+msgctxt "Catalog results controls"
+msgid "Список"
+msgstr "Список"
+
+#: src/catalog/templates/catalog/review_reaction_conflict.html
+msgctxt "Review reaction conflict"
+msgid "Отзыв изменился"
+msgstr "Отзыв изменился"
+
+#: src/catalog/templates/catalog/review_reaction_conflict.html
+msgctxt "Review reaction conflict"
+msgid "Ваша реакция не сохранена: появилась новая редакция отзыва. Откройте актуальную страницу и решите, хотите ли вы проголосовать снова."
+msgstr "Ваша реакция не сохранена: появилась новая редакция отзыва. Откройте актуальную страницу и решите, хотите ли вы проголосовать снова."
+
+#: src/catalog/templates/catalog/review_reaction_conflict.html
+msgctxt "Review reaction conflict"
+msgid "Открыть актуальные отзывы"
+msgstr "Открыть актуальные отзывы"
+
+#: src/catalog/templates/includes/focus_picker.html
+msgctxt "Photo focus picker"
+msgid "Точка фокуса"
+msgstr "Точка фокуса"
+
+#: src/catalog/templates/includes/focus_picker.html
+msgctxt "Photo focus picker"
+msgid "Нажмите или потяните точку на главное на фото — по ней будут кадрироваться карточки."
+msgstr "Нажмите или потяните точку на главное на фото — по ней будут кадрироваться карточки."
+
+#. Double the percent signs for Django's translate tag.
+#: src/catalog/templates/includes/focus_picker.html
+msgctxt "Photo focus picker"
+msgid "Точка фокуса: стрелки двигают на 1%%, с Shift — на 10%%"
+msgstr "Точка фокуса: стрелки двигают на 1%%, с Shift — на 10%%"
+
+#: src/catalog/templates/includes/focus_picker.html
+msgctxt "Photo focus picker"
+msgid "Загрузите фото, чтобы выбрать точку фокуса."
+msgstr "Загрузите фото, чтобы выбрать точку фокуса."
+
+#: src/catalog/templates/includes/form_error_summary.html
+#, python-format
+msgctxt "Form error summary"
+msgid "В форме есть ошибки (%(error_count)s)"
+msgstr "В форме есть ошибки (%(error_count)s)"
+
+#: src/catalog/templates/includes/form_error_summary.html
+msgctxt "Form error summary"
+msgid "Пожалуйста, проверьте и исправьте указанные поля перед сохранением:"
+msgstr "Пожалуйста, проверьте и исправьте указанные поля перед сохранением:"
+
+#: src/catalog/templates/includes/place_schedule_editor.html
+msgctxt "Schedule editor actions"
+msgid "Отметить выходным"
+msgstr "Отметить выходным"
+
+#: src/catalog/templates/includes/place_schedule_editor.html
+msgctxt "Schedule editor actions"
+msgid "Условия посещения"
+msgstr "Условия посещения"
+
+#: src/catalog/templates/includes/place_schedule_editor.html
+msgctxt "Schedule editor actions"
+msgid "Укажите дополнительные условия, например время последнего входа, праздничные исключения или где уточнить актуальный график."
+msgstr "Укажите дополнительные условия, например время последнего входа, праздничные исключения или где уточнить актуальный график."
+
+#. Keep the HTML elements.
+#: src/catalog/templates/pages/about.html
+msgctxt "About KidsMap page"
+msgid "Для <strong>родителей</strong>, которые хотят быстро сравнить варианты и не тратить время на хаотичный поиск."
+msgstr "Для <strong>родителей</strong>, которые хотят быстро сравнить варианты и не тратить время на хаотичный поиск."
+
+#. Keep the HTML elements.
+#: src/catalog/templates/pages/about.html
+msgctxt "About KidsMap page"
+msgid "Для <strong>организаторов и клубов</strong>, желающих показать свои программы и контакты целевой аудитории."
+msgstr "Для <strong>организаторов и клубов</strong>, желающих показать свои программы и контакты целевой аудитории."
+
+#. Keep the HTML elements.
+#: src/catalog/templates/pages/about.html
+msgctxt "About KidsMap page"
+msgid "Для <strong>семей</strong>, которым нужен удобный каталог на азербайджанском, русском и английском языках."
+msgstr "Для <strong>семей</strong>, которым нужен удобный каталог на азербайджанском, русском и английском языках."
+
+#: src/catalog/templates/pages/about.html
+msgctxt "About KidsMap page"
+msgid "KidsMap — каталог детских кружков, спортивных секций и курсов в Азербайджане."
+msgstr "KidsMap — каталог детских кружков, спортивных секций и курсов в Азербайджане."
+
+#: src/catalog/templates/pages/account_shell.html
+#, python-format
+msgctxt "Account overview"
+msgid "С нами с %(join_date)s"
+msgstr "С нами с %(join_date)s"
+
+#: src/catalog/templates/pages/account_shell.html
+msgctxt "Account overview"
+msgid "Редактировать профиль"
+msgstr "Редактировать профиль"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+#, python-format
+msgctxt "Publication checklist steps"
+msgid "Шаг %(number)s: %(step_title)s"
+msgstr "Шаг %(number)s: %(step_title)s"
+
+#: src/catalog/templates/pages/includes/owner_place_status.html
+msgctxt "Owner place status"
+msgid "Изменения:"
+msgstr "Изменения:"
+
+#: src/catalog/templates/pages/includes/specialist_document_decision.html
+msgctxt "Document review actions"
+msgid "Изменить решение"
+msgstr "Изменить решение"
+
+#: src/catalog/templates/pages/includes/specialist_document_decision.html
+msgctxt "Document review actions"
+msgid "Изменить причину отклонения"
+msgstr "Изменить причину отклонения"
+
+#: src/catalog/templates/pages/includes/specialist_identity_requests.html
+msgctxt "Specialist identity request status"
+msgid "Запрос одобрен"
+msgstr "Запрос одобрен"
+
+#: src/catalog/templates/pages/includes/specialist_identity_requests.html
+msgctxt "Specialist identity request status"
+msgid "Запрос отклонён"
+msgstr "Запрос отклонён"
+
+#: src/catalog/templates/pages/includes/specialist_identity_requests.html
+msgctxt "Specialist identity request status"
+msgid "Пока ничего делать не нужно. Решение появится здесь."
+msgstr "Пока ничего делать не нужно. Решение появится здесь."
+
+#: src/catalog/templates/pages/includes/specialist_identity_requests.html
+msgctxt "Specialist identity request status"
+msgid "Отправлено"
+msgstr "Отправлено"
+
+#: src/catalog/templates/pages/includes/specialist_identity_requests.html
+msgctxt "Specialist identity request status"
+msgid "Вы управляете этим профилем"
+msgstr "Вы управляете этим профилем"
+
+#: src/catalog/templates/pages/includes/specialist_locations.html
+msgctxt "Specialist practice locations"
+msgid "Детский центр или клиника"
+msgstr "Детский центр или клиника"
+
+#: src/catalog/templates/pages/includes/specialist_locations.html
+msgctxt "Specialist practice locations"
+msgid "Собственный кабинет / Частный адрес"
+msgstr "Собственный кабинет / Частный адрес"
+
+#: src/catalog/templates/pages/includes/specialist_locations.html
+msgctxt "Specialist practice locations"
+msgid "Условия и расписание в этом филиале"
+msgstr "Условия и расписание в этом филиале"
+
+#: src/catalog/templates/pages/includes/specialist_portrait.html
+msgctxt "Specialist portrait editor"
+msgid "Выберите портрет, на котором хорошо видно лицо."
+msgstr "Выберите портрет, на котором хорошо видно лицо."
+
+#: src/catalog/templates/pages/includes/specialist_portrait.html
+msgctxt "Specialist portrait editor"
+msgid "до 15 МБ"
+msgstr "до 15 МБ"
+
+#: src/catalog/templates/pages/includes/specialist_portrait.html
+msgctxt "Specialist portrait editor"
+msgid "После исправления полей выберите фото ещё раз."
+msgstr "После исправления полей выберите фото ещё раз."
+
+#: src/catalog/templates/pages/includes/specialist_portrait.html
+msgctxt "Specialist portrait editor"
+msgid "Убрать фото из черновика"
+msgstr "Убрать фото из черновика"
+
+#: src/catalog/templates/pages/includes/specialist_review_claims.html
+msgctxt "Specialist review queue"
+msgid "Обновлено"
+msgstr "Обновлено"
+
+#: src/catalog/templates/pages/includes/specialist_subjects.html
+msgctxt "Specialist subject picker"
+msgid "Какие предметы вы преподаёте?"
+msgstr "Какие предметы вы преподаёте?"
+
+#: src/catalog/templates/pages/includes/specialist_subjects.html
+msgctxt "Specialist subject picker"
+msgid "Для репетитора и подготовки к экзаменам предмет обязателен. Можно выбрать несколько. Язык занятий укажите отдельно ниже."
+msgstr "Для репетитора и подготовки к экзаменам предмет обязателен. Можно выбрать несколько. Язык занятий укажите отдельно ниже."
+
+#: src/catalog/templates/pages/includes/specialist_subjects.html
+msgctxt "Specialist subject picker"
+msgid "Выберите хотя бы один предмет."
+msgstr "Выберите хотя бы один предмет."
+
+#: src/catalog/templates/pages/includes/specialist_visit_area.html
+msgctxt "Specialist home visit area"
+msgid "Территория выезда"
+msgstr "Территория выезда"
+
+#: src/catalog/templates/pages/includes/specialist_visit_area.html
+msgctxt "Specialist home visit area"
+msgid "Город или регион"
+msgstr "Город или регион"
+
+#: src/catalog/templates/pages/includes/specialist_visit_area.html
+msgctxt "Specialist home visit area"
+msgid "Весь город или регион"
+msgstr "Весь город или регион"
+
+#: src/catalog/templates/pages/includes/specialist_visit_area.html
+msgctxt "Specialist home visit area"
+msgid "Районы выезда"
+msgstr "Районы выезда"
+
+#: src/catalog/templates/pages/includes/specialist_visit_area.html
+msgctxt "Specialist home visit area"
+msgid "Для этого региона в справочнике нет районов. Если вы выезжаете по всему региону, отметьте это выше."
+msgstr "Для этого региона в справочнике нет районов. Если вы выезжаете по всему региону, отметьте это выше."
+
+#: src/catalog/templates/pages/includes/specialist_wait_time.html
+msgctxt "Specialist review wait time"
+msgid "Отправлено на проверку"
+msgstr "Отправлено на проверку"
+
+#: src/catalog/templates/pages/includes/specialist_wait_time.html
+msgctxt "Specialist review wait time"
+msgid "Время ожидания"
+msgstr "Время ожидания"
+
+#: src/catalog/templates/pages/includes/specialist_wait_time.html
+msgctxt "Specialist review wait time"
+msgid "Меньше минуты"
+msgstr "Меньше минуты"
+
+#: src/catalog/templates/pages/legal.html
+msgctxt "Legal article interface"
+msgid "Версия"
+msgstr "Версия"
+
+#: src/catalog/templates/pages/legal.html
+msgctxt "Legal article interface"
+msgid "Защита детей"
+msgstr "Защита детей"
+
+#: src/catalog/templates/pages/legal.html
+msgctxt "Legal article interface"
+msgid "Права пользователя"
+msgstr "Права пользователя"
+
+#: src/catalog/templates/pages/organization_branch.html
+msgctxt "Organization branch workspace"
+msgid "Филиал"
+msgstr "Филиал"
+
+#: src/catalog/templates/pages/organization_branch.html
+msgctxt "Organization branch workspace"
+msgid "Редактировать место"
+msgstr "Редактировать место"
+
+#: src/catalog/templates/pages/organization_branch.html
+msgctxt "Organization branch workspace"
+msgid "Контакт"
+msgstr "Контакт"
+
+#: src/catalog/templates/pages/organization_branch.html
+msgctxt "Organization branch workspace"
+msgid "Телефон берётся из организации"
+msgstr "Телефон берётся из организации"
+
+#: src/catalog/templates/pages/organization_branch.html
+msgctxt "Organization branch workspace"
+msgid "Местный телефон или телефон не указан"
+msgstr "Местный телефон или телефон не указан"

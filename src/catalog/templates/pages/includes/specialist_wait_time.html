@@ -1,14 +1,14 @@
 {% load i18n %}
 {% if since %}
-  {% get_current_language as lang %}
+
   <dl class="sw-wait-time">
     <div>
-      <dt>{% if lang == 'az' %}Yoxlamaya göndərilib{% elif lang == 'en' %}Submitted for review{% else %}Отправлено на проверку{% endif %}</dt>
+      <dt>{% translate "Отправлено на проверку" context "Specialist review wait time" %}</dt>
       <dd><time datetime="{{ since|date:'c' }}">{{ since|date:'d.m.Y' }} · {{ since|date:'H:i' }}</time></dd>
     </div>
     <div>
-      <dt>{% if lang == 'az' %}Gözləmə müddəti{% elif lang == 'en' %}Time waiting{% else %}Время ожидания{% endif %}</dt>
-      <dd data-wait-elapsed data-under-minute="{% if lang == 'az' %}Bir dəqiqədən az{% elif lang == 'en' %}Less than a minute{% else %}Меньше минуты{% endif %}">{{ since|timesince }}</dd>
+      <dt>{% translate "Время ожидания" context "Specialist review wait time" %}</dt>
+      <dd data-wait-elapsed data-under-minute="{% translate "Меньше минуты" context "Specialist review wait time" %}">{{ since|timesince }}</dd>
     </div>
   </dl>
 {% endif %}

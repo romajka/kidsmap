@@ -22,11 +22,11 @@
     <div class="km-practice-type-selector" data-location-type-selector role="radiogroup" aria-label="{% trans 'Тип места приёма' %}">
       <button type="button" class="km-practice-type-btn is-active" data-type-target="place" role="radio" aria-checked="true">
         <span class="material-symbols-rounded" aria-hidden="true">apartment</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Uşaq mərkəzi və ya klinika{% elif CURRENT_LANGUAGE == "en" %}Children's center or clinic{% else %}Детский центр или клиника{% endif %}</span>
+        <span>{% translate "Детский центр или клиника" context "Specialist practice locations" %}</span>
       </button>
       <button type="button" class="km-practice-type-btn" data-type-target="custom" role="radio" aria-checked="false">
         <span class="material-symbols-rounded" aria-hidden="true">storefront</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Şəxsi kabinet / Öz ünvanım{% elif CURRENT_LANGUAGE == "en" %}Private office / Custom address{% else %}Собственный кабинет / Частный адрес{% endif %}</span>
+        <span>{% translate "Собственный кабинет / Частный адрес" context "Specialist practice locations" %}</span>
       </button>
     </div>
 
@@ -195,7 +195,7 @@
     <div class="km-practice-details-card">
       <div class="km-practice-details-head">
         <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
-        <span>{% if CURRENT_LANGUAGE == 'az' %}Bu filialda qəbul şərtləri və cədvəli{% elif CURRENT_LANGUAGE == 'en' %}Terms and schedule at this location{% else %}Условия и расписание в этом филиале{% endif %}</span>
+        <span>{% translate "Условия и расписание в этом филиале" context "Specialist practice locations" %}</span>
         {% include "pages/includes/specialist_field_badge.html" with recommended=True %}
       </div>
 

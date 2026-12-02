@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n catalog_i18n %}
 <!-- Completion & Publication Readiness -->
 <div class="account-card-progress account-card-progress--{{ place.completion.tier }}" title="{{ place.completion.percent }}%">
   {% if place.owner_workflow.saved_candidate %}<p class="account-card-progress__summary-text">{% translate "Заполнение сохранённой версии" context "Owner place readiness" %}</p>{% endif %}
@@ -74,7 +74,7 @@
                 <span class="material-symbols-rounded account-card-step-item__icon account-card-step-item__icon--missing">radio_button_unchecked</span>
               {% endif %}
               <span class="account-card-step-item__name">
-                {% if CURRENT_LANGUAGE == "az" %}Addım {{ step.number }}: {{ step.title_az }}{% elif CURRENT_LANGUAGE == "en" %}Step {{ step.number }}: {{ step.title_en }}{% else %}Шаг {{ step.number }}: {{ step.title_ru }}{% endif %}
+                {% if CURRENT_LANGUAGE == "az" %}{% firstof step.title_az as step_title %}{% elif CURRENT_LANGUAGE == "en" %}{% firstof step.title_en as step_title %}{% else %}{% firstof step.title_ru as step_title %}{% endif %}{% language CURRENT_LANGUAGE|supported_language %}{% blocktranslate with number=step.number context "Publication checklist steps" %}Шаг {{ number }}: {{ step_title }}{% endblocktranslate %}{% endlanguage %}
               </span>
             </div>
             <div class="account-card-step-item__status">

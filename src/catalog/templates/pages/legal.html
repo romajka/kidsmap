@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static public_breadcrumbs %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
 
 {% block title %}{{ page_title }}{% endblock %}
 {% block title_plain %}{{ page_title }}{% endblock %}
@@ -40,7 +40,7 @@
           {% if legal_version %}
             <div class="legal-date-chip">
               <div class="legal-date-info">
-                <span class="legal-date-lbl">{% if CURRENT_LANGUAGE == "az" %}Versiya{% elif CURRENT_LANGUAGE == "en" %}Version{% else %}Версия{% endif %}</span>
+                <span class="legal-date-lbl">{% translate "Версия" context "Legal article interface" %}</span>
                 <strong class="legal-date-val">{{ legal_version }}</strong>
               </div>
             </div>
@@ -126,12 +126,12 @@
               {% if item.id == 'children' %}
                 <span class="legal-section-badge safety">
                   <span class="material-symbols-rounded">child_care</span>
-                  {% if CURRENT_LANGUAGE == "az" %}Təhlükəsizlik qaydası{% elif CURRENT_LANGUAGE == "en" %}Child Safety{% else %}Защита детей{% endif %}
+                  {% translate "Защита детей" context "Legal article interface" %}
                 </span>
               {% elif item.id == 'account-deletion' or item.id == 'rights' %}
                 <span class="legal-section-badge rights">
                   <span class="material-symbols-rounded">shield</span>
-                  {% if CURRENT_LANGUAGE == "az" %}İstifadəçi hüququ{% elif CURRENT_LANGUAGE == "en" %}User Rights{% else %}Права пользователя{% endif %}
+                  {% translate "Права пользователя" context "Legal article interface" %}
                 </span>
               {% endif %}
             </div>

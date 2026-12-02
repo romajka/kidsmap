@@ -1,6 +1,6 @@
 {% extends "auth/form_layout.html" %}
 {% load i18n static %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
 
 {% block title %}{% translate "Регистрация" context "Account registration page" %}{% endblock %}
 {% block title_plain %}{% translate "Регистрация | KidsMap" context "Account registration page" %}{% endblock %}
@@ -15,7 +15,7 @@
       <div class="register-aside">
         <div class="register-aside-copy">
           <span class="register-kicker">KidsMap.az</span>
-          <h1>{% if CURRENT_LANGUAGE == "az" %}Qeydiyyat{% elif CURRENT_LANGUAGE == "en" %}Create account{% else %}Регистрация{% endif %}</h1>
+          <h1>{% translate "Регистрация" context "Registration instructions" %}</h1>
           <p class="register-lead">
             {% translate "Создайте аккаунт KidsMap и открывайте лучшие детские и семейные места в вашем городе." context "Account registration page" %}
           </p>
@@ -215,7 +215,7 @@
     </div>
   </section>
 
-  <script type="application/json" id="register-copy">{% if CURRENT_LANGUAGE == "az" %}{"left":"Doldurmaq qalır:","done":"Hər şey hazırdır. Hesab yarada bilərsiniz.","empty":"Bu xananı doldurun","email":"E-poçtu yoxlayın, məs. ad@mail.az","phone":"Nömrədə 7–15 rəqəm olmalıdır","password1":"Şifrə aşağıdakı tələblərə uyğun deyil","password2":"Şifrələr üst-üstə düşmür","agreement":"Razılığı qeyd edin","agreementName":"razılıq"}{% elif CURRENT_LANGUAGE == "en" %}{"left":"Still to fill in:","done":"All set. You can create the account.","empty":"Fill in this field","email":"Check the email, e.g. name@mail.com","phone":"The number needs 7–15 digits","password1":"The password doesn't meet the rules below","password2":"Passwords don't match","agreement":"Tick the agreement","agreementName":"agreement"}{% else %}{"left":"Осталось заполнить:","done":"Всё заполнено. Можно создавать аккаунт.","empty":"Заполните это поле","email":"Проверьте email, например name@mail.ru","phone":"В номере должно быть 7–15 цифр","password1":"Пароль не выполняет требования ниже","password2":"Пароли не совпадают","agreement":"Отметьте согласие","agreementName":"согласие"}{% endif %}</script>
+  {{ registration_feedback|json_script:"register-copy" }}
   <script>
     (function () {
       // Django checks common passwords and similarity to user details on submission.

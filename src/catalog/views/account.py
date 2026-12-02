@@ -703,6 +703,17 @@ def account_register(request):
         {
             "form": form,
             "legal_offer": form.legal_offer,
+            "registration_feedback": {
+                "left": pgettext("Registration feedback", "Осталось заполнить:"),
+                "done": pgettext("Registration feedback", "Всё заполнено. Можно создавать аккаунт."),
+                "empty": pgettext("Registration feedback", "Заполните это поле"),
+                "email": pgettext("Registration feedback", "Проверьте email, например name@mail.ru"),
+                "phone": pgettext("Registration feedback", "В номере должно быть 7–15 цифр"),
+                "password1": pgettext("Registration feedback", "Пароль не выполняет требования ниже"),
+                "password2": pgettext("Registration feedback", "Пароли не совпадают"),
+                "agreement": pgettext("Registration feedback", "Отметьте согласие"),
+                "agreementName": pgettext("Registration feedback", "согласие"),
+            },
             "meta_description": {
                 "az": "KidsMap qeydiyyatı: hesab yaradın və kataloqdan rahat istifadə etməyə başlayın.",
                 "en": "Register on KidsMap and start using the catalog.",

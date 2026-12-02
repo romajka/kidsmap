@@ -1,5 +1,5 @@
-{% load tz %}{% timezone 'Asia/Baku' %}
-<ul class="{{ slots_class|default:'km-ev-card__times' }}" aria-label="{% if language == 'az' %}Seanslar{% elif language == 'en' %}Showtimes{% else %}Сеансы{% endif %}">
+{% load catalog_i18n i18n tz %}{% timezone 'Asia/Baku' %}
+<ul class="{{ slots_class|default:'km-ev-card__times' }}" aria-label="{% language language|supported_language:"ru" %}{% translate "Сеансы" context "Event group times" %}{% endlanguage %}">
   {% for session in group.sessions %}
     <li>
       <a class="{{ slot_class|default:'km-ev-time' }}{% if session.ended %} is-ended{% endif %}" href="{{ session.url }}">

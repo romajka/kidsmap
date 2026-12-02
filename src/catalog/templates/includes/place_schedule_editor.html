@@ -1,5 +1,5 @@
-{% load i18n %}
-{% with structured_field=form.structured_schedule legacy_field=form.schedule %}
+{% load i18n catalog_i18n %}
+{% with structured_field=form.structured_schedule legacy_field=form.schedule schedule_language=CURRENT_LANGUAGE|supported_language %}
   <section
     id="{{ editor_id }}"
     class="km-schedule-editor{% if variant %} km-schedule-editor--{{ variant }}{% endif %}"
@@ -19,7 +19,7 @@
     data-preview-empty-label="{% translate "Расписание пока неизвестно." context "place schedule editor" %}"
     data-select-days-label="{% translate "Выберите дни" context "place schedule editor" %}"
     data-legacy-title="{% translate "Старое расписание" context "place schedule editor" %}"
-    data-mark-day-off-label="{% if CURRENT_LANGUAGE == 'az' %}Bağlı kimi qeyd et{% elif CURRENT_LANGUAGE == 'en' %}Mark closed{% else %}Отметить выходным{% endif %}"
+    data-mark-day-off-label="{% language schedule_language %}{% translate "Отметить выходным" context "Schedule editor actions" %}{% endlanguage %}"
   >
     {{ legacy_field }}
     {{ structured_field }}
@@ -156,7 +156,7 @@
                     <span>{% translate "Указать часы" context "place schedule editor" %}</span>
                   </button>
                   {% if day.is_unknown %}
-                    <button type="button" class="km-schedule-editor__quick-open-btn" data-km-schedule-close-day="{{ day.weekday }}" aria-describedby="{{ editor_id }}-weekday-{{ day.weekday }}">{% if CURRENT_LANGUAGE == 'az' %}Bağlı kimi qeyd et{% elif CURRENT_LANGUAGE == 'en' %}Mark closed{% else %}Отметить выходным{% endif %}</button>
+                    <button type="button" class="km-schedule-editor__quick-open-btn" data-km-schedule-close-day="{{ day.weekday }}" aria-describedby="{{ editor_id }}-weekday-{{ day.weekday }}">{% language schedule_language %}{% translate "Отметить выходным" context "Schedule editor actions" %}{% endlanguage %}</button>
                   {% endif %}
                 </div>
               {% elif day.is_24_hours %}
@@ -236,9 +236,9 @@
     </div>
 
     <details class="km-schedule-editor__mode-notes" data-km-schedule-mode-notes{% if form.schedule_note_az.errors or form.schedule_note_ru.errors or form.schedule_note_en.errors %} open{% endif %} hidden>
-      <summary>{% if CURRENT_LANGUAGE == "az" %}Ziyarət şərtləri{% elif CURRENT_LANGUAGE == "en" %}Visiting conditions{% else %}Условия посещения{% endif %}</summary>
+      <summary>{% language schedule_language %}{% translate "Условия посещения" context "Schedule editor actions" %}{% endlanguage %}</summary>
       <p class="km-schedule-editor__mode-help">
-        {% if CURRENT_LANGUAGE == "az" %}Məsələn, son giriş vaxtı, bayram günlərində dəyişiklik və ya cari qrafiki haradan öyrənmək olar.{% elif CURRENT_LANGUAGE == "en" %}For example, last admission, holiday exceptions or where to check the current hours.{% else %}Укажите дополнительные условия, например время последнего входа, праздничные исключения или где уточнить актуальный график.{% endif %}
+        {% language schedule_language %}{% translate "Укажите дополнительные условия, например время последнего входа, праздничные исключения или где уточнить актуальный график." context "Schedule editor actions" %}{% endlanguage %}
       </p>
       <div class="km-schedule-editor__note-grid">
         <div>{{ form.schedule_note_az.label_tag }}{{ form.schedule_note_az }}{{ form.schedule_note_az.errors }}</div>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load catalog_i18n i18n static %}
 {% block extra_head %}
   {{ block.super }}
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,19 +28,15 @@
     <div class="account-user-meta">
       <span class="material-symbols-rounded">event_available</span>
       <span>
-        {% if CURRENT_LANGUAGE == "az" %}
-          Qeydiyyat: {{ request.user.date_joined|date:"d.m.Y" }}
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Joined: {{ request.user.date_joined|date:"d.m.Y" }}
-        {% else %}
-          С нами с {{ request.user.date_joined|date:"d.m.Y" }}
-        {% endif %}
+        {% language CURRENT_LANGUAGE|supported_language:"ru" %}
+          {% blocktranslate with join_date=request.user.date_joined|date:"d.m.Y" context "Account overview" %}С нами с {{ join_date }}{% endblocktranslate %}
+        {% endlanguage %}
       </span>
     </div>
     <div class="account-user-actions">
       <a href="{% url 'account_settings' %}" class="account-edit-profile-btn">
         <span class="material-symbols-rounded">edit</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Profili redaktə et{% elif CURRENT_LANGUAGE == "en" %}Edit profile{% else %}Редактировать профиль{% endif %}</span>
+        <span>{% translate "Редактировать профиль" context "Account overview" %}</span>
       </a>
     </div>
   </div>

@@ -202,7 +202,7 @@
             <span class="mobile-search-filter__icon" aria-hidden="true"></span>
             <span class="mobile-search-filter__label">{% translate "Фильтры" context "Place catalog" %}</span>
             {% if active_filter_chips %}
-              <span class="mobile-search-filter__count" aria-label="{% if language == 'az' %}{{ active_filter_chips|length }} filtr seçilib{% elif language == 'en' %}{{ active_filter_chips|length }} filters selected{% else %}Выбрано фильтров: {{ active_filter_chips|length }}{% endif %}">{{ active_filter_chips|length }}</span>
+              <span class="mobile-search-filter__count" aria-label="{% language language|supported_language:"ru" %}{% blocktranslate with filter_count=active_filter_chips|length context "Catalog results controls" %}Выбрано фильтров: {{ filter_count }}{% endblocktranslate %}{% endlanguage %}">{{ active_filter_chips|length }}</span>
             {% endif %}
           </button>
         </form>
@@ -360,7 +360,7 @@
               <line x1="3" y1="12" x2="3.01" y2="12"></line>
               <line x1="3" y1="18" x2="3.01" y2="18"></line>
             </svg>
-            <span class="results-view-btn__label">{% if language == "az" %}Siyahı{% elif language == "en" %}List{% else %}{% trans "Список" %}{% endif %}</span>
+            <span class="results-view-btn__label">{% language language|supported_language:"ru" %}{% translate "Список" context "Catalog results controls" %}{% endlanguage %}</span>
           </button>
           <button
             type="button"

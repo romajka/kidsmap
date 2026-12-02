@@ -66,13 +66,9 @@
         <p class="about-hero-lead">
           {% if site_about_text %}
             {{ site_about_text }}
-          {% elif CURRENT_LANGUAGE == "az" %}
-            KidsMap Azərbaycanda uşaqlar üçün kurs və məşğələ kataloqudur.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            KidsMap is the premier directory for kids' clubs, courses, and sports in Azerbaijan.
-          {% else %}
-            KidsMap — каталог детских кружков, спортивных секций и курсов в Азербайджане.
-          {% endif %}
+          {% else %}{% language CURRENT_LANGUAGE|supported_language:"ru" %}
+            {% translate "KidsMap — каталог детских кружков, спортивных секций и курсов в Азербайджане." context "About KidsMap page" %}
+          {% endlanguage %}{% endif %}
         </p>
 
         <p class="about-hero-subtext">
@@ -214,37 +210,25 @@
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Variantları tez müqayisə etmək və qarışıq axtarışa vaxt itirmək istəməyən <strong>valideynlər üçün</strong>.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              For <strong>parents</strong> who want to quickly compare options and save valuable search time.
-            {% else %}
-              Для <strong>родителей</strong>, которые хотят быстро сравнить варианты и не тратить время на хаотичный поиск.
-            {% endif %}
+            {% language CURRENT_LANGUAGE|supported_language:"ru" %}
+              {% blocktranslate context "About KidsMap page" %}Для <strong>родителей</strong>, которые хотят быстро сравнить варианты и не тратить время на хаотичный поиск.{% endblocktranslate %}
+            {% endlanguage %}
           </span>
         </li>
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Dərnək və bölmələrini əlavə edərək proqram və kontaktlarını minlərlə ailəyə çatdırmaq istəyən <strong>mərkəzlər üçün</strong>.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              For <strong>centers and clubs</strong> looking to showcase their venue, program, and contacts to thousands of families.
-            {% else %}
-              Для <strong>организаторов и клубов</strong>, желающих показать свои программы и контакты целевой аудитории.
-            {% endif %}
+            {% language CURRENT_LANGUAGE|supported_language:"ru" %}
+              {% blocktranslate context "About KidsMap page" %}Для <strong>организаторов и клубов</strong>, желающих показать свои программы и контакты целевой аудитории.{% endblocktranslate %}
+            {% endlanguage %}
           </span>
         </li>
         <li>
           <span class="material-symbols-rounded">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Azərbaycan, rus və ingilis dillərində rahat və sürətli kataloq axtaran bütün <strong>ailələr üçün</strong>.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              For all <strong>families</strong> looking for a convenient multilingual directory in Azerbaijani, Russian, and English.
-            {% else %}
-              Для <strong>семей</strong>, которым нужен удобный каталог на азербайджанском, русском и английском языках.
-            {% endif %}
+            {% language CURRENT_LANGUAGE|supported_language:"ru" %}
+              {% blocktranslate context "About KidsMap page" %}Для <strong>семей</strong>, которым нужен удобный каталог на азербайджанском, русском и английском языках.{% endblocktranslate %}
+            {% endlanguage %}
           </span>
         </li>
       </ul>
