@@ -1,13 +1,57 @@
+from types import SimpleNamespace
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.exceptions import ValidationError
+from django.template.loader import render_to_string
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils.translation import override
 
+from catalog.controllers.owner_places_controller import OwnerPlacesController
 from catalog.models import Place
 from catalog.services.pricing_plans import normalize_pricing_plans
+
+
+class OwnerPlaceProgressTranslationTests(SimpleTestCase):
+    def test_checklist_titles_and_remaining_steps_follow_the_dashboard_language(self):
+        def missing(code):
+            issue = SimpleNamespace(code=code, label="Field", message="Fill this field")
+            return SimpleNamespace(code=code, is_complete=False, issue=issue, requirement=SimpleNamespace(field=code))
+
+        expected = {
+            "az": (
+                "Məkan haqqında", "Bütün 4 məcburi addım tamamlandı",
+                "4 addımdan 3-i tamamlandı · 1 qalıb", "4 addımdan 1-i tamamlandı · 3 qalıb",
+            ),
+            "ru": (
+                "О месте", "Все 4 обязательных шага выполнены",
+                "3 из 4 шагов выполнено · остался 1 шаг", "1 из 4 шагов выполнено · осталось 3 шага",
+            ),
+            "en": (
+                "About the place", "All 4 required steps completed",
+                "3 of 4 steps completed · 1 step left", "1 of 4 steps completed · 3 steps left",
+            ),
+        }
+        fields = ("name", "address", "age")
+        for language, (title, *summaries) in expected.items():
+            for remaining, summary in zip((0, 1, 3), summaries, strict=True):
+                with self.subTest(language=language, remaining=remaining), override(language):
+                    place = SimpleNamespace(id=1, owner_can_edit=False, owner_workflow={})
+                    readiness = SimpleNamespace(
+                        items=[missing(code) for code in fields[:remaining]],
+                        is_ready=remaining == 0,
+                        percentage=100 - remaining * 12,
+                    )
+                    place.completion = OwnerPlacesController._calculate_place_completion(place, readiness=readiness)
+                    self.assertEqual(str(place.completion["steps"][0]["title"]), title)
+                    html = render_to_string(
+                        "pages/includes/owner_place_readiness_progress.html",
+                        {"place": place, "CURRENT_LANGUAGE": language},
+                    )
+                    self.assertIn(title, html)
+                    self.assertIn(summary, html)
 
 
 class WorkflowTranslationTests(TestCase):

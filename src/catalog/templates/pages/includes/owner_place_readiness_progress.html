@@ -29,12 +29,14 @@
 
   <div class="account-card-progress__subline">
     <span class="account-card-progress__summary-text">
-      {% if CURRENT_LANGUAGE == "az" %}
-        {{ place.completion.steps_summary_az }}
-      {% elif CURRENT_LANGUAGE == "en" %}
-        {{ place.completion.steps_summary_en }}
-      {% else %}
-        {{ place.completion.steps_summary_ru }}
+      {% if place.completion.steps %}
+        {% language CURRENT_LANGUAGE|supported_language %}
+          {% if place.completion.is_ready %}
+            {% translate "Все 4 обязательных шага выполнены" context "Owner place progress summary" %}
+          {% else %}
+            {% blocktranslate with completed=place.completion.completed_steps total=place.completion.total_steps count remaining=place.completion.remaining_steps context "Owner place progress summary" %}{{ completed }} из {{ total }} шагов выполнено · остался {{ remaining }} шаг{% plural %}{{ completed }} из {{ total }} шагов выполнено · осталось {{ remaining }} шагов{% endblocktranslate %}
+          {% endif %}
+        {% endlanguage %}
       {% endif %}
     </span>
   </div>
@@ -74,7 +76,7 @@
                 <span class="material-symbols-rounded account-card-step-item__icon account-card-step-item__icon--missing">radio_button_unchecked</span>
               {% endif %}
               <span class="account-card-step-item__name">
-                {% if CURRENT_LANGUAGE == "az" %}{% firstof step.title_az as step_title %}{% elif CURRENT_LANGUAGE == "en" %}{% firstof step.title_en as step_title %}{% else %}{% firstof step.title_ru as step_title %}{% endif %}{% language CURRENT_LANGUAGE|supported_language %}{% blocktranslate with number=step.number context "Publication checklist steps" %}Шаг {{ number }}: {{ step_title }}{% endblocktranslate %}{% endlanguage %}
+                {% language CURRENT_LANGUAGE|supported_language %}{% blocktranslate with number=step.number step_title=step.title context "Publication checklist steps" %}Шаг {{ number }}: {{ step_title }}{% endblocktranslate %}{% endlanguage %}
               </span>
             </div>
             <div class="account-card-step-item__status">

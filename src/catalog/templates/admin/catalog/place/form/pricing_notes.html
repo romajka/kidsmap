@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load catalog_i18n i18n %}
 {% get_current_language as price_language %}
 <div class="km-pf-divider" role="presentation"></div>
 <details class="km-pf-disclosure km-pf-disclosure--conditions"{% if form.extra_conditions_az.value or form.extra_conditions_ru.value or form.extra_conditions_en.value or form.additional_info_az.value or form.additional_info_ru.value or form.additional_info_en.value or form.extra_conditions.value or form.additional_info.value %} open{% endif %}>
@@ -56,13 +56,7 @@
       <div class="km-pf-price-callout__content">
         <strong class="km-pf-price-callout__title">{% translate "Автоматическое предупреждение о ценах" %}</strong>
         <p class="km-pf-price-callout__text">
-          {% if price_language == "az" %}
-            Açıq tariflərdən hər hansı birinin mənbə linki və ya əməkdaşın təsdiq tarixi yoxdursa, yaxud yalnız köhnə qiymət göstərilirsə, bu xəbərdarlıq görünür.
-          {% elif price_language == "en" %}
-            This notice appears when any public tariff lacks a source link or a staff verification date, or when only a legacy price is shown.
-          {% else %}
-            Предупреждение видно, если у любого публичного тарифа отсутствует ссылка на источник или дата подтверждения сотрудником либо показывается только старая цена.
-          {% endif %}
+            {% language price_language|supported_language:"ru" %}{% translate "Предупреждение видно, если у любого публичного тарифа отсутствует ссылка на источник или дата подтверждения сотрудником либо показывается только старая цена." context "Admin price disclaimer guidance" %}{% endlanguage %}
           <span class="km-pf-price-callout__quote">{% include "catalog/includes/price_disclaimer_text.html" %}</span>
         </p>
       </div>

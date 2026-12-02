@@ -37555,3 +37555,254 @@ msgstr "Psixoloqun hansı yaş qrupu ilə işlədiyini, qəbul dilini və ünvan
 msgctxt "Specialist directory"
 msgid "Учителя начальных классов"
 msgstr "İbtidai sinif müəllimləri"
+
+#: src/catalog/templates/catalog/includes/phone_reveal.html
+msgctxt "Public contact button"
+msgid "Позвонить"
+msgstr "Zəng et"
+
+#: src/catalog/templates/catalog/includes/phone_reveal.html
+msgctxt "Public contact button"
+msgid "Написать в WhatsApp"
+msgstr "WhatsApp-da yazın"
+
+#: src/catalog/templates/catalog/includes/phone_reveal.html
+msgctxt "Public contact button"
+msgid "Показать номер"
+msgstr "Nömrəni göstər"
+
+#: src/catalog/templates/catalog/includes/typed_review_link.html
+msgctxt "Public review link"
+msgid "Все отзывы, ответы и управление"
+msgstr "Bütün rəylər, cavablar və idarəetmə"
+
+#: src/catalog/templates/catalog/includes/typed_review_link.html
+msgctxt "Public review link"
+msgid "Все отзывы и ответы"
+msgstr "Bütün rəylər və cavablar"
+
+#: src/catalog/templates/catalog/includes/place_card.html
+msgctxt "Place card labels"
+msgid "Текст на азербайджанском"
+msgstr "Mətn azərbaycancadır"
+
+#: src/catalog/templates/catalog/includes/place_card.html
+msgctxt "Place card labels"
+msgid "Подходящие занятия"
+msgstr "Uyğun məşğələlər"
+
+#: src/catalog/templates/catalog/includes/place_card.html
+msgctxt "Place card labels"
+msgid "лет"
+msgstr "yaş"
+
+#: src/catalog/templates/catalog/includes/place_card.html
+msgctxt "Place card labels"
+msgid "Место не отмечено на карте"
+msgstr "Məkan xəritədə qeyd olunmayıb"
+
+#. Preserve {shown}, {total} for the map client.
+#: src/catalog/templates/catalog/includes/map_pagination.html
+msgctxt "Map pagination labels"
+msgid "На карте: {shown} из {total}"
+msgstr "Xəritədə: {shown} / {total}"
+
+#: src/catalog/templates/catalog/includes/map_pagination.html
+msgctxt "Map pagination labels"
+msgid "Загрузить ещё на карту"
+msgstr "Xəritəyə daha çox məkan əlavə et"
+
+#. Preserve {shown}, {total} for the map client.
+#: src/catalog/templates/catalog/includes/map_pagination.html
+msgctxt "Map pagination labels"
+msgid "Показано: {shown} / {total}"
+msgstr "Göstərilir: {shown} / {total}"
+
+#: src/catalog/templates/catalog/includes/map_pagination.html
+msgctxt "Map pagination labels"
+msgid "Загрузить места"
+msgstr "Daha çox məkan göstər"
+
+#: src/catalog/templates/catalog/includes/pagination_direction.html
+msgctxt "Catalog pagination links"
+msgid "Назад"
+msgstr "Geri"
+
+#: src/catalog/templates/catalog/includes/pagination_direction.html
+msgctxt "Catalog pagination links"
+msgid "Вперёд"
+msgstr "İrəli"
+
+#: src/catalog/templates/catalog/includes/pricing_notes.html
+msgctxt "Public place photo credits"
+msgid "Авторы фото и лицензии"
+msgstr "Foto müəllifləri və lisenziyalar"
+
+#: src/catalog/templates/catalog/includes/pricing_notes.html
+msgctxt "Public place photo credits"
+msgid "Лицензия"
+msgstr "Lisenziya"
+
+#: src/catalog/templates/catalog/includes/pricing_notes.html
+msgctxt "Public place photo credits"
+msgid "Оригинал фото"
+msgstr "Orijinal foto"
+
+#: src/catalog/templates/catalog/includes/price_disclaimer_text.html
+msgctxt "Public price disclaimer"
+msgid "Уточняйте цены у организации перед визитом."
+msgstr "Ziyarətdən əvvəl qiymətləri təşkilatdan dəqiqləşdirin."
+
+#: src/catalog/templates/catalog/includes/place_photo_picker.html
+msgctxt "Public editor photo picker"
+msgid "или перетащите файлы сюда"
+msgstr "və ya faylları buraya sürükləyin"
+
+#: src/catalog/templates/catalog/includes/place_photo_picker.html
+msgctxt "Public editor photo picker"
+msgid "До 10 фото в галерее. JPG, PNG, WEBP, HEIC — до 15 МБ на файл."
+msgstr "Qalereyada 10-dək foto. JPG, PNG, WEBP, HEIC — hər fayl 15 MB-dək."
+
+#: src/catalog/templates/pages/includes/permanent_place_photos.html
+msgctxt "Place cover photo guidance"
+msgid "Это фото станет обложкой карточки. Лучше выбрать светлый снимок места или занятия без мелкого текста. Фото из галереи можно сделать главным."
+msgstr "Bu şəkil məkan kartının üz qabığı olacaq. Məkanın və ya məşğələnin aydın, xırda mətnsiz fotosunu seçin. Qalereyadakı şəkli də əsas şəkil edə bilərsiniz."
+
+#: src/catalog/templates/pages/includes/specialist_inbox_link.html
+msgctxt "Specialist review inbox"
+msgid "Входящие отзывы"
+msgstr "Gələn rəylər"
+
+#: src/catalog/templates/pages/includes/specialist_profile_revision_status.html
+msgctxt "Specialist revision notice"
+msgid "Изменения на проверке"
+msgstr "Dəyişikliklər yoxlanılır"
+
+#: src/catalog/templates/pages/includes/specialist_profile_revision_status.html
+msgctxt "Specialist revision notice"
+msgid "Черновик сохранён"
+msgstr "Qaralama saxlanıldı"
+
+#: src/catalog/templates/pages/includes/specialist_profile_revision_status.html
+msgctxt "Specialist revision notice"
+msgid "Опубликованный профиль останется на сайте до одобрения изменений."
+msgstr "Dəyişikliklər təsdiqlənənə qədər dərc olunmuş profil saytda qalacaq."
+
+#: src/catalog/templates/pages/organization_connections.html
+msgctxt "Organization relationship selector"
+msgid "Выберите тип связи и повторите предварительную проверку."
+msgstr "Əlaqə növünü seçin və yenidən yoxlayın."
+
+#: src/catalog/templates/pages/organization_connections.html
+msgctxt "Organization relationship selector"
+msgid "Выберите тип связи"
+msgstr "Əlaqə növünü seçin"
+
+#: src/catalog/templates/pages/organization_connections.html
+msgctxt "Organization relationship selector"
+msgid "Выберите информационную связь, чтобы указать принадлежность места к организации без передачи прав управления."
+msgstr "Məkanı məlumat üçün göstərmək istəyirsinizsə, informasiya əlaqəsini seçin. Bu seçim idarəetmə hüququ vermir."
+
+#: src/catalog/templates/pages/parent_guide.html
+msgctxt "Parent guide event link"
+msgid "Детская афиша Баку"
+msgstr "Bakıda uşaq tədbirləri"
+
+#: src/catalog/templates/auth/includes/google_button.html
+msgctxt "Google entry form"
+msgid "Продолжить с Google"
+msgstr "Google ilə davam et"
+
+#: src/catalog/templates/auth/includes/google_button.html
+msgctxt "Google entry form"
+msgid "или через email"
+msgstr "və ya e-poçt ilə"
+
+#: src/catalog/templates/pages/includes/home_hero_rotator.html
+msgctxt "Homepage hero topics"
+msgid "рядом с домом: цены, возраст и отзывы родителей на одной карте."
+msgstr "evinizə yaxın: qiymət, yaş və valideyn rəyləri bir xəritədə."
+
+#: src/catalog/templates/pages/includes/home_hero_rotator.html
+msgctxt "Homepage hero topics"
+msgid "для детей в Баку"
+msgstr "Bakıda uşaqlar üçün"
+
+#: src/catalog/templates/admin/moderation_sla.html
+msgctxt "Moderation SLA summary"
+msgid "Просрочено"
+msgstr "Müddət keçib"
+
+#: src/catalog/templates/admin/moderation_sla.html
+msgctxt "Moderation SLA summary"
+msgid "Критично"
+msgstr "Kritik"
+
+#: src/catalog/templates/admin/moderation_sla.html
+msgctxt "Moderation SLA summary"
+msgid "Скоро срок"
+msgstr "Müddət yaxınlaşır"
+
+#: src/catalog/templates/admin/moderation_sla.html
+msgctxt "Moderation SLA summary"
+msgid "В норме"
+msgstr "Normada"
+
+#: src/catalog/templates/admin/moderation_sla.html
+msgctxt "Moderation SLA summary"
+msgid "На паузе"
+msgstr "Dayandırılıb"
+
+#: src/catalog/templates/admin/catalog/place/form/section_basics.html
+msgctxt "Admin place source guidance"
+msgid "Храните URL источников в редакционных заметках. Билеты и запись добавляйте в «Другие публичные ссылки» с короткими подписями. Для фото в «Дополнительной информации» напишите «Фото: автор, лицензия, ссылка на оригинал»."
+msgstr "Mənbə URL-lərini redaksiya qeydlərində saxlayın. Bilet və qeydiyyatı «Digər açıq keçidlər» bölməsinə əlavə edin. «Əlavə məlumat» bölməsində «Foto: müəllif, lisenziya, orijinal keçid» yazın."
+
+#: src/catalog/templates/admin/catalog/place/form/section_location.html
+msgctxt "Admin place website guidance"
+msgid "Укажите официальный сайт места или управляющей организации. Ссылку на билеты добавьте отдельно ниже."
+msgstr "Məkanın və ya onu idarə edən qurumun rəsmi saytını daxil edin. Bilet keçidini aşağıda ayrıca əlavə edin."
+
+#: src/catalog/templates/admin/catalog/place/form/pricing_notes.html
+msgctxt "Admin price disclaimer guidance"
+msgid "Предупреждение видно, если у любого публичного тарифа отсутствует ссылка на источник или дата подтверждения сотрудником либо показывается только старая цена."
+msgstr "Açıq tariflərdən hər hansı birinin mənbə linki və ya əməkdaşın təsdiq tarixi yoxdursa, yaxud yalnız köhnə qiymət göstərilirsə, bu xəbərdarlıq görünür."
+
+#, python-format
+#: src/catalog/templates/catalog/includes/km_range_layer.html
+msgctxt "Catalog age range value"
+msgid "%(value)s лет"
+msgstr "%(value)s yaş"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place progress summary"
+msgid "Все 4 обязательных шага выполнены"
+msgstr "Bütün 4 məcburi addım tamamlandı"
+
+#, python-format
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place progress summary"
+msgid "%(completed)s из %(total)s шагов выполнено · остался %(remaining)s шаг"
+msgid_plural "%(completed)s из %(total)s шагов выполнено · осталось %(remaining)s шагов"
+msgstr[0] "%(total)s addımdan %(completed)s-i tamamlandı · %(remaining)s qalıb"
+msgstr[1] "%(total)s addımdan %(completed)s-i tamamlandı · %(remaining)s qalıb"
+
+#: src/catalog/controllers/owner_places_controller.py
+msgctxt "Owner place checklist title"
+msgid "О месте"
+msgstr "Məkan haqqında"
+
+#: src/catalog/controllers/owner_places_controller.py
+msgctxt "Owner place checklist title"
+msgid "Адрес и контакты"
+msgstr "Ünvan və əlaqə"
+
+#: src/catalog/controllers/owner_places_controller.py
+msgctxt "Owner place checklist title"
+msgid "Возраст и цены"
+msgstr "Yaş və qiymətlər"
+
+#: src/catalog/controllers/owner_places_controller.py
+msgctxt "Owner place checklist title"
+msgid "Фото и проверка"
+msgstr "Şəkillər və yoxlama"

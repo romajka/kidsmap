@@ -35799,3 +35799,255 @@ msgstr "Посмотрите, с каким возрастом работает 
 msgctxt "Specialist directory"
 msgid "Учителя начальных классов"
 msgstr "Учителя начальных классов"
+
+#: src/catalog/templates/catalog/includes/phone_reveal.html
+msgctxt "Public contact button"
+msgid "Позвонить"
+msgstr "Позвонить"
+
+#: src/catalog/templates/catalog/includes/phone_reveal.html
+msgctxt "Public contact button"
+msgid "Написать в WhatsApp"
+msgstr "Написать в WhatsApp"
+
+#: src/catalog/templates/catalog/includes/phone_reveal.html
+msgctxt "Public contact button"
+msgid "Показать номер"
+msgstr "Показать номер"
+
+#: src/catalog/templates/catalog/includes/typed_review_link.html
+msgctxt "Public review link"
+msgid "Все отзывы, ответы и управление"
+msgstr "Все отзывы, ответы и управление"
+
+#: src/catalog/templates/catalog/includes/typed_review_link.html
+msgctxt "Public review link"
+msgid "Все отзывы и ответы"
+msgstr "Все отзывы и ответы"
+
+#: src/catalog/templates/catalog/includes/place_card.html
+msgctxt "Place card labels"
+msgid "Текст на азербайджанском"
+msgstr "Текст на азербайджанском"
+
+#: src/catalog/templates/catalog/includes/place_card.html
+msgctxt "Place card labels"
+msgid "Подходящие занятия"
+msgstr "Подходящие занятия"
+
+#: src/catalog/templates/catalog/includes/place_card.html
+msgctxt "Place card labels"
+msgid "лет"
+msgstr "лет"
+
+#: src/catalog/templates/catalog/includes/place_card.html
+msgctxt "Place card labels"
+msgid "Место не отмечено на карте"
+msgstr "Место не отмечено на карте"
+
+#. Preserve {shown}, {total} for the map client.
+#: src/catalog/templates/catalog/includes/map_pagination.html
+msgctxt "Map pagination labels"
+msgid "На карте: {shown} из {total}"
+msgstr "На карте: {shown} из {total}"
+
+#: src/catalog/templates/catalog/includes/map_pagination.html
+msgctxt "Map pagination labels"
+msgid "Загрузить ещё на карту"
+msgstr "Загрузить ещё на карту"
+
+#. Preserve {shown}, {total} for the map client.
+#: src/catalog/templates/catalog/includes/map_pagination.html
+msgctxt "Map pagination labels"
+msgid "Показано: {shown} / {total}"
+msgstr "Показано: {shown} / {total}"
+
+#: src/catalog/templates/catalog/includes/map_pagination.html
+msgctxt "Map pagination labels"
+msgid "Загрузить места"
+msgstr "Загрузить места"
+
+#: src/catalog/templates/catalog/includes/pagination_direction.html
+msgctxt "Catalog pagination links"
+msgid "Назад"
+msgstr "Назад"
+
+#: src/catalog/templates/catalog/includes/pagination_direction.html
+msgctxt "Catalog pagination links"
+msgid "Вперёд"
+msgstr "Вперёд"
+
+#: src/catalog/templates/catalog/includes/pricing_notes.html
+msgctxt "Public place photo credits"
+msgid "Авторы фото и лицензии"
+msgstr "Авторы фото и лицензии"
+
+#: src/catalog/templates/catalog/includes/pricing_notes.html
+msgctxt "Public place photo credits"
+msgid "Лицензия"
+msgstr "Лицензия"
+
+#: src/catalog/templates/catalog/includes/pricing_notes.html
+msgctxt "Public place photo credits"
+msgid "Оригинал фото"
+msgstr "Оригинал фото"
+
+#: src/catalog/templates/catalog/includes/price_disclaimer_text.html
+msgctxt "Public price disclaimer"
+msgid "Уточняйте цены у организации перед визитом."
+msgstr "Уточняйте цены у организации перед визитом."
+
+#: src/catalog/templates/catalog/includes/place_photo_picker.html
+msgctxt "Public editor photo picker"
+msgid "или перетащите файлы сюда"
+msgstr "или перетащите файлы сюда"
+
+#: src/catalog/templates/catalog/includes/place_photo_picker.html
+msgctxt "Public editor photo picker"
+msgid "До 10 фото в галерее. JPG, PNG, WEBP, HEIC — до 15 МБ на файл."
+msgstr "До 10 фото в галерее. JPG, PNG, WEBP, HEIC — до 15 МБ на файл."
+
+#: src/catalog/templates/pages/includes/permanent_place_photos.html
+msgctxt "Place cover photo guidance"
+msgid "Это фото станет обложкой карточки. Лучше выбрать светлый снимок места или занятия без мелкого текста. Фото из галереи можно сделать главным."
+msgstr "Это фото станет обложкой карточки. Лучше выбрать светлый снимок места или занятия без мелкого текста. Фото из галереи можно сделать главным."
+
+#: src/catalog/templates/pages/includes/specialist_inbox_link.html
+msgctxt "Specialist review inbox"
+msgid "Входящие отзывы"
+msgstr "Входящие отзывы"
+
+#: src/catalog/templates/pages/includes/specialist_profile_revision_status.html
+msgctxt "Specialist revision notice"
+msgid "Изменения на проверке"
+msgstr "Изменения на проверке"
+
+#: src/catalog/templates/pages/includes/specialist_profile_revision_status.html
+msgctxt "Specialist revision notice"
+msgid "Черновик сохранён"
+msgstr "Черновик сохранён"
+
+#: src/catalog/templates/pages/includes/specialist_profile_revision_status.html
+msgctxt "Specialist revision notice"
+msgid "Опубликованный профиль останется на сайте до одобрения изменений."
+msgstr "Опубликованный профиль останется на сайте до одобрения изменений."
+
+#: src/catalog/templates/pages/organization_connections.html
+msgctxt "Organization relationship selector"
+msgid "Выберите тип связи и повторите предварительную проверку."
+msgstr "Выберите тип связи и повторите предварительную проверку."
+
+#: src/catalog/templates/pages/organization_connections.html
+msgctxt "Organization relationship selector"
+msgid "Выберите тип связи"
+msgstr "Выберите тип связи"
+
+#: src/catalog/templates/pages/organization_connections.html
+msgctxt "Organization relationship selector"
+msgid "Выберите информационную связь, чтобы указать принадлежность места к организации без передачи прав управления."
+msgstr "Выберите информационную связь, чтобы указать принадлежность места к организации без передачи прав управления."
+
+#: src/catalog/templates/pages/parent_guide.html
+msgctxt "Parent guide event link"
+msgid "Детская афиша Баку"
+msgstr "Детская афиша Баку"
+
+#: src/catalog/templates/auth/includes/google_button.html
+msgctxt "Google entry form"
+msgid "Продолжить с Google"
+msgstr "Продолжить с Google"
+
+#: src/catalog/templates/auth/includes/google_button.html
+msgctxt "Google entry form"
+msgid "или через email"
+msgstr "или через email"
+
+#: src/catalog/templates/pages/includes/home_hero_rotator.html
+msgctxt "Homepage hero topics"
+msgid "рядом с домом: цены, возраст и отзывы родителей на одной карте."
+msgstr "рядом с домом: цены, возраст и отзывы родителей на одной карте."
+
+#: src/catalog/templates/pages/includes/home_hero_rotator.html
+msgctxt "Homepage hero topics"
+msgid "для детей в Баку"
+msgstr "для детей в Баку"
+
+#: src/catalog/templates/admin/moderation_sla.html
+msgctxt "Moderation SLA summary"
+msgid "Просрочено"
+msgstr "Просрочено"
+
+#: src/catalog/templates/admin/moderation_sla.html
+msgctxt "Moderation SLA summary"
+msgid "Критично"
+msgstr "Критично"
+
+#: src/catalog/templates/admin/moderation_sla.html
+msgctxt "Moderation SLA summary"
+msgid "Скоро срок"
+msgstr "Скоро срок"
+
+#: src/catalog/templates/admin/moderation_sla.html
+msgctxt "Moderation SLA summary"
+msgid "В норме"
+msgstr "В норме"
+
+#: src/catalog/templates/admin/moderation_sla.html
+msgctxt "Moderation SLA summary"
+msgid "На паузе"
+msgstr "На паузе"
+
+#: src/catalog/templates/admin/catalog/place/form/section_basics.html
+msgctxt "Admin place source guidance"
+msgid "Храните URL источников в редакционных заметках. Билеты и запись добавляйте в «Другие публичные ссылки» с короткими подписями. Для фото в «Дополнительной информации» напишите «Фото: автор, лицензия, ссылка на оригинал»."
+msgstr "Храните URL источников в редакционных заметках. Билеты и запись добавляйте в «Другие публичные ссылки» с короткими подписями. Для фото в «Дополнительной информации» напишите «Фото: автор, лицензия, ссылка на оригинал»."
+
+#: src/catalog/templates/admin/catalog/place/form/section_location.html
+msgctxt "Admin place website guidance"
+msgid "Укажите официальный сайт места или управляющей организации. Ссылку на билеты добавьте отдельно ниже."
+msgstr "Укажите официальный сайт места или управляющей организации. Ссылку на билеты добавьте отдельно ниже."
+
+#: src/catalog/templates/admin/catalog/place/form/pricing_notes.html
+msgctxt "Admin price disclaimer guidance"
+msgid "Предупреждение видно, если у любого публичного тарифа отсутствует ссылка на источник или дата подтверждения сотрудником либо показывается только старая цена."
+msgstr "Предупреждение видно, если у любого публичного тарифа отсутствует ссылка на источник или дата подтверждения сотрудником либо показывается только старая цена."
+
+#, python-format
+#: src/catalog/templates/catalog/includes/km_range_layer.html
+msgctxt "Catalog age range value"
+msgid "%(value)s лет"
+msgstr "%(value)s лет"
+
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place progress summary"
+msgid "Все 4 обязательных шага выполнены"
+msgstr "Все 4 обязательных шага выполнены"
+
+#, python-format
+#: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
+msgctxt "Owner place progress summary"
+msgid "%(completed)s из %(total)s шагов выполнено · остался %(remaining)s шаг"
+msgid_plural "%(completed)s из %(total)s шагов выполнено · осталось %(remaining)s шагов"
+msgstr[0] "%(completed)s из %(total)s шагов выполнено · остался %(remaining)s шаг"
+msgstr[1] "%(completed)s из %(total)s шагов выполнено · осталось %(remaining)s шага"
+msgstr[2] "%(completed)s из %(total)s шагов выполнено · осталось %(remaining)s шагов"
+
+#: src/catalog/controllers/owner_places_controller.py
+msgctxt "Owner place checklist title"
+msgid "О месте"
+msgstr "О месте"
+
+#: src/catalog/controllers/owner_places_controller.py
+msgctxt "Owner place checklist title"
+msgid "Адрес и контакты"
+msgstr "Адрес и контакты"
+
+#: src/catalog/controllers/owner_places_controller.py
+msgctxt "Owner place checklist title"
+msgid "Возраст и цены"
+msgstr "Возраст и цены"
+
+#: src/catalog/controllers/owner_places_controller.py
+msgctxt "Owner place checklist title"
+msgid "Фото и проверка"
+msgstr "Фото и проверка"

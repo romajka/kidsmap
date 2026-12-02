@@ -257,7 +257,7 @@
           <div class="range-filter-track kmr-host" data-kmr-ssr>
             <input class="range-slider range-slider-from" type="range" min="0" max="18" aria-label="{% translate "Минимальный возраст" context "Place catalog" %}" value="{{ selected.age_from|default:'0' }}" data-range-from-range />
             <input class="range-slider range-slider-to" type="range" min="0" max="18" aria-label="{% translate "Максимальный возраст" context "Place catalog" %}" value="{{ selected.age_to|default:'18' }}" data-range-to-range />
-            {% if language == "az" %}{% include "catalog/includes/km_range_layer.html" with from=selected.age_from|default:'0' to=selected.age_to|default:'18' max=18 steps=18 suffix=" yaş" %}{% elif language == "en" %}{% include "catalog/includes/km_range_layer.html" with from=selected.age_from|default:'0' to=selected.age_to|default:'18' max=18 steps=18 suffix="" %}{% else %}{% include "catalog/includes/km_range_layer.html" with from=selected.age_from|default:'0' to=selected.age_to|default:'18' max=18 steps=18 suffix=" лет" %}{% endif %}
+            {% language language|supported_language %}{% include "catalog/includes/km_range_layer.html" with from=selected.age_from|default:'0' to=selected.age_to|default:'18' max=18 steps=18 age_labels=True %}{% endlanguage %}
           </div>
         </div>
 

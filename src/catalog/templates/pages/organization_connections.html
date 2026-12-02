@@ -1,5 +1,5 @@
 {% extends base_template|default:'base.html' %}
-{% load i18n static %}
+{% load catalog_i18n i18n static %}
 {% block title %}{% if result.action == 'detach' %}{% translate 'Отсоединить место' %}{% else %}{% translate 'Подключение мест' %}{% endif %}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/organization_connections.css' %}"><script src="{% static 'js/organization_connections.js' %}" defer></script>{% endblock %}
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/organization_connections.css' %}"><script src="{% static 'js/organization_connections.js' %}" defer></script>{% endblock %}
@@ -25,7 +25,7 @@
     <li {% if result.status == 'completed' %}aria-current="step"{% endif %}>{% translate 'Результат' %}</li>
   </ol>
   {% if connection_kind_required %}
-    <div class="org-connect__error" role="alert" tabindex="-1" data-error-summary>{% if relationship_language == 'az' %}Əlaqə növünü seçin və yenidən yoxlayın.{% elif relationship_language == 'en' %}Choose a relationship type and run the preview again.{% else %}Выберите тип связи и повторите предварительную проверку.{% endif %}</div>
+    <div class="org-connect__error" role="alert" tabindex="-1" data-error-summary>{% language relationship_language|supported_language:"ru" %}{% translate "Выберите тип связи и повторите предварительную проверку." context "Organization relationship selector" %}{% endlanguage %}</div>
   {% elif connection_error %}<div class="org-connect__error" role="alert" tabindex="-1" data-error-summary>{{ connection_error }}</div>{% endif %}
   {% if target_select %}
     <form method="get" class="org-connect__panel">
@@ -46,14 +46,14 @@
       </select>
       <label for="org-kind">{% translate 'Тип связи' %}</label>
       <select id="org-kind" name="relationship_kind" required aria-describedby="org-kind-help">
-        {% if can_information %}<option value="" disabled selected>{% if relationship_language == 'az' %}Əlaqə növünü seçin{% elif relationship_language == 'en' %}Choose a relationship type{% else %}Выберите тип связи{% endif %}</option>{% endif %}
+        {% if can_information %}<option value="" disabled selected>{% language relationship_language|supported_language:"ru" %}{% translate "Выберите тип связи" context "Organization relationship selector" %}{% endlanguage %}</option>{% endif %}
         <option value="business">{% translate 'Бизнес-связь: согласие владельцев' %}</option>
         {% if can_information %}<option value="informational">{% translate 'Информационная связь: без доступа сотрудников' %}</option>{% endif %}
       </select>
       <div id="org-kind-help">
         <p>{% translate 'Административная роль не заменяет согласие владельцев бизнес-связи.' %}</p>
         {% if can_information %}
-          <p>{% if relationship_language == 'az' %}Məkanı məlumat üçün göstərmək istəyirsinizsə, informasiya əlaqəsini seçin. Bu seçim idarəetmə hüququ vermir.{% elif relationship_language == 'en' %}Choose an informational link to list the place without granting management access.{% else %}Выберите информационную связь, чтобы указать принадлежность места к организации без передачи прав управления.{% endif %}</p>
+          <p>{% language relationship_language|supported_language:"ru" %}{% translate "Выберите информационную связь, чтобы указать принадлежность места к организации без передачи прав управления." context "Organization relationship selector" %}{% endlanguage %}</p>
         {% endif %}
       </div>
       <button type="submit" name="action" value="preview" {% if not targets %}disabled{% endif %}>{% translate 'Посмотреть список и конфликты' %}</button>

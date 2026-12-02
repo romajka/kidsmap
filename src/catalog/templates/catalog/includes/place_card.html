@@ -79,7 +79,7 @@
       <a href="{{ place.get_absolute_url }}">{{ presentation.name }}</a>
     </h3>
 
-    {% if presentation.translation_fallback %}<p class="meta" data-translation-fallback>{% if card_language == 'ru' %}Текст на азербайджанском{% elif card_language == 'en' %}Text in Azerbaijani{% else %}Mətn azərbaycancadır{% endif %}</p>{% endif %}
+    {% if presentation.translation_fallback %}<p class="meta" data-translation-fallback>{% language card_language|supported_language:"az" %}{% translate "Текст на азербайджанском" context "Place card labels" %}{% endlanguage %}</p>{% endif %}
     <div class="card-tags-row{% if place.offers_adult_classes %} card-tags-row--with-adults{% endif %}">
       {% if presentation.age_label %}
         <span class="card-meta-chip card-meta-chip--age"{% if presentation.age_hint %} title="{{ presentation.age_hint }}"{% endif %}>
@@ -142,7 +142,7 @@
     {% if presentation.matched_offers and presentation.exact_filtered %}
     {% if request.resolver_match.url_name == 'place_list' %}
     <details class="card-offer-details" open>
-      <summary hidden>{% if card_language == 'ru' %}Подходящие занятия{% elif card_language == 'en' %}Matching activities{% else %}Uyğun məşğələlər{% endif %} ({{ presentation.matched_offers|length }})</summary>
+      <summary hidden>{% language card_language|supported_language:"az" %}{% translate "Подходящие занятия" context "Place card labels" %}{% endlanguage %} ({{ presentation.matched_offers|length }})</summary>
     {% endif %}
     <ul class="card-matched-offers" data-matched-offers>
       {% for offer in presentation.matched_offers %}
@@ -152,7 +152,7 @@
           {% for group in offer.groups %}
           <li data-offering-group-id="{{ group.id }}" data-matched-group="{{ group.id }}">
             <span class="card-offer-group-name">{{ group.name }}</span>
-            {% if group.age %}<span class="meta">{{ group.age }} {% if card_language == 'ru' %}лет{% elif card_language == 'en' %}years{% else %}yaş{% endif %}</span>{% endif %}
+            {% if group.age %}<span class="meta">{{ group.age }} {% language card_language|supported_language:"az" %}{% translate "лет" context "Place card labels" %}{% endlanguage %}</span>{% endif %}
             {% for price in group.prices %}<span class="meta card-offer-price">{{ price.label }}</span>{% endfor %}
           </li>
           {% endfor %}
@@ -177,7 +177,7 @@
 
 
     {% if not presentation.map_available %}
-      <p class="card-map-missing">{% if card_language == 'en' %}Location not marked on map{% elif card_language == 'ru' %}Место не отмечено на карте{% else %}Məkan xəritədə qeyd olunmayıb{% endif %}</p>
+      <p class="card-map-missing">{% language card_language|supported_language:"az" %}{% translate "Место не отмечено на карте" context "Place card labels" %}{% endlanguage %}</p>
     {% endif %}
 
     {% if request.resolver_match.url_name == 'place_list' %}</div>{% endif %}
