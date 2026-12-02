@@ -6,8 +6,13 @@ from django.test import Client, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from catalog.models import CatalogContentSettings, Place, PlaceReview, SiteSettings
+from catalog.services.anonymous_page_cache import CSRF_INPUT, NEUTRAL_INPUT
 from catalog.services.seo_landing_visibility import build_seo_landing_visibility
 from catalog.testcases.utils import create_ready_place
+
+
+def public_html(response):
+    return CSRF_INPUT.sub(NEUTRAL_INPUT, response.content)
 
 
 @override_settings(PAGE_CACHE_ENABLED=True, PAGE_CACHE_DEPLOY_SHA="a" * 40,
@@ -29,13 +34,16 @@ class AnonymousPageCacheTests(TransactionTestCase):
         self.assertNotEqual(cold.cookies["csrftoken"].value, hit.cookies["csrftoken"].value)
         body, = [call.args[1] for call in writes.call_args_list
                  if str(call.args[0]).startswith("km:page:")]
-        for private in (b"csrfmiddlewaretoken", b"sessionid", cold.cookies["csrftoken"].value.encode()):
+        for private in (b"csrfmiddlewaretoken", b"sessionid", cold.cookies["csrftoken"].value.encode(),
+                        hit.cookies["csrftoken"].value.encode()):
             self.assertNotIn(private, body)
-            self.assertNotIn(private, hit.content)
-        self.assertContains(hit, "data-km-csrf")
-        # Anonymous review controls use the real login/navigation POST first.
+        cold_token, = set(CSRF_INPUT.findall(cold.content))
+        hit_token, = set(CSRF_INPUT.findall(hit.content))
+        self.assertNotEqual(cold_token, hit_token)
+        self.assertEqual(public_html(hit), body)
+        # Use the form field from the response, as a browser without JavaScript does.
         submitted = warm.post(reverse("account_login"), {"auth_navigation": "1", "next": "/ru/#reviews",
-                              "csrfmiddlewaretoken": warm.cookies["csrftoken"].value})
+                              "csrfmiddlewaretoken": hit_token.decode()})
         self.assertIn(submitted.status_code, (200, 302))
         self.assertEqual(Client().head("/ru/").headers["X-KidsMap-Cache"], "HIT")
 
@@ -72,7 +80,7 @@ class AnonymousPageCacheTests(TransactionTestCase):
                 other.cookies[name] = "analytics-second-visitor"
                 hit = other.get(path)
                 self.assertEqual(hit.headers["X-KidsMap-Cache"], "HIT")
-                self.assertEqual(hit.content, cold.content)
+                self.assertEqual(public_html(hit), public_html(cold))
         self.assertEqual(Client().get(path).headers["X-KidsMap-Cache"], "HIT")
 
     def test_analytics_does_not_hide_a_private_or_unrecognized_cookie(self):
@@ -178,6 +186,61 @@ class AnonymousPageCacheTests(TransactionTestCase):
             staff.post(reverse("admin:catalog_place_changelist"), {"action": action, "_selected_action": [place.pk]})
             self.assertEqual(self.client.get("/ru/").headers["X-KidsMap-Cache"], "MISS")
             self.assertEqual(self.client.get("/ru/").headers["X-KidsMap-Cache"], "HIT")
+
+    def test_about_caches_only_anonymous_html_for_each_language(self):
+        for language, path in (("az", "/about/"), ("ru", "/ru/about/"), ("en", "/en/about/")):
+            with self.subTest(path=path):
+                cold = Client().get(path)
+                with self.assertNumQueries(0):
+                    hit = Client().get(path)
+                self.assertEqual(cold.headers["X-KidsMap-Cache"], "MISS")
+                self.assertEqual(hit.headers["X-KidsMap-Cache"], "HIT")
+                self.assertEqual(public_html(hit), public_html(cold))
+                self.assertContains(hit, f'<html lang="{language}"')
+                self.assertNotEqual(cold.cookies["csrftoken"].value, hit.cookies["csrftoken"].value)
+
+        signed_in = Client()
+        signed_in.force_login(get_user_model().objects.create_user("about-member", first_name="AboutMember"))
+        self.assertEqual(signed_in.get("/en/about/").headers["X-KidsMap-Cache"], "MISS")
+        self.assertContains(signed_in.get("/en/about/"), "AboutMember")
+        self.assertNotContains(Client().get("/en/about/"), "AboutMember")
+        response = Client().get("/en/about/", {"utm_source": "about-qa"})
+        self.assertRedirects(response, "/en/about/", status_code=301, fetch_redirect_response=False)
+
+    def test_about_refreshes_after_public_reviews_publication_and_site_settings_changes(self):
+        path = "/en/about/"
+        place = create_ready_place()
+        review = PlaceReview.objects.create(
+            place=place, text="A helpful listing for families.", status=PlaceReview.STATUS_PENDING,
+        )
+        initial = Client().get(path)
+        self.assertEqual(initial.context["places_count"], 1)
+        self.assertEqual(initial.context["reviews_count"], 0)
+        self.assertEqual(Client().get(path).headers["X-KidsMap-Cache"], "HIT")
+
+        review.status = PlaceReview.STATUS_APPROVED
+        review.save()
+        updated = Client().get(path)
+        self.assertEqual(updated.headers["X-KidsMap-Cache"], "MISS")
+        self.assertEqual(updated.context["reviews_count"], 1)
+        self.assertEqual(Client().get(path).headers["X-KidsMap-Cache"], "HIT")
+
+        place.status = Place.STATUS_DRAFT
+        place.save(update_fields=["status"])
+        updated = Client().get(path)
+        self.assertEqual(updated.headers["X-KidsMap-Cache"], "MISS")
+        self.assertEqual(updated.context["places_count"], 0)
+        self.assertEqual(Client().get(path).headers["X-KidsMap-Cache"], "HIT")
+
+        settings = SiteSettings.get_solo()
+        settings.about_text_en = "Updated introductory text for local acceptance."
+        settings.save(update_fields=["about_text_en"])
+        updated = Client().get(path)
+        self.assertEqual(updated.headers["X-KidsMap-Cache"], "MISS")
+        self.assertContains(updated, settings.about_text_en)
+        hit = Client().get(path)
+        self.assertEqual(hit.headers["X-KidsMap-Cache"], "HIT")
+        self.assertEqual(public_html(hit), public_html(updated))
 
     def test_guide_and_seo_pages_and_unsupported_cookie_mode(self):
         for path in ("/ru/parents/baku-with-kids/", "/ru/catalog/dzudo-dlya-detey-v-baku/"):
