@@ -39763,3 +39763,391 @@ msgstr "Hesabınıza daxil oldunuz."
 msgctxt "Public login page"
 msgid "Вход в аккаунт KidsMap."
 msgstr "KidsMap hesabınıza daxil olun."
+
+#: src/catalog/context_processors.py
+msgctxt "Public site fallback copy"
+msgid "KidsMap — каталог детских кружков и секций по Азербайджану."
+msgstr "KidsMap Azərbaycanda uşaqlar üçün dərnək və kurs kataloqudur."
+
+#: src/catalog/context_processors.py
+#, python-brace-format
+msgctxt "Public site fallback copy"
+msgid "Свяжитесь с нами по почте: {email}"
+msgstr "Bizimlə e-poçt vasitəsilə əlaqə saxlayın: {email}"
+
+#: src/catalog/context_processors.py
+msgctxt "Public site fallback copy"
+msgid "Ничего не найдено."
+msgstr "Heç nə tapılmadı."
+
+#: src/catalog/services/public_presentation.py
+#, python-brace-format
+msgctxt "Public tariff structured data"
+msgid "Оплата за {period}"
+msgstr "Ödəniş {period}"
+
+#: src/catalog/services/public_presentation.py
+#, python-brace-format
+msgctxt "Public tariff structured data"
+msgid "Обязательный платёж: {name} {amount} {currency}"
+msgstr "Məcburi ödəniş: {name} {amount} {currency}"
+
+#: src/catalog/services/pricing_plans.py
+#, python-format
+msgctxt "Tariff import validation"
+msgid ""
+"Неизвестные поля тарифа %(path)s: %(fields)s. Проверьте JSON; импорт не "
+"применён."
+msgstr ""
+"Naməlum tarif sahələri %(path)s: %(fields)s. JSON-u yoxlayın; idxal tətbiq "
+"edilməyib."
+
+#: src/catalog/controllers/typed_reviews.py
+msgctxt "Official review reply confirmation"
+msgid "Ответ опубликован."
+msgstr "Cavabınız dərc edildi."
+
+#: src/catalog/controllers/workflow_notifications.py
+msgctxt "Inbox invitation decline confirmation"
+msgid "Приглашение отклонено."
+msgstr "Dəvətdən imtina edildi."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Тип тарифа"
+msgstr "Tarif növü"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Формат"
+msgstr "Format"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Назначение платежа"
+msgstr "Ödənişin təyinatı"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Оплата"
+msgstr "Ödəniş"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Период оплаты"
+msgstr "Ödəniş dövrü"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Длительность периода"
+msgstr "Dövrün müddəti"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Количество платежей"
+msgstr "Ödəniş sayı"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Вид цены"
+msgstr "Qiymət növü"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Стоимость"
+msgstr "Qiymət"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Цена от"
+msgstr "Başlanğıc qiymət"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Цена до"
+msgstr "Maksimum qiymət"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Валюта"
+msgstr "Valyuta"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Количество"
+msgstr "Say"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Единица"
+msgstr "Vahid"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Занятий в неделю"
+msgstr "Həftədə məşğələ"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Занятий в месяц"
+msgstr "Ayda məşğələ"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Безлимит"
+msgstr "Limitsiz"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Срок использования"
+msgstr "İstifadə müddəti"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Длительность"
+msgstr "Müddət"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Действует с"
+msgstr "Başlanğıc tarixi"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Действует до"
+msgstr "Son tarix"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Для кого"
+msgstr "Kimlər üçün"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Возраст от"
+msgstr "Minimum yaş"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Возраст до"
+msgstr "Maksimum yaş"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Минимум участников"
+msgstr "Minimum iştirakçı"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Максимум участников"
+msgstr "Maksimum iştirakçı"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Дни"
+msgstr "Günlər"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Обязательный платёж"
+msgstr "Məcburi ödəniş"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Пробное занятие"
+msgstr "Sınaq məşğələsi"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Активен"
+msgstr "Aktiv"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Источник"
+msgstr "Mənbə"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Название"
+msgstr "Ad"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Moderation tariff details"
+msgid "Условия"
+msgstr "Şərtlər"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Добавлено"
+msgstr "Əlavə edilib"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Удалено"
+msgstr "Silinib"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Изменено"
+msgstr "Dəyişdirilib"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Совпадает с текущим"
+msgstr "Cari dəyərlə eynidir"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Что изменено"
+msgstr "Nə dəyişib"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Правки ждут проверки"
+msgstr "Dəyişikliklər yoxlama gözləyir"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Полей в предложении"
+msgstr "Təklifdəki sahələr"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid ""
+"Сравните выделенные фрагменты. На сайте изменения появятся только после "
+"одобрения."
+msgstr ""
+"Vurğulanmış hissələri müqayisə edin. Dəyişikliklər yalnız təsdiqdən sonra "
+"saytda görünəcək."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Это сохранённый черновик. Он ещё не отправлен на проверку."
+msgstr "Bu saxlanılmış qaralamadır. Hələ yoxlamaya göndərilməyib."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Сравнение с текущими данными. Решение по этой заявке уже принято."
+msgstr "Cari məlumatlarla müqayisə. Bu təklif üzrə qərar artıq verilib."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Сравнить и проверить"
+msgstr "Müqayisə et və yoxla"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "На что обратить внимание"
+msgstr "Nəyə diqqət yetirməli"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "В предложении нет изменённых полей."
+msgstr "Təklifdə dəyişdirilmiş sahə yoxdur."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Сейчас"
+msgstr "Hazırda"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Предложено"
+msgstr "Təklif olunur"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Новая карточка: проверьте все данные перед первой публикацией."
+msgstr "Yeni kart: ilk dərcdən əvvəl bütün məlumatları yoxlayın."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Решение по заявке"
+msgstr "Təklif üzrə qərar"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid ""
+"Напишите, что проверено или что нужно исправить. При доработке или отказе "
+"автор увидит причину в кабинете."
+msgstr ""
+"Nəyin yoxlanıldığını və ya düzəldilməli olduğunu yazın. Düzəliş və ya imtina"
+" zamanı müəllif səbəbi kabinetində görəcək."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Автор сможет исправить данные и отправить их снова."
+msgstr "Müəllif məlumatları düzəldib yenidən göndərə bilər."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Все данные для сверки"
+msgstr "Yoxlama üçün bütün məlumatlar"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Изменены дополнительные данные. Раскройте все данные для сверки."
+msgstr "Əlavə məlumatlar dəyişib. Yoxlama üçün bütün məlumatları açın."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Сверьте новые данные с источником; проверьте, не удалено ли важное."
+msgstr ""
+"Yeni məlumatları mənbə ilə tutuşdurun; vacib məlumatların silinmədiyini "
+"yoxlayın."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Сверьте адрес, район и точку на карте."
+msgstr "Ünvanı, rayonu və xəritədəki nöqtəni yoxlayın."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Проверьте сумму, период оплаты и условия тарифа."
+msgstr "Məbləği, ödəniş dövrünü və tarif şərtlərini yoxlayın."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Сверьте название и телефон администрации с официальным источником."
+msgstr "İdarənin adını və telefonunu rəsmi mənbədən yoxlayın."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Проверьте, что контакт принадлежит этому месту и работает."
+msgstr "Əlaqənin bu məkana aid olduğunu və işlədiyini yoxlayın."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Сверьте место на фото, качество и права на использование."
+msgstr "Şəkildəki məkanı, keyfiyyəti və istifadə hüquqlarını yoxlayın."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Проверьте дни, время и исключения в расписании."
+msgstr "Günləri, saatları və cədvəldəki istisnaları yoxlayın."
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Нет тарифов"
+msgstr "Tarif yoxdur"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Отдельные направления не добавлены"
+msgstr "Ayrıca istiqamət əlavə edilməyib"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Да"
+msgstr "Bəli"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Нет"
+msgstr "Xeyr"
+
+#: src/catalog/services/moderation_changes.py
+msgctxt "Place moderation comparison"
+msgid "Не указано"
+msgstr "Göstərilməyib"

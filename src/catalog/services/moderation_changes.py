@@ -3,61 +3,123 @@ import json
 import re
 from difflib import SequenceMatcher
 from django.core.exceptions import FieldDoesNotExist
-from catalog.services.permanent_place_rules import copy as t
+from django.utils.translation import override, pgettext, pgettext_lazy
+
+from catalog.services.permanent_place_rules import place_editor_language
+
+
+_TARIFF_LABELS = {
+    "product_type": pgettext_lazy("Moderation tariff details", "Тип тарифа"),
+    "lesson_format": pgettext_lazy("Moderation tariff details", "Формат"),
+    "charge_role": pgettext_lazy("Moderation tariff details", "Назначение платежа"),
+    "billing_mode": pgettext_lazy("Moderation tariff details", "Оплата"),
+    "billing_interval": pgettext_lazy("Moderation tariff details", "Период оплаты"),
+    "billing_interval_count": pgettext_lazy("Moderation tariff details", "Длительность периода"),
+    "billing_cycles": pgettext_lazy("Moderation tariff details", "Количество платежей"),
+    "price_kind": pgettext_lazy("Moderation tariff details", "Вид цены"),
+    "price": pgettext_lazy("Moderation tariff details", "Стоимость"),
+    "price_min": pgettext_lazy("Moderation tariff details", "Цена от"),
+    "price_max": pgettext_lazy("Moderation tariff details", "Цена до"),
+    "currency": pgettext_lazy("Moderation tariff details", "Валюта"),
+    "quantity": pgettext_lazy("Moderation tariff details", "Количество"),
+    "quantity_unit": pgettext_lazy("Moderation tariff details", "Единица"),
+    "sessions_per_week": pgettext_lazy("Moderation tariff details", "Занятий в неделю"),
+    "sessions_per_month": pgettext_lazy("Moderation tariff details", "Занятий в месяц"),
+    "is_unlimited": pgettext_lazy("Moderation tariff details", "Безлимит"),
+    "validity_interval": pgettext_lazy("Moderation tariff details", "Срок использования"),
+    "validity_interval_count": pgettext_lazy("Moderation tariff details", "Длительность"),
+    "valid_from": pgettext_lazy("Moderation tariff details", "Действует с"),
+    "valid_until": pgettext_lazy("Moderation tariff details", "Действует до"),
+    "audience_type": pgettext_lazy("Moderation tariff details", "Для кого"),
+    "age_from": pgettext_lazy("Moderation tariff details", "Возраст от"),
+    "age_to": pgettext_lazy("Moderation tariff details", "Возраст до"),
+    "min_people": pgettext_lazy("Moderation tariff details", "Минимум участников"),
+    "max_people": pgettext_lazy("Moderation tariff details", "Максимум участников"),
+    "day_type": pgettext_lazy("Moderation tariff details", "Дни"),
+    "is_required": pgettext_lazy("Moderation tariff details", "Обязательный платёж"),
+    "is_trial": pgettext_lazy("Moderation tariff details", "Пробное занятие"),
+    "is_active": pgettext_lazy("Moderation tariff details", "Активен"),
+    "source_url": pgettext_lazy("Moderation tariff details", "Источник"),
+}
+
+_CHANGE_LABELS = {
+    'added': pgettext_lazy("Place moderation comparison", "Добавлено"),
+    'removed': pgettext_lazy("Place moderation comparison", "Удалено"),
+    'changed': pgettext_lazy("Place moderation comparison", "Изменено"),
+    'unchanged': pgettext_lazy("Place moderation comparison", "Совпадает с текущим"),
+}
+
+def _localized(label):
+    with override(place_editor_language()):
+        return str(label)
 
 
 def review_copy():
-    return {
-        'title': t('Что изменено', 'Nə dəyişib', 'What changed'),
-        'pending': t('Правки ждут проверки', 'Dəyişikliklər yoxlama gözləyir', 'Changes awaiting review'),
-        'fields': t('Полей в предложении', 'Təklifdəki sahələr', 'Fields in this proposal'),
-        'help': t('Сравните выделенные фрагменты. На сайте изменения появятся только после одобрения.',
-                  'Vurğulanmış hissələri müqayisə edin. Dəyişikliklər yalnız təsdiqdən sonra saytda görünəcək.',
-                  'Compare the highlighted parts. Changes appear on the site only after approval.'),
-        'draft': t('Это сохранённый черновик. Он ещё не отправлен на проверку.', 'Bu saxlanılmış qaralamadır. Hələ yoxlamaya göndərilməyib.', 'This is a saved draft. It has not been submitted for review yet.'),
-        'history': t('Сравнение с текущими данными. Решение по этой заявке уже принято.',
-                     'Cari məlumatlarla müqayisə. Bu təklif üzrə qərar artıq verilib.',
-                     'Comparison with current data. This proposal already has a decision.'),
-        'review': t('Сравнить и проверить', 'Müqayisə et və yoxla', 'Compare and review'),
-        'attention': t('На что обратить внимание', 'Nəyə diqqət yetirməli', 'What to check'),
-        'empty': t('В предложении нет изменённых полей.', 'Təklifdə dəyişdirilmiş sahə yoxdur.', 'No changed fields in this proposal.'),
-        'now': t('Сейчас', 'Hazırda', 'Current'),
-        'proposed': t('Предложено', 'Təklif olunur', 'Proposed'),
-        'new': t('Новая карточка: проверьте все данные перед первой публикацией.',
-                 'Yeni kart: ilk dərcdən əvvəl bütün məlumatları yoxlayın.',
-                 'New entry: check all information before its first publication.'),
-        'decision': t('Решение по заявке', 'Təklif üzrə qərar', 'Review decision'),
-        'decision_help': t('Напишите, что проверено или что нужно исправить. При доработке или отказе автор увидит причину в кабинете.',
-                           'Nəyin yoxlanıldığını və ya düzəldilməli olduğunu yazın. Düzəliş və ya imtina zamanı müəllif səbəbi kabinetində görəcək.',
-                           'Explain what you checked or what needs changing. For changes or rejection, the author will see the reason in their account.'),
-        'return_help': t('Автор сможет исправить данные и отправить их снова.',
-                         'Müəllif məlumatları düzəldib yenidən göndərə bilər.',
-                         'The author can correct the details and resubmit.'),
-        'details': t('Все данные для сверки', 'Yoxlama üçün bütün məlumatlar', 'All data for verification'),
-        'details_changed': t('Изменены дополнительные данные. Раскройте все данные для сверки.',
-                             'Əlavə məlumatlar dəyişib. Yoxlama üçün bütün məlumatları açın.',
-                             'Additional details changed. Expand all data to compare them.'),
-    }
+    with override(place_editor_language()):
+        return {
+            'title': pgettext("Place moderation comparison", "Что изменено"),
+            'pending': pgettext("Place moderation comparison", "Правки ждут проверки"),
+            'fields': pgettext("Place moderation comparison", "Полей в предложении"),
+            'help': pgettext(
+                "Place moderation comparison",
+                "Сравните выделенные фрагменты. На сайте изменения появятся только после одобрения.",
+            ),
+            'draft': pgettext(
+                "Place moderation comparison",
+                "Это сохранённый черновик. Он ещё не отправлен на проверку.",
+            ),
+            'history': pgettext(
+                "Place moderation comparison",
+                "Сравнение с текущими данными. Решение по этой заявке уже принято.",
+            ),
+            'review': pgettext("Place moderation comparison", "Сравнить и проверить"),
+            'attention': pgettext("Place moderation comparison", "На что обратить внимание"),
+            'empty': pgettext("Place moderation comparison", "В предложении нет изменённых полей."),
+            'now': pgettext("Place moderation comparison", "Сейчас"),
+            'proposed': pgettext("Place moderation comparison", "Предложено"),
+            'new': pgettext(
+                "Place moderation comparison",
+                "Новая карточка: проверьте все данные перед первой публикацией.",
+            ),
+            'decision': pgettext("Place moderation comparison", "Решение по заявке"),
+            'decision_help': pgettext(
+                "Place moderation comparison",
+                "Напишите, что проверено или что нужно исправить. При доработке или отказе автор увидит"
+                " причину в кабинете.",
+            ),
+            'return_help': pgettext(
+                "Place moderation comparison",
+                "Автор сможет исправить данные и отправить их снова.",
+            ),
+            'details': pgettext("Place moderation comparison", "Все данные для сверки"),
+            'details_changed': pgettext(
+                "Place moderation comparison",
+                "Изменены дополнительные данные. Раскройте все данные для сверки.",
+            ),
+        }
 
 
 def review_hint(key):
-    if key in {'district', 'region', 'metro', 'address', 'lat', 'lng', 'location_override'}:
-        return t('Сверьте адрес, район и точку на карте.', 'Ünvanı, rayonu və xəritədəki nöqtəni yoxlayın.', 'Check the address, district and map pin.')
-    if key.startswith(('price', 'custom_price')) or key in {'pricing_plans', 'nested_pricing', 'payment_type'}:
-        return t('Проверьте сумму, период оплаты и условия тарифа.', 'Məbləği, ödəniş dövrünü və tarif şərtlərini yoxlayın.', 'Check the amount, billing period and pricing conditions.')
-    if key in {'administration_name', 'administration_phone'}:
-        return t('Сверьте название и телефон администрации с официальным источником.',
-                 'İdarənin adını və telefonunu rəsmi mənbədən yoxlayın.',
-                 'Check the administration name and phone number against an official source.')
-    if key.startswith('phone') or key in {'website', 'instagram', 'whatsapp_number', 'contact_email'}:
-        return t('Проверьте, что контакт принадлежит этому месту и работает.', 'Əlaqənin bu məkana aid olduğunu və işlədiyini yoxlayın.', 'Check that the contact works and belongs to this place.')
-    if key in {'photo', 'cover_photo', 'gallery', 'logo'}:
-        return t('Сверьте место на фото, качество и права на использование.', 'Şəkildəki məkanı, keyfiyyəti və istifadə hüquqlarını yoxlayın.', 'Check the location shown, image quality and usage rights.')
-    if 'schedule' in key or key in {'start_datetime', 'end_datetime'}:
-        return t('Проверьте дни, время и исключения в расписании.', 'Günləri, saatları və cədvəldəki istisnaları yoxlayın.', 'Check the days, times and schedule exceptions.')
-    return t('Сверьте новые данные с источником; проверьте, не удалено ли важное.',
-             'Yeni məlumatları mənbə ilə tutuşdurun; vacib məlumatların silinmədiyini yoxlayın.',
-             'Verify the new information against its source and check for important removals.')
+    with override(place_editor_language()):
+        if key in {'district', 'region', 'metro', 'address', 'lat', 'lng', 'location_override'}:
+            return pgettext("Place moderation comparison", "Сверьте адрес, район и точку на карте.")
+        if key.startswith(('price', 'custom_price')) or key in {'pricing_plans', 'nested_pricing', 'payment_type'}:
+            return pgettext("Place moderation comparison", "Проверьте сумму, период оплаты и условия тарифа.")
+        if key in {'administration_name', 'administration_phone'}:
+            return pgettext(
+                "Place moderation comparison",
+                "Сверьте название и телефон администрации с официальным источником.",
+            )
+        if key.startswith('phone') or key in {'website', 'instagram', 'whatsapp_number', 'contact_email'}:
+            return pgettext("Place moderation comparison", "Проверьте, что контакт принадлежит этому месту и работает.")
+        if key in {'photo', 'cover_photo', 'gallery', 'logo'}:
+            return pgettext("Place moderation comparison", "Сверьте место на фото, качество и права на использование.")
+        if 'schedule' in key or key in {'start_datetime', 'end_datetime'}:
+            return pgettext("Place moderation comparison", "Проверьте дни, время и исключения в расписании.")
+        return pgettext(
+            "Place moderation comparison",
+            "Сверьте новые данные с источником; проверьте, не удалено ли важное.",
+        )
 
 
 def _empty(value):
@@ -86,12 +148,18 @@ def _structured_text(value, key):
                 if isinstance(item, bool):
                     if field.name != 'is_active' and not item:
                         continue
-                    item = t('Да', 'Bəli', 'Yes') if item else t('Нет', 'Xeyr', 'No')
+                    item = _localized(pgettext_lazy(
+                        "Place moderation comparison",
+                        "Да",
+                    )) if item else _localized(pgettext_lazy(
+                        "Place moderation comparison",
+                        "Нет",
+                    ))
                 elif field.choices:
                     item = dict(field.flatchoices).get(item, item)
                 parts.append(f'{_tariff_label(field.name)}: {item}')
             lines.append(f'{index}. ' + '\n   '.join(parts))
-        return '\n\n'.join(lines) or t('Нет тарифов', 'Tarif yoxdur', 'No pricing plans')
+        return '\n\n'.join(lines) or _localized(pgettext_lazy("Place moderation comparison", "Нет тарифов"))
     if key == 'nested_pricing' and isinstance(value, dict):
         lines = []
         for activity in value.get('activities', []):
@@ -99,53 +167,28 @@ def _structured_text(value, key):
                 name = lambda row: row.get('name_az') or row.get('name_ru') or row.get('name_en') or '—'
                 lines.append(f'{name(activity)} · {name(group)}\n' +
                              (_structured_text(group.get('pricing_plans', []), 'pricing_plans') or ''))
-        return '\n\n'.join(lines) or t('Отдельные направления не добавлены', 'Ayrıca istiqamət əlavə edilməyib', 'No separate activities added')
+        return '\n\n'.join(lines) or _localized(pgettext_lazy(
+            "Place moderation comparison",
+            "Отдельные направления не добавлены",
+        ))
     return None
 
 
 def _tariff_label(name):
-    labels = {
-        'product_type': ('Тип тарифа', 'Tarif növü', 'Pricing type'),
-        'lesson_format': ('Формат', 'Format', 'Format'),
-        'charge_role': ('Назначение платежа', 'Ödənişin təyinatı', 'Charge role'),
-        'billing_mode': ('Оплата', 'Ödəniş', 'Billing'),
-        'billing_interval': ('Период оплаты', 'Ödəniş dövrü', 'Billing interval'),
-        'billing_interval_count': ('Длительность периода', 'Dövrün müddəti', 'Interval count'),
-        'billing_cycles': ('Количество платежей', 'Ödəniş sayı', 'Number of payments'),
-        'price_kind': ('Вид цены', 'Qiymət növü', 'Price type'),
-        'price': ('Стоимость', 'Qiymət', 'Price'),
-        'price_min': ('Цена от', 'Başlanğıc qiymət', 'Price from'),
-        'price_max': ('Цена до', 'Maksimum qiymət', 'Price to'),
-        'currency': ('Валюта', 'Valyuta', 'Currency'),
-        'quantity': ('Количество', 'Say', 'Quantity'),
-        'quantity_unit': ('Единица', 'Vahid', 'Unit'),
-        'sessions_per_week': ('Занятий в неделю', 'Həftədə məşğələ', 'Sessions per week'),
-        'sessions_per_month': ('Занятий в месяц', 'Ayda məşğələ', 'Sessions per month'),
-        'is_unlimited': ('Безлимит', 'Limitsiz', 'Unlimited'),
-        'validity_interval': ('Срок использования', 'İstifadə müddəti', 'Validity interval'),
-        'validity_interval_count': ('Длительность', 'Müddət', 'Duration'),
-        'valid_from': ('Действует с', 'Başlanğıc tarixi', 'Valid from'),
-        'valid_until': ('Действует до', 'Son tarix', 'Valid until'),
-        'audience_type': ('Для кого', 'Kimlər üçün', 'Audience'),
-        'age_from': ('Возраст от', 'Minimum yaş', 'Minimum age'),
-        'age_to': ('Возраст до', 'Maksimum yaş', 'Maximum age'),
-        'min_people': ('Минимум участников', 'Minimum iştirakçı', 'Minimum people'),
-        'max_people': ('Максимум участников', 'Maksimum iştirakçı', 'Maximum people'),
-        'day_type': ('Дни', 'Günlər', 'Days'),
-        'is_required': ('Обязательный платёж', 'Məcburi ödəniş', 'Required charge'),
-        'is_trial': ('Пробное занятие', 'Sınaq məşğələsi', 'Trial'),
-        'is_active': ('Активен', 'Aktiv', 'Active'),
-        'source_url': ('Источник', 'Mənbə', 'Source'),
-    }
-    if name.startswith(('title_', 'conditions_')):
-        label = t('Название', 'Ad', 'Title') if name.startswith('title_') else t('Условия', 'Şərtlər', 'Conditions')
+    if name.startswith(("title_", "conditions_")):
+        with override(place_editor_language()):
+            label = (
+                pgettext("Moderation tariff details", "Название") if name.startswith("title_")
+                else pgettext("Moderation tariff details", "Условия")
+            )
         return f'{label} ({name[-2:].upper()})'
-    return t(*labels[name]) if name in labels else name
+    label = _TARIFF_LABELS.get(name)
+    return _localized(label) if label is not None else name
 
 
 def _text(value, target=None, key=''):
     if _empty(value):
-        return t('Не указано', 'Göstərilməyib', 'Not specified')
+        return _localized(pgettext_lazy("Place moderation comparison", "Не указано"))
     if key in {'structured_schedule', 'pricing_plans', 'nested_pricing'}:
         try:
             rendered = _structured_text(value, key)
@@ -154,7 +197,13 @@ def _text(value, target=None, key=''):
         if rendered is not None:
             return rendered
     if isinstance(value, bool):
-        return t('Да', 'Bəli', 'Yes') if value else t('Нет', 'Xeyr', 'No')
+        return _localized(pgettext_lazy(
+            "Place moderation comparison",
+            "Да",
+        )) if value else _localized(pgettext_lazy(
+            "Place moderation comparison",
+            "Нет",
+        ))
     if isinstance(value, str) and key in {'district', 'region', 'metro'}:
         from catalog.services.locations import get_location_translation, get_metro_translation
         return str(get_metro_translation(value) if key == 'metro' else get_location_translation(value))
@@ -181,12 +230,6 @@ def describe_change(key, before, after, target=None):
     """Plain segments stay autoescaped in templates; bounded work for long text."""
     before_text, after_text = _text(before, target, key), _text(after, target, key)
     kind = 'unchanged' if before == after else 'added' if _empty(before) else 'removed' if _empty(after) else 'changed'
-    labels = {
-        'added': t('Добавлено', 'Əlavə edilib', 'Added'),
-        'removed': t('Удалено', 'Silinib', 'Removed'),
-        'changed': t('Изменено', 'Dəyişdirilib', 'Changed'),
-        'unchanged': t('Совпадает с текущим', 'Cari dəyərlə eynidir', 'Matches current value'),
-    }
     old, new = [], []
     a, b = re.findall(r'\s+|[^\s]+', before_text), re.findall(r'\s+|[^\s]+', after_text)
     if len(a) + len(b) <= 2000 and len(before_text) + len(after_text) <= 20000:
@@ -196,7 +239,7 @@ def describe_change(key, before, after, target=None):
     else:
         old = [{'text': before_text, 'changed': kind != 'unchanged'}]
         new = [{'text': after_text, 'changed': kind != 'unchanged'}]
-    return {'key': key, 'change_type': kind, 'change_label': labels[kind], 'hint': review_hint(key),
+    return {'key': key, 'change_type': kind, 'change_label': _localized(_CHANGE_LABELS[kind]), 'hint': review_hint(key),
             'details_changed': before != after and before_text == after_text and isinstance(after, (dict, list)),
             'before_raw': json.dumps(before, ensure_ascii=False, indent=2) if isinstance(before, (dict, list)) else '',
             'after_raw': json.dumps(after, ensure_ascii=False, indent=2) if isinstance(after, (dict, list)) else '',

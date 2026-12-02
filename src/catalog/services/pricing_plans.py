@@ -9,11 +9,12 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
-from django.utils.translation import gettext as _, get_language, npgettext_lazy, override, pgettext_lazy
+from django.utils.translation import gettext as _, get_language, npgettext_lazy, override, pgettext, pgettext_lazy
 
 
 MAX_PRICING_PLANS = 12
 DEFAULT_CURRENCY = "AZN"
+_PRICE_LANGUAGES = ("az", "ru", "en")
 LESSON_FORMATS = {"group", "individual", "open_visit"}
 PAYMENT_TYPES = {"per_lesson", "per_month", "package", "per_visit", "entry_ticket"}
 
@@ -79,7 +80,7 @@ def _legacy_plan(plan, index):
 
 def _compat_to_canonical(raw):
     raw = dict(raw)
-    for language in ("az", "ru", "en"):
+    for language in _PRICE_LANGUAGES:
         title_key = f"title_{language}"
         name_key = f"name_{language}"
         if not raw.get(title_key) and raw.get(name_key):
@@ -176,11 +177,12 @@ def validate_pricing_import_keys(plans, *, path="pricing_plans"):
             continue
         unknown = sorted(set(plan) - allowed)
         if unknown:
-            message = {
-                "ru": "Неизвестные поля тарифа %(path)s: %(fields)s. Проверьте JSON; импорт не применён.",
-                "az": "Naməlum tarif sahələri %(path)s: %(fields)s. JSON-u yoxlayın; idxal tətbiq edilməyib.",
-                "en": "Unknown tariff fields %(path)s: %(fields)s. Check the JSON; the import was not applied.",
-            }.get((get_language() or "ru").split("-")[0], "Unknown tariff fields %(path)s: %(fields)s. Check the JSON; the import was not applied.")
+            language = (get_language() or "ru").split("-")[0]
+            with override(language if language in _PRICE_LANGUAGES else "en"):
+                message = pgettext(
+                    "Tariff import validation",
+                    "Неизвестные поля тарифа %(path)s: %(fields)s. Проверьте JSON; импорт не применён.",
+                )
             raise ValidationError(message % {
                 "path": f"{path}[{index}]", "fields": ", ".join(unknown),
             })
@@ -820,7 +822,7 @@ def public_pricing_plans(value, language=None):
     except ValidationError:
         return []
     lang = (language or get_language() or "az").split("-")[0]
-    if lang not in _LEGACY_PRICE_AFFIXES:
+    if lang not in _PRICE_LANGUAGES:
         lang = "ru"
     result = []
     for plan in sorted(plans, key=lambda item: (item.get("sort_order", 0),)):
@@ -925,13 +927,13 @@ def _price_badge(key, language):
 
 
 def _tariff_label(key, language):
-    with override(language if language in _LEGACY_PRICE_AFFIXES else "ru"):
+    with override(language if language in _PRICE_LANGUAGES else "ru"):
         return str(_TARIFF_DETAILS[key])
 
 
 def build_public_price_summary(place, language="ru"):
     lang = (language or get_language() or "ru").split("-")[0]
-    if lang not in _LEGACY_PRICE_AFFIXES:
+    if lang not in _PRICE_LANGUAGES:
         lang = "ru"
     custom = (
         getattr(place, f"custom_price_badge_{lang}", "")
@@ -1119,22 +1121,11 @@ _FREQUENCY_LABELS = {
     ),
 }
 
-# These fragments preserve the direction of the legacy price formatter.
-_LEGACY_PRICE_AFFIXES = {
-    "az": {"from": "", "suffix_den": "dən"},
-    "ru": {"from": "от", "suffix_den": ""},
-    "en": {"from": "from", "suffix_den": ""},
-}
-
-
 def _format_starting_price(amount, payment_type, lang, currency=DEFAULT_CURRENCY):
     amount_str = str(int(amount)) if amount.is_integer() else f"{amount:.2f}"
-    strings = _LEGACY_PRICE_AFFIXES.get(lang, _LEGACY_PRICE_AFFIXES["ru"])
-    currency = currency or DEFAULT_CURRENCY
-    if lang == "az":
-        amount_display = f"{amount_str} {currency}-{strings['suffix_den']}"
-    else:
-        amount_display = f"{strings['from']} {amount_str} {currency}"
+    with override(lang if lang in _PRICE_LANGUAGES else "ru"):
+        pattern = pgettext("Offering public tariff", "от {amount} {currency}")
+    amount_display = pattern.format(amount=amount_str, currency=currency or DEFAULT_CURRENCY)
     # The headline is intentionally payment-neutral: the same place can offer
     # lessons, monthly subscriptions and packages. Exact terms live in tariffs.
     return {"full": amount_display, "amount": amount_display, "unit": ""}
@@ -1256,7 +1247,7 @@ def get_starting_price(place, public_plans, lang, *, canonical=None):
 
 def build_pricing_summary(place, lang="ru"):
     lang = (lang or "ru").split("-")[0]
-    if lang not in _LEGACY_PRICE_AFFIXES:
+    if lang not in _PRICE_LANGUAGES:
         lang = "ru"
         
     records = list(place_pricing_records(place)) if getattr(place, "pk", None) else []
@@ -1310,7 +1301,10 @@ def build_pricing_summary(place, lang="ru"):
     duration_label = ""
     with override(lang):
         strings = {key: str(message) for key, message in _TARIFF_DETAILS.items()}
-        strings.update(_LEGACY_PRICE_AFFIXES[lang])
+        open_price = pgettext("Offering public tariff", "от {amount} {currency}")
+        prefix, _price_placeholder, suffix = open_price.partition("{amount} {currency}")
+        strings["from"] = prefix.rstrip()
+        strings["suffix_den"] = suffix.removeprefix("-")
         if schedule_mode == "events":
             strings["title"], strings["subtitle"] = map(str, _EVENT_PRICE_HEADING)
         if lessons_per_week or lessons_per_month:

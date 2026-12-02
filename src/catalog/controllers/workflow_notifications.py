@@ -8,7 +8,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override, pgettext
 from django.views.decorators.http import require_GET, require_POST
 
 from catalog.models import WorkflowNotification
@@ -258,10 +258,7 @@ def reject_invitation(request, notification_id):
     except ValidationError:
         return _render_inbox(request, error='invitation_unavailable', status=409)
 
-    success = {
-        'az': 'Dəvətdən imtina edildi.',
-        'en': 'Invitation declined.',
-        'ru': 'Приглашение отклонено.',
-    }
-    messages.success(request, success.get((get_language() or '').split('-')[0], success['ru']))
+    language = (get_language() or '').split('-')[0]
+    with override(language if language in ('az', 'ru', 'en') else 'ru'):
+        messages.success(request, pgettext("Inbox invitation decline confirmation", "Приглашение отклонено."))
     return redirect('account_notifications')

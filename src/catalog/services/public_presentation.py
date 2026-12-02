@@ -222,6 +222,7 @@ def schema_offers(place, lang):
     """Canonical tariff offers used by public SEO; preserve billing and required fees."""
     from catalog.services.pricing_plans import place_pricing_records
     pricing_records = list(place_pricing_records(place))
+    description_language = lang if lang in ("az", "ru", "en") else "en"
     offers = []
     for plan in pricing_records:
         if not pricing_plan_is_current(plan) or plan.charge_role != "primary" or plan.is_trial:
@@ -234,16 +235,25 @@ def schema_offers(place, lang):
         descriptions = []
         period = plan_billing_unit(plan, lang)
         if period:
-            descriptions.append({"ru": "Оплата за", "az": "Ödəniş", "en": "Billed per"}.get(lang, "Billed per") + f" {period}")
+            with override(description_language):
+                descriptions.append(pgettext(
+                    "Public tariff structured data",
+                    "Оплата за {period}",
+                ).format(period=period))
         if plan.offering_group_id:
             fees = [row for row in pricing_records if row.offering_group_id == plan.offering_group_id and pricing_plan_is_current(row) and row.is_required and row.charge_role != "primary"]
             for fee in fees:
                 fee_amount = fee.price if fee.price_kind in {"exact", "free"} else fee.price_min
                 if fee_amount is not None:
-                    prefix = {"ru": "Обязательный платёж", "az": "Məcburi ödəniş", "en": "Required fee"}.get(lang, "Required fee")
                     with override(lang):
                         fee_name = fee.title_i18n(lang)
-                    descriptions.append(f"{prefix}: {fee_name} {format_price_amount(fee_amount)} {fee.currency}")
+                    with override(description_language):
+                        text = pgettext(
+                            "Public tariff structured data", "Обязательный платёж: {name} {amount} {currency}",
+                        )
+                    descriptions.append(text.format(
+                        name=fee_name, amount=format_price_amount(fee_amount), currency=fee.currency,
+                    ))
         if descriptions:
             offer["description"] = "; ".join(descriptions)
         if plan.price_kind in {"exact", "free"}:
@@ -269,7 +279,8 @@ def schema_offers(place, lang):
     if not offers:
         price_mode = getattr(place, "price_mode", Place.PRICE_MODE_TARIFFS) or Place.PRICE_MODE_TARIFFS
         if price_mode == Place.PRICE_MODE_FREE:
-            free_label = {"az": "Pulsuz", "ru": "Бесплатно", "en": "Free"}.get(lang, "Бесплатно")
+            with override(lang if lang in ("az", "ru", "en") else "ru"):
+                free_label = pgettext("Offering public tariff", "Бесплатно")
             offers.append({
                 "@type": "Offer",
                 "name": free_label,

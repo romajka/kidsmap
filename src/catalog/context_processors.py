@@ -3,7 +3,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 from django.conf import settings
 from django.templatetags.static import static
 from django.db.utils import OperationalError, ProgrammingError
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override, pgettext
 from django.utils.translation import gettext as _
 from .models import SiteSettings
 from .services.seo import DEFAULT_ROBOTS_CONTENT, build_sitewide_schema_payload
@@ -31,23 +31,24 @@ DEFAULT_FOOTER_TIKTOK_URL = "https://www.tiktok.com/@kidsmap.az?lang=ru-RU"
 DEFAULT_FOOTER_FACEBOOK_URL = "https://www.facebook.com/people/KidsMap/61583913364027/"
 DEFAULT_FOOTER_LINKEDIN_URL = "https://www.linkedin.com/company/kidsmap-az/"
 
-CONTACTS_DEFAULTS = {
-    "ru": f"Свяжитесь с нами по почте: {DEFAULT_FOOTER_EMAIL}",
-    "en": f"Contact us by email: {DEFAULT_FOOTER_EMAIL}",
-    "az": f"Bizimlə e-poçt vasitəsilə əlaqə saxlayın: {DEFAULT_FOOTER_EMAIL}",
-}
+def _site_text_defaults(language):
+    supported = ("az", "ru", "en")
+    default = (settings.LANGUAGE_CODE or "az").split("-")[0]
+    if language not in supported:
+        language = default if default in supported else "az"
+    with override(language):
+        return {
+            "site_about_text": pgettext(
+                "Public site fallback copy",
+                "KidsMap — каталог детских кружков и секций по Азербайджану.",
+            ),
+            "site_contacts_text": pgettext(
+                "Public site fallback copy",
+                "Свяжитесь с нами по почте: {email}",
+            ).format(email=DEFAULT_FOOTER_EMAIL),
+            "site_empty_results_text": pgettext("Public site fallback copy", "Ничего не найдено."),
+        }
 
-ABOUT_DEFAULTS = {
-    "ru": "KidsMap — каталог детских кружков и секций по Азербайджану.",
-    "en": "KidsMap is a catalog of kids clubs and courses across Azerbaijan.",
-    "az": "KidsMap Azərbaycanda uşaqlar üçün dərnək və kurs kataloqudur.",
-}
-
-EMPTY_DEFAULTS = {
-    "ru": "Ничего не найдено.",
-    "en": "Nothing found.",
-    "az": "Heç nə tapılmadı.",
-}
 
 FOOTER_SOCIAL_DEFAULTS = (
     ("instagram", _("Instagram"), "icon-instagram", DEFAULT_FOOTER_INSTAGRAM_URL),
@@ -371,13 +372,10 @@ def site_settings(request):
             logo_url=static("img/logo.svg"),
             social_urls=[item["url"] for item in footer_social_links],
         )
-        default_lang = (settings.LANGUAGE_CODE or "az").split("-")[0]
         return {
             "site_settings": None,
             "brand_name": "KidsMap",
-            "site_about_text": ABOUT_DEFAULTS.get(lang, ABOUT_DEFAULTS[default_lang]),
-            "site_contacts_text": CONTACTS_DEFAULTS.get(lang, CONTACTS_DEFAULTS[default_lang]),
-            "site_empty_results_text": EMPTY_DEFAULTS.get(lang, EMPTY_DEFAULTS[default_lang]),
+            **_site_text_defaults(lang),
             "footer_phone": DEFAULT_FOOTER_PHONE,
             "footer_email": DEFAULT_FOOTER_EMAIL,
             "footer_instagram_url": DEFAULT_FOOTER_INSTAGRAM_URL,
@@ -396,10 +394,15 @@ def site_settings(request):
         }
 
     lang = (request.LANGUAGE_CODE or settings.LANGUAGE_CODE or "az").split("-")[0]
+    about_text = cfg.about_text_i18n(request.LANGUAGE_CODE)
     contacts_text = cfg.contacts_text_i18n(request.LANGUAGE_CODE)
-    if not contacts_text:
-        contacts_text = CONTACTS_DEFAULTS.get(lang, CONTACTS_DEFAULTS[(settings.LANGUAGE_CODE or "az").split("-")[0]])
-    elif "kidsmap@example.com" in contacts_text:
+    empty_results_text = cfg.empty_results_text_i18n(request.LANGUAGE_CODE)
+    if not all((about_text, contacts_text, empty_results_text)):
+        defaults = _site_text_defaults(lang)
+        about_text = about_text or defaults["site_about_text"]
+        contacts_text = contacts_text or defaults["site_contacts_text"]
+        empty_results_text = empty_results_text or defaults["site_empty_results_text"]
+    if "kidsmap@example.com" in contacts_text:
         contacts_text = contacts_text.replace("kidsmap@example.com", DEFAULT_FOOTER_EMAIL)
 
     footer_email = (cfg.footer_email or "").strip()
@@ -432,11 +435,9 @@ def site_settings(request):
     return {
         "site_settings": cfg,
         "brand_name": cfg.brand_name or "KidsMap",
-        "site_about_text": cfg.about_text_i18n(request.LANGUAGE_CODE)
-        or ABOUT_DEFAULTS.get(lang, ABOUT_DEFAULTS[(settings.LANGUAGE_CODE or "az").split("-")[0]]),
+        "site_about_text": about_text,
         "site_contacts_text": contacts_text,
-        "site_empty_results_text": cfg.empty_results_text_i18n(request.LANGUAGE_CODE)
-        or EMPTY_DEFAULTS.get(lang, EMPTY_DEFAULTS[(settings.LANGUAGE_CODE or "az").split("-")[0]]),
+        "site_empty_results_text": empty_results_text,
         "footer_phone": footer_phone,
         "footer_email": footer_email,
         "footer_instagram_url": footer_instagram_url,

@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.http import Http404, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.translation import get_language, gettext
+from django.utils.translation import get_language, gettext, override, pgettext
 from django.views.decorators.http import require_http_methods, require_POST
 from catalog.services.review_versions import (review_types, submit_review, moderate_candidate, business_can_respond, respond_to_review, rating_summary, ReviewConflict, ReviewSubmissionConflict, ReviewCooldown)
 from catalog.services.content_quality import approved_review_queryset
@@ -166,8 +166,9 @@ def review_action(request, kind, pk, action):
                 if reply.hidden_at:
                     anchor = f'review-{head.pk}'
                 else:
-                    msg = {'ru': 'Ответ опубликован.', 'en': 'Your reply is published.', 'az': 'Cavabınız dərc edildi.'}
-                    messages.success(request, msg.get(request.LANGUAGE_CODE, msg['az']))
+                    language = request.LANGUAGE_CODE
+                    with override(language if language in ('az', 'ru', 'en') else 'az'):
+                        messages.success(request, pgettext("Official review reply confirmation", "Ответ опубликован."))
                     anchor = f'reply-{reply.pk}'
                 return redirect(reverse('typed_reviews', args=[kind, target.pk]) + '#' + anchor)
             if action == 'report' and kind in {'place', 'specialist'}:
