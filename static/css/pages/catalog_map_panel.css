@@ -245,6 +245,12 @@ html:has(.catalog-map-fullscreen:modal) { overflow: hidden; }
 
 .catalog-map-fullscreen .catalog-map-empty { min-height: 0; }
 
+/* Fit the interactive map and the unavailable message in the same grid track. */
+[data-catalog-map-panel] { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+[data-catalog-map-panel] > *,
+[data-catalog-map-panel] .catalog-map-copy { min-width: 0; }
+[data-catalog-map] { min-width: 0; max-width: 100%; }
+
 @media (max-width: 540px) {
   .catalog-map-actions .catalog-map-expand-label { display: none; }
   .catalog-map-close { width: 44px; min-width: 44px; height: 44px; }

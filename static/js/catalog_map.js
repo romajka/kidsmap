@@ -4,12 +4,6 @@
   let catalogGoogleSdkScript = null;
   let catalogGoogleSdkFailed = false;
   const MOBILE_MEDIA_QUERY = "(max-width: 767px)";
-  const LEAFLET_DEFAULTS = {
-    cssHref: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
-    cssIntegrity: "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",
-    jsHref: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
-    jsIntegrity: "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=",
-  };
   const CATEGORY_SVGS = {
     CAMP: '<path d="M19 21 10 4 1 21"></path><path d="M1 21h22"></path><path d="m14 21-4-8-4 8"></path>',
     camp: '<path d="M19 21 10 4 1 21"></path><path d="M1 21h22"></path><path d="m14 21-4-8-4 8"></path>',
@@ -108,42 +102,6 @@
         '"': "&quot;",
         "'": "&#39;",
       }[char];
-    });
-  }
-
-  function loadStylesheet(href, integrity) {
-    return new Promise(function (resolve, reject) {
-      const existing = document.querySelector('link[rel="stylesheet"][href="' + href + '"]');
-      if (existing) {
-        if (existing.dataset.kmLoaded === "1") {
-          resolve(existing);
-          return;
-        }
-        existing.addEventListener("load", function () {
-          existing.dataset.kmLoaded = "1";
-          resolve(existing);
-        }, { once: true });
-        existing.addEventListener("error", function () {
-          reject(new Error("Failed to load stylesheet: " + href));
-        }, { once: true });
-        return;
-      }
-
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = href;
-      if (integrity) {
-        link.integrity = integrity;
-        link.crossOrigin = "anonymous";
-      }
-      link.addEventListener("load", function () {
-        link.dataset.kmLoaded = "1";
-        resolve(link);
-      }, { once: true });
-      link.addEventListener("error", function () {
-        reject(new Error("Failed to load stylesheet: " + href));
-      }, { once: true });
-      document.head.appendChild(link);
     });
   }
 
@@ -404,7 +362,6 @@
       bound: false,
       googleMap: null,
       followLoadedBounds: true,
-      leafletMap: null,
       bounds: null,
       projectionHelper: null,
       markersByUrl: {},
@@ -426,7 +383,7 @@
     if (!control || !window.KidsMapPaging) return;
     state.requested = false;
     state.loaded = false;
-    if (!state.googleMap && !state.leafletMap) state.initialized = false;
+    if (!state.googleMap) state.initialized = false;
     state.paging=window.KidsMapPaging.create({
       control, initial: {count: Number(control.dataset.count), points: []},
       getParams: () => {
@@ -457,19 +414,19 @@
           state.syncGooglePlaces();
           if (page.append && !page.bounds) revealCatalogResults(state);
         }
-        if (state.leafletMap) state.syncLeafletPlaces();
       },
     });
   }
 
   function requestCatalogViewport(state) {
     if (!state.paging || state.panel.hidden) return;
-    const map=state.googleMap || state.leafletMap,b=map?.getBounds();
-    if (!b) return;
-    const sw=b.getSouthWest(),ne=b.getNorthEast();
-    state.paging.viewport(state.googleMap
-      ? {south:sw.lat(),west:sw.lng(),north:ne.lat(),east:ne.lng()}
-      : {south:sw.lat,west:sw.lng,north:ne.lat,east:ne.lng});
+    const bounds = state.googleMap?.getBounds();
+    if (!bounds) return;
+    const southwest = bounds.getSouthWest();
+    const northeast = bounds.getNorthEast();
+    state.paging.viewport({
+      south: southwest.lat(), west: southwest.lng(), north: northeast.lat(), east: northeast.lng(),
+    });
   }
 
   function fitCatalogMapBounds(state) {
@@ -489,20 +446,6 @@
         !viewport.contains(state.bounds.getNorthEast())) {
       fitCatalogMapBounds(state);
     }
-  }
-
-  function fitCatalogLeafletBounds(state) {
-    if (!state || !state.leafletMap || !state.places.length) return;
-    if (state.places.length === 1) {
-      state.leafletMap.setView([state.places[0].lat, state.places[0].lng], 15);
-      return;
-    }
-    const bounds = L.latLngBounds(
-      state.places.map(function (place) {
-        return [place.lat, place.lng];
-      })
-    );
-    state.leafletMap.fitBounds(bounds, { padding: [24, 24] });
   }
 
   function ensureMapChrome(state) {
@@ -557,15 +500,8 @@
       return;
     }
 
-    let point = null;
-    if (state.googleMap && state.projectionHelper) {
-      const projection = state.projectionHelper.getProjection();
-      if (!projection) return;
-      point = projection.fromLatLngToContainerPixel(state.activeMarker.getPosition());
-    } else if (state.leafletMap) {
-      const latLng = state.activeMarker.getLatLng();
-      point = state.leafletMap.latLngToContainerPoint(latLng);
-    }
+    const projection = state.projectionHelper?.getProjection();
+    const point = projection?.fromLatLngToContainerPixel(state.activeMarker.getPosition());
     if (!point) return;
 
     const mapRect = state.mapEl.getBoundingClientRect();
@@ -647,11 +583,6 @@
           state.motion.moveTo({center: projection.fromPointToLatLng(point).toJSON(), zoom: state.googleMap.getZoom()});
         }
       }
-      window.requestAnimationFrame(function () {
-        if (state.leafletMap) {
-          state.leafletMap.panTo(marker.getLatLng(), { animate: true });
-        }
-      });
       return;
     }
 
@@ -958,200 +889,6 @@
     fitCatalogMapBounds(state);
   }
 
-  function initCatalogFallbackState() {
-    const state = ensureCatalogMapState();
-    if (!state || state.initialized) return;
-    if (!state.places.length) {
-      renderCatalogMapState(state, state.emptyMessage, "catalog-map-empty");
-      state.initialized = true;
-      return;
-    }
-
-    if (!window.L || !window.L.markerClusterGroup) {
-      setCatalogMapFeedback(state, "loading");
-      const leafletReady = window.L
-        ? Promise.resolve()
-        : loadStylesheet(LEAFLET_DEFAULTS.cssHref, LEAFLET_DEFAULTS.cssIntegrity).then(function () {
-            return loadScript(LEAFLET_DEFAULTS.jsHref, LEAFLET_DEFAULTS.jsIntegrity);
-          });
-      leafletReady
-        .then(function () {
-          if (window.L && window.L.markerClusterGroup) return;
-          return Promise.all([
-            loadStylesheet("https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css"),
-            loadStylesheet("https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css"),
-            loadScript("https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js")
-          ]);
-        })
-        .then(function () {
-          catalogMapState.initialized = false;
-          initCatalogFallbackState();
-        })
-        .catch(function () {
-          renderCatalogMapState(state, state.fallbackMessage, "catalog-map-empty");
-          state.initialized = true;
-        });
-      return;
-    }
-
-    state.mapEl.innerHTML = "";
-    ensureMapChrome(state);
-    state.leafletMap = L.map(state.mapEl, {
-      maxZoom: 19,
-      scrollWheelZoom: false,
-      zoomControl: true,
-    });
-
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(state.leafletMap);
-
-    function buildLeafletMarkerHtml(place) {
-      const categoryCode = place && place.category_code;
-      const iconSvgContent = CATEGORY_SVGS[categoryCode] || '<rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect>';
-      const colorBg = (place && place.category_color_bg) || "#F3F4F6";
-      const colorText = (place && place.category_color_text) || "#6B7280";
-      const iconDataUrl = categoryIconDataUrl(place, colorBg);
-
-      const svg = iconDataUrl
-        ? '<img src="' + iconDataUrl + '" alt="" style="width:100%;height:100%;display:block;" />'
-        : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + colorBg + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 100%; height: 100%;">' + iconSvgContent + '</svg>';
-
-      return `
-        <div class="custom-animated-pin-wrapper">
-          <div class="pin-pulse" style="--accent: ${colorText};"></div>
-          <div class="pin-body" style="background-color: ${colorText}; color: ${colorBg};">
-            <div class="pin-icon-wrap">
-              ${svg}
-            </div>
-            <div class="pin-pointer" style="border-top-color: ${colorText};"></div>
-          </div>
-        </div>
-      `;
-    }
-
-    state.markerClusterGroup = L.markerClusterGroup({
-      showCoverageOnHover: false,
-      zoomToBoundsOnClick: false,
-      spiderfyOnMaxZoom: true,
-      disableClusteringAtZoom: 14,
-      maxClusterRadius: function (zoom) {
-        if (zoom >= 12) return 30;
-        if (zoom >= 10) return 40;
-        return 48;
-      },
-      iconCreateFunction: function (cluster) {
-        const count = cluster.getChildCount();
-        return L.divIcon({
-          className: "kidsmap-map-cluster",
-          html: "<span class=\"kidsmap-map-cluster__count\">" + count + "</span>",
-          iconSize: [54, 54],
-          iconAnchor: [27, 27],
-        });
-      }
-    });
-    state.leafletMap.addLayer(state.markerClusterGroup);
-    function handleCatalogClusterClick(event) {
-      const childMarkers = event.layer.getAllChildMarkers();
-
-      let allSameCoords = true;
-      if (childMarkers.length > 0) {
-        const firstLatLng = childMarkers[0].getLatLng();
-        for (let i = 1; i < childMarkers.length; i++) {
-          const latLng = childMarkers[i].getLatLng();
-          if (latLng.lat !== firstLatLng.lat || latLng.lng !== firstLatLng.lng) {
-            allSameCoords = false;
-            break;
-          }
-        }
-      }
-
-      if (allSameCoords && childMarkers.length > 0) {
-        state.leafletMap.setView(childMarkers[0].getLatLng(), 18, { animate: true });
-        event.layer.spiderfy();
-      } else {
-        state.leafletMap.fitBounds(event.layer.getBounds(), {
-          padding: [24, 24],
-          animate: true,
-          duration: 0.35
-        });
-      }
-    }
-
-    state.markerClusterGroup.on("clusterclick", handleCatalogClusterClick);
-
-    state.syncLeafletPlaces = function () {
-      state.markerClusterGroup.clearLayers();
-      state.markersByUrl = {};
-    const layersToAdd = [];
-    state.places.forEach(function (place) {
-      const htmlContent = buildLeafletMarkerHtml(place);
-      const marker = L.marker([place.lat, place.lng], {
-        title: place.name || "",
-        alt: state.markerLabel.replace("{name}", place.name || ""),
-        icon: L.divIcon({
-          className: "custom-map-pin",
-          html: htmlContent,
-          iconSize: [44, 46],
-          iconAnchor: [22, 46],
-          popupAnchor: [0, -44]
-        }),
-      });
-
-      window.requestAnimationFrame(function () {
-        const markerEl = marker.getElement();
-        if (!markerEl) return;
-        const markerLabel = state.markerLabel.replace("{name}", place.name || "");
-        markerEl.setAttribute("role", "button");
-        markerEl.setAttribute("aria-label", markerLabel);
-        markerEl.setAttribute("title", markerLabel);
-      });
-
-      (place.members || [place]).forEach(member => { if (member.url) state.markersByUrl[member.url] = marker; });
-
-      marker.on("click", function () {
-        openActiveCard(state, place, marker);
-      });
-
-      layersToAdd.push(marker);
-    });
-
-    if (layersToAdd.length) {
-      state.markerClusterGroup.addLayers(layersToAdd);
-      state.markerClusterGroup.refreshClusters();
-    }
-    };
-    state.syncLeafletPlaces();
-    state.leafletMap.on('moveend zoomend',()=>requestCatalogViewport(state));
-
-    state.leafletMap.on("click", function () {
-      closeActiveCard(state);
-    });
-    state.leafletMap.on("move zoom resize", function () {
-      positionDesktopCard(state);
-    });
-
-    state.mapEl.addEventListener("mouseenter", function () {
-      if (state.leafletMap) {
-        state.leafletMap.scrollWheelZoom.enable();
-      }
-    });
-    state.mapEl.addEventListener("mouseleave", function () {
-      if (state.leafletMap) {
-        state.leafletMap.scrollWheelZoom.disable();
-      }
-    });
-
-    state.initialized = true;
-    fitCatalogLeafletBounds(state);
-    window.setTimeout(function () {
-      if (state.leafletMap) {
-        state.leafletMap.invalidateSize();
-      }
-    }, 0);
-  }
-
   function ensureCatalogMapInitialized() {
     const state = ensureCatalogMapState();
     if (!state || state.panel.hidden) return;
@@ -1163,9 +900,9 @@
       if (!state.requested) {
         state.requested = true;
         const paging = state.paging;
-        if (!state.googleMap && !state.leafletMap) setCatalogMapFeedback(state, "loading");
+        if (!state.googleMap) setCatalogMapFeedback(state, "loading");
         paging.replace().then(() => {
-          if (state.paging === paging && !state.loaded && !state.googleMap && !state.leafletMap) {
+          if (state.paging === paging && !state.loaded && !state.googleMap) {
             renderCatalogMapState(state, state.errorMessage, "catalog-map-empty");
           }
         });
@@ -1253,7 +990,6 @@
           google.maps.event.trigger(state.googleMap, "resize");
           if (center) state.googleMap.setCenter(center);
         }
-        state.leafletMap?.invalidateSize({pan: false});
         positionDesktopCard(state);
       });
     }
@@ -1386,8 +1122,6 @@
         state.syncGooglePlaces();
         window.google.maps.event.trigger(state.googleMap, "resize");
         revealCatalogResults(state);
-      } else if (state.leafletMap) {
-        state.syncLeafletPlaces();
       } else if (!state.panel.hidden) {
         state.initialized = false;
         ensureCatalogMapInitialized();

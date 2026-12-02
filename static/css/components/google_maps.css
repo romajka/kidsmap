@@ -466,11 +466,6 @@
   .kidsmap-marker-button:active .kidsmap-marker-visual { animation: none; transition: none; transform: none; }
   .catalog-map-mobile-sheet { transition: none !important; }
 }
-/* A Google canvas has an intrinsic width; do not let it enlarge the grid track. */
-[data-catalog-map-panel] { min-width: 0; grid-template-columns: minmax(0, 1fr); }
-[data-catalog-map-panel] > *,
-[data-catalog-map-panel] .catalog-map-copy { min-width: 0; }
-[data-catalog-map] { min-width: 0; max-width: 100%; }
 @media (max-width: 767px) {
   [data-catalog-map] .catalog-map-card-main { grid-template-columns: 72px minmax(0, 1fr); }
   [data-catalog-map] .catalog-map-card-media,

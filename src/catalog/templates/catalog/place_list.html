@@ -58,7 +58,7 @@
   <template id="catalog-expansion-styles"><link rel="stylesheet" href="{% static 'css/pages/catalog_expansion.css' %}"></template>
   <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_expansion.css' %}"></noscript>
   {% if not is_new_page %}
-    <template data-catalog-map-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_map.css' %}"></template>
+    <template data-catalog-map-styles><link rel="stylesheet" href="{% if google_maps_api_key %}{% static 'css/pages/catalog_map.css' %}{% else %}{% static 'css/pages/catalog_map_panel.css' %}{% endif %}"></template>
     {% if places %}<link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation.css' %}" />{% elif events %}
       <link rel="stylesheet" href="{% static 'css/pages/catalog_event_presentation.css' %}">
       <template data-catalog-card-styles="place"><link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_cards.css' %}"></template>

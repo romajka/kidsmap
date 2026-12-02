@@ -73,7 +73,8 @@ class PublicStyleFinder(PublicBundleFinder):
             GOOGLE_POPUP_STYLES, LEAFLET_POPUP_STYLES, *INTERACTIVE_MAP_STYLES,
         ),
         "css/pages/catalog_map.css": (
-            "pages/catalog_map_panel.css", "pages/catalog_map_cards.css", *INTERACTIVE_MAP_STYLES, PHONE_GROUP_STYLES,
+            "pages/catalog_map_panel.css", "pages/catalog_map_cards.css", "components/google_maps.css",
+            PHONE_GROUP_STYLES,
         ),
         "css/pages/catalog_places.css": (*CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES),
         "css/pages/catalog_places_base.css": CATALOG_BASE_STYLES,

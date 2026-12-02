@@ -90,7 +90,8 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertEqual(featured[:limit], rail[:4])
 
     def test_catalog_map_transfers_single_member_only_once(self):
-        catalog = self.client.get("/ru/catalog/")
+        with self.settings(GOOGLE_MAPS_API_KEY="catalog-test-key"):
+            catalog = self.client.get("/ru/catalog/")
         self.assertNotContains(catalog, 'id="catalog-map-data"')
         map_styles = (
             b'<template data-catalog-map-styles><link rel="stylesheet" href="/static/css/pages/catalog_map.css">'
@@ -118,6 +119,23 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotContains(newest, "js/catalog_map_boot.js")
         self.assertNotContains(newest, "data-catalog-map-bundle")
 
+    def test_catalog_map_defers_styles_for_the_configured_provider(self):
+        interactive = "/static/css/pages/catalog_map.css"
+        unavailable = "/static/css/pages/catalog_map_panel.css"
+        for api_key, provider, expected, unused in (
+            ("", "fallback", unavailable, interactive),
+            ("catalog-test-key", "google", interactive, unavailable),
+        ):
+            with self.subTest(provider=provider), self.settings(GOOGLE_MAPS_API_KEY=api_key):
+                response = self.client.get(reverse("place_list"))
+                self.assertContains(response, f'data-map-provider="{provider}"')
+                self.assertContains(
+                    response,
+                    f'<template data-catalog-map-styles><link rel="stylesheet" href="{expected}">',
+                )
+                self.assertContains(response, expected, count=1)
+                self.assertNotContains(response, unused)
+
     def test_catalog_map_styles_load_with_the_map(self):
         initial_css = "\n".join(
             Path(finders.find(source)).read_text(encoding="utf-8")
@@ -126,15 +144,24 @@ class PublicResponsePerformanceTests(TestCase):
         bundle = finders.find("css/pages/catalog_map.css")
         self.assertIsNotNone(bundle)
         map_css = Path(bundle).read_text(encoding="utf-8")
+        panel_css = Path(finders.find("css/pages/catalog_map_panel.css")).read_text(encoding="utf-8")
         for selector in (
             ".catalog-map-card-shell", ".catalog-map-members", ".catalog-map-venue",
             ".catalog-map-desktop-card", ".catalog-map-mobile-sheet",
+        ):
+            with self.subTest(selector=selector):
+                self.assertNotIn(f"{selector} {{", initial_css)
+                self.assertNotIn(f"{selector} {{", panel_css)
+                self.assertIn(f"{selector} {{", map_css)
+        for selector in (
             ".catalog-map-panel", ".catalog-map-head", ".catalog-map-loading",
             ".catalog-map-fullscreen", ".catalog-map-feedback", ".catalog-results-map",
         ):
             with self.subTest(selector=selector):
                 self.assertNotIn(f"{selector} {{", initial_css)
+                self.assertIn(f"{selector} {{", panel_css)
                 self.assertIn(f"{selector} {{", map_css)
+        self.assertNotIn(".custom-map-pin {", map_css)
 
     def test_catalog_filter_sheet_styles_are_loaded_on_intent(self):
         stylesheet = "/static/css/pages/catalog_filter_sheet.css"
