@@ -50,6 +50,16 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(response, 'class="results-count-text"', count=1)
                 self.assertNotContains(response, 'class="catalog-hero-stats"')
 
+    def test_catalog_renders_the_localized_open_price_pattern(self):
+        for language, pattern in (
+            ("az", "Qiymət: {price}-dən"),
+            ("ru", "от {price}"),
+            ("en", "from {price}"),
+        ):
+            with self.subTest(language=language), override(language):
+                response = self.client.get(reverse("place_list"))
+                self.assertContains(response, f'data-open-price-caption="{pattern}"', count=1)
+
     def test_catalog_and_place_use_the_same_shared_stylesheet(self):
         shared = '/static/css/site.css'
         for name, url, page_styles in (

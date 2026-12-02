@@ -6,10 +6,10 @@ from catalog.services.public_urls import build_public_absolute_uri
 from catalog.services.seo import _serialize_json_ld
 from catalog.services.share_images import (
     SITE_COVER,
-    SITE_COVER_ALT,
     build_editorial_share_image,
     build_webp_share_image,
     share_language,
+    site_cover_alt,
 )
 
 register = template.Library()
@@ -61,7 +61,7 @@ def public_image_preview(context):
         return {}
     language = share_language(request)
     if route == 'home':
-        alt = SITE_COVER_ALT.get(language, SITE_COVER_ALT['az'])
+        alt = site_cover_alt(language)
         image = build_webp_share_image(request, SITE_COVER, alt)
     else:
         url, alt = _page_image(context, route, language)

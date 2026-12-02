@@ -33,6 +33,33 @@ function setup(t, extraFields = "") {
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
+for (const [pattern, expected] of [
+  ['Qiymət: {price}-dən', 'Qiymət: 25 ₼-dən'],
+  ['от {price}', 'от 25 ₼'],
+  ['from {price}', 'from 25 ₼'],
+]) {
+  test(`the catalog announces the open price range using "${pattern}"`, t => {
+    const { window, document } = setup(t, `
+      <div data-range data-min="0" data-max="100" data-unit="₼"
+        data-price-range data-open-price-caption="${pattern}">
+        <span data-range-caption></span>
+        <input type="hidden" data-range-from-input value="25">
+        <input type="hidden" data-range-to-input value="100">
+        <input type="range" data-range-from-range min="0" max="100">
+        <input type="range" data-range-to-range min="0" max="100">
+      </div>`);
+    const caption = document.querySelector('[data-range-caption]');
+    const upper = document.querySelector('[data-range-to-range]');
+    assert.equal(caption.textContent, expected);
+    assert.equal(upper.getAttribute('aria-valuetext'), expected);
+
+    upper.value = '70';
+    upper.dispatchEvent(new window.Event('input', { bubbles: true }));
+    assert.equal(caption.textContent, '25–70 ₼');
+    assert.equal(upper.getAttribute('aria-valuetext'), '70 ₼');
+  });
+}
+
 test('mobile filters share one request and open after the sheet is styled', async t => {
   const { window, document, button, close, drawer, stylesheet } = setup(t);
   assert.equal(stylesheet(), null);

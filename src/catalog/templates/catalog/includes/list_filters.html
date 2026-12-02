@@ -263,7 +263,7 @@
 
         <div data-price-filter-slot>
         {% if catalog_price_max %}
-        <div class="range-filter filter-price-range km-filter-group kmr-root" data-range data-min="0" data-max="{{ catalog_price_max|unlocalize }}" data-price-range data-from-label="{% translate "от" context "Place catalog" %} " data-from-suffix="{% if language == 'az' %}-dən{% endif %}" data-step="{{ catalog_price_step }}" data-unit="₼" data-mobile-filter-section="price">
+        <div class="range-filter filter-price-range km-filter-group kmr-root" data-range data-min="0" data-max="{{ catalog_price_max|unlocalize }}" data-price-range data-open-price-caption="{% translate "от {price}" context "Catalog open price range" %}" data-step="{{ catalog_price_step }}" data-unit="₼" data-mobile-filter-section="price">
           <div class="range-filter-head">
             <label>{% include "catalog/includes/km_icon.html" with name="wallet" %} {% translate "Цена" context "Place catalog" %}</label>
             <strong class="range-filter-current" data-range-caption>{{ selected.price_from|default:'0' }}–{% firstof selected.price_to catalog_price_max|unlocalize %} ₼</strong>

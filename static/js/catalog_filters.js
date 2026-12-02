@@ -3,6 +3,8 @@
         const min = Number(root.dataset.min || 0);
         const max = Number(root.dataset.max || 100);
         const unit = root.dataset.unit || "";
+        const openPriceCaption = root.dataset.openPriceCaption
+          || `${root.dataset.fromLabel || ""}{price}${root.dataset.fromSuffix || ""}`;
         const fromInput = root.querySelector("[data-range-from-input]");
         const toInput = root.querySelector("[data-range-to-input]");
         const fromRange = root.querySelector("[data-range-from-range]");
@@ -20,7 +22,7 @@
           if (!caption) return;
           const openPriceRange = root.hasAttribute("data-price-range") && a > min && b >= max;
           caption.textContent = openPriceRange
-            ? `${root.dataset.fromLabel || ""}${a} ${unit}${root.dataset.fromSuffix || ""}`
+            ? openPriceCaption.replace("{price}", `${a} ${unit}`)
             : (unit ? `${a}–${b} ${unit}` : `${a}–${b}`);
           if (root.hasAttribute("data-price-range")) {
             toRange.setAttribute("aria-valuetext", openPriceRange ? caption.textContent : `${b} ${unit}`);

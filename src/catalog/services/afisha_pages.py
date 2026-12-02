@@ -6,20 +6,12 @@ so a collection page looks and behaves exactly like the afisha with filters set.
 from urllib.parse import urlencode
 
 from django.http import QueryDict
-from django.utils.translation import override
+from django.utils.translation import override, pgettext
 
 from catalog.services import event_collections as ec
 from catalog.services.afisha_urls import localized_route_paths
 from catalog.services.public_urls import build_public_absolute_uri
 from catalog.services.seo import _build_breadcrumb_schema, _build_item_list_schema, _serialize_json_ld
-
-HUB_LABEL = {'az': 'Afişa', 'ru': 'Афиша', 'en': 'Events'}
-HOME_LABEL = {'az': 'Ana səhifə', 'ru': 'Главная', 'en': 'Home'}
-HUB_TITLE = {
-    'az': 'Bakıda uşaqlar üçün tədbirlər',
-    'ru': 'Детская афиша Баку',
-    'en': 'Kids’ events in Baku',
-}
 
 
 def build_with_params(request, builder, params: dict):
@@ -94,7 +86,9 @@ def apply_hub(request, context, *, language, now):
         context['events_quick_urls'] = _chip_urls(request, context, language, categories)
     if request.GET:
         return context
-    title = HUB_TITLE[language]
+    with override(language):
+        title = pgettext("Afisha page labels", "Детская афиша Баку")
+        links_title = pgettext("Afisha page labels", "Готовые подборки")
     facts = ec.collection_facts(ec.query_public_events({}, now=now), now=now, language=language)
     faq = ec.faq_items(None, title, facts, language)
     context.update({
@@ -104,7 +98,7 @@ def apply_hub(request, context, *, language, now):
         'afisha_picks': facts['picks'],
         'afisha_faq': faq,
         'afisha_links': ec.hub_links(language, now=now, categories=categories),
-        'afisha_links_title': {'az': 'Hazır seçimlər', 'ru': 'Готовые подборки', 'en': 'Quick picks'}[language],
+        'afisha_links_title': links_title,
     })
     schemas = [_faq_schema(faq)]
     item_list = _item_list(request, context, title)
@@ -149,9 +143,20 @@ def apply_collection(request, context, collection, *, language, now, categories)
                     for event in upcoming_events_for_home(limit=9, now=now) if event.pk not in shown][:6]
 
     hub = ec.landing_path(language)
+    with override(language):
+        home_label = pgettext("Afisha page labels", "Главная")
+        hub_label = pgettext("Afisha page labels", "Афиша")
+        hero_intro = pgettext(
+            "Afisha page labels",
+            "Сравните время, площадки и возраст участников, чтобы выбрать событие для ребёнка.",
+        )
+        links_title = pgettext("Afisha page labels", "Смотрите также")
+        free_label = pgettext("Afisha collection statistics", "бесплатно")
+        total_label = pgettext("Afisha collection statistics", "в подборке")
+        running_label = pgettext("Afisha collection statistics", "идут сейчас")
     crumbs, crumb_schema = _breadcrumbs(request, [
-        {'name': HOME_LABEL[language], 'url': _home_path(language)},
-        {'name': HUB_LABEL[language], 'url': hub},
+        {'name': home_label, 'url': _home_path(language)},
+        {'name': hub_label, 'url': hub},
         {'name': label, 'url': canonical},
     ])
     faq = ec.faq_items(collection, title, facts, language)
@@ -161,11 +166,10 @@ def apply_collection(request, context, collection, *, language, now, categories)
         schemas.append(item_list)
     schemas.append(_faq_schema(faq))
 
-    free_label = {'az': 'pulsuz', 'ru': 'бесплатно', 'en': 'free'}[language]
-    hero_stats = [{'value': facts['total'], 'label': {'az': 'seçimdə', 'ru': 'в подборке', 'en': 'in this list'}[language],
+    hero_stats = [{'value': facts['total'], 'label': total_label,
                    'kind': 'total'}]
     if facts['running']:
-        hero_stats.insert(0, {'value': facts['running'], 'label': {'az': 'indi gedir', 'ru': 'идут сейчас', 'en': 'on now'}[language],
+        hero_stats.insert(0, {'value': facts['running'], 'label': running_label,
                               'kind': 'live'})
     if facts['free'] and not collection.free:
         hero_stats.append({'value': facts['free'], 'label': free_label, 'kind': ''})
@@ -182,13 +186,13 @@ def apply_collection(request, context, collection, *, language, now, categories)
         'afisha_picks': facts['picks'],
         'afisha_faq': faq,
         'afisha_links': ec.related_links(collection, language, now=now, categories=categories),
-        'afisha_links_title': {'az': 'Bunlara da baxın', 'ru': 'Смотрите также', 'en': 'See also'}[language],
+        'afisha_links_title': links_title,
         'afisha_schemas': schemas,
         'events_breadcrumbs_json': '',
         'seo_title': ec.seo_title(collection, language, categories),
         'meta_description': ec.meta_description(title, language, facts['total']),
         'events_heading': title,
-        'events_intro': ec.HERO_INTRO[language],
+        'events_intro': hero_intro,
         'events_quick_urls': quick,
         'events_quick_stats': stats,
         'events_mode_urls': {'list': canonical, 'calendar': f'{hub}?{urlencode(calendar_params)}'},

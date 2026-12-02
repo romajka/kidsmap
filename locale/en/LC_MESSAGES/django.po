@@ -37642,3 +37642,404 @@ msgstr "Age and pricing"
 msgctxt "Owner place checklist title"
 msgid "Фото и проверка"
 msgstr "Photos and review"
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap home share image"
+msgid "Дети с родителями выбирают маршрут для семейной прогулки на карте Баку."
+msgstr "Children and their parents use a map of Baku to plan a family outing."
+
+#: src/catalog/services/share_images.py
+msgctxt "Afisha share image"
+msgid "KidsMap. Афиша для детей. Иллюстрация семейного события под открытым небом в Баку."
+msgstr "KidsMap. Kids’ events. Illustration of an outdoor family event in Baku."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Семья изучает карту детских кружков и секций в Баку."
+msgstr "A family explores a map of children’s clubs and activities in Baku."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Мама и ребёнок листают путеводитель по паркам и музеям."
+msgstr "A parent and child browse an illustrated guide to parks and museums."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Мама и ребёнок идут по кварталу с учебными и творческими центрами."
+msgstr "A parent and child walk through a neighborhood of learning and arts centers."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Педагоги и мама помогают ребёнку выполнить задание."
+msgstr "Teachers and a parent help a child with a learning activity."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Дети проводят опыт на занятии с преподавателем."
+msgstr "Children work on a classroom experiment with a teacher."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Дети рисуют и лепят из глины в творческой мастерской."
+msgstr "Children paint and shape clay in an art workshop."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Дети программируют небольшого робота на ноутбуке."
+msgstr "Children use a laptop to program a small robot."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Дети разминаются с тренером на открытой спортивной площадке."
+msgstr "Children warm up with a coach on an outdoor sports field."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Дети кланяются друг другу перед тренировкой по дзюдо."
+msgstr "Children bow to one another before a judo lesson."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Ребёнок занимается с репетитором онлайн из дома."
+msgstr "A child takes an online tutoring lesson at home."
+
+#: src/catalog/services/share_images.py
+msgctxt "KidsMap section share image"
+msgid "Ребёнок рассматривает карточки со специалистом, рядом сидит мама."
+msgstr "A child looks at picture cards with a specialist while a parent sits nearby."
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Данные по реальным секциям дзюдо"
+msgstr "Data from real judo listings"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Опубликованные секции"
+msgstr "Published clubs"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Известный сопоставимый диапазон цен"
+msgstr "Known comparable price range"
+
+#, python-brace-format
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Сопоставимый диапазон цены указан не у всех секций: {known} из {total}."
+msgstr "A comparable price range is not provided by every club: {known}/{total}."
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Сопоставимый диапазон цены указан у всех секций."
+msgstr "A comparable price range is provided by every club."
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Представленные районы"
+msgstr "Districts represented"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Ближайшие станции метро"
+msgstr "Nearby metro stations"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Возраст детей"
+msgstr "Children's ages"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Сравнение секций дзюдо"
+msgstr "Compare judo clubs"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Название"
+msgstr "Name"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Район"
+msgstr "District"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Возраст"
+msgstr "Age"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Цена"
+msgstr "Price"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Расписание или формат"
+msgstr "Schedule or format"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Карточка"
+msgstr "Listing"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Открыть карточку"
+msgstr "View listing"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Не указано"
+msgstr "Not provided"
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "В этой подборке пока нет опубликованных секций."
+msgstr "There are no published clubs in this selection yet."
+
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Последнее обновление данных"
+msgstr "Data last updated"
+
+#, python-brace-format
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "От {value} лет"
+msgstr "From age {value}"
+
+#, python-brace-format
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "До {value} лет"
+msgstr "Up to age {value}"
+
+#, python-brace-format
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "{minimum}–{maximum} лет"
+msgstr "Ages {minimum}–{maximum}"
+
+#, python-brace-format
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "От {minimum} лет, верхняя граница не указана"
+msgstr "From age {minimum}; no upper limit provided"
+
+#, python-brace-format
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "{minimum}–{maximum} AZN"
+msgstr "{minimum}–{maximum} AZN"
+
+#, python-brace-format
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Занятий в неделю: {value}"
+msgstr "Classes per week: {value}"
+
+#, python-brace-format
+#: src/catalog/services/seo_landing_aggregates.py
+msgctxt "Judo comparison"
+msgid "Занятий в месяц: {value}"
+msgstr "Classes per month: {value}"
+
+#: src/catalog/services/afisha_pages.py
+msgctxt "Afisha page labels"
+msgid "Афиша"
+msgstr "Events"
+
+#: src/catalog/services/afisha_pages.py
+msgctxt "Afisha page labels"
+msgid "Главная"
+msgstr "Home"
+
+#: src/catalog/services/afisha_pages.py
+msgctxt "Afisha page labels"
+msgid "Детская афиша Баку"
+msgstr "Kids’ events in Baku"
+
+#: src/catalog/services/afisha_pages.py
+msgctxt "Afisha page labels"
+msgid "Сравните время, площадки и возраст участников, чтобы выбрать событие для ребёнка."
+msgstr "Compare times, venues and ages to choose an event for your child."
+
+#: src/catalog/services/afisha_pages.py
+msgctxt "Afisha page labels"
+msgid "Готовые подборки"
+msgstr "Quick picks"
+
+#: src/catalog/services/afisha_pages.py
+msgctxt "Afisha page labels"
+msgid "Смотрите также"
+msgstr "See also"
+
+#: src/catalog/services/afisha_pages.py
+msgctxt "Afisha collection statistics"
+msgid "бесплатно"
+msgstr "free"
+
+#: src/catalog/services/afisha_pages.py
+msgctxt "Afisha collection statistics"
+msgid "в подборке"
+msgstr "in this list"
+
+#: src/catalog/services/afisha_pages.py
+msgctxt "Afisha collection statistics"
+msgid "идут сейчас"
+msgstr "on now"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Январь"
+msgstr "January"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Февраль"
+msgstr "February"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Март"
+msgstr "March"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Апрель"
+msgstr "April"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Май"
+msgstr "May"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Июнь"
+msgstr "June"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Июль"
+msgstr "July"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Август"
+msgstr "August"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Сентябрь"
+msgstr "September"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Октябрь"
+msgstr "October"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Ноябрь"
+msgstr "November"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha month name"
+msgid "Декабрь"
+msgstr "December"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha language phrase"
+msgid "на азербайджанском языке"
+msgstr "in Azerbaijani"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha language phrase"
+msgid "на русском языке"
+msgstr "in Russian"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha language phrase"
+msgid "на английском языке"
+msgstr "in English"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha language chip"
+msgid "На азербайджанском"
+msgstr "In Azerbaijani"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha language chip"
+msgid "На русском"
+msgstr "In Russian"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha language chip"
+msgid "На английском"
+msgstr "In English"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha time chip"
+msgid "Сегодня"
+msgstr "Today"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha time chip"
+msgid "Завтра"
+msgstr "Tomorrow"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha time chip"
+msgid "Выходные"
+msgstr "Weekend"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha time chip"
+msgid "На неделе"
+msgstr "This week"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha time phrase"
+msgid "сегодня"
+msgstr "today"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha time phrase"
+msgid "завтра"
+msgstr "tomorrow"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha time phrase"
+msgid "на выходные"
+msgstr "this weekend"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha time phrase"
+msgid "на этой неделе"
+msgstr "this week"
+
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha free collection chip"
+msgid "Бесплатные"
+msgstr "Free"
+
+#, python-format
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha search description"
+msgid "%(title)s. Выберите, куда пойти с ребёнком: в расписании — даты, площадки, возраст и цены."
+msgstr "%(title)s. Compare dates, venues, ticket prices and ages to plan your family outing."
+
+#, python-format
+#: src/catalog/services/event_collections.py
+msgctxt "Afisha search description"
+msgid "%(title)s. Сейчас в этой подборке нет событий."
+msgstr "%(title)s. No events are currently listed for this selection."
+
+#. Preserve {price} for the catalog range control.
+#: src/catalog/templates/catalog/includes/list_filters.html
+msgctxt "Catalog open price range"
+msgid "от {price}"
+msgstr "from {price}"

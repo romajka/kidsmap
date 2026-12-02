@@ -1,77 +1,38 @@
 """Editorial covers for links to public KidsMap sections and collections."""
 
 from django.templatetags.static import static
+from django.utils.translation import override, pgettext_lazy
 
 from catalog.services.public_urls import build_public_absolute_uri
 
 
 SITE_COVER = 'img/home/share-family-map'
-SITE_COVER_ALT = {
-    'az': 'Uşaqlar valideynləri ilə Bakı xəritəsində ailəvi gəzinti marşrutu seçirlər.',
-    'ru': 'Дети с родителями выбирают маршрут для семейной прогулки на карте Баку.',
-    'en': 'Children and their parents use a map of Baku to plan a family outing.',
-}
-EVENT_COVER_ALT = {
-    'az': 'KidsMap. Uşaqlar üçün afişa. Bakıda açıq havada ailəvi tədbirin illüstrasiyası.',
-    'ru': 'KidsMap. Афиша для детей. Иллюстрация семейного события под открытым небом в Баку.',
-    'en': 'KidsMap. Kids’ events. Illustration of an outdoor family event in Baku.',
-}
+SITE_COVER_ALT = pgettext_lazy(
+    "KidsMap home share image",
+    "Дети с родителями выбирают маршрут для семейной прогулки на карте Баку.",
+)
+EVENT_COVER_ALT = pgettext_lazy(
+    "Afisha share image",
+    "KidsMap. Афиша для детей. Иллюстрация семейного события под открытым небом в Баку.",
+)
 TOPIC_COVER_ALT = {
-    'catalog': {
-        'az': 'Ailə Bakıda uşaq dərnəklərini xəritədə araşdırır.',
-        'ru': 'Семья изучает карту детских кружков и секций в Баку.',
-        'en': 'A family explores a map of children’s clubs and activities in Baku.',
-    },
-    'guides': {
-        'az': 'Valideyn və uşaq parklar və muzeylər haqqında bələdçiyə baxırlar.',
-        'ru': 'Мама и ребёнок листают путеводитель по паркам и музеям.',
-        'en': 'A parent and child browse an illustrated guide to parks and museums.',
-    },
-    'organizations': {
-        'az': 'Valideyn və uşaq tədris və yaradıcılıq mərkəzlərinin yerləşdiyi məhəllədə gəzirlər.',
-        'ru': 'Мама и ребёнок идут по кварталу с учебными и творческими центрами.',
-        'en': 'A parent and child walk through a neighborhood of learning and arts centers.',
-    },
-    'specialists': {
-        'az': 'Müəllimlər və valideyn uşağa dərs tapşırığını yerinə yetirməyə kömək edirlər.',
-        'ru': 'Педагоги и мама помогают ребёнку выполнить задание.',
-        'en': 'Teachers and a parent help a child with a learning activity.',
-    },
-    'courses': {
-        'az': 'Uşaqlar müəllimin köməyi ilə dərsdə təcrübə aparırlar.',
-        'ru': 'Дети проводят опыт на занятии с преподавателем.',
-        'en': 'Children work on a classroom experiment with a teacher.',
-    },
-    'art': {
-        'az': 'Uşaqlar yaradıcılıq dərnəyində rəsm çəkir və gil qab düzəldirlər.',
-        'ru': 'Дети рисуют и лепят из глины в творческой мастерской.',
-        'en': 'Children paint and shape clay in an art workshop.',
-    },
-    'tech': {
-        'az': 'Uşaqlar noutbukda kiçik robotu proqramlaşdırırlar.',
-        'ru': 'Дети программируют небольшого робота на ноутбуке.',
-        'en': 'Children use a laptop to program a small robot.',
-    },
-    'sport': {
-        'az': 'Uşaqlar məşqçi ilə açıq havada idman məşqinə hazırlaşırlar.',
-        'ru': 'Дети разминаются с тренером на открытой спортивной площадке.',
-        'en': 'Children warm up with a coach on an outdoor sports field.',
-    },
-    'judo': {
-        'az': 'Uşaqlar cüdo məşqindən əvvəl bir-birinə təzim edirlər.',
-        'ru': 'Дети кланяются друг другу перед тренировкой по дзюдо.',
-        'en': 'Children bow to one another before a judo lesson.',
-    },
-    'online': {
-        'az': 'Uşaq evdən repetitorla onlayn dərs keçir.',
-        'ru': 'Ребёнок занимается с репетитором онлайн из дома.',
-        'en': 'A child takes an online tutoring lesson at home.',
-    },
-    'support': {
-        'az': 'Uşaq valideyninin yanında mütəxəssislə şəkilli kartlara baxır.',
-        'ru': 'Ребёнок рассматривает карточки со специалистом, рядом сидит мама.',
-        'en': 'A child looks at picture cards with a specialist while a parent sits nearby.',
-    },
+    "catalog": pgettext_lazy("KidsMap section share image", "Семья изучает карту детских кружков и секций в Баку."),
+    "guides": pgettext_lazy("KidsMap section share image", "Мама и ребёнок листают путеводитель по паркам и музеям."),
+    "organizations": pgettext_lazy(
+        "KidsMap section share image", "Мама и ребёнок идут по кварталу с учебными и творческими центрами.",
+    ),
+    "specialists": pgettext_lazy("KidsMap section share image", "Педагоги и мама помогают ребёнку выполнить задание."),
+    "courses": pgettext_lazy("KidsMap section share image", "Дети проводят опыт на занятии с преподавателем."),
+    "art": pgettext_lazy("KidsMap section share image", "Дети рисуют и лепят из глины в творческой мастерской."),
+    "tech": pgettext_lazy("KidsMap section share image", "Дети программируют небольшого робота на ноутбуке."),
+    "sport": pgettext_lazy(
+        "KidsMap section share image", "Дети разминаются с тренером на открытой спортивной площадке.",
+    ),
+    "judo": pgettext_lazy("KidsMap section share image", "Дети кланяются друг другу перед тренировкой по дзюдо."),
+    "online": pgettext_lazy("KidsMap section share image", "Ребёнок занимается с репетитором онлайн из дома."),
+    "support": pgettext_lazy(
+        "KidsMap section share image", "Ребёнок рассматривает карточки со специалистом, рядом сидит мама.",
+    ),
 }
 
 SITE_SHARE_ROUTES = frozenset({
@@ -116,18 +77,27 @@ def share_language(request):
     return (getattr(request, 'LANGUAGE_CODE', '') or 'az').split('-', 1)[0]
 
 
+def _cover_alt(message, language):
+    with override(language if language in ('az', 'ru', 'en') else 'az'):
+        return str(message)
+
+
+def site_cover_alt(language):
+    return _cover_alt(SITE_COVER_ALT, language)
+
+
 def build_event_share_image(request):
     language = share_language(request)
-    if language not in EVENT_COVER_ALT:
+    if language not in ('az', 'ru', 'en'):
         language = 'az'
-    return build_webp_share_image(request, f'img/events/share-{language}', EVENT_COVER_ALT[language])
+    return build_webp_share_image(request, f'img/events/share-{language}', _cover_alt(EVENT_COVER_ALT, language))
 
 
 def build_editorial_share_image(request, match, guide_image):
     route = getattr(match, 'url_name', '')
     language = share_language(request)
     if route in SITE_SHARE_ROUTES:
-        return build_webp_share_image(request, SITE_COVER, SITE_COVER_ALT.get(language, SITE_COVER_ALT['az']))
+        return build_webp_share_image(request, SITE_COVER, site_cover_alt(language))
     if route == 'event_suggest':
         return build_event_share_image(request)
     if route == 'parent_guide' and guide_image:
@@ -144,5 +114,5 @@ def build_editorial_share_image(request, match, guide_image):
         topic = SECTION_TOPICS.get(route)
     if not topic:
         return {}
-    alt = TOPIC_COVER_ALT[topic]
-    return build_webp_share_image(request, f'img/share/{topic}', alt.get(language, alt['az']))
+    alt = _cover_alt(TOPIC_COVER_ALT[topic], language)
+    return build_webp_share_image(request, f'img/share/{topic}', alt)
