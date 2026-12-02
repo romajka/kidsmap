@@ -72,8 +72,6 @@
 @media (max-width: 760px) {
   /* Search already exists in the hero: avoid a second mobile search surface. */
   .page-place_list .hero.catalog-faq-hero {
-    padding: 16px !important;
-    margin-bottom: 12px !important;
     gap: 0 !important;
   }
 
@@ -82,17 +80,9 @@
     display: none !important;
   }
 
-  .page-place_list .hero.catalog-faq-hero h1 {
-    margin-bottom: 14px !important;
-  }
-
   .page-place_list .catalog-layout {
     margin-top: 12px !important;
     gap: 12px !important;
-  }
-
-  .page-place_list .catalog-layout .results-toolbar {
-    margin-bottom: 0 !important;
   }
 
   /* Preserve contain-fit images: posters must keep all their original text. */

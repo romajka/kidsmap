@@ -190,11 +190,6 @@
   transform: scale(1.08);
 }
 
-:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn.active {
-  background: #f3f9f2;
-  box-shadow: 0 4px 12px rgba(31, 138, 76, 0.15);
-}
-
 :is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn .like-count {
   display: none;
 }

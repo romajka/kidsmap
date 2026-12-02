@@ -80,7 +80,6 @@
 
   .page-place_list .card-go-btn {
     min-height: 46px;
-    border-radius: var(--radius-lg, 16px);
   }
 
   .page-place_list .card-contact-toggle {
@@ -94,8 +93,6 @@
 .page-place_list .grid:not(.results-list-mode) .card {
   /* Keep the cover image flush with the card edge, like the homepage cards. */
   padding: 0 !important;
-  border: 1px solid #dbe8df !important;
-  box-shadow: 0 4px 20px rgba(18, 53, 35, 0.03) !important;
   display: flex !important;
   flex-direction: column !important;
   align-self: stretch !important;
@@ -112,7 +109,6 @@
 }
 
 .page-place_list .grid:not(.results-list-mode) .card h3 a {
-  color: #193126 !important;
   font-weight: 800 !important;
 }
 
@@ -143,8 +139,6 @@
 
 .page-place_list .grid:not(.results-list-mode) .card-meta-chip {
   min-height: 28px !important;
-  border: 1px solid #dbe8df !important;
-  background: #f6fbf8 !important;
   box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -197,15 +191,7 @@
 }
 
 .page-place_list .grid:not(.results-list-mode) .card {
-  border-radius: var(--radius-lg, 16px) !important;
-  border: 1px solid #e0e9e3 !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
   overflow: hidden !important;
-}
-
-.page-place_list .grid:not(.results-list-mode) .card:hover {
-  box-shadow: 0 16px 32px -4px rgba(31, 41, 51, 0.08), 0 4px 12px rgba(0, 0, 0, 0.03) !important;
-  border-color: #cad7ce !important;
 }
 
 .page-place_list .grid:not(.results-list-mode) .card-media {
@@ -223,46 +209,18 @@
 }
 
 .page-place_list .card.place-card .card-category-overlay {
-  top: 10px !important;
-  left: 10px !important;
-  padding: 4px 10px !important;
-  border-radius: var(--radius-xl, 24px) !important;
   backdrop-filter: blur(12px) !important;
-  font-size: 11px !important;
-  font-weight: 750 !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
-  border: 1px solid rgba(255, 255, 255, 0.35) !important;
 }
 
 .page-place_list .card.place-card .like-btn {
   position: absolute !important;
   top: 10px !important;
   right: 10px !important;
-  width: 34px !important;
-  height: 34px !important;
-  border-radius: 50% !important;
-  background: rgba(255, 255, 255, 0.92) !important;
   backdrop-filter: blur(8px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.8) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-  display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   cursor: pointer !important;
-  color: #64776a !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
   z-index: 5 !important;
-}
-
-.page-place_list .card.place-card .like-btn:hover {
-  transform: scale(1.12) !important;
-  color: #ef4444 !important;
-  background: var(--km-color-surface) !important;
-}
-
-.page-place_list .card.place-card .like-btn.active {
-  color: #ef4444 !important;
-  background: var(--km-color-surface) !important;
 }
 
 .page-place_list .card.place-card .like-btn.active .like-svg-icon {

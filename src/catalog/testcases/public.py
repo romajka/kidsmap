@@ -1660,6 +1660,17 @@ class TestPublicPagesSmoke(TestCase):
                             if mode == "list":
                                 self.assertLessEqual(gzip, 60_000)
 
+                    with self.subTest(language=language, catalog="filled"), override(language):
+                        response = self.client.get(reverse("place_list"))
+                        self.assertContains(response, 'class="card place-card')
+                        raw, gzip, brotli = initial_stylesheet_sizes(
+                            response.content.decode(response.charset), manifest_root,
+                        )
+                        self.assertGreater(raw, 0)
+                        self.assertLessEqual(raw, 300_000)
+                        self.assertLessEqual(gzip, 60_000)
+                        self.assertLessEqual(brotli, 60_000)
+
                     with self.subTest(language=language, catalog="empty"), override(language):
                         response = self.client.get(reverse("place_list"), {"q": "empty-css-budget-fixture"})
                         self.assertContains(response, "data-catalog-card-styles")

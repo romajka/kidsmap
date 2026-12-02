@@ -36,7 +36,6 @@ html body .place-card .card-media:not(#kc-a):not(#kc-b) {
   position: relative !important;
   flex: 0 0 auto !important;
   height: auto !important;
-  aspect-ratio: 4 / 3 !important;
   margin: 0 !important;
   overflow: hidden !important;
   border-radius: 0 !important;
@@ -96,7 +95,6 @@ html body .place-card .image-placeholder:not(#kc-a):not(#kc-b) {
   align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
-  background: transparent !important;
 }
 
 html body .place-card .image-placeholder-icon:not(#kc-a) svg {
@@ -108,7 +106,6 @@ html body .place-card .image-placeholder-icon:not(#kc-a) svg {
 
 /* Category: small frosted chip, coloured icon only */
 html body .place-card .card-category-overlay:not(#kc-a):not(#kc-b) {
-  position: absolute !important;
   z-index: 3 !important;
   top: 10px !important;
   left: 10px !important;
@@ -116,7 +113,6 @@ html body .place-card .card-category-overlay:not(#kc-a):not(#kc-b) {
   display: inline-flex !important;
   align-items: center !important;
   gap: 5px !important;
-  max-width: calc(100% - 70px) !important;
   height: 26px !important;
   margin: 0 !important;
   padding: 0 9px 0 6px !important;
@@ -153,15 +149,11 @@ html body .place-card .card-category-overlay:not(#kc-a) .category-icon :is(svg, 
 }
 
 html body .place-card .card-category-overlay:not(#kc-a) .category-name {
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
   color: var(--kc-ink) !important;
 }
 
 /* Heart: smaller frosted circle, springy */
 html body .place-card .like-form:not(#kc-a):not(#kc-b) {
-  position: absolute !important;
   z-index: 3 !important;
   top: 8px !important;
   right: 8px !important;
@@ -226,7 +218,6 @@ html body .place-card .card-body > *:not(#kc-a):not(#kc-b) {
 }
 
 html body .place-card .card-title:not(#kc-a):not(#kc-b) {
-  min-height: 0 !important;
   font-size: 17px !important;
   font-weight: 850 !important;
   letter-spacing: -0.01em !important;
@@ -322,7 +313,6 @@ html body .place-card .km-loc-badge__icon:not(#kc-a) {
 }
 
 html body .place-card .card-description:not(#kc-a):not(#kc-b) {
-  min-height: 0 !important;
   color: #4b5e52 !important;
 }
 
@@ -383,21 +373,12 @@ html body .place-card .card-map-missing:not(#kc-a):not(#kc-b) {
 
 html body .place-card .card-bottom-row:not(#kc-a):not(#kc-b) {
   display: flex !important;
-  align-items: stretch !important;
-  gap: 8px !important;
 }
 
 html body .place-card .card-go-btn:not(#kc-a):not(#kc-b) {
   flex: 1 1 auto !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 4px !important;
-  height: 44px !important;
   min-height: 0 !important;
-  padding: 0 16px !important;
   border: 0 !important;
-  border-radius: 14px !important;
   background: linear-gradient(180deg, #1f8f4c, var(--kc-green)) !important;
   color: var(--km-color-surface) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 14px -8px rgba(22, 122, 63, 0.7) !important;
@@ -541,10 +522,6 @@ html body .place-card .card-description:not(#kc-a):not(#kc-b) {
 html body .place-card .card-rating-row:not(#kc-a):not(#kc-b) {
   margin-top: auto !important;
   padding-top: 2px !important;
-}
-
-html body .place-card .card-action-stack:not(#kc-a):not(#kc-b) {
-  margin-top: 0 !important;
 }
 
 /* Placeholder: soft tile with the category icon, crisp caption (no glow) */

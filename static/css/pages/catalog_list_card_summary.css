@@ -2,29 +2,19 @@
 
 .page-place_list .grid:not(.results-list-mode) .place-card .card-title {
   height: auto !important;
-  min-height: 0 !important;
   max-height: 2.7em;
-  font-size: 18px !important;
-  line-height: 1.35 !important;
 }
 
 .page-place_list .grid:not(.results-list-mode) .place-card .card-tags-row {
   height: auto !important;
-  min-height: 26px !important;
-  flex-wrap: wrap !important;
   overflow: visible !important;
-  gap: 6px 10px !important;
 }
 
 .page-place_list .grid:not(.results-list-mode) .place-card .card-meta-chip {
-  height: auto !important;
   min-height: 26px !important;
-  line-height: 1.45 !important;
-  padding: 3px 8px !important;
 }
 
 .page-place_list .grid:not(.results-list-mode) .place-card .card-meta-chip--age {
-  background: var(--tint-turf-100) !important;
   border-color: transparent !important;
   font-size: 13px !important;
   font-weight: 750 !important;
@@ -32,25 +22,12 @@
 
 .page-place_list .grid:not(.results-list-mode) .place-card .card-meta-chip--type {
   padding-inline: 0 !important;
-  background: transparent !important;
   border-color: transparent !important;
-  color: var(--muted) !important;
   font-weight: 500 !important;
 }
 
 .page-place_list .grid:not(.results-list-mode) .place-card .card-location {
-  display: flex !important;
-  align-items: flex-start;
-  gap: 6px;
   height: auto !important;
-  min-height: 20px !important;
-  color: var(--ink) !important;
   white-space: normal !important;
-  font-weight: 600;
   line-height: 1.5;
-}
-
-.page-place_list .card.place-card .like-btn {
-  width: 44px !important;
-  height: 44px !important;
 }
