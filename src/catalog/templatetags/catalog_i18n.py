@@ -68,6 +68,13 @@ def place_editor_feedback_config(default_language="az"):
     return json_script(editor_feedback_copy(default_language), "km-place-editor-feedback")
 
 
+@register.filter
+def with_owner_workflow(copy):
+    from catalog.services.permanent_place_wizard import owner_workflow_copy
+
+    return {**copy, "owner_workflow": owner_workflow_copy()}
+
+
 @register.simple_tag
 def localized_content(obj, field):
     from catalog.services.localized_content import localized_content as display

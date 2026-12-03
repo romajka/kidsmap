@@ -1,6 +1,6 @@
 """Presentation for the permanent-place form; shared by create and edit."""
 
-from django.utils.translation import override, pgettext
+from django.utils.translation import get_language, override, pgettext
 
 from catalog.services.permanent_place_rules import place_editor_language
 
@@ -295,6 +295,54 @@ def ui_copy():
             draft_saved_toast=pgettext("permanent place editor", "Черновик успешно сохранён"),
         )
 
+
+
+def owner_workflow_copy():
+    # These surfaces originally had distinct fallbacks in the browser.
+    language = get_language() or "az"
+    codes = ("az", "ru", "en")
+    base_language = language[:2]
+    with override(base_language if base_language in codes else "az"):
+        messages = {
+            "saved_in_drafts": pgettext("Owner place workflow", "Сохранено в черновиках"),
+            "price_free": pgettext("Owner place workflow", "Бесплатно"),
+            "price_events": pgettext("Owner place workflow", "Цена зависит от мероприятия"),
+            "price_free_entry": pgettext("Owner place workflow", "Бесплатный вход + платные услуги"),
+            "checking": pgettext("Owner place workflow", "Проверяем изменения…"),
+            "correct_fields": pgettext("Owner place workflow", "Исправьте отмеченные поля"),
+            "optional": pgettext("Owner place workflow", "Необязательно"),
+            "ready": pgettext("Owner place workflow", "Можно отправлять на проверку"),
+            "completed": pgettext("Owner place workflow", "Заполнено"),
+            "remaining": pgettext("Owner place workflow", "Осталось"),
+            "complete": pgettext("Owner place workflow", "Готово"),
+            "photo_processing": pgettext(
+                "Owner place workflow",
+                "Проверьте фотографии: завершите обработку или удалите фото с ошибкой.",
+            ),
+            "check_failed": pgettext(
+                "Owner place workflow",
+                "Не удалось проверить заполнение. Попробуем снова после изменения.",
+            ),
+            "leave_title": pgettext("Owner place workflow", "Сохранить изменения перед выходом?"),
+            "leave_message": pgettext(
+                "Owner place workflow",
+                "Сохраним текст и фотографии в ваших черновиках. Место не будет отправлено на проверку.",
+            ),
+            "leave_stay": pgettext("Owner place workflow", "Продолжить заполнение"),
+            "leave_save": pgettext("Owner place workflow", "Сохранить и выйти"),
+            "leave_discard": pgettext("Owner place workflow", "Выйти без новых изменений"),
+        }
+    with override(base_language if base_language in codes else "ru"):
+        messages.update({
+            "search": pgettext("Owner place select", "Поиск..."),
+            "no_options": pgettext("Owner place select", "Ничего не найдено"),
+        })
+    with override(language if language in codes else "ru"):
+        messages.update({
+            "age_from": pgettext("Owner place age", "от %(from)s лет"),
+            "age_range": pgettext("Owner place age", "%(from)s–%(to)s лет"),
+        })
+    return messages
 
 
 def build_steps(form):

@@ -1,11 +1,11 @@
-{% load i18n static %}{% get_current_language as CURRENT_LANGUAGE %}
+{% load i18n static catalog_i18n %}{% get_current_language as CURRENT_LANGUAGE %}
 {% with ui=form.wizard_copy readiness=form.submission_readiness rules=form.publication_rules %}
 {{ form.editor_error_targets|json_script:'km-editor-error-targets' }}
 {{ form.editor_errors|json_script:'km-editor-errors' }}
 <div class="pw pc" data-permanent-place-root data-place-mode="continuous">
   {% include "admin/catalog/includes/km_icon_sprite.html" %}
   <header class="pw-header pc-header"><a href="{% url 'owner_places_dashboard' %}">← {{ ui.places }}</a><p class="pw-eyebrow">KidsMap · {{ ui.title }}</p><h1>{% if place %}{{ place.name_i18n }}{% else %}{{ ui.title }}{% endif %}</h1><p>{{ ui.intro }}</p></header>
-  {{ rules|json_script:'pw-rules' }}{{ readiness|json_script:'pc-readiness' }}{{ form.server_draft_fields|json_script:'pc-draft-fields' }}{{ ui|json_script:'pw-copy' }}{{ form.offering_choices|json_script:'pc-offering-choices' }}{{ form.saved_gallery_preview|json_script:'pc-gallery-preview' }}
+  {{ rules|json_script:'pw-rules' }}{{ readiness|json_script:'pc-readiness' }}{{ form.server_draft_fields|json_script:'pc-draft-fields' }}{{ ui|with_owner_workflow|json_script:'pw-copy' }}{{ form.offering_choices|json_script:'pc-offering-choices' }}{{ form.saved_gallery_preview|json_script:'pc-gallery-preview' }}
   {{ form.pricing_editor_contract|json_script:'km-pricing-editor-contract' }}
   {% if place and place.is_public %}<div class="pc-live" data-place-live><strong>{{ ui.live_version }}</strong><p>{{ place.name_i18n }}{% if place.description_i18n %} · {{ place.description_i18n|truncatechars:120 }}{% endif %}</p><p>{{ ui.candidate_help }}</p></div>{% endif %}
   <div class="pc-candidate" data-place-candidate><strong>{% if place %}{{ ui.candidate_version }}{% else %}{{ ui.state_new }}{% endif %}</strong><span data-pc-lifecycle>{% if place_revision.status == 'pending' %}{{ ui.state_pending }}{% elif place_revision.status == 'rejected' or place.status == 'needs_changes' %}{{ ui.state_changes }}{% elif place_revision.status == 'declined' or place.status == 'rejected' %}{{ ui.state_rejected }}{% elif place_revision.status == 'draft' or place.status == 'draft' %}{{ ui.state_draft }}{% elif place.is_public %}{{ ui.state_published }}{% elif place.status == 'pending' %}{{ ui.state_pending }}{% endif %}</span></div>

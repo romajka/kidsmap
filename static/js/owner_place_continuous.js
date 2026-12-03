@@ -5,8 +5,7 @@
   if (!form) return;
   const ui = JSON.parse(document.getElementById('pw-copy').textContent);
   let readiness = JSON.parse(document.getElementById('pc-readiness').textContent);
-  const language = (document.documentElement.lang || 'az').slice(0, 2);
-  const text = (ru, az, en) => ({ru, az, en}[language] || az);
+  const workflow = ui.owner_workflow || {};
   const mascotController = window.KidsMapOwnerMappy?.mount(root.querySelector('[data-pc-mappy]'));
   const setText = (node, value) => { if (node && node.textContent !== value) node.textContent = value; };
   root.classList.add('pc-enhanced');
@@ -242,7 +241,7 @@
         }
         restoreFailed=false;
         if(photoDirty){dirty=true;schedule();}
-        setStatus(dirty ? ui.unsaved : `${text('Сохранено в черновиках', 'Qaralamalarda saxlanıldı', 'Saved in drafts')}${timeStr ? ' · ' + timeStr : ''}`, dirty ? 'dirty' : 'saved'); localStore(); scheduleReadiness();
+        setStatus(dirty ? ui.unsaved : `${workflow.saved_in_drafts}${timeStr ? ' · ' + timeStr : ''}`, dirty ? 'dirty' : 'saved'); localStore(); scheduleReadiness();
       } else if (local && !userInteracted) {
         draftId = null; draftVersion = 0; form.elements.namedItem('server_draft_id').value = '';
         apply(local); dirty = true; localStore(); schedule(); setStatus(ui.browser_saved, 'browser');
@@ -291,7 +290,7 @@
         succeeded = true; localStore();
         if (targetId === null) { const url = new URL(location.href); url.searchParams.set('draft_id', draftId); history.replaceState(null, '', url); }
         const saveTime = formatTime(result.saved_at);
-        setStatus(dirty ? ui.unsaved : `${text('Сохранено в черновиках', 'Qaralamalarda saxlanıldı', 'Saved in drafts')}${saveTime ? ' · ' + saveTime : ''}${photoDirty ? ' · ' + ui.upload_pending : ''}`, dirty || photoDirty ? 'dirty' : 'saved');
+        setStatus(dirty ? ui.unsaved : `${workflow.saved_in_drafts}${saveTime ? ' · ' + saveTime : ''}${photoDirty ? ' · ' + ui.upload_pending : ''}`, dirty || photoDirty ? 'dirty' : 'saved');
         return true;
       } catch (error) { lastSaveError=error;if(error?.status&&error.status<500)pendingText=null;if (error?.status === 409 || error?.conflict) halted = true; localStore(); setStatus(halted ? ui.server_conflict : ui.save_failed, halted ? 'conflict' : 'error'); return false; }
       finally { saving = false; if (succeeded && dirty && !halted && !submitting) schedule(); }
@@ -373,9 +372,9 @@
     const count = directCount + groupPlans;
     const mode = form.elements.namedItem('price_mode')?.value || 'tariffs';
     const modeLabel = {
-      free: text('Бесплатно','Pulsuz','Free'),
-      events: text('Цена зависит от мероприятия','Qiymət tədbirdən asılıdır','Price depends on the event'),
-      free_entry_paid_services: text('Бесплатный вход + платные услуги','Pulsuz giriş + ödənişli xidmətlər','Free entry + paid services'),
+      free: workflow.price_free,
+      events: workflow.price_events,
+      free_entry_paid_services: workflow.price_free_entry,
     }[mode];
     setText(root.querySelector('[data-pc-preview-price]'), modeLabel || (count ? counted(count, 'plan_count') : ui.empty));
   }
@@ -518,7 +517,7 @@
       const count = group.required_count ? `${group.completed_count}/${group.required_count}` : '—';
       for (const node of [badge,tag]) if (node) {
         node.dataset.status = state; node.dataset.tag = state; node.textContent = count;
-        node.title = readinessPending ? text('Проверяем изменения…','Dəyişikliklər yoxlanılır…','Checking changes…') : group.error_count ? text('Исправьте отмеченные поля','İşarələnmiş sahələri düzəldin','Check the highlighted fields') : group.required_count ? count : text('Необязательно','İstəyə görə','Optional');
+        node.title = readinessPending ? workflow.checking : group.error_count ? workflow.correct_fields : group.required_count ? count : workflow.optional;
         node.setAttribute('aria-label',node.title);
       }
     });
@@ -531,7 +530,7 @@
     const count = form.querySelector('[data-pc-ready-count]'); if (count) count.textContent = String(done);
     const required = form.querySelector('[data-pc-required-count]'); if (required) required.textContent = String(total);
     const summary = root.querySelector('[data-pc-progress-summary]');
-    const message = readinessPending ? text('Проверяем изменения…','Dəyişikliklər yoxlanılır…','Checking changes…') : readiness.is_ready ? text('Можно отправлять на проверку','Yoxlamaya göndərə bilərsiniz','Ready to send for review') : readiness.error_count ? text('Исправьте отмеченные поля','İşarələnmiş sahələri düzəldin','Check the highlighted fields') : `${text('Заполнено','Doldurulub','Completed')} ${done}/${total} · ${text('Осталось','Qalıb','Remaining')} ${Math.max(0,total-done)}`;
+    const message = readinessPending ? workflow.checking : readiness.is_ready ? workflow.ready : readiness.error_count ? workflow.correct_fields : `${workflow.completed} ${done}/${total} · ${workflow.remaining} ${Math.max(0,total-done)}`;
     if (summary) summary.textContent = message;
     const mascot = root.querySelector('[data-pc-mappy]');
     if (mascotController) mascotController.update(readiness, readinessPending);
@@ -548,7 +547,7 @@
     }
     const list=form.querySelector('[data-pc-requirements-list]');
     const signature = JSON.stringify(readiness.items.map(item => [item.code,item.field,item.label,item.complete,item.message]));
-    if(list && signature !== requirementsSignature){requirementsSignature=signature;list.replaceChildren();readiness.items.forEach(item=>{const row=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=item.label;button.addEventListener('click',()=>goTo(fieldTarget(item.field)));row.append(button,document.createTextNode(' — '+(item.complete?text('Готово','Hazırdır','Ready'):item.message)));row.dataset.complete=String(item.complete);list.append(row);});}
+    if(list && signature !== requirementsSignature){requirementsSignature=signature;list.replaceChildren();readiness.items.forEach(item=>{const row=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=item.label;button.addEventListener('click',()=>goTo(fieldTarget(item.field)));row.append(button,document.createTextNode(' — '+(item.complete?workflow.complete:item.message)));row.dataset.complete=String(item.complete);list.append(row);});}
   }
   function setReadiness(result) {
     if (!result || !Array.isArray(result.items) || !Array.isArray(result.sections)) return;
@@ -563,7 +562,7 @@
       if (revision !== readinessRevision) return;
       if (photoEditor?.blocking?.()) {
         const label = root.querySelector('[data-pc-progress-summary]');
-        if (label) label.textContent = text('Проверьте фотографии: завершите обработку или удалите фото с ошибкой.','Şəkilləri yoxlayın: emalın bitməsini gözləyin və ya xətalı şəkli silin.','Check the photos: finish processing or remove the failed photo.');
+        if (label) label.textContent = workflow.photo_processing;
         return;
       }
       const body=new FormData(form);body.set('_km_check_required','1');
@@ -581,7 +580,7 @@
       const result=await response.json();if(revision!==readinessRevision)return;
       if(result.readiness)setReadiness(result.readiness);
       if(result.errors&&typeof result.errors==='object'&&!Array.isArray(result.errors))form.dispatchEvent(new CustomEvent('km:server-validation',{detail:{errors:result.errors,error_targets:result.error_targets||{},values}}));
-    } catch(error) {if(error.name==='AbortError'||revision!==readinessRevision)return;const label=root.querySelector('[data-pc-progress-summary]');if(label)label.textContent=text('Не удалось проверить заполнение. Попробуем снова после изменения.','Doldurulmanı yoxlamaq alınmadı. Dəyişiklikdən sonra yenidən yoxlayacağıq.','Could not check completion. We will retry after your next change.');}
+    } catch(error) {if(error.name==='AbortError'||revision!==readinessRevision)return;const label=root.querySelector('[data-pc-progress-summary]');if(label)label.textContent=workflow.check_failed;}
   }
   function scheduleReadiness() {
     readinessRevision++;readinessPending=true;clearTimeout(readinessTimer);
@@ -599,7 +598,7 @@
       const sectionEl = document.getElementById(id);
       const title = sectionEl?.querySelector('h2')?.textContent || '';
       const progressText = root.querySelector('[data-pc-progress-text]');
-      if (progressText) progressText.textContent = `${ui.step || 'Шаг'} ${stepNum} ${ui.of || 'из'} 4 · ${title}`;
+      if (progressText) progressText.textContent = `${ui.step} ${stepNum} ${ui.of} 4 · ${title}`;
     }
     if (focus) {
       isNavigatingStep = true;
@@ -758,20 +757,16 @@
     if(!window.kmModal?.unsavedChanges)return;
     event.preventDefault();
     window.kmModal.unsavedChanges({
-      title:text('Сохранить изменения перед выходом?','Çıxmazdan əvvəl dəyişikliklər saxlanılsın?','Save changes before leaving?'),
-      message:text('Сохраним текст и фотографии в ваших черновиках. Место не будет отправлено на проверку.','Mətn və şəkillər qaralamalarda saxlanılacaq. Məkan yoxlamaya göndərilməyəcək.','Save text and photos in your drafts. This will not send the place for review.'),
-      stayText:text('Продолжить заполнение','Doldurmağa davam et','Keep editing'),
-      saveText:text('Сохранить и выйти','Saxla və çıx','Save and leave'),
-      discardText:text('Выйти без новых изменений','Yeni dəyişikliklərsiz çıx','Leave without new changes'),
+      title:workflow.leave_title,
+      message:workflow.leave_message,
+      stayText:workflow.leave_stay,
+      saveText:workflow.leave_save,
+      discardText:workflow.leave_discard,
       onSaveAndExit:async()=>{if(await manualSave()){submitting=true;location.assign(url.href);}},
       onExitWithoutSaving:()=>{clearTimeout(timer);submitting=true;location.assign(url.href);}
     });
   });
   function initKidsMapCustomSelects(root) {
-    const lang = (document.documentElement.lang || 'ru').slice(0, 2);
-    const searchPlaceholder = lang === 'az' ? 'Axtarış...' : lang === 'en' ? 'Search...' : 'Поиск...';
-    const noResultsText = lang === 'az' ? 'Nəticə tapılmadı' : lang === 'en' ? 'No results found' : 'Ничего не найдено';
-
     function enhance(select) {
       if (!select || select.dataset.kmEnhanced === '1') return;
       select.dataset.kmEnhanced = '1';
@@ -808,16 +803,17 @@
       searchBox.className = 'km-custom-select__search-box';
       searchBox.innerHTML = `
         <svg class="km-custom-select__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input type="text" class="km-custom-select__search-input" placeholder="${searchPlaceholder}" autocomplete="off" spellcheck="false">
+        <input type="text" class="km-custom-select__search-input" autocomplete="off" spellcheck="false">
       `;
       const searchInput = searchBox.querySelector('input');
+      searchInput.placeholder = workflow.search || '';
 
       const list = document.createElement('div');
       list.className = 'km-custom-select__list';
 
       const emptyMsg = document.createElement('div');
       emptyMsg.className = 'km-custom-select__no-results';
-      emptyMsg.textContent = noResultsText;
+      emptyMsg.textContent = workflow.no_options || '';
       emptyMsg.hidden = true;
 
       menu.appendChild(searchBox);
@@ -1055,11 +1051,6 @@
     const openAgeCheckbox = ageRoot.querySelector('[data-pc-open-age]');
     const openAgeHidden = rootForm.elements.namedItem('age_open_ended');
 
-    const lang = document.documentElement.lang || 'ru';
-    const yearsUnit = lang === 'az' ? 'yaş' : lang === 'en' ? 'years' : 'лет';
-    const fromPrefix = lang === 'az' ? '' : lang === 'en' ? 'from ' : 'от ';
-    const fromSuffix = lang === 'az' ? ' yaşdan' : '';
-
     let lastExplicitTo = 18;
 
     function clamp(val, fallback) {
@@ -1077,9 +1068,7 @@
       if (isOpen) {
         ageRoot.classList.add('is-open-ended');
         if (caption) {
-          caption.textContent = lang === 'az'
-            ? `${a}+${fromSuffix}`
-            : `${fromPrefix}${a} ${yearsUnit}`;
+          caption.textContent = workflow.age_from?.replace('%(from)s', a) || String(a);
         }
         const fromPct = max > min ? ((a - min) / (max - min)) * 100 : 0;
         ageRoot.style.setProperty('--from-pct', `${fromPct}%`);
@@ -1087,7 +1076,7 @@
       } else {
         ageRoot.classList.remove('is-open-ended');
         if (caption) {
-          caption.textContent = `${a}–${b} ${yearsUnit}`;
+          caption.textContent = workflow.age_range?.replace('%(from)s', a).replace('%(to)s', b) || `${a}–${b}`;
         }
         const fromPct = max > min ? ((a - min) / (max - min)) * 100 : 0;
         const toPct = max > min ? ((b - min) / (max - min)) * 100 : 100;
