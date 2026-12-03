@@ -24,7 +24,7 @@ html body .place-card .card-body:not(#kc-a):not(#kc-b) {
 }
 html body .place-card .card-body > .catalog-card-info:not(#kc-a) { display: flex !important; flex-direction: column !important; gap: 8px !important; flex: 1 1 auto !important; }
 html body .place-card .card-title:not(#kc-a):not(#kc-b) {
-  display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important; overflow: hidden !important;
+  display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: var(--card-price-line-clamp, 2) !important; overflow: hidden !important;
   min-height: 2.5em !important; margin: 0 !important; line-height: 1.25 !important;
 }
 html body .place-card .card-title a:not(#kc-a) { color: var(--pc-ink) !important; }
@@ -152,6 +152,17 @@ html body .place-card :is(.card-go-btn, .card-contact-toggle):not(#kc-a):not(#kc
   position: relative !important; overflow: hidden !important; isolation: isolate;
   transition: transform .18s cubic-bezier(.2, .8, .2, 1), background-color .2s ease, color .2s ease, box-shadow .25s ease !important;
 }
+.card-admission-note {
+  display: block;
+  margin-block-start: 3px;
+  color: var(--muted);
+  font: 600 .8125rem/1.35 var(--font-body);
+  overflow-wrap: anywhere;
+}
+html body .place-card .card-bottom-row > .card-stub-price:has(.card-admission-note):not(#kc-a):not(#kc-b):not(#kc-r) {
+  --card-price-line-clamp: none;
+}
+
 /* keyboard */
 html body .place-card :is(.card-go-btn, .card-contact-toggle, .like-btn, .card-title a):focus-visible { outline: 3px solid #9fd3a8 !important; outline-offset: 3px !important; }
 

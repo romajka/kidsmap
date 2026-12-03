@@ -58,6 +58,15 @@ class FilteredTariffPresentationTests(TestCase):
         self.assertEqual(data["prices"]["min_price"], Decimal("50"))
         self.assertEqual([row["id"] for row in data["matched_offers"][0]["groups"][0]["prices"]], [right.pk])
 
+    def test_free_entry_and_activity_price_are_shown_separately(self):
+        self.plan("25", 4, 12)
+        self.plan("80", 4, 12)
+        Place.objects.filter(pk=self.place.pk).update(price_mode=Place.PRICE_MODE_FREE_ENTRY)
+
+        data = self.presentation(price_to="25")
+        self.assertEqual(data["prices"]["label"], "25 ₼")
+        self.assertEqual(data["prices"]["admission_label"], "Free admission")
+
     def test_age_only_keeps_matching_foreign_currency(self):
         self.plan("5", 4, 6)
         self.plan("99", 10, 12, currency="USD")

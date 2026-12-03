@@ -1399,9 +1399,8 @@
 .events-calendar-header [data-events-month]:focus-visible,.events-calendar-day:focus-visible { outline:2px solid var(--brand-spruce,#136f38); outline-offset:2px; }
 
 
-/* ═══ Compact hub (2026-11-24): dates, view and filters in one line ═══
-   Desktop: date chips, view switch and filters share one row.
-   Phone: dates scroll in their own row. View and filters wrap when needed. */
+/* Dates, view and filters share a row on desktop. On phones the date chips
+   wrap so every shortcut, including the active date, stays visible. */
 .events-hub {
   position: relative;
   display: grid;
@@ -1465,12 +1464,13 @@
   }
   .events-hub .events-quick-chips {
     flex: 0 0 100%;
+    flex-wrap: wrap;
+    overflow: visible;
     margin: 0;
     padding: 4px;
-    scroll-padding-inline: 4px;
   }
-  .events-hub .events-chip { min-height: 40px; padding: 6px 12px; flex-wrap: nowrap; white-space: nowrap; }
-  .events-hub .events-chip > span:nth-child(2) { flex: none; }
+  .events-hub .events-chip { min-height: 40px; max-width: 100%; padding: 6px 10px; white-space: normal; }
+  .events-hub .events-chip > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
   .events-hub .events-chip-icon { display: none; }   /* the words are enough on a phone */
   .events-hub .events-mode { flex: 1 1 auto; min-width: 0; align-self: stretch; }
   .events-hub .events-mode-btn { flex: 1 1 auto; min-height: 44px; padding: 5px 8px; white-space: normal; }

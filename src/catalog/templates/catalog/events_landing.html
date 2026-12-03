@@ -6,7 +6,7 @@
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block structured_data %}{% if events_breadcrumbs_json %}<script type="application/ld+json">{{ events_breadcrumbs_json|safe }}</script>{% endif %}{% for schema in afisha_schemas %}<script type="application/ld+json">{{ schema|safe }}</script>{% endfor %}{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/events_landing.css' %}?v=20261130_filter_layout"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_calendar_status"><link rel="stylesheet" href="{% static 'css/pages/afisha-collections.css' %}?v=20261125_collections">{% include "pages/includes/editorial_styles.html" %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/events_landing.css' %}?v=20261130_date_chips"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_results_first"><link rel="stylesheet" href="{% static 'css/pages/afisha-collections.css' %}?v=20261125_collections">{% include "pages/includes/editorial_styles.html" %}
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 {% block content %}
@@ -28,7 +28,6 @@
       <span class="km-afisha-eyebrow"><span class="material-symbols-rounded" aria-hidden="true">celebration</span>{% if language == 'az' %}Uşaqlar üçün afişa{% elif language == 'en' %}Kids’ events{% else %}Афиша для детей{% endif %}</span>
       <h1>{{ events_heading }}</h1>
       <p>{{ events_intro }}</p>
-      <a class="km-afisha-hero__add" href="{% url 'event_suggest' %}" data-event-suggest><span class="material-symbols-rounded" aria-hidden="true">add_circle</span><span>{% if language == 'az' %}Tədbir əlavə et{% elif language == 'en' %}Add your event{% else %}Добавить мероприятие{% endif %}</span></a>
     </div>
     {% if collection_stats %}
     <ul class="km-afisha-stats" aria-label="{{ collection_label }}">
@@ -44,16 +43,6 @@
     {% endif %}
   </header>
   {% endwith %}
-  {% if afisha_answer %}
-  <section class="km-afisha-answer" aria-label="{% if language == 'az' %}Qısa xülasə{% elif language == 'en' %}In short{% else %}Коротко{% endif %}">
-    <span class="km-afisha-answer__icon" aria-hidden="true"><span class="material-symbols-rounded">tips_and_updates</span></span>
-    <div>
-      <p class="km-afisha-answer__text">{{ afisha_answer }}</p>
-      {% for pick in afisha_picks %}<p class="km-afisha-answer__text"><a href="{{ pick.url }}">{{ pick.name }}</a> · {{ pick.details }}</p>{% endfor %}
-      {% if afisha_updated %}<span class="km-afisha-answer__meta"><span class="km-afisha-answer__pulse" aria-hidden="true"></span>{% if language == 'az' %}Məlumatların son yenilənməsi{% elif language == 'en' %}Listings last edited{% else %}Последнее изменение карточек{% endif %} · {{ afisha_updated }}</span>{% endif %}
-    </div>
-  </section>
-  {% endif %}
   <div class="events-hub">
     <div class="events-hub-top">
       <div class="events-quick-chips" role="navigation" aria-label="{% if language == 'az' %}Tarix üzrə sürətli filtrlər{% elif language == 'en' %}Quick date filters{% else %}Быстрый выбор даты{% endif %}">
@@ -250,9 +239,20 @@
       </div>
     </section>
 
-    {% include 'catalog/includes/event_suggest_cta.html' with variant='banner' %}
     {% catalog_pagination page_obj query=query_without_page anchor="events-feed" first_page="unfiltered" %}
   {% endif %}
+
+  {% if afisha_answer %}
+  <section class="km-afisha-answer" aria-label="{% if language == 'az' %}Qısa xülasə{% elif language == 'en' %}In short{% else %}Коротко{% endif %}">
+    <span class="km-afisha-answer__icon" aria-hidden="true"><span class="material-symbols-rounded">tips_and_updates</span></span>
+    <div>
+      <p class="km-afisha-answer__text">{{ afisha_answer }}</p>
+      {% for pick in afisha_picks %}<p class="km-afisha-answer__text"><a href="{{ pick.url }}">{{ pick.name }}</a> · {{ pick.details }}</p>{% endfor %}
+      {% if afisha_updated %}<span class="km-afisha-answer__meta"><span class="km-afisha-answer__pulse" aria-hidden="true"></span>{% if language == 'az' %}Məlumatların son yenilənməsi{% elif language == 'en' %}Listings last edited{% else %}Последнее изменение карточек{% endif %} · {{ afisha_updated }}</span>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+  {% include 'catalog/includes/event_suggest_cta.html' with variant='banner' %}
 
   {% if collection_fallback %}
   <section class="km-col-section km-col-fallback" aria-labelledby="km-col-fallback-title">

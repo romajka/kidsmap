@@ -99,6 +99,8 @@ def prepared_map_points(cards, language_code):
             'translation_fallback': data['translation_fallback'], 'content_language': data['content_language'],
             'translation_label': {'az':'Mətn azərbaycancadır', 'ru':'Текст на азербайджанском', 'en':'Text in Azerbaijani'}.get(language_code, 'Mətn azərbaycancadır') if data['translation_fallback'] else '',
         }
+        if data['prices'].get('admission_label'):
+            member['admission_label'] = data['prices']['admission_label']
         if data['age_hint']:
             member['age_note'] = data['age_hint']
         if key not in points:

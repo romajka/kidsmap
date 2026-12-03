@@ -47,7 +47,7 @@ body.page-place_detail .detail-page > .detail-title { display: none; }
 }
 body.page-place_detail .place-poster .place-poster__title {
   display: block; margin: 18px 0 16px; color: var(--pp-cream);
-  font: 850 clamp(2.1rem, 4.2vw, 4rem)/1.05 var(--font-display); letter-spacing: -.035em; text-wrap: balance;
+  font: 850 clamp(2.1rem, 4.2vw, 4rem)/1.05 var(--font-display); letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere;
   overflow-wrap: anywhere;
 }
 .place-poster__rating {
@@ -65,6 +65,7 @@ body.page-place_detail .place-poster .place-poster__title {
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .place-poster__venue { display: flex; align-items: flex-start; gap: 10px; max-width: 52ch; }
+.place-poster__venue > div { min-width: 0; overflow-wrap: anywhere; }
 .place-poster__venue > .material-symbols-rounded { color: var(--pp-celadon); font-size: 22px; margin-top: 1px; }
 .place-poster .place-poster__venue a:not(#kd-a) { display: block; color: var(--pp-cream) !important; font-weight: 650; line-height: 1.45; text-decoration-color: rgb(255 255 255 / 40%); text-underline-offset: 3px; }
 .place-poster__venue a:hover { text-decoration-color: currentColor; }
@@ -150,7 +151,7 @@ body.page-place_detail .place-poster .place-poster__title {
 .place-ticket__fact { display: grid; align-content: center; gap: 5px; min-width: 0; padding: 20px clamp(18px, 2.4vw, 30px); border-right: 2px dashed #d9e5dc; }
 .place-ticket__fact:last-child { border-right: 0; }
 .place-ticket__fact dt { color: #67756c; font-size: .76rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
-.place-ticket__fact dd { display: grid; gap: 3px; margin: 0; }
+.place-ticket__fact dd { display: grid; gap: 3px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .place-ticket__fact dd > strong, body.page-place_detail .place-ticket .detail-decision__price-value {
   color: var(--pp-ink); font: 850 clamp(1.25rem, 1.8vw, 1.55rem)/1.15 var(--font-display); letter-spacing: -.01em;
 }
@@ -229,20 +230,22 @@ html.km-pview-open { overflow: hidden; }
 
 /* ── tablet / phone ──────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .place-poster { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "media" "ticket"; border-radius: 24px; }
-  .place-poster__intro { padding: 24px 20px 6px; }
-  .place-poster__media { padding: 10px 26px 40px; }
+  .place-poster { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "ticket" "media"; border-radius: 24px; }
+  .place-poster::before { height: 100%; }
+  .place-poster__intro { padding: 22px 20px 16px; }
+  .place-poster__media { padding: 22px 26px 28px; }
   .km-pstack { width: min(100%, 460px); }
-  .place-ticket { flex-direction: column; border-radius: 0 0 24px 24px; }
+  .place-ticket { flex-direction: column; margin-inline: 16px; border-radius: 16px; }
   .place-ticket__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .place-ticket__fact { padding: 16px 18px; border-right: 0; border-bottom: 0; }
-  .place-ticket__fact--price { border-bottom: 2px dashed #d9e5dc !important; }
-  .place-ticket__fact:not(.place-ticket__fact--price):not(:last-child) { border-right: 2px dashed #d9e5dc; }
-  .place-ticket__fact--price { grid-column: 1 / -1; border-right: 0 !important; }
-  .place-ticket__fact:last-child { border-bottom: 0; }
-  .place-ticket__action { width: auto; padding: 16px 18px 20px; border-left: 0; border-top: 2px dashed #cddbd1; }
+  .place-ticket__fact { padding: 12px 14px; border-right: 0; align-content: start; }
+  .place-ticket__fact--price:not(:last-child) { border-right: 2px dashed var(--tint-line-200); }
+  .place-ticket__fact--price:only-child,
+  .place-ticket__fact--price:has(+ .place-ticket__fact--today) { grid-column: 1 / -1; border-right: 0; }
+  .place-ticket__fact--today { grid-column: 1 / -1; border-top: 2px dashed var(--tint-line-200); }
+  .place-ticket__action { width: auto; padding: 10px 14px 14px; border-left: 0; border-top: 2px dashed var(--tint-line-200); }
   .place-ticket__action::before { display: none; }
-  body.page-place_detail .place-poster .place-poster__title { margin: 14px 0 12px; font-size: clamp(1.9rem, 8vw, 2.6rem); }
+  body.page-place_detail .place-poster .place-poster__title { margin: 12px 0; font-size: clamp(1.65rem, 7vw, 2.55rem); }
+  body.page-place_detail .place-ticket .detail-decision__price-value { font-size: 1.2rem; }
   body.page-place_detail .detail-page .detail-body.detail-body--poster:not(#kd-a):not(#kd-b) { margin-top: 16px !important; }
 }
 @media (max-width: 420px) {
@@ -267,12 +270,3 @@ body.page-place_detail .detail-side .detail-decision__head:not(#kd-a):not(#kd-b)
 body.page-place_detail .detail-side .detail-decision__cta:not(#kd-a):not(#kd-b):not(#kd-t) { padding-top: 0 !important; }
 body.page-place_detail .detail-side .detail-decision__cta-row:not(#kd-a):not(#kd-b) { margin-top: 0 !important; }
 .place-poster__placeholder { align-content: center; }
-
-/* phone ticket: price | age on one row, "today" across the full width below */
-@media (max-width: 900px) {
-  .place-ticket__fact--price { grid-column: auto; border-bottom: 0 !important; border-right: 2px dashed #d9e5dc !important; }
-  .place-ticket__fact:not(.place-ticket__fact--price):not(.place-ticket__fact--today) { border-right: 0 !important; }
-  .place-ticket__fact--price:last-child, .place-ticket__fact--price:nth-last-child(2):has(+ .place-ticket__fact--today) { grid-column: 1 / -1; border-right: 0 !important; }
-  .place-ticket__fact--today { grid-column: 1 / -1; border-top: 2px dashed #d9e5dc; }
-  body.page-place_detail .place-ticket .detail-decision__price-value { font-size: 1.25rem; }
-}

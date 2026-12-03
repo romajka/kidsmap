@@ -15,7 +15,7 @@ from catalog.services.organization_ownership import affiliation_current
 from catalog.services.phone_numbers import format_phone, normalize_whatsapp, safe_phone
 from catalog.services.pricing_plans import (
     build_public_price_summary, current_pricing_plan_q, format_price_amount,
-    plan_billing_unit, pricing_plan_is_current,
+    place_pricing_records, plan_billing_unit, pricing_plan_is_current,
 )
 from catalog.services.age_display import format_age_range
 
@@ -349,6 +349,27 @@ def present(obj, language=None, *, organizations_enabled=None, formatters=None):
             for code in ('az','ru','en'):
                 setattr(price_place, 'custom_price_badge_' + code, '')
         prices = build_public_price_summary(price_place, lang)
+        if prices['kind'] == 'free_entry':
+            services = copy.copy(price_place)
+            services.price_mode = Place.PRICE_MODE_TARIFFS
+            records = list(place_pricing_records(price_place))
+            if records:
+                services.price_from = services.price_to = None
+            else:
+                services.price_from = services.price_from or None
+                services.price_to = services.price_to or None
+                if services.price_from is None and services.price_to is None:
+                    amounts = [price for price in (services.price_per_lesson, services.price_per_month) if price]
+                    services.price_from = min(amounts, default=None)
+            services._pricing_records_cache = [
+                plan for plan in records
+                if not (plan.product_type == 'admission' and (
+                    plan.price_kind == 'free' or (plan.price_kind == 'exact' and plan.price == 0)
+                ))
+            ]
+            service_prices = build_public_price_summary(services, lang)
+            if service_prices['min_price'] is not None:
+                prices = {**service_prices, 'kind': 'free_entry', 'admission_label': prices['label']}
         if prices['kind'] == 'mixed' and prices['max_price'] is None:
             prices['card_label'] = {
                 'az': 'Pulsuz və ödənişli',
@@ -380,6 +401,7 @@ def prepare_cards(places, language=None, *, filters=None):
         return []
     lookup = places.all().prefetch_related(None) if queryset_input else Place.objects.filter(pk__in=[p.pk for p in source])
     exact = filters is not None and has_offer_filters(filters)
+    age_filtered = exact and filters._normalized_age_bounds() != (None, None)
     if exact:
         lookup = lookup.annotate(_matches_place_audience=ExpressionWrapper(place_audience_q(filters), output_field=BooleanField()))
     live_activities = Activity.objects.filter(place_id=OuterRef('pk'), status='published', archived_at__isnull=True)
@@ -483,13 +505,15 @@ def prepare_cards(places, language=None, *, filters=None):
             if offer_filtered and by_place[place.pk]:
                 if not tariff_filtered:
                     place._pricing_records_cache = matched_plans if offers else [p for p in place._pricing_records_cache if p.place_id == place.pk and p.offering_group_id is None]
-                if offers:
+                if offers and place.price_mode != Place.PRICE_MODE_FREE_ENTRY:
                     place.price_mode='tariffs'
                 place.price_from=place.price_to=None
                 for code in ('az','ru','en'):
                     setattr(place,'custom_price_badge_'+code,'')
             presentation=present(place,language,organizations_enabled=organizations_enabled,formatters=formatters)
-            show_place_age = not exact or (place.age_varies_by_program and place._matches_place_audience)
+            show_place_age = not exact or (
+                place._matches_place_audience and (not offers or place.age_varies_by_program)
+            ) or (not age_filtered and not by_place[place.pk])
             presentation.update(
                 matched_offers=offers, exact_filtered=exact, show_place_age=show_place_age,
                 age_label=presentation['age_label'] if show_place_age else '',
