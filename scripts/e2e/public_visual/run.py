@@ -60,6 +60,8 @@ def capture(output, mode, measure_lighthouse):
         command = [sys.executable, '-u', str(HERE / 'serve.py'), str(port), str(manifest)]
         if mode == 'home-first-screen':
             command.append('--hero-gallery')
+        if mode == 'css-coverage':
+            command.append('--catalog-map-coverage')
         with subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT) as server:
             try:
                 wait_for_server(origin, server)

@@ -5,6 +5,7 @@ const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
 const { ROUTES, scan, checkSkipLink, proveImageAltGate, gatedFindings } = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
+const { recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
 const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
 const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 400_000 };
@@ -19,9 +20,15 @@ const iconFontBudgets = {
 };
 
 async function recordInteractiveStyles(page, name, width) {
+  if (/^catalog-(az|ru|en)$/.test(name)) {
+    await recordCatalogMapStyles(page);
+  }
   if (name.startsWith('catalog-') && width === 390) {
     await page.locator('.mobile-search-filter[data-filters-open]:visible').first().click();
     await page.locator('body.filters-drawer-open').waitFor();
+    const category = page.locator('#custom-select-category .km-custom-select__trigger');
+    await category.click();
+    await page.locator('#custom-select-category [role="listbox"]').waitFor({ state: 'visible' });
   } else if (name.startsWith('home-') && width === 390) {
     const list = page.locator('[data-home-explorer-tab="list"]');
     if (await list.isVisible()) await list.click();
@@ -34,6 +41,8 @@ async function recordInteractiveStyles(page, name, width) {
     assert.notEqual(await accordion.getAttribute('open'), null);
   } else if (name.startsWith('password-reset-') && width === (name.endsWith('-ru') ? 1366 : 390)) {
     // Submit once per locale to stay within the empty identity's three-attempt budget.
+    // This sample needs the server's form errors, without a cross-document animation.
+    await page.addStyleTag({ content: '@view-transition { navigation: none; }' });
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'load' }),
       page.locator('form.register-form').evaluate(form => form.requestSubmit()),
