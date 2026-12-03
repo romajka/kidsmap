@@ -1,3 +1,6 @@
+import json
+import re
+
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -58,3 +61,21 @@ class DraftReadinessDisplayTest(TestCase):
                 self.assertContains(response, f'data-working-draft-id="{self.draft.pk}"')
                 self.assertContains(response, 'data-working-draft-delete')
                 self.assertContains(response, f'>{discard_label}</button>')
+
+    def test_owner_dashboard_supplies_localized_draft_dialog(self):
+        self.client.force_login(self.user)
+        for language, title, action, conflict in (
+            ('az', 'Bu qaralama silinsin?', 'Qaralamanı sil', 'Qaralama dəyişib.'),
+            ('ru', 'Удалить этот черновик?', 'Удалить черновик', 'Черновик изменился.'),
+            ('en', 'Discard this draft?', 'Discard draft', 'The draft changed.'),
+        ):
+            with self.subTest(language=language), override(language):
+                response = self.client.get(reverse('owner_places_dashboard'))
+                self.assertContains(response, 'id="km-working-draft-copy"', count=1)
+                copy = json.loads(re.search(
+                    r'<script id="km-working-draft-copy" type="application/json">(.*?)</script>',
+                    response.content.decode(),
+                ).group(1))
+                self.assertEqual(copy['title'], title)
+                self.assertEqual(copy['confirmText'], action)
+                self.assertTrue(copy['conflict'].startswith(conflict))

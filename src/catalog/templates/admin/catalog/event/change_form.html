@@ -1,5 +1,5 @@
 {% extends "admin/change_form.html" %}
-{% load i18n admin_modify static %}
+{% load i18n admin_modify static catalog_i18n %}
 {% block extrahead %}
   {{ block.super }}
   <script src="{% static 'admin/js/kidsmap_event_prompt.js' %}" defer></script>
@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{% static 'css/components/focus_picker.css' %}">
   <script src="{% static 'js/focus_picker.js' %}" defer></script>
   <script src="{% static 'admin/js/kidsmap_admin_form_shell.js' %}" defer></script>
+  {% datetime_picker_copy_config %}
   <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
   <script src="{% static 'js/kidsmap_datetime_picker.js' %}" defer></script>
   <script src="{% static 'admin/js/kidsmap_event_datetime.js' %}" defer></script>

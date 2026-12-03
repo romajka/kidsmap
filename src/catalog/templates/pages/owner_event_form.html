@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static l10n %}
+{% load i18n static l10n catalog_i18n %}
 {% block navigation_motion %}<style>@view-transition{navigation:none}</style>{% endblock %}
 
 {% block title %}{% if event %}{% translate "Редактировать мероприятие" context "owner event form" %}{% else %}{% translate "Новое мероприятие" context "owner event form" %}{% endif %}{% endblock %}
@@ -532,6 +532,7 @@
 {% endblock %}
 
 {% block extra_body %}
+  {% datetime_picker_copy_config %}
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="{% static 'js/kidsmap_datetime_picker.js' %}"></script>
   <script src="{% static 'js/temporary_event_timer.js' %}"></script>

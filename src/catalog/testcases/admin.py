@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from io import BytesIO, StringIO
 from datetime import timedelta
@@ -554,6 +555,23 @@ class TestAdminEventInputs(TestCase):
             form.initial["end_datetime"],
             timezone.localtime(self.event.end_datetime).strftime(EventAdminForm.PICKER_DATETIME_FORMAT),
         )
+
+    def test_event_admin_supplies_localized_calendar_accessible_names(self):
+        for language, monday, hour in (
+            ('az', 'Bazar ertəsi', 'Saat'),
+            ('ru', 'Понедельник', 'Часы'),
+            ('en', 'Monday', 'Hour'),
+        ):
+            with self.subTest(language=language), override(language):
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                response = self.client.get(reverse("admin:catalog_event_change", args=[self.event.pk]))
+                self.assertContains(response, 'id="km-datetime-picker-copy"', count=1)
+                copy = json.loads(re.search(
+                    r'<script id="km-datetime-picker-copy" type="application/json">(.*?)</script>',
+                    response.content.decode(),
+                ).group(1))
+                self.assertEqual(copy['weekdays']['longhand'][1], monday)
+                self.assertEqual(copy['hourAriaLabel'], hour)
 
     def test_event_change_page_renders_flatpickr_datetime_inputs(self):
         response = self.client.get(reverse("admin:catalog_event_change", args=[self.event.pk]))

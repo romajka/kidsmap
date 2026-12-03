@@ -43287,3 +43287,178 @@ msgid "{count} событие"
 msgid_plural "{count} события"
 msgstr[0] "{count} event"
 msgstr[1] "{count} events"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday abbreviation"
+msgid "Вс"
+msgstr "Sun"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday abbreviation"
+msgid "Пн"
+msgstr "Mon"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday abbreviation"
+msgid "Вт"
+msgstr "Tue"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday abbreviation"
+msgid "Ср"
+msgstr "Wed"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday abbreviation"
+msgid "Чт"
+msgstr "Thu"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday abbreviation"
+msgid "Пт"
+msgstr "Fri"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday abbreviation"
+msgid "Сб"
+msgstr "Sat"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday"
+msgid "Воскресенье"
+msgstr "Sunday"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday"
+msgid "Понедельник"
+msgstr "Monday"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday"
+msgid "Вторник"
+msgstr "Tuesday"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday"
+msgid "Среда"
+msgstr "Wednesday"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday"
+msgid "Четверг"
+msgstr "Thursday"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday"
+msgid "Пятница"
+msgstr "Friday"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker weekday"
+msgid "Суббота"
+msgstr "Saturday"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Янв"
+msgstr "Jan"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Фев"
+msgstr "Feb"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Мар"
+msgstr "Mar"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Апр"
+msgstr "Apr"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Май"
+msgstr "May"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Июн"
+msgstr "Jun"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Июл"
+msgstr "Jul"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Авг"
+msgstr "Aug"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Сен"
+msgstr "Sep"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Окт"
+msgstr "Oct"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Ноя"
+msgstr "Nov"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker month abbreviation"
+msgid "Дек"
+msgstr "Dec"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker control"
+msgid "Год"
+msgstr "Year"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker control"
+msgid "Месяц"
+msgstr "Month"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker control"
+msgid "Часы"
+msgstr "Hour"
+
+#: src/catalog/services/datetime_picker_copy.py
+msgctxt "Date picker control"
+msgid "Минуты"
+msgstr "Minute"
+
+#: src/catalog/templatetags/catalog_i18n.py
+msgctxt "Saved place draft"
+msgid "Удалить этот черновик?"
+msgstr "Discard this draft?"
+
+#: src/catalog/templatetags/catalog_i18n.py
+msgctxt "Saved place draft"
+msgid "Удалится только эта сохранённая копия и её новые фотографии. Опубликованное место останется без изменений."
+msgstr "Only this saved copy and its new photos will be deleted. The published place will stay unchanged."
+
+#: src/catalog/templatetags/catalog_i18n.py
+msgctxt "Saved place draft"
+msgid "Оставить"
+msgstr "Keep draft"
+
+#: src/catalog/templatetags/catalog_i18n.py
+msgctxt "Saved place draft"
+msgid "Черновик изменился. Обновите страницу и проверьте его перед удалением."
+msgstr "The draft changed. Refresh and review it before deleting."
+
+#: src/catalog/templatetags/catalog_i18n.py
+msgctxt "Saved place draft"
+msgid "Не удалось удалить черновик. Он сохранён — попробуйте ещё раз."
+msgstr "Could not discard the draft. It is still saved — please try again."

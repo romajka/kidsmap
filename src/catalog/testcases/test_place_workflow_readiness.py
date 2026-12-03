@@ -143,6 +143,14 @@ class PlaceWorkflowReadinessTests(CandidateMediaFixture, TestCase):
                 self.assertContains(response, 'draft_id='+str(draft.pk))
                 self.assertEqual(Place.objects.count(), before)
 
+    def test_dashboard_supplies_discard_dialog_when_only_linked_draft_exists(self):
+        draft = self.draft(target_id=self.place.pk, source_version=self.place.content_version)
+        response = self.client.get(reverse('owner_places_dashboard'))
+        self.assertContains(response, 'data-working-draft-id="' + str(draft.pk) + '"')
+        self.assertContains(response, 'data-working-draft-delete')
+        self.assertContains(response, 'id="km-working-draft-copy"', count=1)
+        self.assertNotContains(response, 'id="owner-working-drafts-panel"')
+
     def test_working_drafts_remain_available_after_the_place_gallery(self):
         draft = self.draft()
         response = self.client.get(reverse('owner_places_dashboard'))

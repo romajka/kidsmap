@@ -72,9 +72,18 @@ test('signed server copy restores structured editors through input events',async
 });
 
 test('cabinet discard requires confirmation and preserves the card on conflict',async()=>{
- const d=new JSDOM('<html lang="ru"><input name="csrfmiddlewaretoken" value="csrf"><article data-working-draft-id="id"><button data-working-draft-delete data-url="/api/drafts/id/" data-version="7">Delete</button><p data-working-draft-error></p></article></html>',{url:'http://localhost/',runScripts:'outside-only'}),w=d.window;
- let calls=0,allow=false;w.kmModal={confirm:async()=>allow};w.fetch=async(url,options)=>{calls++;assert.equal(options.method,'DELETE');assert.deepEqual(JSON.parse(options.body),{expected_version:7});assert.equal(options.headers['X-CSRFToken'],'csrf');return {ok:false,status:409};};
- w.eval(fs.readFileSync('static/js/owner_working_drafts.js','utf8'));const button=w.document.querySelector('button');button.click();await new Promise(r=>setTimeout(r,0));assert.equal(calls,0);allow=true;button.click();await new Promise(r=>setTimeout(r,0));assert.equal(calls,1);assert(w.document.querySelector('article'));assert.match(w.document.querySelector('[data-working-draft-error]').textContent,/измен/);assert.equal(button.disabled,false);w.close();
+ const copy={
+  title:'Discard this draft?', message:'Only this saved copy will be deleted.',
+  confirmText:'Discard draft', cancelText:'Keep draft',
+  conflict:'The draft changed.', failure:'The draft is still saved.'
+ };
+ const d=new JSDOM(`<html lang="ru"><script id="km-working-draft-copy" type="application/json">${JSON.stringify(copy)}</script><input name="csrfmiddlewaretoken" value="csrf"><article data-working-draft-id="id"><button data-working-draft-delete data-url="/api/drafts/id/" data-version="7">Delete</button><p data-working-draft-error></p></article></html>`,{url:'http://localhost/',runScripts:'outside-only'}),w=d.window;
+ let calls=0,allow=false;w.kmModal={confirm:async config=>{
+  assert.equal(config.title,copy.title);
+  assert.equal(config.confirmText,copy.confirmText);
+  return allow;
+ }};w.fetch=async(url,options)=>{calls++;assert.equal(options.method,'DELETE');assert.deepEqual(JSON.parse(options.body),{expected_version:7});assert.equal(options.headers['X-CSRFToken'],'csrf');return {ok:false,status:409};};
+ w.eval(fs.readFileSync('static/js/owner_working_drafts.js','utf8'));const button=w.document.querySelector('button');button.click();await new Promise(r=>setTimeout(r,0));assert.equal(calls,0);allow=true;button.click();await new Promise(r=>setTimeout(r,0));assert.equal(calls,1);assert(w.document.querySelector('article'));assert.equal(w.document.querySelector('[data-working-draft-error]').textContent,copy.conflict);assert.equal(button.disabled,false);w.close();
 });
 
 test('failed draft restoration cannot overwrite saved media on retry',async()=>{

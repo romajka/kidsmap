@@ -89,6 +89,36 @@ def public_map_copy_config(chooser, events=False):
 
 
 @register.simple_tag
+def datetime_picker_copy_config():
+    from catalog.services.datetime_picker_copy import datetime_picker_copy
+
+    return json_script(datetime_picker_copy(), "km-datetime-picker-copy")
+
+
+@register.simple_tag
+def working_draft_copy_config():
+    return json_script(
+        {
+            "title": pgettext("Saved place draft", "Удалить этот черновик?"),
+            "message": pgettext(
+                "Saved place draft",
+                "Удалится только эта сохранённая копия и её новые фотографии. "
+                "Опубликованное место останется без изменений.",
+            ),
+            "confirmText": pgettext("Saved place draft", "Удалить черновик"),
+            "cancelText": pgettext("Saved place draft", "Оставить"),
+            "conflict": pgettext(
+                "Saved place draft", "Черновик изменился. Обновите страницу и проверьте его перед удалением."
+            ),
+            "failure": pgettext(
+                "Saved place draft", "Не удалось удалить черновик. Он сохранён — попробуйте ещё раз."
+            ),
+        },
+        "km-working-draft-copy",
+    )
+
+
+@register.simple_tag
 def place_editor_feedback_config(default_language="az"):
     from catalog.services.place_editor_feedback import editor_feedback_copy
 
