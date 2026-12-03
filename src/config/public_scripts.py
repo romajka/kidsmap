@@ -21,13 +21,13 @@ BUNDLES = {
         "map_paging.js", "map_event_layer.js",
     ),
     "js/catalog_map_bundle.js": (
-        "kidsmap_map_pins.js", "public_map_copy.js", "google_maps_motion.js",
+        "public_map_camera.js", "kidsmap_map_pins.js", "public_map_copy.js", "google_maps_motion.js",
         "google_maps_markers.js", "map_paging.js", "catalog_map.js",
     ),
     "js/catalog_filters_bundle.js": ("location_tree.js", "catalog_filters.js"),
     "js/home_sections_bundle.js": ("location_tree.js", "home_sections.js"),
     "js/home_hero_bundle.js": ("place_stack.js", "home_hero_stack.js"),
-    "js/home_map_bundle.js": ("home_map.js", "home_map_fx.js"),
+    "js/home_map_bundle.js": ("public_map_camera.js", "home_map.js", "home_map_fx.js"),
     "js/place_detail_bundle.js": ("place_detail_ui.js", "place_stack.js"),
     "js/place_detail_map_bundle.js": ("kidsmap_map_pins.js", "google_maps_markers.js", "place_detail_map.js"),
 }

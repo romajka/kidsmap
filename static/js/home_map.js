@@ -1,6 +1,4 @@
 (function () {
-  const DEFAULT_CENTER = { lat: 40.4093, lng: 49.8671 };
-  const DEFAULT_ZOOM = 11;
   const BRAND_MARKER_COLOR = "#136f38";
   const BRAND_MARKER_INNER_COLOR = "#a8d59b";
   const SCRIPT_CONFIG = (function () {
@@ -1151,9 +1149,10 @@
 
     mapEl.dataset.mapInitialized = "1";
 
+    const countryView = window.KidsMapCountryView;
     const mapOptions = {
-      center: DEFAULT_CENTER,
-      zoom: DEFAULT_ZOOM,
+      center: countryView.center,
+      zoom: countryView.zoom,
       mapTypeControl: false,
       streetViewControl: false,
       fullscreenControl: false,
@@ -1172,6 +1171,13 @@
       tilesListener.remove();
       if (mapEl.dataset.googleAuthFailed !== "1") showLiveMap(mapEl);
     });
+    let initialFitDone = false;
+    function fitInitialCountryView() {
+      if (initialFitDone || !mapEl.clientWidth || !mapEl.clientHeight) return;
+      initialFitDone = true;
+      map.fitBounds(countryView.bounds, countryView.padding);
+    }
+    fitInitialCountryView();
     const infoWindow = new google.maps.InfoWindow();
     // Only the visitor's own pan/zoom re-orders the list; camera moves made by
     // the page (fit, card reveal, popup auto-pan) do not.
@@ -1187,7 +1193,10 @@
       if (!bounds) return;
       homeExplorer?.setViewArea?.({contains:(lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && bounds.contains({lat, lng})});
     });
-    mapEl.addEventListener("kidsmap:home-map-visible", () => { if (google.maps.event?.trigger) google.maps.event.trigger(map, "resize"); });
+    mapEl.addEventListener("kidsmap:home-map-visible", () => {
+      google.maps.event?.trigger?.(map, "resize");
+      fitInitialCountryView();
+    });
 
     const motion = window.KidsMapGoogleMotion.create(map);
     const choice = window.KidsMapGoogleMotion.chooser(mapEl, openPlace);
@@ -1539,15 +1548,24 @@
     mapEl.dataset.mapInitialized = "1";
     mapEl.innerHTML = "";
 
+    const countryView = window.KidsMapCountryView;
+    const {south, west, north, east} = countryView.bounds;
+    const countryBounds = [[south, west], [north, east]];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const map = L.map(mapEl, {
       zoomAnimation: !reducedMotion, fadeAnimation: !reducedMotion, markerZoomAnimation: !reducedMotion,
-      center: [DEFAULT_CENTER.lat, DEFAULT_CENTER.lng],
-      zoom: DEFAULT_ZOOM,
+      center: [countryView.center.lat, countryView.center.lng],
+      zoom: countryView.zoom,
       maxZoom: 19,
       scrollWheelZoom: false,
       zoomControl: true,
     });
+    function fitCountryView() {
+      if (!mapEl.clientWidth || !mapEl.clientHeight) return false;
+      map.fitBounds(countryBounds, {padding: [countryView.padding, countryView.padding], animate: false});
+      return true;
+    }
+    let initialFitDone = fitCountryView();
 
     const basemap = createHomeBasemapLayer();
     let tilesFailed = false;
@@ -1578,7 +1596,10 @@
       if (!tilesFailed) showLiveMap(mapEl);
     });
     basemap.addTo(map);
-    mapEl.addEventListener("kidsmap:home-map-visible", () => map.invalidateSize({pan:false}));
+    mapEl.addEventListener("kidsmap:home-map-visible", () => {
+      map.invalidateSize({pan:false});
+      if (!initialFitDone) initialFitDone = fitCountryView();
+    });
 
     // ── Cluster group ───────────────────────────────────────────────────────
     const markerClusterGroup = L.markerClusterGroup({
@@ -1671,6 +1692,11 @@
     mapEl.addEventListener("touchstart", event => {
       if (event.touches.length > 1) userInteracted = true;
     }, {passive: true});
+    mapEl.addEventListener("keydown", event => {
+      if (event.target === mapEl && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "+", "-", "="].includes(event.key)) {
+        userInteracted = true;
+      }
+    });
 
     // ── Build markers ───────────────────────────────────────────────────────
     const markerItems = [];
@@ -1760,7 +1786,7 @@
       syncPending = true;
       window.setTimeout(function () {
         syncPending = false;
-        _doSync();
+        _doSync({preserveCamera: true});
       }, 0);
     }
 
@@ -1798,7 +1824,7 @@
         return;
       }
       if (!visibleItems.length) {
-        if (!userInteracted && !preserveCamera) map.setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], DEFAULT_ZOOM, { animate: false });
+        if (!userInteracted && !preserveCamera) fitCountryView();
         setMapNote(mapNoteEl, mapEl.dataset.emptyLabel || "", false);
         return;
       }
@@ -1806,13 +1832,12 @@
       setMapNote(mapNoteEl, mapEl.dataset.emptyLabel || "", true);
 
       // Don't override zoom after user has manually navigated
-      if (userInteracted || preserveCamera) return;
+      if (userInteracted || preserveCamera || !mapEl.clientWidth || !mapEl.clientHeight) return;
 
       map.invalidateSize({ pan: false });
 
-      // No active filters → show default Baku overview (don't fitBounds all 33+ places)
       if (!hasActiveFilters(filters)) {
-        map.setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], DEFAULT_ZOOM, { animate: false });
+        fitCountryView();
         return;
       }
 
@@ -1861,7 +1886,7 @@
     // Initial load — single deferred call, no double-sync
     window.setTimeout(function () {
       map.invalidateSize({ pan: false });
-      _doSync();
+      _doSync({preserveCamera: true});
     }, 0);
 
     // Resize: only fix tile seams, never refits bounds

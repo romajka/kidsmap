@@ -361,8 +361,6 @@
       initialized: false,
       bound: false,
       googleMap: null,
-      followLoadedBounds: true,
-      bounds: null,
       projectionHelper: null,
       markersByUrl: {},
       activePlace: null,
@@ -412,7 +410,6 @@
         if (!state.initialized && !state.panel.hidden) ensureCatalogMapInitialized();
         if (state.googleMap) {
           state.syncGooglePlaces();
-          if (page.append && !page.bounds) revealCatalogResults(state);
         }
       },
     });
@@ -427,25 +424,6 @@
     state.paging.viewport({
       south: southwest.lat(), west: southwest.lng(), north: northeast.lat(), east: northeast.lng(),
     });
-  }
-
-  function fitCatalogMapBounds(state) {
-    if (!state || !state.googleMap || !state.bounds) return;
-    if (state.places.length === 1) {
-      state.googleMap.setCenter(state.bounds.getCenter());
-      state.googleMap.setZoom(15);
-      return;
-    }
-    state.googleMap.fitBounds(state.bounds);
-  }
-
-  function revealCatalogResults(state) {
-    if (!state.followLoadedBounds || state.panel.hidden || !state.places.length) return;
-    const viewport = state.googleMap.getBounds();
-    if (!viewport || !viewport.contains(state.bounds.getSouthWest()) ||
-        !viewport.contains(state.bounds.getNorthEast())) {
-      fitCatalogMapBounds(state);
-    }
   }
 
   function ensureMapChrome(state) {
@@ -761,9 +739,10 @@
     }
 
     setCatalogMapFeedback(state, "loading");
+    const countryView = window.KidsMapCountryView;
     const mapOptions = {
-      center: { lat: state.places[0].lat, lng: state.places[0].lng },
-      zoom: state.places.length === 1 ? 15 : 11,
+      center: countryView.center,
+      zoom: countryView.zoom,
       mapTypeControl: false,
       streetViewControl: false,
       fullscreenControl: false,
@@ -783,6 +762,7 @@
       tileListener.remove();
       setCatalogMapFeedback(state);
     });
+    state.googleMap.fitBounds(countryView.bounds, countryView.padding);
     state.motion = window.KidsMapGoogleMotion.create(state.googleMap);
     const chooserStyles = document.querySelector("template[data-catalog-map-chooser-styles]");
     state.choice = window.KidsMapGoogleMotion.chooser(
@@ -793,7 +773,6 @@
     state.googleMap.addListener('zoom_changed', () => { closeActiveCard(state); state.choice.close(false); });
     const previousClusterKeys = new Set();
 
-    state.bounds = new google.maps.LatLngBounds();
     ensureMapChrome(state);
 
     state.projectionHelper = new google.maps.OverlayView();
@@ -810,7 +789,6 @@
       const marker = createCatalogGoogleMarker(state, place);
       state.googleItems.set(place.key || place.url || String(place.id), {marker, signature: JSON.stringify(place)});
       activeMarkers.push(marker);
-      state.bounds.extend(marker.getPosition());
     });
 
     if (window.markerClusterer && window.markerClusterer.MarkerClusterer && !window.markerClusterer.dummy) {
@@ -862,14 +840,12 @@
     state.syncGooglePlaces = function () {
       const next = new Map();
       state.markersByUrl = {};
-      state.bounds = new google.maps.LatLngBounds();
       state.places.forEach(place => {
         const key = place.key || place.url || String(place.id), signature = JSON.stringify(place);
         let item = state.googleItems.get(key);
         if (!item || item.signature !== signature) item = {marker: createCatalogGoogleMarker(state, place), signature};
         next.set(key, item);
         (place.members || [place]).forEach(member => { if (member.url) state.markersByUrl[member.url] = item.marker; });
-        state.bounds.extend(item.marker.getPosition());
       });
       const markers = Array.from(next.values(), item => item.marker);
       if (updateMembership) updateMembership(markers);
@@ -897,11 +873,15 @@
       })
     );
     function markViewportGesture() {
-      state.followLoadedBounds = false;
       state.viewportGesture = true;
     }
     state.googleMap.addListener("dragstart", markViewportGesture);
-    state.mapEl.addEventListener("pointerdown", () => { state.followLoadedBounds = false; }, {passive:true});
+    state.mapEl.addEventListener("pointerdown", event => {
+      if (event.target.closest?.(".gmnoprint button, button.gm-control-active")) markViewportGesture();
+    }, {passive:true});
+    state.mapEl.addEventListener("touchstart", event => {
+      if (event.touches.length > 1) markViewportGesture();
+    }, {passive:true});
     state.mapEl.addEventListener("wheel", markViewportGesture, {passive:true});
     state.mapEl.addEventListener("keydown", markViewportGesture);
     state.activeListeners.push(
@@ -919,7 +899,6 @@
     });
 
     state.initialized = true;
-    fitCatalogMapBounds(state);
   }
 
   function ensureCatalogMapInitialized() {
@@ -1154,7 +1133,6 @@
       if (state.googleMap) {
         state.syncGooglePlaces();
         window.google.maps.event.trigger(state.googleMap, "resize");
-        revealCatalogResults(state);
       } else if (!state.panel.hidden) {
         state.initialized = false;
         ensureCatalogMapInitialized();

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require(process.env.KIDSMAP_JSDOM || '../../.tmp/phone-dom/node_modules/jsdom');
 const source=fs.readFileSync('static/js/home_map.js','utf8');
+const camera=fs.readFileSync('static/js/public_map_camera.js','utf8');
 const phoneStyles=source.slice(source.indexOf('  function loadHomeMapPhoneStyles('), source.indexOf('  function renderPopupContent('));
 const motion=fs.readFileSync('static/js/home_map_fx.js','utf8');
 const paging=fs.readFileSync('static/js/map_paging.js','utf8');
@@ -399,19 +400,20 @@ test('exact matched group ages are displayed verbatim without substituting broad
 // implements only its public marker/popup/cluster lifecycle (no external SDK).
 function leafletLifecycle(initial=[point(1)],size={width:340,height:430}){
  const vm=require('node:vm'),dom=new JSDOM('<div data-home-map-preview><div id="map" inert></div><p class="home-map-preview-status" hidden></p></div><p id="note"></p>');
- const d=dom.window.document,maps=[],markers=[],frames=[],viewports=[];let selected=1;
+ const d=dom.window.document,maps=[],markers=[],frames=[],viewports=[],countryFits=[];let selected=1;
  function events(target={}){const handlers={};return Object.assign(target,{on(names,fn){names.split(' ').forEach(name=>(handlers[name]||=[]).push(fn));return this;},off(name,fn){handlers[name]=(handlers[name]||[]).filter(item=>item!==fn);return this;},fire(name,event={}){(handlers[name]||[]).forEach(fn=>fn(event));}});}
- const map=events({popup:null,addLayer(){},removeLayer(){},invalidateSize(){this.invalidations=(this.invalidations||0)+1;},setView(){},fitBounds(){},getBounds:()=>({getSouthWest:()=>({lat:40,lng:49}),getNorthEast:()=>({lat:41,lng:50})}),closePopup(){const previous=this.popup;this.popup=null;if(previous)previous.fire('popupclose');}});maps.push(map);
+ const map=events({popup:null,addLayer(){},removeLayer(){},invalidateSize(){this.invalidations=(this.invalidations||0)+1;},setView(){},fitBounds(bounds){countryFits.push(JSON.parse(JSON.stringify(bounds)));},getBounds:()=>({getSouthWest:()=>({lat:40,lng:49}),getNorthEast:()=>({lat:41,lng:50})}),closePopup(){const previous=this.popup;this.popup=null;if(previous)previous.fire('popupclose');}});maps.push(map);
  const group=events({layers:[],clearLayers(){map.closePopup();this.layers=[];},addLayers(items){this.layers.push(...items);items.forEach(marker=>marker.fire('add'));},addLayer(marker){this.addLayers([marker]);},hasLayer(marker){return this.layers.includes(marker);},refreshClusters(){},zoomToShowLayer(_marker,done){done();}});
  const L={map:()=>map,markerClusterGroup:()=>group,divIcon:value=>value,marker(_position,options){const element=d.createElement('div');element.tabIndex=0;const marker=events({options,getElement:()=>element,bindPopup(content,options){this.content=content;this.popup={options:{autoPan:true,...options}};return this;},getPopup(){return this.popup;},isPopupOpen(){return map.popup===this;},openPopup(){this.autoPanDuringOpen=this.popup.options.autoPan;map.closePopup();map.popup=this;this.fire('popupopen');return this;}});markers.push(marker);return marker;},latLngBounds:()=>({extend(){},isValid:()=>true})};
- const ctx={window:{L,matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>frames.push(fn),setTimeout:()=>1,clearTimeout(){}},L,document:d,DEFAULT_CENTER:{lat:40.4,lng:49.8},DEFAULT_ZOOM:12,SCRIPT_CONFIG:{},createHomeBasemapLayer:()=>events({addTo(){}}),hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildDynamicMarkerSvg:()=>'',renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),hasActiveFilters:()=>false,businessCount:points=>points.reduce((sum,p)=>sum+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){if(!(p.members||[p]).some(m=>m.id===selected))selected=(p.members||[p])[0].id;},getSelectedMemberId:()=>selected,selectMember(id){selected=id;},clearSelection(){selected=null;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
+ const ctx={window:{L,matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>frames.push(fn),setTimeout:()=>1,clearTimeout(){}},L,document:d,SCRIPT_CONFIG:{},createHomeBasemapLayer:()=>events({addTo(){}}),hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildDynamicMarkerSvg:()=>'',renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),hasActiveFilters:()=>false,businessCount:points=>points.reduce((sum,p)=>sum+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){if(!(p.members||[p]).some(m=>m.id===selected))selected=(p.members||[p])[0].id;},getSelectedMemberId:()=>selected,selectMember(id){selected=id;},clearSelection(){selected=null;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
  ctx.CustomEvent = dom.window.CustomEvent;
  vm.createContext(ctx);
+ vm.runInContext(camera, ctx);
  vm.runInContext(phoneStyles, ctx);
  vm.runInContext(source.slice(source.indexOf('  function announceHomeMap('), source.indexOf('  function mountGoogleMap(')), ctx);
  vm.runInContext(source.slice(source.indexOf('  function mountLeafletMap('), source.indexOf('  function safeHomeMapUrl(')), ctx);
  const state={mapEl:d.getElementById('map'),mapNoteEl:d.getElementById('note'),places:initial};Object.defineProperties(state.mapEl,{clientWidth:{value:size.width},clientHeight:{value:size.height}});assert.equal(ctx.mountLeafletMap(state),true);
- return{ctx,state,map,markers,viewports,get selected(){return selected;},select(id){selected=id;ctx.activeMapFocusHandler(id);},close(){dom.window.close();}};
+ return{ctx,state,map,markers,viewports,countryFits,get selected(){return selected;},select(id){selected=id;ctx.activeMapFocusHandler(id);},close(){dom.window.close();}};
 }
 test('late viewport results retain an open Leaflet popup for the same selected member',async()=>{
  const t=leafletLifecycle();t.select(1);assert.ok(t.map.popup);await tick();
@@ -446,6 +448,16 @@ test('showing the map panel invalidates Leaflet size synchronously before a card
  t.state.mapEl.dispatchEvent(new t.state.mapEl.ownerDocument.defaultView.Event('kidsmap:home-map-visible'));
  assert.equal(t.map.invalidations,before+1,'must not defer hidden-panel geometry repair to a later frame');t.close();
 });
+test('Leaflet first shows the country and does not fit it again after a zoom or refresh', () => {
+ const t = leafletLifecycle();
+ try {
+  assert.deepEqual(t.countryFits, [[[38.39, 44.75], [41.92, 50.85]]]);
+  t.map.fire('zoomstart', {originalEvent: {type: 'wheel'}});
+  t.state.applyPage([point(2)], {append: true});
+  t.state.mapEl.dispatchEvent(new t.state.mapEl.ownerDocument.defaultView.Event('kidsmap:home-map-visible'));
+  assert.equal(t.countryFits.length, 1);
+ } finally {t.close();}
+});
 test('Leaflet card reveal, popup auto-pan and manual camera movement never filter homepage results',()=>{
  const t=leafletLifecycle([point(1),point(2)]);
  try {
@@ -479,22 +491,39 @@ test('guide reduced motion suppresses reveal and hover motion',()=>{
 
 // Native SDK transport is substituted; the production homepage mounting and
 // camera/selection event handlers run unchanged.
-function googleLifecycle(initial=[point(1),point(2)]){
+function googleLifecycle(initial=[point(1),point(2)],size={width:340,height:430}){
  const vm=require('node:vm'),dom=new JSDOM('<div data-home-map-preview><div id="map" inert></div><p class="home-map-preview-status" hidden></p></div><p id="note"></p>');
- const d=dom.window.document,viewports=[],timers=[],markers=[],reveals=[];
+ const d=dom.window.document,viewports=[],timers=[],markers=[],reveals=[],countryFits=[];
  function events(target={}){const handlers={};return Object.assign(target,{addListener(name,fn){(handlers[name]||=[]).push(fn);return{remove(){handlers[name]=handlers[name].filter(item=>item!==fn);}};},fire(name){(handlers[name]||[]).slice().forEach(fn=>fn());}});}
- const map=events({zoom:12,center:{lat:40.4,lng:49.8},getCenter(){return{lat:()=>this.center.lat,lng:()=>this.center.lng};},getZoom(){return this.zoom;},setCenter(center){this.center=center;},setZoom(zoom){this.zoom=zoom;this.fire('zoom_changed');},getBounds:()=>({getSouthWest:()=>({lat:()=>40,lng:()=>49}),getNorthEast:()=>({lat:()=>41,lng:()=>50})})});
+ const map=events({fitBounds(bounds){countryFits.push({...bounds});},zoom:12,center:{lat:40.4,lng:49.8},getCenter(){return{lat:()=>this.center.lat,lng:()=>this.center.lng};},getZoom(){return this.zoom;},setCenter(center){this.center=center;},setZoom(zoom){this.zoom=zoom;this.fire('zoom_changed');},getBounds:()=>({getSouthWest:()=>({lat:()=>40,lng:()=>49}),getNorthEast:()=>({lat:()=>41,lng:()=>50})})});
  const popup=events({close(){this.opened=false;},setOptions(){},setContent(content){this.content=content;},open(){this.opened=true;}});
- const google={maps:{Map:function(){return map;},InfoWindow:function(){return popup;},ControlPosition:{RIGHT_TOP:1},event:{addListenerOnce(_map,_event,fn){reveals.push(fn);}}}};
- const ctx={window:{google,setTimeout:fn=>timers.push(fn),KidsMapGoogleMotion:{create:()=>({cancel(){},select(){}}),chooser:()=>({close(){},show(){}}),reduced:()=>false}},google,document:d,DEFAULT_CENTER:{lat:40.4,lng:49.8},DEFAULT_ZOOM:12,SCRIPT_CONFIG:{},hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildGoogleMarkerIcon:()=>({}),renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),businessCount:points=>points.reduce((n,p)=>n+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){ctx.selected=p.members[0].id;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
+ const google={maps:{Map:function(){return map;},InfoWindow:function(){return popup;},ControlPosition:{RIGHT_TOP:1},event:{trigger(){},addListenerOnce(_map,_event,fn){reveals.push(fn);}}}};
+ const ctx={window:{google,setTimeout:fn=>timers.push(fn),KidsMapGoogleMotion:{create:()=>({cancel(){},select(){}}),chooser:()=>({close(){},show(){}}),reduced:()=>false}},google,document:d,SCRIPT_CONFIG:{},hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildGoogleMarkerIcon:()=>({}),renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),businessCount:points=>points.reduce((n,p)=>n+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){ctx.selected=p.members[0].id;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
  ctx.window.kidsMapCreateGoogleMarker=()=>{const marker=events({setMap(){}});markers.push(marker);return marker;};
  ctx.CustomEvent = dom.window.CustomEvent;
  vm.createContext(ctx);
+ vm.runInContext(camera, ctx);
  vm.runInContext(phoneStyles, ctx);
  vm.runInContext(source.slice(source.indexOf('  function showLiveMap('), source.indexOf('  // ── Coordinate helpers')), ctx);
- const state={mapEl:d.getElementById('map'),mapNoteEl:d.getElementById('note'),places:initial};ctx.mountGoogleMap(state);timers.splice(0).forEach(fn=>fn());
- return{ctx,state,map,popup,viewports,select(id){ctx.activeMapFocusHandler(id);map.fire('idle');reveals.splice(0).forEach(fn=>fn());},close(){dom.window.close();}};
+ const state={mapEl:d.getElementById('map'),mapNoteEl:d.getElementById('note'),places:initial};Object.defineProperties(state.mapEl,{clientWidth:{get:()=>size.width},clientHeight:{get:()=>size.height}});ctx.mountGoogleMap(state);timers.splice(0).forEach(fn=>fn());
+ return{ctx,state,map,popup,viewports,countryFits,select(id){ctx.activeMapFocusHandler(id);map.fire('idle');reveals.splice(0).forEach(fn=>fn());},close(){dom.window.close();}};
 }
+test('the home Google map waits for its visible frame and fits Azerbaijan once', () => {
+ const size = {width: 0, height: 0};
+ const t = googleLifecycle(undefined, size);
+ try {
+  assert.deepEqual(t.countryFits, []);
+  Object.assign(size, {width: 320, height: 420});
+  const show = () => t.state.mapEl.dispatchEvent(new t.state.mapEl.ownerDocument.defaultView.Event('kidsmap:home-map-visible'));
+  show();
+  assert.deepEqual(t.countryFits, [{south: 38.39, west: 44.75, north: 41.92, east: 50.85}]);
+  t.map.setZoom(13);
+  show();
+  assert.equal(t.countryFits.length, 1);
+  assert.equal(t.map.getZoom(), 13);
+ } finally {t.close();}
+});
+
 test('Google map keeps its preview until visible tiles finish loading',()=>{
  const t=googleLifecycle();
  try{

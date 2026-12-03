@@ -136,6 +136,64 @@ test('a delayed catalog viewport response preserves the current selection and ca
   }
 });
 
+test('the first catalog map frames Azerbaijan even for one result and keeps the visitor camera', async () => {
+  const dom = new JSDOM(`
+    <button data-catalog-map-open></button>
+    <section id="map-panel" data-catalog-map-panel data-map-provider="google" hidden>
+      <div data-catalog-map></div><button data-catalog-map-close></button>
+      <div data-map-pagination="catalog" data-language="ru" data-count="1"></div>
+    </section>
+  `, {url: 'https://example.test/catalog/', runScripts: 'outside-only'});
+  const {window} = dom;
+  const {document} = window;
+  try {
+    const moves = [];
+    const place = {id: 1, lat: 40.41, lng: 49.87, url: '/museum/'};
+    const map = {
+      addListener: () => ({remove() {}}),
+      setCenter: center => moves.push({center}),
+      setZoom: zoom => moves.push({zoom}),
+      fitBounds: bounds => moves.push({...bounds}),
+      getBounds: () => ({contains: () => false}),
+    };
+    window.matchMedia = () => ({matches: false, addEventListener() {}});
+    window.requestAnimationFrame = callback => callback();
+    window.google = {maps: {
+      Map: function () { return map; }, ControlPosition: {RIGHT_TOP: 1},
+      Size: class {}, Point: class {}, OverlayView: class {setMap() {}},
+      event: {trigger() {}},
+    }};
+    window.markerClusterer = {dummy: true};
+    window.KidsMapGoogleMotion = {
+      create: () => ({cancel() {}, select() {}}),
+      chooser: () => ({close() {}}),
+    };
+    window.kidsMapCreateGoogleMarker = () => {
+      let owner;
+      return {addListener() {}, getPosition: () => place, getMap: () => owner, setMap(next) { owner = next; }};
+    };
+    let apply;
+    window.KidsMapPaging = {create(options) {
+      apply = options.onChange;
+      return {replace: async () => apply([place], {})};
+    }};
+    window.eval(fs.readFileSync('static/js/public_map_camera.js', 'utf8'));
+    window.eval(source);
+    window.kidsMapOpenCatalogMap();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(moves, [{south: 38.39, west: 44.75, north: 41.92, east: 50.85}]);
+
+    map.setCenter({lat: 39.21, lng: 45.41});
+    map.setZoom(12);
+    document.querySelector('[data-catalog-map-close]').click();
+    document.querySelector('[data-catalog-map-open]').click();
+    apply([place, {...place, id: 2, url: '/park/'}], {append: true});
+    assert.deepEqual(moves.slice(1), [{center: {lat: 39.21, lng: 45.41}}, {zoom: 12}]);
+  } finally {
+    window.close();
+  }
+});
+
 test('a refreshed pin keeps its selected member and dismisses a member missing from the results', () => {
   const dom = new JSDOM('<div id="card"></div>', {runScripts: 'outside-only'});
   const {window} = dom;
