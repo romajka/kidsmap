@@ -1116,6 +1116,10 @@ body.km-drawer-locked {
   pointer-events: none;
 }
 
+.km-dropdown-menu--right {
+  right: 0;
+}
+
 .is-open > [data-dropdown-menu] {
   visibility: visible;
   pointer-events: auto;
