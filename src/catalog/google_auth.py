@@ -36,31 +36,22 @@ User = get_user_model()
 PENDING_SIGNUP = "google_pending_signup"
 PENDING_SIGNUP_SECONDS = 600
 ERRORS = {
-    "failed": {
-        "ru": "Не удалось войти через Google. Попробуйте ещё раз.",
-        "az": "Google ilə daxil olmaq mümkün olmadı. Yenidən cəhd edin.",
-        "en": "Could not sign in with Google. Please try again.",
-    },
-    "email": {
-        "ru": "Google не передал подтверждённый email. Используйте другой способ входа.",
-        "az": "Google təsdiqlənmiş e-poçt təqdim etmədi. Başqa giriş üsulundan istifadə edin.",
-        "en": "Google did not provide a verified email. Use another sign-in method.",
-    },
-    "cancelled": {
-        "ru": "Вход через Google отменён. Вы можете попробовать снова.",
-        "az": "Google ilə giriş ləğv edildi. Yenidən cəhd edə bilərsiniz.",
-        "en": "Google sign-in was cancelled. You can try again.",
-    },
-    "conflict": {
-        "ru": "Не удалось связать Google с аккаунтом. Войдите обычным способом или обратитесь в поддержку.",
-        "az": "Google hesabla əlaqələndirilə bilmədi. Adi üsulla daxil olun və ya dəstəyə müraciət edin.",
-        "en": "Could not link Google to this account. Sign in another way or contact support.",
-    },
-    "inactive": {
-        "ru": "Этот аккаунт неактивен. Завершите обычную регистрацию или обратитесь в поддержку.",
-        "az": "Bu hesab aktiv deyil. Adi qeydiyyatı tamamlayın və ya dəstəyə müraciət edin.",
-        "en": "This account is inactive. Complete your existing registration or contact support.",
-    },
+    "failed": translation.pgettext_lazy(
+        "Google sign-in error", "Не удалось войти через Google. Попробуйте ещё раз."
+    ),
+    "email": translation.pgettext_lazy(
+        "Google sign-in error", "Google не передал подтверждённый email. Используйте другой способ входа."
+    ),
+    "cancelled": translation.pgettext_lazy(
+        "Google sign-in error", "Вход через Google отменён. Вы можете попробовать снова."
+    ),
+    "conflict": translation.pgettext_lazy(
+        "Google sign-in error",
+        "Не удалось связать Google с аккаунтом. Войдите обычным способом или обратитесь в поддержку.",
+    ),
+    "inactive": translation.pgettext_lazy(
+        "Google sign-in error", "Этот аккаунт неактивен. Завершите обычную регистрацию или обратитесь в поддержку."
+    ),
 }
 
 
@@ -84,7 +75,7 @@ def _error_response(request, code="failed", state=None):
                          or getattr(request, "LANGUAGE_CODE", "az"))
     with translation.override(language):
         target = _safe_target(request, state.get("next"), reverse("account_profile"))
-        messages.error(request, ERRORS[code][language])
+        messages.error(request, str(ERRORS[code]))
         return HttpResponseRedirect(f"{reverse('account_login')}?{urlencode({'next': target})}")
 
 

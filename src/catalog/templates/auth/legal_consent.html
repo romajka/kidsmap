@@ -1,25 +1,26 @@
-{% extends "base.html" %}
+{% extends "auth/form_layout.html" %}
 {% load i18n static %}
-{% block title %}{% if CURRENT_LANGUAGE == "az" %}Sənədlərin təsdiqi{% elif CURRENT_LANGUAGE == "en" %}Confirm account documents{% else %}Подтверждение документов{% endif %} | KidsMap{% endblock %}
+{% block title %}{% translate "Подтверждение документов" context "Account document consent" %} | KidsMap{% endblock %}
 {% block robots_meta %}noindex, nofollow{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/components/legal_consent.css' %}">{% endblock %}
+{% block googlebot_meta %}noindex, nofollow{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/components/legal_consent.css' %}">{% endblock %}
 
 {% block content %}
   <section class="consent-step" aria-labelledby="consent-title">
     <div class="consent-step__card">
       <h1 id="consent-title">
         {% if consent_purpose == "google" %}
-          {% if CURRENT_LANGUAGE == "az" %}Qeydiyyatı tamamlayın{% elif CURRENT_LANGUAGE == "en" %}Finish creating your account{% else %}Завершите регистрацию{% endif %}
+          {% translate "Завершите регистрацию" context "Account document consent" %}
         {% else %}
-          {% if CURRENT_LANGUAGE == "az" %}Hesab şərtləri yenilənib{% elif CURRENT_LANGUAGE == "en" %}Your account terms have changed{% else %}Условия для аккаунта обновились{% endif %}
+          {% translate "Условия для аккаунта обновились" context "Account document consent" %}
         {% endif %}
       </h1>
       <p class="consent-step__lead">
         {% if consent_purpose == "google" %}
-          {% if CURRENT_LANGUAGE == "az" %}KidsMap hesabı yaratmaq üçün sənədlərlə tanış olun.{% elif CURRENT_LANGUAGE == "en" %}Review these documents to create your KidsMap account.{% else %}Ознакомьтесь с документами, чтобы создать аккаунт KidsMap.{% endif %}
+          {% translate "Ознакомьтесь с документами, чтобы создать аккаунт KidsMap." context "Account document consent" %}
           {% if request.session.google_pending_signup.email %}<strong class="consent-step__email" dir="auto">{{ request.session.google_pending_signup.email }}</strong>{% endif %}
         {% else %}
-          {% if CURRENT_LANGUAGE == "az" %}Hesabınızdan istifadə etməyə davam etmək üçün sənədlərin yeni versiyalarını nəzərdən keçirin və razılığınızı təsdiqləyin.{% elif CURRENT_LANGUAGE == "en" %}Review the current documents and confirm your agreement to continue using your account.{% else %}Ознакомьтесь с действующими документами и подтвердите согласие, чтобы продолжить работу с аккаунтом.{% endif %}
+          {% translate "Ознакомьтесь с действующими документами и подтвердите согласие, чтобы продолжить работу с аккаунтом." context "Account document consent" %}
         {% endif %}
       </p>
       <form class="consent-step__form" method="post">
@@ -30,14 +31,14 @@
         {% include "auth/includes/legal_agreement.html" %}
         <button class="btn consent-step__submit" type="submit">
           {% if consent_purpose == "google" %}
-            {% if CURRENT_LANGUAGE == "az" %}Hesab yarat{% elif CURRENT_LANGUAGE == "en" %}Create account{% else %}Создать аккаунт{% endif %}
+            {% translate "Создать аккаунт" context "Account document consent" %}
           {% else %}
-            {% if CURRENT_LANGUAGE == "az" %}Təsdiqlə və davam et{% elif CURRENT_LANGUAGE == "en" %}Confirm and continue{% else %}Подтвердить и продолжить{% endif %}
+            {% translate "Подтвердить и продолжить" context "Account document consent" %}
           {% endif %}
         </button>
         {% if consent_purpose == "google" %}
           <button class="consent-step__link" type="submit" name="action" value="cancel" formnovalidate>
-            {% if CURRENT_LANGUAGE == "az" %}Girişə qayıt{% elif CURRENT_LANGUAGE == "en" %}Back to sign in{% else %}Вернуться ко входу{% endif %}
+            {% translate "Вернуться ко входу" context "Account document consent" %}
           </button>
         {% endif %}
       </form>
@@ -45,9 +46,9 @@
         <div class="consent-step__alternatives">
           <form method="post" action="{% url 'account_logout' %}">
             {% csrf_token %}
-            <button class="consent-step__link" type="submit">{% if CURRENT_LANGUAGE == "az" %}Hesabdan çıx{% elif CURRENT_LANGUAGE == "en" %}Sign out{% else %}Выйти из аккаунта{% endif %}</button>
+            <button class="consent-step__link" type="submit">{% translate "Выйти из аккаунта" context "Account document consent" %}</button>
           </form>
-          <a class="consent-step__link" href="{% url 'account_deletion_request' %}">{% if CURRENT_LANGUAGE == "az" %}Hesabı sil{% elif CURRENT_LANGUAGE == "en" %}Delete account{% else %}Удалить аккаунт{% endif %}</a>
+          <a class="consent-step__link" href="{% url 'account_deletion_request' %}">{% translate "Удалить аккаунт" context "Account document consent" %}</a>
         </div>
       {% endif %}
     </div>

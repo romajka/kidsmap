@@ -1,10 +1,10 @@
 """Public specialist labels and map payload must preserve numeric semantics."""
 import json
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils.translation import override
 
-from catalog.models import Category, Place, Region, Specialist, SpecialistPracticeLocation
+from catalog.models import Category, Place, Region, SiteSettings, Specialist, SpecialistPracticeLocation
 from catalog.services.specialist_presentation import public_profile_context
 
 
@@ -87,6 +87,24 @@ class SpecialistPublicPresentationTests(TestCase):
                 value = self.public()['rating_percent']
                 self.assertEqual(value, expected)
                 self.assertIsInstance(value, int)
+
+    @override_settings(GOOGLE_MAPS_API_KEY="map-css-fixture")
+    def test_profile_loads_popup_styles_only_when_the_map_can_start(self):
+        site = SiteSettings.get_solo()
+        site.specialists_section_enabled = True
+        site.save(update_fields=["specialists_section_enabled"])
+        self.person.offers_office = True
+        self.person.save(update_fields=["offers_office"])
+        url = self.person.get_absolute_url()
+        map_styles = "css/pages/specialist_profile_visuals_map.css"
+        self.assertNotContains(self.client.get(url), map_styles)
+        SpecialistPracticeLocation.objects.create(
+            specialist=self.person, region=self.region, address="Practice location", lat=40.4, lng=49.86,
+            is_active=True,
+        )
+        self.assertContains(self.client.get(url), map_styles)
+        with override_settings(GOOGLE_MAPS_API_KEY=""):
+            self.assertNotContains(self.client.get(url), map_styles)
 
     def test_map_is_locale_independent_plain_data_including_zero(self):
         self.person.offers_office = True

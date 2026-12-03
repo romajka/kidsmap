@@ -1,0 +1,510 @@
+/* ==========================================================================
+   Account Settings Modern 2x2 Layout, Compact Avatar & Animations
+   ========================================================================== */
+
+/* Card Fade In Animations */
+.account-card-box {
+  animation: accountBoxFadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.account-card--security {
+  animation-delay: 0.08s;
+}
+
+.account-danger-zone {
+  animation-delay: 0.14s;
+}
+
+@keyframes accountBoxFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Compact 64px Avatar Uploader */
+.account-avatar-uploader--compact {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 0 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #F0F6F2;
+}
+
+.account-avatar-uploader--compact .account-avatar-uploader__preview {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+  border-radius: 50%;
+  position: relative;
+  background: linear-gradient(135deg, #EAF8EE 0%, #D4EFE0 100%);
+  color: #136F38;
+  font-size: 20px;
+  font-weight: 800;
+  border: 2px solid #D1EBD9;
+  box-shadow: 0 2px 10px rgba(13, 138, 82, 0.12);
+  outline: none;
+  overflow: visible;
+}
+
+.account-avatar-uploader--compact .account-avatar-uploader__img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.account-avatar-uploader__camera-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #136F38;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0.2, 1), background 0.18s ease;
+  z-index: 2;
+}
+
+.account-avatar-uploader__camera-badge:hover {
+  background: #136F38;
+  transform: scale(1.12);
+}
+
+.account-avatar-uploader__camera-badge .material-symbols-rounded {
+  font-size: 13px;
+}
+
+.account-avatar-uploader--compact .account-avatar-uploader__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.account-avatar-uploader--compact .account-avatar-uploader__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #8FA599;
+  margin: 0;
+}
+
+.account-avatar-uploader--compact .account-avatar-uploader__hint .material-symbols-rounded {
+  font-size: 14px;
+  color: #8FA599;
+}
+
+/* Symmetric 2x2 Form Grid */
+.account-form-grid--2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px 20px;
+}
+
+@media (max-width: 680px) {
+  .account-form-grid--2x2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.account-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 2px;
+}
+
+.account-field-label__icon {
+  font-size: 17px;
+  color: #136F38;
+}
+
+.account-field input,
+.account-field select,
+.account-field textarea {
+  min-height: 44px;
+  border: 1px solid #D6E4DC;
+  border-radius: var(--radius-md, 12px);
+  padding: 0 14px;
+  font-size: 14.5px;
+  color: #17332A;
+  background: #FCFDFD;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.account-field input:focus,
+.account-field select:focus,
+.account-field textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #136F38;
+  box-shadow: 0 0 0 3px rgba(13, 138, 82, 0.14);
+}
+
+.account-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* Password Toggle Icon Smooth Transition */
+.account-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.account-password-wrap input {
+  padding-right: 44px;
+}
+
+.account-password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #8FA599;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: var(--radius-sm, 8px);
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.account-password-toggle:hover {
+  color: #136F38;
+  background: #EAF8EE;
+}
+
+.account-password-toggle .material-symbols-rounded {
+  font-size: 20px;
+}
+
+/* Security Tips Card */
+.account-security-card {
+  margin-top: 18px;
+  background: #F8FAF9;
+  border: 1px solid #E3F0E8;
+  border-radius: var(--radius-lg, 16px);
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.account-security-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #17332A;
+}
+
+.account-security-card__head .material-symbols-rounded {
+  color: #136F38;
+  font-size: 19px;
+}
+
+.account-security-card__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.account-security-card__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #4B6356;
+  line-height: 1.5;
+}
+
+.account-security-card__list li .material-symbols-rounded {
+  font-size: 15px;
+  color: #136F38;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* A moderation note is actionable content, not a small status badge. */
+.account-rejection-callout {font-size:14px;font-weight:400;line-height:1.65;overflow-wrap:anywhere}
+.account-rejection-callout__content {gap:6px;min-width:0}
+.account-rejection-callout--changes {background:var(--tint-turf-050,#f1f7ef);border-color:var(--brand-celadon,#cde7c5);color:var(--ink,#24352b)}
+.account-rejection-callout--changes .material-symbols-rounded {color:var(--brand-turf,#136f38)}
+@keyframes km-review-note-in {from {opacity:0;transform:translateY(6px)} to {opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:no-preference) {
+  .account-rejection-callout {animation:km-review-note-in var(--dur-base,260ms) var(--ease-out-quint,cubic-bezier(.22,1,.36,1)) both}
+  .account-card-steps[open] .account-card-steps__content {animation:km-review-note-in var(--dur-fast,160ms) ease-out both}
+}
+/* Moderator decision: headline, reason, next step */
+.account-rejection-callout__title {font-size:14px;font-weight:700;line-height:1.4}
+.account-rejection-callout__note {display:block;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.7);color:var(--ink,#24352b);font-weight:500}
+.account-rejection-callout__next {font-size:13px;opacity:.9}
+
+/* Incoming and authored reviews share a single reading surface in the account. */
+.account-review-workspace .account-main-content { min-width: 0; gap: 20px; }
+.account-review-workspace__head,
+.account-review-toolbar,
+.account-review-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.account-review-workspace__head h1 {
+  margin: 0;
+  color: var(--brand-spruce);
+  font: 750 clamp(1.65rem, 3vw, 2.2rem)/1.15 var(--font-display);
+}
+.account-review-workspace :is(.account-review-workspace__head a, .account-review-scope) {
+  color: var(--brand-spruce);
+  font-size: .875rem;
+  font-weight: 650;
+  text-underline-offset: .2em;
+}
+.account-review-section {
+  --review-gutter: clamp(16px, 2.3vw, 28px);
+  padding: 0 var(--review-gutter);
+  background: var(--surface);
+  border: 1px solid var(--tint-line-200);
+  border-radius: var(--radius-lg, 16px);
+  scroll-margin-block-start: 6rem;
+}
+.account-review-section .account-card-box__head {
+  padding: 22px 0 0;
+  border: 0;
+}
+.account-review-section .account-card-box__head h2 {
+  color: var(--ink);
+  font: 740 clamp(1.16rem, 1.7vw, 1.4rem)/1.25 var(--font-display);
+}
+.account-review-summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-block: 5px 0;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.account-review-summary strong { margin-inline-end: .3em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.account-review-toolbar { margin-block: 16px 2px; }
+.account-review-filters {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--tint-mist-050);
+  border: 1px solid var(--tint-line-200);
+}
+.account-review-filter {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.account-review-filter[aria-current] { background: var(--brand-spruce); color: white; }
+.account-review-filter:not([aria-current]):hover { color: var(--brand-spruce); background: var(--tint-turf-100); }
+.account-review-section .account-reviews-feed { padding: 0; gap: 0; }
+.account-review-section .account-review-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 20px 0;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-review-section .account-review-card + .account-review-card { border-block-start: 1px solid var(--tint-line-200); }
+.account-review-section .account-review-card:hover { transform: none; }
+.account-review-target { flex: 1 1 180px; min-width: 0; margin: 0; font: 720 1.06rem/1.35 var(--font-display); }
+.account-review-target a { color: var(--brand-spruce); text-decoration: none; }
+.account-review-target a:hover { text-decoration: underline; text-underline-offset: .18em; }
+.account-review-state {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: .78rem;
+  line-height: 1.4;
+  font-weight: 680;
+}
+.account-review-state.is-unanswered { color: #74501b; background: #fcf1da; }
+.account-review-state.is-unanswered::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.account-review-state.is-answered { color: var(--brand-spruce); background: var(--tint-turf-100); text-underline-offset: 2px; }
+.account-review-byline { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.account-review-byline strong { color: var(--ink); font-weight: 650; }
+.account-review-byline time { font-size: .8rem; font-variant-numeric: tabular-nums; }
+.account-review-byline .account-review-avatar {
+  width: 26px; height: 26px;
+  border: 0;
+  background: var(--tint-turf-100);
+  color: var(--brand-spruce);
+  font-size: .7rem;
+}
+.account-review-byline .account-review-avatar .material-symbols-rounded { font-size: 17px; }
+.account-review-byline .account-review-stars { padding: 0; border: 0; background: none; letter-spacing: .04em; }
+.account-review-byline .star-filled { color: #946918; }
+.account-review-byline .star-empty { color: var(--tint-line-200); }
+.account-review-section .account-review-card__quote-box { margin: 0; padding: 0; background: none; border: 0; }
+.account-review-section .account-review-card__text { max-width: 72ch; color: var(--ink); font-size: 1rem; line-height: 1.55; }
+.account-review-section .account-review-card__actions { flex-direction: row; align-items: center; border: 0; padding: 0; margin: 0; gap: 8px 16px; }
+.account-review-section .account-review-card__actions:empty { display: none; }
+.account-review-button,
+.account-review-report,
+.account-review-workspace__head a,
+.account-review-scope {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.account-review-button {
+  padding: 8px 16px;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--brand-turf);
+  border-radius: 12px;
+  background: var(--brand-turf);
+  color: white;
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.account-review-button .material-symbols-rounded { font-size: 18px; }
+.account-review-button:hover { background: var(--brand-spruce); color: white; }
+.account-review-button.is-secondary { color: var(--brand-spruce); background: var(--surface); border-color: var(--tint-line-200); }
+.account-review-button.is-secondary:hover { background: var(--tint-turf-050); }
+.account-review-report { color: var(--muted); font-size: .85rem; text-decoration: underline; text-underline-offset: .19em; }
+.account-review-empty { margin: 0; padding: 24px 0; color: var(--muted); }
+.account-review-workspace :is(a, button):focus-visible { outline: 3px solid var(--brand-turf); outline-offset: 2px; }
+@media (max-width: 500px) {
+  .account-review-workspace .account-main-content { gap: 14px; }
+  .account-review-section .account-review-card { padding-block: 17px; }
+  .account-review-card__top { gap: 5px 10px; }
+  .account-review-target { flex-basis: 135px; }
+  .account-review-filter { min-height: 42px; }
+  .account-review-section .account-card-box__head { padding-top: 18px; }
+}
+
+/* 2026-11-21: support link in the disabled delete notice reads as an action */
+.account-danger-zone__support {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 7px 14px; border-radius: 999px;
+  background: #fff; border: 1.5px solid #e7c98a; color: #7a4b00 !important; font-weight: 700; text-decoration: none !important;
+  box-shadow: 0 6px 14px -10px rgba(122, 75, 0, 0.6); transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, box-shadow 0.2s;
+}
+.account-danger-zone__support::after { content: "→"; transition: transform 0.25s ease; }
+.account-danger-zone__support:hover { background: #fff8e8; transform: translateY(-1px); box-shadow: 0 10px 18px -12px rgba(122, 75, 0, 0.7); }
+.account-danger-zone__support:hover::after { transform: translateX(3px); }
+.account-danger-zone__support:focus-visible { outline: 3px solid #b07a12; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .account-danger-zone__support, .account-danger-zone__support::after { transition: none; } }
+
+/* Keep the gallery link native across the card surface, with its controls above it. */
+.owner-places-workspace .account-owner-card__media {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.owner-places-workspace .account-owner-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.owner-places-workspace .account-owner-card__link:focus-visible::after {
+  outline: 3px solid var(--brand-spruce, #136f38);
+  outline-offset: -4px;
+}
+.owner-places-workspace .account-owner-card :is(a:not(.account-owner-card__link), button, details) {
+  position: relative;
+  z-index: 2;
+}
+.owner-places-workspace .account-owner-card__media-top {
+  z-index: auto;
+}
+#organization-links h1 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+}
+.org-link-item__nodes a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-color: #99b6a6;
+  overflow-wrap: anywhere;
+}
+.org-link-item__nodes a:is(:hover, :focus-visible) {
+  color: var(--brand-spruce, #136f38);
+  text-decoration-color: currentColor;
+}
+
+.owner-places-workspace #owner-places-list {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.owner-places-workspace .account-owner-card__name {
+  display: block;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+}
+.owner-places-workspace .account-card-completion[open] > .account-card-progress {
+  margin: .75rem;
+}
+
+@media (max-width: 600px) {
+  :is(.owner-places-workspace, .owner-connections-workspace) .account-nav-sidebar {
+    gap: 4px;
+    padding: 6px;
+  }
+  :is(.owner-places-workspace, .owner-connections-workspace) .account-nav-item {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px;
+    gap: 6px;
+    font-size: .875rem;
+  }
+  :is(.owner-places-workspace, .owner-connections-workspace) .account-nav-item .material-symbols-rounded {
+    font-size: 18px;
+  }
+  .owner-connections-workspace .org-link-detach-btn {
+    min-height: 44px;
+  }
+}

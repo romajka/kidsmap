@@ -17,6 +17,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import override, pgettext
 from django.views.decorators.http import require_POST
 from django.views.decorators.cache import never_cache
 from django.views import View
@@ -702,6 +703,17 @@ def account_register(request):
         {
             "form": form,
             "legal_offer": form.legal_offer,
+            "registration_feedback": {
+                "left": pgettext("Registration feedback", "Осталось заполнить:"),
+                "done": pgettext("Registration feedback", "Всё заполнено. Можно создавать аккаунт."),
+                "empty": pgettext("Registration feedback", "Заполните это поле"),
+                "email": pgettext("Registration feedback", "Проверьте email, например name@mail.ru"),
+                "phone": pgettext("Registration feedback", "В номере должно быть 7–15 цифр"),
+                "password1": pgettext("Registration feedback", "Пароль не выполняет требования ниже"),
+                "password2": pgettext("Registration feedback", "Пароли не совпадают"),
+                "agreement": pgettext("Registration feedback", "Отметьте согласие"),
+                "agreementName": pgettext("Registration feedback", "согласие"),
+            },
             "meta_description": {
                 "az": "KidsMap qeydiyyatı: hesab yaradın və kataloqdan rahat istifadə etməyə başlayın.",
                 "en": "Register on KidsMap and start using the catalog.",
@@ -734,20 +746,12 @@ def account_login(request):
             request.session.set_expiry(int(getattr(settings, "SESSION_COOKIE_AGE", 1209600)))
         else:
             request.session.set_expiry(0)
-        if language == "az":
-            messages.success(request, "Hesabınıza daxil oldunuz.")
-        elif language == "en":
-            messages.success(request, "You are now signed in.")
-        else:
-            messages.success(request, _("Вы вошли в аккаунт."))
+        with override(language if language in ("az", "ru", "en") else "ru"):
+            messages.success(request, pgettext("Public login page", "Вы вошли в аккаунт."))
         return redirect(_resolve_safe_next_url(request, reverse("account_profile")))
 
-    if language == "az":
-        meta_description = "KidsMap hesabınıza daxil olun."
-    elif language == "en":
-        meta_description = "Sign in to your KidsMap account."
-    else:
-        meta_description = _("Вход в аккаунт KidsMap.")
+    with override(language if language in ("az", "ru", "en") else "ru"):
+        meta_description = pgettext("Public login page", "Вход в аккаунт KidsMap.")
 
     return render(
         request,
@@ -775,6 +779,9 @@ class UserPasswordResetView(auth_views.PasswordResetView):
     success_url = reverse_lazy("password_reset_done")
 
     def form_valid(self, form):
+        language = (getattr(self.request, "LANGUAGE_CODE", None) or "az").split("-")[0]
+        if language not in ("az", "ru", "en"):
+            language = "ru"
         opts = {
             "use_https": self.request.is_secure(),
             "token_generator": self.token_generator,
@@ -783,7 +790,7 @@ class UserPasswordResetView(auth_views.PasswordResetView):
             "subject_template_name": self.subject_template_name,
             "request": self.request,
             "html_email_template_name": self.html_email_template_name,
-            "extra_email_context": self.extra_email_context,
+            "extra_email_context": {"LANGUAGE_CODE": language, **(self.extra_email_context or {})},
         }
         form.save(**opts)
         is_ajax = (
@@ -792,13 +799,11 @@ class UserPasswordResetView(auth_views.PasswordResetView):
             or "application/json" in self.request.headers.get("accept", "")
         )
         if is_ajax:
-            language = (getattr(self.request, "LANGUAGE_CODE", None) or "az").split("-")[0]
-            if language == "az":
-                msg = "Şifrənin bərpası üçün təlimat e-poçt ünvanınıza göndərildi."
-            elif language == "en":
-                msg = "Password reset instructions have been sent to your email."
-            else:
-                msg = "Письмо со ссылкой для смены пароля отправлено на ваш email."
+            with override(language):
+                msg = pgettext(
+                    "Password reset response",
+                    "Письмо со ссылкой для смены пароля отправлено на ваш email.",
+                )
             return JsonResponse({"ok": True, "message": msg})
         return HttpResponseRedirect(self.get_success_url())
 

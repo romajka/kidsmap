@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from urllib.parse import parse_qs
 
-from django.utils.translation import override
+from django.utils.translation import override, pgettext_lazy
 
 from catalog.services.options import sort_translated_values
 from catalog.services.seo_landing_visibility import seo_landing_place_queryset
@@ -12,90 +12,34 @@ JUDO_COMPARISON_KEY = "judo"
 _JUDO_QUERY_VALUES = frozenset({"judo", "дзюдо", "cüdo", "cudo", "dzudo"})
 
 _LABELS = {
-    "az": {
-        "summary_title": "Real cüdo bölmələri üzrə məlumatlar",
-        "sections": "Dərc olunmuş bölmələr",
-        "price": "Məlum qiymət aralığı",
-        "price_missing": "Müqayisə edilən qiymət aralığı bütün bölmələrdə göstərilməyib: {known}/{total}.",
-        "price_complete": "Müqayisə edilən qiymət aralığı bütün bölmələrdə göstərilib.",
-        "districts": "Təmsil olunan rayonlar",
-        "metro": "Yaxın metro stansiyaları",
-        "age": "Uşaqların yaşı",
-        "comparison_title": "Cüdo bölmələrinin müqayisəsi",
-        "name": "Ad",
-        "district": "Rayon",
-        "age_column": "Yaş",
-        "price_column": "Qiymət",
-        "schedule": "Cədvəl və ya format",
-        "card": "Kart",
-        "details": "Ətraflı",
-        "missing": "Göstərilməyib",
-        "no_places": "Bu seçim üzrə dərc olunmuş bölmə hələ yoxdur.",
-        "updated": "Məlumatların son yenilənməsi",
-        "from_age": "{value} yaşdan",
-        "to_age": "{value} yaşadək",
-        "age_range": "{minimum}–{maximum} yaş",
-        "open_age": "{minimum} yaşdan, yuxarı hədd göstərilməyib",
-        "price_range": "{minimum}–{maximum} AZN",
-        "lessons_per_week": "Həftəlik məşğələ sayı: {value}",
-        "lessons_per_month": "Aylıq məşğələ sayı: {value}",
-    },
-    "en": {
-        "summary_title": "Data from real judo listings",
-        "sections": "Published clubs",
-        "price": "Known comparable price range",
-        "price_missing": "A comparable price range is not provided by every club: {known}/{total}.",
-        "price_complete": "A comparable price range is provided by every club.",
-        "districts": "Districts represented",
-        "metro": "Nearby metro stations",
-        "age": "Children's ages",
-        "comparison_title": "Compare judo clubs",
-        "name": "Name",
-        "district": "District",
-        "age_column": "Age",
-        "price_column": "Price",
-        "schedule": "Schedule or format",
-        "card": "Listing",
-        "details": "View listing",
-        "missing": "Not provided",
-        "no_places": "There are no published clubs in this selection yet.",
-        "updated": "Data last updated",
-        "from_age": "From age {value}",
-        "to_age": "Up to age {value}",
-        "age_range": "Ages {minimum}–{maximum}",
-        "open_age": "From age {minimum}; no upper limit provided",
-        "price_range": "{minimum}–{maximum} AZN",
-        "lessons_per_week": "Classes per week: {value}",
-        "lessons_per_month": "Classes per month: {value}",
-    },
-    "ru": {
-        "summary_title": "Данные по реальным секциям дзюдо",
-        "sections": "Опубликованные секции",
-        "price": "Известный сопоставимый диапазон цен",
-        "price_missing": "Сопоставимый диапазон цены указан не у всех секций: {known} из {total}.",
-        "price_complete": "Сопоставимый диапазон цены указан у всех секций.",
-        "districts": "Представленные районы",
-        "metro": "Ближайшие станции метро",
-        "age": "Возраст детей",
-        "comparison_title": "Сравнение секций дзюдо",
-        "name": "Название",
-        "district": "Район",
-        "age_column": "Возраст",
-        "price_column": "Цена",
-        "schedule": "Расписание или формат",
-        "card": "Карточка",
-        "details": "Открыть карточку",
-        "missing": "Не указано",
-        "no_places": "В этой подборке пока нет опубликованных секций.",
-        "updated": "Последнее обновление данных",
-        "from_age": "От {value} лет",
-        "to_age": "До {value} лет",
-        "age_range": "{minimum}–{maximum} лет",
-        "open_age": "От {minimum} лет, верхняя граница не указана",
-        "price_range": "{minimum}–{maximum} AZN",
-        "lessons_per_week": "Занятий в неделю: {value}",
-        "lessons_per_month": "Занятий в месяц: {value}",
-    },
+    "summary_title": pgettext_lazy("Judo comparison", "Данные по реальным секциям дзюдо"),
+    "sections": pgettext_lazy("Judo comparison", "Опубликованные секции"),
+    "price": pgettext_lazy("Judo comparison", "Известный сопоставимый диапазон цен"),
+    "price_missing": pgettext_lazy(
+        "Judo comparison", "Сопоставимый диапазон цены указан не у всех секций: {known} из {total}.",
+    ),
+    "price_complete": pgettext_lazy("Judo comparison", "Сопоставимый диапазон цены указан у всех секций."),
+    "districts": pgettext_lazy("Judo comparison", "Представленные районы"),
+    "metro": pgettext_lazy("Judo comparison", "Ближайшие станции метро"),
+    "age": pgettext_lazy("Judo comparison", "Возраст детей"),
+    "comparison_title": pgettext_lazy("Judo comparison", "Сравнение секций дзюдо"),
+    "name": pgettext_lazy("Judo comparison", "Название"),
+    "district": pgettext_lazy("Judo comparison", "Район"),
+    "age_column": pgettext_lazy("Judo comparison", "Возраст"),
+    "price_column": pgettext_lazy("Judo comparison", "Цена"),
+    "schedule": pgettext_lazy("Judo comparison", "Расписание или формат"),
+    "card": pgettext_lazy("Judo comparison", "Карточка"),
+    "details": pgettext_lazy("Judo comparison", "Открыть карточку"),
+    "missing": pgettext_lazy("Judo comparison", "Не указано"),
+    "no_places": pgettext_lazy("Judo comparison", "В этой подборке пока нет опубликованных секций."),
+    "updated": pgettext_lazy("Judo comparison", "Последнее обновление данных"),
+    "from_age": pgettext_lazy("Judo comparison", "От {value} лет"),
+    "to_age": pgettext_lazy("Judo comparison", "До {value} лет"),
+    "age_range": pgettext_lazy("Judo comparison", "{minimum}–{maximum} лет"),
+    "open_age": pgettext_lazy("Judo comparison", "От {minimum} лет, верхняя граница не указана"),
+    "price_range": pgettext_lazy("Judo comparison", "{minimum}–{maximum} AZN"),
+    "lessons_per_week": pgettext_lazy("Judo comparison", "Занятий в неделю: {value}"),
+    "lessons_per_month": pgettext_lazy("Judo comparison", "Занятий в месяц: {value}"),
 }
 
 
@@ -133,8 +77,7 @@ def build_judo_landing_aggregates(*, seo_slug: str, page: dict, language_code: s
     if not is_judo_landing(seo_slug=seo_slug, page=page):
         return None
 
-    language_code = language_code if language_code in _LABELS else "az"
-    labels = _LABELS[language_code]
+    language_code = language_code if language_code in ("az", "ru", "en") else "az"
     queryset = (
         seo_landing_place_queryset(str(page.get("catalog_query") or ""))
         .prefetch_related(None)
@@ -142,6 +85,7 @@ def build_judo_landing_aggregates(*, seo_slug: str, page: dict, language_code: s
     )
 
     with override(language_code):
+        labels = {key: str(label) for key, label in _LABELS.items()}
         from catalog.services.pricing_plans import prefetch_place_pricing_records
         places = prefetch_place_pricing_records(queryset)
         rows = []

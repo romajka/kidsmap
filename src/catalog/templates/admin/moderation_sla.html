@@ -1,5 +1,5 @@
-{% extends 'admin/base_site.html' %}{% load static i18n %}
-{% block extrastyle %}{{ block.super }}<link rel=stylesheet href="{% static 'admin/css/pages/moderation_sla.css' %}?v=20261121_sla_motion">{% endblock %}
+{% extends 'admin/base_site.html' %}{% load catalog_i18n static i18n %}
+{% block extrastyle %}{{ block.super }}<link rel=stylesheet href="{% static 'admin/css/pages/moderation_sla.css' %}">{% endblock %}
 {% block content %}
 <section class="km-sla" aria-labelledby="sla-heading">
   <header class="km-sla__header">
@@ -61,7 +61,7 @@
     <a href="{% querystring sla_status='breached' page=None %}" class="km-sla__health-card km-sla__health-card--breached{% if params.sla_status == 'breached' %} is-active{% endif %}" style="--n:0;--share:{% if total %}{% widthratio counts.breached|default:0 total 100 %}{% else %}0{% endif %}%">
       <span class="km-sla__health-card__label">
         <span class="km-sla__health-icon" aria-hidden="true"><svg class="km-i" viewBox="0 0 960 960" width="16" height="16" fill="currentColor"><use href="#kmi-error"></use></svg></span>
-        <span>{% if km_lang == 'az' %}Müddət keçib{% elif km_lang == 'en' %}Overdue{% else %}Просрочено{% endif %}</span>
+        <span>{% language km_lang|supported_language:"ru" %}{% translate "Просрочено" context "Moderation SLA summary" %}{% endlanguage %}</span>
       </span>
       <span class="km-sla__health-card__val" data-km-count="{{ counts.breached|default:0 }}">{{ counts.breached|default:0 }}</span>
       <span class="km-sla__health-card__bar" aria-hidden="true"><i></i></span>
@@ -69,7 +69,7 @@
     <a href="{% querystring sla_status='critical' page=None %}" class="km-sla__health-card km-sla__health-card--critical{% if params.sla_status == 'critical' %} is-active{% endif %}" style="--n:1;--share:{% if total %}{% widthratio counts.critical|default:0 total 100 %}{% else %}0{% endif %}%">
       <span class="km-sla__health-card__label">
         <span class="km-sla__health-icon" aria-hidden="true"><svg class="km-i" viewBox="0 0 960 960" width="16" height="16" fill="currentColor"><use href="#kmi-warning"></use></svg></span>
-        <span>{% if km_lang == 'az' %}Kritik{% elif km_lang == 'en' %}Critical{% else %}Критично{% endif %}</span>
+        <span>{% language km_lang|supported_language:"ru" %}{% translate "Критично" context "Moderation SLA summary" %}{% endlanguage %}</span>
       </span>
       <span class="km-sla__health-card__val" data-km-count="{{ counts.critical|default:0 }}">{{ counts.critical|default:0 }}</span>
       <span class="km-sla__health-card__bar" aria-hidden="true"><i></i></span>
@@ -77,7 +77,7 @@
     <a href="{% querystring sla_status='warning' page=None %}" class="km-sla__health-card km-sla__health-card--warning{% if params.sla_status == 'warning' %} is-active{% endif %}" style="--n:2;--share:{% if total %}{% widthratio counts.warning|default:0 total 100 %}{% else %}0{% endif %}%">
       <span class="km-sla__health-card__label">
         <span class="km-sla__health-icon" aria-hidden="true"><svg class="km-i" viewBox="0 0 960 960" width="16" height="16" fill="currentColor"><use href="#kmi-hourglass_top"></use></svg></span>
-        <span>{% if km_lang == 'az' %}Müddət yaxınlaşır{% elif km_lang == 'en' %}Due soon{% else %}Скоро срок{% endif %}</span>
+        <span>{% language km_lang|supported_language:"ru" %}{% translate "Скоро срок" context "Moderation SLA summary" %}{% endlanguage %}</span>
       </span>
       <span class="km-sla__health-card__val" data-km-count="{{ counts.warning|default:0 }}">{{ counts.warning|default:0 }}</span>
       <span class="km-sla__health-card__bar" aria-hidden="true"><i></i></span>
@@ -85,7 +85,7 @@
     <a href="{% querystring sla_status='fresh' page=None %}" class="km-sla__health-card km-sla__health-card--fresh{% if params.sla_status == 'fresh' %} is-active{% endif %}" style="--n:3;--share:{% if total %}{% widthratio counts.fresh|default:0 total 100 %}{% else %}0{% endif %}%">
       <span class="km-sla__health-card__label">
         <span class="km-sla__health-icon" aria-hidden="true"><svg class="km-i" viewBox="0 0 960 960" width="16" height="16" fill="currentColor"><use href="#kmi-check_circle"></use></svg></span>
-        <span>{% if km_lang == 'az' %}Normada{% elif km_lang == 'en' %}On track{% else %}В норме{% endif %}</span>
+        <span>{% language km_lang|supported_language:"ru" %}{% translate "В норме" context "Moderation SLA summary" %}{% endlanguage %}</span>
       </span>
       <span class="km-sla__health-card__val" data-km-count="{{ counts.fresh|default:0 }}">{{ counts.fresh|default:0 }}</span>
       <span class="km-sla__health-card__bar" aria-hidden="true"><i></i></span>
@@ -93,7 +93,7 @@
     <a href="{% querystring sla_status='paused' page=None %}" class="km-sla__health-card km-sla__health-card--paused{% if params.sla_status == 'paused' %} is-active{% endif %}" style="--n:4;--share:{% if total %}{% widthratio counts.paused|default:0 total 100 %}{% else %}0{% endif %}%">
       <span class="km-sla__health-card__label">
         <span class="km-sla__health-icon" aria-hidden="true"><svg class="km-i" viewBox="0 0 960 960" width="16" height="16" fill="currentColor"><use href="#kmi-pending"></use></svg></span>
-        <span>{% if km_lang == 'az' %}Dayandırılıb{% elif km_lang == 'en' %}Paused{% else %}На паузе{% endif %}</span>
+        <span>{% language km_lang|supported_language:"ru" %}{% translate "На паузе" context "Moderation SLA summary" %}{% endlanguage %}</span>
       </span>
       <span class="km-sla__health-card__val" data-km-count="{{ counts.paused|default:0 }}">{{ counts.paused|default:0 }}</span>
       <span class="km-sla__health-card__bar" aria-hidden="true"><i></i></span>
@@ -302,5 +302,5 @@
     </div>
   </section>
 </section>
-<script src="{% static 'admin/js/kidsmap_moderation_sla.js' %}?v=20261121" defer></script>
+<script src="{% static 'admin/js/kidsmap_moderation_sla.js' %}" defer></script>
 {% endblock %}

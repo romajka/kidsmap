@@ -14,15 +14,15 @@
 
 {% block extrahead %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'admin/css/components/kidsmap_private_drafts.css' %}?v=20261028_drafts_top_v1">
+  <link rel="stylesheet" href="{% static 'admin/css/components/kidsmap_private_drafts.css' %}">
   <script src="{% static 'admin/js/kidsmap_private_draft_list.js' %}" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_changelist.css' %}?v=20261123_mobile_view_bar">
-  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_home_recommendations.css' %}?v=3">
-  <script src="{% static 'admin/js/kidsmap_place_changelist.js' %}?v=20261121_place_filters" defer></script>
-  <script src="{% static 'admin/js/kidsmap_home_recommendations.js' %}?v=3" defer></script>
+  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_changelist.css' %}">
+  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_home_recommendations.css' %}">
+  <script src="{% static 'admin/js/kidsmap_place_changelist.js' %}" defer></script>
+  <script src="{% static 'admin/js/kidsmap_home_recommendations.js' %}" defer></script>
 {% endblock %}
 
 {% block bodyclass %}{{ block.super }} km-custom-changelist{% if km_is_trash_changelist %} km-place-trash-changelist{% endif %}{% endblock %}

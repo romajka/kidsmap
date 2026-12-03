@@ -1,0 +1,60 @@
+/* Google Maps InfoWindow overrides to eliminate scrolling and default padding */
+.gm-style .gm-style-iw-c {
+  padding: 0 !important;
+  border-radius: var(--radius-lg, 16px) !important;
+  box-shadow: 0 14px 35px -4px rgba(31, 41, 51, 0.22), 0 4px 12px -2px rgba(31, 41, 51, 0.08) !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+.gm-style .gm-style-iw-d {
+  overflow: hidden !important;
+  max-height: none !important;
+  padding: 0 !important;
+}
+
+.gm-style .gm-style-iw-chr {
+  position: absolute !important;
+  top: 6px !important;
+  right: 6px !important;
+  z-index: 10 !important;
+}
+
+.gm-style .gm-style-iw-ch {
+  display: none !important;
+}
+
+.gm-style button.gm-ui-hover-or-focus {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: 28px !important;
+  height: 28px !important;
+  background: var(--brand-spruce, #087443) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 3px 9px rgba(6, 78, 59, 0.32) !important;
+  border: 2px solid rgba(255, 255, 255, 0.95) !important;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease !important;
+  z-index: 10 !important;
+}
+
+.gm-style button.gm-ui-hover-or-focus:hover {
+  background: var(--brand-turf, #136f38) !important;
+  transform: scale(1.08) !important;
+  box-shadow: 0 4px 12px rgba(6, 78, 59, 0.4) !important;
+}
+
+.gm-style button.gm-ui-hover-or-focus img,
+.gm-style button.gm-ui-hover-or-focus span {
+  margin: 0 !important;
+  opacity: 1 !important;
+  filter: brightness(0) invert(1) !important;
+}
+
+@media (max-width: 760px) {
+  .gm-style .gm-style-iw-c,
+  .gm-style .gm-style-iw-d {
+    max-width: calc(100vw - 42px) !important;
+  }
+}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load i18n catalog_i18n static %}
 
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
@@ -10,11 +10,11 @@
 {% block og_type %}article{% endblock %}
 
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'css/pages/parent_guides.css' %}?v=20261118_topic_links">
-  <link rel="stylesheet" href="{% static 'css/pages/parent_guide_hub.css' %}?v=20261125_hub2">
-  {% if guide_has_directory %}<link rel="stylesheet" href="{% static 'css/pages/parks_guide.css' %}?v=20261102_links_v1">{% endif %}
-  <link rel="stylesheet" href="{% static 'css/pages/family_guide.css' %}?v=20261105_no_toggle">
-  <script src="{% static 'js/parent_guides.js' %}?v=20261105_scenes" defer></script>
+  <link rel="stylesheet" href="{% static 'css/pages/parent_guides.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/parent_guide_hub.css' %}">
+  {% if guide_has_directory %}<link rel="stylesheet" href="{% static 'css/pages/parks_guide.css' %}">{% endif %}
+  <link rel="stylesheet" href="{% static 'css/pages/family_guide.css' %}">
+  <script src="{% static 'js/parent_guides.js' %}" defer></script>
 {% endblock %}
 
 {% block structured_data %}
@@ -61,7 +61,7 @@
     <a href="#guide-faq"><span aria-hidden="true">{% if guide_has_directory or guide.planning %}04{% else %}03{% endif %}</span><span class="pg-control-full">{{ guide.toc_faq }}</span><span class="pg-control-short">{{ guide.mobile_faq_label }}</span></a>
   </nav>
 
-  <section id="guide-places" class="pg-section pg-places" aria-labelledby="guide-places-title">
+  <section id="guide-places" class="pg-section pg-places" aria-labelledby="guide-places-title" data-filter-all-label="{% translate "Все места" context "Place catalog" %}">
     <div class="pg-section-heading"><div><h2 id="guide-places-title">{{ guide.places_title }}</h2></div><p>{{ guide.places_intro }}</p></div>
     {% if guide_quick_choices %}
     <nav class="pg-quick" aria-label="{{ guide.quick_label }}">
@@ -74,7 +74,7 @@
         <div><h3 id="guide-situations-title">{{ guide.situations_title }}</h3>
         <p class="pg-situations__intro">{{ guide.situations_intro }}</p></div>
         {% if guide_slug == 'baku-with-kids' and is_events_section_enabled %}
-          <a class="pg-text-link" href="{% url 'events_landing' %}">{% if current_lang_code == 'az' %}Bakıda uşaq tədbirləri{% elif current_lang_code == 'en' %}Kids’ events in Baku{% else %}Детская афиша Баку{% endif %}</a>
+          <a class="pg-text-link" href="{% url 'events_landing' %}">{% language current_lang_code|supported_language:"ru" %}{% translate "Детская афиша Баку" context "Parent guide event link" %}{% endlanguage %}</a>
         {% endif %}
       </div>
       <div class="pg-situations__grid">

@@ -75,8 +75,8 @@ def place_editor_preview(request, pk=None):
     valid = form.is_valid()
     from catalog.services.image_uploads import MAX_IMAGE_BATCH_BYTES
     if sum(file.size for _, uploads in request.FILES.lists() for file in uploads) > MAX_IMAGE_BATCH_BYTES:
-        from catalog.services.permanent_place_rules import copy as t
-        form.add_error('photo',t('Общий размер фото — до 22 МБ.','Şəkillərin ümumi ölçüsü 22 MB-dəkdir.','Photos must total at most 22 MB.'));valid=False
+        from catalog.services.permanent_place_rules import editor_pgettext as pgettext
+        form.add_error('photo',pgettext("Place editor preview notices", "Общий размер фото — до 22 МБ."));valid=False
     if admin_surface:
         for formset_class, inline in model_admin.get_formsets_with_inlines(request,place):
             if inline.model is not PlacePhoto: continue

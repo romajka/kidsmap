@@ -1,16 +1,23 @@
 """Afisha redesign: shared counters, card phases, compact calendar split, home block."""
 from datetime import datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
+from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
+from django.contrib.staticfiles import finders
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
-from django.utils import timezone
+from django.urls import reverse
+from django.utils import timezone, translation
 
 from catalog.models import Category, Event, SiteSettings
 from catalog.services.event_afisha import (
     build_event_quick_stats, card_facts, is_long_event, ru_events_label, upcoming_events_for_home,
 )
 from catalog.services.event_calendar import build_event_calendar
+from catalog.testcases.utils import create_quality_place
 
 BAKU = ZoneInfo('Asia/Baku')
 
@@ -30,6 +37,26 @@ class AfishaPresentationTests(SimpleTestCase):
         self.assertEqual(ru_events_label(11), '11 мероприятий')
         self.assertEqual(ru_events_label(21), '21 мероприятие')
         self.assertEqual(ru_events_label(43), '43 мероприятия')
+
+    def test_event_language_labels_follow_the_requested_locale(self):
+        from catalog.services.event_languages import choices, present
+
+        with translation.override('en'):
+            expected = translation.pgettext('Event language names', 'Турецкий')
+        self.assertEqual(expected, 'Turkish')
+        with translation.override('ru'):
+            self.assertEqual(dict(choices('en-GB'))['tr'], expected)
+            self.assertEqual(present('tr,az', 'unknown')[0]['name'], 'Azərbaycan dili')
+
+    def test_suggestion_form_exposes_the_localized_client_validation_message(self):
+        for language, expected in (
+            ('az', 'Sahələri yoxlayın.'),
+            ('ru', 'Проверьте поля формы.'),
+            ('en', 'Please check the fields.'),
+        ):
+            with self.subTest(language=language), translation.override(language):
+                html = render_to_string('catalog/includes/event_suggest_form.html')
+                self.assertIn(f'data-check-fields="{expected}"', html)
 
     def test_phases_and_remaining_time(self):
         facts = card_facts(self.ev(50), now=self.now)
@@ -68,6 +95,18 @@ class AfishaDataTests(TestCase):
             start_datetime=start, end_datetime=start + timedelta(hours=hours),
             status=Event.STATUS_PUBLISHED, **values)
 
+    def test_poster_background_is_applied_by_the_poster_stylesheet(self):
+        poster = {
+            "orientation": "landscape", "fx": 50, "fy": 50,
+            "thumb": "/media/afisha-thumbnail.webp", "src": "/media/afisha-cover.webp",
+            "width": 640, "height": 400,
+        }
+        html = render_to_string("catalog/includes/event_poster_media.html", {"poster": poster, "alt": "QA poster"})
+        self.assertIn("--poster-background:url('/media/afisha-thumbnail.webp')", html)
+        self.assertNotIn("background-image:url", html)
+        self.assertIn('src="/media/afisha-cover.webp"', html)
+        self.assertIn('loading="lazy"', html)
+
     def test_home_uses_public_reader_and_skips_cancelled(self):
         soon = self.event(self.now + timedelta(hours=5))
         self.event(self.now + timedelta(hours=2), occurrence_state='cancelled')
@@ -102,9 +141,178 @@ class AfishaDataTests(TestCase):
         home = self.client.get('/ru/')
         self.assertContains(home, 'id="home-afisha"')
         self.assertContains(home, 'data-km-timer')
+        controls = '<link rel="stylesheet" href="/static/css/pages/afisha_home.css">'
+        self.assertContains(home, f'<template id="home-afisha-card-styles">{controls}</template>')
+        self.assertContains(home, f'<noscript>{controls}</noscript>')
+        self.assertContains(home, '/static/css/pages/afisha_home.css', count=2)
+        self.assertNotContains(home, 'id="home-event-controls-styles"')
+        sections = '<link rel="stylesheet" href="/static/css/pages/home_sections_with_afisha.css">'
+        self.assertContains(home, f'<template id="home-section-styles">{sections}</template>')
+        self.assertContains(home, f'<noscript>{sections}</noscript>')
+        self.assertContains(home, '/static/css/pages/home_sections_with_afisha.css', count=2)
+        self.assertContains(home, 'data-scripts-near="#how-it-works, #add-place, #faq" '
+                                  'data-section-styles="#home-section-styles, #home-scene-presentation-styles"')
+        self.assertNotContains(home, '/static/css/pages/home_sections.css')
+        self.assertNotContains(home, '/static/css/pages/afisha.css')
+        html = home.content.decode(home.charset)
+        _, group, modal = html.partition('<template data-scripts-near="[data-event-suggest]">')
+        self.assertTrue(group)
+        modal = modal.partition("</template>")[0]
+        stylesheet = "/static/css/pages/event_suggest.css"
+        self.assertIn(f'href="{stylesheet}"', modal)
+        self.assertLess(modal.index(stylesheet), modal.index("/static/js/event_suggest.js"))
+        self.assertContains(home, stylesheet, count=1)
         listing = self.client.get('/ru/afisha/')
+        self.assertContains(listing, '/static/css/pages/afisha.css')
         self.assertContains(listing, 'data-km-timer')
         self.assertContains(listing, 'data-event-card')
+        for asset, has_dialog in (("afisha_home.css", False), ("afisha.css", True), ("event_suggest.css", True)):
+            with self.subTest(asset=asset):
+                css = Path(finders.find(f"css/pages/{asset}")).read_text(encoding="utf-8")
+                self.assertEqual("dialog.km-suggest[open]" in css, has_dialog)
+
+    def test_home_event_heading_and_card_link_use_the_requested_language(self):
+        event = self.event(self.now + timedelta(days=3))
+        for language, url, heading in (
+            ('az', '/', 'Uşaqlar üçün <mark>bu həftənin</mark> afişası'),
+            ('ru', '/ru/', 'Детская афиша <mark>на этой неделе</mark>'),
+            ('en', '/en/', 'Kids’ events <mark>this week</mark>'),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, f'<h2 id="home-afisha-title">{heading}</h2>')
+                with translation.override(language):
+                    self.assertContains(response, f'class="km-ev-card__media" href="{event.get_absolute_url()}"')
+
+    def test_afisha_loads_native_fields_and_only_the_active_view_styles(self):
+        listing = self.client.get('/ru/afisha/')
+        calendar = self.client.get('/ru/afisha/', {'view': 'calendar'})
+
+        for response in (listing, calendar):
+            self.assertContains(response, '/static/css/components/km_native_fields.css', count=1)
+            self.assertNotContains(response, '/static/css/components/km_controls.css')
+        self.assertContains(listing, '/static/css/pages/afisha-collections.css', count=1)
+        self.assertNotContains(listing, '/static/css/pages/afisha-calendar-bundle.css')
+        self.assertContains(calendar, '/static/css/pages/afisha-calendar-bundle.css', count=1)
+        self.assertNotContains(calendar, '/static/css/pages/afisha-collections.css')
+        self.assertContains(calendar, 'data-km-calendar')
+
+    def test_home_map_defers_the_below_fold_afisha_presentation(self):
+        create_quality_place(name_az="Afisha with map", lat=40.4, lng=49.8)
+        self.event(self.now + timedelta(hours=30))
+
+        home = self.client.get("/ru/")
+        html = home.content.decode(home.charset)
+        href = "/static/css/pages/home_sections_with_afisha.css"
+        link = f'<link rel="stylesheet" href="{href}">'
+        self.assertContains(home, 'id="home-map-section"')
+        self.assertContains(home, 'id="home-afisha"')
+        self.assertContains(home, f'<template id="home-section-styles">{link}</template>')
+        self.assertContains(home, f"<noscript>{link}</noscript>")
+        self.assertContains(home, href, count=2)
+        visuals = "/static/css/components/event_visuals.css"
+        controls = "/static/css/components/event_controls.css"
+        controls_link = f'<link rel="stylesheet" href="{controls}">'
+        card_styles = "/static/css/pages/home_afisha_cards.css"
+        card_link = f'<link rel="stylesheet" href="{card_styles}">'
+        self.assertContains(home, visuals, count=1)
+        self.assertContains(home, f'<template id="home-event-controls-styles">{controls_link}</template>')
+        self.assertContains(home, f"<noscript>{controls_link}</noscript>")
+        self.assertContains(home, controls, count=2)
+        self.assertContains(home, f'<template id="home-afisha-card-styles">{card_link}</template>')
+        self.assertContains(home, f"<noscript>{card_link}</noscript>")
+        self.assertContains(home, card_styles, count=2)
+        self.assertContains(home, 'id="home-event-timer-script"')
+        self.assertContains(home, 'data-section-script="#home-event-timer-script"')
+        self.assertContains(home, "/static/js/event_timer.js", count=1)
+        self.assertNotContains(home, "/static/css/pages/afisha_home.css")
+        self.assertContains(
+            home,
+            'data-scripts-near="[data-km-home-afisha]" '
+            'data-section-styles="#home-event-controls-styles, #home-afisha-card-styles, #home-section-styles"',
+        )
+        self.assertLess(html.index(visuals), html.index(controls))
+        self.assertLess(html.index(controls), html.index(card_styles))
+        self.assertLess(html.index(card_styles), html.index(href))
+        self.assertLess(html.index(href), html.index('id="home-map-provider-styles"'))
+
+    def test_home_with_only_map_events_does_not_load_event_card_styles(self):
+        create_quality_place(name_az="Home map event QA", lat=40.4, lng=49.8)
+        self.event(
+            self.now + timedelta(hours=3),
+            venue_snapshot={"lat": 40.41, "lng": 49.83, "label": "QA Venue"},
+        )
+
+        with patch("catalog.services.event_afisha.upcoming_events_for_home", return_value=[]):
+            home = self.client.get("/ru/")
+
+        self.assertContains(home, 'id="home-map-events"')
+        self.assertNotContains(home, 'id="home-afisha"')
+        controls = "/static/css/components/event_controls.css"
+        self.assertContains(home, "/static/css/components/event_visuals.css", count=1)
+        self.assertContains(home, controls, count=1)
+        self.assertContains(
+            home, '<template id="home-event-controls-styles">'
+            f'<link rel="stylesheet" href="{controls}"></template>',
+        )
+        self.assertContains(home, 'id="home-event-timer-script"')
+        self.assertContains(home, "/static/js/event_timer.js", count=1)
+        self.assertNotContains(home, 'data-section-script="#home-event-timer-script"')
+        self.assertNotContains(home, "/static/css/pages/home_afisha_cards.css")
+        self.assertNotContains(home, "/static/css/pages/afisha_home.css")
+
+    def test_home_map_without_events_loads_only_the_shared_visuals(self):
+        create_quality_place(name_az='Afisha map style QA', lat=40.4, lng=49.8)
+
+        home = self.client.get('/ru/')
+
+        self.assertContains(home, 'id="home-map-section"')
+        self.assertContains(home, '/static/css/components/event_visuals.css')
+        self.assertContains(home, '<template id="home-map-provider-styles"></template>')
+        self.assertContains(
+            home, '<template id="home-section-styles">'
+            '<link rel="stylesheet" href="/static/css/pages/home_sections.css"></template>',
+        )
+        self.assertContains(home, "/static/css/pages/home_sections.css", count=2)
+        self.assertNotContains(home, 'id="home-afisha"')
+        self.assertNotContains(home, '/static/css/pages/home_sections_with_afisha.css')
+        self.assertNotContains(home, '/static/css/pages/afisha_home.css')
+        self.assertNotContains(home, '/static/css/components/event_controls.css')
+        self.assertNotContains(home, '/static/css/pages/home_afisha_cards.css')
+        self.assertNotContains(home, '/static/css/pages/afisha.css')
+
+    def test_russian_public_event_countdown_has_one_label_and_full_words(self):
+        event = self.event(self.now + timedelta(days=2, hours=19, minutes=30))
+        with patch('django.utils.timezone.now', return_value=self.now):
+            for path in ('/ru/', '/ru/afisha/', f'/ru/event/{event.slug}/'):
+                with self.subTest(path=path):
+                    response = self.client.get(path)
+                    self.assertContains(response, 'data-km-timer-label>До начала:</span> <span data-km-timer-duration>2 дня 19 часов')
+                    self.assertNotContains(response, 'data-km-timer-short')
+
+    def test_russian_public_event_age_and_address(self):
+        event = self.event(self.now + timedelta(days=2), age_from=3)
+        raw_address = 'Баку город, Neftçilər prospekti 36'
+        Event.objects.filter(pk=event.pk).update(venue_snapshot={'address': raw_address})
+        for path in ('/ru/afisha/', f'/ru/event/{event.slug}/'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertContains(response, 'От 3 лет')
+                self.assertContains(response, 'Баку, проспект Нефтяников, 36')
+                self.assertNotContains(response, '3+ лет')
+                self.assertNotContains(response, raw_address)
+        event.refresh_from_db()
+        self.assertEqual(event.venue_snapshot['address'], raw_address)
+
+    def test_russian_home_copy_has_sentence_boundary_between_variants(self):
+        from django.utils.html import strip_tags
+
+        settings = SiteSettings.get_solo()
+        settings.home_subtitle_ru = 'Кружки, секции, парки и развлечения — выбирайте по возрасту и району.'
+        settings.save(update_fields=['home_subtitle_ru'])
+        response = self.client.get('/ru/')
+        copy = strip_tags(response.content.decode().split('<span class="home-hero-desktop-copy">', 2)[2].split('</p>', 1)[0])
+        self.assertIn('по возрасту и району. Цены, возраст и отзывы', ' '.join(copy.split()))
 
     def test_active_filters_stay_collapsed_and_pagination_keeps_the_exact_age(self):
         from urllib.parse import parse_qs
@@ -235,6 +443,20 @@ class EventSuggestTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-event-suggest-form')
         self.assertContains(response, 'noindex,follow')
+
+    def test_suggestion_page_preserves_localized_copy_and_whatsapp_message(self):
+        for language, label, action, whatsapp in (
+            ('az', 'Tədbirin adı', 'Göndər', 'Salam! KidsMap afişasına tədbir əlavə etmək istəyirəm.'),
+            ('ru', 'Название мероприятия', 'Отправить заявку',
+             'Здравствуйте! Хочу добавить мероприятие в афишу KidsMap.'),
+            ('en', 'Event name', 'Send', "Hello! I'd like to add an event to the KidsMap afisha."),
+        ):
+            with self.subTest(language=language), translation.override(language):
+                response = self.client.get(reverse('event_suggest'))
+                self.assertContains(response, f'<span>{label} <em', html=False)
+                self.assertContains(response, f'<span>{action}</span>', html=True)
+                self.assertIn(f'?text={whatsapp}"', unquote(response.content.decode()))
+                self.assertContains(response, 'noindex,follow')
 
     def test_valid_request_becomes_one_email_with_reply_to(self):
         from django.core import mail

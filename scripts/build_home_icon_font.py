@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build the homepage icon font with the original ligatures and variable axes.
+"""Build local Material Symbols subsets with the original ligatures and variable axes.
 
-Run with FontTools and Brotli installed after changing public icon names.
-The scan includes the homepage templates, styles and JavaScript bundles.
+Run with FontTools and Brotli installed after changing icon names. The default
+build scans the homepage. Use --public for the shared subset on public routes.
 """
 
+import argparse
 import ast
 import re
 from pathlib import Path
@@ -16,7 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT / "static/fonts"
 SOURCE = FONTS / "MaterialSymbolsRounded.woff2"
 TARGET = FONTS / "MaterialSymbolsRounded-Home.woff2"
+PUBLIC_TARGET = FONTS / "MaterialSymbolsRounded-Public.woff2"
 TOKEN = re.compile(r"\b[a-z][a-z0-9_]{1,80}\b")
+PUBLIC_TOKEN = re.compile(r"\b[a-z0-9][a-z0-9_]{1,80}\b")
+PRIVATE_USE = re.compile(
+    r"\\u([ef][0-9a-f]{3})\b|\\([ef][0-9a-f]{3})\b|&#x([ef][0-9a-f]{3});|([\ue000-\uf8ff])", re.I,
+)
 
 
 MATERIAL_LABEL = re.compile(r"""<[^>]*class=["'][^"']*material-symbols-(?:rounded|outlined)[^"']*["'][^>]*>([^<]*)""")
@@ -67,14 +73,35 @@ def used_tokens():
             tokens.update(TOKEN.findall(source))
     return tokens
 
-def build():
+def public_symbols():
+    """Use source tokens so labels chosen by Python or JavaScript are included."""
+    tokens = set()
+    codepoints = set(range(32, 127))
+    public_sources = {
+        "src/catalog": {".html", ".py"}, "templates": {".html"},
+        "static/css": {".css"}, "static/js": {".js"},
+    }
+    ignored = {"admin", "migrations", "testcases", "tests", "vendor"}
+    for folder, suffixes in public_sources.items():
+        for source in (ROOT / folder).rglob("*"):
+            if source.suffix not in suffixes or ignored.intersection(source.relative_to(ROOT).parts):
+                continue
+            content = source.read_text(encoding="utf-8")
+            tokens.update(PUBLIC_TOKEN.findall(content))
+            codepoints.update(
+                ord(char) if char else int(js or css or html, 16)
+                for js, css, html, char in PRIVATE_USE.findall(content)
+            )
+    return tokens, codepoints
+
+
+def build(tokens, codepoints, target):
     font = TTFont(SOURCE, recalcTimestamp=False)
     alphabet = {
         glyph: chr(code)
         for code, glyph in font.getBestCmap().items()
         if chr(code) in "abcdefghijklmnopqrstuvwxyz_0123456789"
     }
-    tokens = used_tokens()
     glyphs = set()
     for lookup in font["GSUB"].table.LookupList.Lookup:
         for table in lookup.SubTable:
@@ -90,11 +117,17 @@ def build():
     options.layout_features = ["rlig", "rclt"]
     options.layout_closure = False
     operation = subset.Subsetter(options=options)
-    operation.populate(unicodes=range(32, 127), glyphs=glyphs)
+    operation.populate(unicodes=codepoints, glyphs=glyphs)
     operation.subset(font)
-    font.save(TARGET)
-    print(f"{len(glyphs)} icon glyphs, {TARGET.stat().st_size} bytes")
+    font.save(target)
+    print(f"{len(glyphs)} icon glyphs, {target.stat().st_size} bytes in {target.name}")
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--public", action="store_true", help="build the shared public subset")
+    if parser.parse_args().public:
+        names, codepoints = public_symbols()
+        build(names, codepoints, PUBLIC_TARGET)
+    else:
+        build(used_tokens(), range(32, 127), TARGET)

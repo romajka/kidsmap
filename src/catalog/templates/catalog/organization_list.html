@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load static public_breadcrumbs catalog_pagination %}
+{% load i18n static public_breadcrumbs catalog_pagination %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block meta_description_og %}{{ meta_description }}{% endblock %}
 {% block meta_description_twitter %}{{ meta_description }}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/organization_directory.css' %}?v=20261104_public_mobile_r2"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}?v=20261122_org_v3"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}?v=20261122_org_v3"><script src="{% static 'js/organization_public.js' %}?v=20261122_org_v3" defer></script>{% include "pages/includes/editorial_styles.html" %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/organization_directory.css' %}"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}"><script src="{% static 'js/organization_public.js' %}" defer></script>{% include "pages/includes/editorial_styles.html" %}
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 {% block content %}
@@ -140,14 +140,14 @@
         {% if q or district %}
           {{ text.empty }}
         {% else %}
-          {% if CURRENT_LANGUAGE == 'az' %}Kataloqda hələ təşkilat yoxdur{% elif CURRENT_LANGUAGE == 'en' %}No organizations in the catalog yet{% else %}В каталоге пока нет опубликованных организаций{% endif %}
+          {% translate "В каталоге пока нет опубликованных организаций" context "Public organizations" %}
         {% endif %}
       </h3>
       <p class="km-state-card__desc">
         {% if q or district %}
           {{ text.empty_text }}
         {% else %}
-          {% if CURRENT_LANGUAGE == 'az' %}Tezliklə yeni şəbəkələr əlavə olunacaq. Siz həmçinin uşaq mərkəzləri kataloquna baxa bilərsiniz.{% elif CURRENT_LANGUAGE == 'en' %}New networks will be added soon. You can also explore our places catalog.{% else %}Скоро здесь появятся первые сети. Вы также можете ознакомиться со всеми детскими центрами в основном каталоге.{% endif %}
+          {% translate "Скоро здесь появятся первые сети. Вы также можете ознакомиться со всеми детскими центрами в основном каталоге." context "Public organizations" %}
         {% endif %}
       </p>
       <div class="km-state-card__actions">
@@ -159,7 +159,7 @@
         {% else %}
           <a href="{% url 'place_list' %}" class="km-state-btn km-state-btn--primary">
             <span class="material-symbols-rounded" aria-hidden="true">explore</span>
-            <span>{% if CURRENT_LANGUAGE == 'az' %}Bütün məkanlara bax{% elif CURRENT_LANGUAGE == 'en' %}Browse all places{% else %}Смотреть все заведения{% endif %}</span>
+            <span>{% translate "Смотреть все заведения" context "Public organizations" %}</span>
           </a>
         {% endif %}
       </div>

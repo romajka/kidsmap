@@ -23,6 +23,26 @@ test('catalog suggestions carry current filters and discard stale failures',asyn
 test('clearing or dismissing cannot reopen results from an old request',async()=>{
  const t=setup();try{t.type('art');t.flush();t.type('');t.requests[0].resolve({places:[{name:'Art',url:'/art/'}]});await tick();assert.equal(t.panel.hidden,true);}finally{t.close();}
 });
+test('suggestions wait for styles and Escape cancels a result waiting to be shown', async () => {
+ const t = setup();
+ try {
+  let stylesLoaded;
+  const styles = new Promise(resolve => { stylesLoaded = resolve; });
+  t.w.KidsMapLoadSearchStyles = () => styles;
+  t.type('art'); t.flush();
+  t.requests[0].resolve({places: [{name: 'Art', url: '/art/'}]});
+  await tick();
+  assert.equal(t.panel.hidden, true);
+  t.input.dispatchEvent(new t.w.KeyboardEvent('keydown', {key: 'Escape'}));
+  stylesLoaded(true);
+  await tick();
+  assert.equal(t.panel.hidden, true);
+  t.type('art');
+  await tick();
+  assert.equal(t.panel.hidden, false);
+  assert.match(t.panel.textContent, /Art/);
+ } finally { t.close(); }
+});
 test('mobile search shows safe text and replaces a broken thumbnail with a decorative icon', async () => {
  const t = setup('catalog-mobile-search', 'catalog-mobile-search-dropdown');
  try {
@@ -46,8 +66,14 @@ test('empty, error and retry states are distinct, with no stale keyboard target'
   assert.match(t.panel.querySelector('[role="status"]').textContent, /Ничего не нашли/);
   assert.equal(t.panel.querySelector('button'), null);
   t.type('studio'); t.flush(); t.requests[1].resolve({places: [{name: 'Studio', url: '/ru/place/art/'}]}); await tick();
+  assert.equal(t.input.getAttribute('role'), 'combobox');
+  assert.equal(t.input.getAttribute('aria-expanded'), 'true');
+  const list = t.w.document.getElementById(t.input.getAttribute('aria-controls'));
+  assert.equal(list.getAttribute('role'), 'listbox');
   t.input.dispatchEvent(new t.w.KeyboardEvent('keydown', {key: 'ArrowDown'}));
-  assert.ok(t.input.getAttribute('aria-activedescendant'));
+  const selected = t.w.document.getElementById(t.input.getAttribute('aria-activedescendant'));
+  assert.equal(selected.getAttribute('role'), 'option');
+  assert.equal(selected.getAttribute('aria-selected'), 'true');
   t.type('offline'); t.flush(); t.requests[2].reject(new Error('offline')); await tick();
   assert.match(t.panel.querySelector('[role="status"]').textContent, /Не удалось загрузить/);
   assert.equal(t.input.hasAttribute('aria-activedescendant'), false);

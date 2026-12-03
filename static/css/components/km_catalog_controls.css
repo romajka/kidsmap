@@ -1,0 +1,238 @@
+/* Place catalog type, layout and mobile quick controls. */
+
+/* Subcategories of the selected place category. */
+.filter-item.filter-subcategory {
+  display: block;
+  margin-top: 10px;
+  padding-left: 10px;
+  border-left: 2px solid #d8ece0;
+}
+
+.subcategory-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid #d2e8da;
+  border-radius: var(--radius-pill, 999px);
+  background: #fbfffc;
+  color: #164a33;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 780;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+}
+
+.subcategory-chip:hover {
+  transform: translateY(-1px);
+  border-color: #acd8ba;
+  background: #f4fbf6;
+  box-shadow: 0 6px 14px rgba(13, 73, 36, 0.08);
+}
+
+.subcategory-chip:focus-visible {
+  outline: 2px solid rgba(19, 111, 56, 0.55);
+  outline-offset: 2px;
+}
+
+.subcategory-chip.is-active {
+  border-color: rgba(19, 111, 56, 0.48);
+  background: #e8f8ee;
+  box-shadow: inset 0 0 0 1px rgba(19, 111, 56, 0.09);
+  color: #0d6b35;
+}
+
+/* Select нужен только чтобы донести значение до формы: чипы пишут в него
+   и он же submit-ит фильтр. Показываем чипы, а не дублирующий выпадающий. */
+.filter-item.filter-subcategory > .filter-select {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subcategory-chip {
+    transition: none;
+  }
+  .subcategory-chip:hover {
+    transform: none;
+  }
+}
+
+/* --- Segmented controls: place type, list / map --- */
+html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) {
+  position: relative !important;
+  display: flex !important;
+  gap: 2px !important;
+  padding: 4px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: #eef3f0 !important;
+  box-shadow: inset 0 1px 2px rgba(17, 54, 33, 0.08) !important;
+  isolation: isolate;
+}
+
+html body .km-seg-ind {
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: 10px;
+  background: var(--km-color-surface);
+  box-shadow: 0 1px 2px rgba(17, 54, 33, 0.1), 0 4px 10px -4px rgba(17, 54, 33, 0.25);
+  transition: transform 0.38s var(--kmc-spring), width 0.38s var(--kmc-spring);
+  pointer-events: none;
+}
+
+html body .km-seg-ind.no-anim {
+  transition: none;
+}
+
+html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn) {
+  position: relative !important;
+  z-index: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  height: auto !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #5b6f62 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transform: none !important;
+  transition: color 0.2s ease, transform 0.2s var(--kmc-spring) !important;
+}
+
+html body .results-view-mode:not(#kmc-a):not(#kmc-b) > .results-view-btn {
+  flex: 1 1 0 !important;
+  padding: 0 12px !important;
+  white-space: nowrap !important;
+}
+
+html body .event-type-filter {
+  container-type: inline-size;
+}
+
+html body .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px !important;
+  padding: 4px 6px;
+  font-size: var(--place-type-label-size, 0.78125rem) !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+html body .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  max-width: none !important;
+}
+
+@container (max-width: 18rem) {
+  html body .event-type-filter > .event-type-option {
+    flex-direction: column;
+  }
+}
+
+html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn):hover {
+  color: var(--kmc-ink) !important;
+}
+
+html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn):active {
+  transform: scale(0.96) !important;
+}
+
+html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn).is-active {
+  color: var(--kmc-green-deep) !important;
+}
+
+html body .event-type-option:not(#kmc-a) input[type="radio"] {
+  position: absolute !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html body .event-type-filter:not(#kmc-a):has(input:focus-visible) {
+  box-shadow: inset 0 1px 2px rgba(17, 54, 33, 0.08), 0 0 0 3px rgba(22, 122, 63, 0.25) !important;
+}
+
+/* The map count badge */
+html body .results-view-btn:not(#kmc-a) .results-map-count {
+  min-width: 22px !important;
+  height: 20px !important;
+  padding: 0 6px !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: var(--kmc-green-soft) !important;
+  color: var(--kmc-green-deep) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 20px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b) {
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border: 1.5px solid var(--kmc-line) !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: var(--km-color-surface) !important;
+  color: #3d5045 !important;
+  font-weight: 700 !important;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.25s var(--kmc-spring) !important;
+}
+
+html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b).is-active,
+html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b)[aria-expanded="true"] {
+  border-color: var(--kmc-green) !important;
+  background: var(--kmc-green-soft) !important;
+  color: var(--kmc-green-deep) !important;
+}
+
+html body .mobile-quick-filter:not(#kmc-a):not(#kmc-b):active {
+  transform: scale(0.95) !important;
+}
+
+html body .mobile-active-chip:not(.mobile-active-chip-reset):not(#kmc-a):not(#kmc-b) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 34px !important;
+  padding: 0 8px 0 12px !important;
+  border: 1.5px solid #bfe0cb !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: var(--kmc-green-soft) !important;
+  color: var(--kmc-green-deep) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  animation: kmc-badge-in 0.4s var(--kmc-spring) both;
+}
+
+html body .filters .filter-event-type:not(#kmc-a) {
+  margin-bottom: 6px !important;
+}
+
+/* Segmented control icons: crisp outlines on the text's centre line. */
+html body :is(.event-type-option, .results-view-btn):not(#kmc-a):not(#kmc-b) svg {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+  stroke-width: 2 !important;
+}

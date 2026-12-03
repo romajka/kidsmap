@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load catalog_i18n i18n %}
 {% with form=adminform.form %}
   <div class="km-pf-group" data-pf-group="names">
     <div class="km-pf-group__head">
@@ -9,9 +9,7 @@
 
     {% get_current_language as editor_language %}
     <p class="km-pf-group__note" data-place-link-guidance>
-      {% if editor_language == 'en' %}Keep source URLs in the editorial notes. Add tickets and booking under “Other public links”. For image credits, enter “Photo: author, license, original link” in “Additional information”.
-      {% elif editor_language == 'az' %}Mənbə URL-lərini redaksiya qeydlərində saxlayın. Bilet və qeydiyyatı «Digər açıq keçidlər» bölməsinə əlavə edin. «Əlavə məlumat» bölməsində «Foto: müəllif, lisenziya, orijinal keçid» yazın.
-      {% else %}Храните URL источников в редакционных заметках. Билеты и запись добавляйте в «Другие публичные ссылки» с короткими подписями. Для фото в «Дополнительной информации» напишите «Фото: автор, лицензия, ссылка на оригинал».{% endif %}
+      {% language editor_language|supported_language:"ru" %}{% translate "Храните URL источников в редакционных заметках. Билеты и запись добавляйте в «Другие публичные ссылки» с короткими подписями. Для фото в «Дополнительной информации» напишите «Фото: автор, лицензия, ссылка на оригинал»." context "Admin place source guidance" %}{% endlanguage %}
     </p>
 
     <div class="km-pf-langtabs" data-pf-langtabs role="tablist" aria-label="{% translate 'Языки карточки' %}">

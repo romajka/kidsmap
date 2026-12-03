@@ -1,9 +1,30 @@
 """Admin presentation for the existing restricted proposal form; no write policy."""
+from django.utils.translation import get_language, override
 from django.utils.translation import gettext as _
 
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 from catalog.services.place_readiness import evaluate_form_readiness
 from catalog.volunteer_forms import CONTENT_FIELDS
+
+
+def navigation_copy():
+    language = (get_language() or "en").split("-", 1)[0]
+    if language not in ("az", "ru", "en"):
+        return None
+    with override(language):
+        return {
+            "title": pgettext("Volunteer editor navigation", "Сохранить изменения перед выходом?"),
+            "body": pgettext("Volunteer editor navigation", "Можно сохранить черновик и продолжить позже."),
+            "stay": pgettext("Volunteer editor navigation", "Продолжить заполнение"),
+            "save": pgettext("Volunteer editor navigation", "Сохранить и выйти"),
+            "discard": pgettext("Volunteer editor navigation", "Выйти без сохранения"),
+            "error": pgettext(
+                "Volunteer editor navigation",
+                "Не удалось сохранить. Проверьте данные и попробуйте ещё раз.",
+            ),
+            "checking": pgettext("Volunteer editor navigation", "Проверяем изменения…"),
+            "saved": pgettext("Volunteer editor navigation", "Черновик сохранён"),
+        }
 
 
 def editor_context(form):
@@ -15,11 +36,26 @@ def editor_context(form):
     readiness = evaluate_form_readiness(displayed, displayed.instance)
     issues = readiness.issues
     definitions = [
-        ('basics', t('Основное', 'Əsas məlumat', 'Basics'), 'tune', t('Название, описание и рубрика карточки.', 'Kartın adı, təsviri və kateqoriyası.', 'Name, description and category.')),
-        ('pricing', t('Цена и возраст', 'Qiymət və yaş', 'Price and age'), 'payments', t('Возраст детей, стоимость и условия занятий.', 'Uşaqların yaşı, qiymət və məşğələ şərtləri.', 'Age range, pricing and lesson details.')),
-        ('location', t('Локация', 'Məkan və əlaqə', 'Location'), 'place', t('Адрес, точка на карте, контакты и расписание.', 'Ünvan, xəritədə nöqtə, əlaqə və cədvəl.', 'Address, map point, contacts and opening hours.')),
-        ('media', t('Фото', 'Şəkillər', 'Photos'), 'image', t('Главное фото и обложка. Загружайте фотографии самого места.', 'Əsas şəkil və örtük. Məkanın öz şəkillərini yükləyin.', 'Main photo and cover. Upload photos of the place itself.')),
-        ('verification', t('Проверка', 'Yoxlama', 'Review'), 'check_circle', t('Проверьте данные перед отправкой администратору.', 'Administratora göndərməzdən əvvəl məlumatları yoxlayın.', 'Check the details before sending to the administrator.')),
+        ('basics', pgettext("Volunteer place editor", "Основное"), 'tune', pgettext(
+            "Volunteer place editor",
+            "Название, описание и рубрика карточки.",
+        )),
+        ('pricing', pgettext("Volunteer place editor", "Цена и возраст"), 'payments', pgettext(
+            "Volunteer place editor",
+            "Возраст детей, стоимость и условия занятий.",
+        )),
+        ('location', pgettext("Volunteer place editor", "Локация"), 'place', pgettext(
+            "Volunteer place editor",
+            "Адрес, точка на карте, контакты и расписание.",
+        )),
+        ('media', pgettext("Volunteer place editor", "Фото"), 'image', pgettext(
+            "Volunteer place editor",
+            "Главное фото и обложка. Загружайте фотографии самого места.",
+        )),
+        ('verification', pgettext("Volunteer place editor", "Проверка"), 'check_circle', pgettext(
+            "Volunteer place editor",
+            "Проверьте данные перед отправкой администратору.",
+        )),
     ]
     pricing_names = {'age_from', 'age_to', 'age_open_ended', 'age_varies_by_program', 'offers_adult_classes', 'lesson_duration_minutes', 'lesson_format', 'lessons_per_week', 'lessons_per_month'}
     pricing_names.update(name for name in CONTENT_FIELDS if name.startswith(('custom_price_badge_', 'extra_conditions', 'additional_info')))
@@ -42,31 +78,80 @@ def editor_context(form):
         km_place_required_fields={item.requirement.field for item in readiness.items},
         km_place_language_tabs=[dict(code=lang, label=lang.upper(), optional=lang != 'az', name_field=form[f'name_{lang}'], description_field=form[f'description_{lang}']) for lang in ('az','ru','en')],
         editor_copy=dict(
-            verify_title=t('Требуется доработка карточки', 'Kartın tamamlanması tələb olunur', 'Card needs changes'),
-            verify_description=t('Обязательных пунктов осталось: {count}. Нажмите «Исправить», чтобы перейти к полю.', 'Qalan məcburi bəndlər: {count}. Sahəyə keçmək üçün «Düzəlt» seçin.', 'Required items remaining: {count}. Select Fix to open the field.').format(count=len(issues)),
-            verify_ready=t('Все обязательные пункты заполнены', 'Bütün məcburi bəndlər doldurulub', 'All required items are complete'),
-            filled=t('заполнено', 'doldurulub', 'complete'),
-            photo_detail=t('Необязательно. Отображается в каталоге, на карте и первым на странице места. Рекомендуем фото от 1200×1200 px.', 'Məcburi deyil. Kataloqda, xəritədə və məkan səhifəsində ilk göstərilir. 1200×1200 px və daha böyük şəkil tövsiyə edilir.', 'Optional. Shown in the catalogue, on the map and first on the place page. We recommend 1200×1200 px or larger.'),
-            cover_title=t('Фото для шапки', 'Örtük şəkli', 'Cover photo'),
-            cover_detail=t('Широкоформатная обложка для верхней части страницы места.', 'Məkan səhifəsinin yuxarı hissəsi üçün geniş örtük şəkli.', 'Wide cover image for the top of the place page.'),
-            cover_empty=t('Обложка не выбрана', 'Örtük seçilməyib', 'No cover selected'),
-            current_cover=t('Текущая обложка', 'Cari örtük', 'Current cover'),
-            branch_title=t('Это отдельный филиал', 'Bu ayrıca filialdır', 'This is a separate branch'),
-            branch_help=t('Подтверждаю, что это другой филиал с отличающимся адресом или координатами. Совпадения всё равно проверит сервер.', 'Fərqli ünvanı və ya koordinatları olan başqa filial olduğunu təsdiqləyirəm. Uyğunluqları server yenə yoxlayacaq.', 'I confirm this is another branch with a different address or coordinates. The server will still check for duplicates.'),
-            duplicate_title=t('Похожая карточка уже существует.', 'Oxşar kart artıq mövcuddur.', 'A similar card already exists.'),
-            duplicate_open=t('Открыть существующую карточку', 'Mövcud kartı aç', 'Open the existing card'),
-            instruction=t('Инструкция', 'Təlimat', 'Instructions'),
-            instruction_title=t('Как заполнить карточку места', 'Məkan kartını necə doldurmalı', 'How to complete a place card'),
-            steps=[t('Укажите точное название и категорию. В описании расскажите о занятиях и особенностях места; не добавляйте непроверенные обещания.', 'Dəqiq ad və kateqoriya seçin. Təsvirə məşğələlər və məkanın xüsusiyyətlərini yazın; yoxlanılmamış vədlər əlavə etməyin.', 'Use the exact name and category. Describe the activities and the place; avoid unverified claims.'),
-                   t('Уточните возраст, стоимость и что входит в каждый тариф. Если цена неизвестна, выберите «По запросу».', 'Yaşı, qiyməti və hər tarifə daxil olanları dəqiqləşdirin. Qiymət məlum deyilsə, «Sorğu ilə» seçin.', 'Specify ages, prices and what each plan includes. Choose On request if the price is unknown.'),
-                   t('Проверьте адрес, вход на карте, рабочий телефон и расписание. Не ставьте случайную точку ради готовности.', 'Ünvanı, xəritədə girişi, işlək telefonu və cədvəli yoxlayın. Hazırlıq üçün təsadüfi nöqtə seçməyin.', 'Check the address, entrance on the map, working phone and schedule. Do not choose a random map point to complete the checklist.'),
-                   t('Загрузите главное фото и при необходимости обложку. После ошибки формы новые файлы нужно выбрать повторно.', 'Əsas şəkli və lazım olsa örtüyü yükləyin. Forma xətasından sonra yeni faylları yenidən seçin.', 'Upload a main photo and an optional cover. Reselect new files after a form validation error.'),
-                   t('Сохраните черновик, чтобы продолжить позже. В разделе «Проверка» видны недостающие пункты. Готовность обновляется после сохранения.', 'Sonra davam etmək üçün qaralamanı saxlayın. Çatışmayan bəndlər «Yoxlama» bölməsindədir. Hazırlıq saxladıqdan sonra yenilənir.', 'Save a draft to continue later. Review lists missing items. Readiness updates after saving.'),
-                   t('Отправьте карточку на проверку. Администратор опубликует её или оставит замечания. Правки опубликованного места также проходят проверку.', 'Kartı yoxlamaya göndərin. Administrator onu yayımlayacaq və ya qeyd yazacaq. Yayımlanmış məkanın dəyişiklikləri də yoxlanılır.', 'Submit the card for review. The administrator publishes it or leaves feedback. Changes to published places also require review.')],
-            saved_readiness=t('Готовность после последнего сохранения', 'Son saxlamadan sonra hazırlıq', 'Readiness after the last save'),
-            new_readiness=t('Готовность карточки', 'Kartın hazırlığı', 'Card readiness'),
-            update_hint=t('Проверьте заполнение, затем откройте предпросмотр. Отправка на проверку выполняется отдельно.', 'Məlumatları yoxlayın, sonra ön baxışı açın. Yoxlamaya göndərmək ayrıca addımdır.', 'Check the entries, then open the preview. Sending for review is a separate step.'),
-            dirty=t('Есть несохранённые изменения', 'Saxlanmamış dəyişikliklər var', 'Unsaved changes'),
-            initial=t('Заполните данные и сохраните черновик', 'Məlumatları doldurub qaralamanı saxlayın', 'Complete the details and save a draft'),
-            translations=t('Добавьте переводы, если они известны. Не выдумывайте данные.', 'Tərcümələr məlumdursa əlavə edin. Məlumat uydurmayın.', 'Add translations if available. Do not invent details.'),
+            verify_title=pgettext("Volunteer place editor", "Требуется доработка карточки"),
+            verify_description=pgettext(
+                "Volunteer place editor",
+                "Обязательных пунктов осталось: {count}. Нажмите «Исправить», чтобы перейти к полю.",
+            ).format(count=len(issues)),
+            verify_ready=pgettext("Volunteer place editor", "Все обязательные пункты заполнены"),
+            filled=pgettext("Volunteer place editor", "заполнено"),
+            photo_detail=pgettext(
+                "Volunteer place editor",
+                "Необязательно. Отображается в каталоге, на карте и первым на странице места. Рекомендуем фото от"
+                " 1200×1200 px.",
+            ),
+            cover_title=pgettext("Volunteer place editor", "Фото для шапки"),
+            cover_detail=pgettext(
+                "Volunteer place editor",
+                "Широкоформатная обложка для верхней части страницы места.",
+            ),
+            cover_empty=pgettext("Volunteer place editor", "Обложка не выбрана"),
+            current_cover=pgettext("Volunteer place editor", "Текущая обложка"),
+            branch_title=pgettext("Volunteer place editor", "Это отдельный филиал"),
+            branch_help=pgettext(
+                "Volunteer place editor",
+                "Подтверждаю, что это другой филиал с отличающимся адресом или координатами. Совпадения всё равно"
+                " проверит сервер.",
+            ),
+            duplicate_title=pgettext("Volunteer place editor", "Похожая карточка уже существует."),
+            duplicate_open=pgettext("Volunteer place editor", "Открыть существующую карточку"),
+            instruction=pgettext("Volunteer place editor", "Инструкция"),
+            instruction_title=pgettext("Volunteer place editor", "Как заполнить карточку места"),
+            steps=[
+                pgettext(
+                    "Volunteer place editor",
+                    "Укажите точное название и категорию. В описании расскажите о занятиях и особенностях места; не "
+                    "добавляйте непроверенные обещания.",
+                ),
+                pgettext(
+                    "Volunteer place editor",
+                    "Уточните возраст, стоимость и что входит в каждый тариф. Если цена неизвестна, выберите "
+                    "«По запросу».",
+                ),
+                pgettext(
+                    "Volunteer place editor",
+                    "Проверьте адрес, вход на карте, рабочий телефон и расписание. Не ставьте случайную точку "
+                    "ради готовности.",
+                ),
+                pgettext(
+                    "Volunteer place editor",
+                    "Загрузите главное фото и при необходимости обложку. После ошибки формы новые файлы нужно "
+                    "выбрать повторно.",
+                ),
+                pgettext(
+                    "Volunteer place editor",
+                    "Сохраните черновик, чтобы продолжить позже. В разделе «Проверка» видны недостающие "
+                    "пункты. Готовность обновляется после сохранения.",
+                ),
+                pgettext(
+                    "Volunteer place editor",
+                    "Отправьте карточку на проверку. Администратор опубликует её или оставит замечания. Правки"
+                    " опубликованного места также проходят проверку.",
+                ),
+            ],
+            saved_readiness=pgettext(
+                "Volunteer place editor",
+                "Готовность после последнего сохранения",
+            ),
+            new_readiness=pgettext("Volunteer place editor", "Готовность карточки"),
+            update_hint=pgettext(
+                "Volunteer place editor",
+                "Проверьте заполнение, затем откройте предпросмотр. Отправка на проверку выполняется отдельно.",
+            ),
+            dirty=pgettext("Volunteer place editor", "Есть несохранённые изменения"),
+            initial=pgettext("Volunteer place editor", "Заполните данные и сохраните черновик"),
+            translations=pgettext(
+                "Volunteer place editor",
+                "Добавьте переводы, если они известны. Не выдумывайте данные.",
+            ),
         ))

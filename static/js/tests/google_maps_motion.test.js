@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-function setup({reduced=false,vector=true}={}) {
+function setup({reduced=false,vector=true,mapCopy}={}) {
  const frames=new Map(), listeners={}, domListeners={}; let id=0;
  const map={zoom:11,center:{lat:()=>40,lng:()=>49},moves:[],fits:0,
  getZoom(){return this.zoom},getCenter(){return this.center},getRenderingType(){return vector?'VECTOR':'RASTER'},get(){return vector},
@@ -9,6 +9,9 @@ function setup({reduced=false,vector=true}={}) {
  moveCamera(p){this.moves.push(p);this.zoom=p.zoom;this.center={lat:()=>p.center.lat,lng:()=>p.center.lng}},
  fitBounds(bounds){this.fits++;this.lastBounds=bounds},getProjection(){return {fromLatLngToPoint(p){return {x:p.lng(),y:p.lat()}},fromPointToLatLng(p){return {lat:()=>p.y,lng:()=>p.x}}}}};
  const scope={window:{matchMedia:()=>({matches:reduced,addEventListener(){}})},document:{addEventListener(){},documentElement:{lang:'ru'}},performance:{now:()=>0},requestAnimationFrame(fn){frames.set(++id,fn);return id},cancelAnimationFrame(id){frames.delete(id)},google:{maps:{Point:function(x,y){this.x=x;this.y=y},LatLng:function(p){this.lat=()=>p.lat;this.lng=()=>p.lng},LatLngBounds:function(sw,ne){this.getSouthWest=()=>sw;this.getNorthEast=()=>ne}}},Map,Set,Math};
+ const copy = mapCopy && {textContent: JSON.stringify(mapCopy)};
+ scope.document.getElementById = id => id === 'km-public-map-copy' ? copy : null;
+ vm.runInNewContext(fs.readFileSync('static/js/public_map_copy.js','utf8'), scope);
  const file='static/js/google_maps_motion.js';if(fs.existsSync(file))vm.runInNewContext(fs.readFileSync(file,'utf8'),scope);
  function tick(t){const callbacks=[...frames.values()];frames.clear();callbacks.forEach(fn=>fn(t));}
  return {api:scope.window.KidsMapGoogleMotion,map,frames,domListeners,listeners,tick};
@@ -89,15 +92,13 @@ test('nearly coincident native fit uses expanded camera bounds, capped at useful
  assert.equal(markers[0].getPosition().lat(),40);
 });
 
-test('clusterTitle formats Russian plurals correctly',()=>{
- const s=setup();assert.ok(s.api);
- const title=s.api.clusterTitle;
- assert.ok(title(1).includes('место'));
- assert.ok(title(2).includes('места'));
- assert.ok(title(4).includes('места'));
- assert.ok(title(5).includes('мест'));
- assert.ok(title(11).includes('мест'));
- assert.ok(title(21).includes('место'));
+test('clusterTitle formats Russian plurals from the public map dictionary', () => {
+ const { api } = setup({ mapCopy: {
+   language: 'ru', counts: { places: { one: '{count} место', few: '{count} места', many: '{count} мест' } },
+ } });
+ for (const [count, noun] of [[1, 'место'], [2, 'места'], [4, 'места'], [5, 'мест'], [11, 'мест'], [14, 'мест'], [21, 'место']]) {
+   assert.equal(api.clusterTitle(count), `${count} ${noun}`);
+ }
 });
 
 test('chooser opens single place directly without popup',()=>{

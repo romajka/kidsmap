@@ -1,9 +1,7 @@
 /* Adapt staff file inputs to the same private-draft gallery transport. */
 (() => {
   'use strict';
-  const lang=(document.documentElement.lang||'az').split('-')[0];
-  const copy=({ru:{main:'Сделать главным',remove:'Удалить',up:'Выше',down:'Ниже',saved:'Сохранено в черновике',saving:'Сохраняем фото…',error:'Фото не сохранено. Повторите сохранение.',ready:'Фото выбрано, ожидает сохранения'},az:{main:'Əsas şəkil et',remove:'Sil',up:'Yuxarı',down:'Aşağı',saved:'Qaralamada saxlanıldı',saving:'Şəkil saxlanılır…',error:'Şəkil saxlanılmadı. Yenidən cəhd edin.',ready:'Şəkil seçilib, saxlanması gözlənilir'},en:{main:'Make main',remove:'Remove',up:'Earlier',down:'Later',saved:'Saved in draft',saving:'Saving photo…',error:'Photo not saved. Try saving again.',ready:'Selected, waiting to save'}})[lang]||{main:'Make main',remove:'Remove',up:'Earlier',down:'Later',saved:'Saved',saving:'Saving…',error:'Retry saving',ready:'Waiting to save'};
-  function mount(form){
+  function mount(form, copy){
     if(form.kmNativeMedia)return form.kmNativeMedia;
     const ids=new WeakMap(),states=new Map(),urls=[];let restoring=false,settingFiles=false,mainTask=null;
     const field=name=>form.elements.namedItem(name);
@@ -97,8 +95,7 @@
           const actions=document.createElement('div');actions.dataset.mediaActions='';
           const button=(label,action)=>{const node=document.createElement('button');node.type='button';node.className='km-pf-btn km-pf-btn--ghost km-pf-btn--sm';node.textContent=label;node.addEventListener('click',action);actions.append(node);return node;};
           button(copy.main,()=>{const file=card.querySelector('input[type=file]')?.files?.[0],url=card.querySelector('[data-gallery-preview]')?.dataset.galleryInitialUrl;if(file||url)chooseMain({file,url},card);}).dataset.mediaMain='';
-          const replace=({ru:'Заменить',az:'Dəyişdir',en:'Replace'})[lang]||'Replace';
-          button(replace,()=>card.querySelector('input[type=file]')?.click()).dataset.mediaReplace='';
+          button(copy.replace,()=>card.querySelector('input[type=file]')?.click()).dataset.mediaReplace='';
           for(const delta of [-1,1]){
             const node=button(delta<0?'↑ '+copy.up:'↓ '+copy.down,()=>{
               const current=cards().filter(active),index=current.indexOf(card),other=current[index+delta];if(!other)return;

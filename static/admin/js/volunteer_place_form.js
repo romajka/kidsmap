@@ -67,7 +67,16 @@
   let interacted = false;
   let bypassNavigation = false;
   const hasPending = () => typeof form.kmDraftHasPending === 'function' ? form.kmDraftHasPending() : dirty;
-  const copy = ({ru:{title:'Сохранить изменения перед выходом?',body:'Можно сохранить черновик и продолжить позже.',stay:'Продолжить заполнение',save:'Сохранить и выйти',discard:'Выйти без сохранения',error:'Не удалось сохранить. Проверьте данные и попробуйте ещё раз.',checking:'Проверяем изменения…'},az:{title:'Çıxmazdan əvvəl dəyişikliklər saxlanılsın?',body:'Qaralamanı saxlayıb sonra davam edə bilərsiniz.',stay:'Doldurmağa davam et',save:'Saxla və çıx',discard:'Saxlamadan çıx',error:'Saxlamaq mümkün olmadı. Məlumatları yoxlayıb yenidən cəhd edin.',checking:'Dəyişikliklər yoxlanılır…'},en:{title:'Save changes before leaving?',body:'Save a draft and continue later.',stay:'Keep editing',save:'Save and leave',discard:'Leave without saving',error:'Could not save. Check the entries and try again.',checking:'Checking changes…'}})[document.documentElement.lang?.split('-')[0]] || {title:'Save changes?',body:'Save a draft to continue later.',stay:'Keep editing',save:'Save and leave',discard:'Leave without saving',error:'Could not save. Try again.',checking:'Checking changes…'};
+  const copy = JSON.parse(document.getElementById('km-volunteer-editor-copy')?.textContent || 'null') || {
+    title: 'Save changes?',
+    body: 'Save a draft to continue later.',
+    stay: 'Keep editing',
+    save: 'Save and leave',
+    discard: 'Leave without saving',
+    error: 'Could not save. Try again.',
+    checking: 'Checking changes…',
+    saved: 'Draft saved',
+  };
   const trackInteraction = event => { if (event.isTrusted) interacted = true; };
   form.addEventListener('pointerdown', trackInteraction, true);
   form.addEventListener('keydown', trackInteraction, true);
@@ -86,7 +95,12 @@
     submitting=true;
     queueMicrotask(()=>{if(event.defaultPrevented)submitting=false;});
   });
-  form.addEventListener('km:draft-saved', () => {dirty=false;submitting=false;const status=form.querySelector('[data-editor-save-state]');if(status)status.textContent=({ru:'Черновик сохранён',az:'Qaralama saxlanıldı',en:'Draft saved'})[document.documentElement.lang?.split('-')[0]]||'Draft saved';});
+  form.addEventListener('km:draft-saved', () => {
+    dirty = false;
+    submitting = false;
+    const status = form.querySelector('[data-editor-save-state]');
+    if (status) status.textContent = copy.saved;
+  });
   window.addEventListener('beforeunload', event => { if (hasPending() && !submitting && !bypassNavigation) { event.preventDefault(); event.returnValue = ''; } });
   form.addEventListener('km:readiness', event => {
     const result=event.detail?.readiness || event.detail;if(!result)return;

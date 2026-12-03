@@ -69,6 +69,7 @@ LOCALIZED_PLACE_URLS_ENABLED = _env_bool("LOCALIZED_PLACE_URLS_ENABLED", DEBUG a
 PRODUCTION_SECURITY_DEFAULTS = not DEBUG and not TESTING
 SERVE_MEDIA_FILES = _env_bool("SERVE_MEDIA_FILES", True)
 GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
+GOOGLE_MAPS_GEOCODING_API_KEY = os.getenv("GOOGLE_MAPS_GEOCODING_API_KEY", "")
 GOOGLE_OAUTH_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "").strip()
 GOOGLE_OAUTH_CLIENT_SECRET = os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "").strip()
 SOCIALACCOUNT_ADAPTER = "catalog.google_auth.KidsMapSocialAccountAdapter"
@@ -547,6 +548,7 @@ STATICFILES_FINDERS = [
     "django.contrib.staticfiles.finders.FileSystemFinder",
     "django.contrib.staticfiles.finders.AppDirectoriesFinder",
     "config.public_scripts.PublicScriptFinder",
+    "config.static_styles.PublicStyleFinder",
 ]
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
@@ -583,5 +585,5 @@ STORAGES = {
     },
 }
 if HAS_WHITENOISE and not DEBUG and not TESTING:
-    STORAGES["staticfiles"]["BACKEND"] = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    STORAGES["staticfiles"]["BACKEND"] = "config.static_styles.PublicStaticFilesStorage"
     WHITENOISE_MAX_AGE = 31536000

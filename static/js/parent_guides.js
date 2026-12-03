@@ -19,14 +19,12 @@
   // Progressive interactive filter chips for places
   function initPlacesFilterBar() {
     const section = guide.querySelector("#guide-places");
-    if (!section) return;
+    const allLabel = section?.dataset.filterAllLabel;
+    if (!allLabel) return;
     const grid = section.querySelector(".pg-places__grid");
     if (!grid) return;
     const places = Array.from(grid.querySelectorAll(".pg-place"));
     if (places.length < 3) return;
-
-    const lang = document.documentElement.lang || "ru";
-    const allLabel = lang.startsWith("az") ? "Bütün məkanlar" : (lang.startsWith("en") ? "All places" : "Все места");
 
     const categoriesMap = new Map();
 
@@ -80,23 +78,25 @@
     filterBar.className = "pg-places-filter-bar";
     filterBar.setAttribute("aria-label", allLabel);
 
-    const allBtn = document.createElement("button");
-    allBtn.type = "button";
-    allBtn.className = "pg-filter-chip is-active";
-    allBtn.setAttribute("data-target", "all");
-    allBtn.setAttribute("aria-pressed", "true");
-    allBtn.innerHTML = `<span>${allLabel}</span><span class="pg-filter-chip__count">${places.length}</span>`;
-    filterBar.appendChild(allBtn);
+    function appendChip(key, label, count) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "pg-filter-chip";
+      button.dataset.target = key;
+      button.setAttribute("aria-pressed", String(key === "all"));
+      button.classList.toggle("is-active", key === "all");
 
-    visibleChips.forEach((chip) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "pg-filter-chip";
-      btn.setAttribute("data-target", chip.key);
-      btn.setAttribute("aria-pressed", "false");
-      btn.innerHTML = `<span>${chip.label}</span><span class="pg-filter-chip__count">${chip.count}</span>`;
-      filterBar.appendChild(btn);
-    });
+      const caption = document.createElement("span");
+      caption.textContent = label;
+      const amount = document.createElement("span");
+      amount.className = "pg-filter-chip__count";
+      amount.textContent = count;
+      button.append(caption, amount);
+      filterBar.appendChild(button);
+    }
+
+    appendChip("all", allLabel, places.length);
+    visibleChips.forEach((chip) => appendChip(chip.key, chip.label, chip.count));
 
     section.insertBefore(filterBar, grid);
 

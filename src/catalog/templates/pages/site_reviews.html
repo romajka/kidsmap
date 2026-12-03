@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% load i18n static catalog_pagination catalog_i18n %}
 
+{% block site_form_styles %}{% endblock %}
+
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
@@ -9,7 +11,9 @@
   <script type="application/ld+json">{{ site_reviews_breadcrumb_schema_json|safe }}</script>
 {% endblock %}
 
+{% block site_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/components/review_stars.css' %}" /><link rel="stylesheet" href="{% static 'css/pages/public_review_lists.css' %}" />{% endblock %}
 {% block extra_head %}{% include "pages/includes/editorial_styles.html" %}
+  <link rel="stylesheet" href="{% static 'css/pages/site_reviews.css' %}">
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
@@ -45,21 +49,17 @@
         {% endif %}
       </picture>
       <div class="reviews-polished-copy">
-        <p class="site-reviews-eyebrow">{% if request.LANGUAGE_CODE == "az" %}Xidmət rəyləri{% elif request.LANGUAGE_CODE == "en" %}Service reviews{% else %}{% trans "Отзывы о сервисе" %}{% endif %}</p>
-        <h1>{% if request.LANGUAGE_CODE == "az" %}Sayt haqqında ümumi rəylər{% elif request.LANGUAGE_CODE == "en" %}General site reviews{% else %}{% trans "Общие отзывы о сайте" %}{% endif %}</h1>
+        <p class="site-reviews-eyebrow">{% translate "Отзывы о сервисе" context "Public site reviews" %}</p>
+        <h1>{% translate "Общие отзывы о сайте" context "Public site reviews" %}</h1>
         <p class="meta site-reviews-hero-meta">
-          {% if request.LANGUAGE_CODE == "az" %}
-            Rəylər məhz KidsMap haqqındadır. Burada konkret məkanlar yox, xidmətin özü haqqında təəssüratlar toplanıb.
-          {% else %}
-            {% trans "Здесь собраны отзывы именно о сервисе KidsMap, а не о конкретных кружках." %}
-          {% endif %}
+            {% translate "Здесь собраны отзывы именно о сервисе KidsMap, а не о конкретных кружках." context "Public site reviews" %}
         </p>
         {% if request.LANGUAGE_CODE == "az" %}
-          <p class="meta site-reviews-hero-meta">Bir kliklə like və dislike reaksiyalarını da istifadə edə bilərsiniz.</p>
+          <p class="meta site-reviews-hero-meta">{% translate "Поставить лайк или дизлайк отзыву можно одним нажатием." context "Public site reviews" %}</p>
         {% endif %}
         <div class="reviews-polished-actions">
-          <a class="btn" href="#site-reviews">{% if request.LANGUAGE_CODE == "az" %}Rəy yazın{% elif request.LANGUAGE_CODE == "en" %}Leave a review{% else %}{% trans "Оставить отзыв" %}{% endif %}</a>
-          <a class="link-btn" href="{% url 'place_list' %}">{% if request.LANGUAGE_CODE == "az" %}Kataloqu aç{% elif request.LANGUAGE_CODE == "en" %}Open catalog{% else %}{% trans "Открыть каталог" %}{% endif %}</a>
+          <a class="btn" href="#site-reviews">{% translate "Оставить отзыв" context "Public site reviews" %}</a>
+          <a class="link-btn" href="{% url 'place_list' %}">{% translate "Открыть каталог" context "Public site reviews" %}</a>
         </div>
       </div>
 
@@ -78,8 +78,8 @@
       </aside>
     </div>
     <div class="mobile-page-hero-actions">
-      <a class="btn" href="#site-reviews">{% if request.LANGUAGE_CODE == "az" %}Rəy yazın{% elif request.LANGUAGE_CODE == "en" %}Leave a review{% else %}{% trans "Оставить отзыв" %}{% endif %}</a>
-      <a class="link-btn" href="{% url 'place_list' %}">{% if request.LANGUAGE_CODE == "az" %}Kataloqu aç{% elif request.LANGUAGE_CODE == "en" %}Open catalog{% else %}{% trans "Открыть каталог" %}{% endif %}</a>
+      <a class="btn" href="#site-reviews">{% translate "Оставить отзыв" context "Public site reviews" %}</a>
+      <a class="link-btn" href="{% url 'place_list' %}">{% translate "Открыть каталог" context "Public site reviews" %}</a>
     </div>
 
     <div class="reviews-polished-toolbar-wrap">

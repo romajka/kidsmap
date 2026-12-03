@@ -1,0 +1,223 @@
+/* Shared countdown, badges and actions for event cards and the home map. */
+/* ─── COUNTDOWN ─────────────────────────────────────────────── */
+.km-timer {
+  --t-accent: var(--ev-green);
+  --t-soft: var(--ev-mint);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 11px;
+  border-radius: 14px;
+  background: var(--t-soft);
+  border: 1px solid color-mix(in srgb, var(--t-accent) 18%, transparent);
+  color: var(--t-accent);
+  font-variant-numeric: tabular-nums;
+}
+.km-timer[data-km-timer-pending] { display: none; }
+.km-timer[data-state="soon"] { --t-accent: var(--ev-hot); --t-soft: var(--ev-hot-soft); }
+.km-timer[data-state="running"] { --t-accent: #0f8a3e; --t-soft: #e3f7e8; }
+.km-timer[data-state="ended"] { --t-accent: #7b8580; --t-soft: #f1f3f2; }
+.km-timer__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.km-timer--text .km-timer__label { letter-spacing: normal; text-transform: none; white-space: normal; }
+.km-timer__pulse {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.km-timer[data-state="running"] .km-timer__pulse::after,
+.km-timer[data-state="soon"] .km-timer__pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  animation: km-ping 1.6s var(--ev-ease) infinite;
+}
+.km-timer__clock { display: flex; gap: 5px; }
+.km-timer[data-state="ended"] .km-timer__clock { display: none; }
+.km-timer__seg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 2px 5px;
+  border-radius: 10px;
+  background: var(--km-color-surface);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--t-accent) 14%, transparent), 0 6px 14px -10px color-mix(in srgb, var(--t-accent) 60%, transparent);
+  overflow: hidden;
+}
+.km-timer__seg.is-zero { display: none; }
+.km-timer__num {
+  display: block;
+  font-family: var(--font-display, inherit);
+  font-size: 1.28rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ev-ink);
+  transform-origin: 50% 0;
+}
+.km-timer[data-state="soon"] .km-timer__num,
+.km-timer[data-state="running"] .km-timer__num { color: var(--t-accent); }
+.km-timer__num.is-flip { animation: km-flip 0.42s var(--ev-ease); }
+.km-timer__unit {
+  margin-top: 3px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--ev-muted);
+  text-transform: lowercase;
+}
+/* mini: one line, used in calendar side lists */
+.km-timer--mini { flex-direction: row; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 10px; gap: 8px; }
+.km-timer--mini .km-timer__label { font-size: 0.62rem; letter-spacing: 0.02em; }
+.km-timer--mini .km-timer__clock { gap: 3px; }
+.km-timer--mini .km-timer__seg { flex: none; flex-direction: row; gap: 1px; padding: 3px 5px; border-radius: 6px; box-shadow: none; align-items: baseline; }
+.km-timer--mini .km-timer__num { font-size: 0.8rem; }
+.km-timer--mini .km-timer__unit { margin: 0; font-size: 0.58rem; }
+.km-timer--mini .km-timer__seg[data-unit="s"] { display: none; }
+/* poster: large, for the event page */
+.km-timer--poster { padding: 14px 16px 16px; border-radius: 18px; gap: 10px; }
+.km-timer--poster .km-timer__label { font-size: 0.78rem; }
+.km-timer--poster .km-timer__clock { gap: 8px; }
+.km-timer--poster .km-timer__seg { padding: 10px 4px 8px; border-radius: 14px; }
+.km-timer--poster .km-timer__num { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.km-timer--poster .km-timer__unit { font-size: 0.72rem; }
+
+@keyframes km-flip {
+  0% { transform: perspective(200px) rotateX(-90deg); opacity: 0; }
+  60% { transform: perspective(200px) rotateX(12deg); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes km-ping {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+.km-ev-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--km-radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ev-ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+}
+.km-ev-chip--hot { background: var(--ev-hot); color: var(--km-color-surface); }
+.km-ev-chip--warm { background: #ffd66b; color: #4a3300; }
+.km-ev-chip--off { background: #39423e; color: var(--km-color-surface); }
+.km-ev-chip--live { background: #0f8a3e; color: var(--km-color-surface); }
+.km-ev-chip--live i { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--km-color-surface); }
+.km-ev-chip--live i::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #fff; animation: km-ping 1.6s var(--ev-ease) infinite; }
+
+.km-ev-card__cat { padding: 2px 8px; border-radius: var(--km-radius-pill); background: var(--ev-mint); color: var(--ev-deep); font-weight: 800; }
+
+/* buttons shared by card / home */
+.km-ev-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: var(--km-radius-md);
+  border: 1.5px solid transparent;
+  font-size: 0.86rem;
+  line-height: 1.25;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: normal;
+  transition: transform 0.2s var(--ev-spring), background 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.km-ev-btn .material-symbols-rounded { flex: none; font-size: 1.1rem; }
+.km-ev-btn:active { transform: scale(0.97); }
+.km-ev-btn--primary { background: linear-gradient(135deg, #1f9450, var(--ev-green)); color: var(--km-color-surface); box-shadow: 0 8px 18px -10px rgba(19, 111, 56, 0.8); }
+.km-ev-btn--primary:hover { box-shadow: 0 12px 24px -10px rgba(19, 111, 56, 0.9); color: var(--km-color-surface); }
+.km-ev-btn--ghost { background: var(--km-color-surface); color: var(--ev-deep); border-color: var(--ev-line); }
+.km-ev-btn--ghost:hover { border-color: var(--ev-green); background: var(--ev-mint); }
+.km-ev-btn--lg { min-height: 50px; padding: 0 22px; border-radius: 14px; font-size: 0.95rem; }
+.km-ev-btn__badge { padding: 2px 8px; border-radius: var(--km-radius-pill); background: rgba(255, 255, 255, 0.22); font-size: 0.78rem; }
+.km-ev-btn:focus-visible { outline: 3px solid var(--ev-leaf); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .km-timer__pulse::after, .km-ev-chip--live i::after { animation: none !important; }
+}
+
+/* neutralise the previous calendar skin (events_landing.css) inside the new calendar */
+.km-timer--mini .km-timer__label { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.km-timer--mini .km-timer__label > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+
+/* ─── LIVE COUNTDOWN: rolling digits, flip tiles, minute progress ─── */
+.km-timer { position: relative; overflow: hidden; }
+.km-timer__clock { align-items: stretch; }
+.km-timer__seg { position: relative; }
+.km-timer__seg::after { /* flip-card fold line */
+  content: ""; position: absolute; left: 8%; right: 8%; top: 44%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(13, 40, 25, 0.09), transparent);
+}
+.km-timer__num { display: inline-flex; justify-content: center; }
+.km-timer__digit { position: relative; display: inline-block; width: 0.62em; height: 1.08em; overflow: hidden; }
+.km-timer__digit i { position: absolute; inset: 0; font-style: normal; line-height: 1.08em; text-align: center; }
+.km-timer__digit i.is-out { animation: km-digit-out 0.45s cubic-bezier(.5, 0, .7, .4) forwards; }
+.km-timer__digit i.is-in { animation: km-digit-in 0.45s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes km-digit-out { to { transform: translateY(-105%) scaleY(0.7); opacity: 0; filter: blur(1.5px); } }
+@keyframes km-digit-in { from { transform: translateY(105%) scaleY(0.7); opacity: 0; filter: blur(1.5px); } to { transform: none; opacity: 1; filter: none; } }
+.km-timer__colon { align-self: center; margin: 0 -2px; font-weight: 800; font-size: 1rem; color: var(--t-accent); animation: km-colon 1s steps(1, end) infinite; }
+.km-timer__seg.is-zero + .km-timer__colon { display: none; }
+.km-timer[data-state="ended"] .km-timer__colon { display: none; }
+@keyframes km-colon { 50% { opacity: 0.15; } }
+/* seconds tile fills along the bottom as the minute passes */
+.km-timer__seg[data-unit="s"]::before {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 0 3px 3px 0;
+  /* scaleX instead of width: the same bar, but the browser does not re-lay out the page every frame */
+  width: 100%; transform: scaleX(var(--km-sec, 0)); transform-origin: 0 50%;
+  background: var(--t-accent); opacity: 0.55; transition: transform 0.95s linear;
+}
+.km-timer.is-wrap .km-timer__seg[data-unit="s"]::before { transition: none; }
+/* tiles flip in when the timer comes alive */
+.km-timer.is-live .km-timer__seg { animation: km-tile-in 0.6s var(--ev-spring) backwards; }
+.km-timer.is-live .km-timer__seg:nth-child(3) { animation-delay: 0.06s; }
+.km-timer.is-live .km-timer__seg:nth-child(5) { animation-delay: 0.12s; }
+.km-timer.is-live .km-timer__seg:nth-child(7) { animation-delay: 0.18s; }
+@keyframes km-tile-in { from { opacity: 0; transform: perspective(260px) rotateX(-80deg); } to { opacity: 1; transform: none; } }
+/* last hour: urgent heartbeat */
+.km-timer.is-urgent { --t-accent: #e5341d; --t-soft: #ffebe6; }
+.km-timer.is-urgent .km-timer__seg { animation: km-heartbeat 1s ease-in-out infinite; }
+.km-timer.is-urgent .km-timer__label { animation: km-label-nudge 2s ease-in-out infinite; }
+@keyframes km-heartbeat { 0%, 100% { transform: none; } 12% { transform: scale(1.06); } 24% { transform: none; } }
+@keyframes km-label-nudge { 0%, 85%, 100% { transform: none; } 90% { transform: translateX(3px); } 95% { transform: translateX(-2px); } }
+/* running: how much of the event has already gone */
+.km-timer[data-state="running"]::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%;
+  transform: scaleX(var(--km-run, 0)); transform-origin: 0 50%;
+  background: linear-gradient(90deg, #39c06e, #0f8a3e); border-radius: 0 4px 4px 0; transition: transform 1s linear;
+}
+.km-timer[data-state="running"]::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-100%); animation: km-timer-sheen 3.2s ease-in-out infinite;
+}
+@keyframes km-timer-sheen { 60%, 100% { transform: translateX(100%); } }
+.km-timer__num.is-flip { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .km-timer__digit i, .km-timer__colon, .km-timer.is-live .km-timer__seg, .km-timer.is-urgent .km-timer__seg,
+  .km-timer.is-urgent .km-timer__label, .km-timer[data-state="running"]::before { animation: none !important; }
+  .km-timer__seg[data-unit="s"]::before, .km-timer[data-state="running"]::after { transition: none; }
+}
+.km-timer--mini .km-timer__colon, .km-timer--mini .km-timer__seg::after { display: none; }

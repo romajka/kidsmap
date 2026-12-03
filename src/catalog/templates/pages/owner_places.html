@@ -4,23 +4,24 @@
 {% block navigation_motion %}<style>@view-transition{navigation:none}</style>{% endblock %}
 
 {% block title %}
-  {% if CURRENT_LANGUAGE == "az" %}Mənim məkanlarım{% elif CURRENT_LANGUAGE == "en" %}My places{% else %}Мои места{% endif %}
+  {% translate "Мои места" context "Owner places dashboard" %}
 {% endblock %}
 {% block title_plain %}
-  {% if CURRENT_LANGUAGE == "az" %}Mənim məkanlarım{% elif CURRENT_LANGUAGE == "en" %}My places{% else %}Мои места{% endif %} | KidsMap
+  {% translate "Мои места" context "Owner places dashboard" %} | KidsMap
 {% endblock %}
 {% block title_plain_twitter %}
-  {% if CURRENT_LANGUAGE == "az" %}Mənim məkanlarım{% elif CURRENT_LANGUAGE == "en" %}My places{% else %}Мои места{% endif %} | KidsMap
+  {% translate "Мои места" context "Owner places dashboard" %} | KidsMap
 {% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
 {% block extra_head %}
+{% if is_events_section_enabled and owner_events %}<link rel="stylesheet" href="{% static 'css/components/temporary_event_badge.css' %}">{% endif %}
 <link rel="stylesheet" href="{% static 'admin/css/kidsmap_notifications.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261117_sleep" />
+<link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}?v=20261122_gallery" />
+  <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}" />
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
@@ -41,17 +42,17 @@
       <!-- Section Title & Quick Action -->
       <div class="account-section-head-with-action">
         <div class="account-section-title-wrap">
-          <h1>{% if CURRENT_LANGUAGE == "az" %}Mənim məkanlarım{% elif CURRENT_LANGUAGE == "en" %}My places{% else %}Мои места{% endif %}</h1>
+          <h1>{% translate "Мои места" context "Owner places dashboard" %}</h1>
         </div>
         <div>
           {% if can_create_more_places %}
             <a href="{% url 'owner_place_create' %}?fresh=1" class="account-btn-sm account-btn-sm--primary">
               <span class="material-symbols-rounded">add</span>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Məkan əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add place{% else %}Добавить место{% endif %}</span>
+              <span>{% translate "Добавить место" context "Owner places dashboard" %}</span>
             </a>
           {% else %}
             <span class="account-btn-sm account-btn-sm--muted" data-owner-legacy-label="Limit dolub">
-              {% if CURRENT_LANGUAGE == "az" %}Limit dolub{% elif CURRENT_LANGUAGE == "en" %}Limit reached{% else %}Лимит заполнен{% endif %}
+              {% translate "Лимит заполнен" context "Owner places dashboard" %}
             </span>
           {% endif %}
         </div>
@@ -59,23 +60,23 @@
 
       <!-- Sub-tabs (Places / Events / Specialists) -->
       {% if is_events_section_enabled or is_specialists_section_enabled %}
-        <nav class="account-tabs-nav" role="tablist" aria-label="{% if CURRENT_LANGUAGE == 'az' %}Bölmələr{% elif CURRENT_LANGUAGE == 'en' %}Sections{% else %}Разделы{% endif %}">
+        <nav class="account-tabs-nav" role="tablist" aria-label="{% translate "Разделы" context "Owner places dashboard" %}">
           <a class="account-tab-pill is-active" id="owner-tab-pill-places" role="tab" aria-selected="true" aria-controls="owner-panel-places" tabindex="0" href="#owner-places-list" data-tab-target="owner-panel-places">
             <span class="material-symbols-rounded">location_on</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Məkanlar{% elif CURRENT_LANGUAGE == "en" %}Places{% else %}Места{% endif %}</span>
+            <span>{% translate "Места" context "Owner places dashboard" %}</span>
             <span class="account-nav-count">{{ owner_stats.total_places }}</span>
           </a>
           {% if is_events_section_enabled %}
             <a class="account-tab-pill" id="owner-tab-pill-events" role="tab" aria-selected="false" aria-controls="owner-panel-events" tabindex="-1" href="#owner-events-list" data-tab-target="owner-panel-events">
               <span class="material-symbols-rounded">event</span>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Tədbirlər{% elif CURRENT_LANGUAGE == "en" %}Events{% else %}Мероприятия{% endif %}</span>
+              <span>{% translate "Мероприятия" context "Owner places dashboard" %}</span>
               <span class="account-nav-count">{{ owner_event_stats.total }}</span>
             </a>
           {% endif %}
           {% if is_specialists_section_enabled %}
             <a class="account-tab-pill" id="owner-tab-pill-specialists" role="tab" aria-selected="false" aria-controls="owner-panel-specialists" tabindex="-1" href="#owner-specialists-list" data-tab-target="owner-panel-specialists">
               <span class="material-symbols-rounded">badge</span>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Mütəxəssislər{% elif CURRENT_LANGUAGE == "en" %}Specialists{% else %}Специалисты{% endif %}</span>
+              <span>{% translate "Специалисты" context "Owner places dashboard" %}</span>
               <span class="account-nav-count">{{ owner_specialist_stats.total }}</span>
             </a>
           {% endif %}
@@ -91,7 +92,7 @@
         <div class="account-card-box__head">
           <h2>
             <span class="material-symbols-rounded" style="color: #136F38; font-size: 20px;">check_circle</span>
-            <span id="owner-published-heading">{% if CURRENT_LANGUAGE == "az" %}Dərc olunmuş məkanlar{% elif CURRENT_LANGUAGE == "en" %}Published places{% else %}Опубликованные места{% endif %}</span>
+            <span id="owner-published-heading">{% translate "Опубликованные места" context "Owner places dashboard" %}</span>
             <span class="account-badge-counter">{{ owner_stats.published_places }}</span>
           </h2>
         </div>
@@ -111,7 +112,7 @@
                   <div class="account-owner-card__media-top">
                     <span class="account-status-pill account-status-pill--published">
                       <span class="account-status-pill__dot"></span>
-                      {% if CURRENT_LANGUAGE == "az" %}Dərc olunub{% elif CURRENT_LANGUAGE == "en" %}Published{% else %}Опубликовано{% endif %}
+                      {% translate "Опубликовано" context "Owner places dashboard" %}
                     </span>
                     {% if place.owner_workflow.show_changes %}{% include "pages/includes/owner_place_status.html" with changes=True %}{% endif %}
                     <div class="account-owner-card__stats-pill">
@@ -157,16 +158,16 @@
                   {% include "pages/includes/owner_place_review_state.html" %}
                   <!-- Completion Progress Bar & Steps Checklist -->
                   <details class="account-card-tech-details account-card-completion">
-                    <summary class="account-card-tech-summary">{% if CURRENT_LANGUAGE == 'az' %}Kartın doluluğu{% elif CURRENT_LANGUAGE == 'en' %}Card completeness{% else %}Заполнение карточки{% endif %} · {{ place.completion.percent }}%</summary>
+                    <summary class="account-card-tech-summary">{% translate "Заполнение карточки" context "Owner places dashboard" %} · {{ place.completion.percent }}%</summary>
                     {% include "pages/includes/owner_place_readiness_progress.html" with place=place %}
                   </details>
-                  {% if place.working_draft %}<p class="account-working-copy" data-working-draft-id="{{ place.working_draft.id }}">{% if CURRENT_LANGUAGE == 'az' %}Qaralama saxlanıldı{% elif CURRENT_LANGUAGE == 'en' %}Draft saved{% else %}Черновик сохранён{% endif %} · {{ place.working_draft.saved_at|date:"d.m H:i" }} · {{ place.working_draft.readiness.completed_count }}/{{ place.working_draft.readiness.required_count }}{% if place.working_draft.needs_review %} · {% if CURRENT_LANGUAGE == 'az' %}Dəyişiklikləri yoxlayın{% elif CURRENT_LANGUAGE == 'en' %}Review newer changes{% else %}Проверьте новые изменения{% endif %}{% endif %}</p><div data-working-draft-id="{{ place.working_draft.id }}">{% include 'pages/includes/owner_working_draft_delete.html' with draft=place.working_draft %}</div>{% endif %}
+                  {% if place.working_draft %}<p class="account-working-copy" data-working-draft-id="{{ place.working_draft.id }}">{% translate "Черновик сохранён" context "Owner places dashboard" %} · {{ place.working_draft.saved_at|date:"d.m H:i" }} · {{ place.working_draft.readiness.completed_count }}/{{ place.working_draft.readiness.required_count }}{% if place.working_draft.needs_review %} · {% translate "Проверьте новые изменения" context "Owner places dashboard" %}{% endif %}</p><div data-working-draft-id="{{ place.working_draft.id }}">{% include 'pages/includes/owner_working_draft_delete.html' with draft=place.working_draft %}</div>{% endif %}
 
                   <!-- Technical status details -->
                   <details class="account-card-tech-details">
                     <summary class="account-card-tech-summary">
                       <span class="material-symbols-rounded">tune</span>
-                      <span>{% if CURRENT_LANGUAGE == "az" %}Texniki status{% elif CURRENT_LANGUAGE == "en" %}Technical details{% else %}Технический статус{% endif %}</span>
+                      <span>{% translate "Технический статус" context "Owner places dashboard" %}</span>
                     </summary>
                     <div class="account-card-tech-content">
                       {% include "pages/includes/owner_place_location_status.html" with place=place %}
@@ -178,13 +179,13 @@
                   {% if place.owner_can_view_stats %}
                     <a class="account-btn-sm account-btn-sm--secondary" href="{% url 'owner_place_analytics' place.id %}">
                       <span class="material-symbols-rounded" aria-hidden="true">analytics</span>
-                      <span>{% if CURRENT_LANGUAGE == "az" %}Analitika{% elif CURRENT_LANGUAGE == "en" %}Analytics{% else %}Аналитика{% endif %}</span>
+                      <span>{% translate "Аналитика" context "Owner places dashboard" %}</span>
                     </a>
                   {% endif %}
                   {% if place.owner_can_edit %}
                     <a class="account-btn-sm account-btn-sm--primary" href="{% if place.working_draft %}{{ place.working_draft.url }}{% else %}{% url 'owner_place_edit' place.id %}{% endif %}">
                       <span class="material-symbols-rounded">edit</span>
-                      <span>{% if CURRENT_LANGUAGE == "az" %}Redaktə et{% elif CURRENT_LANGUAGE == "en" %}Edit{% else %}Редактировать{% endif %}</span>
+                      <span>{% translate "Редактировать" context "Owner places dashboard" %}</span>
                     </a>
                   {% endif %}
                 </div>
@@ -197,12 +198,12 @@
             <div class="empty-card-icon">
               <span class="material-symbols-rounded">location_off</span>
             </div>
-            <h3>{% if CURRENT_LANGUAGE == "az" %}Hələ dərc olunmuş məkan yoxdur{% elif CURRENT_LANGUAGE == "en" %}No published places yet{% else %}Пока нет опубликованных мест{% endif %}</h3>
-            <p>{% if CURRENT_LANGUAGE == "az" %}İlk məkanınızı əlavə edib yoxlamaya göndərin, təsdiqdən sonra burada görünəcək.{% elif CURRENT_LANGUAGE == "en" %}Add your first place and submit for review. Once approved, it will appear here.{% else %}Добавьте своё первое место и отправьте на проверку. После одобрения оно появится здесь.{% endif %}</p>
+            <h3>{% translate "Пока нет опубликованных мест" context "Owner places dashboard" %}</h3>
+            <p>{% translate "Добавьте своё первое место и отправьте на проверку. После одобрения оно появится здесь." context "Owner places dashboard" %}</p>
             {% if can_create_more_places %}
               <a class="account-btn-action" href="{% url 'owner_place_create' %}?fresh=1" style="margin-top: 6px;">
                 <span class="material-symbols-rounded">add_circle</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Məkan əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add place{% else %}Добавить место{% endif %}</span>
+                <span>{% translate "Добавить место" context "Owner places dashboard" %}</span>
               </a>
             {% endif %}
           </div>
@@ -217,7 +218,7 @@
         <div class="account-card-box__head">
           <h2>
             <span class="material-symbols-rounded" style="color: #E8B531; font-size: 20px;">schedule</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Qaralamalar və moderasiya{% elif CURRENT_LANGUAGE == "en" %}Drafts & moderation{% else %}Черновики и модерация{% endif %}</span>
+            <span>{% translate "Черновики и модерация" context "Owner places dashboard" %}</span>
             <span class="account-badge-counter">{{ draft_places|length }}</span>
           </h2>
         </div>
@@ -279,10 +280,10 @@
 
                   <!-- Completion Progress Bar & Steps Checklist -->
                   <details class="account-card-tech-details account-card-completion">
-                    <summary class="account-card-tech-summary">{% if CURRENT_LANGUAGE == 'az' %}Kartın doluluğu{% elif CURRENT_LANGUAGE == 'en' %}Card completeness{% else %}Заполнение карточки{% endif %} · {{ place.completion.percent }}%</summary>
+                    <summary class="account-card-tech-summary">{% translate "Заполнение карточки" context "Owner places dashboard" %} · {{ place.completion.percent }}%</summary>
                     {% include "pages/includes/owner_place_readiness_progress.html" with place=place %}
                   </details>
-                  {% if place.working_draft %}<p class="account-working-copy" data-working-draft-id="{{ place.working_draft.id }}">{% if CURRENT_LANGUAGE == 'az' %}Qaralama saxlanıldı{% elif CURRENT_LANGUAGE == 'en' %}Draft saved{% else %}Черновик сохранён{% endif %} · {{ place.working_draft.saved_at|date:"d.m H:i" }} · {{ place.working_draft.readiness.completed_count }}/{{ place.working_draft.readiness.required_count }}{% if place.working_draft.needs_review %} · {% if CURRENT_LANGUAGE == 'az' %}Dəyişiklikləri yoxlayın{% elif CURRENT_LANGUAGE == 'en' %}Review newer changes{% else %}Проверьте новые изменения{% endif %}{% endif %}</p><div data-working-draft-id="{{ place.working_draft.id }}">{% include 'pages/includes/owner_working_draft_delete.html' with draft=place.working_draft %}</div>{% endif %}
+                  {% if place.working_draft %}<p class="account-working-copy" data-working-draft-id="{{ place.working_draft.id }}">{% translate "Черновик сохранён" context "Owner places dashboard" %} · {{ place.working_draft.saved_at|date:"d.m H:i" }} · {{ place.working_draft.readiness.completed_count }}/{{ place.working_draft.readiness.required_count }}{% if place.working_draft.needs_review %} · {% translate "Проверьте новые изменения" context "Owner places dashboard" %}{% endif %}</p><div data-working-draft-id="{{ place.working_draft.id }}">{% include 'pages/includes/owner_working_draft_delete.html' with draft=place.working_draft %}</div>{% endif %}
 
                   {% include "pages/includes/owner_place_review_state.html" %}
 
@@ -290,7 +291,7 @@
                   <details class="account-card-tech-details">
                     <summary class="account-card-tech-summary">
                       <span class="material-symbols-rounded">tune</span>
-                      <span>{% if CURRENT_LANGUAGE == "az" %}Texniki status{% elif CURRENT_LANGUAGE == "en" %}Technical details{% else %}Технический статус{% endif %}</span>
+                      <span>{% translate "Технический статус" context "Owner places dashboard" %}</span>
                     </summary>
                     <div class="account-card-tech-content">
                       {% include "pages/includes/owner_place_location_status.html" with place=place %}
@@ -304,14 +305,14 @@
                   {% if place.owner_can_view_stats %}
                     <a class="account-btn-sm account-btn-sm--secondary" href="{% url 'owner_place_analytics' place.id %}">
                       <span class="material-symbols-rounded" aria-hidden="true">analytics</span>
-                      <span>{% if CURRENT_LANGUAGE == "az" %}Analitika{% elif CURRENT_LANGUAGE == "en" %}Analytics{% else %}Аналитика{% endif %}</span>
+                      <span>{% translate "Аналитика" context "Owner places dashboard" %}</span>
                     </a>
                   {% endif %}
                   {% if place.owner_workflow.pending %}
-                    {% if place.owner_can_edit %}<a class="account-btn-sm account-btn-sm--secondary" href="{% url 'owner_place_edit' place.id %}">{% if CURRENT_LANGUAGE == 'az' %}Aç{% elif CURRENT_LANGUAGE == 'en' %}Open{% else %}Открыть{% endif %}</a>{% endif %}
+                    {% if place.owner_can_edit %}<a class="account-btn-sm account-btn-sm--secondary" href="{% url 'owner_place_edit' place.id %}">{% translate "Открыть" context "Owner places dashboard" %}</a>{% endif %}
                     <span class="account-action-pending-note" data-publish-unavailable="1">
                       <span class="material-symbols-rounded">schedule</span>
-                      <span>{% if CURRENT_LANGUAGE == "az" %}Yoxlamada{% elif CURRENT_LANGUAGE == "en" %}In review{% else %}На проверке{% endif %}</span>
+                      <span>{% translate "На проверке" context "Owner places dashboard" %}</span>
                     </span>
                   {% else %}
                     {% if place.owner_can_edit %}
@@ -319,9 +320,9 @@
                         <span class="material-symbols-rounded">edit</span>
                         <span>
                           {% if place.owner_workflow.needs_changes %}
-                            {% if CURRENT_LANGUAGE == "az" %}Düzəlt{% elif CURRENT_LANGUAGE == "en" %}Fix{% else %}Исправить{% endif %}
+                            {% translate "Исправить" context "Owner places dashboard" %}
                           {% else %}
-                            {% if CURRENT_LANGUAGE == "az" %}Davam et{% elif CURRENT_LANGUAGE == "en" %}Continue{% else %}Продолжить{% endif %}
+                            {% translate "Продолжить" context "Owner places dashboard" %}
                           {% endif %}
                         </span>
                       </a>
@@ -333,9 +334,9 @@
                         <span class="material-symbols-rounded">send</span>
                         <span>
                           {% if place.owner_workflow.needs_changes %}
-                            {% if CURRENT_LANGUAGE == "az" %}Yenidən göndər{% elif CURRENT_LANGUAGE == "en" %}Resubmit{% else %}Повторно{% endif %}
+                            {% translate "Повторно" context "Owner places dashboard" %}
                           {% else %}
-                            {% if CURRENT_LANGUAGE == "az" %}Moderasiyaya göndər{% elif CURRENT_LANGUAGE == "en" %}Submit{% else %}На проверку{% endif %}
+                            {% translate "На проверку" context "Owner places dashboard" %}
                           {% endif %}
                         </span>
                       </button>
@@ -346,7 +347,7 @@
                   {% if place.owner_can_edit and not place.owner_workflow.pending %}
                     <form method="post" action="{% url 'owner_place_delete' place.id %}" onsubmit="return confirm('{{ delete_place_confirm_text|escapejs }}');" class="account-owner-card__delete-form">
                       {% csrf_token %}
-                      <button type="submit" class="account-btn-sm account-btn-sm--danger" title="{% if CURRENT_LANGUAGE == 'az' %}Sil{% elif CURRENT_LANGUAGE == 'en' %}Delete{% else %}Удалить{% endif %}">
+                      <button type="submit" class="account-btn-sm account-btn-sm--danger" title="{% translate "Удалить" context "Owner places dashboard" %}">
                         <span class="material-symbols-rounded">delete</span>
                       </button>
                     </form>
@@ -360,8 +361,8 @@
             <div class="empty-card-icon" style="background: #FFF8E6; color: #926C05;">
               <span class="material-symbols-rounded">done_all</span>
             </div>
-            <h3>{% if CURRENT_LANGUAGE == "az" %}Qaralama və moderasiya yoxdur{% elif CURRENT_LANGUAGE == "en" %}No drafts or items in review{% else %}Нет черновиков и модерации{% endif %}</h3>
-            <p>{% if CURRENT_LANGUAGE == "az" %}Yarımçıq qalan və ya yoxlamada olan məkanlar burada görünəcək.{% elif CURRENT_LANGUAGE == "en" %}Unfinished or in-review places will appear here.{% else %}Незавершённые места и карточки на проверке появятся здесь.{% endif %}</p>
+            <h3>{% translate "Нет черновиков и модерации" context "Owner places dashboard" %}</h3>
+            <p>{% translate "Незавершённые места и карточки на проверке появятся здесь." context "Owner places dashboard" %}</p>
           </div>
         {% endif %}
       </div>
@@ -372,7 +373,7 @@
       {% if working_drafts_count %}
         <div class="account-card-box" id="owner-working-drafts-panel">
           <div class="account-card-box__head">
-            <h2 id="owner-drafts-heading">{% if CURRENT_LANGUAGE == 'az' %}Davam etmək üçün saxlanılıb{% elif CURRENT_LANGUAGE == 'en' %}Saved for later{% else %}Сохранено для продолжения{% endif %} <span class="account-badge-counter">{{ working_drafts_count }}</span></h2>
+            <h2 id="owner-drafts-heading">{% translate "Сохранено для продолжения" context "Owner places dashboard" %} <span class="account-badge-counter">{{ working_drafts_count }}</span></h2>
           </div>
           {% include 'pages/includes/owner_working_drafts.html' %}
         </div>
@@ -381,19 +382,19 @@
           <span class="material-symbols-rounded account-continue-icon">edit_note</span>
           <div class="account-continue-info">
             <div class="account-continue-header">
-              <span class="account-continue-title">{% if CURRENT_LANGUAGE == "az" %}Qaralamanı davam etdir{% elif CURRENT_LANGUAGE == "en" %}Continue draft{% else %}Продолжить черновик{% endif %}</span>
+              <span class="account-continue-title">{% translate "Продолжить черновик" context "Owner places dashboard" %}</span>
               <span class="account-continue-placename">{{ latest_editable_place.owner_display.name_i18n }}</span>
             </div>
             <span class="account-continue-hint">
               {% if latest_editable_place.owner_workflow.needs_changes %}
-                {% if CURRENT_LANGUAGE == "az" %}Düzəliş lazımdır: yoxlama qeydlərini nəzərdən keçirin{% elif CURRENT_LANGUAGE == "en" %}Action required: check moderation notes{% else %}Требуются исправления: проверьте замечания модератора{% endif %}
+                {% translate "Требуются исправления: проверьте замечания модератора" context "Owner places dashboard" %}
               {% else %}
-                {% if CURRENT_LANGUAGE == "az" %}Tamamlanmamış məkan kartınızı yekunlaşdırıb moderasiyaya göndərin.{% elif CURRENT_LANGUAGE == "en" %}Finish your draft place card and submit for review.{% else %}Заполните оставшиеся данные и отправьте карточку на проверку.{% endif %}
+                {% translate "Заполните оставшиеся данные и отправьте карточку на проверку." context "Owner places dashboard" %}
               {% endif %}
             </span>
           </div>
           <a href="{% url 'owner_place_edit' latest_editable_place.id %}" class="account-btn-action" data-owner-legacy-label="Redaktəni davam et">
-            {% if CURRENT_LANGUAGE == "az" %}Redaktəyə davam et{% elif CURRENT_LANGUAGE == "en" %}Continue editing{% else %}Продолжить редактирование{% endif %}
+            {% translate "Продолжить редактирование" context "Owner places dashboard" %}
           </a>
         </div>
       {% endif %}
@@ -405,38 +406,38 @@
         <div class="account-metric-pill">
           <span class="material-symbols-rounded metric-icon-green">location_on</span>
           <strong>{{ owner_stats.total_places }}</strong>
-          <span>{% if CURRENT_LANGUAGE == "az" %}Bütün məkanlar{% elif CURRENT_LANGUAGE == "en" %}Total places{% else %}Всего мест{% endif %}</span>
+          <span>{% translate "Всего мест" context "Owner places dashboard" %}</span>
         </div>
         <div class="account-metric-pill">
           <span class="material-symbols-rounded metric-icon-green">check_circle</span>
           <strong>{{ owner_stats.published_places }}</strong>
-          <span>{% if CURRENT_LANGUAGE == "az" %}Dərc olunub{% elif CURRENT_LANGUAGE == "en" %}Published{% else %}Опубликовано{% endif %}</span>
+          <span>{% translate "Опубликовано" context "Owner places dashboard" %}</span>
         </div>
         <div class="account-metric-pill" data-owner-metric="unpublished">
           <span class="material-symbols-rounded metric-icon-gold">schedule</span>
           <strong>{{ owner_stats.draft_places|add:working_drafts_count }}</strong>
-          <span>{% if CURRENT_LANGUAGE == "az" %}Dərc olunmayıb{% elif CURRENT_LANGUAGE == "en" %}Unpublished{% else %}Не опубликовано{% endif %}</span>
+          <span>{% translate "Не опубликовано" context "Owner places dashboard" %}</span>
         </div>
         <div class="account-metric-pill" data-owner-metric="pending">
           <span class="material-symbols-rounded metric-icon-gold">hourglass_top</span>
           <strong>{{ pending_moderation_count }}</strong>
-          <span>{% if CURRENT_LANGUAGE == "az" %}Moderasiyada{% elif CURRENT_LANGUAGE == "en" %}In review{% else %}На модерации{% endif %}</span>
+          <span>{% translate "На модерации" context "Owner places dashboard" %}</span>
         </div>
         {% if can_view_stats %}
           <div class="account-metric-pill">
             <span class="material-symbols-rounded metric-icon-gold">star</span>
             <strong>{{ owner_stats.total_reviews }}</strong>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Rəylər{% elif CURRENT_LANGUAGE == "en" %}Reviews{% else %}Отзывы{% endif %}</span>
+            <span>{% translate "Отзывы" context "Owner places dashboard" %}</span>
           </div>
           <div class="account-metric-pill">
             <span class="material-symbols-rounded metric-icon-red">favorite</span>
             <strong>{{ owner_stats.total_likes }}</strong>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Bəyənmələr{% elif CURRENT_LANGUAGE == "en" %}Likes{% else %}Лайки{% endif %}</span>
+            <span>{% translate "Лайки" context "Owner places dashboard" %}</span>
           </div>
           <div class="account-metric-pill">
             <span class="material-symbols-rounded metric-icon-gold">grade</span>
             <strong>{{ owner_stats.avg_rating|floatformat:1 }}</strong>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Reytinq{% elif CURRENT_LANGUAGE == "en" %}Rating{% else %}Рейтинг{% endif %}</span>
+            <span>{% translate "Рейтинг" context "Owner places dashboard" %}</span>
           </div>
         {% endif %}
       </div>
@@ -450,13 +451,13 @@
           <div class="account-card-box__head">
             <h2>
               <span class="material-symbols-rounded" style="color: #3B82F6; font-size: 20px;">event</span>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Tədbirlər{% elif CURRENT_LANGUAGE == "en" %}Events{% else %}Мероприятия{% endif %}</span>
+              <span>{% translate "Мероприятия" context "Owner places dashboard" %}</span>
               <span class="account-badge-counter">{{ owner_events|length }}</span>
             </h2>
             {% if owner_events %}
               <a href="{% url 'owner_event_create' %}" class="account-link-all">
                 <span class="material-symbols-rounded">add</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Tədbir əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add event{% else %}Добавить мероприятие{% endif %}</span>
+                <span>{% translate "Добавить мероприятие" context "Owner places dashboard" %}</span>
               </a>
             {% endif %}
           </div>
@@ -482,15 +483,15 @@
                     <div>
                       {% if event.occurrence_state != "scheduled" %}<span class="account-status-pill">{{ event.get_occurrence_state_display }}</span>{% endif %}
                       {% if event.effective_status == event.STATUS_EXPIRED %}
-                        <span class="account-status-pill account-status-pill--draft">{% if CURRENT_LANGUAGE == "az" %}Başa çatıb{% elif CURRENT_LANGUAGE == "en" %}Ended{% else %}Завершено{% endif %}</span>
+                        <span class="account-status-pill account-status-pill--draft">{% translate "Завершено" context "Owner places dashboard" %}</span>
                       {% elif event.status == event.STATUS_PENDING %}
-                        <span class="account-status-pill account-status-pill--pending">{% if CURRENT_LANGUAGE == "az" %}Moderasiyada{% elif CURRENT_LANGUAGE == "en" %}In review{% else %}На модерации{% endif %}</span>
+                        <span class="account-status-pill account-status-pill--pending">{% translate "На модерации" context "Owner places dashboard" %}</span>
                       {% elif event.status == event.STATUS_PUBLISHED %}
-                        <span class="account-status-pill account-status-pill--published">{% if CURRENT_LANGUAGE == "az" %}Dərc olunub{% elif CURRENT_LANGUAGE == "en" %}Published{% else %}Опубликовано{% endif %}</span>
+                        <span class="account-status-pill account-status-pill--published">{% translate "Опубликовано" context "Owner places dashboard" %}</span>
                       {% elif event.status == event.STATUS_REJECTED %}
-                        <span class="account-status-pill account-status-pill--rejected">{% if CURRENT_LANGUAGE == "az" %}Rədd edildi{% elif CURRENT_LANGUAGE == "en" %}Rejected{% else %}Отклонено{% endif %}</span>
+                        <span class="account-status-pill account-status-pill--rejected">{% translate "Отклонено" context "Owner places dashboard" %}</span>
                       {% else %}
-                        <span class="account-status-pill account-status-pill--draft">{% if CURRENT_LANGUAGE == "az" %}Qaralama{% elif CURRENT_LANGUAGE == "en" %}Draft{% else %}Черновик{% endif %}</span>
+                        <span class="account-status-pill account-status-pill--draft">{% translate "Черновик" context "Owner places dashboard" %}</span>
                       {% endif %}
                     </div>
                   </div>
@@ -504,7 +505,7 @@
                   {% if event.status == event.STATUS_REJECTED and event.rejection_reason %}
                     <div class="account-rejection-callout">
                       <span class="material-symbols-rounded">error</span>
-                      <span><strong>{% if CURRENT_LANGUAGE == "az" %}Qeyd{% elif CURRENT_LANGUAGE == "en" %}Note{% else %}Замечание{% endif %}:</strong> {{ event.rejection_reason }}</span>
+                      <span><strong>{% translate "Замечание" context "Owner places dashboard" %}:</strong> {{ event.rejection_reason }}</span>
                     </div>
                   {% endif %}
 
@@ -512,19 +513,19 @@
                     {% if event.status == event.STATUS_PUBLISHED and not event.has_ended %}
                       <a class="account-btn-sm account-btn-sm--secondary" href="{{ event.get_absolute_url }}">
                         <span class="material-symbols-rounded">visibility</span>
-                        <span>{% if CURRENT_LANGUAGE == "az" %}Bax{% elif CURRENT_LANGUAGE == "en" %}View{% else %}Посмотреть{% endif %}</span>
+                        <span>{% translate "Посмотреть" context "Owner places dashboard" %}</span>
                       </a>
                     {% endif %}
                     {% if event.status != event.STATUS_PENDING and event.status != event.STATUS_PUBLISHED %}
                       <a class="account-btn-sm account-btn-sm--primary" href="{% url 'owner_event_edit' event.id %}">
                         <span class="material-symbols-rounded">edit</span>
-                        <span>{% if CURRENT_LANGUAGE == "az" %}Redaktə et{% elif CURRENT_LANGUAGE == "en" %}Edit{% else %}Редактировать{% endif %}</span>
+                        <span>{% translate "Редактировать" context "Owner places dashboard" %}</span>
                       </a>
                       <form method="post" action="{% url 'owner_event_submit_review' event.id %}" data-loading-form>
                         {% csrf_token %}<input type="hidden" name="expected_updated_at" value="{{ event.updated_at|date:'c' }}">
                         <button type="submit" class="account-btn-sm account-btn-sm--secondary" data-loading-button>
                           <span class="material-symbols-rounded">send</span>
-                          <span>{% if CURRENT_LANGUAGE == "az" %}Moderasiyaya göndər{% elif CURRENT_LANGUAGE == "en" %}Send for review{% else %}Отправить на модерацию{% endif %}</span>
+                          <span>{% translate "Отправить на модерацию" context "Owner places dashboard" %}</span>
                         </button>
                       </form>
                     {% endif %}
@@ -532,7 +533,7 @@
                       {% csrf_token %}<input type="hidden" name="expected_updated_at" value="{{ event.updated_at|date:'c' }}">
                       <button type="submit" class="account-btn-sm account-btn-sm--danger">
                         <span class="material-symbols-rounded">delete</span>
-                        <span>{% if CURRENT_LANGUAGE == "az" %}Sil{% elif CURRENT_LANGUAGE == "en" %}Delete{% else %}Удалить{% endif %}</span>
+                        <span>{% translate "Удалить" context "Owner places dashboard" %}</span>
                       </button>
                     </form>
                   </div>
@@ -544,11 +545,11 @@
               <div class="empty-card-icon" style="background: #EFF6FF; color: #3B82F6;">
                 <span class="material-symbols-rounded">event_busy</span>
               </div>
-              <h3>{% if CURRENT_LANGUAGE == "az" %}Hələ tədbir yoxdur{% elif CURRENT_LANGUAGE == "en" %}No events yet{% else %}Пока нет мероприятий{% endif %}</h3>
-              <p>{% if CURRENT_LANGUAGE == "az" %}Master-klas, açıq qapı günü və ya bayram tədbirləri əlavə edin.{% elif CURRENT_LANGUAGE == "en" %}Add workshops, open days, or festive events.{% else %}Добавьте мастер-класс, день открытых дверей или праздник.{% endif %}</p>
+              <h3>{% translate "Пока нет мероприятий" context "Owner places dashboard" %}</h3>
+              <p>{% translate "Добавьте мастер-класс, день открытых дверей или праздник." context "Owner places dashboard" %}</p>
               <a class="account-btn-action" href="{% url 'owner_event_create' %}" style="margin-top: 6px;">
                 <span class="material-symbols-rounded">add</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Tədbir əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add event{% else %}Добавить мероприятие{% endif %}</span>
+                <span>{% translate "Добавить мероприятие" context "Owner places dashboard" %}</span>
               </a>
             </div>
           {% endif %}
@@ -563,13 +564,13 @@
           <div class="account-card-box__head">
             <h2>
               <span class="material-symbols-rounded" style="color: #8B5CF6; font-size: 20px;">badge</span>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Mənim profillərim{% elif CURRENT_LANGUAGE == "en" %}My profiles{% else %}Мои профили специалистов{% endif %}</span>
+              <span>{% translate "Мои профили специалистов" context "Owner places dashboard" %}</span>
               <span class="account-badge-counter">{{ owner_specialists|length }}</span>
             </h2>
             {% if owner_specialists %}
               <a href="{% url 'owner_specialist_create' %}" class="account-link-all">
                 <span class="material-symbols-rounded">add</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Profil əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add profile{% else %}Добавить профиль{% endif %}</span>
+                <span>{% translate "Добавить профиль" context "Owner places dashboard" %}</span>
               </a>
             {% endif %}
           </div>
@@ -591,7 +592,7 @@
                       {% for spec in specialist.specializations.all %}
                         {{ spec.name_i18n }}{% if not forloop.last %}, {% endif %}
                       {% empty %}
-                        {% if CURRENT_LANGUAGE == "az" %}İstiqamət seçilməyib{% elif CURRENT_LANGUAGE == "en" %}No direction selected{% else %}Направление не выбрано{% endif %}
+                        {% translate "Направление не выбрано" context "Owner places dashboard" %}
                       {% endfor %}
                     </span>
                     <div class="account-specialist-meta">
@@ -608,20 +609,20 @@
                       <span class="material-symbols-rounded">edit</span>
                       <span>
                         {% if specialist.status == "draft" %}
-                          {% if CURRENT_LANGUAGE == "az" %}Davam et{% elif CURRENT_LANGUAGE == "en" %}Continue{% else %}Продолжить{% endif %}
+                          {% translate "Продолжить" context "Owner places dashboard" %}
                         {% else %}
-                          {% if CURRENT_LANGUAGE == "az" %}Redaktə et{% elif CURRENT_LANGUAGE == "en" %}Edit{% else %}Редактировать{% endif %}
+                          {% translate "Редактировать" context "Owner places dashboard" %}
                         {% endif %}
                       </span>
                     </a>
                     {% if specialist.status == "published" and specialist.is_active %}
                       <a class="account-btn-sm account-btn-sm--secondary" href="{{ specialist.get_absolute_url }}">
                         <span class="material-symbols-rounded">visibility</span>
-                        <span>{% if CURRENT_LANGUAGE == "az" %}Bax{% elif CURRENT_LANGUAGE == "en" %}View{% else %}Просмотр{% endif %}</span>
+                        <span>{% translate "Просмотр" context "Owner places dashboard" %}</span>
                       </a>
                     {% endif %}
-                    <a class="account-btn-sm account-btn-sm--secondary" href="{% url 'specialist_workspace_invitations' specialist.pk %}">{% if CURRENT_LANGUAGE == 'az' %}Əməkdaşlıq{% elif CURRENT_LANGUAGE == 'en' %}Cooperation{% else %}Сотрудничество{% endif %}</a>
-                    <a class="account-btn-sm account-btn-sm--secondary" href="{% url 'specialist_workspace_certificates' specialist.pk %}">{% if CURRENT_LANGUAGE == 'az' %}Sənədlər{% elif CURRENT_LANGUAGE == 'en' %}Documents{% else %}Документы{% endif %}</a>
+                    <a class="account-btn-sm account-btn-sm--secondary" href="{% url 'specialist_workspace_invitations' specialist.pk %}">{% translate "Сотрудничество" context "Owner places dashboard" %}</a>
+                    <a class="account-btn-sm account-btn-sm--secondary" href="{% url 'specialist_workspace_certificates' specialist.pk %}">{% translate "Документы" context "Owner places dashboard" %}</a>
                   </div>
                 </div>
               {% endfor %}
@@ -631,11 +632,11 @@
               <div class="empty-card-icon" style="background: #F5F3FF; color: #8B5CF6;">
                 <span class="material-symbols-rounded">person_add</span>
               </div>
-              <h3>{% if CURRENT_LANGUAGE == "az" %}Hələ profil yoxdur{% elif CURRENT_LANGUAGE == "en" %}No profiles yet{% else %}Профилей пока нет{% endif %}</h3>
-              <p>{% if CURRENT_LANGUAGE == "az" %}Pedaqoq, repetitor, psixoloq və ya məşqçi profilini əlavə edin.{% elif CURRENT_LANGUAGE == "en" %}Add an educator, tutor, psychologist, or coach profile.{% else %}Добавьте профиль педагога, репетитора, психолога или тренера.{% endif %}</p>
+              <h3>{% translate "Профилей пока нет" context "Owner places dashboard" %}</h3>
+              <p>{% translate "Добавьте профиль педагога, репетитора, психолога или тренера." context "Owner places dashboard" %}</p>
               <a class="account-btn-action" href="{% url 'owner_specialist_create' %}" style="margin-top: 6px;">
                 <span class="material-symbols-rounded">add</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Profil əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add a profile{% else %}Добавить профиль{% endif %}</span>
+                <span>{% translate "Добавить профиль" context "Owner dashboard add first profile" %}</span>
               </a>
             </div>
           {% endif %}
@@ -647,7 +648,11 @@
   </div>
 </div>
 <script src="{% static 'admin/js/kidsmap_notifications.js' %}" defer></script>
-<script src="{% static 'js/kidsmap_editor_feedback.js' %}?v=20261025_live2" defer></script>
-<script src="{% static 'js/owner_working_drafts.js' %}?v=20261025_workflow3" defer></script>
-<script src="{% static 'js/owner_places_tabs.js' %}?v=20261020_release_r1" defer></script>
+{% if place_editor_result %}
+{% place_editor_feedback_config %}
+<script src="{% static 'js/kidsmap_editor_feedback.js' %}" defer></script>
+{% endif %}
+{% working_draft_copy_config %}
+<script src="{% static 'js/owner_working_drafts.js' %}" defer></script>
+<script src="{% static 'js/owner_places_tabs.js' %}" defer></script>
 {% endblock %}

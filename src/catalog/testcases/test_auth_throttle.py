@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
+from django.utils.translation import override, pgettext
 
 
 LIMITS = {
@@ -160,7 +161,10 @@ class AuthThrottleTests(TestCase):
                 self.client.post(f'/{prefix}auth/password-reset/', {'email': 'secret@example.test'})
             response = self.client.post(f'/{prefix}auth/password-reset/', {'email': 'secret@example.test'})
             self.assertEqual(response.status_code, 429)
-            self.assertContains(response, fragment, status_code=429)
+            with override(language):
+                label = pgettext('Authentication attempt limit', 'Слишком много попыток. Повторите позже.')
+            self.assertIn(fragment, label)
+            self.assertContains(response, label, status_code=429)
             self.assertNotContains(response, 'secret@example.test', status_code=429)
 
     def test_successful_login_and_get_are_unaffected_below_limit(self):

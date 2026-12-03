@@ -117,12 +117,6 @@ body[class] > .site-shell {
   }
 
   /* Small round controls keep their look; transparent padding takes the tap. */
-  body.page-home .site-shell .home-map-explorer .home-map-assistant-toggle {
-    box-sizing: content-box;
-    padding: 13px;
-    margin: -13px;
-    background-clip: content-box;
-  }
   .site-shell .catalog-search-clear {
     box-sizing: content-box;
     padding: 9px;

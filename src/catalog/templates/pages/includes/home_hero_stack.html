@@ -2,22 +2,22 @@
 {# Photo stack in the hero: the same swipeable stack as on the place page. #}
 <div class="home-hero-stack">
   <div class="km-pstack{% if hero_gallery_photos|length == 1 %} km-pstack--single{% endif %}" data-km-pstack tabindex="0"
-       aria-roledescription="{% if request.LANGUAGE_CODE == 'az' %}foto dəstəsi{% elif request.LANGUAGE_CODE == 'en' %}photo stack{% else %}стопка фото{% endif %}"
+       aria-roledescription="{% translate "стопка фото" context "Homepage main gallery" %}"
        aria-label="{% trans 'Галерея фотографий' %}: {{ hero_gallery_photos|length }}"
-       data-l-open="{% if request.LANGUAGE_CODE == 'az' %}Şəkli aç{% elif request.LANGUAGE_CODE == 'en' %}Open photo{% else %}Открыть фото{% endif %}"
-       data-l-close="{% if request.LANGUAGE_CODE == 'az' %}Bağla{% elif request.LANGUAGE_CODE == 'en' %}Close{% else %}Закрыть{% endif %}"
+       data-l-open="{% translate "Открыть фото" context "Homepage main gallery" %}"
+       data-l-close="{% translate "Закрыть" context "Homepage main gallery" %}"
        data-l-prev="{% trans 'Предыдущее фото' %}" data-l-next="{% trans 'Следующее фото' %}">
     <div class="km-pstack__deck">
       {% for item in hero_gallery_photos %}
       <a class="km-pstack__card" href="{{ item.image_url }}" data-km-pstack-card data-index="{{ forloop.counter0 }}" style="--i:{{ forloop.counter0 }}" draggable="false">
         {% if forloop.first %}
-        <img src="{{ item.image_responsive_url|default:item.image_url }}"
+        <img src="{{ item.display_url }}"
           {% if item.image_srcset %}srcset="{{ item.image_srcset }}" sizes="{{ hero_main_sizes }}" width="{{ item.image_width }}" height="{{ item.image_height }}"{% endif %}
           alt="{{ item.label }}" draggable="false" decoding="async" fetchpriority="high">
         {% else %}
-        {% with preview=item.image_preview_url|default:item.image_url %}
+        {% with preview=item.image_preview_url|default:item.display_url %}
         <img {% if forloop.counter <= 4 %}src="{{ preview }}"{% else %}data-stack-preview="{{ preview }}"{% endif %}
-          data-stack-src="{{ item.image_responsive_url|default:item.image_url }}"
+          data-stack-src="{{ item.display_url }}"
           {% if item.image_srcset %}data-stack-srcset="{{ item.image_srcset }}" sizes="{{ hero_main_sizes }}" width="{{ item.image_width }}" height="{{ item.image_height }}"{% endif %}
           alt="{{ item.label }}" draggable="false" decoding="async" fetchpriority="low">
         {% endwith %}
@@ -31,7 +31,7 @@
       <span class="km-pstack__count" aria-live="polite"><b data-km-pstack-current>1</b> / {{ hero_gallery_photos|length }}</span>
       <button type="button" class="km-pstack__btn" data-km-pstack-next aria-label="{% trans 'Следующее фото' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
     </div>
-    <span class="km-pstack__hint" aria-hidden="true"><span class="material-symbols-rounded">swipe</span>{% if request.LANGUAGE_CODE == 'az' %}Sürüşdürün{% elif request.LANGUAGE_CODE == 'en' %}Swipe{% else %}Листайте{% endif %}</span>
+    <span class="km-pstack__hint" aria-hidden="true"><span class="material-symbols-rounded">swipe</span>{% translate "Листайте" context "Homepage main gallery" %}</span>
     {% endif %}
   </div>
 </div>

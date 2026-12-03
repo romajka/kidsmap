@@ -145,6 +145,37 @@ class ResponsiveImageIntegrationTests(TestCase):
         gallery = self.gallery()
         self.assertIn('640w', responsive_image(gallery.image)['srcset'])
 
+    def test_home_keeps_the_original_link_and_uses_webp_without_a_responsive_manifest(self):
+        from pathlib import Path
+        from shutil import rmtree
+
+        from catalog.models import SiteGalleryImage
+
+        SiteGalleryImage.objects.all().delete()
+        first, second, third = self.gallery(), self.gallery(), self.gallery()
+        rmtree(Path(self.directory.name) / 'responsive-images')
+        previews = []
+        for gallery in (first, second, third):
+            photo = BytesIO()
+            source = (
+                Image.effect_noise((640, 320), 100)
+                if gallery == third else Image.new('RGB', (640, 320), '#287a41')
+            )
+            source.save(photo, format='WEBP')
+            storage = gallery.image.storage
+            name = storage.save(str(Path(gallery.image.name).with_suffix('.webp')), ContentFile(photo.getvalue()))
+            previews.append(storage.url(name))
+            self.assertEqual(storage.size(name) < storage.size(gallery.image.name), gallery != third)
+
+        response = self.client.get('/')
+        self.assertContains(response, f'as="image" fetchpriority="high" href="{previews[0]}"')
+        for gallery, preview in zip((first, second), previews[:2], strict=True):
+            self.assertContains(response, f'<img src="{preview}"')
+            self.assertContains(response, f'href="{gallery.image.url}" data-km-pstack-card')
+        self.assertContains(response, f'data-stack-src="{previews[1]}"')
+        self.assertContains(response, f'<img src="{third.image.url}"')
+        self.assertNotContains(response, previews[2])
+
     def test_card_blur_and_image_use_derivatives(self):
         from catalog.models import Place, Category
         from django.template.loader import render_to_string

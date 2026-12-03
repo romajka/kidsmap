@@ -76,18 +76,11 @@
   will-change: auto !important;
 }
 
-/* Each catalog card carried three backdrop-filter layers (category overlay,
-   price pill, like button) — 36 stacked filter layers on a 12-card grid.
-   Opaque backgrounds read the same and cost nothing. */
+/* Avoid a background filter on each card overlay. */
 .card-category-overlay,
-.card-price-pill,
 .card .like-btn {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-}
-
-.card-price-pill {
-  background: rgba(13, 73, 36, 0.88) !important;
 }
 
 .card .like-btn {
@@ -142,8 +135,6 @@
 @media (pointer: coarse) {
   .like-btn::after,
   .km-back-button::after,
-  .home-hero-slider-arrow::after,
-  .place-gallery__nav::after,
   .menu-trigger::after {
     content: "";
     position: absolute;
@@ -221,8 +212,7 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .page-place_list .grid > .card,
-    .page-place_new .grid > .card,
-    .home-recommended .card {
+    .page-place_new .grid > .card {
       animation: kmCardRise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 42%;

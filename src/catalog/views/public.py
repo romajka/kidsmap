@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, override, pgettext
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from ..legal_content import get_legal_page_content
@@ -188,11 +188,11 @@ def events_landing(request):
     context["social_share_image"] = build_event_share_image(request)
     if context.get("afisha_hub"):
         context["seo_image_url"] = static("img/events/family-afisha.webp")
-        context["seo_image_alt"] = {
-            "az": "Bakıda ailəvi tədbirdə kukla tamaşasına baxan uşaqların illüstrasiyası",
-            "ru": "Иллюстрация: семья на детском празднике с кукольным театром в Баку",
-            "en": "Illustration of a family at an outdoor puppet show in Baku",
-        }[language]
+        with override(language):
+            context["seo_image_alt"] = pgettext(
+                "Afisha public illustration alt",
+                "Иллюстрация: семья на детском празднике с кукольным театром в Баку",
+            )
     return render(request, "catalog/events_landing.html", context)
 
 
@@ -231,7 +231,6 @@ def event_collection(request, first, second=None):
 def legacy_afisha_redirect(request, segment, rest):
     """/events/… (old shared path) and /ru/tedbirler/… → this language's afisha URL."""
     from django.http import QueryDict
-    from django.utils.translation import override
 
     from ..services.public_urls import filtered_query_string_for_path
     from ..services import event_collections as ec
@@ -583,16 +582,13 @@ def seo_landing(request, seo_slug):
 
 def about(request):
     lang = (request.LANGUAGE_CODE or "az").split("-")[0]
-    titles = {
-        "az": "KidsMap haqqında | Uşaq dərnəkləri və idman bölmələri kataloqu",
-        "ru": "О проекте KidsMap | Каталог детских кружков и секций в Баку",
-        "en": "About KidsMap | Children's Clubs & Sports Directory in Baku",
-    }
-    meta_descriptions = {
-        "az": "KidsMap haqqında: Bakı və Аzərbaycanda uşaq dərnəkləri, bölmələr və inkişaf mərkəzləri kataloqu.",
-        "ru": "О проекте KidsMap: полный каталог детских кружков, спортивных секций и центров развития в Баку и Азербайджане.",
-        "en": "About KidsMap project: comprehensive directory of children's clubs, sports sections and development centers in Baku, Azerbaijan.",
-    }
+    with override(lang if lang in ("az", "ru", "en") else "az"):
+        page_title = pgettext("About page SEO", "О проекте KidsMap | Каталог детских кружков и секций в Баку")
+        meta_description = pgettext(
+            "About page SEO",
+            "О проекте KidsMap: полный каталог детских кружков, спортивных секций и центров развития в Баку "
+            "и Азербайджане.",
+        )
     places_count = public_place_queryset(Place.objects.all()).count()
     categories_count = Category.objects.filter(is_active=True).count()
     reviews_count = public_review_queryset(PlaceReview.objects.all()).count()
@@ -601,8 +597,8 @@ def about(request):
         request,
         "pages/about.html",
         {
-            "page_title": titles.get(lang, titles["az"]),
-            "meta_description": meta_descriptions.get(lang, meta_descriptions["az"]),
+            "page_title": page_title,
+            "meta_description": meta_description,
             "places_count": places_count,
             "categories_count": categories_count,
             "reviews_count": reviews_count,
@@ -611,16 +607,12 @@ def about(request):
 
 def faq_page(request):
     lang = (request.LANGUAGE_CODE or "az").split("-")[0]
-    titles = {
-        "az": "KidsMap haqqında tez-tez verilən suallar | FAQ",
-        "ru": "Частые вопросы о KidsMap | FAQ",
-        "en": "Frequently Asked Questions about KidsMap | FAQ",
-    }
-    meta_descriptions = {
-        "az": "KidsMap haqqında tez-tez verilən suallar: valideynlər üçün dərnək axtarışı, rəylər və məkan sahibləri üçün kartın yerləşdirilməsi.",
-        "ru": "Частые вопросы о KidsMap: поиск кружков для родителей, отзывы и размещение карточек для владельцев мест.",
-        "en": "Frequently asked questions about KidsMap: finding kids clubs, leaving reviews, and place listing for owners.",
-    }
+    with override(lang if lang in ("az", "ru", "en") else "az"):
+        page_title = pgettext("FAQ page SEO", "Частые вопросы о KidsMap | FAQ")
+        meta_description = pgettext(
+            "FAQ page SEO",
+            "Частые вопросы о KidsMap: поиск кружков для родителей, отзывы и размещение карточек для владельцев мест.",
+        )
     places_count = public_place_queryset(Place.objects.all()).count()
     categories_count = Category.objects.filter(is_active=True).count()
 
@@ -628,8 +620,8 @@ def faq_page(request):
         request,
         "pages/faq.html",
         {
-            "page_title": titles.get(lang, titles["az"]),
-            "meta_description": meta_descriptions.get(lang, meta_descriptions["az"]),
+            "page_title": page_title,
+            "meta_description": meta_description,
             "places_count": places_count,
             "categories_count": categories_count,
         },
@@ -640,104 +632,97 @@ def contacts(request):
     from catalog.services.review_notifications import reported_reply_path
     reply_path = reported_reply_path(request.GET)
     lang = (request.LANGUAGE_CODE or "az").split("-")[0]
-    titles = {
-        "az": "KidsMap dəstəyi | Sayt komandası ilə əlaqə",
-        "ru": "Поддержка KidsMap | Связь с командой сайта",
-        "en": "KidsMap support | Contact the website team",
-    }
-    meta_descriptions = {
-        "az": "KidsMap saytının dəstək xidməti ilə əlaqə. Məkanların qiymətləri, cədvəli və qeydiyyat üçün onların kataloq səhifəsindəki əlaqə vasitələrindən istifadə edin.",
-        "ru": "Контакты поддержки сайта KidsMap. Цены, расписание и запись уточняйте у самого места по контактам в его карточке.",
-        "en": "Contact KidsMap website support. For venue prices, schedules and bookings, use the contacts on the venue listing.",
-    }
+    with override(lang if lang in ("az", "ru", "en") else "az"):
+        page_title = pgettext("Support page SEO", "Поддержка KidsMap | Связь с командой сайта")
+        meta_description = pgettext(
+            "Support page SEO",
+            "Контакты поддержки сайта KidsMap. "
+            "Цены, расписание и запись уточняйте у самого места по контактам в его карточке.",
+        )
     return render(
         request,
         "pages/contacts.html",
         {
             "reported_reply_url": build_public_absolute_uri(request, reply_path) if reply_path else "",
-            "page_title": titles.get(lang, titles["az"]),
-            "meta_description": meta_descriptions.get(lang, meta_descriptions["az"]),
+            "page_title": page_title,
+            "meta_description": meta_description,
         },
     )
 
-ADD_PLACE_CONTENT = {
-    "az": {
-        "title": "Uşaq məkanınızı KidsMap-də yerləşdirin",
-        "mobile_title": "Məkanınızı yerləşdirin",
-        "eyebrow": "KidsMap-də yerləşdirmə",
-        "free_badge": "Əsas yerləşdirmə pulsuzdur",
-        "subtitle": "Foto, ünvan, əlaqə məlumatları, iş qrafiki və qiyməti olan kart yaradın. Kart moderasiyadan sonra kataloqda dərc olunur.",
-        "moderation_note": "Dərc edilməzdən əvvəl məlumatların dolğunluğunu və qaydalara uyğunluğunu yoxlayırıq.",
-        "primary_cta": "Məkan əlavə et",
-        "secondary_cta": "Kartı tap",
-        "steps_title": "Kartı necə dərc etmək olar",
-        "steps": [
-            ("Hesab yaradın", "Daxil olun və ya qısa qeydiyyatdan keçin."),
-            ("Kartı doldurun", "Foto, ünvan, kontaktlar, iş qrafiki və qiyməti əlavə edin."),
-            ("Moderasiyaya göndərin", "Məlumatların dolğunluğunu və qaydalara uyğunluğunu yoxlayacağıq."),
-            ("Kataloqda görünün", "Təsdiqdən sonra kart valideynlər üçün əlçatan olacaq."),
-        ],
-        "details_title": "Əsas yerləşdirmə haqqında",
-        "details_intro": "Kartı yaratmaq və əsas məlumatları kataloqda yerləşdirmək pulsuzdur.",
-        "detail_cards": [
-            ("Pulsuz nələr daxildir", ["Foto və məkanın təsviri", "Ünvan və xəritədə mövqe", "Telefon və digər əlaqə məlumatları", "İş qrafiki və qiymət"]),
-            ("Moderasiya nəyi yoxlayır", ["Məcburi məlumatların doldurulmasını", "Məlumatların aydın və ziddiyyətsiz olmasını", "Məzmunun KidsMap qaydalarına uyğunluğunu", "Test və natamam kartlar dərc edilmir"]),
-            ("Məlumatları necə yeniləmək olar", ["Şəxsi kabinetdə kartınızı açın", "Lazım olan sahələri dəyişin", "Yenilənmiş məlumatları yoxlamaya göndərin", "Dəyişikliklər yenidən moderasiya oluna bilər"]),
-        ],
-    },
-    "ru": {
-        "title": "Разместите детское место на KidsMap",
-        "mobile_title": "Разместите место",
-        "eyebrow": "Размещение на KidsMap",
-        "free_badge": "Базовое размещение бесплатно",
-        "subtitle": "Создайте карточку с фото, адресом, контактами, расписанием и ценой. После модерации она появится в каталоге.",
-        "moderation_note": "Перед публикацией мы проверяем полноту данных и соответствие правилам площадки.",
-        "primary_cta": "Добавить место",
-        "secondary_cta": "Найти карточку",
-        "steps_title": "Как опубликовать карточку",
-        "steps": [
-            ("Создайте аккаунт", "Войдите или пройдите короткую регистрацию."),
-            ("Заполните карточку", "Добавьте фото, адрес, контакты, расписание и цену."),
-            ("Отправьте на модерацию", "Мы проверим полноту данных и соответствие правилам."),
-            ("Появитесь в каталоге", "После одобрения карточка станет доступна родителям."),
-        ],
-        "details_title": "Всё о базовом размещении",
-        "details_intro": "Создание карточки и размещение основной информации в каталоге бесплатны.",
-        "detail_cards": [
-            ("Что входит бесплатно", ["Фото и описание места", "Адрес и точка на карте", "Телефон и другие контакты", "Расписание и цена"]),
-            ("Что проверяет модерация", ["Заполнены ли обязательные данные", "Понятна ли информация и нет ли противоречий", "Соответствует ли содержание правилам KidsMap", "Тестовые и неполные карточки не публикуются"]),
-            ("Как обновить данные", ["Откройте карточку в личном кабинете", "Измените нужные поля", "Отправьте обновлённые данные на проверку", "Изменения могут повторно пройти модерацию"]),
-        ],
-    },
-    "en": {
-        "title": "List your kids place on KidsMap",
-        "mobile_title": "List your place",
-        "eyebrow": "Listing on KidsMap",
-        "free_badge": "Basic listing is free",
-        "subtitle": "Create a listing with photos, address, contacts, schedule and price. It will appear in the catalog after moderation.",
-        "moderation_note": "Before publishing, we check that the information is complete and follows the platform rules.",
-        "primary_cta": "Add a place",
-        "secondary_cta": "Find a listing",
-        "steps_title": "How to publish your listing",
-        "steps": [
-            ("Create an account", "Sign in or complete a short registration."),
-            ("Fill in the listing", "Add photos, address, contacts, schedule and price."),
-            ("Send it for moderation", "We check completeness and compliance with the rules."),
-            ("Appear in the catalog", "Once approved, the listing becomes available to parents."),
-        ],
-        "details_title": "About the basic listing",
-        "details_intro": "Creating a listing and publishing its essential information in the catalog is free.",
-        "detail_cards": [
-            ("What is included for free", ["Photos and place description", "Address and map location", "Phone and other contact details", "Schedule and price"]),
-            ("What moderation checks", ["All required information is provided", "Information is clear and consistent", "Content follows the KidsMap rules", "Test and incomplete listings are not published"]),
-            ("How to update information", ["Open the listing in your account", "Edit the necessary fields", "Send the updated information for review", "Changes may be moderated again"]),
-        ],
-    },
-}
 
 def add_place(request):
-    language = request.LANGUAGE_CODE if request.LANGUAGE_CODE in ADD_PLACE_CONTENT else "az"
-    content = ADD_PLACE_CONTENT[language]
+    language = request.LANGUAGE_CODE if request.LANGUAGE_CODE in {"az", "ru", "en"} else "az"
+    with override(language):
+        content = {
+            "title": pgettext("Add a place landing page", "Разместите детское место на KidsMap"),
+            "mobile_title": pgettext("Add a place landing page", "Разместите место"),
+            "eyebrow": pgettext("Add a place landing page", "Размещение на KidsMap"),
+            "free_badge": pgettext("Add a place landing page", "Базовое размещение бесплатно"),
+            "subtitle": pgettext(
+                "Add a place landing page",
+                "Создайте карточку с фото, адресом, контактами, расписанием и ценой. "
+                "После модерации она появится в каталоге.",
+            ),
+            "moderation_note": pgettext(
+                "Add a place landing page",
+                "Перед публикацией мы проверяем полноту данных и соответствие правилам площадки.",
+            ),
+            "primary_cta": pgettext("Add a place landing page", "Добавить место"),
+            "secondary_cta": pgettext("Add a place landing page", "Найти карточку"),
+            "steps_title": pgettext("Add a place landing page", "Как опубликовать карточку"),
+            "steps": [
+                (
+                    pgettext("Add a place landing page", "Создайте аккаунт"),
+                    pgettext("Add a place landing page", "Войдите или пройдите короткую регистрацию."),
+                ),
+                (
+                    pgettext("Add a place landing page", "Заполните карточку"),
+                    pgettext("Add a place landing page", "Добавьте фото, адрес, контакты, расписание и цену."),
+                ),
+                (
+                    pgettext("Add a place landing page", "Отправьте на модерацию"),
+                    pgettext("Add a place landing page", "Мы проверим полноту данных и соответствие правилам."),
+                ),
+                (
+                    pgettext("Add a place landing page", "Появитесь в каталоге"),
+                    pgettext("Add a place landing page", "После одобрения карточка станет доступна родителям."),
+                ),
+            ],
+            "details_title": pgettext("Add a place landing page", "Всё о базовом размещении"),
+            "details_intro": pgettext(
+                "Add a place landing page",
+                "Создание карточки и размещение основной информации в каталоге бесплатны.",
+            ),
+            "detail_cards": [
+                (
+                    pgettext("Add a place landing page", "Что входит бесплатно"),
+                    [
+                        pgettext("Add a place landing page", "Фото и описание места"),
+                        pgettext("Add a place landing page", "Адрес и точка на карте"),
+                        pgettext("Add a place landing page", "Телефон и другие контакты"),
+                        pgettext("Add a place landing page", "Расписание и цена"),
+                    ],
+                ),
+                (
+                    pgettext("Add a place landing page", "Что проверяет модерация"),
+                    [
+                        pgettext("Add a place landing page", "Заполнены ли обязательные данные"),
+                        pgettext("Add a place landing page", "Понятна ли информация и нет ли противоречий"),
+                        pgettext("Add a place landing page", "Соответствует ли содержание правилам KidsMap"),
+                        pgettext("Add a place landing page", "Тестовые и неполные карточки не публикуются"),
+                    ],
+                ),
+                (
+                    pgettext("Add a place landing page", "Как обновить данные"),
+                    [
+                        pgettext("Add a place landing page", "Откройте карточку в личном кабинете"),
+                        pgettext("Add a place landing page", "Измените нужные поля"),
+                        pgettext("Add a place landing page", "Отправьте обновлённые данные на проверку"),
+                        pgettext("Add a place landing page", "Изменения могут повторно пройти модерацию"),
+                    ],
+                ),
+            ],
+        }
     places_count = public_place_queryset(Place.objects.all()).count()
     return render(
         request,
@@ -777,42 +762,36 @@ def legacy_owner_section_redirect(request, subpath: str = ""):
 def legal_page(request, page_slug):
     language = request.LANGUAGE_CODE if request.LANGUAGE_CODE in {"az", "ru", "en"} else "az"
     if page_slug == "review-rules":
-        titles = {
-            "az": "Rəy qaydaları | KidsMap",
-            "ru": "Правила отзывов | KidsMap",
-            "en": "Review Rules | KidsMap",
-        }
-        descriptions = {
-            "az": "KidsMap platformasında rəylərin yerləşdirilməsi, moderasiyası və icma qaydaları.",
-            "ru": "Правила публикации и модерации отзывов на платформе KidsMap. Рекомендации для родителей и секций.",
-            "en": "Review guidelines, moderation policy and community rules on KidsMap platform.",
-        }
+        with override(language):
+            page_title = pgettext("Review rules SEO", "Правила отзывов | KidsMap")
+            meta_description = pgettext(
+                "Review rules SEO",
+                "Правила публикации и модерации отзывов на платформе KidsMap. "
+                "Рекомендации для родителей и секций.",
+            )
         return render(
             request,
             "pages/review_rules.html",
             {
-                "page_title": titles.get(language, titles["az"]),
-                "meta_description": descriptions.get(language, descriptions["az"]),
+                "page_title": page_title,
+                "meta_description": meta_description,
                 "page_slug": page_slug,
             },
         )
     if page_slug == "listing-rules":
-        titles = {
-            "az": "Yerləşdirmə qaydaları | KidsMap",
-            "ru": "Правила размещения мест | KidsMap",
-            "en": "Listing Rules | KidsMap",
-        }
-        descriptions = {
-            "az": "KidsMap platformasında dərnək və məkanların yerləşdirilməsi, 12 vacib tələb və moderasiya qaydaları.",
-            "ru": "Правила добавления и модерации карточек детских кружков и секций на платформе KidsMap. 12 обязательных критериев готовности.",
-            "en": "Guidelines for listing kids clubs and places on KidsMap. 12 readiness criteria and moderation workflow.",
-        }
+        with override(language):
+            page_title = pgettext("Listing rules SEO", "Правила размещения мест | KidsMap")
+            meta_description = pgettext(
+                "Listing rules SEO",
+                "Правила добавления и модерации карточек детских кружков и секций на платформе KidsMap. "
+                "12 обязательных критериев готовности.",
+            )
         return render(
             request,
             "pages/listing_rules.html",
             {
-                "page_title": titles.get(language, titles["az"]),
-                "meta_description": descriptions.get(language, descriptions["az"]),
+                "page_title": page_title,
+                "meta_description": meta_description,
                 "page_slug": page_slug,
             },
         )
@@ -838,16 +817,12 @@ def event_detail(request, slug, pk=None):
         return redirect(event.get_absolute_url(), permanent=True)
     from catalog.models import EventReview
     from catalog.services.content_quality import public_review_queryset
+    from catalog.services.event_search import event_status_label
     from catalog.services.seo import build_event_seo_payload
     from django.utils.dateparse import parse_datetime
     from zoneinfo import ZoneInfo
     language = request.LANGUAGE_CODE.split('-')[0]
     state = event.occurrence_state if event.occurrence_state in {'cancelled', 'rescheduled'} else event.occurrence_status
-    labels = {
-        'az': {'upcoming':'Qarşıdakı tədbir', 'ongoing':'Tədbir keçirilir', 'completed':'Başa çatıb', 'cancelled':'Ləğv edilib', 'rescheduled':'Vaxtı dəyişdirilib'},
-        'en': {'upcoming':'Upcoming', 'ongoing':'Happening now', 'completed':'Ended', 'cancelled':'Cancelled', 'rescheduled':'Rescheduled'},
-        'ru': {'upcoming':'Предстоит', 'ongoing':'Мероприятие идёт', 'completed':'Завершено', 'cancelled':'Отменено', 'rescheduled':'Перенесено'},
-    }
     reviews = list(public_review_queryset(EventReview.objects.filter(event=event))
         .filter(current_revision__status='approved').select_related('current_revision').order_by('-moderated_at', '-pk'))
     count = len(reviews)
@@ -911,7 +886,7 @@ def event_detail(request, slug, pk=None):
         'related_place_presentation': related_place_presentation,
         'organizations_section_enabled': orgs_enabled,
         'specialists_section_enabled': specs_enabled,
-        'event_state_label':labels.get(language, labels['az']).get(state, ''),
+        'event_state_label':event_status_label(state, language),
         'event_reviews':reviews, 'event_rating':rating, 'event_previous_periods':previous_periods,
         'event_organizer':organizer}
     context.update(build_event_seo_payload(event, request, language, public_context=context))

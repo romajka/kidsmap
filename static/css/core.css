@@ -1,0 +1,138 @@
+@font-face {
+  font-family: "Chiron GoRound TC Public";
+  src: url("../fonts/chiron/ChironGoRoundTC-PublicSubset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  /* Radius scale: five steps only (audit stage 1). */
+  --radius-sm: var(--km-radius-sm);
+  --radius-md: var(--km-radius-md);
+  --radius-lg: var(--km-radius-lg);
+  --radius-xl: var(--km-radius-xl);
+  --radius-pill: var(--km-radius-pill);
+  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Chiron GoRound TC Public", "Segoe UI", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-brand-display: "Chiron GoRound TC Public", "Segoe UI", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --brand-white: var(--km-color-bg);
+  --brand-celadon: var(--km-color-accent);
+  --brand-turf: var(--km-color-primary);
+  --brand-spruce: var(--km-color-primary-hover);
+  --brand-jet: var(--km-color-text);
+  --brand-jungle: #4caf50;
+  --brand-brick: var(--km-color-danger);
+  /* Flat green tints from the place-card redesign: opaque so they stay stable
+     when cards overlap tinted sections. */
+  --tint-turf-100: #e8f3e5;
+  --tint-turf-200: #cde7c5;
+  --tint-turf-050: #f3f9f2;
+  --tint-mist-050: #f7faf7;
+  --tint-line-200: var(--km-color-border);
+  --tint-line-100: #edf1ed;
+  --tone-bg-soft: rgba(168, 213, 155, 0.12);
+  --tone-bg-soft-strong: rgba(168, 213, 155, 0.2);
+  --tone-bg-jungle: rgba(76, 175, 80, 0.18);
+  --tone-border: rgba(19, 111, 56, 0.22);
+  --tone-border-strong: rgba(19, 111, 56, 0.36);
+  --tone-danger-bg: rgba(201, 74, 74, 0.1);
+  --tone-danger-border: rgba(201, 74, 74, 0.35);
+  --tone-danger-solid: #c94a4a;
+  --bg: var(--brand-white);
+  --surface: var(--brand-white);
+  --line: rgba(19, 111, 56, 0.2);
+  --ink: var(--brand-jet);
+  --muted: var(--km-color-text-muted);
+  --green: var(--brand-jungle);
+  --green-dark: var(--brand-turf);
+  --mint: var(--brand-celadon);
+  --mint-deep: var(--brand-jungle);
+  --shadow: var(--km-shadow-panel);
+  --btn-shadow: var(--km-shadow-button);
+  --btn-shadow-press: 0 3px 7px rgba(13, 73, 36, 0.34);
+  --icon-phone: url("../img/icon/coolicons.iconjar/icons/phone.svg");
+  --icon-instagram: url("../img/icon/social/instagram.svg");
+  --icon-whatsapp: url("../img/icon/coolicons.iconjar/icons/chat-conversation.svg");
+  --icon-telegram: url("../img/icon/social/telegram.svg");
+  --icon-youtube: url("../img/icon/social/youtube.svg");
+  --icon-tiktok: url("../img/icon/social/tiktok.svg");
+  --icon-facebook: url("../img/icon/social/facebook.svg");
+  --icon-linkedin: url("../img/icon/social/linkedin.svg");
+  --icon-search: url("../img/icon/coolicons.iconjar/icons/search-magnifying-glass.svg");
+  --icon-reset: url("../img/icon/coolicons.iconjar/icons/arrow-reload-02.svg");
+  --icon-arrow-right: url("../img/icon/coolicons.iconjar/icons/chevron-right.svg");
+  --icon-user: url("../img/icon/coolicons.iconjar/icons/user-circle.svg");
+  --icon-home: url("../img/icon/coolicons.iconjar/icons/house-02.svg");
+  --icon-calendar: url("../img/icon/coolicons.iconjar/icons/calendar-event.svg");
+  --icon-check: url("../img/icon/coolicons.iconjar/icons/check.svg");
+  --icon-badge-new: url("../img/icon/coolicons.iconjar/icons/add-plus-circle.svg");
+  --icon-badge-district: url("../img/icon/coolicons.iconjar/icons/map-pin.svg");
+  --icon-badge-category: url("../img/icon/coolicons.iconjar/icons/puzzle.svg");
+  --icon-camera: url("../img/icon/coolicons.iconjar/icons/camera.svg");
+  --icon-bookmark: url("../img/icon/coolicons.iconjar/icons/bookmark.svg");
+  --icon-hourglass: url("../img/icon/coolicons.iconjar/icons/hourglass.svg");
+  --form-bg: rgba(255, 255, 255, 0.92);
+  --form-bg-soft: linear-gradient(180deg, #ffffff, #f6fcf8);
+  --form-border: rgba(116, 170, 130, 0.4);
+  --form-border-hover: rgba(83, 168, 113, 0.78);
+  --form-focus-ring: 0 0 0 4px rgba(34, 178, 93, 0.14), 0 14px 28px rgba(19, 111, 56, 0.12);
+  --form-field-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  --form-placeholder: rgba(64, 79, 88, 0.62);
+  --form-error: #c94a4a;
+  --form-error-bg: rgba(201, 74, 74, 0.08);
+  --form-error-border: rgba(201, 74, 74, 0.36);
+  --form-success: #128144;
+  --form-success-bg: rgba(34, 178, 93, 0.08);
+  --form-success-border: rgba(34, 178, 93, 0.34);
+  /* Page-level stacking contexts. Component z-index values stay local. */
+  --layer-page-content: var(--km-z-base);
+  --layer-page-raised: 1;
+  --layer-site-header: var(--km-z-header);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  overflow-x: hidden;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, #fdfefd, #f2faf3 52%, #ecf7ee);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-body);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.04;
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.08) 34%, rgba(168, 213, 155, 0.16) 66%, rgba(255, 255, 255, 0.74));
+  filter: blur(10px);
+  animation: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

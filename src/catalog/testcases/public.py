@@ -3,12 +3,14 @@ import re
 from pathlib import Path
 from io import StringIO
 from datetime import timedelta
+from html.parser import HTMLParser
 from tempfile import TemporaryDirectory
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 from unittest.mock import patch
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
 from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
@@ -42,6 +44,7 @@ from catalog.models import (
     SiteGalleryImage,
     SiteSettings,
     SiteReview,
+    Specialist,
     SiteReviewReaction,
     SiteVisit,
     Subcategory,
@@ -60,10 +63,57 @@ from catalog.testcases.auth_flow import (
 )
 from catalog.services.tracking import GA4_CONVERSION_EVENT_NAMES, TRACKED_EVENT_NAMES
 from catalog.testcases.tracking import TestGoogleAnalyticsEvents, TestSiteVisitMiddleware, TestTrackingController
+from catalog.testcases.utils import create_ready_place
 from config.views import serve_media_file
 User = get_user_model()
 
 from catalog.testcases.utils import *
+
+class StylesheetLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = []
+        self.inert_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("template", "noscript"):
+            self.inert_depth += 1
+            return
+        if tag != "link" or self.inert_depth:
+            return
+        values = dict(attrs)
+        if "stylesheet" in (values.get("rel") or "").split() and values.get("href"):
+            self.urls.append(values["href"])
+
+    def handle_endtag(self, tag):
+        if tag in ("template", "noscript") and self.inert_depth:
+            self.inert_depth -= 1
+
+
+def initial_stylesheet_sizes(html, root):
+    links = StylesheetLinks()
+    links.feed(html)
+    assets = set()
+    raw_total = gzip_total = brotli_total = 0
+    while links.urls:
+        url = urlparse(links.urls.pop())
+        if url.netloc or not url.path.startswith("/static/") or url.path in assets:
+            continue
+        assets.add(url.path)
+        file = root / url.path.removeprefix("/static/")
+        raw = file.stat().st_size
+        gzip = file.with_name(file.name + ".gz")
+        brotli = file.with_name(file.name + ".br")
+        raw_total += raw
+        gzip_total += gzip.stat().st_size if gzip.is_file() else raw
+        brotli_total += brotli.stat().st_size if brotli.is_file() else raw
+        imports = re.findall(
+            r"""@import\s+(?:url\(\s*)?["']?([^"'\s;)]+)""",
+            file.read_text(encoding="utf-8"),
+        )
+        links.urls.extend(urljoin(url.path, name) for name in imports)
+    return raw_total, gzip_total, brotli_total
+
 
 class TestPublicPagesSmoke(TestCase):
     def test_back_to_top_reserves_space_for_chat_launcher(self):
@@ -104,6 +154,10 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, '<html lang="az">', html=False)
         self.assertNotContains(response, "total_place_reviews_count")
         self.assertNotContains(response, "data-count-target")
+        self.assertNotContains(response, "css/pages/home_map_fx.css")
+        self.assertContains(response, "css/components/photo_stack.css")
+        self.assertNotContains(response, "css/pages/place_poster.css")
+        self.assertContains(response, "js/home_hero_bundle.js")
 
     def test_home_hero_statistics_do_not_add_plus_to_exact_counts(self):
         template_source = (settings.BASE_DIR / "src/catalog/templates/pages/home.html").read_text(encoding="utf-8")
@@ -657,6 +711,7 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, "Sizin üçün uyğun əlaqə üsulunu seçin: zəng, email və ya WhatsApp.")
         self.assertContains(response, "KidsMap yeniliklərini öyrəşdiyiniz kanallardan izləyin.")
         self.assertContains(response, "Saytın əsas bölmələrinə sürətli keçidlər.")
+        self.assertContains(response, "Yüzlərlə idman bölməsi")
         self.assertNotContains(response, "Выберите удобный способ связи: звонок, email или WhatsApp.")
 
     def test_register_page_hides_role_selector(self):
@@ -821,6 +876,7 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, "leaflet@1.9.4/dist/leaflet.css")
         self.assertContains(response, "leaflet@1.9.4/dist/leaflet.js")
         self.assertContains(response, "home-map-data")
+        self.assertContains(response, "css/pages/home_map_fx.css")
 
     def test_home_page_limits_recommended_places_to_four_cards(self):
         for idx in range(4):
@@ -854,6 +910,7 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, f'data-place-id="{place.pk}"', html=False)
         self.assertContains(response, 'class="card place-card"', html=False)
         self.assertContains(response, "card-go-btn", html=False)
+        self.assertNotContains(response, "card-media-blur-bg")
 
     def test_home_place_card_reveals_first_number_on_demand(self):
         place = create_quality_place(
@@ -964,7 +1021,7 @@ class TestPublicPagesSmoke(TestCase):
         response = self.client.get("/", follow=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "static/js/home_map.js")
+        self.assertContains(response, "static/js/home_map_bundle.js")
         self.assertNotContains(response, 'id="home-map-sdk"')
         self.assertContains(response, 'data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key=test-key')
         self.assertNotContains(response, "kidsMapInitHomeMap")
@@ -985,12 +1042,12 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(ru_response, "&amp;language=ru&amp;region=AZ")
         self.assertContains(en_response, "&amp;language=en&amp;region=AZ")
 
-    def test_home_page_versions_interactive_static_assets(self):
+    def test_home_page_links_shared_styles_and_the_phone_control(self):
         response = self.client.get("/", follow=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "css/components/header.css?v=2", html=False)
-        self.assertContains(response, "js/place_phone_reveal.js?v=20261129_org_phone", html=False)
+        self.assertContains(response, "css/components/header.css", html=False)
+        self.assertContains(response, 'src="/static/js/place_phone_reveal.js"', html=False)
 
     @override_settings(
         DEBUG=False,
@@ -1003,7 +1060,17 @@ class TestPublicPagesSmoke(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "https://www.googletagmanager.com/gtag/js?id=G-TEST123")
-        self.assertContains(response, 'gtag("config", "G\\u002DTEST123")')
+        self.assertContains(response, 'data-measurement-id="G-TEST123"', html=False)
+
+    def test_home_without_photo_stack_skips_gallery_assets(self):
+        SiteGalleryImage.objects.filter(placement=SiteGalleryImage.PLACEMENT_HOME_HERO).delete()
+        with patch("catalog.controllers.home_controller.HomeController._default_hero_gallery_items", return_value=[]):
+            response = self.client.get("/")
+
+        self.assertNotContains(response, "data-km-pstack-card")
+        self.assertNotContains(response, "css/components/photo_stack.css")
+        self.assertNotContains(response, "css/pages/place_poster.css")
+        self.assertNotContains(response, "js/home_hero_bundle.js")
 
     def test_home_page_renders_stack_with_controls_only_for_multiple_photos(self):
         for count in (1, 3):
@@ -1026,6 +1093,9 @@ class TestPublicPagesSmoke(TestCase):
 
                 self.assertContains(response, "home-hero-stack")
                 self.assertContains(response, "data-km-pstack-card", count=count)
+                self.assertContains(response, "css/components/photo_stack.css", count=1)
+                self.assertContains(response, "js/home_hero_bundle.js", count=1)
+                self.assertNotContains(response, "css/pages/place_poster.css")
                 self.assertNotContains(response, "data-home-hero-slider-track")
                 if count == 1:
                     self.assertContains(response, "km-pstack--single")
@@ -1192,9 +1262,33 @@ class TestPublicPagesSmoke(TestCase):
             f'data-map-open-url="{directions_url.replace("&", "&amp;")}"',
             html=False,
         )
-        self.assertContains(response, "marker.addListener('click'", html=False)
-        self.assertContains(response, "window.location.assign(mapOpenUrl)", html=False)
+        from django.contrib.staticfiles import finders
+
+        asset_path = "js/place_detail_map_bundle.js"
+        html = response.content.decode()
+        _, lazy_template, assets = html.partition('<template data-scripts-near="#detail-map">')
+        self.assertTrue(lazy_template)
+        assets = assets.partition("</template>")[0]
+        self.assertIn('href="/static/css/components/google_maps.css"', assets)
+        self.assertLess(assets.index(asset_path), assets.index("callback=kidsMapInitDetailMap"))
+        self.assertEqual(html.count("callback=kidsMapInitDetailMap"), 1)
+        marker_source = Path(finders.find(asset_path)).read_text()
+        self.assertIn("marker.addListener('click'", marker_source)
+        self.assertIn("window.location.assign(mapOpenUrl)", marker_source)
+        self.assertNotContains(response, "marker.addListener('click'", html=False)
         self.assertContains(response, "Проложить маршрут")
+
+    @override_settings(GOOGLE_MAPS_API_KEY="")
+    def test_place_detail_map_embed_url_and_title_are_passed_as_data(self):
+        from catalog.testcases.utils import create_quality_place
+
+        place = create_quality_place(name="Embedded map place", name_ru="Место на карте",
+                                     lat=40.4093, lng=49.8671)
+        response = self.client.get(place_path_for_language(place, "ru"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-map-embed-title="Карта места"')
+        self.assertContains(response, 'data-map-embed-url="https://maps.google.com/')
+        self.assertNotContains(response, "callback=kidsMapInitDetailMap")
 
     def test_place_detail_page_reveals_all_phone_numbers_on_demand(self):
         place = create_quality_place(
@@ -1500,7 +1594,7 @@ class TestPublicPagesSmoke(TestCase):
         self.assertEqual(wrong.json()['points'], [])
 
     def test_public_site_css_uses_subset_font_without_heavy_ttf(self):
-        css_path = Path(settings.BASE_DIR) / "static" / "css" / "site.css"
+        css_path = Path(settings.BASE_DIR) / "static" / "css" / "core.css"
         self.assertTrue(css_path.exists())
         css = css_path.read_text(encoding="utf-8")
         self.assertIn("ChironGoRoundTC-PublicSubset.woff2", css)
@@ -1512,11 +1606,160 @@ class TestPublicPagesSmoke(TestCase):
             manifest_root = Path(tmp_dir)
             production_storages = {
                 "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-                "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+                "staticfiles": {"BACKEND": "config.static_styles.PublicStaticFilesStorage"},
             }
 
-            with override_settings(DEBUG=False, STATIC_ROOT=manifest_root, STORAGES=production_storages):
+            site = SiteSettings.get_solo()
+            site.events_section_enabled = True
+            site.specialists_section_enabled = True
+            site.save(update_fields=["events_section_enabled", "specialists_section_enabled"])
+            category, _ = Category.objects.get_or_create(code="ART", defaults={"name": "QA events"})
+            start = timezone.now() + timedelta(days=2)
+            Event.objects.create(
+                name="QA catalog CSS event", status=Event.STATUS_PUBLISHED, category=category,
+                start_datetime=start, end_datetime=start + timedelta(hours=2),
+            )
+            for index in range(13):
+                Specialist.objects.create(
+                    name=f"QA teacher {index}", status=Specialist.STATUS_PUBLISHED, is_active=True,
+                )
+            place = create_ready_place(name="QA CSS budget homepage", lat=None, lng=None)
+            gallery_image = settings.BASE_DIR / "static/img/guides/choice-judo.webp"
+            SiteGalleryImage.objects.create(
+                placement=SiteGalleryImage.PLACEMENT_HOME_HERO, is_active=True,
+                image=SimpleUploadedFile("qa-hero-budget.webp", gallery_image.read_bytes(), content_type="image/webp"),
+            )
+            with override_settings(
+                DEBUG=False, STATIC_ROOT=manifest_root, STATIC_URL="/static/", STORAGES=production_storages,
+            ):
                 call_command("collectstatic", interactive=False, verbosity=0, clear=True)
+                for language in ("az", "ru", "en"):
+                    with self.subTest(language=language, home="without map"), override(language):
+                        response = self.client.get(reverse("home"))
+                        self.assertContains(response, "data-places-rail")
+                        self.assertNotContains(response, 'id="home-map-section"')
+                        raw, gzip, brotli = initial_stylesheet_sizes(
+                            response.content.decode(response.charset), manifest_root,
+                        )
+                        self.assertLessEqual(raw, 300_000)
+                        self.assertLessEqual(gzip, 60_000)
+                        self.assertLessEqual(brotli, 60_000)
+
+                    with override(language):
+                        afisha = reverse("events_landing")
+                    for mode in ("list", "calendar"):
+                        with self.subTest(language=language, mode=mode):
+                            response = self.client.get(afisha, {"view": "calendar"} if mode == "calendar" else {})
+                            self.assertEqual(response.status_code, 200)
+                            raw, gzip, brotli = initial_stylesheet_sizes(
+                                response.content.decode(response.charset), manifest_root,
+                            )
+                            self.assertGreater(raw, 0)
+                            self.assertLessEqual(raw, 300_000)
+                            self.assertLessEqual(brotli, 60_000)
+                            if mode == "list":
+                                self.assertLessEqual(gzip, 60_000)
+
+                    with self.subTest(language=language, catalog="filled"), override(language):
+                        response = self.client.get(reverse("place_list"))
+                        self.assertContains(response, 'class="card place-card')
+                        raw, gzip, brotli = initial_stylesheet_sizes(
+                            response.content.decode(response.charset), manifest_root,
+                        )
+                        self.assertGreater(raw, 0)
+                        self.assertLessEqual(raw, 300_000)
+                        self.assertLessEqual(gzip, 60_000)
+                        self.assertLessEqual(brotli, 60_000)
+
+                    with self.subTest(language=language, catalog="empty"), override(language):
+                        response = self.client.get(reverse("place_list"), {"q": "empty-css-budget-fixture"})
+                        self.assertContains(response, "data-catalog-card-styles")
+                        self.assertNotContains(response, 'class="card place-card')
+                        raw, gzip, brotli = initial_stylesheet_sizes(
+                            response.content.decode(response.charset), manifest_root,
+                        )
+                        self.assertGreater(raw, 0)
+                        self.assertLessEqual(raw, 300_000)
+                        self.assertLessEqual(gzip, 60_000)
+                        self.assertLessEqual(brotli, 60_000)
+
+                    with self.subTest(language=language, catalog="events"), override(language):
+                        response = self.client.get(reverse("place_list"), {"event_type": "temporary"})
+                        self.assertContains(response, 'class="card event-card"')
+                        self.assertNotContains(response, 'class="card place-card')
+                        raw, gzip, brotli = initial_stylesheet_sizes(
+                            response.content.decode(response.charset), manifest_root,
+                        )
+                        self.assertGreater(raw, 0)
+                        self.assertLessEqual(raw, 300_000)
+                        self.assertLessEqual(gzip, 60_000)
+                        self.assertLessEqual(brotli, 60_000)
+
+                    with override(language):
+                        directory = reverse("specialist_list")
+                    for page in (1, 2):
+                        with self.subTest(language=language, specialist_page=page):
+                            response = self.client.get(directory, {"page": page} if page > 1 else {})
+                            self.assertContains(response, "QA teacher")
+                            raw, gzip, brotli = initial_stylesheet_sizes(
+                                response.content.decode(response.charset), manifest_root,
+                            )
+                            self.assertGreater(raw, 0)
+                            self.assertLessEqual(raw, 300_000)
+                            self.assertLessEqual(brotli, 60_000)
+                            self.assertLessEqual(gzip, 60_000)
+
+                Place.objects.filter(pk=place.pk).update(lat=40.41, lng=49.85)
+                cache.clear()
+                for language in ("az", "ru", "en"):
+                    with self.subTest(language=language, home="with map"), override(language):
+                        response = self.client.get(reverse("home"))
+                        self.assertContains(response, 'id="home-map-section"')
+                        self.assertContains(response, 'data-places-rail')
+                        self.assertContains(response, 'data-km-pstack-card')
+                        raw, gzip, brotli = initial_stylesheet_sizes(
+                            response.content.decode(response.charset), manifest_root,
+                        )
+                        self.assertLessEqual(raw, 300_000)
+                        self.assertLessEqual(gzip, 60_000)
+                        self.assertLessEqual(brotli, 60_000)
+
+                Place.objects.filter(pk=place.pk).update(lat=None, lng=None)
+                cache.clear()
+                self.assert_place_detail_css_budgets(manifest_root)
+                for language in ("az", "ru", "en"):
+                    with override(language):
+                        newest = reverse("place_new")
+                    for populated, params in ((True, {}), (False, {"q": "empty-newest-css-budget-fixture"})):
+                        with self.subTest(language=language, newest_populated=populated):
+                            response = self.client.get(newest, params)
+                            self.assertEqual(response.status_code, 200)
+                            self.assertEqual(bool(response.context["timeline_places"]), populated)
+                            raw, gzip, brotli = initial_stylesheet_sizes(
+                                response.content.decode(response.charset), manifest_root,
+                            )
+                            self.assertGreater(raw, 0)
+                            self.assertLessEqual(raw, 300_000)
+                            self.assertLessEqual(gzip, 60_000)
+                            self.assertLessEqual(brotli, 60_000)
+
+                member = User.objects.create_user(username="qa-css-favorites")
+                self.client.force_login(member)
+                for has_favorites in (False, True):
+                    if has_favorites:
+                        PlaceLike.objects.create(user=member, place=place)
+                    for language in ("az", "ru", "en"):
+                        with self.subTest(language=language, favorites=has_favorites), override(language):
+                            response = self.client.get(reverse("account_favorites"))
+                            self.assertEqual(response.status_code, 200)
+                            self.assertEqual(bool(response.context["favorite_entries"]), has_favorites)
+                            raw, gzip, brotli = initial_stylesheet_sizes(
+                                response.content.decode(response.charset), manifest_root,
+                            )
+                            self.assertGreater(raw, 0)
+                            self.assertLessEqual(raw, 300_000)
+                            self.assertLessEqual(gzip, 60_000)
+                            self.assertLessEqual(brotli, 60_000)
 
             manifest_path = manifest_root / "staticfiles.json"
             self.assertTrue(manifest_path.exists())
@@ -1524,9 +1767,30 @@ class TestPublicPagesSmoke(TestCase):
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             paths = manifest.get("paths", {})
 
-            self.assertIn("css/site.css", paths)
+            for asset in (
+                "css/site.css", "css/core.css", "css/tokens.css", "css/components/header.css",
+                "css/components/mappy.css", "css/components/mappy_home.css",
+                "css/pages/home_presentation.css",
+                "css/pages/faq.css", "img/icon/public-card-symbols.svg",
+                "css/components/photo_stack.css", "css/pages/place_poster.css",
+                "css/components/km_card_refine.css",
+                "css/components/public_detail_shared.css", "css/pages/public_entities.css",
+                "css/components/km_controls.css", "css/components/km_native_fields.css",
+                "css/components/km_controls_ranges_bundle.css", "css/components/km_controls_catalog_bundle.css",
+                "css/pages/afisha-collections.css", "css/pages/afisha-calendar-bundle.css",
+                "js/home_hero_bundle.js", "js/home_map_bundle.js", "js/place_detail_bundle.js",
+                "js/place_detail_map_bundle.js",
+            ):
+                with self.subTest(asset=asset):
+                    self.assertIn(asset, paths)
+                    self.assertNotEqual(asset, paths[asset])
+                    self.assertTrue((manifest_root / paths[asset]).is_file())
             auth_hero = paths["img/auth/auth-hero-baku.webp"]
-            self.assertIn(auth_hero.removeprefix("img/"), (manifest_root / paths["css/site.css"]).read_text())
+            auth_forms = (manifest_root / paths["css/components/auth_forms_bundle.css"]).read_text()
+            verify = (manifest_root / paths["css/pages/auth_verify_bundle.css"]).read_text()
+            self.assertIn(auth_hero, auth_forms)
+            self.assertLess(auth_forms.index(".page-account_login .auth-panel"), auth_forms.index(".login-actions"))
+            self.assertLess(verify.index(".page-account_verify_email .auth-panel"), verify.index(".verify-page-shell"))
             self.assertIn("img/logo.svg", paths)
             self.assertIn("fonts/chiron/ChironGoRoundTC-PublicSubset.woff2", paths)
             self.assertIn("js/doodle_background.js", paths)
@@ -1534,6 +1798,38 @@ class TestPublicPagesSmoke(TestCase):
             self.assertIn("admin/css/kidsmap_taxonomy.css", paths)
             self.assertIn("admin/js/kidsmap_place_changelist.js", paths)
             self.assertIn("admin/js/kidsmap_place_form.js", paths)
+
+    def assert_place_detail_css_budgets(self, manifest_root):
+        place = create_ready_place(name="QA place detail CSS", lat=40.4, lng=49.8)
+        for state in ("basic", "related", "review"):
+            if state == "related":
+                create_ready_place(name="QA nearby CSS", lat=40.401, lng=49.801)
+                start = timezone.now() + timedelta(days=2)
+                Event.objects.create(
+                    name="QA event CSS",
+                    related_place=place,
+                    category_id=place.category_id,
+                    status=Event.STATUS_PUBLISHED,
+                    start_datetime=start,
+                    end_datetime=start + timedelta(hours=2),
+                )
+            if state == "review":
+                PlaceReview.objects.create(place=place, rating=5, text="Sample review for CSS.", author_name="QA")
+            cache.clear()
+            for language in ("az", "ru", "en"):
+                with self.subTest(place_detail=state, language=language), override(language):
+                    response = self.client.get(place.get_absolute_url())
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(bool(response.context["nearby_places"]), state != "basic")
+                    self.assertEqual(bool(response.context["place_events"]), state != "basic")
+                    self.assertEqual(bool(response.context["place_reviews"]), state == "review")
+                    raw, gzip, brotli = initial_stylesheet_sizes(
+                        response.content.decode(response.charset), manifest_root,
+                    )
+                    self.assertGreater(raw, 0)
+                    self.assertLessEqual(raw, 300_000)
+                    self.assertLessEqual(gzip, 60_000)
+                    self.assertLessEqual(brotli, 60_000)
 
     @override_settings(MEDIA_CACHE_MAX_AGE=3600)
     def test_media_serve_view_sets_cache_headers(self):
@@ -2434,9 +2730,11 @@ class TestCatalogEnhancements(TestCase):
             response = self.client.get(place.get_absolute_url(), follow=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Понедельник–Пятница")
+        self.assertEqual(response.context["pricing_summary"]["schedule_rows"][0]["days"], "Понедельник–Пятница")
+        self.assertContains(response, "<span>Понедельник</span>", html=True)
+        self.assertContains(response, "<span>Пятница</span>", html=True)
         self.assertContains(response, "09:00–18:00")
-        self.assertContains(response, "Суббота")
+        self.assertContains(response, "<span>Суббота</span>", html=True)
         self.assertContains(response, "10:00–16:00")
 
     def test_place_detail_does_not_show_owner_request_block(self):
@@ -2525,6 +2823,8 @@ class TestCatalogEnhancements(TestCase):
         self.assertContains(detail_response, "Бесплатно")
         self.assertNotContains(detail_response, "0 AZN")
         self.assertContains(catalog_response, "Бесплатно")
+        self.assertContains(catalog_response, '<span class="card-stub-price">Бесплатно</span>', html=True)
+        self.assertNotContains(catalog_response, "card-price-pill")
 
     def test_owner_place_form_uses_tariffs_instead_of_legacy_price_fields(self):
         with override("ru"):

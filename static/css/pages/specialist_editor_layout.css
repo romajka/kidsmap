@@ -1,0 +1,920 @@
+/* ==========================================================================
+   3. SPECIALIST PROFILE CREATION & EDIT WIZARD (.km-specialist-owner-page)
+   ========================================================================== */
+
+
+
+.km-head-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.km-head-top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.km-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1.5px solid #e0e9e3;
+  border-radius: var(--radius-pill, 999px);
+  background: #ffffff;
+  color: #334439;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.km-back-btn:hover {
+  background: #f0f5f2;
+  border-color: #cad7ce;
+  color: #1f2933;
+}
+
+
+
+/* Stepper (Desktop) */
+.km-owner-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.km-owner-stepper button {
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1.5px solid #e0e9e3;
+  border-radius: var(--radius-md, 12px);
+  background: #ffffff;
+  color: #47584d;
+  font-weight: 750;
+  font-size: 0.86rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.18s ease;
+}
+
+.km-owner-stepper button .step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill, 999px);
+  background: #edf4ef;
+  color: #136f38;
+  font-size: 0.8rem;
+  font-weight: 850;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.km-owner-stepper button:hover {
+  border-color: #cad7ce;
+  background: #f8faf9;
+}
+
+.km-owner-stepper button.is-active {
+  border-color: #136f38;
+  background: #eaf5e9;
+  color: #136f38;
+  box-shadow: 0 2px 8px rgba(19, 111, 56, 0.12);
+}
+
+.km-owner-stepper button.is-active .step-num {
+  background: #136f38;
+  color: #ffffff;
+}
+
+.km-owner-stepper button.has-error {
+  border-color: #f43f5e !important;
+  color: #e11d48 !important;
+}
+
+.km-owner-stepper button.has-error .step-num {
+  background: #ffe4e6 !important;
+  color: #e11d48 !important;
+}
+
+/* Stepper (Mobile compact progress) */
+.km-owner-mobile-progress {
+  display: none;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1.5px solid #e0e9e3;
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 2px 6px rgba(31, 41, 51, 0.04);
+}
+
+
+
+
+
+
+
+.km-step-arrow[data-owner-next]::before {
+  -webkit-mask-image: url("../../img/icon/coolicons.iconjar/icons/chevron-right.svg");
+  mask-image: url("../../img/icon/coolicons.iconjar/icons/chevron-right.svg");
+}
+
+
+.km-progress-track {
+  height: 6px;
+  margin-top: 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: #e0e9e3;
+  overflow: hidden;
+}
+
+.km-progress-track [data-owner-progress-bar] {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #136f38, #4caf50);
+  border-radius: inherit;
+  transition: width 0.25s ease;
+}
+
+/* Step section container */
+.km-specialist-owner-form .km-step-section {
+  background: #ffffff;
+  border: 1.5px solid #e0e9e3;
+  border-radius: var(--radius-lg, 16px);
+  padding: clamp(16px, 2.5vw, 28px);
+  box-shadow: 0 4px 16px rgba(31, 41, 51, 0.04);
+}
+
+.km-step-header {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0f5f2;
+}
+
+.km-step-header h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1f2933;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.km-step-header h2 i {
+  color: #136f38;
+}
+
+.km-step-desc {
+  font-size: 0.88rem;
+  color: #64776a;
+  margin: 6px 0 0;
+  line-height: 1.45;
+}
+
+/* Form fields & inputs */
+.km-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 580px;
+}
+
+.km-input-half {
+  max-width: 280px;
+}
+
+.km-label-text {
+  font-size: 0.88rem;
+  font-weight: 750;
+  color: #1e2b23;
+}
+
+.km-required {
+  color: #e11d48;
+}
+
+
+
+.km-specialist-owner-form input.field,
+.km-specialist-owner-form select.field,
+.km-specialist-owner-form textarea.field {
+  width: 100%;
+  border: 1.5px solid #cad7ce;
+  border-radius: var(--radius-md, 12px);
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  color: #1f2933;
+  background: #ffffff;
+  transition: all 0.18s ease;
+  box-sizing: border-box;
+}
+
+.km-specialist-owner-form input.field:focus,
+.km-specialist-owner-form select.field:focus,
+.km-specialist-owner-form textarea.field:focus {
+  border-color: #136f38;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(19, 111, 56, 0.14);
+}
+
+/* Photo Component */
+.km-photo-component {
+  margin-top: 4px;
+}
+
+.km-photo-uploader-box {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.km-photo-avatar {
+  width: 96px;
+  height: 96px;
+  min-width: 96px;
+  border-radius: var(--radius-lg, 16px);
+  border: 2px dashed #cad7ce;
+  background: #f8faf9;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.km-photo-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.km-avatar-placeholder {
+  font-size: 28px;
+  color: #91a798;
+}
+
+.km-photo-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.km-photo-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1.5px solid #cad7ce;
+  border-radius: var(--radius-md, 12px);
+  background: #ffffff;
+  color: #1e2b23;
+  font-size: 0.88rem;
+  font-weight: 750;
+  cursor: pointer;
+  width: fit-content;
+  transition: all 0.15s ease;
+}
+
+.km-photo-upload-btn:hover {
+  background: #f0f5f2;
+  border-color: #91a798;
+}
+
+.km-file-input-hidden {
+  display: none;
+}
+
+/* Step 2: Specializations search & categories */
+.owner-specialist-search-box {
+  position: relative;
+  margin-bottom: 16px;
+  max-width: 580px;
+}
+
+.owner-specialist-search-box i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #91a798;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.spec-search-input {
+  width: 100%;
+  height: 46px;
+  padding-left: 40px !important;
+  padding-right: 36px !important;
+  border-radius: var(--radius-md, 12px) !important;
+  border: 1.5px solid #cad7ce !important;
+}
+
+.spec-search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #91a798;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.spec-search-clear:hover {
+  color: #1f2933;
+}
+
+.owner-specialist-selected-bar {
+  background: #f3f9f2;
+  border: 1.5px solid #cde7c5;
+  border-radius: var(--radius-md, 12px);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.selected-bar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.selected-bar-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #166534;
+}
+
+.btn-clear-selection {
+  background: none;
+  border: none;
+  color: #dc2626;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.selected-chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.selected-chip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #136f38;
+  color: #ffffff;
+  padding: 4px 10px 4px 12px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 0.82rem;
+  font-weight: 750;
+  box-shadow: 0 1px 3px rgba(19, 111, 56, 0.2);
+}
+
+.selected-chip-pill .pill-remove {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 2px;
+  display: inline-grid;
+  place-items: center;
+}
+
+.selected-chip-pill .pill-remove:hover {
+  color: #ffffff;
+}
+
+.owner-spec-group {
+  margin-bottom: 20px;
+}
+
+.owner-spec-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #1e2b23;
+  margin: 0 0 10px;
+}
+
+.spec-group-icon {
+  font-size: 20px;
+  color: #136f38;
+}
+
+.owner-specialist-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.owner-specialist-chip {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1.5px solid #e0e9e3;
+  border-radius: var(--radius-md, 12px);
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.owner-specialist-chip:hover {
+  border-color: #cad7ce;
+  background: #f8faf9;
+}
+
+.owner-specialist-chip input[type="checkbox"] {
+  accent-color: #136f38;
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.owner-specialist-chip.is-checked,
+.owner-specialist-chip:has(input:checked) {
+  border-color: #136f38;
+  background: #eaf5e9;
+  color: #136f38;
+}
+
+.chip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chip-title {
+  font-size: 0.88rem;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.chip-hint {
+  font-size: 0.74rem;
+  color: #64776a;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.owner-specialist-chip.is-checked .chip-hint,
+.owner-specialist-chip:has(input:checked) .chip-hint {
+  color: #166534;
+}
+
+.owner-spec-no-results {
+  text-align: center;
+  padding: 32px 16px;
+  color: #64776a;
+}
+
+.owner-spec-no-results i {
+  font-size: 28px;
+  color: #91a798;
+  margin-bottom: 8px;
+}
+
+.km-owner-age-grid {
+  margin-top: 16px;
+  max-width: 480px;
+}
+
+.owner-specialist-lang-section {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.owner-specialist-lang-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Step 3: Format cards */
+.km-format-select-wrapper {
+  display: none; /* replaced by visual format cards */
+}
+
+
+.km-format-card {
+  min-height: 104px;
+  padding: 16px 14px;
+  border: 2px solid #e0e9e3;
+  border-radius: var(--radius-lg, 16px);
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.18s ease;
+}
+
+.km-format-card:hover {
+  border-color: #cad7ce;
+  background: #f8faf9;
+  transform: translateY(-1px);
+}
+
+.km-format-card.is-selected {
+  border-color: #136f38;
+  background: #eaf5e9;
+  box-shadow: 0 4px 12px rgba(19, 111, 56, 0.12);
+}
+
+.km-format-card i {
+  color: #136f38;
+  font-size: 1.3rem;
+  margin-bottom: 4px;
+}
+
+.km-format-card strong {
+  font-size: 0.96rem;
+  color: #1f2933;
+  display: block;
+}
+
+.km-format-card span {
+  font-size: 0.8rem;
+  color: #64776a;
+  line-height: 1.35;
+}
+
+.km-location-box {
+  border: 1.5px solid #e0e9e3;
+  border-radius: var(--radius-lg, 16px);
+  padding: 18px;
+  background: #f8faf9;
+  margin-top: 14px;
+}
+
+.km-location-header {
+  margin-bottom: 14px;
+}
+
+.km-location-header h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1f2933;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.km-location-header h3 i {
+  color: #136f38;
+}
+
+/* Step 4 & 5 subtitles and notices */
+.km-subsection-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #1e2b23;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 10px;
+}
+
+.km-subsection-title i {
+  color: #136f38;
+}
+
+.km-bio-section {
+  margin-bottom: 24px;
+}
+
+.km-bio-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tab-indicator.is-filled {
+  color: #166534;
+  font-weight: 850;
+  margin-left: 4px;
+}
+
+
+
+
+
+.km-owner-privacy-card {
+  background: #f3f9f2;
+  border: 1.5px solid #cde7c5;
+  border-radius: var(--radius-lg, 16px);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.km-owner-privacy-card .privacy-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #166534;
+  margin-bottom: 10px;
+}
+
+.km-owner-privacy-card .privacy-header h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.km-owner-privacy-card ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.88rem;
+  color: #1e3a29;
+  line-height: 1.55;
+}
+
+/* Step Action Buttons */
+
+.btn-save-draft {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1.5px solid #cad7ce;
+  border-radius: var(--radius-md, 12px);
+  background: #ffffff;
+  color: #334439;
+  font-size: 0.9rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-save-draft:hover {
+  background: #f0f5f2;
+  border-color: #91a798;
+  color: #1f2933;
+}
+
+.btn-save-draft i {
+  color: #136f38;
+}
+
+.btn-continue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: var(--radius-md, 12px);
+  background: linear-gradient(135deg, #136f38, #0e5229);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(19, 111, 56, 0.22);
+  transition: all 0.18s ease;
+}
+
+.btn-continue:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border: none;
+  border-radius: var(--radius-md, 12px);
+  background: linear-gradient(135deg, #136f38, #0e5229);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(19, 111, 56, 0.25);
+  transition: all 0.18s ease;
+}
+
+.btn-submit:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* Sidebar styling */
+
+.km-help-bullets {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.86rem;
+  color: #47584d;
+  line-height: 1.5;
+}
+
+.km-help-card-requirements {
+  border-color: #cad7ce;
+  background: #f8faf9;
+}
+
+
+
+/* Responsive Overrides */
+@media (max-width: 960px) {
+  .km-specialist-owner-form .owner-event-layout {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .km-owner-stepper {
+    display: none;
+  }
+  .km-owner-mobile-progress {
+    display: block;
+  }
+  .km-input-half {
+    max-width: 100%;
+  }
+}
+
+
+/* Specialist editor additions, scoped away from the public directory. */
+.km-specialist-owner-page .spec-practice-field input:not([type=checkbox]),.km-specialist-owner-page .spec-practice-field select,.km-specialist-owner-page .spec-practice-field textarea{width:100%;max-width:100%;box-sizing:border-box}
+.km-specialist-owner-page [hidden]{display:none!important}
+.km-specialist-owner-page .spec-practice-field:has(input[type=checkbox]){display:flex;align-items:center;gap:12px;min-height:44px}
+.km-specialist-owner-page .spec-practice-field:has(input[type=checkbox]) label{margin:0;flex:1;cursor:pointer}
+.km-specialist-owner-page .spec-practice-field input[type=checkbox]{width:20px;height:20px;min-width:20px;min-height:20px;padding:0;margin:0;flex:none;cursor:pointer}
+
+/* ─────────────────────────────────────────────────────────────
+   SPECIALIST FORM VISUAL POLISH & STEPPER UNIFICATION
+   ───────────────────────────────────────────────────────────── */
+
+/* Top Head Row & Status Chips */
+
+
+
+
+/* Save State Box */
+
+
+/* Draft Informational Notice (replaces bare helptext) */
+.km-draft-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+  border: 1.5px solid #D1EAD9;
+  border-radius: var(--radius-lg, 16px);
+  background: #F4FAF6;
+  color: #234E3A;
+  font-size: 13.5px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+.km-draft-notice-icon {
+  font-size: 20px;
+  color: #136F38;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ─── STEPPER DESKTOP: Unified, crisp cards with NO nested boxes ─── */
+.km-owner-stepper {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-bottom: 24px !important;
+}
+
+.km-owner-stepper button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 50px !important;
+  padding: 8px 12px !important;
+  border: 1.5px solid #E0E9E3 !important;
+  border-radius: var(--radius-lg, 16px) !important;
+  background: #FFFFFF !important;
+  color: #47584d !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 1px 3px rgba(31, 41, 51, 0.04) !important;
+}
+
+.km-owner-stepper button:hover {
+  border-color: #B5DEC9 !important;
+  color: #136F38 !important;
+  background: #F4FAF6 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 3px 8px rgba(13, 138, 82, 0.08) !important;
+}
+
+.km-owner-stepper button:active {
+  transform: translateY(0) scale(0.98) !important;
+}
+
+.km-owner-stepper button.is-active {
+  border-color: #136F38 !important;
+  background: #136F38 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(13, 138, 82, 0.26) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Number Circle Badge - Perfect Circle with zero outer padding or borders */
+.km-owner-stepper button .step-num {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 26px !important;
+  min-width: 26px !important;
+  max-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  max-height: 26px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: var(--radius-pill, 999px) !important;
+  background: #EDF2F7 !important;
+  color: #47584d !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  flex: 0 0 26px !important;
+  box-sizing: border-box !important;
+  transition: all 0.2s ease !important;
+}
+
+.km-owner-stepper button:hover .step-num {
+  background: #E0E9E3 !important;
+  color: #136F38 !important;
+}
+
+.km-owner-stepper button.is-active .step-num {
+  background: rgba(255, 255, 255, 0.28) !important;
+  color: #FFFFFF !important;
+}
+
+/* Step Label - Clean plain text with NO borders, NO backgrounds, NO pills */
+.km-owner-stepper button .step-label {
+  display: inline !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  flex: 0 1 auto !important;
+}
+
+/* Sidebar Cards Polish */
+
+.km-help-bullets li {
+  font-size: 13.5px !important;
+  color: #47584d !important;
+  line-height: 1.55 !important;
+  padding: 3px 0 !important;
+}

@@ -6,7 +6,7 @@ from django.template import Context, Template
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase
 from django.utils import timezone
-from django.utils.translation import override
+from django.utils.translation import override, pgettext
 
 from catalog.models import Place, PricingPlan
 from catalog.services.public_presentation import activity_groups, price_rows, schema_offers
@@ -87,6 +87,16 @@ class CurrentPublicTariffTests(SimpleTestCase):
     def test_activity_prices_ignore_noncurrent_cached_tariffs(self):
         rows = price_rows(SimpleNamespace(_public_plans=self.plans), "en")
         self.assertEqual([row["id"] for row in rows], [3])
+
+    def test_schema_uses_the_localized_billing_pattern(self):
+        with override("en"):
+            label = pgettext("Public tariff structured data", "Оплата за {period}")
+            self.assertEqual(label, "Billed per {period}")
+            place = Place(price_mode="tariffs")
+            place._pricing_records_cache = self.plans
+            self.plans[2].billing_mode = "recurring"
+            self.plans[2].billing_interval = "month"
+            self.assertIn(label.format(period="month"), schema_offers(place, "en")["description"])
 
     def test_schema_ignores_noncurrent_cached_tariffs(self):
         place = Place(price_mode="tariffs")

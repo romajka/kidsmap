@@ -1,4 +1,4 @@
-{% load i18n %}{% get_current_language as lang %}
+{% load i18n %}
 <section class="sw-card sw-review-section" id="specialist-identity" aria-labelledby="sw-review-identity-title">
   <h2 id="sw-review-identity-title">{% trans 'Подтверждение личности' %}</h2>
   {% if claims %}
@@ -21,7 +21,7 @@
           {% if claim.status == 'pending' %}
             {% include 'pages/includes/specialist_wait_time.html' with since=claim.created_at only %}
           {% else %}
-            <p class="sw-review-date">{% if lang == 'en' %}Updated{% elif lang == 'az' %}Yenilənib{% else %}Обновлено{% endif %} <time datetime="{{ claim.reviewed_at|default:claim.updated_at|date:'c' }}">{{ claim.reviewed_at|default:claim.updated_at|date:'d.m.Y · H:i' }}</time></p>
+            <p class="sw-review-date">{% translate "Обновлено" context "Specialist review queue" %} <time datetime="{{ claim.reviewed_at|default:claim.updated_at|date:'c' }}">{{ claim.reviewed_at|default:claim.updated_at|date:'d.m.Y · H:i' }}</time></p>
           {% endif %}
           {% if claim.reason %}<p class="sw-review-note"><strong>{% trans 'Причина отклонения' %}</strong> {{ claim.reason|linebreaksbr }}</p>{% endif %}
           {% if claim.can_review %}

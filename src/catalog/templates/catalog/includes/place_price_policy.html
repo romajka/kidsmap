@@ -1,4 +1,5 @@
-{% load i18n %}
+{% load i18n catalog_i18n %}
+{% place_pricing_copy_config %}
 <fieldset class="km-price-policy" data-tariff-policy-group data-pw-field="price_mode" data-pf-field="price_mode">
   <legend>{% translate 'Режим цены' %} <span class="pw-field-badge" data-pw-required="price_mode" hidden></span></legend>
   {{ form.price_mode.as_hidden }}

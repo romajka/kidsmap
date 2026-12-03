@@ -1,0 +1,200 @@
+/* ==========================================
+   UNIFIED PLACE CARD STYLES & ANIMATIONS
+   ========================================== */
+
+/* Card Container - Higher Specificity to override legacy rules */
+.page-place_list .grid .card.place-card,
+.new-timeline-grid .card.place-card,
+.card.place-card {
+  height: 100% !important;
+  animation: placeCardEntrance 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes placeCardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Hover & Active States */
+.page-place_list .grid .card.place-card:hover,
+.new-timeline-grid .card.place-card:hover,
+.card.place-card:hover {
+  transform: translateY(-5px) !important;
+}
+
+.page-place_list .grid .card.place-card:active,
+.new-timeline-grid .card.place-card:active,
+.card.place-card:active {
+  transform: translateY(-2px) scale(0.99) !important;
+}
+
+/* Card media sizing */
+.page-place_list .grid .card.place-card .card-media,
+.new-timeline-grid .card.place-card .card-media,
+.card.place-card .card-media {
+  width: 100% !important;
+}
+
+.card.place-card .card-media-link {
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  text-decoration: none !important;
+}
+
+/* Foreground Main Photo */
+.card.place-card .card-media-img {
+  z-index: 2 !important;
+  display: block !important;
+}
+
+.card.place-card:hover .card-media-img {
+  transform: scale(1.05) !important;
+}
+
+/* Image Placeholder Fallback */
+.card.place-card .image-placeholder {
+  width: 100% !important;
+  height: 100% !important;
+  color: #91a798 !important;
+}
+
+.card.place-card .image-placeholder-icon {
+  font-size: 28px !important;
+}
+
+/* Category Badge Overlay */
+.card.place-card .card-category-overlay {
+  letter-spacing: 0.02em !important;
+  backdrop-filter: blur(8px) !important;
+  transition: transform 0.25s ease !important;
+}
+
+.card.place-card:hover .card-category-overlay {
+  transform: translateY(-1px) !important;
+}
+
+.card.place-card .card-category-overlay .category-icon {
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Favorite/Like Heart Button */
+.card.place-card .like-form {
+  padding: 0 !important;
+}
+
+.card.place-card .like-btn {
+  backdrop-filter: blur(6px) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.4);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Card Body Section */
+
+.card.place-card .card-title a {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+}
+
+.card.place-card .card-description {
+  margin: 0 !important;
+}
+
+/* Metadata Chips Row */
+
+.card.place-card .card-meta-chip {
+  background: #f0f5f2 !important;
+  color: #334439 !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.card.place-card .card-meta-chip--type {
+  border: 1px solid #e0e9e3 !important;
+}
+
+/* Tag Price Chip (in body if present) */
+
+/* Rating Row */
+.card.place-card .card-rating-row {
+  font-size: 13px !important;
+}
+
+.card.place-card .card-score {
+  border-radius: var(--radius-sm, 8px) !important;
+}
+
+.card.place-card .card-score-star {
+  font-size: 14px !important;
+}
+
+/* Location Line */
+.card.place-card .card-location {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  margin: 0 !important;
+}
+
+/* Action Stack & Buttons */
+.card.place-card .card-action-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+.card.place-card .card-go-btn {
+  flex: 1 !important;
+  cursor: pointer !important;
+}
+
+.card.place-card .card-go-btn:hover {
+  transform: translateY(-1px) !important;
+}
+
+.card.place-card .card-contact-toggle {
+  height: 38px !important;
+  border-radius: var(--radius-md, 12px) !important;
+  border: 1.5px solid #bdd8c5 !important;
+  background: #f3fbf6 !important;
+  color: #136f38 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  transition: all 0.2s ease !important;
+}
+
+.card.place-card .card-contact-toggle:hover {
+  background: #e2f3e8 !important;
+  border-color: #4cbc6f !important;
+  color: #0e562b !important;
+  transform: scale(1.04) !important;
+}

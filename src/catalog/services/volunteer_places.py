@@ -18,7 +18,7 @@ from catalog.services.place_schedule import serialize_place_schedule, dump_sched
 from catalog.services.staff_roles import can_use_volunteer_workspace
 from catalog.volunteer_forms import CONTENT_FIELDS, VolunteerPlaceForm
 from catalog.services.place_duplicates import find_creator_duplicate
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
 
 def can_delete_working_place(place, revision=None):
@@ -220,7 +220,11 @@ def save_working_revision(*, user, place_id, data, files, source):
             form.cleaned_data.get("create_as_distinct_branch") and duplicate.branch_override_allowed
         ):
             form.duplicate_existing_place_id = duplicate.place.pk
-            form.add_error(None, t("Карточка с таким названием уже есть. Откройте её или подтвердите отдельный филиал с другим адресом или координатами.", "Bu adda kart artıq mövcuddur. Onu açın və ya fərqli ünvan və ya koordinatları olan ayrıca filialı təsdiqləyin.", "A card with this name already exists. Open it or confirm a separate branch with a different address or coordinates."))
+            form.add_error(None, pgettext(
+                "Volunteer place editing errors",
+                "Карточка с таким названием уже есть. Откройте её или подтвердите отдельный филиал с другим "
+                "адресом или координатами.",
+            ))
             return place, revision, form
         from catalog.services.place_identity import guard_new_place
         try:

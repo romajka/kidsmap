@@ -17,7 +17,7 @@ from django.db.models import Case, Count, Max, Q, When
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import Truncator
-from django.utils.translation import override
+from django.utils.translation import npgettext, override, pgettext, pgettext_lazy
 
 from catalog.services.afisha_urls import AFISHA_LANGUAGES, afisha_language
 from catalog.services.event_queries import BAKU, query_public_events
@@ -44,11 +44,20 @@ MONTH_SLUGS = {
     'ru': ('yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'),
     'en': ('january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'),
 }
-MONTH_NAMES = {
-    'az': ('Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'İyun', 'İyul', 'Avqust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'),
-    'ru': ('Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'),
-    'en': ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'),
-}
+MONTH_NAMES = (
+    pgettext_lazy("Afisha month name", "Январь"),
+    pgettext_lazy("Afisha month name", "Февраль"),
+    pgettext_lazy("Afisha month name", "Март"),
+    pgettext_lazy("Afisha month name", "Апрель"),
+    pgettext_lazy("Afisha month name", "Май"),
+    pgettext_lazy("Afisha month name", "Июнь"),
+    pgettext_lazy("Afisha month name", "Июль"),
+    pgettext_lazy("Afisha month name", "Август"),
+    pgettext_lazy("Afisha month name", "Сентябрь"),
+    pgettext_lazy("Afisha month name", "Октябрь"),
+    pgettext_lazy("Afisha month name", "Ноябрь"),
+    pgettext_lazy("Afisha month name", "Декабрь"),
+)
 RU_MONTH_PREPOSITIONAL = ('январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре')
 RU_MONTH_GENITIVE = ('января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря')
 
@@ -67,26 +76,28 @@ LANG_SLUGS = {
     'en': {'az': 'in-azerbaijani', 'ru': 'in-russian', 'en': 'in-english'},
 }
 LANG_PHRASES = {
-    'az': {'az': 'Azərbaycan dilində', 'ru': 'rus dilində', 'en': 'ingilis dilində'},
-    'ru': {'az': 'на азербайджанском языке', 'ru': 'на русском языке', 'en': 'на английском языке'},
-    'en': {'az': 'in Azerbaijani', 'ru': 'in Russian', 'en': 'in English'},
+    "az": pgettext_lazy("Afisha language phrase", "на азербайджанском языке"),
+    "ru": pgettext_lazy("Afisha language phrase", "на русском языке"),
+    "en": pgettext_lazy("Afisha language phrase", "на английском языке"),
 }
 LANG_CHIPS = {
-    'az': {'az': 'Azərbaycan dilində', 'ru': 'Rus dilində', 'en': 'İngilis dilində'},
-    'ru': {'az': 'На азербайджанском', 'ru': 'На русском', 'en': 'На английском'},
-    'en': {'az': 'In Azerbaijani', 'ru': 'In Russian', 'en': 'In English'},
+    "az": pgettext_lazy("Afisha language chip", "На азербайджанском"),
+    "ru": pgettext_lazy("Afisha language chip", "На русском"),
+    "en": pgettext_lazy("Afisha language chip", "На английском"),
 }
 TIME_CHIPS = {
-    'az': {'today': 'Bu gün', 'tomorrow': 'Sabah', 'weekend': 'Həftə sonu', 'this_week': 'Bu həftə'},
-    'ru': {'today': 'Сегодня', 'tomorrow': 'Завтра', 'weekend': 'Выходные', 'this_week': 'На неделе'},
-    'en': {'today': 'Today', 'tomorrow': 'Tomorrow', 'weekend': 'Weekend', 'this_week': 'This week'},
+    "today": pgettext_lazy("Afisha time chip", "Сегодня"),
+    "tomorrow": pgettext_lazy("Afisha time chip", "Завтра"),
+    "weekend": pgettext_lazy("Afisha time chip", "Выходные"),
+    "this_week": pgettext_lazy("Afisha time chip", "На неделе"),
 }
 TIME_PHRASES = {
-    'az': {'today': 'bu gün', 'tomorrow': 'sabah', 'weekend': 'həftə sonu', 'this_week': 'bu həftə'},
-    'ru': {'today': 'сегодня', 'tomorrow': 'завтра', 'weekend': 'на выходные', 'this_week': 'на этой неделе'},
-    'en': {'today': 'today', 'tomorrow': 'tomorrow', 'weekend': 'this weekend', 'this_week': 'this week'},
+    "today": pgettext_lazy("Afisha time phrase", "сегодня"),
+    "tomorrow": pgettext_lazy("Afisha time phrase", "завтра"),
+    "weekend": pgettext_lazy("Afisha time phrase", "на выходные"),
+    "this_week": pgettext_lazy("Afisha time phrase", "на этой неделе"),
 }
-FREE_CHIPS = {'az': 'Pulsuz', 'ru': 'Бесплатные', 'en': 'Free'}
+FREE_CHIP = pgettext_lazy("Afisha free collection chip", "Бесплатные")
 RESERVED_SLUGS = frozenset({'suggest', 'track'})
 
 EXPIRED = object()  # a month collection whose month is over
@@ -458,6 +469,11 @@ def _month_parts(value):
     return int(year), int(month)
 
 
+def _localized_label(label, language):
+    with override(language):
+        return str(label)
+
+
 def _time_phrase(time, language):
     if not time:
         return ''
@@ -466,9 +482,9 @@ def _time_phrase(time, language):
         if language == 'ru':
             return f'в {RU_MONTH_PREPOSITIONAL[month - 1]} {year}'
         if language == 'en':
-            return f'in {MONTH_NAMES["en"][month - 1]} {year}'
-        return f'{MONTH_NAMES["az"][month - 1]} {year}'
-    return TIME_PHRASES[language][time]
+            return f"in {_localized_label(MONTH_NAMES[month - 1], 'en')} {year}"
+        return f"{_localized_label(MONTH_NAMES[month - 1], 'az')} {year}"
+    return _localized_label(TIME_PHRASES[time], language)
 
 
 def _capital(text):
@@ -482,19 +498,19 @@ def short_label(collection, language, categories=None) -> str:
     if collection.time:
         if collection.is_month:
             year, month = _month_parts(collection.time)
-            parts.append(f'{MONTH_NAMES[language][month - 1]} {year}')
+            parts.append(f'{_localized_label(MONTH_NAMES[month - 1], language)} {year}')
         else:
-            parts.append(TIME_CHIPS[language][collection.time])
+            parts.append(_localized_label(TIME_CHIPS[collection.time], language))
     if collection.category:
         parts.append(category_name(collection.category, language, categories))
     if collection.age:
         parts.append(_capital(_age_phrase(collection.age, language)))
     if collection.free:
-        parts.append(FREE_CHIPS[language])
+        parts.append(_localized_label(FREE_CHIP, language))
     if collection.district:
         parts.append(district_name(collection.district, language))
     if collection.lang:
-        parts.append(LANG_CHIPS[language][collection.lang])
+        parts.append(_localized_label(LANG_CHIPS[collection.lang], language))
     return ' · '.join(parts)
 
 
@@ -528,14 +544,14 @@ def heading(collection, language, categories=None) -> str:
             else:
                 subject = 'Kids’ events'
             where = f' — {district}' if district else ' in Baku'
-        text = subject + (f' {LANG_PHRASES[language][c.lang]}' if c.lang else '') + where
+        text = subject + (f' {_localized_label(LANG_PHRASES[c.lang], language)}' if c.lang else '') + where
         return f'{text} {time}'.strip()
     # az: «İdman: Bakıda həftə sonu uşaqlar üçün tədbirlər»
     prefix = f'{category}: ' if category else ''
     month = f'{time}: ' if c.is_month else ''
     quick = f'{time} ' if c.time and not c.is_month else ''
     where = '' if district else 'Bakıda '
-    lang = f'{LANG_PHRASES["az"][c.lang]} ' if c.lang else ''
+    lang = f"{_localized_label(LANG_PHRASES[c.lang], 'az')} " if c.lang else ''
     if c.free:
         subject = 'pulsuz uşaq tədbirləri'
     elif c.age:
@@ -554,34 +570,21 @@ def seo_title(collection, language, categories=None) -> str:
 
 
 def listings_word(count, language) -> str:
-    if language == 'az':
-        return f'{count} qeyd'
-    if language == 'en':
-        return f'{count} listing' + ('' if count == 1 else 's')
-    from catalog.services.event_afisha import ru_plural
-    return f'{count} ' + ru_plural(count, 'запись', 'записи', 'записей')
+    with override(language if language in {"az", "en"} else "ru"):
+        message = npgettext("Afisha listings count", "%(count)s запись", "%(count)s записей", count)
+    return message % {"count": count}
 
 
 def meta_description(title, language, count) -> str:
-    language = afisha_language(language)
-    if language == 'az':
-        text = f'{title}. Tarixləri, məkanları, bilet qiymətlərini və yaş hədlərini müqayisə edin.'
-    elif language == 'en':
-        text = f'{title}. Compare dates, venues, ticket prices and ages to plan your family outing.'
-    else:
-        text = f'{title}. Выберите, куда пойти с ребёнком: в расписании — даты, площадки, возраст и цены.'
-    if not count:
-        text = {'az': f'{title}. Hazırda bu seçimdə tədbir yoxdur.',
-                'en': f'{title}. No events are currently listed for this selection.',
-                'ru': f'{title}. Сейчас в этой подборке нет событий.'}[language]
-    return Truncator(text).chars(158, truncate='…')
-
-
-HERO_INTRO = {
-    'az': 'Uşağınıza uyğun tədbir seçmək üçün tarixlərə, yaş hədlərinə və məkanlara baxın.',
-    'ru': 'Сравните время, площадки и возраст участников, чтобы выбрать событие для ребёнка.',
-    'en': 'Compare times, venues and ages to choose an event for your child.',
-}
+    with override(afisha_language(language)):
+        if count:
+            message = pgettext(
+                "Afisha search description",
+                "%(title)s. Выберите, куда пойти с ребёнком: в расписании — даты, площадки, возраст и цены.",
+            )
+        else:
+            message = pgettext("Afisha search description", "%(title)s. Сейчас в этой подборке нет событий.")
+    return Truncator(message % {'title': title}).chars(158, truncate='…')
 
 
 def _format_moment(value, language):
@@ -590,8 +593,8 @@ def _format_moment(value, language):
     if language == 'ru':
         return f'{local.day} {RU_MONTH_GENITIVE[local.month - 1]} в {hm}'
     if language == 'en':
-        return f'{MONTH_NAMES["en"][local.month - 1]} {local.day} at {hm}'
-    return f'{local.day} {MONTH_NAMES["az"][local.month - 1].lower()}, saat {hm}'
+        return f"{_localized_label(MONTH_NAMES[local.month - 1], 'en')} {local.day} at {hm}"
+    return f"{local.day} {_localized_label(MONTH_NAMES[local.month - 1], 'az').lower()}, saat {hm}"
 
 
 def format_day(value, language) -> str:
@@ -599,8 +602,8 @@ def format_day(value, language) -> str:
     if language == 'ru':
         return f'{local.day} {RU_MONTH_GENITIVE[local.month - 1]} {local.year}'
     if language == 'en':
-        return f'{MONTH_NAMES["en"][local.month - 1]} {local.day}, {local.year}'
-    return f'{local.day} {MONTH_NAMES["az"][local.month - 1].lower()} {local.year}'
+        return f"{_localized_label(MONTH_NAMES[local.month - 1], 'en')} {local.day}, {local.year}"
+    return f"{local.day} {_localized_label(MONTH_NAMES[local.month - 1], 'az').lower()} {local.year}"
 
 
 def _schedule_picks(queryset, now, language):
@@ -628,7 +631,7 @@ def _schedule_picks(queryset, now, language):
                 venue = {'az': 'Onlayn', 'ru': 'Онлайн', 'en': 'Online'}[language]
             price = event.price_display if event.price_mode not in ('unknown', 'legacy') or event.is_free else ''
             langs = ', '.join(entry['name'] for entry in event.language_list)
-            details = ' · '.join(part for part in (when, venue, event.age_display, langs, price) if part)
+            details = ' · '.join(part for part in (when, venue, event.age_public_label, langs, price) if part)
             picks.append({'name': event.name_i18n(language), 'url': event.get_absolute_url(), 'details': details})
     return picks
 

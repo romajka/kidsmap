@@ -8,7 +8,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override, pgettext
 from django.views.decorators.http import require_GET, require_POST
 
 from catalog.models import WorkflowNotification
@@ -36,7 +36,7 @@ def _mine(user):
 def _moderation_detail(user, item, revision, access_cache):
     """Historical decision text, with a link authorized against today's object."""
     from catalog.services import publication
-    from catalog.services.permanent_place_rules import copy as t
+    from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
     context = item.event_context
     if (item.event_kind != 'moderation_decision' or item.entity_type != 'volunteer_revision'
@@ -44,9 +44,9 @@ def _moderation_detail(user, item, revision, access_cache):
             or context.get('schema_version') != 1):
         return None
     decisions = {
-        'approved': t('Одобрено', 'Təsdiqləndi', 'Approved'),
-        'needs_changes': t('Нужны исправления', 'Düzəliş lazımdır', 'Changes requested'),
-        'rejected': t('Отклонено', 'Rədd edildi', 'Rejected'),
+        'approved': pgettext("Moderation inbox decisions", "Одобрено"),
+        'needs_changes': pgettext("Moderation inbox decisions", "Нужны исправления"),
+        'rejected': pgettext("Moderation inbox decisions", "Отклонено"),
     }
     kind, pk = context.get('target_type'), context.get('target_id')
     titles, reason, decision = context.get('titles'), context.get('reason', ''), context.get('decision')
@@ -87,7 +87,7 @@ def _moderation_detail(user, item, revision, access_cache):
 def _place_card_moderation_detail(user, item, places):
     """Decision taken on a legacy pending card itself (no candidate version)."""
     from catalog.services import publication
-    from catalog.services.permanent_place_rules import copy as t
+    from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
     context = item.event_context
     if (item.event_kind != 'moderation_decision' or item.entity_type != 'place'
@@ -95,8 +95,8 @@ def _place_card_moderation_detail(user, item, places):
             or context.get('target_type') != 'place' or context.get('target_id') != item.entity_id):
         return None
     decisions = {
-        'needs_changes': t('Нужны исправления', 'Düzəliş lazımdır', 'Changes requested'),
-        'rejected': t('Отклонено', 'Rədd edildi', 'Rejected'),
+        'needs_changes': pgettext("Moderation inbox decisions", "Нужны исправления"),
+        'rejected': pgettext("Moderation inbox decisions", "Отклонено"),
     }
     decision, titles, reason = context.get('decision'), context.get('titles'), context.get('reason', '')
     if (not isinstance(decision, str) or decision not in decisions
@@ -120,7 +120,7 @@ def _place_card_moderation_detail(user, item, places):
 def _specialist_moderation_detail(user, item, people):
     """Decision on the user's specialist application, linked only while it is theirs."""
     from catalog.models import Specialist
-    from catalog.services.permanent_place_rules import copy as t
+    from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 
     context = item.event_context
     if (item.event_kind != 'moderation_decision' or item.entity_type != 'specialist'
@@ -128,9 +128,9 @@ def _specialist_moderation_detail(user, item, people):
             or context.get('target_type') != 'specialist' or context.get('target_id') != item.entity_id):
         return None
     decisions = {
-        'approved': t('Анкета опубликована', 'Anket dərc olundu', 'Profile published'),
-        'needs_changes': t('Анкету нужно исправить', 'Anketdə düzəliş lazımdır', 'Changes requested'),
-        'rejected': t('Анкета отклонена', 'Anket rədd edildi', 'Profile rejected'),
+        'approved': pgettext("Moderation inbox decisions", "Анкета опубликована"),
+        'needs_changes': pgettext("Moderation inbox decisions", "Анкету нужно исправить"),
+        'rejected': pgettext("Moderation inbox decisions", "Анкета отклонена"),
     }
     decision, titles, reason = context.get('decision'), context.get('titles'), context.get('reason', '')
     if (not isinstance(decision, str) or decision not in decisions
@@ -258,10 +258,7 @@ def reject_invitation(request, notification_id):
     except ValidationError:
         return _render_inbox(request, error='invitation_unavailable', status=409)
 
-    success = {
-        'az': 'Dəvətdən imtina edildi.',
-        'en': 'Invitation declined.',
-        'ru': 'Приглашение отклонено.',
-    }
-    messages.success(request, success.get((get_language() or '').split('-')[0], success['ru']))
+    language = (get_language() or '').split('-')[0]
+    with override(language if language in ('az', 'ru', 'en') else 'ru'):
+        messages.success(request, pgettext("Inbox invitation decline confirmation", "Приглашение отклонено."))
     return redirect('account_notifications')

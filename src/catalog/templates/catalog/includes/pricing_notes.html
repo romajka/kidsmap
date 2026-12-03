@@ -20,10 +20,10 @@
 {% endif %}
 {% if visit_notes.photo_credits %}
   <details class="detail-photo-credits">
-    <summary>{% if pricing_note_language == "az" %}Foto müəllifləri və lisenziyalar{% elif pricing_note_language == "en" %}Photo credits and licenses{% else %}Авторы фото и лицензии{% endif %}</summary>
+    <summary>{% language pricing_note_language|supported_language:"ru" %}{% translate "Авторы фото и лицензии" context "Public place photo credits" %}{% endlanguage %}</summary>
     <p class="detail-note">
       {% for line in visit_notes.photo_credits %}{% for part in line %}{% if part.url %}
-        <a href="{{ part.url }}">{% if part.is_license %}{% if pricing_note_language == "az" %}Lisenziya{% elif pricing_note_language == "en" %}License{% else %}Лицензия{% endif %}{% else %}{% if pricing_note_language == "az" %}Orijinal foto{% elif pricing_note_language == "en" %}Original photo{% else %}Оригинал фото{% endif %}{% endif %}</a>
+        <a href="{{ part.url }}">{% if part.is_license %}{% language pricing_note_language|supported_language:"ru" %}{% translate "Лицензия" context "Public place photo credits" %}{% endlanguage %}{% else %}{% language pricing_note_language|supported_language:"ru" %}{% translate "Оригинал фото" context "Public place photo credits" %}{% endlanguage %}{% endif %}</a>
       {% else %}{{ part.text }}{% endif %}{% endfor %}{% if not forloop.last %}<br>{% endif %}{% endfor %}
     </p>
   </details>

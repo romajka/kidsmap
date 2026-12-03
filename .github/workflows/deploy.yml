@@ -113,8 +113,18 @@ jobs:
           npm install --prefix .tmp/place-e2e-runtime --no-save --package-lock=false playwright@1.62.1
           node .tmp/place-e2e-runtime/node_modules/playwright/cli.js install --with-deps chromium
 
-      - name: Public visual regression
+      - name: Public visual, accessibility and mobile performance checks
         run: python scripts/e2e/public_visual/run.py --output .tmp/public-visual-ci
+
+      - name: Accessibility and Lighthouse evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-browser-quality
+          path: |
+            .tmp/public-visual-ci/accessibility.json
+            .tmp/public-visual-ci/lighthouse/medians.json
+          if-no-files-found: ignore
 
       - name: Public visual regression evidence
         if: failure()

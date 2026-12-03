@@ -66,7 +66,7 @@ test('Leaflet fallback reads asset URLs and integrity from its script tag', asyn
     // Network loaders are isolated; config parsing and provider orchestration
     // below are the real implementation. Rendered fallback is checked separately.
     loadStylesheet: (url, integrity) => { calls.push({url, integrity}); return Promise.resolve(); },
-    loadScript: (url, integrity) => { calls.push({url, integrity}); return Promise.resolve(); },
+    loadScript: (url, {integrity} = {}) => { calls.push({url, integrity}); return Promise.resolve(); },
     tryMount: () => true,
     Promise
   };

@@ -14,7 +14,7 @@ from django.core.exceptions import PermissionDenied
 from itertools import chain
 from urllib.parse import urlencode
 from catalog.services.moderation_sla import submission_message
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, override, pgettext, pgettext_lazy
 
 from catalog.forms import OwnerPlaceCreateForm, OwnerPlaceEditForm
 from catalog.interfaces.repositories import (
@@ -35,8 +35,8 @@ from catalog.services.place_readiness import (
     evaluate_readiness,
     readiness_data_from_form,
 )
+from catalog.services.permanent_place_rules import place_editor_language
 from catalog.services.pricing_plans import pricing_audit_summary
-from catalog.services.permanent_place_rules import copy as tr_copy
 from catalog.services.owner_place_use_cases import (
     OwnerAccessResult,
     build_owner_places_stats,
@@ -264,35 +264,23 @@ class OwnerPlacesController:
                 "remaining_steps": 4,
                 "steps": [],
                 "missing": [],
-                "next_hint_ru": "",
-                "next_hint_az": "",
-                "next_hint_en": "",
-                "steps_summary_ru": "",
-                "steps_summary_az": "",
-                "steps_summary_en": "",
             }
 
         from catalog.services.place_editor_readiness import field_section
         items_by_code = {item.code: item for item in readiness.items}
 
         step_definitions = (
-            dict(number=1, title_ru="О месте", title_az="Məkan haqqında", title_en="About the place",
+            dict(number=1, title=pgettext_lazy("Owner place checklist title", "О месте"),
                  req_codes=("name", "description", "category", "subcategory")),
-            dict(number=2, title_ru="Адрес и контакты", title_az="Ünvan və əlaqə", title_en="Address and contacts",
+            dict(number=2, title=pgettext_lazy("Owner place checklist title", "Адрес и контакты"),
                  req_codes=("region", "address", "coordinates", "phone", "schedule")),
-            dict(number=3, title_ru="Возраст и цены", title_az="Yaş və qiymətlər", title_en="Age and pricing",
+            dict(number=3, title=pgettext_lazy("Owner place checklist title", "Возраст и цены"),
                  req_codes=("age", "price")),
-            dict(number=4, title_ru="Фото и проверка", title_az="Şəkillər və yoxlama", title_en="Photos and review",
+            dict(number=4, title=pgettext_lazy("Owner place checklist title", "Фото и проверка"),
                  req_codes=("photo",)),
         )
 
         steps = []
-        missing_step_titles_ru = []
-        missing_step_titles_az = []
-        missing_step_titles_en = []
-        first_missing_hint_ru = ""
-        first_missing_hint_az = ""
-        first_missing_hint_en = ""
 
         for s_def in step_definitions:
             s_items = [items_by_code[c] for c in s_def["req_codes"] if c in items_by_code]
@@ -302,9 +290,7 @@ class OwnerPlacesController:
             step_data = {
                 "number": s_def["number"],
                 "fragment": f"pc-section-{field_section(s_items[0].requirement.field) if s_items else 4}",
-                "title_ru": s_def["title_ru"],
-                "title_az": s_def["title_az"],
-                "title_en": s_def["title_en"],
+                "title": s_def["title"],
                 "is_complete": is_step_complete,
                 "total_reqs": len(s_items),
                 "completed_reqs": sum(1 for it in s_items if it.is_complete),
@@ -319,15 +305,6 @@ class OwnerPlacesController:
             }
             steps.append(step_data)
 
-            if not is_step_complete:
-                missing_step_titles_ru.append(s_def["title_ru"])
-                missing_step_titles_az.append(s_def["title_az"])
-                missing_step_titles_en.append(s_def["title_en"])
-                if not first_missing_hint_ru and s_issues:
-                    first_missing_hint_ru = f"Шаг {s_def['number']}: {s_issues[0].message}"
-                    first_missing_hint_az = f"Addım {s_def['number']}: {s_issues[0].message}"
-                    first_missing_hint_en = f"Step {s_def['number']}: {s_issues[0].message}"
-
         total_steps = len(steps)
         completed_steps = sum(1 for s in steps if s["is_complete"])
         remaining_steps = total_steps - completed_steps
@@ -340,32 +317,6 @@ class OwnerPlacesController:
         else:
             tier = "low"
 
-        if readiness.is_ready:
-            next_hint_ru = "✓ Все обязательные шаги выполнены"
-            next_hint_az = "✓ Bütün məcburi addımlar tamamlandı"
-            next_hint_en = "✓ All required steps completed"
-            steps_summary_ru = "Все 4 обязательных шага выполнены"
-            steps_summary_az = "Bütün 4 məcburi addım tamamlandı"
-            steps_summary_en = "All 4 required steps completed"
-        else:
-            next_hint_ru = first_missing_hint_ru or f"Осталось заполнить: {missing_step_titles_ru[0]}"
-            next_hint_az = first_missing_hint_az or f"Doldurulmalıdır: {missing_step_titles_az[0]}"
-            next_hint_en = first_missing_hint_en or f"Remaining to fill: {missing_step_titles_en[0]}"
-
-            if remaining_steps == 1:
-                rem_ru = "остался 1 шаг"
-                rem_en = "1 step left"
-            elif remaining_steps in (2, 3, 4):
-                rem_ru = f"осталось {remaining_steps} шага"
-                rem_en = f"{remaining_steps} steps left"
-            else:
-                rem_ru = f"осталось {remaining_steps} шагов"
-                rem_en = f"{remaining_steps} steps left"
-
-            steps_summary_ru = f"{completed_steps} из {total_steps} шагов выполнено · {rem_ru}"
-            steps_summary_az = f"{total_steps} addımdan {completed_steps}-i tamamlandı · {remaining_steps} qalıb"
-            steps_summary_en = f"{completed_steps} of {total_steps} steps completed · {rem_en}"
-
         return {
             "percent": percent,
             "is_ready": readiness.is_ready,
@@ -376,12 +327,6 @@ class OwnerPlacesController:
             "remaining_steps": remaining_steps,
             "steps": steps,
             "missing": [it.code for it in readiness.items if not it.is_complete],
-            "next_hint_ru": next_hint_ru,
-            "next_hint_az": next_hint_az,
-            "next_hint_en": next_hint_en,
-            "steps_summary_ru": steps_summary_ru,
-            "steps_summary_az": steps_summary_az,
-            "steps_summary_en": steps_summary_en,
         }
 
     @staticmethod
@@ -566,13 +511,14 @@ class OwnerPlacesController:
         if not self._has_permission(user=request.user, place=place, permission_code=PLACE_PERMISSION_EDIT):
             return OwnerPlaceActionResult(ok=False, message=_("Недостаточно прав для редактирования этой карточки."))
         if not self._is_user_editable_place(place):
+            with override(place_editor_language()):
+                message = pgettext(
+                    "Owner place editing access",
+                    "Место можно редактировать только в статусе черновика или после отклонения.",
+                )
             return OwnerPlaceActionResult(
                 ok=False,
-                message=tr_copy(
-                    ru="Место можно редактировать только в статусе черновика или после отклонения.",
-                    az="Məkan yalnız qaralama və ya rədd edildikdən sonra redaktə oluna bilər.",
-                    en="Place can only be edited in draft or rejected status.",
-                ),
+                message=message,
                 place=place,
             )
 

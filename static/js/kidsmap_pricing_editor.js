@@ -1,7 +1,10 @@
 (function () {
   const configNode = document.getElementById('km-pricing-editor-contract');
-  const contract = configNode ? JSON.parse(configNode.textContent) : null;
-  const MAX_PRICING_PLANS = contract?.max_plans || 12;
+  const copyNode = document.getElementById('km-pricing-editor-copy');
+  if (!configNode || !copyNode) return;
+  const contract = JSON.parse(configNode.textContent);
+  const copy = JSON.parse(copyNode.textContent);
+  const MAX_PRICING_PLANS = contract.max_plans;
   const editor = document.querySelector("[data-tariff-editor]");
   if (!editor) return;
   const ownerForm = editor.closest("form");
@@ -12,24 +15,9 @@
   const canVerify = editor.dataset.canVerify === "1";
   if (!input || !list || !add) return;
 
-  const interfaceLanguage = (document.documentElement.lang || "ru").split("-")[0];
-  const interfaceCopy = {
-    az: {
-      tariff: "Tarif", chooseType: "Növü seçin", noPrice: "Qiymət göstərilməyib",
-      advanced: "Əlavə şərtlər", advancedHint: "auditoriya, müddət, tərcümələr, mənbə",
-    },
-    en: {
-      tariff: "Plan", chooseType: "Choose a type", noPrice: "Price not specified",
-      advanced: "Additional terms", advancedHint: "audience, validity, translations, source",
-    },
-    ru: {
-      tariff: "Тариф", chooseType: "Выберите тип", noPrice: "Цена не указана",
-      advanced: "Дополнительные условия", advancedHint: "аудитория, сроки, переводы, источник",
-    },
-  }[interfaceLanguage] || {
-    tariff: "Тариф", chooseType: "Выберите тип", noPrice: "Цена не указана",
-    advanced: "Дополнительные условия", advancedHint: "аудитория, сроки, переводы, источник",
-  };
+  const interfaceCopy = copy.interface;
+  const workflowCopy = copy.workflow;
+  const langKey = (document.documentElement.lang || "ru").split("-")[0].toLowerCase();
   const icons = {
     tag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13 13 20a2 2 0 0 1-3 0l-6-6a2 2 0 0 1 0-3V5a1 1 0 0 1 1-1h6a2 2 0 0 1 1 .5l8 8a1 1 0 0 1 0 1.5Z"/><circle cx="8" cy="8" r="1.5"/></svg>',
     sliders: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg>',
@@ -38,6 +26,12 @@
     down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>',
     trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 3h6l1 4H8l1-4ZM7 7l1 14h8l1-14M10 11v6M14 11v6"/></svg>',
   };
+
+  function escapeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    })[char]);
+  }
 
   function parsePlans(value) {
     try {
@@ -63,198 +57,55 @@
   let plans = parsePlans(input.value);
   let indexForHint = 0;
 
-  const langKey = (document.documentElement.lang || "ru").split("-")[0].toLowerCase();
-  const pricingI18n = {
-    az: {
-      addTranslation: "Tərcümə əlavə et (RU, EN)",
-      egSessionsWeek: "məsələn, 3",
-      egSessionsMonth: "məsələn, 12",
-      egPackageSessions: "məsələn, 10",
-      egPrice: "məsələn, 120",
-      kind: "Tarif növü", priceKind: "Qiymət növü", exact: "Dəqiq", free: "Pulsuz",
-      from: "Başlayır", range: "Aralıq", onRequest: "Sorğu ilə", priceMin: "Qiymət min", priceMax: "Qiymət max",
-      billingMode: "Ödəniş forması", oneTime: "Birdəfəlik", recurring: "Daimi", installment: "Hissə-hissə",
-      interval: "Dövr", intervalCount: "Dövr sayı", cycles: "Ödəniş sayı",
-      quantity: "Miqdar", quantityUnit: "Vahid", audience: "Auditoriya", ageFrom: "Yaş min", ageTo: "Yaş max",
-      conditionsAz: "Şərtlər (AZ)", conditionsRu: "Şərtlər (RU)", conditionsEn: "Şərtlər (EN)", sourceUrl: "Mənbə linki",
-      verifiedAt: "Təsdiq tarixi",
-      currency: "Valyuta", unlimited: "Limitsiz", validity: "Qüvvədə olma müddəti", validityCount: "Müddət",
-      validFrom: "Başlama tarixi", validUntil: "Bitmə tarixi", minPeople: "Min. nəfər", maxPeople: "Max. nəfər",
-      dayType: "Günlər", required: "Məcburi ödəniş",
-      kinds: [
-        ["admission", "Giriş bileti"], ["visit", "Birdəfəlik ziyarət"], ["lesson", "Bir dərslik məşğələ"],
-        ["package", "Dərs paketi"], ["membership", "Abonement"], ["course", "Kurs və ya semestr"],
-        ["camp", "Düşərgə"], ["event", "Tədbir"], ["excursion", "Ekskursiya"], ["tour", "Tur"],
-        ["rental", "İcarə"], ["addon", "Əlavə xidmət"], ["registration_fee", "Qeydiyyat haqqı"], ["deposit", "Depozit"]
-      ],
-      intervals: [["day", "Gün"], ["week", "Həftə"], ["month", "Ay"], ["year", "İl"]],
-      quantityUnits: [
-        ["entry", "Giriş"], ["visit", "Ziyarət"], ["lesson", "Dərs"], ["minute", "Dəqiqə"], ["hour", "Saat"],
-        ["day", "Gün"], ["week", "Həftə"], ["month", "Ay"], ["course", "Kurs"], ["event", "Tədbir"],
-        ["camp_shift", "Növbə"], ["person", "Nəfər"], ["family", "Ailə"], ["group", "Qrup"]
-      ],
-      audiences: [["all", "Hamı"], ["child", "Uşaqlar"], ["adult", "Böyüklər"], ["family", "Ailə"], ["group", "Qrup"]],
-      dayTypes: [["any", "İstənilən gün"], ["weekday", "İş günləri"], ["weekend", "Həftəsonu"], ["holiday", "Bayram günləri"]],
-    },
-    en: {
-      addTranslation: "Add translation (RU, EN)",
-      egSessionsWeek: "e.g., 3",
-      egSessionsMonth: "e.g., 12",
-      egPackageSessions: "e.g., 10",
-      egPrice: "e.g., 120",
-      kind: "Plan type", priceKind: "Price type", exact: "Exact", free: "Free",
-      from: "From", range: "Range", onRequest: "On request", priceMin: "Price from", priceMax: "Price to",
-      billingMode: "Billing", oneTime: "One-time", recurring: "Recurring", installment: "Installments",
-      interval: "Period", intervalCount: "Period count", cycles: "Billing cycles",
-      quantity: "Quantity", quantityUnit: "Unit", audience: "Audience", ageFrom: "Age from", ageTo: "Age to",
-      conditionsAz: "Terms (AZ)", conditionsRu: "Terms (RU)", conditionsEn: "Terms (EN)", sourceUrl: "Source URL",
-      verifiedAt: "Verified by staff",
-      currency: "Currency", unlimited: "Unlimited", validity: "Validity period", validityCount: "Duration",
-      validFrom: "Valid from", validUntil: "Valid until", minPeople: "Min people", maxPeople: "Max people",
-      dayType: "Days", required: "Required payment",
-      kinds: [
-        ["admission", "Admission ticket"], ["visit", "Single visit"], ["lesson", "Single lesson"],
-        ["package", "Lesson package"], ["membership", "Membership"], ["course", "Course or semester"],
-        ["camp", "Camp"], ["event", "Event"], ["excursion", "Excursion"], ["tour", "Tour"],
-        ["rental", "Rental"], ["addon", "Add-on service"], ["registration_fee", "Registration fee"], ["deposit", "Deposit"]
-      ],
-      intervals: [["day", "Day"], ["week", "Week"], ["month", "Month"], ["year", "Year"]],
-      quantityUnits: [
-        ["entry", "Entry"], ["visit", "Visit"], ["lesson", "Lesson"], ["minute", "Minute"], ["hour", "Hour"],
-        ["day", "Day"], ["week", "Week"], ["month", "Month"], ["course", "Course"], ["event", "Event"],
-        ["camp_shift", "Shift"], ["person", "Person"], ["family", "Family"], ["group", "Group"]
-      ],
-      audiences: [["all", "All"], ["child", "Children"], ["adult", "Adults"], ["family", "Family"], ["group", "Group"]],
-      dayTypes: [["any", "Any day"], ["weekday", "Weekdays"], ["weekend", "Weekends"], ["holiday", "Holidays"]],
-    },
-    ru: {
-      addTranslation: "Добавить перевод (RU, EN)",
-      egSessionsWeek: "например, 3",
-      egSessionsMonth: "например, 12",
-      egPackageSessions: "например, 10",
-      egPrice: "например, 120",
-      kind: "Тип тарифа", priceKind: "Как указана цена", exact: "Точная", free: "Бесплатно",
-      from: "От", range: "Диапазон", onRequest: "По запросу", priceMin: "Цена от", priceMax: "Цена до",
-      billingMode: "Оплата", oneTime: "Разовая", recurring: "Регулярная", installment: "Частями",
-      interval: "Период", intervalCount: "Количество периодов", cycles: "Количество платежей",
-      quantity: "Количество", quantityUnit: "Единица", audience: "Аудитория", ageFrom: "Возраст от", ageTo: "Возраст до",
-      conditionsAz: "Условия (AZ)", conditionsRu: "Условия (RU)", conditionsEn: "Условия (EN)", sourceUrl: "Источник",
-      verifiedAt: "Подтверждено сотрудником",
-      currency: "Валюта", unlimited: "Без ограничений", validity: "Срок действия", validityCount: "Срок",
-      validFrom: "Действует с", validUntil: "Действует до", minPeople: "Минимум людей", maxPeople: "Максимум людей",
-      dayType: "Дни", required: "Обязательный платёж",
-      kinds: [
-        ["admission", "Входной билет"], ["visit", "Разовое посещение"], ["lesson", "Одно занятие"],
-        ["package", "Пакет занятий"], ["membership", "Абонемент"], ["course", "Курс или семестр"],
-        ["camp", "Лагерь"], ["event", "Событие"], ["excursion", "Экскурсия"], ["tour", "Тур"],
-        ["rental", "Аренда"], ["addon", "Дополнительная услуга"], ["registration_fee", "Регистрационный взнос"], ["deposit", "Депозит"]
-      ],
-      intervals: [["day", "День"], ["week", "Неделя"], ["month", "Месяц"], ["year", "Год"]],
-      quantityUnits: [
-        ["entry", "Вход"], ["visit", "Посещение"], ["lesson", "Занятие"], ["minute", "Минута"], ["hour", "Час"],
-        ["day", "День"], ["week", "Неделя"], ["month", "Месяц"], ["course", "Курс"], ["event", "Событие"],
-        ["camp_shift", "Смена"], ["person", "Человек"], ["family", "Семья"], ["group", "Группа"]
-      ],
-      audiences: [["all", "Все"], ["child", "Дети"], ["adult", "Взрослые"], ["family", "Семья"], ["group", "Группа"]],
-      dayTypes: [["any", "Любой день"], ["weekday", "Будни"], ["weekend", "Выходные"], ["holiday", "Праздники"]],
-    },
-  };
-
-  const currentDict = pricingI18n[langKey] || pricingI18n.ru;
-
-  const labels = {
-    format: editor.dataset.formatLabel || (langKey === "az" ? "Format" : (langKey === "en" ? "Format" : "Формат")),
-    group: editor.dataset.groupLabel || (langKey === "az" ? "Qrup" : (langKey === "en" ? "Group" : "Группа")),
-    individual: editor.dataset.individualLabel || (langKey === "az" ? "Fərdi" : (langKey === "en" ? "Individual" : "Индивидуально")),
-    openVisit: editor.dataset.openVisitLabel || (langKey === "az" ? "Sərbəst giriş" : (langKey === "en" ? "Open visit" : "Свободное посещение")),
-    payment: editor.dataset.paymentLabel || (langKey === "az" ? "Ödəniş" : (langKey === "en" ? "Payment" : "Оплата")),
-    perLesson: editor.dataset.perLessonLabel || (langKey === "az" ? "Dərs üzrə" : (langKey === "en" ? "Per lesson" : "За занятие")),
-    perMonth: editor.dataset.perMonthLabel || (langKey === "az" ? "Aylıq" : (langKey === "en" ? "Per month" : "В месяц")),
-    package: editor.dataset.packageLabel || (langKey === "az" ? "Paket" : (langKey === "en" ? "Package" : "Пакет")),
-    perVisit: editor.dataset.perVisitLabel || (langKey === "az" ? "Ziyarət üzrə" : (langKey === "en" ? "Per visit" : "За посещение")),
-    entryTicket: editor.dataset.entryTicketLabel || (langKey === "az" ? "Giriş bileti" : (langKey === "en" ? "Entry ticket" : "Входной билет")),
-    week: editor.dataset.weekLabel || (langKey === "az" ? "Dərs/həftə" : (langKey === "en" ? "Sessions/week" : "Занятий в неделю")),
-    month: editor.dataset.monthLabel || (langKey === "az" ? "Dərs/ay" : (langKey === "en" ? "Sessions/month" : "Занятий в месяц")),
-    packageSessions: editor.dataset.packageSessionsLabel || (langKey === "az" ? "Paketdə dərs sayı" : (langKey === "en" ? "Package sessions" : "Занятий в пакете")),
-    price: editor.dataset.priceLabel || (langKey === "az" ? "Qiymət" : (langKey === "en" ? "Price" : "Цена")),
-    titleAz: editor.dataset.titleAzLabel || (langKey === "az" ? "Tarif adı (AZ)" : langKey === "en" ? "Plan title (AZ)" : "Название тарифа (AZ)"),
-    titleRu: editor.dataset.titleRuLabel || (langKey === "az" ? "Tarif adı (RU)" : langKey === "en" ? "Plan title (RU)" : "Название тарифа (RU)"),
-    titleEn: editor.dataset.titleEnLabel || (langKey === "az" ? "Tarif adı (EN)" : langKey === "en" ? "Plan title (EN)" : "Название тарифа (EN)"),
-    active: editor.dataset.activeLabel || (langKey === "az" ? "Aktiv" : (langKey === "en" ? "Active" : "Активен")),
-    remove: editor.dataset.removeLabel || (langKey === "az" ? "Sil" : (langKey === "en" ? "Remove" : "Удалить")),
-    up: editor.dataset.upLabel || (langKey === "az" ? "Yuxarı" : (langKey === "en" ? "Move up" : "Вверх")),
-    down: editor.dataset.downLabel || (langKey === "az" ? "Aşağı" : (langKey === "en" ? "Move down" : "Вниз")),
-    addTranslation: editor.dataset.addTranslationLabel || currentDict.addTranslation,
-    egSessionsWeek: editor.dataset.egSessionsWeek || currentDict.egSessionsWeek,
-    egSessionsMonth: editor.dataset.egSessionsMonth || currentDict.egSessionsMonth,
-    egPackageSessions: editor.dataset.egPackageSessions || currentDict.egPackageSessions,
-    egPrice: editor.dataset.egPrice || currentDict.egPrice,
-    choose: editor.dataset.chooseLabel || (langKey === "az" ? "Seçin" : (langKey === "en" ? "Choose" : "Выберите")),
-    kind: currentDict.kind, priceKind: currentDict.priceKind, exact: currentDict.exact, free: currentDict.free,
-    from: currentDict.from, range: currentDict.range, onRequest: currentDict.onRequest, priceMin: currentDict.priceMin, priceMax: currentDict.priceMax,
-    billingMode: currentDict.billingMode, oneTime: currentDict.oneTime, recurring: currentDict.recurring, installment: currentDict.installment,
-    interval: currentDict.interval, intervalCount: currentDict.intervalCount, cycles: currentDict.cycles,
-    quantity: currentDict.quantity, quantityUnit: currentDict.quantityUnit, audience: currentDict.audience, ageFrom: currentDict.ageFrom, ageTo: currentDict.ageTo,
-    conditionsAz: currentDict.conditionsAz, conditionsRu: currentDict.conditionsRu, conditionsEn: currentDict.conditionsEn, sourceUrl: currentDict.sourceUrl,
-    verifiedAt: currentDict.verifiedAt,
-    currency: currentDict.currency, unlimited: currentDict.unlimited, validity: currentDict.validity, validityCount: currentDict.validityCount,
-    validFrom: currentDict.validFrom, validUntil: currentDict.validUntil, minPeople: currentDict.minPeople, maxPeople: currentDict.maxPeople,
-    dayType: currentDict.dayType, required: currentDict.required,
-  };
-
-  // The server owns the allowed values. Legacy callers retain the existing
-  // translation dictionary until they migrate to the shared include.
-  if (contract) {
-    const choices = key => contract[key];
-    currentDict.kinds = choices('product_types').flatMap(item => item[0] === 'lesson'
-      ? [item, ['package', ({az:'Dərs paketi',en:'Lesson package',ru:'Пакет занятий'})[langKey] || 'Lesson package']]
-      : [item]);
-    currentDict.intervals = choices('intervals');
-    currentDict.quantityUnits = choices('quantity_units');
-    currentDict.audiences = choices('audiences');
-    currentDict.dayTypes = choices('day_types');
+  const labels = {...copy.labels};
+  for (const name of ["format", "week", "month", "price", "titleAz", "titleRu", "titleEn", "active",
+    "remove", "up", "down", "addTranslation", "choose"]) {
+    labels[name] = editor.dataset[name + "Label"] || labels[name];
   }
+  for (const name of ["egSessionsWeek", "egSessionsMonth", "egPackageSessions", "egPrice"]) {
+    labels[name] = editor.dataset[name] || labels[name];
+  }
+
+  const kinds = [];
+  for (const option of contract.product_types) {
+    if (option[0] === "membership") kinds.push(["monthly", copy.special.monthly]);
+    kinds.push(option);
+    if (option[0] === "lesson") kinds.push(["package", copy.special.package]);
+  }
+
   const fields = [
-    ["editor_kind", labels.kind, "select", currentDict.kinds, true],
-    ["billing_mode", labels.billingMode, "select", contract?.billing_modes || [["one_time", labels.oneTime], ["recurring", labels.recurring], ["installment", labels.installment]], true],
+    ["editor_kind", labels.kind, "select", kinds, true],
+    ["billing_mode", labels.billingMode, "select", contract.billing_modes, true],
     ["title_az", labels.titleAz, "text", null, false],
     ["quantity", labels.quantity, "number", null, false],
-    ["quantity_unit", labels.quantityUnit, "select", currentDict.quantityUnits, false],
-    ["price_kind", labels.priceKind, "select", contract?.price_kinds || [["exact", labels.exact], ["free", labels.free], ["from", labels.from], ["range", labels.range], ["on_request", labels.onRequest]], true],
+    ["quantity_unit", labels.quantityUnit, "select", contract.quantity_units, false],
+    ["price_kind", labels.priceKind, "select", contract.price_kinds, true],
     ["price", labels.price, "number", null, false],
     ["price_min", labels.priceMin, "number", null, false],
     ["price_max", labels.priceMax, "number", null, false],
     ["currency", labels.currency, "select", [["AZN", "AZN"], ["USD", "USD"], ["EUR", "EUR"], ["RUB", "RUB"]], true],
-    ["billing_interval", labels.interval, "select", currentDict.intervals, false],
+    ["billing_interval", labels.interval, "select", contract.intervals, false],
     ["billing_interval_count", labels.intervalCount, "number", null, false],
     ["billing_cycles", labels.cycles, "number", null, false],
     ["title_ru", labels.titleRu, "text", null, false],
     ["title_en", labels.titleEn, "text", null, false],
-    ["lesson_format", labels.format, "select", contract?.lesson_formats || [["group", labels.group], ["individual", labels.individual], ["open_visit", labels.openVisit]], false],
+    ["lesson_format", labels.format, "select", contract.lesson_formats, false],
     ["sessions_per_week", labels.week, "number", null, false],
     ["sessions_per_month", labels.month, "number", null, false],
     ["is_unlimited", labels.unlimited, "checkbox", null, false],
-    ["validity_interval", labels.validity, "select", currentDict.intervals, false],
+    ["validity_interval", labels.validity, "select", contract.intervals, false],
     ["validity_interval_count", labels.validityCount, "number", null, false],
     ["valid_from", labels.validFrom, "date", null, false], ["valid_until", labels.validUntil, "date", null, false],
-    ["audience_type", labels.audience, "select", currentDict.audiences, false],
+    ["audience_type", labels.audience, "select", contract.audiences, false],
     ["age_from", labels.ageFrom, "number", null, false], ["age_to", labels.ageTo, "number", null, false],
     ["min_people", labels.minPeople, "number", null, false], ["max_people", labels.maxPeople, "number", null, false],
-    ["day_type", labels.dayType, "select", currentDict.dayTypes, false],
+    ["day_type", labels.dayType, "select", contract.day_types, false],
     ["is_required", labels.required, "checkbox", null, false],
-    ["is_trial", ({az:"Sınaq dərsi",en:"Trial",ru:"Пробное"})[langKey] || "Trial", "checkbox", null, false],
+    ["is_trial", copy.special.trial, "checkbox", null, false],
     ["conditions_az", labels.conditionsAz, "text", null, false], ["conditions_ru", labels.conditionsRu, "text", null, false], ["conditions_en", labels.conditionsEn, "text", null, false],
     ["source_url", labels.sourceUrl, "url", null, false],
     ["verified_at", labels.verifiedAt, "datetime-local", null, false],
   ];
-
-  const monthlyLabel = ({az:'Aylıq ödəniş',en:'Monthly payment',ru:'Ежемесячная оплата'})[langKey] || 'Monthly payment';
-  const workflowCopy = ({
-    ru:{product:'За что платят',payment:'Цена и оплата',included:'Что входит и на какой срок',validity:'Использовать в течение',count:'Количество',unit:'Единица срока',validityHelp:'Необязательно. Например, 8 занятий нужно использовать за 1 месяц. Это срок использования, а не частота оплаты.',dates:'Даты предложения · необязательно',datesHelp:'Например, летняя акция с 1 июня по 31 августа. Эти даты не заменяют срок использования купленных посещений.',from:'Предложение действует с',until:'Предложение действует до',once:'Один платёж',recurring:'Оплата каждые',installments:'Количество платежей',unlimited:'Безлимит посещений',useWithin:'Использовать за',paymentHelp:'Один платёж может покрывать месяц или весь курс. Регулярные платежи повторяются через выбранный период.'},
-    az:{product:'Nə üçün ödəniş edilir',payment:'Qiymət və ödəniş',included:'Nələr daxildir və hansı müddətə',validity:'İstifadə müddəti',count:'Miqdar',unit:'Müddət vahidi',validityHelp:'Məcburi deyil. Məsələn, 8 dərsdən 1 ay ərzində istifadə edin. Bu, ödəniş tezliyi deyil, istifadə müddətidir.',dates:'Təklifin tarixləri · məcburi deyil',datesHelp:'Məsələn, 1 iyundan 31 avqusta qədər yay kampaniyası. Bu tarixlər alınmış ziyarətlərin istifadə müddətini əvəz etmir.',from:'Təklifin başlanğıcı',until:'Təklifin sonu',once:'Bir ödəniş',recurring:'Ödəniş hər',installments:'Ödənişlərin sayı',unlimited:'Limitsiz ziyarət',useWithin:'İstifadə müddəti',paymentHelp:'Bir ödəniş bir ayı və ya bütün kursu əhatə edə bilər. Müntəzəm ödənişlər seçilmiş dövrlə təkrarlanır.'},
-    en:{product:'What people pay for',payment:'Price and payment',included:'What is included and for how long',validity:'Use within',count:'Number',unit:'Time unit',validityHelp:'Optional. For example, use 8 lessons within 1 month. This is the usage period, not payment frequency.',dates:'Offer dates · optional',datesHelp:'For example, a summer offer from June 1 to August 31. These dates do not replace the usage period for purchased visits.',from:'Offer starts on',until:'Offer ends on',once:'One payment',recurring:'Pay every',installments:'Number of payments',unlimited:'Unlimited visits',useWithin:'Use within',paymentHelp:'One payment can cover a month or a whole course. Recurring payments repeat at the selected interval.'}
-  })[langKey] || null;
-  currentDict.kinds.splice(currentDict.kinds.findIndex(item => item[0] === 'membership'), 0, ['monthly', monthlyLabel]);
 
   function prepareView(plan) {
     const kind = plan.editor_kind || (plan.payment_type === 'package' ||
@@ -311,8 +162,8 @@
 
   function addField(target, row, plan, key, label, type, options, required) {
     if (workflowCopy) label = ({is_unlimited:workflowCopy.unlimited,validity_interval:workflowCopy.unit,validity_interval_count:workflowCopy.count,valid_from:workflowCopy.from,valid_until:workflowCopy.until})[key] || label;
-    if (['price','price_min','price_max'].includes(key)) label = ({az:{price:'Məbləğ',price_min:'Minimum məbləğ',price_max:'Maksimum məbləğ'},en:{price:'Amount',price_min:'Minimum amount',price_max:'Maximum amount'},ru:{price:'Стоимость',price_min:'Стоимость от',price_max:'Стоимость до'}})[langKey]?.[key] || label;
-    if (key === 'quantity' && ['monthly','package'].includes(plan.editor_kind) && (!plan.quantity_unit || plan.quantity_unit === 'lesson')) label = ({az:'Dərs sayı',en:'Lessons included',ru:'Занятий включено'})[langKey] || label;
+    label = copy.amounts[key] || label;
+    if (key === 'quantity' && ['monthly','package'].includes(plan.editor_kind) && (!plan.quantity_unit || plan.quantity_unit === 'lesson')) label = copy.special.included;
     const wrapper = document.createElement(key === "price_kind" ? "div" : "label");
     wrapper.className = "owner-tariff-field owner-tariff-field--" + key;
     if (key === 'currency') {
@@ -349,7 +200,7 @@
       wrapper.classList.add("owner-tariff-field--hidden");
     }
 
-    const labelHtml = required ? label + ' <span style="display: inline; color: #ef4444; font-weight: bold;">*</span>' : label;
+    const labelHtml = required ? escapeText(label) + ' <span style="display: inline; color: #ef4444; font-weight: bold;">*</span>' : escapeText(label);
     const visuallyRequired = Boolean(visible && (required || ['price','price_min','price_max'].includes(key) ||
       (billingMode === 'recurring' && ['billing_interval','billing_interval_count'].includes(key)) ||
       (billingMode === 'installment' && key === 'billing_cycles') ||
@@ -361,7 +212,7 @@
     let field;
     if (type === "select") {
       field = document.createElement("select");
-      field.innerHTML = '<option value="">' + labels.choose + '</option>' + options.map((item) => '<option value="' + item[0] + '">' + item[1] + '</option>').join("");
+      field.innerHTML = '<option value="">' + escapeText(labels.choose) + '</option>' + options.map((item) => '<option value="' + escapeText(item[0]) + '">' + escapeText(item[1]) + '</option>').join("");
     } else {
       field = document.createElement("input");
       field.type = type;
@@ -375,9 +226,9 @@
         sessions_per_month: labels.egSessionsMonth,
         package_sessions: labels.egPackageSessions,
         price: labels.egPrice,
-        title_az: "məsələn, Aylıq abunə (12 dərs)",
-        title_ru: "например, Абонемент на месяц (12 занятий)",
-        title_en: "e.g., Monthly subscription (12 sessions)",
+        title_az: copy.titleExamples.az,
+        title_ru: copy.titleExamples.ru,
+        title_en: copy.titleExamples.en,
       };
       if (placeholders[key]) {
         field.placeholder = placeholders[key];
@@ -396,17 +247,16 @@
       field.value = value;
     }
     field.dataset.tariffKey = key;
-    const fieldHints={ru:{editor_kind:'За урок — одно занятие. Пакет — несколько занятий, например 8. Абонемент — оплата за неделю или месяц.',quantity:'Сколько входит в эту цену: например 8 занятий или 2 часа.',billing_mode:'Разово — один платёж; регулярно — каждую неделю или месяц; рассрочка — несколько платежей за весь курс.',billing_interval:'Как часто повторяется оплата: например раз в неделю или месяц.',billing_interval_count:'Например, 1 — каждый период, 2 — раз в два периода.',validity_interval:'За какое время нужно использовать купленные посещения.',validity_interval_count:'Например, 2 месяца с даты покупки.',source_url:'Необязательно: публичная страница с подтверждением цены.',is_unlimited:'Количество посещений не ограничено в пределах срока действия.'},az:{editor_kind:'Dərs — bir məşğələ. Paket — məsələn 8 məşğələ. Abunə — həftəlik və ya aylıq ödəniş.',quantity:'Bu qiymətə daxil olan miqdar: məsələn 8 məşğələ və ya 2 saat.',billing_mode:'Birdəfəlik — bir ödəniş; müntəzəm — həftəlik və ya aylıq; hissəli — bütün kurs üçün bir neçə ödəniş.',billing_interval:'Ödəniş nə vaxt təkrarlanır: həftə və ya ay.',billing_interval_count:'1 — hər dövr, 2 — iki dövrdən bir.',validity_interval:'Alınmış ziyarətlərdən istifadə müddəti.',validity_interval_count:'Məsələn, alışdan sonra 2 ay.',source_url:'Məcburi deyil: qiyməti təsdiqləyən açıq səhifə.',is_unlimited:'Etibarlılıq müddətində ziyarət sayı məhdud deyil.'},en:{editor_kind:'Lesson means one session. A package can contain 8 lessons. Membership supports weekly or monthly payments.',quantity:'What this price includes: for example 8 lessons or 2 hours.',billing_mode:'One-time: a single payment. Recurring: weekly or monthly. Installments: several payments for the whole course.',billing_interval:'How often the payment repeats, such as weekly or monthly.',billing_interval_count:'1 means every period; 2 means every two periods.',validity_interval:'How long purchased visits can be used.',validity_interval_count:'For example, 2 months from purchase.',source_url:'Optional: a public page confirming the price.',is_unlimited:'Unlimited visits during the validity period.'}};
-    const hint=(fieldHints[document.documentElement.lang?.split('-')[0]]||fieldHints.az)[key];
+    const hint = copy.hints[key];
     if(hint){const help=document.createElement('small');help.className='owner-tariff-field-help';help.id=`tariff-help-${indexForHint++}`;help.textContent=hint;field.setAttribute('aria-describedby',help.id);wrapper.append(help);}
     const commit = () => {
       const next = type === 'checkbox' ? field.checked : field.value;
       const previous = plan[key];
       if (next === previous) return;
-      if (key === 'is_unlimited' && next && plan.quantity && !window.confirm(({az:'Dərs sayını limitsizlə əvəz et?',en:'Replace the included quantity with unlimited?',ru:'Заменить количество занятий безлимитом?'})[langKey])) { field.checked = previous === true; return; }
+      if (key === 'is_unlimited' && next && plan.quantity && !window.confirm(copy.messages.confirmUnlimited)) { field.checked = previous === true; return; }
       if (['price_kind','billing_mode','editor_kind'].includes(key) && previous &&
           (plan.id || plan.price || plan.price_min || plan.price_max || plan.quantity || plan.billing_interval)) {
-        const warning = ({az:'Növün dəyişməsi bəzi məbləğ və dövrləri silə bilər. Davam edilsin?',en:'Changing the type may clear amounts or periods. Continue?',ru:'Смена типа может очистить суммы или периоды. Продолжить?'})[langKey];
+        const warning = copy.messages.confirmMode;
         if (!window.confirm(warning)) { field.value = previous; return; }
       }
       plan[key] = next;
@@ -469,11 +319,11 @@
         hint.hidden = field.value !== noticeKind;
         if (noticeKind === "free") {
           hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>' +
-            (langKey === "az" ? "Bu tarif üzrə xidmət pulsuzdur (0 ₼)" : langKey === "en" ? "This service is free of charge (0 ₼)" : "Этот тариф предоставляется бесплатно (0 ₼)") +
+            escapeText(copy.messages.noticeFree) +
             '</span>';
         } else {
           hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.8" fill="currentColor"/></svg><span>' +
-            (langKey === "az" ? "Qiymət fərdi sorğu əsasında razılaşdırılır" : langKey === "en" ? "Price is agreed upon customer request" : "Цена согласуется по запросу клиента") +
+            escapeText(copy.messages.noticeRequest) +
             '</span>';
         }
         wrapper.append(hint);
@@ -522,7 +372,7 @@
   }
 
   function tariffSummary(plan, index) {
-    const kindLabels = Object.fromEntries(currentDict.kinds);
+    const kindLabels = Object.fromEntries(kinds);
     const currency = !plan.currency || plan.currency === 'AZN' ? '₼' : plan.currency;
     let price = interfaceCopy.noPrice;
     if (plan.price_kind === "free") price = labels.free;
@@ -531,10 +381,14 @@
     else if (plan.price_kind === "from" && plan.price_min) price = labels.from + " " + plan.price_min + " " + currency;
     else if (plan.price) price = plan.price + " " + currency;
     const period = (count, unit) => {
-      const number=Number(count), ru={day:['день','дня','дней'],week:['неделя','недели','недель'],month:['месяц','месяца','месяцев'],year:['год','года','лет']};
-      let word=Object.fromEntries(currentDict.intervals)[unit] || '?';
-      if (langKey === 'ru' && ru[unit] && number) { const tail=number%100;word=ru[unit][tail>=11&&tail<=14?2:number%10===1?0:number%10>=2&&number%10<=4?1:2]; }
-      else if(langKey==='en' && ['day','week','month','year'].includes(unit))word=unit+(number===1?'':'s');
+      const number = Number(count);
+      let word = Object.fromEntries(contract.intervals)[unit] || '?';
+      const forms = copy.periodForms[unit];
+      if (forms && (langKey === 'en' || number)) {
+        const tail = number % 100;
+        const form = tail >= 11 && tail <= 14 ? 2 : number % 10 === 1 ? 0 : number % 10 >= 2 && number % 10 <= 4 ? 1 : 2;
+        word = forms[langKey === 'en' ? (number === 1 ? 0 : 2) : form];
+      }
       return `${count || '?'} ${word}`;
     };
     const payment = plan.price_kind === 'free' ? '' : plan.billing_mode === 'recurring'
@@ -545,7 +399,7 @@
       title: plan.title_az || plan.title_ru || kindLabels[plan.editor_kind] || (interfaceCopy.tariff + " " + (index + 1)),
       meta: [kindLabels[plan.editor_kind] || interfaceCopy.chooseType, price,
         payment,
-        plan.quantity ? `${plan.quantity} ${Object.fromEntries(currentDict.quantityUnits)[plan.quantity_unit] || '?'}` : '',
+        plan.quantity ? `${plan.quantity} ${Object.fromEntries(contract.quantity_units)[plan.quantity_unit] || '?'}` : '',
         plan.is_unlimited ? workflowCopy?.unlimited || labels.unlimited : '',
         plan.validity_interval ? `${workflowCopy?.useWithin || labels.validity}: ${period(plan.validity_interval_count,plan.validity_interval)}` : '',
         plan.valid_from ? `${workflowCopy?.from || labels.validFrom}: ${plan.valid_from}` : '',
@@ -561,17 +415,17 @@
     const warning = row.querySelector('[data-tariff-currency-warning]');
     if (warning) {
       warning.hidden = currency === 'AZN' || ['free', 'on_request'].includes(plan.price_kind);
-      warning.textContent = ({ru:`Цена сохранена в ${currency}. В бюджетном фильтре AZN этот тариф не участвует. Автоматической конвертации нет; добавьте отдельный тариф AZN только при подтверждённой цене.`, az:`Qiymət ${currency} ilə saxlanılır. Bu tarif AZN büdcə filtrinə daxil deyil. Avtomatik konvertasiya yoxdur; yalnız təsdiqlənmiş qiymət üçün ayrıca AZN tarifi əlavə edin.`,en:`This price is stored in ${currency} and is excluded from the AZN budget filter. There is no automatic conversion; add a separate AZN plan only for a confirmed price.`})[langKey];
+      warning.textContent = copy.messages.currency.replace('{currency}', () => currency);
     }
     const missing = ['title', 'conditions'].flatMap(prefix => {
       const languages = ['az','ru','en'];
       if (!languages.some(language => String(plan[prefix+'_'+language] || '').trim())) return [];
       const absent = languages.filter(language => !String(plan[prefix+'_'+language] || '').trim());
-      const label = prefix === 'title' ? ({ru:'название',az:'ad',en:'title'})[langKey] : ({ru:'условия',az:'şərtlər',en:'conditions'})[langKey];
+      const label = prefix === 'title' ? copy.messages.title : copy.messages.conditions;
       return absent.length ? [label+': '+absent.map(language=>language.toUpperCase()).join(', ')] : [];
     });
     const translations = row.querySelector('[data-tariff-translation-warning]');
-    if (translations) { translations.hidden = !missing.length; translations.textContent = ({ru:'Не заполнены переводы — ',az:'Tərcümələr çatışmır — ',en:'Missing translations — '})[langKey]+missing.join('; '); }
+    if (translations) { translations.hidden = !missing.length; translations.textContent = copy.messages.missing+missing.join('; '); }
   }
 
   function updateCardSummary(row, plan, index) {
@@ -638,7 +492,7 @@
       const advanced = document.createElement("details");
       advanced.className = "owner-tariff-advanced";
       advanced.open = plan._advanced_open === true;
-      advanced.innerHTML = '<summary><span>' + icons.sliders + ' ' + interfaceCopy.advanced + '</span><small>' + interfaceCopy.advancedHint + '</small></summary>';
+      advanced.innerHTML = '<summary><span>' + icons.sliders + ' ' + escapeText(interfaceCopy.advanced) + '</span><small>' + escapeText(interfaceCopy.advancedHint) + '</small></summary>';
       advanced.addEventListener("toggle", () => { plan._advanced_open = advanced.open; });
       const advancedGrid = document.createElement("div");
       advancedGrid.className = "owner-tariff-grid owner-tariff-grid--advanced";
@@ -667,7 +521,7 @@
           const toggleBtn = document.createElement("button");
           toggleBtn.type = "button";
           toggleBtn.className = "km-btn-link";
-          toggleBtn.innerHTML = icons.language + " + " + labels.addTranslation;
+          toggleBtn.innerHTML = icons.language + " + " + escapeText(labels.addTranslation);
           toggleBtn.addEventListener("click", () => {
             plan._show_translations = true;
             row.querySelectorAll('.owner-tariff-field--title_ru,.owner-tariff-field--title_en').forEach(node=>node.classList.remove('owner-tariff-field--hidden'));
@@ -691,7 +545,7 @@
 
       const active = document.createElement("label");
       active.className = "owner-tariff-active";
-      active.innerHTML = '<input type="checkbox"> <span>' + labels.active + '</span>';
+      active.innerHTML = '<input type="checkbox"> <span>' + escapeText(labels.active) + '</span>';
       const checkbox = active.querySelector("input");
       checkbox.checked = plan.is_active !== false;
       checkbox.addEventListener("change", () => { plan.is_active = checkbox.checked; sync(); });
@@ -718,7 +572,7 @@
       remove.setAttribute("aria-label", labels.remove);
       remove.innerHTML = icons.trash;
       remove.addEventListener('click', () => {
-        const warning = ({az:'Bu tarifi silmək?',en:'Remove this plan?',ru:'Удалить этот тариф?'})[langKey];
+        const warning = copy.messages.confirmRemove;
         if (!window.confirm(warning)) return;
         plans.splice(index,1); render(); sync();
       });
@@ -778,22 +632,14 @@
     return [...new Set(active.map((plan, index) => tariffSummary(plan, index).price))].join('; ') || '—';
   };
   const policyButtons = editor.querySelectorAll('[data-price-policy]');
-  const policyCopy = {
-    ru:{heading:'Тарифы места',paid:'Платные услуги',add:'Добавить тариф',addPaid:'Добавить платную услугу',paidHint:'Вход бесплатный. Добавьте цены только на платные услуги: например аттракцион, прокат или занятие. У каждой услуги — свои цена, период оплаты и условия.'},
-    az:{heading:'Məkanın tarifləri',paid:'Ödənişli xidmətlər',add:'Tarif əlavə et',addPaid:'Ödənişli xidmət əlavə et',paidHint:'Giriş pulsuzdur. Yalnız ödənişli xidmətlərin qiymətlərini əlavə edin: məsələn attraksion, icarə və ya məşğələ. Hər xidmətin öz qiyməti, ödəniş dövrü və şərtləri var.'},
-    en:{heading:'Place pricing plans',paid:'Paid services',add:'Add a plan',addPaid:'Add a paid service',paidHint:'Entry is free. Add prices only for paid services, such as a ride, rental or lesson. Each service has its own price, billing period and conditions.'},
-  }[langKey];
+  const policyCopy = copy.policy;
   const heading=editor.querySelector('[data-tariff-heading]'),description=editor.querySelector('[data-tariff-description]'),defaultDescription=description?.textContent||'';
-  const eventCopy={
-    ru:{title:'Цена зависит от мероприятия',description:'У места нет постоянного тарифа. Стоимость указывается отдельно для каждого мероприятия.',badgeNote:'Необязательно: свой текст о стоимости мероприятий',badgeHint:'Оставьте поля пустыми — посетители увидят «Цена зависит от мероприятия». Свой текст нужен только для дополнительного пояснения; стоимость каждого мероприятия укажите в его карточке.',automatic:'Автоматически по режиму цены',preserved:'Ранее добавленные тарифы сохранены. Их можно снова показать, выбрав режим «Есть тарифы».'},
-    az:{title:'Qiymət tədbirdən asılıdır',description:'Məkanın daimi tarifi yoxdur. Qiymət hər tədbir üçün ayrıca göstərilir.',badgeNote:'Məcburi deyil: tədbirlərin qiyməti haqqında öz mətniniz',badgeHint:'Sahələri boş saxlayın — ziyarətçilər «Qiymət tədbirdən asılıdır» görəcəklər. Öz mətniniz yalnız əlavə izah üçündür; hər tədbirin qiymətini onun səhifəsində göstərin.',automatic:'Qiymət rejiminə uyğun avtomatik',preserved:'Əvvəlki tariflər saxlanılıb. Onları yenidən göstərmək üçün «Tariflər var» rejimini seçin.'},
-    en:{title:'Price depends on the event',description:'This place has no permanent pricing plan. The price is specified separately for each event.',badgeNote:'Optional: your own text about event prices',badgeHint:'Leave these fields blank to show “Price depends on the event”. Use custom text only for an additional explanation; enter each event’s price on its own page.',automatic:'Automatic for this pricing mode',preserved:'Previously added plans are preserved. Choose the pricing plans mode to show them again.'}
-  }[langKey];
+  const eventCopy = copy.events;
   const badgeNote=editor.querySelector('[data-price-badge-note]'),badgeHint=editor.querySelector('[data-price-badge-hint]'),automaticBadge=editor.querySelector('[data-badge-preset]');
   const defaultBadgeNote=badgeNote?.textContent||'',defaultAutomaticBadge=automaticBadge?.textContent||'';
   const badgeInputs=['az','ru','en'].map(code=>({code,input:ownerForm?.querySelector(`[name="custom_price_badge_${code}"]`)})).filter(row=>row.input);
   badgeInputs.forEach(row=>row.placeholder=row.input.getAttribute('placeholder'));
-  const eventPlaceholders={az:'Məsələn: Qiyməti tədbirin səhifəsində yoxlayın',ru:'Например: Стоимость уточняйте в карточке мероприятия',en:'For example: See the event page for its price'};
+  const eventPlaceholders = copy.eventExamples;
   let addLabel=add.querySelector('[data-tariff-add-label]');
   if(!addLabel){addLabel=document.createElement('span');addLabel.dataset.tariffAddLabel='';[...add.childNodes].filter(node=>node.nodeType===3).forEach(node=>node.remove());add.append(addLabel);}
   function updatePolicy() {
@@ -816,10 +662,10 @@
     if(badgeHint){badgeHint.hidden=mode!=='events';badgeHint.textContent=eventCopy.badgeHint;}
     if(automaticBadge)automaticBadge.textContent=mode==='events'?eventCopy.automatic:defaultAutomaticBadge;
     badgeInputs.forEach(row=>{if(mode==='events')row.input.setAttribute('placeholder',eventPlaceholders[row.code]);else if(row.placeholder===null)row.input.removeAttribute('placeholder');else row.input.setAttribute('placeholder',row.placeholder);});
-    presetButtons.forEach(button=>button.hidden=mode==='events'&&!button.hasAttribute('data-badge-preset')&&!['Цена зависит от мероприятия','Цена уточняется'].includes(button.dataset.badgePresetRu));
+    presetButtons.forEach(button=>button.hidden=mode==='events'&&!button.hasAttribute('data-badge-preset')&&!button.hasAttribute('data-badge-for-events'));
     editor.querySelectorAll('[data-tariff-empty]').forEach(el => el.hidden = noTariffs || plans.length > 0);
     const hint = editor.querySelector('[data-price-policy-hint]');
-    if (hint) {hint.textContent = mode==='free' && plans.length ? ({az:'Saxlanmış tariflər silinmir.',en:'Saved plans are preserved.',ru:'Сохранённые тарифы не удаляются.'})[langKey] : '';hint.hidden=!hint.textContent;}
+    if (hint) {hint.textContent = mode==='free' && plans.length ? copy.messages.freePreserved : '';hint.hidden=!hint.textContent;}
   }
   policyButtons.forEach(button => button.addEventListener('click',()=>{
     if (!modeInput) return;

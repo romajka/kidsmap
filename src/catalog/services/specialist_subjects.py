@@ -3,22 +3,22 @@
 Subjects retain their existing specialization codes and M2M storage, including
 legacy profiles with only a precise subject and no generic tutor selection.
 """
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override, pgettext, pgettext_lazy
 
 
 SUBJECTS = {
-    'english_teacher': ('Английский язык', 'İngilis dili', 'English', 'translate'),
-    'math_tutor': ('Математика', 'Riyaziyyat', 'Mathematics', 'calculate'),
-    'azerbaijani_teacher': ('Азербайджанский язык', 'Azərbaycan dili', 'Azerbaijani', 'translate'),
-    'russian_teacher': ('Русский язык', 'Rus dili', 'Russian', 'translate'),
-    'physics_tutor': ('Физика', 'Fizika', 'Physics', 'science'),
-    'chemistry_tutor': ('Химия', 'Kimya', 'Chemistry', 'experiment'),
-    'biology_tutor': ('Биология', 'Biologiya', 'Biology', 'eco'),
-    'history_tutor': ('История', 'Tarix', 'History', 'history_edu'),
-    'geography_tutor': ('География', 'Coğrafiya', 'Geography', 'public'),
-    'informatics_tutor': ('Информатика', 'İnformatika', 'Computer science', 'computer'),
-    'french_teacher': ('Французский язык', 'Fransız dili', 'French', 'translate'),
-    'german_teacher': ('Немецкий язык', 'Alman dili', 'German', 'translate'),
+    'english_teacher': (pgettext_lazy("Specialist teaching subject", "Английский язык"), 'translate'),
+    'math_tutor': (pgettext_lazy("Specialist teaching subject", "Математика"), 'calculate'),
+    'azerbaijani_teacher': (pgettext_lazy("Specialist teaching subject", "Азербайджанский язык"), 'translate'),
+    'russian_teacher': (pgettext_lazy("Specialist teaching subject", "Русский язык"), 'translate'),
+    'physics_tutor': (pgettext_lazy("Specialist teaching subject", "Физика"), 'science'),
+    'chemistry_tutor': (pgettext_lazy("Specialist teaching subject", "Химия"), 'experiment'),
+    'biology_tutor': (pgettext_lazy("Specialist teaching subject", "Биология"), 'eco'),
+    'history_tutor': (pgettext_lazy("Specialist teaching subject", "История"), 'history_edu'),
+    'geography_tutor': (pgettext_lazy("Specialist teaching subject", "География"), 'public'),
+    'informatics_tutor': (pgettext_lazy("Specialist teaching subject", "Информатика"), 'computer'),
+    'french_teacher': (pgettext_lazy("Specialist teaching subject", "Французский язык"), 'translate'),
+    'german_teacher': (pgettext_lazy("Specialist teaching subject", "Немецкий язык"), 'translate'),
 }
 REQUIRES_SUBJECT = frozenset({'tutor', 'exam_prep_tutor'})
 TUTOR_CODES = REQUIRES_SUBJECT | SUBJECTS.keys() | {'primary_teacher'}
@@ -26,8 +26,18 @@ TUTOR_CODES = REQUIRES_SUBJECT | SUBJECTS.keys() | {'primary_teacher'}
 
 def subject_item(code, language=None):
     language = (language or get_language() or 'az').split('-')[0]
-    item = SUBJECTS[code]
-    return {'value': code, 'label': item[{'ru': 0, 'az': 1, 'en': 2}.get(language, 1)], 'icon': item[3]}
+    label, icon = SUBJECTS[code]
+    with override(language if language in ('az', 'ru', 'en') else 'az'):
+        return {'value': code, 'label': str(label), 'icon': icon}
+
+
+def matching_subject_codes(query):
+    term = query.casefold()
+    matches = set()
+    for language in ('az', 'ru', 'en'):
+        with override(language):
+            matches.update(code for code, (label, _) in SUBJECTS.items() if term in str(label).casefold())
+    return [code for code in SUBJECTS if code in matches]
 
 
 def subject_required(specializations):
@@ -37,11 +47,11 @@ def subject_required(specializations):
 
 def subject_error():
     language = (get_language() or 'az').split('-')[0]
-    return {
-        'ru': 'Выберите хотя бы один предмет для репетитора или подготовки к экзаменам.',
-        'az': 'Repetitor və ya imtahana hazırlıq üçün ən azı bir fənn seçin.',
-        'en': 'Choose at least one subject for tutoring or exam preparation.',
-    }.get(language, 'Choose at least one subject for tutoring or exam preparation.')
+    with override(language if language in ('az', 'ru', 'en') else 'en'):
+        return pgettext(
+            "Specialist subject validation",
+            "Выберите хотя бы один предмет для репетитора или подготовки к экзаменам.",
+        )
 
 
 def profile_subjects(specialist, language=None):

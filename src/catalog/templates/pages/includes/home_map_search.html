@@ -14,10 +14,10 @@
       {% endfor %}
     </select>
 
-    <div class="km-location-tree" data-tree-select="district">
+    <div class="km-location-tree" data-tree-select="district" data-tree-select-parent>
       <button type="button" class="km-tree-trigger" id="district-tree-trigger" aria-haspopup="tree"
         aria-expanded="false" aria-controls="district-tree-dropdown"
-        aria-label="{% if request.LANGUAGE_CODE == 'az' %}Region və ya rayon seç{% elif request.LANGUAGE_CODE == 'en' %}Choose region or district{% else %}Выбрать регион или район{% endif %}">
+        aria-label="{% translate "Выбрать регион или район" context "Home page" %}">
         <span class="km-tree-trigger-icon" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -29,16 +29,16 @@
         </span>
       </button>
       <div id="district-tree-dropdown" class="km-tree-dropdown" role="tree" tabindex="-1"
-        data-all-baku-label="{% trans 'Все районы Баку' %}" data-default-label="{% trans 'Регион / район' %}"
+        data-all-baku-label="{% trans 'Все районы Баку' %}"
         data-toggle-label="{% trans 'Переключить раздел' %}" hidden></div>
     </div>
 
     <div class="km-age-select" data-age-select
-      data-all-label="{% if request.LANGUAGE_CODE == 'az' %}Bütün yaşlar{% elif request.LANGUAGE_CODE == 'en' %}All ages{% else %}Все возрасты{% endif %}"
-      data-unit="{% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}">
+      data-all-label="{% translate "Все возрасты" context "Home page" %}"
+      data-unit="{% translate "лет" context "Home page" %}">
       <button type="button" class="km-age-trigger" id="age-dropdown-trigger" aria-haspopup="listbox"
         aria-expanded="false" aria-controls="age-dropdown-menu"
-        aria-label="{% if request.LANGUAGE_CODE == 'az' %}Uşağın yaşını seç{% elif request.LANGUAGE_CODE == 'en' %}Choose child's age{% else %}Выбрать возраст ребенка{% endif %}">
+        aria-label="{% translate "Выбрать возраст ребенка" context "Home page" %}">
         <span class="km-age-trigger-icon" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9"></circle>
@@ -47,20 +47,20 @@
           </svg>
         </span>
         <span class="km-age-trigger-text" data-age-trigger-text>
-          <span class="km-age-label-prefix">{% if request.LANGUAGE_CODE == 'az' %}Yaş:{% elif request.LANGUAGE_CODE == 'en' %}Age:{% else %}Возраст:{% endif %}</span>
+          <span class="km-age-label-prefix">{% translate "Возраст:" context "Home page" %}</span>
           <strong class="km-age-value-text" data-age-value-text>
             {% if home_age_from and home_age_to %}
               {% if home_age_from == home_age_to %}
-                {{ home_age_from }} {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}
+                {{ home_age_from }} {% translate "лет" context "Home page" %}
               {% else %}
-                {{ home_age_from }}–{{ home_age_to }} {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}
+                {{ home_age_from }}–{{ home_age_to }} {% translate "лет" context "Home page" %}
               {% endif %}
             {% elif home_age_from %}
-              {{ home_age_from }}+ {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}
+              {{ home_age_from }}+ {% translate "лет" context "Home page" %}
             {% elif home_age_to %}
-              {{ home_age_to }} {% if request.LANGUAGE_CODE == 'az' %}yaşa qədər{% elif request.LANGUAGE_CODE == 'en' %}yrs max{% else %}лет макс.{% endif %}
+              {{ home_age_to }} {% translate "лет макс." context "Home page" %}
             {% else %}
-              {% if request.LANGUAGE_CODE == 'az' %}Bütün yaşlar{% elif request.LANGUAGE_CODE == 'en' %}All ages{% else %}Все возрасты{% endif %}
+              {% translate "Все возрасты" context "Home page" %}
             {% endif %}
           </strong>
         </span>
@@ -69,56 +69,56 @@
       <div class="km-age-dropdown" id="age-dropdown-menu" role="listbox" hidden>
         <div class="km-age-dropdown-header">
           <span class="km-age-dropdown-title">
-            {% if request.LANGUAGE_CODE == 'az' %}Uşağın yaşı{% elif request.LANGUAGE_CODE == 'en' %}Child's age{% else %}Возраст ребенка{% endif %}
+            {% translate "Возраст ребенка" context "Home page" %}
           </span>
         </div>
         <div class="km-age-preset-list">
           <button type="button" class="km-age-preset-item{% if not home_age_from and not home_age_to %} is-active{% endif %}" data-from="" data-to="" role="option">
             <span class="km-age-preset-dot" aria-hidden="true"></span>
-            <span class="km-age-preset-name">{% if request.LANGUAGE_CODE == 'az' %}Bütün yaşlar{% elif request.LANGUAGE_CODE == 'en' %}All ages{% else %}Все возрасты{% endif %}</span>
+            <span class="km-age-preset-name">{% translate "Все возрасты" context "Home page" %}</span>
           </button>
           <button type="button" class="km-age-preset-item{% if home_age_from == '0' and home_age_to == '3' %} is-active{% endif %}" data-from="0" data-to="3" role="option">
             <span class="km-age-preset-dot" aria-hidden="true"></span>
-            <span class="km-age-preset-name">0 – 3 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}года{% endif %}</span>
-            <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Körpələr{% elif request.LANGUAGE_CODE == 'en' %}Toddlers{% else %}Малыши{% endif %}</span>
+            <span class="km-age-preset-name">0 – 3 {% translate "года" context "Home page" %}</span>
+            <span class="km-age-preset-hint">{% translate "Малыши" context "Home page" %}</span>
           </button>
           <button type="button" class="km-age-preset-item{% if home_age_from == '4' and home_age_to == '6' %} is-active{% endif %}" data-from="4" data-to="6" role="option">
             <span class="km-age-preset-dot" aria-hidden="true"></span>
-            <span class="km-age-preset-name">4 – 6 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
-            <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Məktəbəqədər{% elif request.LANGUAGE_CODE == 'en' %}Preschool{% else %}Дошкольники{% endif %}</span>
+            <span class="km-age-preset-name">4 – 6 {% translate "лет" context "Home page" %}</span>
+            <span class="km-age-preset-hint">{% translate "Дошкольники" context "Home page" %}</span>
           </button>
           <button type="button" class="km-age-preset-item{% if home_age_from == '7' and home_age_to == '10' %} is-active{% endif %}" data-from="7" data-to="10" role="option">
             <span class="km-age-preset-dot" aria-hidden="true"></span>
-            <span class="km-age-preset-name">7 – 10 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
-            <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Məktəblilər{% elif request.LANGUAGE_CODE == 'en' %}School age{% else %}Младшие классы{% endif %}</span>
+            <span class="km-age-preset-name">7 – 10 {% translate "лет" context "Home page" %}</span>
+            <span class="km-age-preset-hint">{% translate "Младшие классы" context "Home page" %}</span>
           </button>
           <button type="button" class="km-age-preset-item{% if home_age_from == '11' and home_age_to == '14' %} is-active{% endif %}" data-from="11" data-to="14" role="option">
             <span class="km-age-preset-dot" aria-hidden="true"></span>
-            <span class="km-age-preset-name">11 – 14 {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
-            <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Yeniyetmələr{% elif request.LANGUAGE_CODE == 'en' %}Teens{% else %}Подростки{% endif %}</span>
+            <span class="km-age-preset-name">11 – 14 {% translate "лет" context "Home page" %}</span>
+            <span class="km-age-preset-hint">{% translate "Подростки" context "Home page" %}</span>
           </button>
           <button type="button" class="km-age-preset-item{% if home_age_from == '15' and home_age_to == '18' %} is-active{% endif %}" data-from="15" data-to="18" role="option">
             <span class="km-age-preset-dot" aria-hidden="true"></span>
-            <span class="km-age-preset-name">15+ {% if request.LANGUAGE_CODE == 'az' %}yaş{% elif request.LANGUAGE_CODE == 'en' %}yrs{% else %}лет{% endif %}</span>
-            <span class="km-age-preset-hint">{% if request.LANGUAGE_CODE == 'az' %}Böyük məktəblilər{% elif request.LANGUAGE_CODE == 'en' %}Youth{% else %}Старшеклассники{% endif %}</span>
+            <span class="km-age-preset-name">15+ {% translate "лет" context "Home page" %}</span>
+            <span class="km-age-preset-hint">{% translate "Старшеклассники" context "Home page" %}</span>
           </button>
         </div>
         <div class="km-age-custom-section">
           <div class="km-age-custom-title">
-            {% if request.LANGUAGE_CODE == 'az' %}Dəqiq aralıq (il):{% elif request.LANGUAGE_CODE == 'en' %}Exact range (years):{% else %}Или точный возраст (лет):{% endif %}
+            {% translate "Или точный возраст (лет):" context "Home page" %}
           </div>
           <div class="km-age-custom-row">
             <label class="km-age-field" for="home-age-from">
-              <span>{% if request.LANGUAGE_CODE == 'az' %}dan{% elif request.LANGUAGE_CODE == 'en' %}from{% else %}от{% endif %}</span>
-              <input id="home-age-from" name="age_from" type="number" inputmode="numeric" min="0" max="18" step="1" placeholder="0" value="{{ home_age_from }}" data-home-age-bound aria-label="{% if request.LANGUAGE_CODE == 'ru' %}Возраст от, лет{% elif request.LANGUAGE_CODE == 'en' %}Minimum age, years{% else %}Minimum yaş{% endif %}" />
+              <span>{% translate "от" context "Home page" %}</span>
+              <input id="home-age-from" name="age_from" type="number" inputmode="numeric" min="0" max="18" step="1" placeholder="0" value="{{ home_age_from }}" data-home-age-bound aria-label="{% translate "Возраст от, лет" context "Home page" %}" />
             </label>
             <span class="km-age-sep" aria-hidden="true">—</span>
             <label class="km-age-field" for="home-age-to">
-              <span>{% if request.LANGUAGE_CODE == 'az' %}dək{% elif request.LANGUAGE_CODE == 'en' %}to{% else %}до{% endif %}</span>
-              <input id="home-age-to" name="age_to" type="number" inputmode="numeric" min="0" max="18" step="1" placeholder="18" value="{{ home_age_to }}" data-home-age-bound aria-label="{% if request.LANGUAGE_CODE == 'ru' %}Возраст до, лет{% elif request.LANGUAGE_CODE == 'en' %}Maximum age, years{% else %}Maksimum yaş{% endif %}" />
+              <span>{% translate "до" context "Home page" %}</span>
+              <input id="home-age-to" name="age_to" type="number" inputmode="numeric" min="0" max="18" step="1" placeholder="18" value="{{ home_age_to }}" data-home-age-bound aria-label="{% translate "Возраст до, лет" context "Home page" %}" />
             </label>
             <button type="button" class="km-age-apply-btn" data-age-apply-btn>
-              {% if request.LANGUAGE_CODE == 'az' %}Tətbiq et{% elif request.LANGUAGE_CODE == 'en' %}Apply{% else %}ОК{% endif %}
+              {% translate "ОК" context "Home page" %}
             </button>
           </div>
         </div>
@@ -126,42 +126,42 @@
     </div>
 
     <button type="button" class="home-search-reset-btn" data-home-search-reset
-      aria-label="{% if request.LANGUAGE_CODE == 'az' %}Filtrləri sıfırla{% elif request.LANGUAGE_CODE == 'en' %}Reset filters{% else %}Сбросить фильтры{% endif %}"
-      title="{% if request.LANGUAGE_CODE == 'az' %}Filtrləri sıfırla{% elif request.LANGUAGE_CODE == 'en' %}Reset filters{% else %}Сбросить фильтры{% endif %}">
+      aria-label="{% translate "Сбросить фильтры" context "Home page" %}"
+      title="{% translate "Сбросить фильтры" context "Home page" %}">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
         <path d="M3 3v5h5"></path>
       </svg>
-      <span>{% if request.LANGUAGE_CODE == 'az' %}Sıfırla{% elif request.LANGUAGE_CODE == 'en' %}Reset{% else %}Сбросить{% endif %}</span>
+      <span>{% translate "Сбросить" context "Home page" %}</span>
     </button>
     <details class="home-map-popular">
       <summary>{% trans "Популярные запросы" %}</summary>
       <div class="home-search-popular-row">
         <div class="home-search-popular-chips">
           <a class="home-search-popular-chip" href="{% url 'place_list' %}" data-popular-action="reset" title="{% trans "Кружки в Азербайджане для детей" %}">
-            <span>{% if request.LANGUAGE_CODE == 'az' %}Bütün dərnəklər{% elif request.LANGUAGE_CODE == 'en' %}All kids clubs{% else %}Все кружки{% endif %}</span>
+            <span>{% translate "Все кружки" context "Home page" %}</span>
           </a>
           {% with first=home_specialists.chips.0 %}{% if first %}
           <a class="home-search-popular-chip home-search-popular-chip--specialist" href="{% url 'specialist_list' %}?specialization={{ first.code|urlencode }}" data-popular-link><span>{{ first.label }}</span></a>
           {% endif %}{% endwith %}
           {% if 'SPRT' in active_category_codes %}
           <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=SPRT" data-popular-category="SPRT" title="{% trans "Спортивные секции в Азербайджане" %}">
-            <span>{% if request.LANGUAGE_CODE == 'az' %}İdman bölmələri{% elif request.LANGUAGE_CODE == 'en' %}Sports sections{% else %}Спортивные секции{% endif %}</span>
+            <span>{% translate "Спортивные секции" context "Home page" %}</span>
           </a>
           {% endif %}
           {% if 'EDU' in active_category_codes %}
           <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=EDU" data-popular-category="EDU" title="{% trans "Курсы для детей в Азербайджане" %}">
-            <span>{% if request.LANGUAGE_CODE == 'az' %}Uşaq kursları{% elif request.LANGUAGE_CODE == 'en' %}Kids courses{% else %}Курсы для детей{% endif %}</span>
+            <span>{% translate "Курсы для детей" context "Home page" %}</span>
           </a>
           {% endif %}
           {% if 'ART' in active_category_codes %}
           <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=ART" data-popular-category="ART" title="{% trans "Творческие кружки в Азербайджане" %}">
-            <span>{% if request.LANGUAGE_CODE == 'az' %}Yaradıcılıq dərnəkləri{% elif request.LANGUAGE_CODE == 'en' %}Art clubs{% else %}Творческие кружки{% endif %}</span>
+            <span>{% translate "Творческие кружки" context "Home page" %}</span>
           </a>
           {% endif %}
           {% if 'TECH' in active_category_codes %}
           <a class="home-search-popular-chip" href="{% url 'place_list' %}?category=TECH&amp;q=program" data-popular-category="TECH" data-popular-query="program" title="{% trans "Программирование для детей в Азербайджане" %}">
-            <span>{% if request.LANGUAGE_CODE == 'az' %}Proqramlaşdırma{% elif request.LANGUAGE_CODE == 'en' %}Coding{% else %}Программирование{% endif %}</span>
+            <span>{% translate "Программирование" context "Home page" %}</span>
           </a>
           {% endif %}
           {% for chip in home_specialists.chips|slice:"1:3" %}

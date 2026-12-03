@@ -1,4 +1,4 @@
-{% load i18n catalog_pagination %}{% get_current_language as CURRENT_LANGUAGE %}
+{% load i18n catalog_pagination %}
 <div class="account-owner-places-grid" id="owner-working-drafts">
 {% csrf_token %}
 {% for draft in working_drafts %}
@@ -10,11 +10,11 @@
       <div class="account-owner-card__media-top">
         <span class="account-status-pill account-status-pill--draft">
           <span class="account-status-pill__dot"></span>
-          {% if CURRENT_LANGUAGE == 'az' %}Qaralama{% elif CURRENT_LANGUAGE == 'en' %}Draft{% else %}Черновик{% endif %}
+          {% translate "Черновик" %}
         </span>
         <span class="account-owner-card__stats-pill">
           <span class="material-symbols-rounded" style="font-size: 14px; color: #6B8578;">visibility_off</span>
-          <span>{% if CURRENT_LANGUAGE == 'az' %}Yalnız siz{% elif CURRENT_LANGUAGE == 'en' %}Only you{% else %}Только вам{% endif %}</span>
+          <span>{% translate "Только вам" context "Saved place draft" %}</span>
         </span>
       </div>
     </div>
@@ -22,7 +22,7 @@
     <div class="account-owner-card__body">
       <div class="account-owner-card__meta">
         <span class="material-symbols-rounded" style="font-size: 14px; color: #8FA599;">schedule</span>
-        <span>{% if CURRENT_LANGUAGE == 'az' %}Saxlanıldı{% elif CURRENT_LANGUAGE == 'en' %}Saved{% else %}Сохранено{% endif %} {{ draft.saved_at|date:"d.m.Y H:i" }}</span>
+        <span>{% translate "Сохранено" context "Saved place draft" %} {{ draft.saved_at|date:"d.m.Y H:i" }}</span>
       </div>
 
       <h3 class="account-owner-card__name">
@@ -37,12 +37,12 @@
               {% if draft.readiness.is_ready %}
                 <span class="account-card-readiness-pill account-card-readiness-pill--ready">
                   <span class="material-symbols-rounded">check_circle</span>
-                  <span>{% if CURRENT_LANGUAGE == 'az' %}Dərc üçün hazırdır{% elif CURRENT_LANGUAGE == 'en' %}Ready to publish{% else %}Готово к публикации{% endif %}</span>
+                  <span>{% translate "Готово к публикации" %}</span>
                 </span>
               {% else %}
                 <span class="account-card-readiness-pill account-card-readiness-pill--pending">
                   <span class="material-symbols-rounded">pending</span>
-                  <span>{% if CURRENT_LANGUAGE == 'az' %}Doldurulmalıdır{% elif CURRENT_LANGUAGE == 'en' %}Needs completion{% else %}Требуются данные{% endif %}</span>
+                  <span>{% translate "Требуются данные" context "Saved place draft" %}</span>
                 </span>
               {% endif %}
             </div>
@@ -58,13 +58,7 @@
 
           <div class="account-card-progress__subline">
             <span class="account-card-progress__summary-text">
-              {% if CURRENT_LANGUAGE == 'az' %}
-                Doldurulub: {{ draft.readiness.completed_count }} / {{ draft.readiness.required_count }}
-              {% elif CURRENT_LANGUAGE == 'en' %}
-                Completed {{ draft.readiness.completed_count }} of {{ draft.readiness.required_count }}
-              {% else %}
-                Заполнено {{ draft.readiness.completed_count }} из {{ draft.readiness.required_count }}
-              {% endif %}
+              {% blocktranslate with completed=draft.readiness.completed_count required=draft.readiness.required_count context "Saved place draft" %}Заполнено {{ completed }} из {{ required }}{% endblocktranslate %}
             </span>
           </div>
         </div>
@@ -72,7 +66,7 @@
         {% if draft.readiness.missing_labels %}
           <div class="account-draft-missing">
             <span class="account-draft-missing__label">
-              {% if CURRENT_LANGUAGE == 'az' %}Qalıb:{% elif CURRENT_LANGUAGE == 'en' %}Remaining:{% else %}Осталось заполнить:{% endif %}
+              {% translate "Осталось заполнить:" context "Saved place draft" %}
             </span>
             <div class="account-draft-chips">
               {% for label in draft.readiness.missing_labels|slice:":4" %}
@@ -89,7 +83,7 @@
       {% if draft.needs_review %}
         <div class="account-draft-warning" role="status">
           <span class="material-symbols-rounded">warning</span>
-          <span>{% if CURRENT_LANGUAGE == 'az' %}Məkanın yeni versiyası var. Dəyişiklikləri yoxlayın.{% elif CURRENT_LANGUAGE == 'en' %}A newer version exists. Review your changes before continuing.{% else %}Есть более новая версия места. Перед продолжением проверьте изменения.{% endif %}</span>
+          <span>{% translate "Есть более новая версия места. Перед продолжением проверьте изменения." context "Saved place draft" %}</span>
         </div>
       {% endif %}
     </div>
@@ -97,7 +91,7 @@
     <div class="account-owner-card__actions">
       <a class="account-btn-sm account-btn-sm--primary" href="{{ draft.url }}">
         <span class="material-symbols-rounded">edit</span>
-        <span>{% if CURRENT_LANGUAGE == 'az' %}Doldurmağa davam et{% elif CURRENT_LANGUAGE == 'en' %}Continue editing{% else %}Продолжить заполнение{% endif %}</span>
+        <span>{% translate "Продолжить заполнение" context "volunteer dashboard" %}</span>
       </a>
       {% include "pages/includes/owner_working_draft_delete.html" %}
     </div>

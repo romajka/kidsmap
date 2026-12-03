@@ -216,11 +216,20 @@ class VolunteerPlaceForm(PublicLinksFormMixin, ContactPhoneFormMixin, PlaceSched
     @property
     def wizard_copy(self):
         from catalog.services.permanent_place_wizard import ui_copy
-        from catalog.services.permanent_place_rules import copy as t
+        from catalog.services.permanent_place_rules import editor_pgettext as pgettext
         ui = ui_copy()
-        ui.update(intro=t("Заполните карточку и отправьте её администратору. Публикация — только после проверки.", "Kartı doldurub administratora göndərin. Yayımlamaq üçün yoxlama tələb olunur.", "Complete the place and send it to the administrator. Publication requires approval."),
-                  submit=_("Отправить на проверку"), browser_saved=t("Есть несохранённые изменения. Сохраните черновик перед выходом.", "Saxlanmamış dəyişikliklər var. Çıxmazdan əvvəl qaralamanı saxlayın.", "You have unsaved changes. Save a draft before leaving."),
-                  ready=t("После сохранения готовность будет пересчитана сервером.", "Saxladıqdan sonra hazırlıq yenidən hesablanacaq.", "Readiness will be recalculated after you save."))
+        ui.update(intro=pgettext(
+            "Volunteer place forms",
+            "Заполните карточку и отправьте её администратору. Публикация — только после проверки.",
+        ),
+                  submit=_("Отправить на проверку"), browser_saved=pgettext(
+                      "Volunteer place forms",
+                      "Есть несохранённые изменения. Сохраните черновик перед выходом.",
+                  ),
+                  ready=pgettext(
+                      "Volunteer place forms",
+                      "После сохранения готовность будет пересчитана сервером.",
+                  ))
         return ui
 
     def sections(self):
@@ -247,7 +256,7 @@ VOLUNTEER_ENTITY_FIELDS = {
 def volunteer_entity_form(kind, data=None, initial=None, *, existing=False):
     from django import forms
     from catalog.services import publication
-    from catalog.services.permanent_place_rules import copy as t
+    from catalog.services.permanent_place_rules import editor_pgettext as pgettext
     if kind not in VOLUNTEER_ENTITY_FIELDS:
         raise ValidationError('Unsupported volunteer entity form.')
     fields = {}
@@ -255,20 +264,29 @@ def volunteer_entity_form(kind, data=None, initial=None, *, existing=False):
     for name in VOLUNTEER_ENTITY_FIELDS[kind]:
         db_field = model._meta.get_field(name)
         labels = {
-            'phone': t('Телефон', 'Telefon', 'Phone'), 'whatsapp': 'WhatsApp', 'website': t('Сайт', 'Veb-sayt', 'Website'),
-            'age_from': t('Возраст от', 'Yaş həddi (min)', 'Minimum age'), 'age_to': t('Возраст до', 'Yaş həddi (maks)', 'Maximum age'),
-            'lesson_format': t('Формат занятия', 'Məşğələ formatı', 'Lesson format'),
-            'language': t('Язык', 'Dil', 'Language'), 'schedule_text': t('Расписание', 'Cədvəl', 'Schedule'),
-            'teachers_text': t('Преподаватели', 'Müəllimlər', 'Teachers'),
+            'phone': pgettext("Volunteer place forms", "Телефон"), 'whatsapp': 'WhatsApp', 'website': pgettext(
+                "Volunteer place forms",
+                "Сайт",
+            ),
+            'age_from': pgettext("Volunteer place forms", "Возраст от"), 'age_to': pgettext(
+                "Volunteer place forms",
+                "Возраст до",
+            ),
+            'lesson_format': pgettext("Volunteer place forms", "Формат занятия"),
+            'language': pgettext("Volunteer place forms", "Язык"), 'schedule_text': pgettext(
+                "Volunteer place forms",
+                "Расписание",
+            ),
+            'teachers_text': pgettext("Volunteer place forms", "Преподаватели"),
         }
         if name.startswith('name_'):
-            label = f"{t('Название', 'Ad', 'Name')} ({name[-2:].upper()})"
+            label = f"{pgettext("Volunteer place forms", "Название")} ({name[-2:].upper()})"
         elif name.startswith('description_'):
-            label = f"{t('Описание', 'Təsvir', 'Description')} ({name[-2:].upper()})"
+            label = f"{pgettext("Volunteer place forms", "Описание")} ({name[-2:].upper()})"
         elif name.startswith('supplement_'):
-            label = f"{t('Дополнение', 'Əlavə', 'Supplement')} ({name[-2:].upper()})"
+            label = f"{pgettext("Volunteer place forms", "Дополнение")} ({name[-2:].upper()})"
         elif name.startswith('conditions_'):
-            label = f"{t('Условия', 'Şərtlər', 'Conditions')} ({name[-2:].upper()})"
+            label = f"{pgettext("Volunteer place forms", "Условия")} ({name[-2:].upper()})"
         else:
             label = labels.get(name, str(db_field.verbose_name))
         common = {'label': label, 'required': False}

@@ -180,6 +180,24 @@ def event_card_facts(event):
 
 
 @register.simple_tag
+def russian_timer_duration(remaining):
+    from catalog.services.event_afisha import ru_plural
+
+    units = (
+        ('d', 'день', 'дня', 'дней'),
+        ('h', 'час', 'часа', 'часов'),
+        ('m', 'минута', 'минуты', 'минут'),
+        ('s', 'секунда', 'секунды', 'секунд'),
+    )
+    first = next((index for index, (unit, *_) in enumerate(units) if remaining[unit]), 3)
+    return ' '.join(
+        f'{remaining[unit]} {ru_plural(remaining[unit], one, few, many)}'
+        for unit, one, few, many in units[first:first + 2]
+        if remaining[unit] or unit == 's' and first == 3
+    )
+
+
+@register.simple_tag
 def event_more(event):
     """Upcoming events shown under an event page (same organizer/venue first)."""
     from catalog.models import Event

@@ -3,9 +3,47 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
+const { ROUTES, scan, checkSkipLink, proveImageAltGate, gatedFindings } = require('./accessibility.cjs');
+const { collect, writeCoverage } = require('./css_coverage.cjs');
+const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
-async function capture(browser, fixture, origin, name, route, width, output, menu) {
-  const authenticated = ['account-ru', 'place-add-ru'].includes(name);
+const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 400_000 };
+const iconFontBudgets = {
+  home: { filename: 'MaterialSymbolsRounded-Home.woff2', maxBytes: 100_000 },
+  catalog: publicIconFont,
+  'catalog-filtered': publicIconFont,
+  'catalog-empty': publicIconFont,
+  place: publicIconFont,
+  events: publicIconFont,
+  specialists: publicIconFont,
+};
+
+async function recordInteractiveStyles(page, name, width) {
+  if (name.startsWith('catalog-') && width === 390) {
+    await page.locator('.mobile-search-filter[data-filters-open]:visible').first().click();
+    await page.locator('body.filters-drawer-open').waitFor();
+  } else if (name.startsWith('home-') && width === 390) {
+    const list = page.locator('[data-home-explorer-tab="list"]');
+    if (await list.isVisible()) await list.click();
+  } else if (name.startsWith('place-') && !name.startsWith('place-add-')) {
+    const photos = page.locator('[data-km-pstack-card]').first();
+    if (await photos.isVisible()) await photos.click();
+  } else if (name.startsWith('faq-')) {
+    const accordion = page.locator('.faq-accordion-item').nth(1);
+    await accordion.locator('summary').click();
+    assert.notEqual(await accordion.getAttribute('open'), null);
+  } else if (name.startsWith('password-reset-') && width === (name.endsWith('-ru') ? 1366 : 390)) {
+    // Submit once per locale to stay within the empty identity's three-attempt budget.
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'load' }),
+      page.locator('form.register-form').evaluate(form => form.requestSubmit()),
+    ]);
+    await page.locator('form.register-form .auth-field-error').waitFor({ state: 'visible' });
+  }
+}
+
+async function capture(browser, fixture, origin, name, route, width, output, menu, options) {
+  const authenticated = name.startsWith('account-') || name.startsWith('place-add-');
   const viewport = { width, height: width === 390 ? 844 : 900 };
   const browserContext = await context(browser, origin, width);
   try {
@@ -15,6 +53,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     }
     const page = await browserContext.newPage();
     await page.setViewportSize(viewport);
+    if (options.cssCoverage) await page.coverage.startCSSCoverage({ resetOnNavigation: false });
     const time = Date.parse(fixture.now);
     await page.clock.install({ time: new Date(time - 2000) });
     await page.clock.pauseAt(new Date(time));
@@ -34,6 +73,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       return route.fulfill({ response, body: html });
     });
     const failures = new Set();
+    const iconFonts = new Map();
     page.on('pageerror', error => failures.add(error.message));
     page.on('console', message => {
       if (message.type() === 'error' && !message.text().includes('net::ERR_BLOCKED_BY_CLIENT')) {
@@ -42,15 +82,18 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     });
     page.on('response', response => {
       const url = new URL(response.url());
-      if (url.origin === origin && response.status() >= 400) {
-        failures.add(`HTTP ${response.status()} ${url.pathname}`);
+      if (url.origin !== origin) return;
+      if (response.status() >= 400) failures.add(`HTTP ${response.status()} ${url.pathname}`);
+      const filename = path.basename(url.pathname);
+      if (/^MaterialSymbolsRounded(?:-(?:Home|Public))?\.woff2$/.test(filename)) {
+        iconFonts.set(filename, Number(response.headers()['content-length']));
       }
     });
     const destination = new URL(route, origin);
     const response = await page.goto(destination.href, { waitUntil: 'load' });
     assert.equal(response?.status(), 200);
     assert.equal(new URL(page.url()).pathname, destination.pathname);
-    assert.equal(await page.locator('html').getAttribute('lang'), name.endsWith('-az') ? 'az' : 'ru');
+    assert.equal(await page.locator('html').getAttribute('lang'), name.slice(-2));
     const heading = fixture.markers[name];
     if (heading) {
       assert(await page.getByText(heading, { exact: false }).first().isVisible(), `Missing fixture: ${heading}`);
@@ -58,20 +101,78 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     if (menu) {
       const toggle = page.locator('button[aria-controls="km-mobile-drawer"]');
       await toggle.click();
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
       await page.locator('#km-mobile-drawer').waitFor({ state: 'visible' });
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      await page.mouse.move(0, 0);
+    }
+    // Capture the hydrated below-fold map in full-page screenshots without altering
+    // the page's initial request timing in the separate Lighthouse run.
+    const toolbar = page.locator('.home-map-toolbar');
+    if (await toolbar.count()) {
+      await toolbar.dispatchEvent('focusin');
+      await page.locator('#home-map[data-map-bootstrap-started="1"]').waitFor({ state: 'attached' });
+      await page.locator('.home-explorer-workspace').dispatchEvent('focusin');
+      await page.locator('[data-home-map-explorer][data-kmfx-ready="1"]').waitFor({ state: 'attached' });
+    }
+    const walkthrough = page.locator('#how-it-works');
+    if (await walkthrough.count()) {
+      await walkthrough.dispatchEvent('focusin');
+      await page.waitForFunction(() => ['home_scene_layout.css', 'home_scene_details.css'].every(
+        file => [...document.styleSheets].some(stylesheet => stylesheet.href?.endsWith(`/${file}`)),
+      ));
+    }
+    if (await page.locator('[data-places-rail]').count()) {
+      const stylesReady = await page.evaluate(() => Promise.all(['home-rail-card-refinements', 'home-rail-presentation-styles', 'home-rail-card-styles']
+        .map(id => window.KidsMapLoadDeferredStyle(document.getElementById(id)))));
+      assert(stylesReady.every(Boolean), 'Homepage rail styles needed for full-page capture');
+    }
+    const nearby = page.locator('[data-nearby]');
+    if (await nearby.count()) {
+      await nearby.dispatchEvent('focusin');
+      await page.waitForFunction(() => [...document.querySelectorAll('template[data-place-nearby-styles]')]
+        .every(anchor => anchor.nextElementSibling?.sheet));
+    }
+    const sectionStyles = await page.evaluate(() => Promise.all(
+      [
+        'home-specialist-styles', 'home-event-controls-styles', 'home-afisha-card-styles', 'home-section-styles',
+        'home-phone-styles', 'home-scene-presentation-styles',
+        'place-related-styles', 'place-reviews-layout', 'place-reviews-byline',
+        'catalog-expansion-styles', 'catalog-seo-styles',
+      ]
+        .map(id => document.getElementById(id)).filter(Boolean)
+        .map(anchor => window.KidsMapLoadDeferredStyle(anchor)),
+    ));
+    assert(sectionStyles.every(Boolean), 'Section styles needed for full-page capture');
+    if (name === 'catalog-ru' && width === 390) {
+      const transitions = await page.locator(
+        '.catalog-expansion-banner__btn, .catalog-seo-column, .catalog-seo-link-item, .catalog-seo-arrow',
+      ).evaluateAll(nodes => nodes.flatMap(node => getComputedStyle(node).transitionDuration.split(',')));
+      assert(transitions.length > 0, 'The catalog fixture includes the lower sections');
+      assert(transitions.every(duration => Number.parseFloat(duration) <= 0.001),
+        'The catalog lower sections respect reduced motion');
+    }
+    const footer = page.locator('.site-footer');
+    if (await footer.count()) {
+      await footer.dispatchEvent('focusin');
+      await page.locator('.site-footer[data-footer-ready]').waitFor({ state: 'attached' });
     }
     // Freeze decorative CSS as well as the JS clock before layout is sampled.
     await page.addStyleTag({
       content: '*, *::before, *::after { animation: none !important; transition: none !important; }',
     });
     await page.evaluate(() => document.fonts.ready.then(() => {}));
+    const fontBudget = iconFontBudgets[name.slice(0, -3)];
+    if (fontBudget) {
+      assert.deepEqual([...iconFonts.keys()], [fontBudget.filename], 'Only the expected local icon font is loaded');
+      const bytes = iconFonts.get(fontBudget.filename);
+      assert(bytes > 0 && bytes <= fontBudget.maxBytes, `${fontBudget.filename}: ${bytes} bytes`);
+    }
     await page.waitForFunction(() => [...document.images].every(image => {
       if (!image.getClientRects().length || !image.getAttribute('src')) return true;
       if (new URL(image.src).origin !== location.origin) return true;
       return image.complete && image.naturalWidth > 0;
     }), null, { polling: 50 });
-    await page.waitForLoadState('networkidle');
+    if (!options.cssCoverage) await page.waitForLoadState('networkidle');
     await page.evaluate(async () => {
       const images = [...document.images].filter(image => image.naturalWidth && image.getClientRects().length);
       await Promise.all(images.map(image => image.decode()));
@@ -83,15 +184,37 @@ async function capture(browser, fixture, origin, name, route, width, output, men
         document.body.offsetHeight, document.documentElement.offsetHeight, document.documentElement.clientHeight),
     }));
     assert(overflow.width <= overflow.viewport, `Horizontal overflow (${overflow.width} > ${overflow.viewport}px)`);
-    const filename = `${name}${menu ? '-menu' : ''}-${width}.png`;
-    await page.screenshot({
-      path: path.join(output, filename), fullPage: !menu, animations: 'disabled',
-      caret: 'hide', scale: 'css',
-      // Invisible off-canvas descendants can enlarge Playwright's full-page rectangle.
-      clip: menu ? undefined : { x: 0, y: 0, width, height: overflow.height },
-    });
+    if (!options.axeOnly && !options.cssCoverage && name !== 'login-ru') {
+      const filename = `${name}${menu ? '-menu' : ''}-${width}.png`;
+      await page.screenshot({
+        path: path.join(output, filename), fullPage: !menu, animations: 'disabled',
+        caret: 'hide', scale: 'css',
+        // Invisible off-canvas descendants can enlarge Playwright's full-page rectangle.
+        clip: menu ? undefined : { x: 0, y: 0, width, height: overflow.height },
+      });
+      console.log(`Captured ${filename}`);
+    }
+    if (options.cssCoverage) {
+      if (!menu) {
+        try {
+          await recordInteractiveStyles(page, name, width);
+        } catch (error) {
+          options.coverageErrors.push(`${name} ${width}px: ${error.message}`);
+        }
+      }
+      collect(options.cssCoverage, await page.coverage.stopCSSCoverage(), origin);
+      console.log(`Covered ${name}${menu ? ' menu' : ''} ${width}px`);
+    } else if (width === 390 && !menu && ROUTES.has(name)) {
+      await page.clock.resume();
+      options.accessibility.push({ name, width, violations: await scan(page) });
+      console.log(`Checked accessibility for ${name}`);
+      if (name === 'place-ru') await proveImageAltGate(page);
+    }
+    if (!options.cssCoverage && !menu && (ROUTES.has(name) || name.startsWith('home-'))) {
+      await checkSkipLink(page);
+      console.log(`Checked skip link for ${name} at ${width}px`);
+    }
     assert.deepEqual([...failures], [], 'Browser console, exceptions and same-origin HTTP errors');
-    console.log(`Captured ${filename}`);
   } catch (error) {
     throw new Error(`${name} at ${width}px: ${error.message}`, { cause: error });
   } finally {
@@ -99,20 +222,138 @@ async function capture(browser, fixture, origin, name, route, width, output, men
   }
 }
 
-async function main() {
-  const [manifest, origin, output] = process.argv.slice(2);
-  const fixture = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-  const browser = await chromium.launch({ headless: true, args: ['--disable-webgl', '--disable-gpu', '--force-color-profile=srgb'] });
-  try {
-    for (const [name, route] of fixture.routes) {
-      for (const width of [390, 1366]) {
-        await capture(browser, fixture, origin, name, route, width, output, false);
+async function checkHomepageLocales(browser, fixture, origin) {
+  const routes = new Map([...fixture.routes, ...fixture.coverage_routes]);
+  for (const language of ['az', 'ru', 'en']) {
+    const route = routes.get(`home-${language}`);
+    assert(route, `Missing homepage fixture for ${language}`);
+    for (const width of [390, 1440]) {
+      const local = await context(browser, origin);
+      try {
+        await checkFirstScreen(await local.newPage(), origin + route, width);
+        console.log(`Checked homepage gallery and deferred map for ${language} at ${width}px`);
+      } finally {
+        await local.close();
       }
     }
-    await capture(browser, fixture, origin, 'home-ru', '/ru/', 390, output, true);
+  }
+}
+
+async function checkNewestFilters(browser, fixture, origin) {
+  const browserContext = await context(browser, origin, 1366);
+  try {
+    const page = await browserContext.newPage();
+    const newest = new URL(fixture.newest_url, origin);
+    const filterRequests = [];
+    page.on('request', request => {
+      if (new URL(request.url()).pathname === newest.pathname && request.url().includes('?')) {
+        filterRequests.push(request.isNavigationRequest());
+      }
+    });
+
+    await page.goto(newest.href);
+    const form = page.locator('#filters-form');
+    await form.locator('.km-custom-select__trigger').first().click();
+    const category = form.locator('[role="option"][data-value="ART"]');
+    await Promise.all([
+      page.waitForURL(url => url.pathname === newest.pathname && url.searchParams.get('category') === 'ART'),
+      category.click(),
+    ]);
+    assert.equal(await form.locator('select[name="category"]').inputValue(), 'ART');
+    assert(await page.locator('.new-timeline-grid .card').first().isVisible());
+
+    const district = form.locator('select[name="district"]');
+    await district.waitFor({ state: 'visible' });
+    const districtValue = await district.locator('option:not([value=""])').first().getAttribute('value');
+    await Promise.all([
+      page.waitForURL(url => url.pathname === newest.pathname && url.searchParams.get('district') === districtValue),
+      district.selectOption(districtValue),
+    ]);
+    assert.equal(await district.inputValue(), districtValue);
+    assert.deepEqual(filterRequests, [true, true], 'Each Newest filter should make one navigation request');
+    console.log('Checked New Places filters on desktop');
+  } finally {
+    await browserContext.close();
+  }
+}
+
+async function checkCatalogToolbarOnTablet(browser, fixture, origin) {
+  const browserContext = await context(browser, origin, 821);
+  try {
+    const page = await browserContext.newPage();
+    const catalog = new URL(new Map(fixture.routes).get('catalog-ru'), origin);
+    for (const sort of ['new', 'reviews_desc']) {
+      catalog.searchParams.set('sort', sort);
+      const response = await page.goto(catalog.href);
+      assert.equal(response.status(), 200);
+      const positions = await page.locator('.catalog-layout .results-toolbar').evaluate(toolbar => {
+        toolbar.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const { left, right } = toolbar.getBoundingClientRect();
+        const controls = toolbar.querySelectorAll(
+          '.results-count-text, [data-catalog-list-view], [data-catalog-map-open], [data-sort-trigger]',
+        );
+        return Array.from(controls, element => {
+          const bounds = element.getBoundingClientRect();
+          const hit = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+          return {
+            label: element.textContent.trim(),
+            reachable: element.contains(hit),
+            fits: bounds.left >= left - 1 && bounds.right <= right + 1,
+          };
+        });
+      });
+      assert.equal(positions.length, 4);
+      assert.ok(
+        positions.every(item => item.reachable && item.fits),
+        `Catalog toolbar at 821px: ${JSON.stringify(positions)}`,
+      );
+    }
+    console.log('Checked catalog toolbar and sorting at 821px');
+  } finally {
+    await browserContext.close();
+  }
+}
+
+async function main() {
+  const [manifest, origin, output, mode] = process.argv.slice(2);
+  const fixture = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  const options = {
+    axeOnly: mode === 'axe-only', accessibility: [], coverageErrors: [],
+    cssCoverage: mode === 'css-coverage' ? new Map() : null,
+  };
+  const browser = await chromium.launch({ headless: true, args: ['--disable-webgl', '--disable-gpu', '--force-color-profile=srgb'] });
+  try {
+    if (mode === 'home-first-screen') {
+      await checkHomepageLocales(browser, fixture, origin);
+      return;
+    }
+    const routes = options.cssCoverage ? [...fixture.routes, ...fixture.coverage_routes] : fixture.routes;
+    for (const [name, route] of routes) {
+      if (options.axeOnly && !ROUTES.has(name)) continue;
+      for (const width of options.axeOnly ? [390] : [390, 1366]) {
+        await capture(browser, fixture, origin, name, route, width, output, false, options);
+      }
+    }
+    if (!options.axeOnly) {
+      await capture(browser, fixture, origin, 'home-ru', '/ru/', 390, output, true, options);
+      if (!options.cssCoverage) {
+        await checkNewestFilters(browser, fixture, origin);
+        await checkCatalogToolbarOnTablet(browser, fixture, origin);
+      }
+    }
+    if (!options.cssCoverage) {
+      await capture(browser, fixture, origin, 'login-ru', '/ru/auth/login/', 390, output, false, options);
+    }
   } finally {
     await browser.close();
+    if (options.cssCoverage) {
+      writeCoverage(output, options.cssCoverage);
+    } else if (mode !== 'home-first-screen') {
+      fs.writeFileSync(path.join(output, '..', 'accessibility.json'), JSON.stringify(options.accessibility, null, 2) + '\n');
+    }
   }
+  assert.deepEqual(options.coverageErrors, [], 'CSS coverage interactions');
+  assert.deepEqual(gatedFindings(options.accessibility), [], 'serious/critical axe violations');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

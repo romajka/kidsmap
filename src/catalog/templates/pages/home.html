@@ -1,6 +1,23 @@
-{% extends "base.html" %}
+{% extends "base_with_place_cards.html" %}
 {% load i18n static catalog_i18n %}
 
+{% block site_form_styles %}{% endblock %}
+
+{% block phone_reveal_styles %}{% if map_places or home_rail_places %}
+  <template id="home-phone-styles">{{ block.super }}</template>
+  {% if home_rail_places %}<noscript>{{ block.super }}</noscript>{% endif %}
+{% endif %}{% endblock %}
+{% block place_card_refinements %}{% if home_rail_places %}
+  <template id="home-rail-card-refinements">{{ block.super }}</template>
+  <noscript>{{ block.super }}</noscript>
+{% endif %}{% endblock %}
+{% block place_card_styles %}{% if home_rail_places %}
+  <template id="home-rail-card-styles">{{ block.super }}</template>
+  <noscript>{{ block.super }}</noscript>
+{% endif %}{% endblock %}
+{% block site_styles %}{{ block.super }}{% if map_places %}{% include "includes/location_tree_options_styles.html" %}{% endif %}{% endblock %}
+{% block filter_control_styles %}{% if map_places %}<template data-home-filter-styles><link rel="stylesheet" href="{% static 'css/pages/home_map_filter_controls.css' %}"></template>{% endif %}{{ block.super }}{% endblock %}
+{% block catalog_search_styles %}{% if map_places %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/pages/home_search_suggestions.css' %}"></template>{% endif %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
@@ -10,54 +27,89 @@
 <script type="application/ld+json">{{ home_featured_schema_json|safe }}</script>
 {% endif %}
 {% endblock %}
-{% block icon_font_url %}{% static 'fonts/MaterialSymbolsRounded-Home.woff2' %}{% endblock %}
+{% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded-Home.woff2" stylesheet="css/public_theme_home.css" only %}{% endblock %}
 {% block image_preload %}
 {% with photo=hero_gallery_photos.0 %}
 {% if photo %}
-<link rel="preload" as="image" fetchpriority="high" href="{{ photo.image_responsive_url|default:photo.image_url }}"
+<link rel="preload" as="image" fetchpriority="high" href="{{ photo.display_url }}"
   {% if photo.image_srcset %}imagesrcset="{{ photo.image_srcset }}" imagesizes="{{ hero_main_sizes }}"{% endif %} />
 {% endif %}
 {% endwith %}
 {% endblock %}
 {% block extra_head %}
-<template data-scripts-near="[data-guide-slider]"><script defer src="{% static 'js/home_guide_slider.js' %}?v=20261119_manual"></script></template>
-<link rel="stylesheet" href="{% static 'css/pages/home_redesign.css' %}?v=20261127_rail" />
-<link rel="stylesheet" href="{% static 'css/pages/home_search.css' %}?v=20261130_map_age_menu" />
-<link rel="stylesheet" href="{% static 'css/pages/home_layout.css' %}?v=20261117_desktop_search_cards" />
-<link rel="stylesheet" href="{% static 'css/pages/home_map_explorer.css' %}?v=20261130_loading" />
-<link rel="stylesheet" href="{% static 'css/pages/home_map_fx.css' %}?v=20261127_map_preview" />
-<link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261130_mappy_copy" />
-<link rel="stylesheet" href="{% static 'css/pages/home_specialists.css' %}?v=20261124_spx3" />
-<link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}?v=20261119_stage1" />
-<link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}?v=20261130_mappy_speech" />
-<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}?v=20261130_mappy_copy"></script></template>
-<link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}?v=20261127_bar" />
-<link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}?v=20261127_stack" />
-<script defer src="{% static 'js/place_stack.js' %}?v=20261126_poster"></script>
-<script defer src="{% static 'js/home_hero_stack.js' %}?v=20261127_stack"></script>
-{% if upcoming_events or home_map_events or map_places %}<link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261130_sessions" />{% endif %}
-{% include "pages/includes/editorial_styles.html" %}
-<link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}?v=20261125_hiw" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}?v=20261125_hiw" /></noscript>
-<link rel="stylesheet" href="{% static 'css/pages/home_sections.css' %}?v=20261125_compact" />
+<template data-scripts-near="[data-guide-slider]"><script defer src="{% static 'js/home_guide_slider.js' %}"></script></template>
 {% if map_places %}
-<link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}?v=20261120_popup_anchor" />
+<link rel="stylesheet" href="{% static 'css/pages/home_layout_map_bundle.css' %}" />
+<template data-scripts-near=".home-map-toolbar">
+<link rel="stylesheet" href="{% static 'css/pages/home_map_results.css' %}" data-section-optional>
 <script defer src="{% static 'js/map_tools.js' %}"></script>
-<script defer src="{% static 'js/home_map.js' %}?v=20261130_loading"
-  {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded"{% endif %}
+<script defer src="{% static 'js/home_map_bundle.js' %}"
+  {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded&amp;auth_referrer_policy=origin"{% endif %}
+  data-home-map-overlay-css="{% static 'css/pages/home_map_overlays.css' %}"
+  data-home-map-provider-css="{% static 'css/components/public_interactive_maps.css' %}"
   data-home-map-google-map-id="{{ google_maps_map_id|default:''|escape }}"
   data-home-map-route-label="{% trans 'Маршрут' %}"
   data-home-map-unavailable-label="{% trans 'Карта временно недоступна.' %}"
-  data-home-map-tiles-unavailable-label="{% if request.LANGUAGE_CODE == 'az' %}Xəritənin fonu müvəqqəti əlçatan deyil. Məkanlara kataloqda baxa bilərsiniz.{% elif request.LANGUAGE_CODE == 'en' %}The map background is temporarily unavailable. You can view places in the catalog.{% else %}Фон карты временно недоступен. Места можно посмотреть в каталоге.{% endif %}"
+  data-home-map-tiles-unavailable-label="{% translate "Фон карты временно недоступен. Места можно посмотреть в каталоге." context "Home page" %}"
   data-home-map-leaflet-css="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   data-home-map-leaflet-css-integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
   data-home-map-leaflet-js="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   data-home-map-leaflet-js-integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"
   referrerpolicy="no-referrer"></script>
-<script src="{% static 'js/home_map_fx.js' %}?v=20261127_map_preview" defer></script>
+</template>
+<link rel="stylesheet" id="home-map-base-styles" href="{% static 'css/pages/home_map_fx.css' %}" />
+{% else %}
+<link rel="stylesheet" href="{% static 'css/pages/home_layout_bundle.css' %}" />
 {% endif %}
-<link rel="stylesheet" href="{% static 'css/pages/home_join.css' %}?v=20261126_join" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="{% static 'css/pages/home_join.css' %}?v=20261126_join" /></noscript>
+{% if home_specialists %}
+  {% if home_specialists.mode == "featured" %}
+    {% static 'css/pages/home_specialists_featured.css' as home_specialist_css %}
+  {% else %}
+    {% static 'css/pages/home_specialists.css' as home_specialist_css %}
+  {% endif %}
+  <template id="home-specialist-styles"><link rel="stylesheet" href="{{ home_specialist_css }}"></template>
+  <noscript><link rel="stylesheet" href="{{ home_specialist_css }}"></noscript>
+{% endif %}
+<link rel="stylesheet" href="{% static 'css/pages/home_presentation.css' %}" />
+{% if home_rail_places %}
+<template id="home-rail-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_rail_presentation.css' %}"></template>
+<noscript><link rel="stylesheet" href="{% static 'css/pages/home_rail_presentation.css' %}"></noscript>
+{% endif %}
+<template id="home-scene-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></template>
+<noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></noscript>
+<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}"></script></template>
+{% if hero_gallery_photos %}<link rel="stylesheet" href="{% static 'css/components/photo_stack.css' %}" />{% endif %}
+<link rel="stylesheet" href="{% static 'css/pages/home_hero.css' %}" />
+{% if hero_gallery_photos %}<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>{% endif %}
+{% if map_places %}
+  <link rel="stylesheet" href="{% static 'css/components/event_visuals.css' %}">
+  {% if upcoming_events or home_map_events %}
+    {% static 'css/components/event_controls.css' as home_event_controls_css %}
+    <template id="home-event-controls-styles"><link rel="stylesheet" href="{{ home_event_controls_css }}"></template>
+  {% endif %}
+{% endif %}
+{% if upcoming_events %}
+  {% if map_places %}
+    <noscript><link rel="stylesheet" href="{{ home_event_controls_css }}"></noscript>
+    {% static 'css/pages/home_afisha_cards.css' as home_afisha_cards_css %}
+  {% else %}
+    {% static 'css/pages/afisha_home.css' as home_afisha_cards_css %}
+  {% endif %}
+  <template id="home-afisha-card-styles"><link rel="stylesheet" href="{{ home_afisha_cards_css }}"></template>
+  <noscript><link rel="stylesheet" href="{{ home_afisha_cards_css }}"></noscript>
+{% endif %}
+{% if upcoming_events %}
+  {% static 'css/pages/home_sections_with_afisha.css' as home_section_css %}
+{% else %}
+  {% static 'css/pages/home_sections.css' as home_section_css %}
+{% endif %}
+<template id="home-section-styles"><link rel="stylesheet" href="{{ home_section_css }}"></template>
+<noscript><link rel="stylesheet" href="{{ home_section_css }}"></noscript>
+{% if map_places %}<template id="home-map-provider-styles"></template>{% endif %}
+<template id="home-scene-layout-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}"></template>
+<noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}"></noscript>
+<template data-scripts-near="#how-it-works, #add-place" data-section-styles="#home-scene-layout-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_details.css' %}"></template>
+<noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_details.css' %}"></noscript>
 {% endblock %}
 
 {% block content %}
@@ -84,14 +136,14 @@
 
   <div class="home-hero-grid">
     <div class="home-hero-copy">
-      <div class="home-redesign-eyebrow"><span aria-hidden="true"></span>{% if request.LANGUAGE_CODE == 'az' %}Azərbaycanın uşaq məkanları xəritəsi{% elif request.LANGUAGE_CODE == 'en' %}Azerbaijan’s map of places for kids{% else %}Карта детских мест Азербайджана{% endif %}</div>
-      <h1><span class="home-hero-desktop-copy">{{ hero_title }}</span><span class="home-hero-mobile-copy">{% if home_specialists %}{% if request.LANGUAGE_CODE == 'az' %}Uşaqlar üçün dərnəklər, bölmələr və mütəxəssislər{% elif request.LANGUAGE_CODE == 'en' %}Clubs, classes and specialists for kids{% else %}Кружки, секции и специалисты для детей{% endif %}{% else %}{% if request.LANGUAGE_CODE == 'az' %}Uşaqlar üçün dərnəklər və bölmələr{% elif request.LANGUAGE_CODE == 'en' %}Clubs and classes for kids{% else %}Кружки и секции для детей{% endif %}{% endif %}</span></h1>
+      <div class="home-redesign-eyebrow"><span aria-hidden="true"></span>{% translate "Карта детских мест Азербайджана" context "Home page" %}</div>
+      <h1><span class="home-hero-desktop-copy">{{ hero_title }}</span><span class="home-hero-mobile-copy">{% if home_specialists %}{% translate "Кружки, секции и специалисты для детей" context "Home page" %}{% else %}{% translate "Кружки и секции для детей" context "Home page" %}{% endif %}</span></h1>
       {% if hero_topics %}{% include "pages/includes/home_hero_rotator.html" %}{% endif %}
-      <p{% if hero_topics %} class="home-hero-sub--rot"{% endif %}><span class="home-hero-desktop-copy">{{ hero_subtitle }}</span><span class="home-hero-mobile-copy">{% if request.LANGUAGE_CODE == 'az' %}Qiymətlər, yaş və valideyn rəyləri bir xəritədə.{% elif request.LANGUAGE_CODE == 'en' %}Prices, ages and parent reviews on one map.{% else %}Цены, возраст и отзывы родителей на одной карте.{% endif %}</span></p>
+      <p{% if hero_topics %} class="home-hero-sub--rot"{% endif %}><span class="home-hero-desktop-copy">{{ hero_subtitle }}</span> <span class="home-hero-mobile-copy">{% translate "Цены, возраст и отзывы родителей на одной карте." context "Home page" %}</span></p>
       <a class="home-hero-map-link" href="{% if map_places %}#home-map-section{% else %}{% url 'place_list' %}{% endif %}">
         {% if map_places %}
           <span class="material-symbols-rounded" aria-hidden="true">map</span>
-          <span>{% if request.LANGUAGE_CODE == 'az' %}Xəritəyə keç{% elif request.LANGUAGE_CODE == 'en' %}Go to map{% else %}Перейти к карте{% endif %}</span>
+          <span>{% translate "Перейти к карте" context "Home page" %}</span>
         {% else %}
           <span>{% trans "Открыть весь каталог" %}</span>
         {% endif %}
@@ -203,7 +255,7 @@
         <span class="home-hiw-pin" aria-hidden="true">3</span>
         <span class="home-hiw-item-text">
           <h3>{% trans "Свяжитесь с местом" %}</h3>
-          <p>{% if home_specialists %}{% if request.LANGUAGE_CODE == 'az' %}Məkanın və ya mütəxəssisin kartını açın və dərhal zəng edin, WhatsApp-a və ya Instagram-a yazın.{% elif request.LANGUAGE_CODE == 'en' %}Open the card of a place or specialist and call, message on WhatsApp or open Instagram right away.{% else %}Откройте карточку места или специалиста и сразу позвоните, напишите в WhatsApp или Instagram.{% endif %}{% else %}{% trans "Откройте карточку и сразу перейдите к звонку, сайту или Instagram." %}{% endif %}</p>
+          <p>{% if home_specialists %}{% translate "Откройте карточку места или специалиста и сразу позвоните, напишите в WhatsApp или Instagram." context "Home page" %}{% else %}{% trans "Откройте карточку и сразу перейдите к звонку, сайту или Instagram." %}{% endif %}</p>
         </span>
         <svg class="home-hiw-item-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         <span class="home-hiw-item-progress" aria-hidden="true"></span>
@@ -220,15 +272,15 @@
         <div class="home-hiw-chips">
           <button type="button" class="home-hiw-chip is-selected" data-hiw-chip aria-pressed="true">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-            <span>{% if request.LANGUAGE_CODE == 'az' %}3–6 yaş{% elif request.LANGUAGE_CODE == 'en' %}Ages 3–6{% else %}3–6 лет{% endif %}</span>
+            <span>{% translate "3–6 лет" context "Home page" %}</span>
           </button>
           <button type="button" class="home-hiw-chip" data-hiw-chip aria-pressed="false">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-            <span>{% if request.LANGUAGE_CODE == 'az' %}Gənclik m.{% elif request.LANGUAGE_CODE == 'en' %}Ganjlik st.{% else %}м. Гянджлик{% endif %}</span>
+            <span>{% translate "м. Гянджлик" context "Home page" %}</span>
           </button>
           <button type="button" class="home-hiw-chip" data-hiw-chip aria-pressed="false">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-            <span>{% if request.LANGUAGE_CODE == 'az' %}Üzgüçülük{% elif request.LANGUAGE_CODE == 'en' %}Swimming{% else %}Плавание{% endif %}</span>
+            <span>{% translate "Плавание" context "Home page" %}</span>
           </button>
         </div>
         <div class="home-hiw-mini-map" aria-hidden="true">
@@ -241,7 +293,7 @@
           <span class="home-hiw-mini-pin home-hiw-mini-pin--c"></span>
         </div>
         <a class="home-hiw-scene-link" href="{% url 'place_list' %}">
-          <span>{% if request.LANGUAGE_CODE == 'az' %}Seçilmişlərlə kataloqa bax{% elif request.LANGUAGE_CODE == 'en' %}View filtered in catalog{% else %}Смотреть в каталоге{% endif %}</span>
+          <span>{% translate "Смотреть в каталоге" context "Home page" %}</span>
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
@@ -250,27 +302,27 @@
         <div class="home-hiw-compare">
           <div class="home-hiw-place-mini home-hiw-place-mini--best">
             <div class="home-hiw-place-top">
-              <span class="home-hiw-place-badge">{% if request.LANGUAGE_CODE == 'az' %}Top seçim{% elif request.LANGUAGE_CODE == 'en' %}Top pick{% else %}Лучший выбор{% endif %}</span>
+              <span class="home-hiw-place-badge">{% translate "Лучший выбор" context "Home page" %}</span>
             </div>
-            <span class="home-hiw-place-name">{% if request.LANGUAGE_CODE == 'az' %}Üzgüçülük klubu{% elif request.LANGUAGE_CODE == 'en' %}Swim Club{% else %}Клуб плавания{% endif %}</span>
-            <span class="home-hiw-place-loc">{% if request.LANGUAGE_CODE == 'az' %}Gənclik m.{% elif request.LANGUAGE_CODE == 'en' %}Ganjlik st.{% else %}м. Гянджлик{% endif %}</span>
+            <span class="home-hiw-place-name">{% translate "Клуб плавания" context "Home page" %}</span>
+            <span class="home-hiw-place-loc">{% translate "м. Гянджлик" context "Home page" %}</span>
             <div class="home-hiw-meta-row">
               <span class="home-hiw-rating">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z"/></svg>
                 4.9
               </span>
-              <span class="home-hiw-price-pill">{% if request.LANGUAGE_CODE == 'az' %}45 ₼/ay{% elif request.LANGUAGE_CODE == 'en' %}45 AZN/mo{% else %}45 ₼/мес{% endif %}</span>
+              <span class="home-hiw-price-pill">{% translate "45 ₼/мес" context "Home page" %}</span>
             </div>
           </div>
           <div class="home-hiw-place-mini">
-            <span class="home-hiw-place-name">{% if request.LANGUAGE_CODE == 'az' %}Rəsm studiyası{% elif request.LANGUAGE_CODE == 'en' %}Art Studio{% else %}Студия рисования{% endif %}</span>
+            <span class="home-hiw-place-name">{% translate "Студия рисования" context "Home page" %}</span>
             <span class="home-hiw-place-loc">28 May</span>
             <div class="home-hiw-meta-row">
               <span class="home-hiw-rating">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z"/></svg>
                 4.7
               </span>
-              <span class="home-hiw-price-pill">{% if request.LANGUAGE_CODE == 'az' %}800 m{% elif request.LANGUAGE_CODE == 'en' %}800 m{% else %}800 м{% endif %}</span>
+              <span class="home-hiw-price-pill">{% translate "800 м" context "Home page" %}</span>
             </div>
           </div>
         </div>
@@ -281,14 +333,14 @@
           <div class="home-hiw-contact-row">
             <span class="home-hiw-contact-badge">
               <span class="home-hiw-contact-dot"></span>
-              {% if request.LANGUAGE_CODE == 'az' %}Birbaşa əlaqə · ~5 dəq{% elif request.LANGUAGE_CODE == 'en' %}Direct contact · ~5 min{% else %}Прямая связь · ~5 мин{% endif %}
+              {% translate "Прямая связь · ~5 мин" context "Home page" %}
             </span>
-            <span class="home-hiw-price-pill">{% if request.LANGUAGE_CODE == 'az' %}Açıqdır{% elif request.LANGUAGE_CODE == 'en' %}Open now{% else %}Открыто{% endif %}</span>
+            <span class="home-hiw-price-pill">{% translate "Открыто" context "Home page" %}</span>
           </div>
           <div class="home-hiw-actions">
             <span class="home-hiw-action-btn home-hiw-action-btn--primary">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.7 2.7a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.4-1.3a2 2 0 0 1 2.1-.4c.9.4 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
-              {% if request.LANGUAGE_CODE == 'az' %}Zəng{% elif request.LANGUAGE_CODE == 'en' %}Call{% else %}Звонок{% endif %}
+              {% translate "Звонок" context "Home page" %}
             </span>
             <span class="home-hiw-action-btn">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>
@@ -445,9 +497,9 @@
   <header class="home-faq-head">
     <div>
       <h2>{% trans "Частые вопросы о KidsMap" %}</h2>
-      <p>{% if request.LANGUAGE_CODE == 'az' %}Valideynlərin və məkan sahiblərinin ən çox verdiyi suallar.{% elif request.LANGUAGE_CODE == 'en' %}The questions parents and owners ask most.{% else %}Вопросы, которые родители и владельцы мест задают чаще всего.{% endif %}</p>
+      <p>{% translate "Вопросы, которые родители и владельцы мест задают чаще всего." context "Home page" %}</p>
     </div>
-    <a class="home-faq-all" href="{% url 'faq_page' %}">{% if request.LANGUAGE_CODE == 'az' %}Bütün suallar{% elif request.LANGUAGE_CODE == 'en' %}All questions{% else %}Все вопросы{% endif %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="home-faq-all" href="{% url 'faq_page' %}">{% translate "Все вопросы" context "Home page" %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </header>
 
   <!-- 4 Main Accordion Questions -->
@@ -477,11 +529,11 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
             </a>
             <div class="home-faq-vote-box" data-vote-id="home-q1">
-              <span>{% if request.LANGUAGE_CODE == 'az' %}Faydalı oldu?{% elif request.LANGUAGE_CODE == 'en' %}Was this helpful?{% else %}Было полезно?{% endif %}</span>
-              <button type="button" class="home-faq-vote-btn" data-vote="yes" title="{% if request.LANGUAGE_CODE == 'az' %}Bəli{% elif request.LANGUAGE_CODE == 'en' %}Yes{% else %}Да{% endif %}">
+              <span>{% translate "Было полезно?" context "Home page" %}</span>
+              <button type="button" class="home-faq-vote-btn" data-vote="yes" title="{% translate "Да" context "Home page" %}">
                 <span class="material-symbols-rounded" style="font-size: 18px; color: #136f38;">thumb_up</span>
               </button>
-              <button type="button" class="home-faq-vote-btn" data-vote="no" title="{% if request.LANGUAGE_CODE == 'az' %}Xeyr{% elif request.LANGUAGE_CODE == 'en' %}No{% else %}Нет{% endif %}">
+              <button type="button" class="home-faq-vote-btn" data-vote="no" title="{% translate "Нет" context "Home page" %}">
                 <span class="material-symbols-rounded" style="font-size: 18px; color: #7d8b88;">thumb_down</span>
               </button>
             </div>
@@ -515,18 +567,18 @@
       </summary>
       <div class="home-faq-answer-wrapper">
         <div class="home-faq-answer-inner">
-          <p>{% if request.LANGUAGE_CODE == 'az' %}Bəli. Uşağın yaşı, region, metro, kateqoriya və qiymət filtrləri birlikdə işləyir. Seçilmiş yaş məkanın yaş aralığında olmalıdır. Yaş məlumatı olmayan məkanlar yaş filtri seçildikdə göstərilmir. Axtarış linkini paylaşa bilərsiniz.{% elif request.LANGUAGE_CODE == 'en' %}Yes. Child age, region, metro, category and price filters work together. The selected age must fall within the place’s age range. Places without age information are hidden when an age filter is selected. You can share the search link.{% else %}Да. Фильтры по возрасту ребёнка, региону, метро, категории и цене работают одновременно. Выбранный возраст должен входить в возрастной диапазон места. При выборе возраста места без возрастных данных не показываются. Ссылкой на поиск можно делиться.{% endif %}</p>
+          <p>{% translate "Да. Фильтры по возрасту ребёнка, региону, метро, категории и цене работают одновременно. Выбранный возраст должен входить в возрастной диапазон места. При выборе возраста места без возрастных данных не показываются. Ссылкой на поиск можно делиться." context "Home page" %}</p>
           <div class="home-faq-card-footer">
             <a class="home-faq-cta-link" href="{% url 'place_list' %}">
               <span>{% trans "Попробовать фильтры" %}</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
             </a>
             <div class="home-faq-vote-box" data-vote-id="home-q2">
-              <span>{% if request.LANGUAGE_CODE == 'az' %}Faydalı oldu?{% elif request.LANGUAGE_CODE == 'en' %}Was this helpful?{% else %}Было полезно?{% endif %}</span>
-              <button type="button" class="home-faq-vote-btn" data-vote="yes" title="{% if request.LANGUAGE_CODE == 'az' %}Bəli{% elif request.LANGUAGE_CODE == 'en' %}Yes{% else %}Да{% endif %}">
+              <span>{% translate "Было полезно?" context "Home page" %}</span>
+              <button type="button" class="home-faq-vote-btn" data-vote="yes" title="{% translate "Да" context "Home page" %}">
                 <span class="material-symbols-rounded" style="font-size: 18px; color: #136f38;">thumb_up</span>
               </button>
-              <button type="button" class="home-faq-vote-btn" data-vote="no" title="{% if request.LANGUAGE_CODE == 'az' %}Xeyr{% elif request.LANGUAGE_CODE == 'en' %}No{% else %}Нет{% endif %}">
+              <button type="button" class="home-faq-vote-btn" data-vote="no" title="{% translate "Нет" context "Home page" %}">
                 <span class="material-symbols-rounded" style="font-size: 18px; color: #7d8b88;">thumb_down</span>
               </button>
             </div>
@@ -560,11 +612,11 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
             </a>
             <div class="home-faq-vote-box" data-vote-id="home-q3">
-              <span>{% if request.LANGUAGE_CODE == 'az' %}Faydalı oldu?{% elif request.LANGUAGE_CODE == 'en' %}Was this helpful?{% else %}Было полезно?{% endif %}</span>
-              <button type="button" class="home-faq-vote-btn" data-vote="yes" title="{% if request.LANGUAGE_CODE == 'az' %}Bəli{% elif request.LANGUAGE_CODE == 'en' %}Yes{% else %}Да{% endif %}">
+              <span>{% translate "Было полезно?" context "Home page" %}</span>
+              <button type="button" class="home-faq-vote-btn" data-vote="yes" title="{% translate "Да" context "Home page" %}">
                 <span class="material-symbols-rounded" style="font-size: 18px; color: #136f38;">thumb_up</span>
               </button>
-              <button type="button" class="home-faq-vote-btn" data-vote="no" title="{% if request.LANGUAGE_CODE == 'az' %}Xeyr{% elif request.LANGUAGE_CODE == 'en' %}No{% else %}Нет{% endif %}">
+              <button type="button" class="home-faq-vote-btn" data-vote="no" title="{% translate "Нет" context "Home page" %}">
                 <span class="material-symbols-rounded" style="font-size: 18px; color: #7d8b88;">thumb_down</span>
               </button>
             </div>
@@ -597,11 +649,11 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
             </a>
             <div class="home-faq-vote-box" data-vote-id="home-q4">
-              <span>{% if request.LANGUAGE_CODE == 'az' %}Faydalı oldu?{% elif request.LANGUAGE_CODE == 'en' %}Was this helpful?{% else %}Было полезно?{% endif %}</span>
-              <button type="button" class="home-faq-vote-btn" data-vote="yes" title="{% if request.LANGUAGE_CODE == 'az' %}Bəli{% elif request.LANGUAGE_CODE == 'en' %}Yes{% else %}Да{% endif %}">
+              <span>{% translate "Было полезно?" context "Home page" %}</span>
+              <button type="button" class="home-faq-vote-btn" data-vote="yes" title="{% translate "Да" context "Home page" %}">
                 <span class="material-symbols-rounded" style="font-size: 18px; color: #136f38;">thumb_up</span>
               </button>
-              <button type="button" class="home-faq-vote-btn" data-vote="no" title="{% if request.LANGUAGE_CODE == 'az' %}Xeyr{% elif request.LANGUAGE_CODE == 'en' %}No{% else %}Нет{% endif %}">
+              <button type="button" class="home-faq-vote-btn" data-vote="no" title="{% translate "Нет" context "Home page" %}">
                 <span class="material-symbols-rounded" style="font-size: 18px; color: #7d8b88;">thumb_down</span>
               </button>
             </div>
@@ -613,14 +665,14 @@
     <details class="home-faq-item">
       <summary class="home-faq-question">
         <span class="home-faq-badge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
-        <span class="home-faq-title">{% if request.LANGUAGE_CODE == 'az' %}Mütəxəssis anketi necə yerləşdirilir?{% elif request.LANGUAGE_CODE == 'en' %}How do specialists add a profile?{% else %}Как специалисту разместить анкету?{% endif %}</span>
+        <span class="home-faq-title">{% translate "Как специалисту разместить анкету?" context "Home page" %}</span>
         <span class="home-faq-toggle-btn" aria-hidden="true"><span class="home-faq-toggle-chevron"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></span>
       </summary>
       <div class="home-faq-answer-wrapper">
         <div class="home-faq-answer-inner">
-          <p>{% if request.LANGUAGE_CODE == 'az' %}«Mütəxəssis anketi yaradın» düyməsini basın, anketi doldurun və yoxlamaya göndərin. Anket pulsuzdur və KidsMap yoxladıqdan sonra kataloqda görünür.{% elif request.LANGUAGE_CODE == 'en' %}Press “Create a specialist profile”, fill in the form and send it for review. The profile is free and appears in the catalog after KidsMap reviews it.{% else %}Нажмите «Создать анкету специалиста», заполните анкету и отправьте её на проверку. Анкета бесплатна и появится в каталоге после проверки KidsMap.{% endif %}</p>
+          <p>{% translate "Нажмите «Создать анкету специалиста», заполните анкету и отправьте её на проверку. Анкета бесплатна и появится в каталоге после проверки KidsMap." context "Home page" %}</p>
           <div class="home-faq-card-footer">
-            <a class="home-faq-cta-link" href="{% url 'specialist_landing' %}"><span>{% if request.LANGUAGE_CODE == 'az' %}Müəllim və mütəxəssislər üçün{% elif request.LANGUAGE_CODE == 'en' %}For teachers and specialists{% else %}Для педагогов и специалистов{% endif %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+            <a class="home-faq-cta-link" href="{% url 'specialist_landing' %}"><span>{% translate "Для педагогов и специалистов" context "Home page" %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
           </div>
         </div>
       </div>
@@ -630,13 +682,13 @@
 
   <div class="home-faq-foot-row">
     <button type="button" class="home-faq-more-btn" data-faq-more-btn aria-expanded="false">
-      <span>{% if request.LANGUAGE_CODE == 'az' %}Daha çox sual göstər{% elif request.LANGUAGE_CODE == 'en' %}Show more questions{% else %}Показать ещё вопросы{% endif %}</span>
+      <span>{% translate "Показать ещё вопросы" context "Home page" %}</span>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
     </button>
     <p class="home-faq-foot">
-      <span>{% if request.LANGUAGE_CODE == 'az' %}Cavab tapmadınız?{% elif request.LANGUAGE_CODE == 'en' %}Didn’t find the answer?{% else %}Не нашли ответ?{% endif %}</span>
-      <a href="{% url 'faq_page' %}">{% if request.LANGUAGE_CODE == 'az' %}Bütün suallar{% elif request.LANGUAGE_CODE == 'en' %}All questions{% else %}Все вопросы{% endif %}</a>
-      <a href="{% url 'faq_page' %}#faq-form">{% if request.LANGUAGE_CODE == 'az' %}Sual verin{% elif request.LANGUAGE_CODE == 'en' %}Ask a question{% else %}Задать вопрос{% endif %}</a>
+      <span>{% translate "Не нашли ответ?" context "Home page" %}</span>
+      <a href="{% url 'faq_page' %}">{% translate "Все вопросы" context "Home page" %}</a>
+      <a href="{% url 'faq_page' %}#faq-form">{% translate "Задать вопрос" context "Home page" %}</a>
     </p>
   </div>
 </section>
@@ -718,7 +770,7 @@
       });
     });
 
-    const voteThanksText = {% if request.LANGUAGE_CODE == 'az' %}'Rəyiniz üçün təşəkkür!'{% elif request.LANGUAGE_CODE == 'en' %}'Thank you for your feedback!'{% else %}'Спасибо за отзыв!'{% endif %};
+    const voteThanksText = {% translate "'Спасибо за отзыв!'" context "Home page" %};
     document.querySelectorAll('.home-faq-vote-box').forEach(box => {
       box.querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -729,15 +781,38 @@
   })();
 </script>
 
-<script defer src="{% static 'js/home_sections.js' %}?v=20261130_filter_popover"></script>
+<script defer src="{% static 'js/home_sections_bundle.js' %}"></script>
 {% endblock %}
 
 {% block extra_body %}
-{% if hero_topics %}<template data-scripts-near="[data-km-rot]"><script src="{% static 'js/home_hero_rotator.js' %}?v=20261119_stage2" defer></script></template>{% endif %}
-{% if home_specialists.mode == 'featured' %}<template data-scripts-near="[data-spx]"><script src="{% static 'js/home_specialists.js' %}?v=20261124_spx3" defer></script></template>{% endif %}
-{% if home_rail_places %}<template data-scripts-near="[data-places-rail]"><script src="{% static 'js/home_places_rail.js' %}?v=20261127_overflow" defer></script></template>{% endif %}
-{% if upcoming_events or home_map_events %}<template data-scripts-near="[data-km-timer], [data-km-home-afisha]"><script src="{% static 'js/event_timer.js' %}?v=20261130_showtimes" defer></script></template>{% endif %}
-{% if upcoming_events %}<template data-scripts-near="[data-km-home-afisha], [data-event-suggest-form]"><script src="{% static 'js/home_afisha.js' %}?v=20261120_r3" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script></template>{% endif %}
+{% if hero_topics %}<template data-scripts-near="[data-km-rot]"><script src="{% static 'js/home_hero_rotator.js' %}" defer></script></template>{% endif %}
+{% if home_specialists %}
+<template data-scripts-near=".home-specialists" data-section-styles="#home-specialist-styles">
+  {% if home_specialists.mode == 'featured' %}<script src="{% static 'js/home_specialists.js' %}" defer></script>{% endif %}
+</template>
+{% endif %}
+{% if home_rail_places %}
+<template data-scripts-near="[data-places-rail]" data-section-styles="#home-phone-styles"></template>
+<template data-scripts-near="[data-places-rail]" data-section-styles="#home-rail-card-refinements, #home-rail-presentation-styles, #home-rail-card-styles">
+  <script src="{% static 'js/home_places_rail.js' %}" defer></script>
+</template>
+{% endif %}
+{% if upcoming_events or home_map_events %}
+<template id="home-event-timer-script"><script src="{% static 'js/event_timer.js' %}" defer></script></template>
+{% endif %}
+{% if upcoming_events %}
+<template data-scripts-near="[data-km-timer], [data-km-home-afisha]" data-section-script="#home-event-timer-script"></template>
+{% endif %}
+<template data-scripts-near="#how-it-works, #add-place, #faq" data-section-styles="#home-section-styles, #home-scene-presentation-styles"></template>
+{% if upcoming_events %}
+<template data-scripts-near="[data-km-home-afisha]" data-section-styles="#home-event-controls-styles, #home-afisha-card-styles, #home-section-styles">
+  <script src="{% static 'js/home_afisha.js' %}" defer></script>
+</template>
+<template data-scripts-near="[data-event-suggest]">
+  <link rel="stylesheet" href="{% static 'css/pages/event_suggest.css' %}">
+  <script src="{% static 'js/event_suggest.js' %}" defer></script>
+</template>
+{% endif %}
 
 
 

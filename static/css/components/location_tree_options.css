@@ -1,0 +1,96 @@
+.km-location-tree .km-tree-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.km-location-tree .km-tree-dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.km-location-tree .km-tree-dropdown::-webkit-scrollbar-thumb {
+  background-color: rgba(47, 143, 87, 0.2);
+  border-radius: 3px;
+}
+
+.km-location-tree .km-tree-dropdown::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(47, 143, 87, 0.4);
+}
+
+.km-location-tree .km-tree-chevron {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #168a46;
+  cursor: pointer;
+  border-radius: var(--radius-sm, 8px);
+  margin-right: 8px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.km-location-tree .km-tree-chevron:hover {
+  background-color: rgba(22, 138, 70, 0.1);
+}
+
+.km-location-tree .km-tree-row[aria-expanded="true"] .km-tree-chevron {
+  transform: rotate(90deg);
+}
+
+.km-location-tree .km-tree-chevron-icon {
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+
+.km-location-tree .km-tree-spacer {
+  width: 32px;
+  flex-shrink: 0;
+}
+
+.km-location-tree .km-tree-children {
+  position: relative;
+  padding-left: 24px;
+  margin-left: 11px;
+}
+
+.km-location-tree .km-tree-children::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 20px;
+  width: 1.5px;
+  background-color: #d1ebd9;
+}
+
+.km-location-tree .km-tree-row--child {
+  position: relative;
+}
+
+.km-location-tree .km-tree-row--child .km-tree-branch {
+  position: absolute;
+  left: -24px;
+  top: 20px;
+  width: 16px;
+  height: 12px;
+  border-left: 1.5px solid #d1ebd9;
+  border-bottom: 1.5px solid #d1ebd9;
+  border-bottom-left-radius: 8px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.km-location-tree .km-tree-label {
+  display: inline-block;
+  flex-grow: 1;
+}
+
+.km-location-tree .km-tree-count {
+  font-size: 12px;
+  color: #678171;
+  font-weight: 500;
+  margin-left: 4px;
+}

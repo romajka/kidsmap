@@ -1,6 +1,6 @@
-{% if place.owner_workflow.show_changes and place.owner_workflow.saved_candidate %}
+{% load i18n %}{% if place.owner_workflow.show_changes and place.owner_workflow.saved_candidate %}
   <div class="account-working-copy" data-owner-candidate>
-    <strong>{% if CURRENT_LANGUAGE == 'az' %}Saxlanmış versiya{% elif CURRENT_LANGUAGE == 'en' %}Saved version{% else %}Сохранённая версия{% endif %}: {{ place.owner_saved_display.name_i18n }}</strong>
+    <strong>{% translate "Сохранённая версия" context "Owner place review status" %}: {{ place.owner_saved_display.name_i18n }}</strong>
     <p>{{ place.owner_saved_display.address }}{% if place.owner_saved_display.price_range_display %} · {{ place.owner_saved_display.price_range_display }}{% endif %}</p>
   </div>
 {% endif %}
@@ -8,10 +8,10 @@
   <div class="account-rejection-callout{% if place.owner_workflow.status == 'needs_changes' %} account-rejection-callout--changes{% endif %}" data-owner-review-note>
     <span class="material-symbols-rounded" aria-hidden="true">{% if place.owner_workflow.status == 'needs_changes' %}edit_note{% else %}error{% endif %}</span>
     <div class="account-rejection-callout__content">
-      <strong class="account-rejection-callout__title">{% if place.owner_workflow.status == 'needs_changes' %}{% if CURRENT_LANGUAGE == 'az' %}Moderator düzəliş istəyir{% elif CURRENT_LANGUAGE == 'en' %}The moderator asked for changes{% else %}Модератор просит доработать{% endif %}{% elif place.owner_workflow.status == 'rejected' %}{% if CURRENT_LANGUAGE == 'az' %}Moderator rədd etdi{% elif CURRENT_LANGUAGE == 'en' %}The moderator declined it{% else %}Модератор отклонил{% endif %}{% else %}{% if CURRENT_LANGUAGE == 'az' %}Moderatorun qeydi{% elif CURRENT_LANGUAGE == 'en' %}Moderator note{% else %}Замечание модератора{% endif %}{% endif %}</strong>
+      <strong class="account-rejection-callout__title">{% if place.owner_workflow.status == 'needs_changes' %}{% translate "Модератор просит доработать" context "Owner place review status" %}{% elif place.owner_workflow.status == 'rejected' %}{% translate "Модератор отклонил" context "Owner place review status" %}{% else %}{% translate "Замечание модератора" context "Owner place review status" %}{% endif %}</strong>
       <span class="account-rejection-callout__note">{{ place.owner_workflow.review_note|linebreaksbr }}</span>
       {% if place.owner_workflow.status == 'needs_changes' and place.owner_can_edit %}
-        <span class="account-rejection-callout__next">{% if CURRENT_LANGUAGE == 'az' %}Qeydə uyğun düzəliş edin və yenidən yoxlamaya göndərin.{% elif CURRENT_LANGUAGE == 'en' %}Fix what's noted and submit it for review again.{% else %}Исправьте отмеченное и отправьте на проверку снова.{% endif %}</span>
+        <span class="account-rejection-callout__next">{% translate "Исправьте отмеченное и отправьте на проверку снова." context "Owner place review status" %}</span>
       {% elif place.owner_workflow.status == 'rejected' %}
         {% include 'moderation_appeals/account_link.html' with css_class='account-rejection-callout__next' only %}
       {% endif %}

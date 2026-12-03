@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static public_breadcrumbs %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
 
 {% block title %}{{ page_title }}{% endblock %}
 {% block title_plain %}{{ page_title }}{% endblock %}
@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/pages/contacts.css' %}?v=20261123_narrow_grid" />
+  <link rel="stylesheet" href="{% static 'css/pages/contacts.css' %}" />
 {% if reported_reply_url %}<link rel="stylesheet" href="{% static 'css/pages/official_reply_report.css' %}">{% endif %}
 {% include "pages/includes/editorial_styles.html" %}
 {% endblock %}
@@ -24,11 +24,11 @@
     <section class="km-reply-report" aria-labelledby="reply-report-title" data-nosnippet>
       <span class="material-symbols-rounded km-reply-report__icon" aria-hidden="true">flag</span>
       <div class="km-reply-report__body">
-        <h1 id="reply-report-title">{% if CURRENT_LANGUAGE == 'az' %}Cavab haqqında şikayət et{% elif CURRENT_LANGUAGE == 'en' %}Report a reply{% else %}Сообщить об ответе{% endif %}</h1>
-        <p>{% if CURRENT_LANGUAGE == 'az' %}Cavabın keçidi məktuba əlavə edilib. Nəyi yoxlamalı olduğumuzu qısaca yazıb məktubu göndərin.{% elif CURRENT_LANGUAGE == 'en' %}The email includes a link to the reply. Briefly describe what we should check, then send the email.{% else %}Ссылка на ответ уже добавлена в письмо. Кратко опишите, что нам проверить, и отправьте письмо.{% endif %}</p>
+        <h1 id="reply-report-title">{% translate "Сообщить об ответе" context "KidsMap contact form" %}</h1>
+        <p>{% translate "Ссылка на ответ уже добавлена в письмо. Кратко опишите, что нам проверить, и отправьте письмо." context "KidsMap contact form" %}</p>
         <div class="km-reply-report__actions">
-          <a class="km-reply-report__email" href="mailto:{{ footer_email|default:'info@kidsmap.az' }}?body={{ reported_reply_url|urlencode:'' }}"><span class="material-symbols-rounded" aria-hidden="true">mail</span>{% if CURRENT_LANGUAGE == 'az' %}KidsMap-a yaz{% elif CURRENT_LANGUAGE == 'en' %}Email KidsMap{% else %}Написать в KidsMap{% endif %}</a>
-          <button class="copy-btn km-reply-report__copy" type="button" data-copy="{{ reported_reply_url }}" aria-label="{% if CURRENT_LANGUAGE == 'az' %}Cavabın keçidini köçür{% elif CURRENT_LANGUAGE == 'en' %}Copy reply link{% else %}Копировать ссылку на ответ{% endif %}"><span class="material-symbols-rounded" aria-hidden="true">content_copy</span>{% if CURRENT_LANGUAGE == 'az' %}Keçidi köçür{% elif CURRENT_LANGUAGE == 'en' %}Copy link{% else %}Копировать ссылку{% endif %}</button>
+          <a class="km-reply-report__email" href="mailto:{{ footer_email|default:'info@kidsmap.az' }}?body={{ reported_reply_url|urlencode:'' }}"><span class="material-symbols-rounded" aria-hidden="true">mail</span>{% translate "Написать в KidsMap" context "KidsMap contact form" %}</a>
+          <button class="copy-btn km-reply-report__copy" type="button" data-copy="{{ reported_reply_url }}" aria-label="{% translate "Копировать ссылку на ответ" context "KidsMap contact form" %}"><span class="material-symbols-rounded" aria-hidden="true">content_copy</span>{% translate "Копировать ссылку" context "KidsMap contact form" %}</button>
         </div>
       </div>
     </section>
@@ -44,85 +44,51 @@
         <span class="contacts-live-dot" aria-hidden="true"><span></span></span>
         <span class="material-symbols-rounded">support_agent</span>
         <span>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Onlayn dəstək & Məlumat mərkəzi
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Online Support & Info Center
-          {% else %}
-            Онлайн-поддержка & Инфо-центр
-          {% endif %}
+          {% translate "Онлайн-поддержка & Инфо-центр" context "KidsMap contact form" %}
         </span>
       </div>
 
       {% if reported_reply_url %}<h2 class="contacts-hero-title">{% else %}<h1 class="contacts-hero-title">{% endif %}
-        {% if CURRENT_LANGUAGE == "az" %}
-          KidsMap dəstəyi
-        {% elif CURRENT_LANGUAGE == "en" %}
-          KidsMap support
-        {% else %}
-          Поддержка KidsMap
-        {% endif %}
+        {% translate "Поддержка KidsMap" context "KidsMap contact form" %}
       {% if reported_reply_url %}</h2>{% else %}</h1>{% endif %}
 
       <div data-nosnippet>
       <p class="contacts-hero-lead">
         {% if site_contacts_text %}
           {{ site_contacts_text|linebreaksbr }}
-        {% elif CURRENT_LANGUAGE == "az" %}
-          Sizin üçün uyğun əlaqə üsulunu seçin: zəng, email və ya WhatsApp.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Choose the most convenient way to reach us: phone, email or WhatsApp.
         {% else %}
-          Выберите удобный способ связи: прямой звонок, email или быстрое сообщение в WhatsApp.
+          {% translate "Выберите удобный способ связи: прямой звонок, email или быстрое сообщение в WhatsApp." context "Public contact page" %}
         {% endif %}
       </p>
       </div>
 
       <p class="contacts-support-scope">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Bu əlaqə vasitələri KidsMap saytının dəstək xidmətinə aiddir, kataloqdakı məkanlara yox. Qiymətlər, cədvəl və qeydiyyat barədə məkanın səhifəsindəki əlaqə vasitələrindən istifadə edin.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          These contacts belong to KidsMap website support, not to the listed venues. For prices, schedules and bookings, use the contacts on the venue's own listing.
-        {% else %}
-          Это поддержка сайта KidsMap, а не организаций из каталога. Цены, расписание и запись уточняйте по контактам в карточке места.
-        {% endif %}
+        {% translate "Это поддержка сайта KidsMap, а не организаций из каталога. Цены, расписание и запись уточняйте по контактам в карточке места." context "KidsMap contact form" %}
       </p>
 
       <div class="contacts-hero-highlights">
         <div class="contacts-hero-chip">
           <span class="material-symbols-rounded">schedule</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Cavab müddəti: <strong>15–30 dəqiqə</strong>
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Response time: <strong>15–30 mins</strong>
-            {% else %}
-              Время ответа: <strong>15–30 минут</strong>
-            {% endif %}
+
+              {% blocktranslate context "Public contact page" %}Время ответа: <strong>15–30 минут</strong>{% endblocktranslate %}
+
           </span>
         </div>
         <div class="contacts-hero-chip">
           <span class="material-symbols-rounded">location_on</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Bakı, Azərbaycan</strong> (Bütün regionlar)
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Baku, Azerbaijan</strong> (All regions)
-            {% else %}
-              <strong>Баку, Азербайджан</strong> (Все регионы)
-            {% endif %}
+
+              {% blocktranslate context "Public contact page" %}<strong>Баку, Азербайджан</strong> (Все регионы){% endblocktranslate %}
+
           </span>
         </div>
         <div class="contacts-hero-chip">
           <span class="material-symbols-rounded">headset_mic</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              İş vaxtı: <strong>Hər gün 09:00 – 20:00</strong>
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Hours: <strong>Daily 09:00 – 20:00</strong>
-            {% else %}
-              Режим: <strong>Ежедневно 09:00 – 20:00</strong>
-            {% endif %}
+
+              {% blocktranslate context "Public contact page" %}Режим: <strong>Ежедневно 09:00 – 20:00</strong>{% endblocktranslate %}
+
           </span>
         </div>
       </div>
@@ -141,22 +107,10 @@
           </div>
           <div>
             <h2 class="contacts-card-title">
-              {% if CURRENT_LANGUAGE == "az" %}
-                Birbaşa əlaqə vasitələri
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Direct Contact Channels
-              {% else %}
-                Прямые каналы связи
-              {% endif %}
+              {% translate "Прямые каналы связи" context "KidsMap contact form" %}
             </h2>
             <p class="contacts-card-sub">
-              {% if CURRENT_LANGUAGE == "az" %}
-                Sizin üçün uyğun əlaqə üsulunu seçin: zəng, email və ya WhatsApp.
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Choose the most convenient way to reach us: phone, email or WhatsApp.
-              {% else %}
-                Выберите удобный способ связи: прямой звонок, email или быстрое сообщение в WhatsApp.
-              {% endif %}
+              {% translate "Выберите удобный способ связи: прямой звонок, email или быстрое сообщение в WhatsApp." context "KidsMap contact form" %}
             </p>
           </div>
         </div>
@@ -171,29 +125,29 @@
               </div>
               <div class="contacts-channel-info">
                 <span class="contacts-channel-label">
-                  {% if CURRENT_LANGUAGE == "az" %}KidsMap dəstək telefonu{% elif CURRENT_LANGUAGE == "en" %}KidsMap support phone{% else %}Телефон поддержки KidsMap{% endif %}
+                  {% translate "Телефон поддержки KidsMap" context "KidsMap contact form" %}
                 </span>
                 <a class="contacts-channel-value" href="tel:{{ footer_phone|cut:' ' }}" title="{% trans 'Позвонить' %}">
                   {{ footer_phone }}
                 </a>
                 <span class="contacts-channel-note">
-                  {% if CURRENT_LANGUAGE == "az" %}Bazar ertəsi — Bazar, 09:00 — 20:00{% elif CURRENT_LANGUAGE == "en" %}Mon — Sun, 09:00 — 20:00{% else %}Пн — Вс, 09:00 — 20:00{% endif %}
+                  {% translate "Пн — Вс, 09:00 — 20:00" context "KidsMap contact form" %}
                 </span>
               </div>
               <div class="contacts-channel-actions">
                 <a class="contacts-action-btn primary call-btn" href="tel:{{ footer_phone|cut:' ' }}">
                   <span class="material-symbols-rounded">phone_in_talk</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Zəng et{% elif CURRENT_LANGUAGE == "en" %}Call{% else %}Позвонить{% endif %}</span>
+                  <span>{% translate "Позвонить" context "KidsMap contact form" %}</span>
                 </a>
                 <button
                   type="button"
                   class="contacts-action-btn secondary copy-btn"
                   data-copy="{{ footer_phone }}"
                   aria-label="{% trans 'Копировать номер' %}"
-                  title="{% if CURRENT_LANGUAGE == 'az' %}Nömrəni kopyala{% elif CURRENT_LANGUAGE == 'en' %}Copy number{% else %}Скопировать номер{% endif %}"
+                  title="{% translate "Скопировать номер" context "KidsMap contact form" %}"
                 >
                   <span class="material-symbols-rounded">content_copy</span>
-                  <span class="btn-copy-text">{% if CURRENT_LANGUAGE == "az" %}Kopyala{% elif CURRENT_LANGUAGE == "en" %}Copy{% else %}Копия{% endif %}</span>
+                  <span class="btn-copy-text">{% translate "Копия" context "KidsMap contact form" %}</span>
                 </button>
               </div>
             </div>
@@ -207,29 +161,29 @@
               </div>
               <div class="contacts-channel-info">
                 <span class="contacts-channel-label">
-                  {% if CURRENT_LANGUAGE == "az" %}Elektron poçt ünvanı{% elif CURRENT_LANGUAGE == "en" %}Email Address{% else %}Электронная почта{% endif %}
+                  {% translate "Электронная почта" context "KidsMap contact form" %}
                 </span>
                 <a class="contacts-channel-value" href="mailto:{{ footer_email }}" title="{% trans 'Написать на email' %}">
                   {{ footer_email }}
                 </a>
                 <span class="contacts-channel-note">
-                  {% if CURRENT_LANGUAGE == "az" %}Rəsmi sorğular və tərəfdaşlıq təklifləri üçün{% elif CURRENT_LANGUAGE == "en" %}For official inquiries and partnerships{% else %}Для официальных писем и партнёрских предложений{% endif %}
+                  {% translate "Для официальных писем и партнёрских предложений" context "KidsMap contact form" %}
                 </span>
               </div>
               <div class="contacts-channel-actions">
                 <a class="contacts-action-btn primary email-btn" href="mailto:{{ footer_email }}">
                   <span class="material-symbols-rounded">outgoing_mail</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Məktub yaz{% elif CURRENT_LANGUAGE == "en" %}Send Email{% else %}Написать{% endif %}</span>
+                  <span>{% translate "Написать" context "KidsMap contact form" %}</span>
                 </a>
                 <button
                   type="button"
                   class="contacts-action-btn secondary copy-btn"
                   data-copy="{{ footer_email }}"
                   aria-label="{% trans 'Копировать email' %}"
-                  title="{% if CURRENT_LANGUAGE == 'az' %}Email kopyala{% elif CURRENT_LANGUAGE == 'en' %}Copy email{% else %}Скопировать email{% endif %}"
+                  title="{% translate "Скопировать email" context "KidsMap contact form" %}"
                 >
                   <span class="material-symbols-rounded">content_copy</span>
-                  <span class="btn-copy-text">{% if CURRENT_LANGUAGE == "az" %}Kopyala{% elif CURRENT_LANGUAGE == "en" %}Copy{% else %}Копия{% endif %}</span>
+                  <span class="btn-copy-text">{% translate "Копия" context "KidsMap contact form" %}</span>
                 </button>
               </div>
             </div>
@@ -245,13 +199,13 @@
               </div>
               <div class="contacts-channel-info">
                 <span class="contacts-channel-label">
-                  {% if CURRENT_LANGUAGE == "az" %}KidsMap dəstəyi — WhatsApp{% elif CURRENT_LANGUAGE == "en" %}KidsMap support — WhatsApp{% else %}Поддержка KidsMap — WhatsApp{% endif %}
+                  {% translate "Поддержка KidsMap — WhatsApp" context "KidsMap contact form" %}
                 </span>
                 <span class="contacts-channel-value highlight-green">
-                  {% if CURRENT_LANGUAGE == "az" %}Dərhal mesaj yazın{% elif CURRENT_LANGUAGE == "en" %}Instant Chat Available{% else %}Мгновенный чат онлайн{% endif %}
+                  {% translate "Мгновенный чат онлайн" context "KidsMap contact form" %}
                 </span>
                 <span class="contacts-channel-note">
-                  {% if CURRENT_LANGUAGE == "az" %}Sualınızı yazın, menecerimiz tez bir zamanda cavablandıracaq{% elif CURRENT_LANGUAGE == "en" %}Send a message, our team will reply promptly{% else %}Напишите вопрос, менеджер ответит в течение нескольких минут{% endif %}
+                  {% translate "Напишите вопрос, менеджер ответит в течение нескольких минут" context "KidsMap contact form" %}
                 </span>
               </div>
               <div class="contacts-channel-actions">
@@ -262,7 +216,7 @@
                   rel="noopener"
                 >
                   <span class="material-symbols-rounded">chat</span>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Çata başla{% elif CURRENT_LANGUAGE == "en" %}Chat now{% else %}Открыть чат{% endif %}</span>
+                  <span>{% translate "Открыть чат" context "KidsMap contact form" %}</span>
                 </a>
               </div>
             </div>
@@ -279,38 +233,26 @@
           </div>
           <div class="contacts-owner-title-wrap">
             <span class="contacts-owner-badge">
-              {% if CURRENT_LANGUAGE == "az" %}Məkan sahiblərinə{% elif CURRENT_LANGUAGE == "en" %}Place Owners{% else %}Владельцам мест{% endif %}
+              {% translate "Владельцам мест" context "KidsMap contact form" %}
             </span>
             <h3 class="contacts-owner-title">
-              {% if CURRENT_LANGUAGE == "az" %}
-                Məkan və ya kurs sahibisiniz?
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Are you a club or activity center owner?
-              {% else %}
-                Вы владелец детского центра или секции?
-              {% endif %}
+              {% translate "Вы владелец детского центра или секции?" context "KidsMap contact form" %}
             </h3>
           </div>
         </div>
         <p class="contacts-owner-desc">
-          {% if CURRENT_LANGUAGE == "az" %}
-            Dərnəyinizi KidsMap kataloquna pulsuz əlavə edin və minlərlə valideynə birbaşa çıxış əldə edin.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Add your venue to KidsMap for free and connect directly with thousands of families in Azerbaijan.
-          {% else %}
-            Разместите ваш кружок в каталоге KidsMap бесплатно и получайте прямые заявки от родителей.
-          {% endif %}
+          {% translate "Разместите ваш кружок в каталоге KidsMap бесплатно и получайте прямые заявки от родителей." context "KidsMap contact form" %}
         </p>
         <div class="contacts-owner-actions">
           <a class="faq-btn faq-btn--primary" href="{% url 'owner_place_create' %}">
             <span class="material-symbols-rounded">add_business</span>
             <span>
-              {% if CURRENT_LANGUAGE == "az" %}Məkan əlavə et{% elif CURRENT_LANGUAGE == "en" %}List Your Venue{% else %}Добавить свой кружок{% endif %}
+              {% translate "Добавить свой кружок" context "KidsMap contact form" %}
             </span>
           </a>
           <a class="faq-btn faq-btn--outline" href="{% url 'about' %}">
             <span>
-              {% if CURRENT_LANGUAGE == "az" %}Şərtlər haqqında{% elif CURRENT_LANGUAGE == "en" %}Learn More{% else %}Подробнее{% endif %}
+              {% translate "Подробнее" context "KidsMap contact form" %}
             </span>
           </a>
         </div>
@@ -328,22 +270,10 @@
           </div>
           <div>
             <h2 class="contacts-card-title">
-              {% if CURRENT_LANGUAGE == "az" %}
-                Sosial şəbəkələrimiz
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Social Networks
-              {% else %}
-                Мы в соцсетях
-              {% endif %}
+              {% translate "Мы в соцсетях" context "KidsMap contact form" %}
             </h2>
             <p class="contacts-card-sub">
-              {% if CURRENT_LANGUAGE == "az" %}
-                KidsMap yeniliklərini öyrəşdiyiniz kanallardan izləyin.
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Follow updates, video guides, and announcements on our official channels.
-              {% else %}
-                Следите за обновлениями, видеообзорами и анонсами в наших каналах.
-              {% endif %}
+              {% translate "Следите за обновлениями, видеообзорами и анонсами в наших каналах." context "KidsMap contact form" %}
             </p>
           </div>
         </div>
@@ -365,7 +295,7 @@
             <div class="contacts-social-text">
               <strong class="contacts-social-name">Instagram</strong>
               <span class="contacts-social-sub">
-                {% if CURRENT_LANGUAGE == "az" %}Fotolar və hekayələr{% elif CURRENT_LANGUAGE == "en" %}Photos & Stories{% else %}Фото, видео и сторис{% endif %}
+                {% translate "Фото, видео и сторис" context "KidsMap contact form" %}
               </span>
             </div>
             <span class="material-symbols-rounded contacts-social-arrow">arrow_outward</span>
@@ -386,7 +316,7 @@
             <div class="contacts-social-text">
               <strong class="contacts-social-name">Telegram</strong>
               <span class="contacts-social-sub">
-                {% if CURRENT_LANGUAGE == "az" %}Rəsmi xəbər kanalı{% elif CURRENT_LANGUAGE == "en" %}Official news channel{% else %}Новости и анонсы{% endif %}
+                {% translate "Новости и анонсы" context "KidsMap contact form" %}
               </span>
             </div>
             <span class="material-symbols-rounded contacts-social-arrow">arrow_outward</span>
@@ -407,7 +337,7 @@
             <div class="contacts-social-text">
               <strong class="contacts-social-name">YouTube</strong>
               <span class="contacts-social-sub">
-                {% if CURRENT_LANGUAGE == "az" %}Video bələdçilər{% elif CURRENT_LANGUAGE == "en" %}Video Guides{% else %}Видеообзоры кружков{% endif %}
+                {% translate "Видеообзоры кружков" context "KidsMap contact form" %}
               </span>
             </div>
             <span class="material-symbols-rounded contacts-social-arrow">arrow_outward</span>
@@ -428,7 +358,7 @@
             <div class="contacts-social-text">
               <strong class="contacts-social-name">TikTok</strong>
               <span class="contacts-social-sub">
-                {% if CURRENT_LANGUAGE == "az" %}Qısa faydalı videolar{% elif CURRENT_LANGUAGE == "en" %}Short Reels & Tips{% else %}Полезные видеосоветы{% endif %}
+                {% translate "Полезные видеосоветы" context "KidsMap contact form" %}
               </span>
             </div>
             <span class="material-symbols-rounded contacts-social-arrow">arrow_outward</span>
@@ -449,7 +379,7 @@
             <div class="contacts-social-text">
               <strong class="contacts-social-name">Facebook</strong>
               <span class="contacts-social-sub">
-                {% if CURRENT_LANGUAGE == "az" %}Rəsmi səhifə və icma{% elif CURRENT_LANGUAGE == "en" %}Community page{% else %}Официальное сообщество{% endif %}
+                {% translate "Официальное сообщество" context "KidsMap contact form" %}
               </span>
             </div>
             <span class="material-symbols-rounded contacts-social-arrow">arrow_outward</span>
@@ -470,7 +400,7 @@
             <div class="contacts-social-text">
               <strong class="contacts-social-name">LinkedIn</strong>
               <span class="contacts-social-sub">
-                {% if CURRENT_LANGUAGE == "az" %}Biznes və tərəfdaşlıq{% elif CURRENT_LANGUAGE == "en" %}Business & B2B{% else %}Партнёрство и карьера{% endif %}
+                {% translate "Партнёрство и карьера" context "KidsMap contact form" %}
               </span>
             </div>
             <span class="material-symbols-rounded contacts-social-arrow">arrow_outward</span>
@@ -487,22 +417,10 @@
           </div>
           <div>
             <h2 class="contacts-card-title">
-              {% if CURRENT_LANGUAGE == "az" %}
-                Faydalı keçidlər
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Helpful Navigation
-              {% else %}
-                Полезные разделы
-              {% endif %}
+              {% translate "Полезные разделы" context "KidsMap contact form" %}
             </h2>
             <p class="contacts-card-sub">
-              {% if CURRENT_LANGUAGE == "az" %}
-                Saytın əsas bölmələrinə sürətli keçidlər.
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Quick links to key platform features.
-              {% else %}
-                Быстрые переходы по ключевым разделам сайта.
-              {% endif %}
+              {% translate "Быстрые переходы по ключевым разделам сайта." context "KidsMap contact form" %}
             </p>
           </div>
         </div>
@@ -513,8 +431,8 @@
               <span class="material-symbols-rounded">travel_explore</span>
             </div>
             <div class="portal-link-text">
-              <strong>{% if CURRENT_LANGUAGE == "az" %}Məkanlar kataloqu{% elif CURRENT_LANGUAGE == "en" %}Places Catalog{% else %}Каталог кружков и секций{% endif %}</strong>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Filtrlər və interaktiv xəritə ilə axtarış{% elif CURRENT_LANGUAGE == "en" %}Search with smart filters and map{% else %}Умный поиск по фильтрам и карте{% endif %}</span>
+              <strong>{% translate "Каталог кружков и секций" context "KidsMap contact form" %}</strong>
+              <span>{% translate "Умный поиск по фильтрам и карте" context "KidsMap contact form" %}</span>
             </div>
             <span class="material-symbols-rounded portal-arrow">chevron_right</span>
           </a>
@@ -524,8 +442,8 @@
               <span class="material-symbols-rounded">info</span>
             </div>
             <div class="portal-link-text">
-              <strong>{% if CURRENT_LANGUAGE == "az" %}Layihə haqqında{% elif CURRENT_LANGUAGE == "en" %}About KidsMap{% else %}О проекте KidsMap{% endif %}</strong>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Missiyamız, imkanlar və platforma bələdçisi{% elif CURRENT_LANGUAGE == "en" %}Our mission, features, and guide{% else %}Миссия, возможности и путеводитель{% endif %}</span>
+              <strong>{% translate "О проекте KidsMap" context "KidsMap contact form" %}</strong>
+              <span>{% translate "Миссия, возможности и путеводитель" context "KidsMap contact form" %}</span>
             </div>
             <span class="material-symbols-rounded portal-arrow">chevron_right</span>
           </a>
@@ -535,8 +453,8 @@
               <span class="material-symbols-rounded">reviews</span>
             </div>
             <div class="portal-link-text">
-              <strong>{% if CURRENT_LANGUAGE == "az" %}İstifadəçi rəyləri{% elif CURRENT_LANGUAGE == "en" %}Platform Reviews{% else %}Отзывы о сервисе{% endif %}</strong>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Valideynlərin KidsMap haqqında fikirləri{% elif CURRENT_LANGUAGE == "en" %}Real feedback from families{% else %}Реальные отзывы родителей о проекте{% endif %}</span>
+              <strong>{% translate "Отзывы о сервисе" context "KidsMap contact form" %}</strong>
+              <span>{% translate "Реальные отзывы родителей о проекте" context "KidsMap contact form" %}</span>
             </div>
             <span class="material-symbols-rounded portal-arrow">chevron_right</span>
           </a>
@@ -551,25 +469,13 @@
     <div class="contacts-faq-header">
       <span class="faq-hero-badge">
         <span class="faq-hero-ping-dot"><span></span></span>
-        {% if CURRENT_LANGUAGE == "az" %}Tez-tez verilən suallar{% elif CURRENT_LANGUAGE == "en" %}FAQ{% else %}Частые вопросы{% endif %}
+        {% translate "Частые вопросы" context "KidsMap contact form" %}
       </span>
       <h2 class="contacts-faq-title">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Sualınıza dərhal cavab tapın
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Find Answers Instantly
-        {% else %}
-          Ответы на популярные вопросы
-        {% endif %}
+        {% translate "Ответы на популярные вопросы" context "KidsMap contact form" %}
       </h2>
       <p class="contacts-faq-sub">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Dəstək xidmətinə yazmazdan əvvəl ən çox verilən sualların cavabları ilə tanış olun.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Before reaching out, check out the answers to the most common questions below.
-        {% else %}
-          Перед обращением в поддержку вы можете ознакомиться с ответами на самые частые вопросы.
-        {% endif %}
+        {% translate "Перед обращением в поддержку вы можете ознакомиться с ответами на самые частые вопросы." context "KidsMap contact form" %}
       </p>
     </div>
 
@@ -580,30 +486,20 @@
         <summary class="faq-accordion-btn">
           <span class="faq-acc-icon material-symbols-rounded">add_circle</span>
           <span class="faq-acc-title">
-            {% if CURRENT_LANGUAGE == "az" %}
-              KidsMap-də dərnək və ya kurs yerləşdirmək ödənişlidir?
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Is it free to list a kids club or course on KidsMap?
-            {% else %}
-              Размещение кружка или секции на KidsMap платное?
-            {% endif %}
+            {% translate "Размещение кружка или секции на KidsMap платное?" context "KidsMap contact form" %}
           </span>
           <span class="faq-acc-chevron material-symbols-rounded">expand_more</span>
         </summary>
         <div class="faq-acc-body-wrap">
           <div class="faq-acc-body-inner">
             <p>
-              {% if CURRENT_LANGUAGE == "az" %}
-                Xeyr, əsas dərnək kartının yaradılması, fotoşəkillərin, təsvirin, iş qrafikinin və əlaqə nömrələrinin kataloqda yerləşdirilməsi <strong>tamamilə pulsuzdur</strong>. Qeydiyyatdan keçib dərhal məkanınızı əlavə edə bilərsiniz.
-              {% elif CURRENT_LANGUAGE == "en" %}
-                No, creating a basic place listing with photos, descriptions, schedules, and contact details is <strong>completely free</strong>. You can register and publish your club anytime.
-              {% else %}
-                Нет, создание базовой карточки с фотографиями, описанием, расписанием и контактами в каталоге <strong>абсолютно бесплатно</strong>. Вы можете зарегистрироваться и добавить кружок в любое время.
-              {% endif %}
+
+                {% blocktranslate context "Public contact page" %}Нет, создание базовой карточки с фотографиями, описанием, расписанием и контактами в каталоге <strong>абсолютно бесплатно</strong>. Вы можете зарегистрироваться и добавить кружок в любое время.{% endblocktranslate %}
+
             </p>
             <div class="faq-acc-actions">
               <a href="{% url 'owner_place_create' %}" class="faq-acc-cta-link">
-                {% if CURRENT_LANGUAGE == "az" %}Məkan əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add venue{% else %}Добавить кружок{% endif %} ➔
+                {% translate "Добавить кружок" context "KidsMap contact form" %} ➔
               </a>
             </div>
           </div>
@@ -615,30 +511,18 @@
         <summary class="faq-accordion-btn">
           <span class="faq-acc-icon material-symbols-rounded">manage_accounts</span>
           <span class="faq-acc-title">
-            {% if CURRENT_LANGUAGE == "az" %}
-              Məkan sahibləri öz kartlarını necə idarə edə bilər?
-            {% elif CURRENT_LANGUAGE == "en" %}
-              How do club owners manage their place listings?
-            {% else %}
-              Как владельцы кружков могут управлять своими карточками?
-            {% endif %}
+            {% translate "Как владельцы кружков могут управлять своими карточками?" context "KidsMap contact form" %}
           </span>
           <span class="faq-acc-chevron material-symbols-rounded">expand_more</span>
         </summary>
         <div class="faq-acc-body-wrap">
           <div class="faq-acc-body-inner">
             <p>
-              {% if CURRENT_LANGUAGE == "az" %}
-                Saytda şəxsi kabinetinizə daxil olaraq yeni dərnək əlavə edə və ya kataloqda mövcud olan kart üçün idarəetmə sorğusu göndərə bilərsiniz. Təsdiqdən sonra məlumatları, qiymətləri və fotoları istədiyiniz zaman redaktə etmək mümkündür.
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Log in to your account cabinet to add new places or submit an ownership request for an existing listing. Once verified, you can update details, prices, schedules, and photos anytime.
-              {% else %}
-                Войдите в личный кабинет на сайте, чтобы добавить новое заведение или подать заявку на владение уже существующей карточкой. После подтверждения вы сможете редактировать информацию, цены и фото в любое время.
-              {% endif %}
+              {% translate "Войдите в личный кабинет на сайте, чтобы добавить новое заведение или подать заявку на владение уже существующей карточкой. После подтверждения вы сможете редактировать информацию, цены и фото в любое время." context "KidsMap contact form" %}
             </p>
             <div class="faq-acc-actions">
               <a href="{% url 'about' %}" class="faq-acc-cta-link">
-                {% if CURRENT_LANGUAGE == "az" %}Bələdçini oxu{% elif CURRENT_LANGUAGE == "en" %}Read guide{% else %}Читать инструкцию{% endif %} ➔
+                {% translate "Читать инструкцию" context "KidsMap contact form" %} ➔
               </a>
             </div>
           </div>
@@ -650,30 +534,18 @@
         <summary class="faq-accordion-btn">
           <span class="faq-acc-icon material-symbols-rounded">verified_user</span>
           <span class="faq-acc-title">
-            {% if CURRENT_LANGUAGE == "az" %}
-              Məlumatlar və rəylər necə yoxlanılır?
-            {% elif CURRENT_LANGUAGE == "en" %}
-              How are listings and user reviews moderated?
-            {% else %}
-              Как проверяются карточки заведений и отзывы?
-            {% endif %}
+            {% translate "Как проверяются карточки заведений и отзывы?" context "KidsMap contact form" %}
           </span>
           <span class="faq-acc-chevron material-symbols-rounded">expand_more</span>
         </summary>
         <div class="faq-acc-body-wrap">
           <div class="faq-acc-body-inner">
             <p>
-              {% if CURRENT_LANGUAGE == "az" %}
-                Bütün əlavə edilən məkanlar və istifadəçi rəyləri moderatorlarımız tərəfindən diqqətlə yoxlanılır. Biz məlumatların dəqiqliyini və dürüstlüyünü təmin edərək valideynlərə yalnız etibarlı seçimlər təqdim edirik.
-              {% elif CURRENT_LANGUAGE == "en" %}
-                All submitted places and user reviews are carefully vetted by our moderation team to ensure data accuracy, authenticity, and high community trust.
-              {% else %}
-                Все добавленные места и отзывы пользователей проходят модерацию. Мы следим за актуальностью и достоверностью информации, чтобы родители получали надёжные данные.
-              {% endif %}
+              {% translate "Все добавленные места и отзывы пользователей проходят модерацию. Мы следим за актуальностью и достоверностью информации, чтобы родители получали надёжные данные." context "KidsMap contact form" %}
             </p>
             <div class="faq-acc-actions">
               <a href="{% url 'place_list' %}" class="faq-acc-cta-link">
-                {% if CURRENT_LANGUAGE == "az" %}Kataloqda bax{% elif CURRENT_LANGUAGE == "en" %}Explore places{% else %}Смотреть каталог{% endif %} ➔
+                {% translate "Смотреть каталог" context "KidsMap contact form" %} ➔
               </a>
             </div>
           </div>
@@ -685,30 +557,20 @@
         <summary class="faq-accordion-btn">
           <span class="faq-acc-icon material-symbols-rounded">edit_note</span>
           <span class="faq-acc-title">
-            {% if CURRENT_LANGUAGE == "az" %}
-              Məlumatlarda səhv aşkar etdikdə nə etməliyəm?
-            {% elif CURRENT_LANGUAGE == "en" %}
-              What if I notice incorrect information in a listing?
-            {% else %}
-              Что делать, если в информации найдена неточность?
-            {% endif %}
+            {% translate "Что делать, если в информации найдена неточность?" context "KidsMap contact form" %}
           </span>
           <span class="faq-acc-chevron material-symbols-rounded">expand_more</span>
         </summary>
         <div class="faq-acc-body-wrap" data-nosnippet>
           <div class="faq-acc-body-inner">
             <p>
-              {% if CURRENT_LANGUAGE == "az" %}
-                Bizə birbaşa <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> və ya <a href="{% if footer_whatsapp_url %}{{ footer_whatsapp_url }}{% else %}https://wa.me/994554979723{% endif %}" target="_blank" rel="noopener">WhatsApp</a> vasitəsilə məkanın linkini və düzəlişi göndərə bilərsiniz. Komandamız məlumatı dərhal dəqiqləşdirib yeniləyəcəkdir.
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Reach out via <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> or <a href="{% if footer_whatsapp_url %}{{ footer_whatsapp_url }}{% else %}https://wa.me/994554979723{% endif %}" target="_blank" rel="noopener">WhatsApp</a> with the listing URL and correction. We will review and update it promptly.
-              {% else %}
-                Напишите нам на <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> или в <a href="{% if footer_whatsapp_url %}{{ footer_whatsapp_url }}{% else %}https://wa.me/994554979723{% endif %}" target="_blank" rel="noopener">WhatsApp</a> со ссылкой на карточку и нужными правками. Мы оперативно всё проверим и обновим.
-              {% endif %}
+
+                {% blocktranslate with contact_email=footer_email|default:'info@kidsmap.az' whatsapp_url=footer_whatsapp_url|default:'https://wa.me/994554979723' context "Public contact page" %}Напишите нам на <a href="mailto:{{ contact_email }}">email</a> или в <a href="{{ whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a> со ссылкой на карточку и нужными правками. Мы оперативно всё проверим и обновим.{% endblocktranslate %}
+
             </p>
             <div class="faq-acc-actions">
               <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}" class="faq-acc-cta-link">
-                {% if CURRENT_LANGUAGE == "az" %}Bizə yazın{% elif CURRENT_LANGUAGE == "en" %}Write to us{% else %}Написать нам{% endif %} ➔
+                {% translate "Написать нам" context "KidsMap contact form" %} ➔
               </a>
             </div>
           </div>
@@ -726,35 +588,23 @@
     <div class="contacts-cta-content">
       <span class="faq-hero-badge">
         <span class="material-symbols-rounded" style="font-size: 15px; color: #136f38;">auto_awesome</span>
-        {% if CURRENT_LANGUAGE == "az" %}KidsMap Kataloqu{% elif CURRENT_LANGUAGE == "en" %}KidsMap Directory{% else %}Каталог KidsMap{% endif %}
+        {% translate "Каталог KidsMap" context "KidsMap contact form" %}
       </span>
       <h2 class="contacts-cta-title">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Uşağınız üçün ən yaxşı məşğələni seçməyə hazırsınız?
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Ready to find the ideal kids club or activity?
-        {% else %}
-          Готовы выбрать лучшие занятия для вашего ребёнка?
-        {% endif %}
+        {% translate "Готовы выбрать лучшие занятия для вашего ребёнка?" context "KidsMap contact form" %}
       </h2>
       <p class="contacts-cta-desc">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Yüzlərlə idman секциясы, incəsənət, musiqi, xarici dil və inkişaf dərnəkləri Bakı və regionlar üzrə KidsMap-də.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Hundreds of sports sections, arts, music, languages, and developmental centers across Baku on KidsMap.
-        {% else %}
-          Сотни спортивных секций, творческих студий, музыки, языков и развивающих центров в Баку на KidsMap.
-        {% endif %}
+        {% translate "Сотни спортивных секций, творческих студий, музыки, языков и развивающих центров в Баку на KidsMap." context "KidsMap contact form" %}
       </p>
     </div>
     <div class="contacts-cta-actions">
       <a class="faq-btn faq-btn--primary" href="{% url 'place_list' %}">
         <span class="material-symbols-rounded">explore</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Kataloqu aç{% elif CURRENT_LANGUAGE == "en" %}Explore Catalog{% else %}Открыть каталог{% endif %}</span>
+        <span>{% translate "Открыть каталог" context "KidsMap contact form" %}</span>
       </a>
       <a class="faq-btn faq-btn--outline" href="{% url 'owner_place_create' %}">
         <span class="material-symbols-rounded">add_circle</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Məkan əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add Your Venue{% else %}Добавить свой кружок{% endif %}</span>
+        <span>{% translate "Добавить свой кружок" context "Public contact page" %}</span>
       </a>
     </div>
   </section>
@@ -765,13 +615,7 @@
 <div id="contactsCopyToast" class="contacts-copy-toast" role="status" aria-live="polite">
   <span class="material-symbols-rounded">check_circle</span>
   <span class="toast-message">
-    {% if CURRENT_LANGUAGE == "az" %}
-      Məlumat kopyalandı!
-    {% elif CURRENT_LANGUAGE == "en" %}
-      Copied to clipboard!
-    {% else %}
-      Скопировано в буфер!
-    {% endif %}
+    {% translate "Скопировано в буфер!" context "KidsMap contact form" %}
   </span>
 </div>
 

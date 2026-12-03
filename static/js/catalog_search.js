@@ -56,6 +56,7 @@
     const form = input.form;
     const cache = new Map();
     let timer = 0, loadingTimer = 0, controller = null, generation = 0, active = -1, options = [];
+    let stylesReady;
 
     panel.classList.add('kms');
     input.setAttribute('role', 'combobox');
@@ -85,7 +86,9 @@
     window.visualViewport?.addEventListener('scroll', fit);
     window.addEventListener('resize', fit);
 
-    function open() {
+    async function open() {
+      const token = generation;
+      if (stylesReady && (!await stylesReady || token !== generation)) return;
       if (panel.hidden) {
         panel.hidden = false;
         panel.classList.remove('is-in');
@@ -230,6 +233,7 @@
       clearTimeout(loadingTimer);
       const query = input.value.trim();
       if (!query) { close(); return; }
+      stylesReady = window.KidsMapLoadSearchStyles?.();
       const token = ++generation;
       const q = params(); q.set('lang', lang);
       if (cache.has(q.toString())) { render(cache.get(q.toString()), query); return; }
@@ -238,7 +242,10 @@
 
     input.addEventListener('input', schedule);
     input.addEventListener('compositionend', schedule);
-    input.addEventListener('focus', () => { if (input.value.trim() && panel.hidden) schedule(); });
+    input.addEventListener('focus', () => {
+      if (input.value.trim() && panel.hidden) schedule();
+      else window.KidsMapLoadSearchStyles?.();
+    });
 
     // Clear buttons next to the field.
     form?.querySelectorAll('[type="reset"], [data-search-clear], .catalog-hero-search-clear, .catalog-search-clear').forEach(btn => btn.addEventListener('click', () => { setTimeout(close, 0); }));
@@ -252,13 +259,12 @@
       }
       close();
     }, true);
-    document.getElementById('filters-form')?.addEventListener('change', () => { cache.clear(); if (!panel.hidden) close(); });
+    document.getElementById('filters-form')?.addEventListener('change', () => { cache.clear(); close(); });
 
     input.addEventListener('keydown', event => {
-      if (panel.hidden) return;
-      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+      if (event.key === 'Escape') { if (!panel.hidden) event.preventDefault(); close(); return; }
       if (event.key === 'Tab') { close(); return; }
-      if (!options.length) return;
+      if (panel.hidden || !options.length) return;
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         active = (active + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
@@ -269,7 +275,7 @@
         event.preventDefault(); options[active].click();
       }
     });
-    document.addEventListener('pointerdown', event => { if (!panel.hidden && event.target !== input && !panel.contains(event.target)) close(); });
+    document.addEventListener('pointerdown', event => { if (event.target !== input && !panel.contains(event.target)) close(); });
   }
 
   setup('catalog-hero-search-input', 'catalog-search-dropdown');

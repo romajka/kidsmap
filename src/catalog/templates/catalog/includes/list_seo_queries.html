@@ -1,0 +1,155 @@
+{% load i18n static catalog_i18n %}  <section class="catalog-seo-queries-section" aria-labelledby="catalog-seo-title">
+    <div class="catalog-seo-header">
+      <div class="catalog-seo-badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><polygon points="11 8 12.5 11 15.5 11 13 13 14 16 11 14 8 16 9 13 6.5 11 9.5 11 11 8"></polygon></svg>
+        <span>{% translate "Популярные запросы" context "Place catalog" %}</span>
+      </div>
+      <h2 id="catalog-seo-title" class="catalog-seo-title">
+        {% translate "Часто ищут" context "Place catalog" %}
+      </h2>
+      <p class="catalog-seo-subtitle">
+        {% translate "Подборка детских кружков, спортивных секций и развивающих курсов по направлениям и районам" context "Search queries in the catalog" %}
+      </p>
+    </div>
+
+    <div class="catalog-seo-grid">
+      <!-- Блок 1: Основные направления -->
+      <div class="catalog-seo-column">
+        <h3 class="catalog-seo-column-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <span>{% translate "Подборки мест" context "Place catalog" %}</span>
+        </h3>
+        <ul class="catalog-seo-links-list">
+          {% for slug, collection in catalog_seo_pages.items %}
+          <li>
+            <a class="catalog-seo-link-item" href="{% url 'seo_landing' seo_slug=slug %}">
+              <span class="catalog-seo-link-text">{{ collection.title }}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </a>
+          </li>
+          {% empty %}
+          <li><a class="catalog-seo-link-item" href="{% url 'place_list' %}">{% translate "Все места" context "Place catalog" %}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Блок 2: Популярные занятия и навыки -->
+      <div class="catalog-seo-column">
+        <h3 class="catalog-seo-column-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          <span>{% translate "Популярные занятия" context "Place catalog" %}</span>
+        </h3>
+        <ul class="catalog-seo-links-list">
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="category" value="EDU"><input type="hidden" name="q" value="{% translate "английский" context "Place catalog" %}">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Английский язык для детей" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="category" value="SPRT"><input type="hidden" name="q" value="{% translate "плавание" context "Place catalog" %}">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Плавание для детей" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="category" value="TECH"><input type="hidden" name="q" value="{% translate "робототехника" context "Place catalog" %}">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Робототехника и STEM" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="q" value="{% translate "шахматы" context "Place catalog" %}">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Шахматы для детей" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="category" value="EDU"><input type="hidden" name="q" value="{% translate "ментальная арифметика" context "Place catalog" %}">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Ментальная арифметика" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="category" value="ART"><input type="hidden" name="q" value="{% translate "рисование" context "Place catalog" %}">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Рисование и живопись" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Блок 3: По районам и округам -->
+      <div class="catalog-seo-column">
+        <h3 class="catalog-seo-column-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span>{% translate "Кружки по районам" context "Place catalog" %}</span>
+        </h3>
+        <ul class="catalog-seo-links-list">
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="district" value="baku_yasamal">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Кружки в Ясамальском районе" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="district" value="baku_narimanov">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Кружки в Наримановском районе" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="district" value="baku_nasimi">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Кружки в Насиминском районе" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="district" value="baku_sabail">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Кружки в Сабаильском районе" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+          <li>
+            <form class="catalog-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}">
+              <input type="hidden" name="district" value="baku_khatai">
+              <button class="catalog-seo-link-item" type="submit">
+              <span class="catalog-seo-link-text">{% translate "Кружки в Хатаинском районе" context "Place catalog" %}</span>
+              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>

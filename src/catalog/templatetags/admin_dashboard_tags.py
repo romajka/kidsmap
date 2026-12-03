@@ -29,7 +29,7 @@ def km_drawer_filters(cl):
     entity_specific = cl.opts.model_name in {'event', 'specialist'}
     legacy_fields = {'created_by', 'created_date', 'category', 'district', 'is_verified'}
     if cl.opts.model_name == 'place':
-        legacy_fields.add('organization')
+        legacy_fields.update(('organization', 'verification_status'))
     navigation_fields = {'sort', 'deleted_at__isnull'}
     available = []
     for spec in getattr(cl, 'filter_specs', []):

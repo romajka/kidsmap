@@ -3,12 +3,12 @@
 
 {% block extrastyle %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'admin/css/kidsmap_taxonomy.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'admin/css/kidsmap_taxonomy.css' %}">
 {% endblock %}
 
 {% block extrahead %}
   {{ block.super }}
-  <script src="{% static 'admin/js/kidsmap_taxonomy.js' %}?v=2" defer></script>
+  <script src="{% static 'admin/js/kidsmap_taxonomy.js' %}" defer></script>
 {% endblock %}
 
 {% block content_title %}

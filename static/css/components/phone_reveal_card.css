@@ -1,0 +1,106 @@
+/* Place Card in Catalog: Phone Action CTA */
+.card.place-card {
+  container-type: inline-size;
+  container-name: place-card;
+}
+
+.card.place-card .card-bottom-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 38px !important;
+  width: 100% !important;
+}
+
+.card.place-card .card-go-btn {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  height: 38px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.card.place-card .card-contact-toggle,
+.card-contact-toggle.km-phone-control--card {
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: var(--radius-md, 12px) !important;
+  border: 1.5px solid #bdd8c5 !important;
+  background: #f3fbf6 !important;
+  color: #136f38 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+  transition: background .18s ease, border-color .18s ease, transform .16s ease, box-shadow .18s ease !important;
+}
+
+.card.place-card .card-contact-toggle:hover,
+.card-contact-toggle.km-phone-control--card:hover {
+  background: #e2f3e8 !important;
+  border-color: #4cbc6f !important;
+  color: #0e562b !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 10px rgba(19, 111, 56, .16) !important;
+}
+
+.card.place-card .card-contact-toggle:active,
+.card-contact-toggle.km-phone-control--card:active {
+  transform: translateY(0) scale(0.96) !important;
+}
+
+.card.place-card .card-contact-toggle .km-phone-icon,
+.card-contact-toggle.km-phone-control--card .km-phone-icon {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* On standard compact cards: hide text label completely so text NEVER wraps */
+.card.place-card .card-contact-toggle .km-phone-label,
+.card-contact-toggle.km-phone-control--card .km-phone-label {
+  display: none !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+}
+
+/* When the card container has enough width (>= 350px): show Zəng et text alongside phone icon */
+@container place-card (min-width: 350px) {
+  .card.place-card .card-contact-toggle,
+  .card-contact-toggle.km-phone-control--card {
+    width: auto !important;
+    min-width: auto !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    padding: 0 12px !important;
+    gap: 6px !important;
+  }
+  .card.place-card .card-contact-toggle .km-phone-label,
+  .card-contact-toggle.km-phone-control--card .km-phone-label {
+    display: inline !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    line-height: 1 !important;
+  }
+}

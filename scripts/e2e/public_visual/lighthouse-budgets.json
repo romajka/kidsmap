@@ -1,0 +1,36 @@
+{
+  "home-az": {
+    "performance": 0.46,
+    "cssBytes": 416000,
+    "jsBytes": 410000,
+    "imageBytes": 350000,
+    "jsRequests": 12,
+    "requests": 79,
+    "cls": 0.1
+  },
+  "catalog-ru": {
+    "performance": 0.52,
+    "cssBytes": 491000,
+    "jsBytes": 234000,
+    "jsRequests": 10,
+    "requests": 56
+  },
+  "place-ru": {
+    "performance": 0.52,
+    "cssBytes": 367000,
+    "jsBytes": 150000,
+    "requests": 55
+  },
+  "events-ru": {
+    "performance": 0.52,
+    "cssBytes": 305000,
+    "jsBytes": 134000,
+    "requests": 57
+  },
+  "specialists-ru": {
+    "performance": 0.53,
+    "cssBytes": 377000,
+    "jsBytes": 190000,
+    "requests": 58
+  }
+}

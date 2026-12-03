@@ -21,9 +21,9 @@ from catalog.services.volunteer_places import (
 from catalog.services.place_readiness import evaluate_form_readiness
 from catalog.services.place_schedule import build_schedule_summary
 from catalog.volunteer_forms import CONTENT_FIELDS
-from catalog.services.permanent_place_rules import copy as t
+from catalog.services.permanent_place_rules import editor_pgettext as pgettext
 from catalog.services.volunteer_dashboard import dashboard_context, workspace_places, display_card
-from catalog.services.volunteer_editor import editor_context
+from catalog.services.volunteer_editor import editor_context, navigation_copy
 from catalog.services.place_taxonomy_config import build_place_taxonomy_config
 from catalog.repositories.django_repositories import DjangoPlaceChangeAuditRepository
 from catalog.services.moderation_sla import submission_message
@@ -98,7 +98,7 @@ def delete(request, place_id):
             place=place, changed_by=request.user, source=PlaceChangeAudit.SOURCE_VOLUNTEER,
             changes={key: (before[key], getattr(place, key)) for key in before if before[key] != getattr(place, key)},
         )
-    messages.success(request, t("Карточка перемещена в корзину.", "Kart səbətə köçürüldü.", "Card moved to trash."))
+    messages.success(request, pgettext("Volunteer admin notices", "Карточка перемещена в корзину."))
     return redirect("admin:volunteer_index")
 
 
@@ -135,8 +135,14 @@ def edit(request, place_id=None):
                         expected_version=request.POST.get('server_draft_version', ''), place=place,
                         target_id=place_id, cutoff=explicit_save_cutoff)
                 from catalog.services.place_editor_feedback import queue_editor_result
-                queue_editor_result(request, action="moderation" if action == "submit" else "draft", message=submission_message("place") if action == "submit" else t("Черновик сохранён.", "Qaralama saxlanıldı.", "Draft saved."))
-                messages.success(request, submission_message('place') if action == "submit" else t("Черновик сохранён.", "Qaralama saxlanıldı.", "Draft saved."))
+                queue_editor_result(request, action="moderation" if action == "submit" else "draft", message=submission_message("place") if action == "submit" else pgettext(
+                    "Volunteer admin notices",
+                    "Черновик сохранён.",
+                ))
+                messages.success(request, submission_message('place') if action == "submit" else pgettext(
+                    "Volunteer admin notices",
+                    "Черновик сохранён.",
+                ))
                 return redirect("admin:volunteer_edit", place_id=place.pk)
     else:
         form = editor_form(place, revision)
@@ -147,6 +153,7 @@ def edit(request, place_id=None):
     return render(request, "edit", title=_("Редактировать место") if place_id else _("Добавить место"),
                   form=form, adminform={"form": form}, sections=form.sections(), place=place,
                   revision=revision, conflict=conflict, volunteer_editor=True, km_place_taxonomy_picker=build_place_taxonomy_config(form), **editor_context(form),
+                  volunteer_navigation_copy=navigation_copy(),
                   km_place_draft_config=config_for(user=request.user, place=place, surface='volunteer'),
                   google_maps_api_key=settings.GOOGLE_MAPS_API_KEY,
                   card=display_card(workspace_places(request.user).get(pk=place.pk)) if place.pk else None,
@@ -164,8 +171,8 @@ def review_index(request):
 
 def display_value(name, value):
     if name == 'nature':
-        return {'business': t('Бизнес', 'Biznes', 'Business'),
-                'public_space': t('Общественное место', 'İctimai məkan', 'Public space')}.get(value, '—')
+        return {'business': pgettext("Volunteer admin notices", "Бизнес"),
+                'public_space': pgettext("Volunteer admin notices", "Общественное место")}.get(value, '—')
     if name == "structured_schedule":
         return build_schedule_summary(value or []) or "—"
     if name == "pricing_plans":
@@ -236,13 +243,13 @@ def review(request, place_id):
         if proposed == previous:
             continue
         if name == 'gallery':
-            rows.append({'label': t('Галерея', 'Qalereya', 'Gallery'), 'is_gallery': True,
+            rows.append({'label': pgettext("Volunteer admin notices", "Галерея"), 'is_gallery': True,
                          'before_images': gallery_preview(previous), 'after_images': gallery_preview(proposed),
-                         'empty_label': t('Нет фотографий', 'Şəkil yoxdur', 'No photos')})
+                         'empty_label': pgettext("Volunteer admin notices", "Нет фотографий")})
             continue
         label = Place._meta.get_field(name).verbose_name if name in CONTENT_FIELDS else {"pricing_plans": _("Тарифы"), "structured_schedule": _("Расписание")}.get(name, name)
         if name == 'nature':
-            label = t('Тип места', 'Məkanın növü', 'Place type')
+            label = pgettext("Volunteer admin notices", "Тип места")
         row = {"label": label, "before": display_value(name, previous), "after": display_value(name, proposed)}
         if name in {"photo", "cover_photo"}:
             storage = Place._meta.get_field(name).storage
@@ -299,16 +306,19 @@ def proposal_error(exc):
     detail = '; '.join(exc.messages) if isinstance(exc, ValidationError) else ''
     lowered = detail.lower()
     if 'reason' in lowered or 'note' in lowered:
-        return t('Укажите причину решения.', 'Qərarın səbəbini göstərin.', 'Provide a decision reason.')
+        return pgettext("Volunteer admin notices", "Укажите причину решения.")
     if 'name required' in lowered or 'azerbaijani name' in lowered:
-        return t('Укажите название на AZ.', 'AZ dilində adı göstərin.', 'Provide an AZ name.')
+        return pgettext("Volunteer admin notices", "Укажите название на AZ.")
     if 'already exists' in lowered or 'already current' in lowered:
-        return t('Такая запись уже существует.', 'Belə qeyd artıq mövcuddur.', 'This record already exists.')
+        return pgettext("Volunteer admin notices", "Такая запись уже существует.")
     if any(word in lowered for word in ('version', 'source conflict', 'dependency conflict', 'schema conflict', 'state conflict', 'stale')):
-        return t('Данные изменились. Обновите страницу и проверьте предложение.', 'Məlumat dəyişib. Səhifəni yeniləyib təklifi yoxlayın.', 'The data changed. Reload the page and review the proposal.')
+        return pgettext(
+            "Volunteer admin notices",
+            "Данные изменились. Обновите страницу и проверьте предложение.",
+        )
     if detail and any(ord(ch) > 127 for ch in detail):
         return detail
-    return t('Проверьте введённые данные.', 'Daxil edilmiş məlumatı yoxlayın.', 'Check the submitted data.')
+    return pgettext("Volunteer admin notices", "Проверьте введённые данные.")
 
 
 @require_http_methods(["GET", "POST"])
@@ -384,7 +394,10 @@ def moderation_hub_index(request):
     except ValidationError:
         response = render(request, 'hub_index', title=_('Центр модерации'), page=None, counts={}, filters=request.GET,
                           entity_choices=entity_choices, status_choices=status_choices,
-                          error=t('Недопустимый фильтр. Проверьте значения.', 'Yanlış filtr. Dəyərləri yoxlayın.', 'Invalid filter. Check the values.'))
+                          error=pgettext(
+                              "Volunteer admin notices",
+                              "Недопустимый фильтр. Проверьте значения.",
+                          ))
         response.status_code = 400
         return response
     return render(request, 'hub_index', title=_('Центр модерации'),

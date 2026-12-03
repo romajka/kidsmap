@@ -1,0 +1,36 @@
+{% load i18n l10n %}
+{% with place=verification.place %}
+  <details class="km-pf-disclosure" id="km-info-verification-checklist">
+    <summary class="km-pf-disclosure__summary">
+      <svg class="km-i" viewBox="0 0 960 960" aria-hidden="true" focusable="false"><use href="#kmi-expand_more"></use></svg>
+      <span class="km-pf-disclosure__title">{% translate "Чек-лист проверки сведений" %}</span>
+      <span class="km-pf-disclosure__note">{{ verification.date_label }}</span>
+    </summary>
+    <div class="km-pf-disclosure__body">
+      <p>{% translate "Сверьте сохранённые сведения с актуальным источником. Если внесли правки, сначала сохраните карточку." %}</p>
+      <dl>
+        <dt>{% translate "Цена в карточке" %}</dt>
+        <dd>{{ verification.price|default:"—" }}</dd>
+        <dt>{% translate "Расписание" %}</dt>
+        <dd>{{ place.schedule_summary|default:"—" }}</dd>
+        <dt>{% translate "Возраст" %}</dt>
+        <dd>{{ place.age_public_label|default:"—" }}</dd>
+        <dt>{% translate "Адрес и точка на карте" %}</dt>
+        <dd>{{ place.address_i18n|default:"—" }}{% if place.has_coordinates %} · {{ place.lat|unlocalize }}, {{ place.lng|unlocalize }}{% endif %}</dd>
+        <dt>{% translate "Телефон" %}</dt>
+        <dd>{{ place.phone_numbers|join:", "|default:verification.inherited_contacts.phone|default:"—" }}</dd>
+        <dt>{% translate "Фото" %}</dt>
+        <dd>{{ verification.photo_count }}</dd>
+        <dt>{% translate "Ссылки" %}</dt>
+        <dd>
+          {{ place.website_url|default:verification.inherited_contacts.website|default:"—" }}
+          {% if place.instagram_url %}<br>{{ place.instagram_url }}{% endif %}
+          {% for link in place.safe_public_links %}<br>{{ link.url }}{% endfor %}
+        </dd>
+      </dl>
+      <button type="submit" class="km-pf-btn km-pf-btn--secondary" form="km-mark-info-verified-form">
+        {% translate "Всё проверено — отметить" %}
+      </button>
+    </div>
+  </details>
+{% endwith %}

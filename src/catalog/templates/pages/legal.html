@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% load i18n static public_breadcrumbs %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
+{% block site_form_styles %}{% endblock %}
+
 
 {% block title %}{{ page_title }}{% endblock %}
 {% block title_plain %}{{ page_title }}{% endblock %}
@@ -11,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/pages/legal.css' %}?v=20261018_site17_r1" />
+  <link rel="stylesheet" href="{% static 'css/pages/legal.css' %}" />
 {% endblock %}
 
 {% block content %}
@@ -40,7 +42,7 @@
           {% if legal_version %}
             <div class="legal-date-chip">
               <div class="legal-date-info">
-                <span class="legal-date-lbl">{% if CURRENT_LANGUAGE == "az" %}Versiya{% elif CURRENT_LANGUAGE == "en" %}Version{% else %}Версия{% endif %}</span>
+                <span class="legal-date-lbl">{% translate "Версия" context "Legal article interface" %}</span>
                 <strong class="legal-date-val">{{ legal_version }}</strong>
               </div>
             </div>
@@ -126,12 +128,12 @@
               {% if item.id == 'children' %}
                 <span class="legal-section-badge safety">
                   <span class="material-symbols-rounded">child_care</span>
-                  {% if CURRENT_LANGUAGE == "az" %}Təhlükəsizlik qaydası{% elif CURRENT_LANGUAGE == "en" %}Child Safety{% else %}Защита детей{% endif %}
+                  {% translate "Защита детей" context "Legal article interface" %}
                 </span>
               {% elif item.id == 'account-deletion' or item.id == 'rights' %}
                 <span class="legal-section-badge rights">
                   <span class="material-symbols-rounded">shield</span>
-                  {% if CURRENT_LANGUAGE == "az" %}İstifadəçi hüququ{% elif CURRENT_LANGUAGE == "en" %}User Rights{% else %}Права пользователя{% endif %}
+                  {% translate "Права пользователя" context "Legal article interface" %}
                 </span>
               {% endif %}
             </div>

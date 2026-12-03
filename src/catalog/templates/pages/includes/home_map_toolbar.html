@@ -19,7 +19,7 @@
         type="button"
         data-home-search-clear
         data-search-target="home-hero-search-input"
-        aria-label="{% if request.LANGUAGE_CODE == 'az' %}Axtarışı təmizlə{% elif request.LANGUAGE_CODE == 'en' %}Clear search{% else %}Очистить поиск{% endif %}"
+        aria-label="{% translate "Очистить поиск" context "Home page" %}"
         {% if not request.GET.q %}hidden{% endif %}
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -45,10 +45,10 @@
       <details class="home-map-category-picker" data-home-map-categories>
         <summary>
           <span class="home-map-category-icon" data-home-map-category-icon aria-hidden="true"><span class="material-symbols-rounded">category</span></span>
-          <span data-home-map-category-label>{% if request.LANGUAGE_CODE == 'az' %}Kateqoriya{% elif request.LANGUAGE_CODE == 'en' %}Category{% else %}Категория{% endif %}</span>
+          <span data-home-map-category-label>{% translate "Категория" context "Home page" %}</span>
           <span class="material-symbols-rounded home-map-category-chevron" aria-hidden="true">expand_more</span>
         </summary>
-        <div class="home-map-category-menu">
+        <div class="home-map-category-menu" tabindex="-1">
           <button type="button" data-home-map-category="" aria-pressed="true">
             <span class="home-map-category-icon" data-category-icon aria-hidden="true"><span class="material-symbols-rounded">category</span></span>
             <span data-category-label="{% trans 'Все категории' %}">{% trans "Все категории" %}</span>
@@ -65,29 +65,29 @@
         </div>
       </details>
       <button class="home-map-category-clear" type="button" data-home-map-category-clear hidden
-        aria-label="{% if request.LANGUAGE_CODE == 'az' %}Kateqoriyanı sıfırla{% elif request.LANGUAGE_CODE == 'en' %}Clear category{% else %}Сбросить категорию{% endif %}">
+        aria-label="{% translate "Сбросить категорию" context "Home page" %}">
         <span class="material-symbols-rounded" aria-hidden="true">close</span>
       </button>
     </div>
     <button class="home-map-more-filters" type="button" aria-controls="home-map-extra-filters"
       aria-expanded="false" data-home-filter-toggle hidden>
       <span class="material-symbols-rounded" aria-hidden="true">tune</span>
-      <span class="home-map-filter-label">{% if request.LANGUAGE_CODE == 'az' %}Filtrlər{% elif request.LANGUAGE_CODE == 'en' %}Filters{% else %}Фильтры{% endif %}</span>
+      <span class="home-map-filter-label">{% translate "Фильтры" context "Home page" %}</span>
       <span class="home-map-filter-count" data-home-filter-badge hidden></span>
     </button>
     <!-- Autocomplete Dropdown with Live Places -->
     <div class="home-search-autocomplete" id="home-search-autocomplete" data-home-search-autocomplete
-      data-label-loading="{% if request.LANGUAGE_CODE == 'az' %}Axtarılır…{% elif request.LANGUAGE_CODE == 'en' %}Searching…{% else %}Ищем места…{% endif %}"
-      data-label-error="{% if request.LANGUAGE_CODE == 'az' %}Nəticələr yüklənmədi. Yenidən cəhd edin.{% elif request.LANGUAGE_CODE == 'en' %}Could not load results. Please try again.{% else %}Не удалось загрузить результаты. Попробуйте ещё раз.{% endif %}"
-      data-label-on-map="{% if request.LANGUAGE_CODE == 'az' %}Xəritədə{% elif request.LANGUAGE_CODE == 'en' %}On map{% else %}На карте{% endif %}"
-      data-label-show-all="{% if request.LANGUAGE_CODE == 'az' %}Bütün nəticələr{% elif request.LANGUAGE_CODE == 'en' %}All results{% else %}Все результаты{% endif %}"
+      data-label-loading="{% translate "Ищем места…" context "Home page" %}"
+      data-label-error="{% translate "Не удалось загрузить результаты. Попробуйте ещё раз." context "Home page" %}"
+      data-label-on-map="{% translate "На карте" context "Home page" %}"
+      data-label-show-all="{% translate "Все результаты" context "Home page" %}"
       hidden>
       <p class="hs-ac-status" data-hs-ac-status role="status" hidden></p>
       <ul class="hs-ac-list" id="home-search-options" role="listbox" aria-label="{{ hero_search_label }}" data-hs-ac-list></ul>
       <div class="hs-ac-footer" data-hs-ac-footer hidden>
         <button type="button" class="hs-ac-show-all-btn" data-hs-ac-show-all>
           <span data-hs-ac-show-all-text>
-            {% if request.LANGUAGE_CODE == 'az' %}Bütün nəticələri xəritədə göstər{% elif request.LANGUAGE_CODE == 'en' %}Show all results on map{% else %}Показать все на карте{% endif %}
+            {% translate "Показать все на карте" context "Home page" %}
           </span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </button>
@@ -96,8 +96,8 @@
         <div class="hs-ac-empty-icon" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         </div>
-        <p class="hs-ac-empty-text">{% if request.LANGUAGE_CODE == 'az' %}Heç bir məkan tapılmadı{% elif request.LANGUAGE_CODE == 'en' %}No places found for this search{% else %}По этому запросу ничего не найдено{% endif %}</p>
-        <span class="hs-ac-empty-sub">{% if request.LANGUAGE_CODE == 'az' %}Açar sözü dəyişməyə və ya filtrləri sıfırlamağa çalışın{% elif request.LANGUAGE_CODE == 'en' %}Try changing keywords or resetting filters{% else %}Попробуйте изменить запрос или сбросить фильтры{% endif %}</span>
+        <p class="hs-ac-empty-text">{% translate "По этому запросу ничего не найдено" context "Home page" %}</p>
+        <span class="hs-ac-empty-sub">{% translate "Попробуйте изменить запрос или сбросить фильтры" context "Home page" %}</span>
       </div>
     </div>
   </div>
@@ -105,7 +105,7 @@
 </form>
 {% if not home_map_events %}
   <span class="home-map-toolbar-count">
-    {% if request.LANGUAGE_CODE == 'az' %}Məkanlar{% elif request.LANGUAGE_CODE == 'en' %}Places{% else %}Места{% endif %}
+    {% translate "Места" context "Home page" %}
     <b data-home-map-live-count>{{ map_business_count }}</b>
   </span>
 {% endif %}

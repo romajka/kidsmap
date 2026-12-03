@@ -15,6 +15,7 @@
   }
   function create({control, initial, getParams, onChange, autoLoad = false}) {
     const status = control.querySelector('[data-map-status]'), button = control.querySelector('[data-map-more]');
+    const showCount = control.dataset.mapPagination !== 'home';
     let points = merge([], initial.points || []), count = initial.count || 0;
     let cursor = initial.next_cursor, more = !!initial.has_more, bounds = null;
     let viewportKey = null;
@@ -24,9 +25,19 @@
       if (autoLoad && more && !failed && !busy && !destroyed) autoTimer = setTimeout(() => api.more(), 0);
     }
     function render() {
-      const shown = points.reduce((sum, point) => sum + point.members.length, 0);
-      status.textContent = failed ? control.dataset.errorLabel : (control.dataset.shownLabel || '{shown} / {total}').replace('{shown}', shown).replace('{total}', count);
+      let statusText = '';
+      if (failed) {
+        statusText = control.dataset.errorLabel;
+      } else if (showCount) {
+        const shown = points.reduce((sum, point) => sum + point.members.length, 0);
+        statusText = (control.dataset.shownLabel || '{shown} / {total}').replace('{shown}', shown).replace('{total}', count);
+      }
+      status.textContent = statusText;
       button.hidden = !more && !failed;
+      if (!showCount) {
+        status.hidden = !failed;
+        control.hidden = button.hidden;
+      }
       button.disabled = busy;
       button.textContent = busy ? control.dataset.loadingLabel || '…' : failed ? control.dataset.retryLabel || 'Retry' : control.dataset.moreLabel || 'More';
       control.setAttribute('aria-busy', busy ? 'true' : 'false');

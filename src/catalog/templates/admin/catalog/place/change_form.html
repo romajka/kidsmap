@@ -1,39 +1,41 @@
 {% extends "admin/change_form.html" %}
-{% load i18n admin_urls static admin_modify %}
+{% load i18n admin_urls static admin_modify catalog_i18n %}
 
 {% block extrahead %}
 {{ km_place_draft_config|json_script:'km-staff-draft-config' }}
 {{ adminform.form.editor_error_targets|json_script:'km-editor-error-targets' }}
 {{ adminform.form.editor_errors|json_script:'km-editor-errors' }}
-<link rel="stylesheet" href="{% static 'css/components/kidsmap_editor_ux.css' %}?v=20261025_live3">
-<script src="{% static 'js/kidsmap_editor_ux.js' %}?v=20261025_live2" defer></script>
-<script src="{% static 'js/kidsmap_contact_fields.js' %}?v=20261025_live2" defer></script>
+<link rel="stylesheet" href="{% static 'css/components/kidsmap_editor_ux.css' %}">
+{% place_editor_interaction_config "en" %}
+<script src="{% static 'js/kidsmap_editor_ux.js' %}" defer></script>
+<script src="{% static 'js/kidsmap_contact_fields.js' %}" defer></script>
 
-<link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_place_urls.css' %}?v=20260918">
+<link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_place_urls.css' %}">
 <script src="{% static 'admin/js/kidsmap_place_urls.js' %}" defer></script>
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'admin/css/pages/moderation_changes.css' %}?v=20261105_1">
-  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_place_form.css' %}?v=20261121_editor_layout">
-  <link rel="stylesheet" href="{% static 'css/components/kidsmap_schedule_editor.css' %}?v=20261025_live2">
-  <script src="{% static 'admin/js/kidsmap_place_form.js' %}?v=20261201_schedule_controls" defer></script>
-  <script src="{% static 'admin/js/kidsmap_place_media.js' %}?v=20261007_place_r5" defer></script>
-  <script src="{% static 'js/kidsmap_place_photo_picker.js' %}?v=20261025_adminparity1" defer></script>
-  <script src="{% static 'js/kidsmap_native_draft_media.js' %}?v=20261025_adminparity1" defer></script>
-  <script src="{% static 'js/kidsmap_draft_media.js' %}?v=20261025_live2" defer></script>
-  <script src="{% static 'js/kidsmap_staff_drafts.js' %}?v=20261028_addition1" defer></script>
-  <script src="{% static 'admin/js/kidsmap_place_duplicates.js' %}?v=1" defer></script>
-  <script src="{% static 'admin/js/kidsmap_place_json_import.js' %}?v=20261201_place_public_link_labels" defer></script>
-  <script src="{% static 'js/kidsmap_schedule_editor.js' %}?v=20261201_complete_editor" defer></script>
-  <link rel="stylesheet" href="{% static 'css/components/kidsmap_pricing_editor.css' %}?v=20261027_polish2">
-  <script src="{% static 'js/kidsmap_pricing_editor.js' %}?v=20261029_fix2" defer></script>
-  <link rel="stylesheet" href="{% static 'admin/css/components/activity_editor.css' %}?v=20261004">
-  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_place_form_rhythm.css' %}?v=20261122_actions2">
-  <script src="{% static 'js/owner_place_offerings.js' %}?v=20261028_addition1" defer></script>
-  <script src="{% static 'admin/js/kidsmap_place_location.js' %}?v=20261201_region" defer></script>
+  <link rel="stylesheet" href="{% static 'admin/css/pages/moderation_changes.css' %}">
+  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_place_form.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components/kidsmap_schedule_editor.css' %}">
+  <script src="{% static 'admin/js/kidsmap_place_form.js' %}" defer></script>
+  <script src="{% static 'admin/js/kidsmap_place_media.js' %}" defer></script>
+  <script src="{% static 'js/kidsmap_place_photo_picker.js' %}" defer></script>
+  <script src="{% static 'js/kidsmap_native_draft_media.js' %}" defer></script>
+  <script src="{% static 'js/kidsmap_draft_media.js' %}" defer></script>
+  <script src="{% static 'js/kidsmap_staff_drafts.js' %}" defer></script>
+  <script src="{% static 'admin/js/kidsmap_place_duplicates.js' %}" defer></script>
+  <script src="{% static 'admin/js/kidsmap_place_json_import.js' %}" defer></script>
+  <script src="{% static 'js/kidsmap_schedule_editor.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static 'css/components/kidsmap_pricing_editor.css' %}">
+  <script src="{% static 'js/kidsmap_pricing_editor.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static 'admin/css/components/activity_editor.css' %}">
+  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_place_form_rhythm.css' %}">
+  <script src="{% static 'js/owner_place_offerings.js' %}" defer></script>
+  <script src="{% static 'admin/js/kidsmap_place_location.js' %}" defer></script>
   {% if google_maps_api_key %}
     <script
       defer
-      src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places&callback=kidsMapInitAdminPlaceLocation"
+      referrerpolicy="strict-origin"
+      src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&libraries=places&callback=kidsMapInitAdminPlaceLocation&auth_referrer_policy=origin"
     ></script>
   {% endif %}
   <script src="{% static 'js/kidsmap_dependent_subcategory.js' %}" defer></script>
@@ -201,7 +203,12 @@
                   {% include "admin/catalog/place/form/section_location.html" %}
                 {% elif section.id == "media" %}
                   {% include "admin/catalog/place/form/section_media.html" with gallery_inline=km_place_gallery_inline %}
-                  <div id="verification">{% include "admin/catalog/place/form/section_verification.html" %}</div>
+                  <div id="verification">
+                    {% include "admin/catalog/place/form/section_verification.html" %}
+                    {% if km_place_info_verification %}
+                      {% include "admin/catalog/place/form/info_verification_checklist.html" with verification=km_place_info_verification only %}
+                    {% endif %}
+                  </div>
                 {% endif %}
                 {% include "admin/catalog/place/form/_section_close.html" %}
               {% endwith %}
@@ -282,5 +289,11 @@
         </div>
       </div>
     </form>
+    {% if km_place_info_verification %}
+      <form id="km-mark-info-verified-form" method="post" action="{% url 'admin:catalog_place_mark_info_verified' original.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="content_version" value="{{ km_place_info_verification.place.content_version }}">
+      </form>
+    {% endif %}
   </div>
 {% endblock %}

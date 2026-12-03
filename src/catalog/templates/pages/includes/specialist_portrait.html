@@ -1,4 +1,4 @@
-{% load i18n %}{% get_current_language as CURRENT_LANGUAGE %}
+{% load i18n %}
 <div class="sp-portrait" id="specialist-portrait" data-portrait data-saved-photo="{{ portrait_url|yesno:'true,false' }}">
   <div class="sp-portrait__preview" aria-hidden="true">
     <span class="material-symbols-rounded">person</span>
@@ -9,8 +9,8 @@
       <label for="{{ form.photo.id_for_label }}">{% trans 'Фотография профиля' %}</label>
       {% include 'pages/includes/specialist_field_badge.html' %}
     </div>
-    <p id="specialist-photo-help">{% if CURRENT_LANGUAGE == 'az' %}Üzünüzün aydın göründüyü bir portret seçin.{% elif CURRENT_LANGUAGE == 'en' %}Choose a portrait that shows your face clearly.{% else %}Выберите портрет, на котором хорошо видно лицо.{% endif %}
-      <span>JPG, PNG, WEBP, HEIC/HEIF · {% if CURRENT_LANGUAGE == 'az' %}15 MB-dək{% elif CURRENT_LANGUAGE == 'en' %}up to 15 MB{% else %}до 15 МБ{% endif %}</span>
+    <p id="specialist-photo-help">{% translate "Выберите портрет, на котором хорошо видно лицо." context "Specialist portrait editor" %}
+      <span>JPG, PNG, WEBP, HEIC/HEIF · {% translate "до 15 МБ" context "Specialist portrait editor" %}</span>
     </p>
     <span class="sp-portrait__pick">
       <span class="sp-portrait__action" aria-hidden="true" hidden>
@@ -22,11 +22,11 @@
     </span>
     <span class="sp-portrait__filename" data-portrait-filename role="status"></span>
     {% if request.FILES.photo and not form.photo.errors %}
-      <small class="sp-portrait__filename">{% if CURRENT_LANGUAGE == 'az' %}Xətaları düzəltdikdən sonra fotonu yenidən seçin.{% elif CURRENT_LANGUAGE == 'en' %}Choose the photo again after correcting the form.{% else %}После исправления полей выберите фото ещё раз.{% endif %}</small>
+      <small class="sp-portrait__filename">{% translate "После исправления полей выберите фото ещё раз." context "Specialist portrait editor" %}</small>
     {% endif %}
     {% if portrait_url %}
       <label class="sp-portrait__clear"><input type="checkbox" name="photo-clear"{% if clear_portrait %} checked{% endif %}>
-        {% if CURRENT_LANGUAGE == 'az' %}Qaralamadan fotonu sil{% elif CURRENT_LANGUAGE == 'en' %}Remove photo from draft{% else %}Убрать фото из черновика{% endif %}
+        {% translate "Убрать фото из черновика" context "Specialist portrait editor" %}
       </label>
     {% endif %}
     <div id="id_photo_error">{% for error in form.photo.errors %}<small class="auth-field-error" role="alert">{{ error }}</small>{% endfor %}</div>

@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
 
 {% block title %}
-  {% if CURRENT_LANGUAGE == "az" %}Şəxsi kabinet{% elif CURRENT_LANGUAGE == "en" %}Personal Cabinet{% else %}Личный кабинет{% endif %}
+  {% translate "Личный кабинет" context "account profile" %}
 {% endblock %}
 {% block title_plain %}
-  {% if CURRENT_LANGUAGE == "az" %}Şəxsi kabinet{% elif CURRENT_LANGUAGE == "en" %}Personal Cabinet{% else %}Личный кабинет{% endif %} | KidsMap
+  {% translate "Личный кабинет" context "account profile" %} | KidsMap
 {% endblock %}
 {% block title_plain_twitter %}
-  {% if CURRENT_LANGUAGE == "az" %}Şəxsi kabinet{% elif CURRENT_LANGUAGE == "en" %}Personal Cabinet{% else %}Личный кабинет{% endif %} | KidsMap
+  {% translate "Личный кабинет" context "account profile" %} | KidsMap
 {% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}?v=20261020_release_r1" />
+  <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}" />
 {% endblock %}
 
 {% block content %}
@@ -41,26 +41,14 @@
     <div class="account-user-meta">
       <span class="material-symbols-rounded">event_available</span>
       <span>
-        {% if CURRENT_LANGUAGE == "az" %}
-          Qeydiyyat: {{ request.user.date_joined|date:"d.m.Y" }}
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Joined: {{ request.user.date_joined|date:"d.m.Y" }}
-        {% else %}
-          С нами с {{ request.user.date_joined|date:"d.m.Y" }}
-        {% endif %}
+        {% blocktranslate with joined=request.user.date_joined|date:"d.m.Y" context "Account overview" %}С нами с {{ joined }}{% endblocktranslate %}
       </span>
     </div>
     <div class="account-user-actions">
       <a href="{% url 'account_settings' %}" class="account-edit-profile-btn">
         <span class="material-symbols-rounded">edit</span>
         <span>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Profili redaktə et
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Edit profile
-          {% else %}
-            Редактировать профиль
-          {% endif %}
+          {% translate "Редактировать профиль" %}
         </span>
       </a>
     </div>
@@ -80,17 +68,17 @@
         <div class="account-metric-pill">
           <span class="material-symbols-rounded metric-icon-green">location_on</span>
           <strong>{{ managed_places_count }}</strong>
-          <span>{% if CURRENT_LANGUAGE == "az" %}Mənim məkanlarım{% elif CURRENT_LANGUAGE == "en" %}My places{% else %}Мои места{% endif %}</span>
+          <span>{% translate "Мои места" %}</span>
         </div>
         <div class="account-metric-pill">
           <span class="material-symbols-rounded metric-icon-gold">star</span>
           <strong>{{ user_reviews_count|default:0 }}</strong>
-          <span>{% if CURRENT_LANGUAGE == "az" %}Rəylər{% elif CURRENT_LANGUAGE == "en" %}Reviews{% else %}Отзывы{% endif %}</span>
+          <span>{% translate "Отзывы" %}</span>
         </div>
         <div class="account-metric-pill">
           <span class="material-symbols-rounded metric-icon-red">favorite</span>
           <strong>{{ favorites_count }}</strong>
-          <span>{% if CURRENT_LANGUAGE == "az" %}Seçilmişlər{% elif CURRENT_LANGUAGE == "en" %}Favorites{% else %}Избранное{% endif %}</span>
+          <span>{% translate "Избранное" %}</span>
         </div>
       </div>
 
@@ -121,7 +109,7 @@
           <span class="material-symbols-rounded account-continue-icon">play_arrow</span>
           <div class="account-continue-info">
             <div class="account-continue-header">
-              <span class="account-continue-title">{% if CURRENT_LANGUAGE == "az" %}İşi davam et{% elif CURRENT_LANGUAGE == "en" %}Continue work{% else %}Продолжить работу{% endif %}</span>
+              <span class="account-continue-title">{% translate "Продолжить работу" context "Account overview" %}</span>
               <span class="account-continue-placename">{{ latest_actionable_draft_place.name_i18n }}</span>
             </div>
             <div class="account-progress-row">
@@ -132,14 +120,14 @@
             </div>
             <span class="account-continue-hint">
               {% if latest_actionable_draft_place.status == "rejected" %}
-                {% if CURRENT_LANGUAGE == "az" %}Düzəliş lazımdır: yoxlama qeydlərini nəzərdən keçirin{% elif CURRENT_LANGUAGE == "en" %}Action required: review moderation notes{% else %}Требуются исправления: проверьте замечания модератора{% endif %}
+                {% translate "Требуются исправления: проверьте замечания модератора" context "Account overview" %}
               {% else %}
-                {% if CURRENT_LANGUAGE == "az" %}Qaralamanı tamamlayıb moderasiyaya göndərin{% elif CURRENT_LANGUAGE == "en" %}Complete draft and send for review{% else %}Осталось указать адрес, фото и отправить на проверку{% endif %}
+                {% translate "Осталось указать адрес, фото и отправить на проверку" context "Account overview" %}
               {% endif %}
             </span>
           </div>
           <a href="{% url 'owner_place_edit' latest_actionable_draft_place.id %}" class="account-btn-action">
-            {% if CURRENT_LANGUAGE == "az" %}Davam et{% elif CURRENT_LANGUAGE == "en" %}Continue{% else %}Продолжить{% endif %}
+            {% translate "Продолжить" context "Owner places dashboard" %}
           </a>
         </div>
       {% endif %}
@@ -148,14 +136,14 @@
       {% if managed_places %}
         <div class="account-card-box" id="my-places">
           <div class="account-card-box__head">
-            <h2>{% if CURRENT_LANGUAGE == "az" %}Mənim məkanlarım{% elif CURRENT_LANGUAGE == "en" %}My places{% else %}Мои места{% endif %}</h2>
+            <h2>{% translate "Мои места" %}</h2>
             <div style="display: flex; align-items: center; gap: 12px;">
               <a href="{% url 'owner_place_create' %}" class="account-link-all">
                 <span class="material-symbols-rounded">add</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Məkan əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add place{% else %}Добавить место{% endif %}</span>
+                <span>{% translate "Добавить место" context "FAQ page" %}</span>
               </a>
               <a href="{% url 'owner_places_dashboard' %}" class="account-link-all">
-                <span>{% if CURRENT_LANGUAGE == "az" %}Hamısına bax{% elif CURRENT_LANGUAGE == "en" %}Show all{% else %}Все{% endif %}</span>
+                <span>{% translate "Все" context "account profile" %}</span>
                 <span class="material-symbols-rounded">arrow_forward</span>
               </a>
             </div>
@@ -179,13 +167,13 @@
                 </div>
                 <span class="account-status-pill account-status-pill--{{ place.status }}">
                   {% if place.status == "published" %}
-                    {% if CURRENT_LANGUAGE == "az" %}Dərc olunub{% elif CURRENT_LANGUAGE == "en" %}Published{% else %}Опубликовано{% endif %}
+                    {% translate "Опубликовано" %}
                   {% elif place.status == "moderation" %}
-                    {% if CURRENT_LANGUAGE == "az" %}Yoxlamada{% elif CURRENT_LANGUAGE == "en" %}In review{% else %}На модерации{% endif %}
+                    {% translate "На модерации" context "Account overview" %}
                   {% elif place.status == "rejected" %}
-                    {% if CURRENT_LANGUAGE == "az" %}Düzəliş lazımdır{% elif CURRENT_LANGUAGE == "en" %}Needs changes{% else %}Требуются исправления{% endif %}
+                    {% translate "Требуются исправления" context "Account overview" %}
                   {% else %}
-                    {% if CURRENT_LANGUAGE == "az" %}Qaralama{% elif CURRENT_LANGUAGE == "en" %}Draft{% else %}Черновик{% endif %}
+                    {% translate "Черновик" %}
                   {% endif %}
                 </span>
                 <span class="material-symbols-rounded account-place-item__arrow">chevron_right</span>
@@ -196,10 +184,10 @@
       {% else %}
         <div class="account-card-box account-empty-first-card">
           <span class="material-symbols-rounded empty-card-icon">add_location_alt</span>
-          <h3>{% if CURRENT_LANGUAGE == "az" %}İlk məkanınızı əlavə edin{% elif CURRENT_LANGUAGE == "en" %}Add your first place{% else %}Добавьте первое место{% endif %}</h3>
-          <p>{% if CURRENT_LANGUAGE == "az" %}Kartı doldurun — yoxlamadan sonra məkan kataloqda görünəcək.{% elif CURRENT_LANGUAGE == "en" %}Fill out the place card — after review it will appear in the catalog.{% else %}Заполните карточку — после проверки место появится в каталоге.{% endif %}</p>
+          <h3>{% translate "Добавьте первое место" context "Account overview" %}</h3>
+          <p>{% translate "Заполните карточку — после проверки место появится в каталоге." context "Account overview" %}</p>
           <a href="{% url 'owner_place_create' %}?fresh=1" class="account-btn-action">
-            {% if CURRENT_LANGUAGE == "az" %}Məkan əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add place{% else %}Добавить место{% endif %}
+            {% translate "Добавить место" context "FAQ page" %}
           </a>
         </div>
       {% endif %}
@@ -208,9 +196,9 @@
       {% if favorite_entries %}
         <div class="account-card-box">
           <div class="account-card-box__head">
-            <h2>{% if CURRENT_LANGUAGE == "az" %}Seçilmişlər{% elif CURRENT_LANGUAGE == "en" %}Favorites{% else %}Избранное{% endif %}</h2>
+            <h2>{% translate "Избранное" %}</h2>
             <a href="{% url 'account_favorites' %}" class="account-link-all">
-              <span>{% if CURRENT_LANGUAGE == "az" %}Hamısına bax{% elif CURRENT_LANGUAGE == "en" %}Show all{% else %}Все{% endif %}</span>
+              <span>{% translate "Все" context "account profile" %}</span>
               <span class="material-symbols-rounded">arrow_forward</span>
             </a>
           </div>
@@ -242,9 +230,9 @@
       {% if user_reviews %}
         <div class="account-card-box">
           <div class="account-card-box__head">
-            <h2>{% if CURRENT_LANGUAGE == "az" %}Rəylərim{% elif CURRENT_LANGUAGE == "en" %}My reviews{% else %}Мои отзывы{% endif %}</h2>
+            <h2>{% translate "Мои отзывы" context "Account overview" %}</h2>
             <a href="{% url 'owner_reviews_dashboard' %}" class="account-link-all">
-              <span>{% if CURRENT_LANGUAGE == "az" %}Hamısına bax{% elif CURRENT_LANGUAGE == "en" %}Show all{% else %}Все{% endif %}</span>
+              <span>{% translate "Все" context "account profile" %}</span>
               <span class="material-symbols-rounded">arrow_forward</span>
             </a>
           </div>
@@ -260,11 +248,11 @@
                 </div>
                 <span class="account-status-pill account-status-pill--{{ review.status }}">
                   {% if review.status == "approved" or review.status == "published" %}
-                    {% if CURRENT_LANGUAGE == "az" %}Dərc olunub{% elif CURRENT_LANGUAGE == "en" %}Published{% else %}Опубликован{% endif %}
+                    {% translate "Опубликован" context "Account overview" %}
                   {% elif review.status == "pending" %}
-                    {% if CURRENT_LANGUAGE == "az" %}Yoxlamada{% elif CURRENT_LANGUAGE == "en" %}In review{% else %}На модерации{% endif %}
+                    {% translate "На модерации" context "Account overview" %}
                   {% else %}
-                    {% if CURRENT_LANGUAGE == "az" %}Rədd edilib{% elif CURRENT_LANGUAGE == "en" %}Rejected{% else %}Отклонён{% endif %}
+                    {% translate "Отклонён" %}
                   {% endif %}
                 </span>
               </div>

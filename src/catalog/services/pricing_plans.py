@@ -3,28 +3,32 @@ from __future__ import annotations
 import json
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from functools import lru_cache
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
-from django.utils.translation import gettext as _, get_language
+from django.utils.translation import gettext as _, get_language, npgettext_lazy, override, pgettext, pgettext_lazy
 
 
 MAX_PRICING_PLANS = 12
 DEFAULT_CURRENCY = "AZN"
+_PRICE_LANGUAGES = ("az", "ru", "en")
 LESSON_FORMATS = {"group", "individual", "open_visit"}
 PAYMENT_TYPES = {"per_lesson", "per_month", "package", "per_visit", "entry_ticket"}
 
 _FORMAT_LABELS = {
-    "az": {"group": "Qrup", "individual": "Fərdi", "open_visit": "Sərbəst ziyarət"},
-    "ru": {"group": "Групповые", "individual": "Индивидуальные", "open_visit": "Свободное посещение"},
-    "en": {"group": "Group", "individual": "Individual", "open_visit": "Open visit"},
+    "group": pgettext_lazy("Place tariff formats", "Групповые"),
+    "individual": pgettext_lazy("Place tariff formats", "Индивидуальные"),
+    "open_visit": pgettext_lazy("Place tariff formats", "Свободное посещение"),
 }
 _PAYMENT_LABELS = {
-    "az": {"per_lesson": "dərs üçün", "per_month": "ay üçün", "package": "paket", "per_visit": "ziyarət üçün", "entry_ticket": "giriş bileti"},
-    "ru": {"per_lesson": "за занятие", "per_month": "за месяц", "package": "пакет", "per_visit": "за посещение", "entry_ticket": "входной билет"},
-    "en": {"per_lesson": "per lesson", "per_month": "per month", "package": "package", "per_visit": "per visit", "entry_ticket": "entry ticket"},
+    "per_lesson": pgettext_lazy("Place tariff billing", "за занятие"),
+    "per_month": pgettext_lazy("Place tariff billing", "за месяц"),
+    "package": pgettext_lazy("Place tariff billing", "пакет"),
+    "per_visit": pgettext_lazy("Place tariff billing", "за посещение"),
+    "entry_ticket": pgettext_lazy("Place tariff billing", "входной билет"),
 }
 
 
@@ -76,7 +80,7 @@ def _legacy_plan(plan, index):
 
 def _compat_to_canonical(raw):
     raw = dict(raw)
-    for language in ("az", "ru", "en"):
+    for language in _PRICE_LANGUAGES:
         title_key = f"title_{language}"
         name_key = f"name_{language}"
         if not raw.get(title_key) and raw.get(name_key):
@@ -173,11 +177,12 @@ def validate_pricing_import_keys(plans, *, path="pricing_plans"):
             continue
         unknown = sorted(set(plan) - allowed)
         if unknown:
-            message = {
-                "ru": "Неизвестные поля тарифа %(path)s: %(fields)s. Проверьте JSON; импорт не применён.",
-                "az": "Naməlum tarif sahələri %(path)s: %(fields)s. JSON-u yoxlayın; idxal tətbiq edilməyib.",
-                "en": "Unknown tariff fields %(path)s: %(fields)s. Check the JSON; the import was not applied.",
-            }.get((get_language() or "ru").split("-")[0], "Unknown tariff fields %(path)s: %(fields)s. Check the JSON; the import was not applied.")
+            language = (get_language() or "ru").split("-")[0]
+            with override(language if language in _PRICE_LANGUAGES else "en"):
+                message = pgettext(
+                    "Tariff import validation",
+                    "Неизвестные поля тарифа %(path)s: %(fields)s. Проверьте JSON; импорт не применён.",
+                )
             raise ValidationError(message % {
                 "path": f"{path}[{index}]", "fields": ", ".join(unknown),
             })
@@ -752,12 +757,12 @@ def _minimum_price_context(plan, language):
     if period:
         return period
     payment = _model_to_compat(plan)
-    label = _PAYMENT_LABELS[language].get(payment, "")
+    with override(language):
+        label = str(_PAYMENT_LABELS.get(payment, ""))
     if payment == "package" and plan.quantity:
         return f"{label} ({plan.quantity})"
     if label:
         return label
-    from django.utils.translation import override
     with override(language):
         return str(plan.get_product_type_display())
 
@@ -817,15 +822,16 @@ def public_pricing_plans(value, language=None):
     except ValidationError:
         return []
     lang = (language or get_language() or "az").split("-")[0]
-    if lang not in _FORMAT_LABELS:
+    if lang not in _PRICE_LANGUAGES:
         lang = "ru"
     result = []
     for plan in sorted(plans, key=lambda item: (item.get("sort_order", 0),)):
         if not pricing_plan_is_current(plan):
             continue
         frequency = plan.pop("_legacy_frequency", "")
-        format_label = _FORMAT_LABELS[lang].get(plan.get("lesson_format"), "")
-        payment_label = _PAYMENT_LABELS[lang].get(plan.get("payment_type"), frequency)
+        with override(lang):
+            format_label = str(_FORMAT_LABELS.get(plan.get("lesson_format"), ""))
+            payment_label = str(_PAYMENT_LABELS.get(plan.get("payment_type"), frequency))
         title = (
             plan.get(f"title_{lang}")
             or plan.get("title_az")
@@ -896,15 +902,12 @@ def has_azn_pricing_plans(value):
 
 
 def plan_billing_unit(plan, language="ru"):
-    lang = (language or "ru").split("-")[0]
-    units = {
-        "ru": {"day": "день", "week": "неделю", "month": "месяц", "year": "год"},
-        "az": {"day": "gün", "week": "həftə", "month": "ay", "year": "il"},
-        "en": {"day": "day", "week": "week", "month": "month", "year": "year"},
-    }
     if plan.billing_mode != "recurring" or not plan.billing_interval:
         return ""
-    word = units.get(lang, units["ru"]).get(plan.billing_interval, plan.billing_interval)
+    from catalog.services.pricing_terms import recurring_billing_unit
+
+    lang = (language or "ru").split("-")[0]
+    word = recurring_billing_unit(plan.billing_interval, lang)
     count = plan.billing_interval_count or 1
     return f"{count} {word}" if count != 1 else word
 
@@ -916,39 +919,22 @@ def format_price_amount(value) -> str:
     return format(amount.normalize(), "f")
 
 
+@lru_cache(maxsize=32)
+def _price_badge(key, language):
+    # The compiled text is static for the lifetime of a worker.
+    with override(language):
+        return str(_PRICE_BADGES[key])
+
+
+def _tariff_label(key, language):
+    with override(language if language in _PRICE_LANGUAGES else "ru"):
+        return str(_TARIFF_DETAILS[key])
+
+
 def build_public_price_summary(place, language="ru"):
     lang = (language or get_language() or "ru").split("-")[0]
-    labels = {
-        "ru": {
-            "free": "Бесплатно",
-            "free_entry": "Вход бесплатный",
-            "events": "Цена зависит от мероприятия",
-            "from": "От {value} ₼",
-            "unknown": "Цена уточняется",
-        },
-        "az": {
-            "free": "Pulsuz",
-            "free_entry": "Giriş pulsuzdur",
-            "events": "Qiymət tədbirdən asılıdır",
-            "from": "{value} ₼-dən",
-            "unknown": "Qiymət dəqiqləşdirilir",
-        },
-        "en": {
-            "free": "Free",
-            "free_entry": "Free admission",
-            "events": "Price depends on event",
-            "from": "From {value} ₼",
-            "unknown": "Price on request",
-        },
-    }.get(lang, None)
-    if labels is None:
-        lang, labels = "ru", {
-            "free": "Бесплатно",
-            "free_entry": "Вход бесплатный",
-            "events": "Цена зависит от мероприятия",
-            "from": "От {value} ₼",
-            "unknown": "Цена уточняется",
-        }
+    if lang not in _PRICE_LANGUAGES:
+        lang = "ru"
     custom = (
         getattr(place, f"custom_price_badge_{lang}", "")
         or getattr(place, "custom_price_badge_ru", "")
@@ -960,11 +946,20 @@ def build_public_price_summary(place, language="ru"):
 
     price_mode = getattr(place, "price_mode", "tariffs") or "tariffs"
     if price_mode == "free":
-        return {"kind": "free", "min_price": Decimal("0"), "max_price": Decimal("0"), "currency": "AZN", "label": labels["free"], "source": "price_mode"}
+        return {
+            "kind": "free", "min_price": Decimal("0"), "max_price": Decimal("0"), "currency": "AZN",
+            "label": _price_badge("free", lang), "source": "price_mode",
+        }
     if price_mode == "free_entry_paid_services":
-        return {"kind": "free_entry", "min_price": Decimal("0"), "max_price": None, "currency": "AZN", "label": labels["free_entry"], "source": "price_mode"}
+        return {
+            "kind": "free_entry", "min_price": Decimal("0"), "max_price": None, "currency": "AZN",
+            "label": _price_badge("free_entry", lang), "source": "price_mode",
+        }
     if price_mode == "events":
-        return {"kind": "events", "min_price": None, "max_price": None, "currency": "AZN", "label": labels["events"], "source": "price_mode"}
+        return {
+            "kind": "events", "min_price": None, "max_price": None, "currency": "AZN",
+            "label": _price_badge("events", lang), "source": "price_mode",
+        }
     primary_records = []
     if getattr(place, "pk", None):
         primary_records = [
@@ -982,13 +977,16 @@ def build_public_price_summary(place, language="ru"):
         paid = [(plan, _plan_bounds(plan)) for plan in records if plan.price_kind not in {"free", "on_request"}]
         paid = [(plan, bounds) for plan, bounds in paid if bounds and bounds[0] > 0]
         if free and not paid and not on_request:
-            return {"kind": "free", "min_price": Decimal("0"), "max_price": Decimal("0"), "currency": currency, "label": labels["free"], "source": "pricing_plans"}
+            return {
+                "kind": "free", "min_price": Decimal("0"), "max_price": Decimal("0"), "currency": currency,
+                "label": _price_badge("free", lang), "source": "pricing_plans",
+            }
         if free and paid:
             same_basis = len({_billing_basis(plan) for plan in records if plan.price_kind != "on_request"}) == 1
             maximum = max(item[1][1] for item in paid) if same_basis and all(item[1][1] is not None for item in paid) else None
             minimum = Decimal("0")
             if maximum is None:
-                label = {"ru": "Есть бесплатные и платные варианты", "az": "Pulsuz və ödənişli seçimlər var", "en": "Free and paid options available"}[lang]
+                label = _price_badge("mixed", lang)
             else:
                 label = f"{format_price_amount(minimum)}–{format_price_amount(maximum)} {'₼' if currency == 'AZN' else currency}"
             return {"kind": "mixed", "min_price": minimum, "max_price": maximum, "currency": currency, "label": label, "source": "pricing_plans"}
@@ -997,7 +995,11 @@ def build_public_price_summary(place, language="ru"):
             same_basis = len({_billing_basis(plan) for plan, _bounds in paid}) == 1
             maximum = max(item[1][1] for item in paid) if same_basis and all(item[1][1] is not None for item in paid) else None
             if maximum is None:
-                label = labels["from"].format(value=format_price_amount(minimum)) if currency == "AZN" else f"{format_price_amount(minimum)} {currency}+"
+                label = (
+                    _price_badge("from", lang).format(value=format_price_amount(minimum))
+                    if currency == "AZN"
+                    else f"{format_price_amount(minimum)} {currency}+"
+                )
                 kind = "from"
                 if not same_basis:
                     minimum_plan = next(plan for plan, bounds in paid if bounds[0] == minimum)
@@ -1006,7 +1008,11 @@ def build_public_price_summary(place, language="ru"):
                 label = f"{format_price_amount(minimum)}–{format_price_amount(maximum)} {'₼' if currency == 'AZN' else currency}"
                 kind = "range"
             elif any(plan.price_kind == "from" for plan, _bounds in paid):
-                label = labels["from"].format(value=format_price_amount(minimum)) if currency == "AZN" else f"{format_price_amount(minimum)} {currency}+"
+                label = (
+                    _price_badge("from", lang).format(value=format_price_amount(minimum))
+                    if currency == "AZN"
+                    else f"{format_price_amount(minimum)} {currency}+"
+                )
                 kind = "from"
             else:
                 label = f"{format_price_amount(minimum)} {'₼' if currency == 'AZN' else currency}"
@@ -1014,152 +1020,122 @@ def build_public_price_summary(place, language="ru"):
             if minimum == maximum:
                 exact_rows = [plan for plan, bounds in paid if bounds[0] == minimum and bounds[1] == maximum]
                 if len(exact_rows) == 1 and exact_rows[0].billing_mode == "recurring" and exact_rows[0].billing_interval == "month" and exact_rows[0].billing_interval_count == 1:
-                    label += {"az": " / ay", "ru": " / месяц", "en": " / month"}[lang]
+                    label += _price_badge("monthly", lang)
             return {"kind": kind, "min_price": minimum, "max_price": maximum, "currency": currency, "label": label, "source": "pricing_plans"}
-        return {"kind": "on_request", "min_price": None, "max_price": None, "currency": currency, "label": labels["unknown"], "source": "pricing_plans"}
+        return {
+            "kind": "on_request", "min_price": None, "max_price": None, "currency": currency,
+            "label": _price_badge("unknown", lang), "source": "pricing_plans",
+        }
 
     # Canonical tariffs end the transition fallback even outside their dates.
     # A stale scalar projection must never resurrect an expired or future price.
     if primary_records:
-        return {"kind": "on_request", "min_price": None, "max_price": None, "currency": "AZN", "label": labels["unknown"], "source": "pricing_plans"}
+        return {
+            "kind": "on_request", "min_price": None, "max_price": None, "currency": "AZN",
+            "label": _price_badge("unknown", lang), "source": "pricing_plans",
+        }
 
     legacy_values = [value for value in (place.price_from, place.price_to) if value is not None]
     if legacy_values:
         minimum, maximum = min(legacy_values), max(legacy_values)
         if minimum == maximum == 0:
-            kind, label = "free", labels["free"]
+            kind, label = "free", _price_badge("free", lang)
         elif minimum != maximum:
             kind, label = "range", f"{format_price_amount(minimum)}–{format_price_amount(maximum)} ₼"
         else:
-            kind, label = "from", labels["from"].format(value=format_price_amount(minimum))
+            kind, label = "from", _price_badge("from", lang).format(value=format_price_amount(minimum))
         if place.price_from is not None and place.price_to is None and minimum != 0:
             maximum = None
         return {"kind": kind, "min_price": minimum, "max_price": maximum, "currency": "AZN", "label": label, "source": "legacy_fallback"}
-    return {"kind": "on_request", "min_price": None, "max_price": None, "currency": "AZN", "label": labels["unknown"], "source": "none"}
-
-
-LOCALIZED_STRINGS = {
-    "az": {
-        "title": "Qiymət və dərslər",
-        "subtitle": "Format, tezlik və ödəniş variantları",
-        "price_label": "Qiymət",
-        "from": "",
-        "suffix_den": "dən",
-        "per_lesson_under": "bir dərs üçün",
-        "per_visit_under": "bir ziyarət üçün",
-        "entry_ticket_under": "giriş bileti",
-        "per_month_under": "bir ay üçün",
-        "package_under": "paket üçün",
-        "per_lesson": "dərs",
-        "per_visit": "ziyarət",
-        "entry_ticket": "giriş bileti",
-        "per_month": "ay",
-        "package": "paket",
-        "schedule_working_hours": "İş saatları",
-        "schedule_by_appointment": "Razılaşma ilə",
-        "schedule_note": "Dərs vaxtını təşkilatla dəqiqləşdirin",
-        "schedule_unconfirmed": "Saatlar dəqiqləşdirilir",
-        "schedule_details": "Cədvələ bax",
-        "tariffs": "Tariflər",
-        "show_all": "Bütün tarifləri göstər",
-        "hide_all": "Tarifləri gizlət",
-        "price_unknown": "Qiymət təşkilatla dəqiqləşdirilir",
-        "free": "Pulsuz",
-        "group": "Qrup",
-        "individual": "Fərdi",
-        "open_visit": "Sərbəst ziyarət",
-        "sessions_per_week": "həftədə {count} dəfə",
-        "sessions_per_month": "ayda {count} dəfə",
-        "minutes": "{count} dəqiqə",
-    },
-    "ru": {
-        "title": "Цена и занятия",
-        "subtitle": "Формат, частота и варианты оплаты",
-        "price_label": "Цена",
-        "from": "от",
-        "suffix_den": "",
-        "per_lesson_under": "за занятие",
-        "per_visit_under": "за посещение",
-        "entry_ticket_under": "входной билет",
-        "per_month_under": "в месяц",
-        "package_under": "за пакет",
-        "per_lesson": "занятие",
-        "per_visit": "посещение",
-        "entry_ticket": "входной билет",
-        "per_month": "месяц",
-        "package": "пакет",
-        "schedule_working_hours": "Рабочие часы",
-        "schedule_by_appointment": "Занятия по предварительной записи",
-        "schedule_note": "Время занятий уточняйте у организации",
-        "schedule_unconfirmed": "Часы уточняются",
-        "schedule_details": "Смотреть расписание",
-        "tariffs": "Тарифы",
-        "show_all": "Показать все тарифы",
-        "hide_all": "Скрыть тарифы",
-        "price_unknown": "Цена уточняется у организации",
-        "free": "Бесплатно",
-        "group": "Групповые",
-        "individual": "Индивидуальные",
-        "open_visit": "Свободное посещение",
-        "sessions_per_week": "{count} раза в неделю",
-        "sessions_per_month": "{count} раз в месяц",
-        "minutes": "{count} минут",
-    },
-    "en": {
-        "title": "Price and classes",
-        "subtitle": "Format, frequency and payment options",
-        "price_label": "Price",
-        "from": "from",
-        "suffix_den": "",
-        "per_lesson_under": "per lesson",
-        "per_visit_under": "per visit",
-        "entry_ticket_under": "entry ticket",
-        "per_month_under": "per month",
-        "package_under": "per package",
-        "per_lesson": "lesson",
-        "per_visit": "visit",
-        "entry_ticket": "entry ticket",
-        "per_month": "month",
-        "package": "package",
-        "schedule_working_hours": "Working hours",
-        "schedule_by_appointment": "Classes by appointment",
-        "schedule_note": "Please check the class schedule with the organization",
-        "schedule_unconfirmed": "Hours to be confirmed",
-        "schedule_details": "View schedule",
-        "tariffs": "Pricing plans",
-        "show_all": "Show all pricing plans",
-        "hide_all": "Hide pricing plans",
-        "price_unknown": "Price is specified by organization",
-        "free": "Free",
-        "group": "Group",
-        "individual": "Individual",
-        "open_visit": "Open visit",
-        "sessions_per_week": "{count} / week",
-        "sessions_per_month": "{count} / month",
-        "minutes": "{count} minutes",
+    return {
+        "kind": "on_request", "min_price": None, "max_price": None, "currency": "AZN",
+        "label": _price_badge("unknown", lang), "source": "none",
     }
+
+
+_PRICE_BADGES = {
+    "free": pgettext_lazy("Public place price", "Бесплатно"),
+    "free_entry": pgettext_lazy("Public place price", "Вход бесплатный"),
+    "events": pgettext_lazy("Public place price", "Цена зависит от мероприятия"),
+    "from": pgettext_lazy("Public place price", "От {value} ₼"),
+    "unknown": pgettext_lazy("Public place price", "Цена уточняется"),
+    "mixed": pgettext_lazy("Public place price", "Есть бесплатные и платные варианты"),
+    "monthly": pgettext_lazy("Public place price", " / месяц"),
 }
 
+_TARIFF_DETAILS = {
+    "title": pgettext_lazy("Place tariff details", "Цена и занятия"),
+    "subtitle": pgettext_lazy("Place tariff details", "Формат, частота и варианты оплаты"),
+    "price_label": pgettext_lazy("Place tariff details", "Цена"),
+    "per_lesson_under": pgettext_lazy("Place tariff details", "за занятие"),
+    "per_visit_under": pgettext_lazy("Place tariff details", "за посещение"),
+    "entry_ticket_under": pgettext_lazy("Place tariff details", "входной билет"),
+    "per_month_under": pgettext_lazy("Place tariff details", "в месяц"),
+    "package_under": pgettext_lazy("Place tariff details", "за пакет"),
+    "per_lesson": pgettext_lazy("Place tariff details", "занятие"),
+    "per_visit": pgettext_lazy("Place tariff details", "посещение"),
+    "entry_ticket": pgettext_lazy("Place tariff details", "входной билет"),
+    "per_month": pgettext_lazy("Place tariff details", "месяц"),
+    "package": pgettext_lazy("Place tariff details", "пакет"),
+    "schedule_working_hours": pgettext_lazy("Place tariff details", "Рабочие часы"),
+    "schedule_by_appointment": pgettext_lazy("Place tariff details", "Занятия по предварительной записи"),
+    "schedule_note": pgettext_lazy("Place tariff details", "Время занятий уточняйте у организации"),
+    "schedule_unconfirmed": pgettext_lazy("Place tariff details", "Часы уточняются"),
+    "schedule_details": pgettext_lazy("Place tariff details", "Смотреть расписание"),
+    "tariffs": pgettext_lazy("Place tariff details", "Тарифы"),
+    "show_all": pgettext_lazy("Place tariff details", "Показать все тарифы"),
+    "hide_all": pgettext_lazy("Place tariff details", "Скрыть тарифы"),
+    "price_unknown": pgettext_lazy("Place tariff details", "Цена уточняется у организации"),
+    "free": pgettext_lazy("Place tariff details", "Бесплатно"),
+    "group": pgettext_lazy("Place tariff details", "Групповые"),
+    "individual": pgettext_lazy("Place tariff details", "Индивидуальные"),
+    "open_visit": pgettext_lazy("Place tariff details", "Свободное посещение"),
+    "sessions_per_week": pgettext_lazy("Place tariff details", "{count} раза в неделю"),
+    "sessions_per_month": pgettext_lazy("Place tariff details", "{count} раз в месяц"),
+    "minutes": pgettext_lazy("Place tariff details", "{count} минут"),
+}
+
+_TARIFF_GROUP_LABELS = {
+    "admission": pgettext_lazy("Place tariff groups", "Входные билеты"),
+    "visits": pgettext_lazy("Place tariff groups", "Разовые посещения"),
+    "lessons": pgettext_lazy("Place tariff groups", "Занятия и пакеты"),
+    "memberships": pgettext_lazy("Place tariff groups", "Абонементы"),
+    "courses": pgettext_lazy("Place tariff groups", "Курсы"),
+    "camps": pgettext_lazy("Place tariff groups", "Лагеря"),
+    "events": pgettext_lazy("Place tariff groups", "События и экскурсии"),
+    "rental": pgettext_lazy("Place tariff groups", "Аренда"),
+    "additional": pgettext_lazy("Place tariff groups", "Дополнительные платежи"),
+}
+
+_EVENT_PRICE_HEADING = (
+    pgettext_lazy("Place pricing for events", "Цена и мероприятия"),
+    pgettext_lazy("Place pricing for events", "Билеты и даты ближайших событий"),
+)
+
+_FREQUENCY_LABELS = {
+    "week": npgettext_lazy(
+        "Place lesson frequency", "%(count)s раз в неделю", "%(count)s раза в неделю", number="count",
+    ),
+    "month": npgettext_lazy(
+        "Place lesson frequency", "%(count)s раз в месяц", "%(count)s раза в месяц", number="count",
+    ),
+}
 
 def _format_starting_price(amount, payment_type, lang, currency=DEFAULT_CURRENCY):
     amount_str = str(int(amount)) if amount.is_integer() else f"{amount:.2f}"
-    strings = LOCALIZED_STRINGS.get(lang, LOCALIZED_STRINGS["ru"])
-    currency = currency or DEFAULT_CURRENCY
-    if lang == "az":
-        amount_display = f"{amount_str} {currency}-{strings['suffix_den']}"
-    else:
-        amount_display = f"{strings['from']} {amount_str} {currency}"
+    with override(lang if lang in _PRICE_LANGUAGES else "ru"):
+        pattern = pgettext("Offering public tariff", "от {amount} {currency}")
+    amount_display = pattern.format(amount=amount_str, currency=currency or DEFAULT_CURRENCY)
     # The headline is intentionally payment-neutral: the same place can offer
     # lessons, monthly subscriptions and packages. Exact terms live in tariffs.
     return {"full": amount_display, "amount": amount_display, "unit": ""}
 
 
 def format_price_range(minimum, maximum, lang, currency=DEFAULT_CURRENCY):
-    strings = LOCALIZED_STRINGS.get(lang, LOCALIZED_STRINGS["ru"])
     minimum_value = Decimal(str(minimum))
     maximum_value = Decimal(str(maximum))
     if minimum_value == maximum_value == 0:
-        text = strings["free"]
+        text = _tariff_label("free", lang)
     elif minimum_value == maximum_value:
         text = f"{format_price_amount(minimum_value)} {currency}"
     else:
@@ -1233,7 +1209,7 @@ def get_starting_price(place, public_plans, lang, *, canonical=None):
         }
 
     if has_azn_pricing_plans(place.pricing_plans):
-        price_unknown = LOCALIZED_STRINGS.get(lang, LOCALIZED_STRINGS["ru"])["price_unknown"]
+        price_unknown = _tariff_label("price_unknown", lang)
         return {
             "amount": None,
             "max_amount": None,
@@ -1259,7 +1235,7 @@ def get_starting_price(place, public_plans, lang, *, canonical=None):
             "formatted": format_price_range(minimum, maximum, lang),
         }
 
-    price_unknown = LOCALIZED_STRINGS.get(lang, LOCALIZED_STRINGS["ru"])["price_unknown"]
+    price_unknown = _tariff_label("price_unknown", lang)
     return {
         "amount": None,
         "max_amount": None,
@@ -1271,7 +1247,7 @@ def get_starting_price(place, public_plans, lang, *, canonical=None):
 
 def build_pricing_summary(place, lang="ru"):
     lang = (lang or "ru").split("-")[0]
-    if lang not in ["az", "ru", "en"]:
+    if lang not in _PRICE_LANGUAGES:
         lang = "ru"
         
     records = list(place_pricing_records(place)) if getattr(place, "pk", None) else []
@@ -1312,56 +1288,34 @@ def build_pricing_summary(place, lang="ru"):
         else (place.lesson_format or (plans[0].get("lesson_format", "") if plans else ""))
     )
         
-    format_label = ""
-    if lesson_format:
-        format_label = LOCALIZED_STRINGS[lang].get(lesson_format, "")
-        
     lessons_per_week = selected_plan.get("sessions_per_week") if selected_plan else place.lessons_per_week
     lessons_per_month = selected_plan.get("sessions_per_month") if selected_plan else place.lessons_per_month
     if not selected_plan and not lessons_per_week and not lessons_per_month and plans:
         lessons_per_week = plans[0].get("sessions_per_week")
         lessons_per_month = plans[0].get("sessions_per_month")
         
-    frequency_label = ""
-    if lessons_per_week:
-        if lang == "ru":
-            count = int(lessons_per_week)
-            times = "раз в неделю" if (count % 10 == 1 and count % 100 != 11) else "раза в неделю"
-            frequency_label = f"{count} {times}"
-        elif lang == "az":
-            frequency_label = f"həftədə {lessons_per_week} dəfə"
-        else:
-            count = int(lessons_per_week)
-            times = "time / week" if count == 1 else "times / week"
-            frequency_label = f"{count} {times}"
-    elif lessons_per_month:
-        if lang == "ru":
-            count = int(lessons_per_month)
-            times = "раз в месяц" if (count % 10 == 1 and count % 100 != 11) else "раза в месяц"
-            frequency_label = f"{count} {times}"
-        elif lang == "az":
-            frequency_label = f"ayda {lessons_per_month} dəfə"
-        else:
-            count = int(lessons_per_month)
-            times = "time / month" if count == 1 else "times / month"
-            frequency_label = f"{count} {times}"
-
-    duration_label = ""
-    if place.lesson_duration_minutes:
-        duration_label = LOCALIZED_STRINGS[lang]["minutes"].format(count=place.lesson_duration_minutes)
-
     from catalog.services.place_schedule import build_place_detail_schedule, schedule_mode_label
 
     schedule_mode = getattr(place, "schedule_mode", "regular") or "regular"
-    strings = dict(LOCALIZED_STRINGS[lang])
-    if schedule_mode == "events":
-        event_heading = {
-            "az": ("Qiymət və tədbirlər", "Biletlər və yaxın tədbirlərin vaxtı"),
-            "ru": ("Цена и мероприятия", "Билеты и даты ближайших событий"),
-            "en": ("Price and events", "Tickets and upcoming event dates"),
-        }[lang]
-        strings["title"], strings["subtitle"] = event_heading
-    schedule_type_label = (LOCALIZED_STRINGS[lang]["schedule_working_hours"]
+    frequency_label = ""
+    duration_label = ""
+    with override(lang):
+        strings = {key: str(message) for key, message in _TARIFF_DETAILS.items()}
+        open_price = pgettext("Offering public tariff", "от {amount} {currency}")
+        prefix, _price_placeholder, suffix = open_price.partition("{amount} {currency}")
+        strings["from"] = prefix.rstrip()
+        strings["suffix_den"] = suffix.removeprefix("-")
+        if schedule_mode == "events":
+            strings["title"], strings["subtitle"] = map(str, _EVENT_PRICE_HEADING)
+        if lessons_per_week or lessons_per_month:
+            period = "week" if lessons_per_week else "month"
+            count = int(lessons_per_week or lessons_per_month)
+            frequency_label = _FREQUENCY_LABELS[period] % {"count": count}
+        if place.lesson_duration_minutes:
+            duration_label = strings["minutes"].format(count=place.lesson_duration_minutes)
+        group_labels = {key: str(message) for key, message in _TARIFF_GROUP_LABELS.items()} if plans else {}
+    format_label = strings.get(lesson_format, "") if lesson_format else ""
+    schedule_type_label = (strings["schedule_working_hours"]
                            if schedule_mode == "regular" else schedule_mode_label(place, lang))
 
     public_schedule = build_place_detail_schedule(place, lang)
@@ -1426,17 +1380,17 @@ def build_pricing_summary(place, lang="ru"):
         plan_price_str = ""
         currency = plan.get("currency") or DEFAULT_CURRENCY
         if plan.get("price_kind") == "free":
-            plan_price_str = LOCALIZED_STRINGS[lang]["free"]
+            plan_price_str = strings["free"]
         elif plan.get("price_kind") == "on_request":
-            plan_price_str = LOCALIZED_STRINGS[lang]["price_unknown"]
+            plan_price_str = strings["price_unknown"]
         elif plan.get("price_kind") == "from" and plan.get("price_min") is not None:
-            plan_price_str = LOCALIZED_STRINGS[lang]["from"] + " " + format_price_amount(plan["price_min"]) + " " + currency
+            plan_price_str = strings["from"] + " " + format_price_amount(plan["price_min"]) + " " + currency
         elif plan.get("price_kind") == "range" and plan.get("price_min") is not None and plan.get("price_max") is not None:
             plan_price_str = f"{format_price_amount(plan['price_min'])}–{format_price_amount(plan['price_max'])} {currency}"
         elif plan_price_val is not None:
             price_float = float(plan_price_val)
             price_display = str(int(price_float)) if price_float.is_integer() else f"{price_float:.2f}"
-            unit = LOCALIZED_STRINGS[lang].get(plan.get("payment_type"), "")
+            unit = strings.get(plan.get("payment_type"), "")
             plan_price_str = f"{price_display} {currency}" + (f" / {unit}" if unit else "")
 
         # Keep the response key for consumers, without embedding a recipient.
@@ -1448,11 +1402,6 @@ def build_pricing_summary(place, lang="ru"):
             "event": "events", "excursion": "events", "tour": "events", "rental": "rental",
             "addon": "additional", "registration_fee": "additional", "deposit": "additional",
         }
-        group_labels = {
-            "ru": {"admission": "Входные билеты", "visits": "Разовые посещения", "lessons": "Занятия и пакеты", "memberships": "Абонементы", "courses": "Курсы", "camps": "Лагеря", "events": "События и экскурсии", "rental": "Аренда", "additional": "Дополнительные платежи"},
-            "az": {"admission": "Giriş biletləri", "visits": "Birdəfəlik ziyarətlər", "lessons": "Dərslər və paketlər", "memberships": "Abunəliklər", "courses": "Kurslar", "camps": "Düşərgələr", "events": "Tədbirlər və ekskursiyalar", "rental": "İcarə", "additional": "Əlavə ödənişlər"},
-            "en": {"admission": "Admission", "visits": "Single visits", "lessons": "Lessons and packages", "memberships": "Memberships", "courses": "Courses", "camps": "Camps", "events": "Events and excursions", "rental": "Rental", "additional": "Additional payments"},
-        }
         group_key = group_keys.get(plan.get("product_type"), "additional")
         plans_processed.append({
             "title": plan.get("title"),
@@ -1463,7 +1412,7 @@ def build_pricing_summary(place, lang="ru"):
             "payment_type": plan.get("payment_type"),
             "whatsapp_url": whatsapp_url,
             "group_key": group_key,
-            "group_label": group_labels[lang][group_key],
+            "group_label": group_labels[group_key],
             "offering_group_id": group_by_plan[plan.get("id")].pk if plan.get("id") in group_by_plan else None,
             "is_required": plan.get("is_required", False),
             "is_trial": plan.get("is_trial", False),

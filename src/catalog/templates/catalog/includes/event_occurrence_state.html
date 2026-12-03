@@ -1,7 +1,7 @@
-{% if event.occurrence_state == 'cancelled' %}
-  {% if language == 'az' %}Ləğv edilib{% elif language == 'en' %}Cancelled{% else %}Отменено{% endif %}
+{% load i18n %}{% language language|default:"ru" %}{% if event.occurrence_state == 'cancelled' %}
+  {% translate "Отменено" context "Event occurrence status" %}
 {% elif event.occurrence_state == 'rescheduled' %}
-  {% if language == 'az' %}Vaxtı dəyişdirilib{% elif language == 'en' %}Rescheduled{% else %}Перенесено{% endif %}
+  {% translate "Перенесено" context "Event occurrence status" %}
 {% elif event.occurrence_status == 'completed' %}
-  {% if language == 'az' %}Başa çatıb{% elif language == 'en' %}Ended{% else %}Завершено{% endif %}
-{% endif %}
+  {% translate "Завершено" context "Event occurrence status" %}
+{% endif %}{% endlanguage %}

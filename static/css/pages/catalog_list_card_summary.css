@@ -1,0 +1,33 @@
+/* Catalog card presentation, followed by the compact mobile layout. */
+
+.page-place_list .grid:not(.results-list-mode) .place-card .card-title {
+  height: auto !important;
+  max-height: 2.7em;
+}
+
+.page-place_list .grid:not(.results-list-mode) .place-card .card-tags-row {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.page-place_list .grid:not(.results-list-mode) .place-card .card-meta-chip {
+  min-height: 26px !important;
+}
+
+.page-place_list .grid:not(.results-list-mode) .place-card .card-meta-chip--age {
+  border-color: transparent !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+}
+
+.page-place_list .grid:not(.results-list-mode) .place-card .card-meta-chip--type {
+  padding-inline: 0 !important;
+  border-color: transparent !important;
+  font-weight: 500 !important;
+}
+
+.page-place_list .grid:not(.results-list-mode) .place-card .card-location {
+  height: auto !important;
+  white-space: normal !important;
+  line-height: 1.5;
+}

@@ -205,7 +205,7 @@ class FilterDrawerTests(TestCase):
         response = self.page(Place, 'q=DRAWERQA&sort=name_asc&status__exact=published')
         cl = response.context['cl']
         legacy = [getattr(s, 'field_path', None) for s in cl.filter_specs
-            if getattr(s, 'field_path', None) in {'created_by', 'created_date', 'category', 'district', 'is_verified'}]
+            if getattr(s, 'field_path', None) in {'created_by', 'created_date', 'category', 'district', 'is_verified', 'verification_status'}]
         self.assertEqual(list(DrawerControls(response.content.decode()).selects), legacy)
         self.assertContains(response, 'km-filter-chips-section')
         self.assertNotIn('status', [c['param'] for c in get_active_filter_chips(cl)])

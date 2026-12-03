@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
+from django.utils.translation import override, pgettext
 
 from catalog.models import Activity, OfferingGroup, Place, PricingPlan
 from catalog.services.filtering import PlaceListFilters, apply_price_filter, get_catalog_max_price
@@ -20,6 +21,15 @@ class CurrentPriceSummaryTests(SimpleTestCase):
 
     def plan(self, **values):
         return PricingPlan(place_id=999, product_type=values.pop('product_type', 'admission'), **values)
+
+    def test_price_badges_use_catalog_for_the_requested_language(self):
+        place = Place(price_mode='free_entry_paid_services')
+        with override('en'):
+            translated = pgettext('Public place price', 'Вход бесплатный')
+        self.assertEqual(translated, 'Free admission')
+        with override('az'):
+            self.assertEqual(build_public_price_summary(place, 'en-US')['label'], translated)
+            self.assertEqual(build_public_price_summary(place, 'unsupported')['label'], 'Вход бесплатный')
 
     def test_from_plus_exact_keeps_unknown_upper_bound(self):
         plans = [self.plan(price_kind='from', price_min=5), self.plan(price=20)]
@@ -169,6 +179,21 @@ class CurrentTariffBudgetTests(TestCase):
         self.assertFalse(self.has_price(0, 20, age='10'))
         self.assertTrue(self.has_price(40, 60, age='10'))
         self.assertTrue(self.has_price(0, 20, age='5'))
+
+    def test_free_entry_does_not_substitute_for_a_paid_activities_tariff(self):
+        self.plan(product_type='admission', price_kind='free', price=0)
+        self.plan(product_type='lesson', price_kind='range', price_min=25, price_max=200)
+        Place.objects.filter(pk=self.place.pk).update(price_mode=Place.PRICE_MODE_FREE_ENTRY)
+
+        self.assertFalse(self.has_price(high=20))
+        self.assertTrue(self.has_price(high=25))
+
+    def test_free_entry_does_not_substitute_for_a_legacy_paid_service(self):
+        Place.objects.filter(pk=self.place.pk).update(
+            price_mode=Place.PRICE_MODE_FREE_ENTRY, price_from=25, price_to=200,
+        )
+        self.assertFalse(self.has_price(high=20))
+        self.assertTrue(self.has_price(high=25))
 
     def test_expired_and_future_tariffs_cannot_resurrect_legacy_scalars(self):
         today = timezone.localdate()

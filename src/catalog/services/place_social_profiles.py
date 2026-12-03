@@ -4,7 +4,8 @@ import unicodedata
 from urllib.parse import urlsplit, urlunsplit
 
 from django.core.exceptions import ValidationError
-from django.utils.translation import get_language
+
+from catalog.services.ui_translation import pgettext
 
 
 _HANDLE = re.compile(r'[A-Za-z0-9_.]+', re.ASCII)
@@ -14,13 +15,13 @@ _NON_PROFILE_ROUTES = {'p', 'reel', 'reels', 'stories', 'explore', 'accounts', '
 
 
 def instagram_error():
-    messages = {
-        'ru': 'Укажите имя профиля Instagram, например @kidsmap, или ссылку https://instagram.com/kidsmap.',
-        'az': 'Instagram profil adını, məsələn @kidsmap, və ya https://instagram.com/kidsmap keçidini daxil edin.',
-        'en': 'Enter an Instagram profile name, such as @kidsmap, or a link like https://instagram.com/kidsmap.',
-    }
-    return ValidationError(messages.get((get_language() or 'az').split('-')[0], messages['en']),
-                           code='invalid_instagram')
+    return ValidationError(
+        pgettext(
+            "Contact validation",
+            "Укажите имя профиля Instagram, например @kidsmap, или ссылку https://instagram.com/kidsmap.",
+        ),
+        code="invalid_instagram",
+    )
 
 
 def validate_instagram_profile(value):

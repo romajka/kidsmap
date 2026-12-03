@@ -175,16 +175,22 @@ make test-all
 `make lint` проверяет изменения относительно общей базы с `origin/main`.
 `pre-commit install` включает проверки для подготовленных файлов.
 
-Для скриншотов нужен Docker на Linux. Установите тот же Playwright, что в CI:
+Для браузерных проверок нужен Docker на Linux. Установите зависимости из
+lock-файла и ту же версию Playwright, что в CI.
 
 ```bash
+npm ci --ignore-scripts
 npm install --prefix .tmp/place-e2e-runtime --no-save --package-lock=false playwright@1.62.1
 make test-visual
 ```
 
 Тест запускает локальный Django с синтетическими данными и Chromium из
-закреплённого Docker-образа. Артефакты с фактическими снимками и отличиями
-сохраняются в `.tmp/public-visual-*`. Если изменение интерфейса ожидаемое,
+закреплённого Docker-образа. В `.tmp/public-visual-*` сохраняются снимки,
+диффы, отчёт axe и медианы трёх мобильных прогонов Lighthouse. Опции
+`--axe-only` и `--lighthouse-only` запускают нужную проверку отдельно.
+`--css-coverage` записывает правила CSS, которые не сработали на фикстурах
+в проверенных языках и состояниях.
+Если изменение интерфейса ожидаемое,
 запустите `python scripts/e2e/public_visual/run.py --update`, просмотрите PNG и
 добавьте подтверждённые изменения эталонов в коммит.
 

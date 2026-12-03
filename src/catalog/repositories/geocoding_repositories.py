@@ -78,12 +78,17 @@ def _select_point(results) -> GeocodingPoint | GeocodingIssue | None:
 class GoogleMapsGeocodingRepository(IGeocodingRepository):
     API_URL = "https://maps.googleapis.com/maps/api/geocode/json"
 
+    @staticmethod
+    def _api_key() -> str:
+        server_key = (getattr(settings, "GOOGLE_MAPS_GEOCODING_API_KEY", "") or "").strip()
+        return server_key or (getattr(settings, "GOOGLE_MAPS_API_KEY", "") or "").strip()
+
     def is_configured(self) -> bool:
-        return bool((getattr(settings, "GOOGLE_MAPS_API_KEY", "") or "").strip())
+        return bool(self._api_key())
 
     def geocode(self, *, query: str, language: str = "ru", region: str = "az") -> GeocodingPoint | GeocodingIssue | None:
         normalized_query = (query or "").strip()
-        api_key = (getattr(settings, "GOOGLE_MAPS_API_KEY", "") or "").strip()
+        api_key = self._api_key()
         if not normalized_query or not api_key:
             return None
 

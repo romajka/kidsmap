@@ -21,6 +21,21 @@
 
   function pad(n) { return n < 10 ? '0' + n : String(n); }
 
+  var russianUnits;
+  function russianDuration(values) {
+    if (!russianUnits) {
+      russianUnits = ['day', 'hour', 'minute', 'second'].map(function (unit) {
+        return new Intl.NumberFormat('ru', { style: 'unit', unit: unit, unitDisplay: 'long', useGrouping: false });
+      });
+    }
+    var counts = [values.d, values.h, values.m, values.s];
+    var first = counts.findIndex(function (count) { return count > 0; });
+    if (first < 0) first = counts.length - 1;
+    var text = russianUnits[first].format(counts[first]);
+    if (counts[first + 1]) text += ' ' + russianUnits[first + 1].format(counts[first + 1]);
+    return text;
+  }
+
   function digitize(num) {
     // "05" -> <span class="km-timer__digit"><i>0</i></span><span …><i>5</i></span>
     var text = (num.textContent || '').trim() || '00';
@@ -87,8 +102,19 @@
       tiles[i].after(colon);
     }
     root.classList.add('is-live');
-    root.__kmTimer = { root: root, start: start, end: end, segs: segs, label: root.querySelector('[data-km-timer-label]'), short: root.querySelector('[data-km-timer-short]'), visible: !watch };
+    root.__kmTimer = {
+      root: root, start: start, end: end, segs: segs, visible: !watch,
+      label: root.querySelector('[data-km-timer-label]'),
+      short: root.querySelector('[data-km-timer-short]'),
+      duration: root.querySelector('[data-km-timer-duration]'),
+    };
     timers.push(root.__kmTimer);
+    if (root.hasAttribute('data-km-timer-pending')) {
+      quiet = true;
+      render(root.__kmTimer, Date.now());
+      quiet = false;
+      root.removeAttribute('data-km-timer-pending');
+    }
     if (watch) watch.observe(root);
   }
 
@@ -108,7 +134,10 @@
       var card = root.closest('[data-event-card]');
       if (card) card.dataset.phase = phase;
     }
-    if (phase === 'ended') return;
+    if (phase === 'ended') {
+      if (t.duration && t.duration.textContent) t.duration.textContent = '';
+      return;
+    }
     var target = phase === 'running' ? t.end : t.start;
     var leftMs = Math.max(0, target - now);
     var left = Math.floor(leftMs / 1000);
@@ -125,6 +154,11 @@
     root.style.setProperty('--km-sec', sec.toFixed(3));
     // whole-event progress for running events (0..1)
     if (phase === 'running') root.style.setProperty('--km-run', Math.min(1, (now - t.start) / Math.max(1, t.end - t.start)).toFixed(3));
+    if (t.duration) {
+      var duration = russianDuration(values);
+      if (t.duration.textContent !== duration) t.duration.textContent = duration;
+      return;
+    }
     Object.keys(values).forEach(function (unit) {
       var s = t.segs[unit];
       if (!s) return;

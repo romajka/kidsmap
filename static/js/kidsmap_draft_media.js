@@ -11,8 +11,11 @@
     const endpoint = draft => `${form.dataset.draftUrl || '/api/drafts/'}${draft.draft_id}/media/`;
     const csrf = () => form.elements.namedItem('csrfmiddlewaretoken').value;
     function showMissing(){
-      const lang=(document.documentElement.lang||'az').split('-')[0],copy=({ru:['Часть фотографий не успела загрузиться до закрытия страницы. Уже загруженные фото восстановлены. Добавьте недостающие заново или сохраните только доступные.','Сохранить доступные фотографии'],az:['Səhifə bağlanmazdan əvvəl bəzi şəkillər yüklənmədi. Yüklənmiş şəkillər bərpa edilib. Çatışmayanları yenidən əlavə edin və ya yalnız mövcud şəkilləri saxlayın.','Mövcud şəkilləri saxla'],en:['Some photos did not finish uploading before the page closed. Uploaded photos have been restored. Add the missing photos again or keep only the available photos.','Keep available photos']})[lang]||['Some photos did not finish uploading. Add them again or keep the available photos.','Keep available photos'];
-      recoveryNotice?.remove();recoveryNotice=document.createElement('div');recoveryNotice.className='km-editor-media-recovery';recoveryNotice.setAttribute('role','alert');const message=document.createElement('p');message.textContent=copy[0];const button=document.createElement('button');button.type='button';button.textContent=copy[1];button.addEventListener('click',()=>{missingUploads=false;recoveryNotice.remove();form.dispatchEvent(new Event('km:photos-change',{bubbles:true}));});recoveryNotice.append(message,button);form.prepend(recoveryNotice);
+      const copy = JSON.parse(document.getElementById('km-place-editor-interaction')?.textContent || 'null')?.recovery || {
+        notice: 'Some photos did not finish uploading. Add them again or keep the available photos.',
+        keep: 'Keep available photos',
+      };
+      recoveryNotice?.remove();recoveryNotice=document.createElement('div');recoveryNotice.className='km-editor-media-recovery';recoveryNotice.setAttribute('role','alert');const message=document.createElement('p');message.textContent=copy.notice;const button=document.createElement('button');button.type='button';button.textContent=copy.keep;button.addEventListener('click',()=>{missingUploads=false;recoveryNotice.remove();form.dispatchEvent(new Event('km:photos-change',{bubbles:true}));});recoveryNotice.append(message,button);form.prepend(recoveryNotice);
     }
     form.addEventListener('submit',event=>{if(missingUploads){event.preventDefault();event.stopImmediatePropagation();recoveryNotice?.scrollIntoView?.({block:'center'});}},true);
     async function request(url, method, body) {

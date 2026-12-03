@@ -220,7 +220,9 @@ class AfishaCollectionTests(TestCase):
                 self.assertEqual([p['url'] for p in picks],
                                  [first.get_absolute_url(), second.get_absolute_url()])
                 self.assertContains(response, 'Studio One')
-                for detail in ('Studio One', '5+', '8 AZN', {'ru': 'Русский', 'az': 'Rus dili', 'en': 'Russian'}[language]):
+                age = 'От 5 лет' if language == 'ru' else '5+'
+                event_language = {'ru': 'Русский', 'az': 'Rus dili', 'en': 'Russian'}[language]
+                for detail in ('Studio One', age, '8 AZN', event_language):
                     self.assertIn(detail, picks[0]['details'])
                 faq = next(s for s in _schemas(response) if s['@type'] == 'FAQPage')
                 self.assertIn(label, faq['mainEntity'][0]['acceptedAnswer']['text'])

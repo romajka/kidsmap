@@ -1,9 +1,9 @@
-{% load i18n %}
+{% load catalog_i18n i18n %}
 {% get_current_language as pagination_language %}
 {% if previous %}
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-  <span class="catalog-pag-nav-text">{% if pagination_language == 'az' %}Geri{% elif pagination_language == 'en' %}Back{% else %}Назад{% endif %}</span>
+  <span class="catalog-pag-nav-text">{% language pagination_language|supported_language:"ru" %}{% translate "Назад" context "Catalog pagination links" %}{% endlanguage %}</span>
 {% else %}
-  <span class="catalog-pag-nav-text">{% if pagination_language == 'az' %}İrəli{% elif pagination_language == 'en' %}Next{% else %}Вперёд{% endif %}</span>
+  <span class="catalog-pag-nav-text">{% language pagination_language|supported_language:"ru" %}{% translate "Вперёд" context "Catalog pagination links" %}{% endlanguage %}</span>
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
 {% endif %}

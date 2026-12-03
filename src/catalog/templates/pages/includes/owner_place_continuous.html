@@ -1,11 +1,11 @@
-{% load i18n static %}{% get_current_language as CURRENT_LANGUAGE %}
+{% load i18n static catalog_i18n %}{% get_current_language as CURRENT_LANGUAGE %}
 {% with ui=form.wizard_copy readiness=form.submission_readiness rules=form.publication_rules %}
 {{ form.editor_error_targets|json_script:'km-editor-error-targets' }}
 {{ form.editor_errors|json_script:'km-editor-errors' }}
 <div class="pw pc" data-permanent-place-root data-place-mode="continuous">
   {% include "admin/catalog/includes/km_icon_sprite.html" %}
   <header class="pw-header pc-header"><a href="{% url 'owner_places_dashboard' %}">← {{ ui.places }}</a><p class="pw-eyebrow">KidsMap · {{ ui.title }}</p><h1>{% if place %}{{ place.name_i18n }}{% else %}{{ ui.title }}{% endif %}</h1><p>{{ ui.intro }}</p></header>
-  {{ rules|json_script:'pw-rules' }}{{ readiness|json_script:'pc-readiness' }}{{ form.server_draft_fields|json_script:'pc-draft-fields' }}{{ ui|json_script:'pw-copy' }}{{ form.offering_choices|json_script:'pc-offering-choices' }}{{ form.saved_gallery_preview|json_script:'pc-gallery-preview' }}
+  {{ rules|json_script:'pw-rules' }}{{ readiness|json_script:'pc-readiness' }}{{ form.server_draft_fields|json_script:'pc-draft-fields' }}{{ ui|with_owner_workflow|json_script:'pw-copy' }}{{ form.offering_choices|json_script:'pc-offering-choices' }}{{ form.saved_gallery_preview|json_script:'pc-gallery-preview' }}
   {{ form.pricing_editor_contract|json_script:'km-pricing-editor-contract' }}
   {% if place and place.is_public %}<div class="pc-live" data-place-live><strong>{{ ui.live_version }}</strong><p>{{ place.name_i18n }}{% if place.description_i18n %} · {{ place.description_i18n|truncatechars:120 }}{% endif %}</p><p>{{ ui.candidate_help }}</p></div>{% endif %}
   <div class="pc-candidate" data-place-candidate><strong>{% if place %}{{ ui.candidate_version }}{% else %}{{ ui.state_new }}{% endif %}</strong><span data-pc-lifecycle>{% if place_revision.status == 'pending' %}{{ ui.state_pending }}{% elif place_revision.status == 'rejected' or place.status == 'needs_changes' %}{{ ui.state_changes }}{% elif place_revision.status == 'declined' or place.status == 'rejected' %}{{ ui.state_rejected }}{% elif place_revision.status == 'draft' or place.status == 'draft' %}{{ ui.state_draft }}{% elif place.is_public %}{{ ui.state_published }}{% elif place.status == 'pending' %}{{ ui.state_pending }}{% endif %}</span></div>
@@ -30,7 +30,7 @@
       </div>
       <p class="pc-progress-summary" data-pc-progress-summary role="status" aria-live="polite"></p><div class="pc-progress-bar" data-pc-progress-bar role="progressbar" aria-label="{{ ui.requirements }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pc-progress-fill" data-pc-progress-fill style="width:0%;"></div></div>
     </div>
-    <div class="pc-savebar"><div class="pc-savebar-indicator"><span class="pc-save-dot" data-pc-save-dot aria-hidden="true"></span><p class="pc-save-status" data-pc-save-status role="status" aria-live="polite">{{ ui.not_saved }}</p></div><div class="pc-savebar-actions"><a data-pc-saved-link hidden href="{% url 'owner_places_dashboard' %}#owner-working-drafts">{% if CURRENT_LANGUAGE == 'az' %}Qaralamalarım{% elif CURRENT_LANGUAGE == 'en' %}My drafts{% else %}Мои черновики{% endif %}</a><button type="button" data-pc-save-retry hidden>{% if CURRENT_LANGUAGE == 'az' %}Yenidən saxla{% elif CURRENT_LANGUAGE == 'en' %}Save again{% else %}Сохранить ещё раз{% endif %}</button><p data-pc-conflict-actions hidden><a target="_blank" rel="noopener" href="?draft_current=1">{{ ui.open_current_draft }}</a></p></div></div>
+    <div class="pc-savebar"><div class="pc-savebar-indicator"><span class="pc-save-dot" data-pc-save-dot aria-hidden="true"></span><p class="pc-save-status" data-pc-save-status role="status" aria-live="polite">{{ ui.not_saved }}</p></div><div class="pc-savebar-actions"><a data-pc-saved-link hidden href="{% url 'owner_places_dashboard' %}#owner-working-drafts">{% translate "Мои черновики" context "permanent place form markup" %}</a><button type="button" data-pc-save-retry hidden>{% translate "Сохранить ещё раз" context "permanent place form markup" %}</button><p data-pc-conflict-actions hidden><a target="_blank" rel="noopener" href="?draft_current=1">{{ ui.open_current_draft }}</a></p></div></div>
     {% if form.non_field_errors %}<div class="pw-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     {% if not form.instance.pk and form.create_as_distinct_branch %}<details class="pw-details"><summary>{{ form.create_as_distinct_branch.label }}</summary><label>{{ form.create_as_distinct_branch }} {{ form.create_as_distinct_branch.label }}</label><p class="pw-help">{{ form.create_as_distinct_branch.help_text }}</p></details>{% endif %}
     <div class="pw-error-summary" data-pc-errors role="alert" tabindex="-1" hidden></div>
@@ -126,11 +126,11 @@
     <footer class="pc-actions">{% if place %}<button type="submit" name="form_action" value="save_draft" formnovalidate>{{ ui.apply_changes }}</button>{% else %}<button type="submit" name="form_action" value="save_draft" data-pc-save-draft formnovalidate>{{ ui.draft }}</button>{% endif %}<button type="submit" name="form_action" value="save_and_publish" class="pw-primary" data-pc-submit>{{ ui.submit }}</button></footer>
     </div></div>
   </form>
-  {% if place %}<section class="pc-section" aria-label="{% if CURRENT_LANGUAGE == 'az' %}Qrup şərtləri{% elif CURRENT_LANGUAGE == 'en' %}Group conditions{% else %}Условия групп{% endif %}">
+  {% if place %}<section class="pc-section" aria-label="{% translate "Условия групп" context "permanent place form markup" %}">
     {% for activity in place.activities.all %}{% if not activity.archived_at %}{% for group in activity.offering_groups.all %}{% if not group.archived_at %}
     <div class="pc-group-card"><strong>{{ group.name_az }}</strong><p>{{ group.conditions_az|default:group.schedule_text }}</p>
-    <form method="post" action="{% url 'owner_group_confirm_conditions' place.pk group.pk %}">{% csrf_token %}<input type="hidden" name="expected_version" value="{{ group.content_version }}"><button class="pw-add" type="submit">{% if CURRENT_LANGUAGE == 'az' %}Saxlanmış şərtləri təsdiqlə{% elif CURRENT_LANGUAGE == 'en' %}Confirm saved conditions{% else %}Подтвердить сохранённые условия{% endif %}</button></form>
-    {% if group.conditions_verified_at %}<small>{% if CURRENT_LANGUAGE == 'az' %}Təsdiqlənib{% elif CURRENT_LANGUAGE == 'en' %}Confirmed{% else %}Подтверждено{% endif %}: {{ group.conditions_verified_at }}</small>{% endif %}</div>
+    <form method="post" action="{% url 'owner_group_confirm_conditions' place.pk group.pk %}">{% csrf_token %}<input type="hidden" name="expected_version" value="{{ group.content_version }}"><button class="pw-add" type="submit">{% translate "Подтвердить сохранённые условия" context "permanent place form markup" %}</button></form>
+    {% if group.conditions_verified_at %}<small>{% translate "Подтверждено" context "permanent place form markup" %}: {{ group.conditions_verified_at }}</small>{% endif %}</div>
     {% endif %}{% endfor %}{% endif %}{% endfor %}
   </section>{% endif %}
   {% if place %}<form method="post" action="{% url 'owner_place_delete' place.pk %}" class="pw-delete" data-pw-delete>{% csrf_token %}<button type="submit">{{ ui.deletion }}</button></form>{% endif %}

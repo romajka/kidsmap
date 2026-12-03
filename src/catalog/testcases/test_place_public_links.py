@@ -2,11 +2,25 @@ import json
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+from django.utils.translation import override
 from catalog.testcases.test_content_entry_final import CandidateMediaFixture
 from catalog.testcases.test_task33_publication import PublicationFixture
 
 
 class PublicLinkValidationTests(SimpleTestCase):
+    def test_non_text_link_values_have_a_localized_error(self):
+        from catalog.services.place_public_links import normalize_public_links
+
+        for language, expected in (
+            ("az", "Keçid üçün ad və ünvan lazımdır."),
+            ("ru", "Для ссылки нужны название и адрес."),
+            ("en", "Each link needs a name and address."),
+        ):
+            with self.subTest(language=language), override(language):
+                with self.assertRaises(ValidationError) as error:
+                    normalize_public_links([{"label": 42, "url": "https://example.com/book"}])
+                self.assertEqual(error.exception.messages, [expected])
+
     def test_private_drafts_keep_partial_links_while_public_validation_rejects_them(self):
         from catalog.services.server_drafts import _fields
         from catalog.services.place_public_links import normalize_public_links

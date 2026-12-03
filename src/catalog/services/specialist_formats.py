@@ -1,38 +1,37 @@
 """Specialist session formats, including read compatibility for older profiles."""
 from django import forms
 from django.db.models import Exists, OuterRef, Q
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override, pgettext_lazy
 
 from catalog.models import District, SpecialistPracticeLocation
 
 FORMAT_CODES = ('online', 'office', 'visit')
 _FLAGS = dict(zip(FORMAT_CODES, ('offers_online', 'offers_office', 'offers_visits')))
-_TEXT = {
-    'online': ('Онлайн', 'Onlayn', 'Online'),
-    'unspecified': ('Формат уточняется', 'Format dəqiqləşdirilir', 'Format to be confirmed'),
-    'office': ('У специалиста', 'Mütəxəssisin qəbul yerində', 'At the specialist’s location'),
-    'visit': ('Выезд к семье', 'Ailənin ünvanında', 'Home visits'),
-    'legacy': ('Очно, место уточняется', 'Əyani, məkan dəqiqləşdirilir', 'In person, location to be confirmed'),
-    'formats': ('Форматы занятий', 'Məşğələ formatları', 'Session formats'),
-    'region': ('Город выезда', 'Səfər edilən şəhər', 'Home visit city'),
-    'citywide': ('Весь город', 'Bütün şəhər', 'Entire city'),
-    'districts': ('Районы выезда', 'Səfər edilən rayonlar', 'Home visit districts'),
-    'empty': ('Выберите хотя бы один формат.', 'Ən azı bir format seçin.', 'Select at least one format.'),
-    'missing_region': ('Выберите город для выезда.', 'Səfər üçün şəhər seçin.', 'Choose a city for home visits.'),
-    'missing_area': ('Отметьте «Весь город» или выберите районы выезда.',
-                     '“Bütün şəhər” seçin və ya səfər edilən rayonları qeyd edin.',
-                     'Select the entire city or choose home visit districts.'),
-    'wrong_region': ('Выберите районы из указанного города.', 'Seçilmiş şəhərin rayonlarını qeyd edin.',
-                     'Choose districts within the selected city.'),
-    'missing_office': ('Для приёма у специалиста укажите город и действующий центр или адрес.',
-                       'Mütəxəssisin qəbul yerində qəbul üçün şəhər və fəaliyyət göstərən mərkəz və ya ünvan seçin.',
-                       'For sessions at the specialist’s location, specify a city and an active centre or address.'),
+_LABELS = {
+    'online': pgettext_lazy("Specialist session formats", "Онлайн"),
+    'unspecified': pgettext_lazy("Specialist session formats", "Формат уточняется"),
+    'office': pgettext_lazy("Specialist session formats", "У специалиста"),
+    'visit': pgettext_lazy("Specialist session formats", "Выезд к семье"),
+    'legacy': pgettext_lazy("Specialist session formats", "Очно, место уточняется"),
+    'formats': pgettext_lazy("Specialist session formats", "Форматы занятий"),
+    'region': pgettext_lazy("Specialist session formats", "Город выезда"),
+    'citywide': pgettext_lazy("Specialist session formats", "Весь город"),
+    'districts': pgettext_lazy("Specialist session formats", "Районы выезда"),
+    'empty': pgettext_lazy("Specialist session formats", "Выберите хотя бы один формат."),
+    'missing_region': pgettext_lazy("Specialist session formats", "Выберите город для выезда."),
+    'missing_area': pgettext_lazy("Specialist session formats", "Отметьте «Весь город» или выберите районы выезда."),
+    'wrong_region': pgettext_lazy("Specialist session formats", "Выберите районы из указанного города."),
+    'missing_office': pgettext_lazy(
+        "Specialist session formats",
+        "Для приёма у специалиста укажите город и действующий центр или адрес.",
+    ),
 }
 
 
 def _text(key, language=None):
     lang = (language or get_language() or 'az').split('-')[0]
-    return _TEXT[key][{'ru': 0, 'az': 1, 'en': 2}.get(lang, 1)]
+    with override(lang if lang in ('az', 'ru', 'en') else 'az'):
+        return str(_LABELS[key])
 
 
 def format_choices(language=None):

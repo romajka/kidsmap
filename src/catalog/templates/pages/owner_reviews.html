@@ -1,20 +1,19 @@
 {% extends "base.html" %}
 {% load i18n static catalog_i18n catalog_pagination %}
-{% get_current_language as CURRENT_LANGUAGE %}
 
 {% block title %}
-  {% if CURRENT_LANGUAGE == "az" %}Rəylərim{% elif CURRENT_LANGUAGE == "en" %}Reviews{% else %}Отзывы{% endif %}
+  {% translate "Отзывы" context "Account review workspace title" %}
 {% endblock %}
 {% block title_plain %}
-  {% if CURRENT_LANGUAGE == "az" %}Rəylərim{% elif CURRENT_LANGUAGE == "en" %}Reviews{% else %}Отзывы{% endif %} | KidsMap
+  {% translate "Отзывы" context "Account review workspace title" %} | KidsMap
 {% endblock %}
 {% block title_plain_twitter %}
-  {% if CURRENT_LANGUAGE == "az" %}Rəylərim{% elif CURRENT_LANGUAGE == "en" %}Reviews{% else %}Отзывы{% endif %} | KidsMap
+  {% translate "Отзывы" context "Account review workspace title" %} | KidsMap
 {% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}?v=20261120_review_inbox" />
+  <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}" />
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
@@ -31,40 +30,40 @@
     <section class="account-main-content">
 
       <header class="account-review-workspace__head">
-      <h1 class="account-section-title">{% if CURRENT_LANGUAGE == "az" %}Rəylər{% elif CURRENT_LANGUAGE == "en" %}Reviews{% else %}Отзывы{% endif %}</h1>
-        {% if can_moderate_reviews and user_reviews_count %}<a href="#written-reviews">{% if CURRENT_LANGUAGE == "az" %}Yazdığım rəylər{% elif CURRENT_LANGUAGE == "en" %}Reviews I wrote{% else %}Мои отзывы{% endif %} <span aria-hidden="true">↓</span></a>{% endif %}
+      <h1 class="account-section-title">{% translate "Отзывы" context "Account review workspace" %}</h1>
+        {% if can_moderate_reviews and user_reviews_count %}<a href="#written-reviews">{% translate "Мои отзывы" context "Account review workspace" %} <span aria-hidden="true">↓</span></a>{% endif %}
       </header>
       {% if can_moderate_reviews %}
         <section class="account-card-box account-review-section" id="incoming-reviews" aria-labelledby="inbox-heading">
-          <div class="account-card-box__head"><h2 id="inbox-heading">{% if CURRENT_LANGUAGE == "az" %}Gələn rəylər{% elif CURRENT_LANGUAGE == "en" %}Incoming reviews{% else %}Входящие отзывы{% endif %}</h2></div>
+          <div class="account-card-box__head"><h2 id="inbox-heading">{% translate "Входящие отзывы" context "Account review workspace" %}</h2></div>
           <div class="account-review-summary">
-            <span><strong>{{ owner_reviews_approved_count }}</strong>{% if CURRENT_LANGUAGE == 'az' %}Dərc edilib{% elif CURRENT_LANGUAGE == 'en' %}Published{% else %}Опубликовано{% endif %}</span>
-            <span><strong>{{ owner_reviews_pending_count }}</strong>{% if CURRENT_LANGUAGE == 'az' %}KidsMap yoxlayır{% elif CURRENT_LANGUAGE == 'en' %}Awaiting KidsMap{% else %}На проверке KidsMap{% endif %}</span>
+            <span><strong>{{ owner_reviews_approved_count }}</strong>{% translate "Опубликовано" context "Account review workspace" %}</span>
+            <span><strong>{{ owner_reviews_pending_count }}</strong>{% translate "На проверке KidsMap" context "Account review workspace" %}</span>
           </div>
           <div class="account-review-toolbar">
-          <nav class="account-review-filters" aria-label="{% if CURRENT_LANGUAGE == 'az' %}Rəyləri filtrlə{% elif CURRENT_LANGUAGE == 'en' %}Filter reviews{% else %}Фильтр отзывов{% endif %}">
-            <a class="account-review-filter" href="{% querystring filter=None page=None %}#incoming-reviews"{% if not unanswered %} aria-current="true"{% endif %}>{% if CURRENT_LANGUAGE == "az" %}Hamısı{% elif CURRENT_LANGUAGE == "en" %}All{% else %}Все{% endif %}</a>
-            <a class="account-review-filter" href="{% querystring filter='unanswered' page=None %}#incoming-reviews"{% if unanswered %} aria-current="true"{% endif %}>{% if CURRENT_LANGUAGE == "az" %}Cavabsız{% elif CURRENT_LANGUAGE == "en" %}Unanswered{% else %}Без ответа{% endif %}</a>
+          <nav class="account-review-filters" aria-label="{% translate "Фильтр отзывов" context "Account review workspace" %}">
+            <a class="account-review-filter" href="{% querystring filter=None page=None %}#incoming-reviews"{% if not unanswered %} aria-current="true"{% endif %}>{% translate "Все" context "Account review workspace" %}</a>
+            <a class="account-review-filter" href="{% querystring filter='unanswered' page=None %}#incoming-reviews"{% if unanswered %} aria-current="true"{% endif %}>{% translate "Без ответа" context "Account review workspace" %}</a>
           </nav>
-            {% if specialist_filter %}<a class="account-review-scope" href="{% querystring specialist=None page=None %}#incoming-reviews">{% if CURRENT_LANGUAGE == 'az' %}Bütün kartlar{% elif CURRENT_LANGUAGE == 'en' %}All listings{% else %}Все карточки{% endif %}</a>{% endif %}
+            {% if specialist_filter %}<a class="account-review-scope" href="{% querystring specialist=None page=None %}#incoming-reviews">{% translate "Все карточки" context "Account review workspace" %}</a>{% endif %}
           </div>
           <div class="account-reviews-feed">
             {% for review in owner_reviews %}
               {% include "pages/includes/account_review_card.html" with incoming=True %}
             {% empty %}
-              <p class="account-review-empty">{% if unanswered %}{% if CURRENT_LANGUAGE == "az" %}Cavabsız rəy yoxdur.{% elif CURRENT_LANGUAGE == "en" %}No unanswered reviews.{% else %}Отзывов без ответа нет.{% endif %}{% else %}{% if CURRENT_LANGUAGE == "az" %}Kartlarınıza hələ rəy yazılmayıb.{% elif CURRENT_LANGUAGE == "en" %}Your listings have no published reviews yet.{% else %}У ваших карточек пока нет опубликованных отзывов.{% endif %}{% endif %}</p>
+              <p class="account-review-empty">{% if unanswered %}{% translate "Отзывов без ответа нет." context "Account review workspace" %}{% else %}{% translate "У ваших карточек пока нет опубликованных отзывов." context "Account review workspace" %}{% endif %}</p>
             {% endfor %}
           </div>
           {% catalog_pagination owner_reviews anchor="incoming-reviews" labelledby="inbox-heading" %}
         </section>
       {% endif %}
       <section class="account-card-box account-review-section" id="written-reviews" aria-labelledby="written-heading">
-        <div class="account-card-box__head"><h2 id="written-heading">{% if CURRENT_LANGUAGE == "az" %}Yazdığım rəylər{% elif CURRENT_LANGUAGE == "en" %}Reviews I wrote{% else %}Мои отзывы{% endif %}</h2></div>
+        <div class="account-card-box__head"><h2 id="written-heading">{% translate "Мои отзывы" context "Account review workspace" %}</h2></div>
         <div class="account-reviews-feed">
           {% for review in user_written_reviews %}
             {% include "pages/includes/account_review_card.html" with incoming=False %}
           {% empty %}
-            <p class="account-review-empty">{% if CURRENT_LANGUAGE == "az" %}Hələ rəy yazmamısınız.{% elif CURRENT_LANGUAGE == "en" %}You haven’t written any reviews yet.{% else %}Вы пока не оставили отзывов.{% endif %}</p>
+            <p class="account-review-empty">{% translate "Вы пока не оставили отзывов." context "Account review workspace" %}</p>
           {% endfor %}
         </div>
         {% catalog_pagination user_written_reviews page_key="written_page" anchor="written-reviews" labelledby="written-heading" %}

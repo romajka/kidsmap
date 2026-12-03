@@ -1,15 +1,18 @@
 {% extends "admin/base.html" %}
-{% load i18n static %}
+{% load i18n static catalog_i18n %}
 
 {% block extrastyle %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'admin/css/kidsmap_admin.css' %}?v=20261022_release_all_r1" />
+  <link rel="stylesheet" href="{% static 'admin/css/kidsmap_admin.css' %}" />
 {% endblock %}
 
 {% block extrahead %}
   {{ block.super }}
   <script src="{% static 'admin/js/kidsmap_notifications.js' %}"></script>
-  <script src="{% static 'js/kidsmap_editor_feedback.js' %}?v=20261025_live2" defer></script>
+  {% if place_editor_result or km_place_entry_copy or volunteer_editor %}
+    {% place_editor_feedback_config "en" %}
+    <script src="{% static 'js/kidsmap_editor_feedback.js' %}" defer></script>
+  {% endif %}
 {% endblock %}
 
 {% block extrajs %}

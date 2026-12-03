@@ -4,8 +4,10 @@ from uuid import uuid4
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.http import QueryDict
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.utils import timezone
+from django.utils.translation import override
 
 from catalog.testcases.specialist_document_fixtures import portrait_upload
 from catalog.forms import OwnerSpecialistForm
@@ -30,6 +32,20 @@ class SpecialistTariffFormsTests(TestCase):
             'locations-INITIAL_FORMS': '0', **extra,
         })
         return data
+
+    def test_discount_label_is_localized_and_keeps_the_js_placeholder(self):
+        expected = {
+            'az': 'birdəfəlik dərsdən {value}% ucuz',
+            'ru': 'на {value}% дешевле разового занятия',
+            'en': '{value}% cheaper than a single lesson',
+        }
+        for language, message in expected.items():
+            with self.subTest(language=language), override(language):
+                html = render_to_string(
+                    'pages/includes/specialist_pricing_fields.html',
+                    {'form': OwnerSpecialistForm()},
+                )
+                self.assertIn(f'data-saving="{message}"', html)
 
     def test_complete_package_cannot_replace_base_price_or_type(self):
         data = self.profile_data(package_period='month', package_amount='160', package_sessions='8')

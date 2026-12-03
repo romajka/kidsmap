@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 {% get_current_language as CURRENT_LANGUAGE %}
-{% block title %}{% if CURRENT_LANGUAGE == 'az' %}Təşkilatlarım{% elif CURRENT_LANGUAGE == 'en' %}My organizations{% else %}Мои организации{% endif %}{% endblock %}
-{% block title_plain %}{% if CURRENT_LANGUAGE == 'az' %}Təşkilatlarım{% elif CURRENT_LANGUAGE == 'en' %}My organizations{% else %}Мои организации{% endif %} | KidsMap{% endblock %}
+{% block title %}{% translate "Мои организации" context "organization workspace" %}{% endblock %}
+{% block title_plain %}{% translate "Мои организации" context "organization workspace" %} | KidsMap{% endblock %}
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}?v=20261020_release_r1">
-  <link rel="stylesheet" href="{% static 'css/pages/organization_workspace.css' %}?v=20261026_org_flow_v1">
-  <link rel="stylesheet" href="{% static 'css/pages/organization_cockpit.css' %}?v=20261121_org_v2">
+  <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/organization_workspace.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/organization_cockpit.css' %}">
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 {% block content %}
@@ -18,18 +18,18 @@
         <!-- Header Index -->
         <header class="org-hero">
           <div>
-            <p class="org-eyebrow">KidsMap · {% if CURRENT_LANGUAGE == 'az' %}Biznes kabineti{% elif CURRENT_LANGUAGE == 'en' %}Business account{% else %}Кабинет бизнеса{% endif %}</p>
-            <h1>{% if CURRENT_LANGUAGE == 'az' %}Təşkilatlarım{% elif CURRENT_LANGUAGE == 'en' %}My organizations{% else %}Мои организации{% endif %}</h1>
-            <p>{% if CURRENT_LANGUAGE == 'az' %}Məkanları, proqramları və komandanı bir yerdən idarə edin.{% elif CURRENT_LANGUAGE == 'en' %}Manage branches, programs and team in one place.{% else %}Управляйте филиалами, программами и командой в одном месте.{% endif %}</p>
+            <p class="org-eyebrow">KidsMap · {% translate "Кабинет бизнеса" context "organization workspace" %}</p>
+            <h1>{% translate "Мои организации" context "organization workspace" %}</h1>
+            <p>{% translate "Управляйте филиалами, программами и командой в одном месте." context "organization workspace" %}</p>
           </div>
           <div class="org-hero__actions">
             <a class="account-btn-action org-btn-create-primary" href="{% url 'organization_workspace_create' %}">
               <span class="material-symbols-rounded" aria-hidden="true">add_business</span>
-              <span>{% if CURRENT_LANGUAGE == 'az' %}Təşkilat yarat{% elif CURRENT_LANGUAGE == 'en' %}Create organization{% else %}Создать организацию{% endif %}</span>
+              <span>{% translate "Создать организацию" context "organization workspace" %}</span>
             </a>
             <a class="account-btn-sm account-btn-sm--secondary" href="{% url 'owner_place_create' %}?fresh=1">
               <span class="material-symbols-rounded" aria-hidden="true">add_location_alt</span>
-              <span>{% if CURRENT_LANGUAGE == 'az' %}Müstəqil məkan əlavə et{% elif CURRENT_LANGUAGE == 'en' %}Add place{% else %}Добавить место{% endif %}</span>
+              <span>{% translate "Добавить место" context "organization workspace" %}</span>
             </a>
           </div>
         </header>
@@ -38,15 +38,15 @@
         <div class="org-info-callout">
           <span class="material-symbols-rounded org-info-callout__icon" aria-hidden="true">lightbulb</span>
           <div class="org-info-callout__text">
-            <strong>{% if CURRENT_LANGUAGE == 'az' %}Təşkilat və müstəqil məkanlar{% elif CURRENT_LANGUAGE == 'en' %}Organizations and standalone places{% else %}Организация и самостоятельные места{% endif %}</strong>
-            <p>{% if CURRENT_LANGUAGE == 'az' %}Təşkilat şəbəkə filiallarını və ümumi proqramları birləşdirir (başlanğıc üçün filial tələb olunmur). Əgər yalnız bir filialınız varsa, onu müstəqil məkan kimi apara bilərsiniz.{% elif CURRENT_LANGUAGE == 'en' %}An organization unites branches and shared programs (no branch needed to start). If you have only one location, manage it as a standalone place.{% else %}Организация объединяет сеть филиалов и общие программы (для старта филиал не нужен). Если у вас только один филиал или отдельная студия, её можно вести как самостоятельное место.{% endif %}</p>
+            <strong>{% translate "Организация и самостоятельные места" context "organization workspace" %}</strong>
+            <p>{% translate "Организация объединяет сеть филиалов и общие программы (для старта филиал не нужен). Если у вас только один филиал или отдельная студия, её можно вести как самостоятельное место." context "organization workspace" %}</p>
           </div>
         </div>
 
         <!-- Organizations List -->
         <section class="org-section" id="organizations-list">
           <div class="org-section-head">
-            <h2>{% if CURRENT_LANGUAGE == 'az' %}Təşkilatlar{% elif CURRENT_LANGUAGE == 'en' %}Organizations{% else %}Организации{% endif %}</h2>
+            <h2>{% translate "Организации" context "organization workspace" %}</h2>
             {% if organizations %}
               <span class="org-count-pill">{{ organizations|length }}</span>
             {% endif %}
@@ -60,8 +60,8 @@
                     <strong>{% if CURRENT_LANGUAGE == 'ru' and item.name_ru %}{{ item.name_ru }}{% elif CURRENT_LANGUAGE == 'en' and item.name_en %}{{ item.name_en }}{% else %}{{ item.name_az }}{% endif %}</strong>
                     <small>
                       <span class="org-status-chip org-status-chip--{% if item.directory_published %}published{% else %}draft{% endif %} orgx-state orgx-state--{{ item.state.tone }}" data-org-state="{{ item.state.code }}"><span class="orgx-state__dot" aria-hidden="true"></span>{{ item.state.label }}</span>
-                      <span class="orgx-row-meta"><span class="material-symbols-rounded" aria-hidden="true">store</span>{% if CURRENT_LANGUAGE == 'az' %}Filiallar{% elif CURRENT_LANGUAGE == 'en' %}Branches{% else %}Филиалы{% endif %}: {{ item.branch_current }}</span>
-                      {% if item.branch_stale %}<span class="orgx-row-meta orgx-row-meta--warn"><span class="material-symbols-rounded" aria-hidden="true">sync_problem</span>{{ item.branch_stale }} {% if CURRENT_LANGUAGE == 'az' %}təsdiq gözləyir{% elif CURRENT_LANGUAGE == 'en' %}to re-confirm{% else %}ждут подтверждения{% endif %}</span>{% endif %}
+                      <span class="orgx-row-meta"><span class="material-symbols-rounded" aria-hidden="true">store</span>{% translate "Филиалы" context "organization workspace" %}: {{ item.branch_current }}</span>
+                      {% if item.branch_stale %}<span class="orgx-row-meta orgx-row-meta--warn"><span class="material-symbols-rounded" aria-hidden="true">sync_problem</span>{{ item.branch_stale }} {% translate "ждут подтверждения" context "organization workspace" %}</span>{% endif %}
                     </small>
                   </span>
                   <span class="material-symbols-rounded org-row__arrow" aria-hidden="true">arrow_forward</span>
@@ -71,11 +71,11 @@
           {% else %}
             <section class="org-empty" data-empty-organizations>
               <span class="material-symbols-rounded" aria-hidden="true">domain_add</span>
-              <h2>{% if CURRENT_LANGUAGE == 'az' %}Hələ təşkilat yoxdur{% elif CURRENT_LANGUAGE == 'en' %}No organizations yet{% else %}Организаций пока нет{% endif %}</h2>
-              <p>{% if CURRENT_LANGUAGE == 'az' %}Müstəqil məkan yaratmaq da olar. Təşkilat üçün filial və ünvan məcburi deyil.{% elif CURRENT_LANGUAGE == 'en' %}You can also create a standalone place. An organization needs no branch or address.{% else %}Можно создать и самостоятельное место. Организации не нужны филиал и адрес для старта.{% endif %}</p>
+              <h2>{% translate "Организаций пока нет" context "organization workspace" %}</h2>
+              <p>{% translate "Можно создать и самостоятельное место. Организации не нужны филиал и адрес для старта." context "organization workspace" %}</p>
               <a class="account-btn-action org-btn-create-top" href="{% url 'organization_workspace_create' %}">
                 <span class="material-symbols-rounded" aria-hidden="true">add_business</span>
-                <span>{% if CURRENT_LANGUAGE == 'az' %}İlk təşkilatınızı yaradın{% elif CURRENT_LANGUAGE == 'en' %}Create your first organization{% else %}Создать первую организацию{% endif %}</span>
+                <span>{% translate "Создать первую организацию" context "organization workspace" %}</span>
               </a>
             </section>
           {% endif %}
@@ -84,7 +84,7 @@
         <!-- Standalone Places Section -->
         <section class="org-section" id="standalone-places">
           <div class="org-section-head">
-            <h2>{% if CURRENT_LANGUAGE == 'az' %}Müstəqil məkanlar{% elif CURRENT_LANGUAGE == 'en' %}Standalone places{% else %}Самостоятельные места{% endif %}</h2>
+            <h2>{% translate "Самостоятельные места" context "organization workspace" %}</h2>
             {% if standalone_places %}
               <span class="org-count-pill">{{ standalone_places|length }}</span>
             {% endif %}
@@ -93,7 +93,7 @@
             {% if standalone_places|length > 5 %}
               <div class="org-search-bar">
                 <span class="material-symbols-rounded" aria-hidden="true">search</span>
-                <input type="search" class="org-search-input" data-filter-input="#standalone-list" placeholder="{% if CURRENT_LANGUAGE == 'az' %}Məkan adına görə axtarış...{% elif CURRENT_LANGUAGE == 'en' %}Search places by name...{% else %}Поиск по названию места...{% endif %}" aria-label="{% if CURRENT_LANGUAGE == 'az' %}Məkan axtarışı{% elif CURRENT_LANGUAGE == 'en' %}Place search{% else %}Поиск по местам{% endif %}">
+                <input type="search" class="org-search-input" data-filter-input="#standalone-list" placeholder="{% translate "Поиск по названию места..." context "organization workspace" %}" aria-label="{% translate "Поиск по местам" context "organization workspace" %}">
               </div>
             {% endif %}
             <div class="org-list" id="standalone-list">
@@ -111,7 +111,7 @@
             </div>
           {% else %}
             <p class="org-muted" data-empty-standalone>
-              {% if CURRENT_LANGUAGE == 'az' %}Müstəqil məkan yoxdur. Təşkilat yaratmadan məkan əlavə edə bilərsiniz.{% elif CURRENT_LANGUAGE == 'en' %}No standalone places. You can add a place without an organization.{% else %}Самостоятельных мест пока нет. Место можно добавить без организации.{% endif %}
+              {% translate "Самостоятельных мест пока нет. Место можно добавить без организации." context "organization workspace" %}
             </p>
           {% endif %}
         </section>
@@ -121,7 +121,7 @@
         <nav class="org-back">
           <a href="{% url 'organization_workspace_index' %}" class="org-back-link">
             <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
-            <span>{% if CURRENT_LANGUAGE == 'az' %}Təşkilatlarım siyahısına qayıt{% elif CURRENT_LANGUAGE == 'en' %}Back to my organizations{% else %}Назад к моим организациям{% endif %}</span>
+            <span>{% translate "Назад к моим организациям" context "organization workspace" %}</span>
           </a>
         </nav>
 
@@ -130,16 +130,16 @@
         {% if action_error %}
           <div class="org-alert org-alert--error" role="alert">
             {% if action_error.code == 'structure_changed' %}
-              {% if CURRENT_LANGUAGE == 'az' %}Əlaqə və ya hüquqlar dəyişib. Davam etməzdən əvvəl səhifəni yeniləyin.{% elif CURRENT_LANGUAGE == 'en' %}The relationship or access changed. Reload before continuing.{% else %}Связь или права изменились. Обновите страницу перед продолжением.{% endif %}
+              {% translate "Связь или права изменились. Обновите страницу перед продолжением." context "organization workspace" %}
             {% else %}
-              {% if CURRENT_LANGUAGE == 'az' %}Əməliyyat alınmadı. Yeniləyin və təkrar yoxlayın.{% elif CURRENT_LANGUAGE == 'en' %}Action failed. Refresh and check the current state.{% else %}Действие не выполнено. Обновите страницу и проверьте состояние.{% endif %}
+              {% translate "Действие не выполнено. Обновите страницу и проверьте состояние." context "organization workspace" %}
             {% endif %}
-            <a href="{{ request.path }}">{% if CURRENT_LANGUAGE == 'az' %}Səhifəni yenilə{% elif CURRENT_LANGUAGE == 'en' %}Reload page{% else %}Обновить страницу{% endif %}</a>
+            <a href="{{ request.path }}">{% translate "Обновить страницу" context "organization workspace" %}</a>
           </div>
         {% endif %}
 
         <nav class="org-tabs" data-org-tabs aria-label="{% translate 'Разделы организации' %}">
-          <a id="org-tab-branches" href="#org-branches" data-org-tab="org-branches">{% translate 'Филиалы' %} <span class="orgx-tab-count">{{ org_health.current_count }}</span>{% if org_health.stale_count %}<span class="orgx-tab-count orgx-tab-count--warn" title="{% if CURRENT_LANGUAGE == 'az' %}Təsdiq gözləyir{% elif CURRENT_LANGUAGE == 'en' %}Need re-confirmation{% else %}Ждут подтверждения{% endif %}">{{ org_health.stale_count }}</span>{% endif %}</a>
+          <a id="org-tab-branches" href="#org-branches" data-org-tab="org-branches">{% translate 'Филиалы' %} <span class="orgx-tab-count">{{ org_health.current_count }}</span>{% if org_health.stale_count %}<span class="orgx-tab-count orgx-tab-count--warn" title="{% translate "Ждут подтверждения" context "organization workspace" %}">{{ org_health.stale_count }}</span>{% endif %}</a>
           <a id="org-tab-about" href="#org-about" data-org-tab="org-about">{% translate 'Профиль' %}</a>
           <a id="org-tab-extra" href="#org-extra" data-org-tab="org-extra">{% translate 'Дополнительно' %}</a>
         </nav>
@@ -148,9 +148,9 @@
         <!-- Филиалы (Branches) -->
         <section id="org-branches" class="org-section" data-org-panel aria-labelledby="org-tab-branches" tabindex="-1">
           <div class="org-section-head">
-            <h2>{% if CURRENT_LANGUAGE == 'az' %}Filiallar{% elif CURRENT_LANGUAGE == 'en' %}Branches{% else %}Филиалы{% endif %}</h2>
+            <h2>{% translate "Филиалы" context "organization workspace" %}</h2>
             {% if can_create_branch %}
-              <a href="#org-create-branch" class="org-text-action">+ {% if CURRENT_LANGUAGE == 'az' %}Filial yarat{% elif CURRENT_LANGUAGE == 'en' %}Create branch{% else %}Создать филиал{% endif %}</a>
+              <a href="#org-create-branch" class="org-text-action">+ {% translate "Создать филиал" context "organization workspace" %}</a>
             {% endif %}
           </div>
 
@@ -158,7 +158,7 @@
             <!-- Живой поиск филиалов -->
             <div class="org-search-bar" data-branch-search-wrapper>
               <span class="material-symbols-rounded" aria-hidden="true">search</span>
-              <input type="search" class="org-search-input" data-branch-search placeholder="{% if CURRENT_LANGUAGE == 'az' %}Filialın adı üzrə axtarış...{% elif CURRENT_LANGUAGE == 'en' %}Search branches by name...{% else %}Поиск филиала по названию...{% endif %}" aria-label="{% if CURRENT_LANGUAGE == 'az' %}Filial axtarışı{% elif CURRENT_LANGUAGE == 'en' %}Branch search{% else %}Поиск филиала{% endif %}">
+              <input type="search" class="org-search-input" data-branch-search placeholder="{% translate "Поиск филиала по названию..." context "organization workspace" %}" aria-label="{% translate "Поиск филиала" context "organization workspace" %}">
               <span class="org-search-counter" data-branch-count-label></span>
             </div>
 
@@ -179,25 +179,25 @@
                     <small>
                       <span class="org-status-chip org-status-chip--{{ place.status }}">{{ place.get_status_display }}</span> · 
                       {% if place.organization_relationship_kind == "informational" %}
-                        {% if CURRENT_LANGUAGE == "az" %}Məlumat əlaqəsi{% elif CURRENT_LANGUAGE == "en" %}Information link{% else %}Информационная связь{% endif %} · 
+                        {% translate "Информационная связь" context "organization workspace" %} ·
                       {% endif %}
                       {% if place.contact_inherited %}
-                        {% if CURRENT_LANGUAGE == 'az' %}Əlaqə: təşkilatdan{% elif CURRENT_LANGUAGE == 'en' %}Contact: inherited from organization{% else %}Контакт: из организации{% endif %}
+                        {% translate "Контакт: из организации" context "organization workspace" %}
                       {% else %}
-                        {% if CURRENT_LANGUAGE == 'az' %}Yerli əlaqə{% elif CURRENT_LANGUAGE == 'en' %}Local contact{% else %}Местный контакт{% endif %}
+                        {% translate "Местный контакт" context "organization workspace" %}
                       {% endif %}
-                      {% if place.website_inherited %} · {% if CURRENT_LANGUAGE == "az" %}Sayt təşkilatdan{% elif CURRENT_LANGUAGE == "en" %}Website from organization{% else %}Сайт из организации{% endif %}{% endif %}
-                      {% if place.whatsapp_inherited %} · WhatsApp: {% if CURRENT_LANGUAGE == "az" %}təşkilatdan{% elif CURRENT_LANGUAGE == "en" %}organization{% else %}из организации{% endif %}{% endif %}
+                      {% if place.website_inherited %} · {% translate "Сайт из организации" context "organization workspace" %}{% endif %}
+                      {% if place.whatsapp_inherited %} · WhatsApp: {% translate "из организации" context "organization workspace" %}{% endif %}
                     </small>
                   </span>
                   <div class="org-row__actions">
                     {% if not place.affiliation_is_current and is_owner and place.owner_id %}
                       <form method="post" action="{% url 'organization_workspace_join' organization.pk %}" class="orgx-inline-form">
                         {% csrf_token %}<input type="hidden" name="place_id" value="{{ place.pk }}">
-                        <button type="submit" class="orgx-btn-reconfirm"><span class="material-symbols-rounded" aria-hidden="true">sync</span>{% if CURRENT_LANGUAGE == 'az' %}Yenidən təsdiqlə{% elif CURRENT_LANGUAGE == 'en' %}Confirm again{% else %}Подтвердить заново{% endif %}</button>
+                        <button type="submit" class="orgx-btn-reconfirm"><span class="material-symbols-rounded" aria-hidden="true">sync</span>{% translate "Подтвердить заново" context "organization workspace" %}</button>
                       </form>
                     {% endif %}
-                    <a href="{% url 'organization_workspace_branch' organization.pk place.pk %}" class="org-row__btn-open">{% if CURRENT_LANGUAGE == 'az' %}Aç{% elif CURRENT_LANGUAGE == 'en' %}Open{% else %}Открыть{% endif %}</a>
+                    <a href="{% url 'organization_workspace_branch' organization.pk place.pk %}" class="org-row__btn-open">{% translate "Открыть" context "organization workspace" %}</a>
                     {% if is_owner %}
                       <a href="{% url 'organization_detach_preview' organization.pk place.pk %}" class="org-text-action org-text-action--danger">{% translate 'Отсоединить: посмотреть последствия' %}</a>
                     {% endif %}
@@ -206,7 +206,7 @@
               {% endfor %}
             </div>
 
-            <nav class="catalog-pagination-wrap" data-branch-pagination hidden aria-label="{% if CURRENT_LANGUAGE == 'az' %}Filialların səhifələnməsi{% elif CURRENT_LANGUAGE == 'en' %}Branch pagination{% else %}Пагинация филиалов{% endif %}">
+            <nav class="catalog-pagination-wrap" data-branch-pagination hidden aria-label="{% translate "Пагинация филиалов" context "organization workspace" %}">
               <div class="catalog-pagination-bar">
                 <button type="button" class="catalog-pag-nav" data-page-control="prev" aria-label="{% translate 'Предыдущая страница' %}">{% include "catalog/includes/pagination_direction.html" with previous=True only %}</button>
                 <div class="catalog-pag-numbers" data-branch-page-numbers></div>
@@ -217,8 +217,8 @@
           {% else %}
             <div class="org-empty" data-empty-branches>
               <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
-              <h3>{% if CURRENT_LANGUAGE == 'az' %}Hələ filial yoxdur{% elif CURRENT_LANGUAGE == 'en' %}No branches yet{% else %}Филиалов пока нет{% endif %}</h3>
-              <p>{% if CURRENT_LANGUAGE == 'az' %}Təşkilat filial olmadan mövcud ola bilər. İstədiyiniz vaxt yeni filial yarada və ya öz məkanınızı qoşa bilərsiniz.{% elif CURRENT_LANGUAGE == 'en' %}An organization can exist without a branch. You can create a new branch or link an existing place anytime.{% else %}Организация может существовать без филиала. Вы можете создать новый филиал или связать уже имеющееся место.{% endif %}</p>
+              <h3>{% translate "Филиалов пока нет" context "organization workspace" %}</h3>
+              <p>{% translate "Организация может существовать без филиала. Вы можете создать новый филиал или связать уже имеющееся место." context "organization workspace" %}</p>
             </div>
           {% endif %}
 
@@ -227,8 +227,8 @@
               <div class="orgx-stale-panel__head">
                 <span class="material-symbols-rounded" aria-hidden="true">sync_problem</span>
                 <div>
-                  <h3 id="org-stale-title">{% if CURRENT_LANGUAGE == 'az' %}Təsdiq gözləyən filiallar{% elif CURRENT_LANGUAGE == 'en' %}Branches waiting for re-confirmation{% else %}Филиалы ждут повторного подтверждения{% endif %} <span class="orgx-tab-count orgx-tab-count--warn">{{ stale_hidden_branches|length }}</span></h3>
-                  <p>{% if CURRENT_LANGUAGE == 'az' %}Sahib dəyişdiyi üçün bu məkanlar saytda şəbəkənin filialı kimi göstərilmir. Yenidən təsdiq ikinci sahibə sorğu göndərir.{% elif CURRENT_LANGUAGE == 'en' %}After an ownership change these places are not shown as your branches. Confirming again sends a request to the other owner.{% else %}После смены владельца эти места не показываются на сайте как филиалы сети. Повторное подтверждение отправит запрос второму владельцу.{% endif %}</p>
+                  <h3 id="org-stale-title">{% translate "Филиалы ждут повторного подтверждения" context "organization workspace" %} <span class="orgx-tab-count orgx-tab-count--warn">{{ stale_hidden_branches|length }}</span></h3>
+                  <p>{% translate "После смены владельца эти места не показываются на сайте как филиалы сети. Повторное подтверждение отправит запрос второму владельцу." context "organization workspace" %}</p>
                 </div>
               </div>
               <ul class="orgx-stale-list">
@@ -238,10 +238,10 @@
                     {% if place.owner_id %}
                     <form method="post" action="{% url 'organization_workspace_join' organization.pk %}" class="orgx-inline-form">
                       {% csrf_token %}<input type="hidden" name="place_id" value="{{ place.pk }}">
-                      <button type="submit" class="orgx-btn-reconfirm"><span class="material-symbols-rounded" aria-hidden="true">sync</span>{% if CURRENT_LANGUAGE == 'az' %}Yenidən təsdiqlə{% elif CURRENT_LANGUAGE == 'en' %}Confirm again{% else %}Подтвердить заново{% endif %}</button>
+                      <button type="submit" class="orgx-btn-reconfirm"><span class="material-symbols-rounded" aria-hidden="true">sync</span>{% translate "Подтвердить заново" context "organization workspace" %}</button>
                     </form>
                     {% else %}
-                    <span class="orgx-row-meta"><span class="material-symbols-rounded" aria-hidden="true">shield_person</span>{% if CURRENT_LANGUAGE == 'az' %}Əlaqəni KidsMap moderatoru təsdiqləyir{% elif CURRENT_LANGUAGE == 'en' %}A KidsMap moderator confirms this link{% else %}Связь подтверждает модератор KidsMap{% endif %}</span>
+                    <span class="orgx-row-meta"><span class="material-symbols-rounded" aria-hidden="true">shield_person</span>{% translate "Связь подтверждает модератор KidsMap" context "organization workspace" %}</span>
                     {% endif %}
                   </li>
                 {% endfor %}
@@ -251,18 +251,18 @@
 
           {% if can_create_branch %}
             <details class="org-action-panel org-control-panel" id="org-create-branch" {% if branch_form.errors or branch_duplicate_detected %}open{% endif %}>
-              <summary>{% if CURRENT_LANGUAGE == 'az' %}Yeni filial yarat{% elif CURRENT_LANGUAGE == 'en' %}Create new branch{% else %}Создать новый филиал{% endif %}</summary>
+              <summary>{% translate "Создать новый филиал" context "organization workspace" %}</summary>
               <form class="org-control-form" method="post" action="{% url 'organization_workspace_branch_create' organization.pk %}">
                 {% csrf_token %}
                 {{ branch_form.non_field_errors }}
                 <div class="org-fields org-control-grid">
                   <label class="org-control-field">
-                    <span>{% if CURRENT_LANGUAGE == 'az' %}Filialın adı (AZ){% elif CURRENT_LANGUAGE == 'en' %}Branch name (AZ){% else %}Название филиала (AZ){% endif %} <span aria-hidden="true">*</span></span>
+                    <span>{% translate "Название филиала (AZ)" context "organization workspace" %} <span aria-hidden="true">*</span></span>
                     {{ branch_form.name_az }}
                     {{ branch_form.name_az.errors }}
                   </label>
                   <label class="org-control-field">
-                    <span>{% if CURRENT_LANGUAGE == 'az' %}Kateqoriya{% elif CURRENT_LANGUAGE == 'en' %}Category{% else %}Категория{% endif %} <span aria-hidden="true">*</span></span>
+                    <span>{% translate "Категория" context "organization workspace" %} <span aria-hidden="true">*</span></span>
                     {{ branch_form.category_id }}
                     {{ branch_form.category_id.errors }}
                   </label>
@@ -273,11 +273,11 @@
                 <a href="{% url 'organization_connections' organization.pk %}?q={{ branch_form.name_az.value|urlencode }}">{% translate 'Найти и выбрать места' %}</a>
                 <label class="org-check">
                   {{ branch_form.allow_separate }}
-                  {% if CURRENT_LANGUAGE == 'az' %}Oxşar adla ayrıca yarat{% elif CURRENT_LANGUAGE == 'en' %}Create separately despite similar name{% else %}Создать отдельно при похожем названии{% endif %}
+                  {% translate "Создать отдельно при похожем названии" context "organization workspace" %}
                 </label>
                 {% endif %}
                 <button class="account-btn-action" type="submit">
-                  {% if CURRENT_LANGUAGE == 'az' %}Filial yarat{% elif CURRENT_LANGUAGE == 'en' %}Create branch{% else %}Создать филиал{% endif %}
+                  {% translate "Создать филиал" context "organization workspace" %}
                 </button>
               </form>
             </details>
@@ -293,7 +293,7 @@
 
           {% if join_recovery_requests %}
             <div class="org-action-panel">
-              <h3>{% if CURRENT_LANGUAGE == 'az' %}Gözləyən sorğular{% elif CURRENT_LANGUAGE == 'en' %}Pending requests{% else %}Ожидают подтверждения{% endif %}</h3>
+              <h3>{% translate "Ожидают подтверждения" context "organization workspace" %}</h3>
               {% for item in join_recovery_requests %}
                 {% include 'pages/includes/organization_join_request.html' %}
               {% endfor %}
@@ -306,14 +306,14 @@
           <p class="org-specialist-link-wrap">
             <a class="account-btn-sm account-btn-sm--secondary" href="{% url 'organization_specialists' organization.pk %}">
               <span class="material-symbols-rounded" aria-hidden="true">person</span>
-              <span>{% if CURRENT_LANGUAGE == 'az' %}Mütəxəssislərlə əməkdaşlıq{% elif CURRENT_LANGUAGE == 'en' %}Specialist cooperation{% else %}Сотрудничество со специалистами{% endif %}</span>
+              <span>{% translate "Сотрудничество со специалистами" context "organization workspace" %}</span>
             </a>
           </p>
         {% endif %}
 
         <!-- Программы (Programs) -->
         <section id="org-programs" class="org-section" tabindex="-1">
-          <h2>{% if CURRENT_LANGUAGE == 'az' %}Proqramlar{% elif CURRENT_LANGUAGE == 'en' %}Programs{% else %}Программы{% endif %}</h2>
+          <h2>{% translate "Программы" context "organization workspace" %}</h2>
           {% if programs %}
             <div class="org-list">
               {% for program in programs %}
@@ -324,25 +324,25 @@
                     <small>{{ program.get_status_display }}</small>
                   </span>
                   {% if can_manage_programs %}
-                    <a href="{% url 'organization_program_detail' organization.pk program.pk %}">{% if CURRENT_LANGUAGE == 'az' %}Aç{% elif CURRENT_LANGUAGE == 'en' %}Edit{% else %}Редактировать{% endif %}</a>
+                    <a href="{% url 'organization_program_detail' organization.pk program.pk %}">{% translate "Редактировать" context "organization workspace" %}</a>
                   {% endif %}
                 </div>
               {% endfor %}
             </div>
           {% else %}
-            <p class="org-muted">{% if CURRENT_LANGUAGE == 'az' %}Hələ ümumi proqram yoxdur.{% elif CURRENT_LANGUAGE == 'en' %}No shared programs yet.{% else %}Общих программ пока нет.{% endif %}</p>
+            <p class="org-muted">{% translate "Общих программ пока нет." context "organization workspace" %}</p>
           {% endif %}
           {% if can_manage_programs %}
             <div class="org-action-panel org-control-panel">
-              <h3>{% if CURRENT_LANGUAGE == 'az' %}Proqram yarat{% elif CURRENT_LANGUAGE == 'en' %}Create program{% else %}Создать программу{% endif %}</h3>
+              <h3>{% translate "Создать программу" context "organization workspace" %}</h3>
               <form class="org-control-form" method="post" action="{% url 'organization_program_create' organization.pk %}">
                 {% csrf_token %}
                 <label class="org-control-field">
-                  <span>{% if CURRENT_LANGUAGE == 'az' %}Proqramın adı (AZ){% elif CURRENT_LANGUAGE == 'en' %}Program name (AZ){% else %}Название программы (AZ){% endif %} <span aria-hidden="true">*</span></span>
+                  <span>{% translate "Название программы (AZ)" context "organization workspace" %} <span aria-hidden="true">*</span></span>
                   <input name="name_az" maxlength="255" required aria-describedby="org-program-create-hint">
                 </label>
-                <p class="org-control-hint" id="org-program-create-hint">{% if CURRENT_LANGUAGE == 'az' %}Proqramın digər məlumatları proqram redaktorunda doldurulur.{% elif CURRENT_LANGUAGE == 'en' %}Continue filling in the program in its editor.{% else %}Дальнейшее наполнение — в редакторе программы.{% endif %}</p>
-                <button class="account-btn-action" type="submit">{% if CURRENT_LANGUAGE == 'az' %}Yarat{% elif CURRENT_LANGUAGE == 'en' %}Create{% else %}Создать{% endif %}</button>
+                <p class="org-control-hint" id="org-program-create-hint">{% translate "Дальнейшее наполнение — в редакторе программы." context "organization workspace" %}</p>
+                <button class="account-btn-action" type="submit">{% translate "Создать" context "organization workspace" %}</button>
               </form>
             </div>
           {% endif %}
@@ -350,19 +350,19 @@
 
         <!-- Сотрудники (Team) -->
         <section id="org-team" class="org-section" tabindex="-1">
-          <h2>{% if CURRENT_LANGUAGE == 'az' %}Komanda{% elif CURRENT_LANGUAGE == 'en' %}Team{% else %}Сотрудники{% endif %}</h2>
+          <h2>{% translate "Сотрудники" context "organization workspace" %}</h2>
           {% if is_owner %}
-            <p class="org-muted">{% if CURRENT_LANGUAGE == 'az' %}İcazələr cari filiallara tətbiq olunur. Seçilmiş filiallar gələcək filiallara şamil edilmir.{% elif CURRENT_LANGUAGE == 'en' %}Selected branches do not include future branches. Network scope covers current links.{% else %}Выбранные филиалы не включают будущие. Сетевой доступ действует только при текущей связи.{% endif %}</p>
+            <p class="org-muted">{% translate "Выбранные филиалы не включают будущие. Сетевой доступ действует только при текущей связи." context "organization workspace" %}</p>
             <form method="post" action="{% url 'business_team_action' 'organization' organization.pk 'invite' %}" class="org-team-form org-control-form" data-team-form data-team-list-url="{% url 'organization_workspace_detail' organization.pk %}" data-team-url="{% url 'business_team_action' 'organization' organization.pk 'invite' %}">
               {% csrf_token %}
-              <p id="org-team-unavailable" data-team-unavailable role="status">{% if CURRENT_LANGUAGE == 'az' %}Əməkdaşı dəvət etmək üçün JavaScript lazımdır. Formanı aktivləşdirmək üçün brauzerdə JavaScript-i yandırın və səhifəni yeniləyin. Dəvət göndərilməyib.{% elif CURRENT_LANGUAGE == 'en' %}Inviting a team member requires JavaScript. Enable JavaScript in your browser and reload this page to activate the form. No invitation has been sent.{% else %}Для приглашения сотрудника нужен JavaScript. Включите JavaScript в браузере и обновите страницу, чтобы активировать форму. Приглашение не отправлено.{% endif %}</p>
+              <p id="org-team-unavailable" data-team-unavailable role="status">{% translate "Для приглашения сотрудника нужен JavaScript. Включите JavaScript в браузере и обновите страницу, чтобы активировать форму. Приглашение не отправлено." context "organization workspace" %}</p>
               <div class="org-control-grid">
                 <label class="org-control-field">
                   <span>Email <span aria-hidden="true">*</span></span>
                   <input type="email" name="email" required disabled data-team-control>
                 </label>
                 <div class="org-control-field">
-                  <label for="org-team-role">{% if CURRENT_LANGUAGE == 'az' %}Rol{% elif CURRENT_LANGUAGE == 'en' %}Role{% else %}Роль{% endif %}</label>
+                  <label for="org-team-role">{% translate "Роль" context "organization workspace" %}</label>
                   <select id="org-team-role" name="role" aria-describedby="org-team-role-hint" data-team-role disabled data-team-control>
                     <option value="EDITOR" data-summary="{% translate 'Просмотр и редактирование филиалов' %}">{% translate 'Редактор' %}</option>
                     <option value="MANAGER" data-summary="{% translate 'Просмотр, редактирование и статистика филиалов' %}">{% translate 'Менеджер' %}</option><option value="MODERATOR" data-summary="{% translate 'Просмотр и статистика филиалов' %}">{% translate 'Наблюдатель' %}</option>
@@ -370,29 +370,29 @@
                   <p id="org-team-role-hint" class="org-control-hint" data-team-role-summary role="status">{% translate 'Просмотр и редактирование филиалов' %}</p>
                 </div>
                 <label class="org-control-field org-control-wide">
-                  <span>{% if CURRENT_LANGUAGE == 'az' %}Əhatə{% elif CURRENT_LANGUAGE == 'en' %}Scope{% else %}Область{% endif %}</span>
+                  <span>{% translate "Область" context "organization workspace" %}</span>
                   <select name="scope" data-team-scope disabled data-team-control>
-                    <option value="all_network">{% if CURRENT_LANGUAGE == 'az' %}Bütün şəbəkə{% elif CURRENT_LANGUAGE == 'en' %}All network{% else %}Вся сеть{% endif %}</option>
-                    <option value="selected_places">{% if CURRENT_LANGUAGE == 'az' %}Seçilmiş filiallar{% elif CURRENT_LANGUAGE == 'en' %}Selected branches{% else %}Выбранные филиалы{% endif %}</option>
+                    <option value="all_network">{% translate "Вся сеть" context "organization workspace" %}</option>
+                    <option value="selected_places">{% translate "Выбранные филиалы" context "organization workspace" %}</option>
                   </select>
                 </label>
               </div>
               <p class="org-control-hint">{% translate 'Публикация, модерация и управление сотрудниками не входят в эти роли.' %}</p>
               <p class="org-control-hint">{% translate 'Вся сеть включает будущие филиалы с актуальной бизнес-связью. Выбранные филиалы ограничивают только права на места. Отдельные права на организацию и общие программы действуют для всей организации.' %}</p>
               <fieldset data-team-branches hidden>
-                <legend>{% if CURRENT_LANGUAGE == 'az' %}Filiallar{% elif CURRENT_LANGUAGE == 'en' %}Branches{% else %}Филиалы{% endif %}</legend>
-                <p class="org-control-hint">{% if CURRENT_LANGUAGE == 'az' %}Ən azı bir cari filial seçin.{% elif CURRENT_LANGUAGE == 'en' %}Select at least one currently linked branch.{% else %}Выберите хотя бы один актуальный филиал.{% endif %}</p>
+                <legend>{% translate "Филиалы" context "organization workspace" %}</legend>
+                <p class="org-control-hint">{% translate "Выберите хотя бы один актуальный филиал." context "organization workspace" %}</p>
                 {% for place in branches %}
                   <label class="org-control-check"><input type="checkbox" name="place_ids" disabled data-team-control value="{{ place.pk }}">{{ place.name_i18n }}</label>
                 {% endfor %}
               </fieldset>
-              <button class="account-btn-action" type="submit" disabled data-team-control aria-describedby="org-team-unavailable">{% if CURRENT_LANGUAGE == 'az' %}Dəvət et{% elif CURRENT_LANGUAGE == 'en' %}Invite{% else %}Пригласить{% endif %}</button>
+              <button class="account-btn-action" type="submit" disabled data-team-control aria-describedby="org-team-unavailable">{% translate "Пригласить" context "organization workspace" %}</button>
               <p role="status" aria-live="polite" data-team-status></p>
-              <button class="account-btn-action" type="button" data-team-refresh hidden disabled data-team-control>{% if CURRENT_LANGUAGE == 'az' %}Dəvət siyahısını yenilə{% elif CURRENT_LANGUAGE == 'en' %}Refresh invitations{% else %}Обновить список приглашений{% endif %}</button>
+              <button class="account-btn-action" type="button" data-team-refresh hidden disabled data-team-control>{% translate "Обновить список приглашений" context "organization workspace" %}</button>
             </form>
             <div data-team-management data-team-list-url="{% url 'organization_workspace_detail' organization.pk %}">
-              <p id="org-team-management-unavailable" data-team-management-unavailable>{% if CURRENT_LANGUAGE == 'az' %}Komandanı idarə etmək üçün JavaScript-i aktivləşdirin.{% elif CURRENT_LANGUAGE == 'en' %}Enable JavaScript to manage the team.{% else %}Включите JavaScript для управления сотрудниками.{% endif %}</p>
-              <button type="button" class="org-text-action" data-team-management-refresh disabled data-team-management-control aria-describedby="org-team-management-unavailable">{% if CURRENT_LANGUAGE == 'az' %}Siyahını yenilə{% elif CURRENT_LANGUAGE == 'en' %}Refresh list{% else %}Обновить список{% endif %}</button>
+              <p id="org-team-management-unavailable" data-team-management-unavailable>{% translate "Включите JavaScript для управления сотрудниками." context "organization workspace" %}</p>
+              <button type="button" class="org-text-action" data-team-management-refresh disabled data-team-management-control aria-describedby="org-team-management-unavailable">{% translate "Обновить список" context "organization workspace" %}</button>
               <p role="status" aria-live="polite" data-team-management-status></p>
               <div class="org-list" data-team-grants>
                 {% for grant in team_grants %}
@@ -402,9 +402,9 @@
                       <strong>{{ grant.member.username }}</strong>
                       <small>{{ grant.get_role_display }} · {{ grant.get_scope_display }} · 
                         {% if grant.is_current %}
-                          {% if CURRENT_LANGUAGE == 'az' %}Aktiv{% elif CURRENT_LANGUAGE == 'en' %}Active{% else %}Активен{% endif %}
+                          {% translate "Активен" context "organization workspace" %}
                         {% else %}
-                          {% if CURRENT_LANGUAGE == 'az' %}Dayandırılıb{% elif CURRENT_LANGUAGE == 'en' %}Suspended{% else %}Приостановлен{% endif %}
+                          {% translate "Приостановлен" context "organization workspace" %}
                         {% endif %}
                       </small>
                       <small>{% translate 'Разрешения' %}: {{ grant.action_labels|join:', ' }}</small>
@@ -413,30 +413,30 @@
                     <div class="org-team-actions">
                       <form method="post" action="{% url 'business_team_action' 'organization' organization.pk 'grant' %}" data-team-operation="role" data-grant-id="{{ grant.pk }}" data-version="{{ grant.version }}">
                         {% csrf_token %}
-                        <label for="org-grant-role-{{ grant.pk }}">{% if CURRENT_LANGUAGE == 'az' %}Rol{% elif CURRENT_LANGUAGE == 'en' %}Role{% else %}Роль{% endif %}</label>
+                        <label for="org-grant-role-{{ grant.pk }}">{% translate "Роль" context "organization workspace" %}</label>
                         <select name="role" id="org-grant-role-{{ grant.pk }}" disabled data-team-management-control aria-describedby="org-grant-role-hint-{{ grant.pk }}">
                           {% for value, label in team_role_choices %}<option value="{{ value }}"{% if grant.role == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
                         </select>
-                        <small id="org-grant-role-hint-{{ grant.pk }}">{% if CURRENT_LANGUAGE == 'az' %}Rolun dəyişdirilməsi seçilmiş rolun standart icazələrini tətbiq edir.{% elif CURRENT_LANGUAGE == 'en' %}Changing the role applies its standard permissions.{% else %}Смена роли применяет её стандартные права.{% endif %}</small>
-                        <button type="submit" class="org-text-action" disabled data-team-management-control>{% if CURRENT_LANGUAGE == 'az' %}Rolu saxla{% elif CURRENT_LANGUAGE == 'en' %}Save role{% else %}Сохранить роль{% endif %}</button>
+                        <small id="org-grant-role-hint-{{ grant.pk }}">{% translate "Смена роли применяет её стандартные права." context "organization workspace" %}</small>
+                        <button type="submit" class="org-text-action" disabled data-team-management-control>{% translate "Сохранить роль" context "organization workspace" %}</button>
                       </form>
-                      <button type="button" class="org-text-action org-text-action--danger" disabled data-team-management-control data-team-confirm-open="org-grant-revoke-{{ grant.pk }}" aria-expanded="false" aria-controls="org-grant-revoke-{{ grant.pk }}">{% if CURRENT_LANGUAGE == 'az' %}Girişi ləğv et{% elif CURRENT_LANGUAGE == 'en' %}Revoke access{% else %}Отозвать доступ{% endif %}</button>
+                      <button type="button" class="org-text-action org-text-action--danger" disabled data-team-management-control data-team-confirm-open="org-grant-revoke-{{ grant.pk }}" aria-expanded="false" aria-controls="org-grant-revoke-{{ grant.pk }}">{% translate "Отозвать доступ" context "organization workspace" %}</button>
                       <form hidden id="org-grant-revoke-{{ grant.pk }}" method="post" action="{% url 'business_team_action' 'organization' organization.pk 'grant' %}" data-team-operation="revoke" data-grant-id="{{ grant.pk }}" data-version="{{ grant.version }}">
                         {% csrf_token %}
-                        <p>{% if CURRENT_LANGUAGE == 'az' %}{{ grant.member.username }} üçün şəbəkə girişini ləğv edək? Ayrı məkan icazələri qalacaq.{% elif CURRENT_LANGUAGE == 'en' %}Revoke network access for {{ grant.member.username }}? Separate place permissions will remain.{% else %}Отозвать сетевой доступ у {{ grant.member.username }}? Отдельные права на места сохранятся.{% endif %}</p>
-                        <button type="button" class="org-text-action" disabled data-team-management-control data-team-confirm-close>{% if CURRENT_LANGUAGE == 'az' %}Geri qayıt{% elif CURRENT_LANGUAGE == 'en' %}Go back{% else %}Отмена{% endif %}</button>
-                        <button type="submit" class="org-text-action org-text-action--danger" disabled data-team-management-control>{% if CURRENT_LANGUAGE == 'az' %}Bəli, girişi ləğv et{% elif CURRENT_LANGUAGE == 'en' %}Yes, revoke access{% else %}Да, отозвать{% endif %}</button>
+                        <p>{% blocktranslate context "organization workspace" with member_name=grant.member.username %}Отозвать сетевой доступ у {{ member_name }}? Отдельные права на места сохранятся.{% endblocktranslate %}</p>
+                        <button type="button" class="org-text-action" disabled data-team-management-control data-team-confirm-close>{% translate "Отмена" context "organization workspace" %}</button>
+                        <button type="submit" class="org-text-action org-text-action--danger" disabled data-team-management-control>{% translate "Да, отозвать" context "organization workspace" %}</button>
                       </form>
                     </div>
                     {% endif %}
                   </div>
                 {% empty %}
-                  <p class="org-muted">{% if CURRENT_LANGUAGE == 'az' %}Hələ əməkdaş yoxdur.{% elif CURRENT_LANGUAGE == 'en' %}No team members yet.{% else %}Сотрудников пока нет.{% endif %}</p>
+                  <p class="org-muted">{% translate "Сотрудников пока нет." context "organization workspace" %}</p>
                 {% endfor %}
               </div>
             <div data-team-invitations>
             {% if team_invitations %}
-              <h3>{% if CURRENT_LANGUAGE == 'az' %}Dəvətlər{% elif CURRENT_LANGUAGE == 'en' %}Invitations{% else %}Приглашения{% endif %}</h3>
+              <h3>{% translate "Приглашения" context "organization workspace" %}</h3>
               <div class="org-list">
                 {% for invite in team_invitations %}
                   <div class="org-row org-team-row" data-team-invitation="{{ invite.pk }}" data-team-invitation-role="{{ invite.role }}">
@@ -444,12 +444,12 @@
                     <span><strong>{{ invite.email }}</strong><small>{{ invite.get_role_display }} · {{ invite.get_scope_display }}</small></span>
                     <small>{{ invite.get_status_display }}</small>
                     <div class="org-team-actions">
-                      <button type="button" class="org-text-action org-text-action--danger" disabled data-team-management-control data-team-confirm-open="org-invite-cancel-{{ invite.pk }}" aria-expanded="false" aria-controls="org-invite-cancel-{{ invite.pk }}">{% if CURRENT_LANGUAGE == 'az' %}Dəvəti ləğv et{% elif CURRENT_LANGUAGE == 'en' %}Cancel invitation{% else %}Отменить приглашение{% endif %}</button>
+                      <button type="button" class="org-text-action org-text-action--danger" disabled data-team-management-control data-team-confirm-open="org-invite-cancel-{{ invite.pk }}" aria-expanded="false" aria-controls="org-invite-cancel-{{ invite.pk }}">{% translate "Отменить приглашение" context "organization workspace" %}</button>
                       <form hidden id="org-invite-cancel-{{ invite.pk }}" method="post" action="{% url 'business_team_action' 'organization' organization.pk 'cancel' %}" data-team-operation="cancel" data-invitation-id="{{ invite.pk }}">
                         {% csrf_token %}
-                        <p>{% if CURRENT_LANGUAGE == 'az' %}{{ invite.email }} üçün dəvəti ləğv edək?{% elif CURRENT_LANGUAGE == 'en' %}Cancel the invitation for {{ invite.email }}?{% else %}Отменить приглашение для {{ invite.email }}?{% endif %}</p>
-                        <button type="button" class="org-text-action" disabled data-team-management-control data-team-confirm-close>{% if CURRENT_LANGUAGE == 'az' %}Geri qayıt{% elif CURRENT_LANGUAGE == 'en' %}Go back{% else %}Отмена{% endif %}</button>
-                        <button type="submit" class="org-text-action org-text-action--danger" disabled data-team-management-control>{% if CURRENT_LANGUAGE == 'az' %}Bəli, dəvəti ləğv et{% elif CURRENT_LANGUAGE == 'en' %}Yes, cancel invitation{% else %}Да, отменить приглашение{% endif %}</button>
+                        <p>{% blocktranslate context "organization workspace" with email_address=invite.email %}Отменить приглашение для {{ email_address }}?{% endblocktranslate %}</p>
+                        <button type="button" class="org-text-action" disabled data-team-management-control data-team-confirm-close>{% translate "Отмена" context "organization workspace" %}</button>
+                        <button type="submit" class="org-text-action org-text-action--danger" disabled data-team-management-control>{% translate "Да, отменить приглашение" context "organization workspace" %}</button>
                       </form>
                     </div>
                   </div>
@@ -459,20 +459,20 @@
             </div>
             </div>
           {% else %}
-            <p class="org-muted">{% if CURRENT_LANGUAGE == 'az' %}Komandanı təşkilat sahibi idarə edir.{% elif CURRENT_LANGUAGE == 'en' %}The organization owner manages the team.{% else %}Командой управляет владелец организации.{% endif %}</p>
+            <p class="org-muted">{% translate "Командой управляет владелец организации." context "organization workspace" %}</p>
           {% endif %}
         </section>
 
         </div>
         <!-- Профиль организации -->
         <section id="org-about" class="org-section" data-org-panel aria-labelledby="org-tab-about" tabindex="-1">
-          <h2>{% if CURRENT_LANGUAGE == 'az' %}Təşkilatın profili{% elif CURRENT_LANGUAGE == 'en' %}About{% else %}Профиль организации{% endif %}</h2>
+          <h2>{% translate "Профиль организации" context "organization workspace" %}</h2>
 
           {% if revision and revision.status == 'rejected' %}
             <div class="org-alert org-alert--error" role="status">
               <span class="material-symbols-rounded" aria-hidden="true">error</span>
               <div>
-                <strong>{% if CURRENT_LANGUAGE == 'az' %}Düzəliş tələb olunur{% elif CURRENT_LANGUAGE == 'en' %}Changes requested{% else %}Нужны исправления{% endif %}</strong>
+                <strong>{% translate "Нужны исправления" context "organization workspace" %}</strong>
                 {% if revision.review_note %}
                   <p class="org-alert__detail">{{ revision.review_note }}</p>
                 {% endif %}
@@ -484,8 +484,8 @@
             <div class="org-alert org-alert--pending" role="status">
               <span class="material-symbols-rounded" aria-hidden="true">hourglass_top</span>
               <div>
-                <strong>{% if CURRENT_LANGUAGE == 'az' %}Dəyişikliklər moderator yoxlamasındadır{% elif CURRENT_LANGUAGE == 'en' %}Changes under review{% else %}Изменения отправлены на проверку{% endif %}</strong>
-                <p class="org-alert__detail">{% if CURRENT_LANGUAGE == 'az' %}Məlumatlar moderator tərəfindən təsdiq edildikdən sonra ictimai səhifədə yenilənəcək.{% elif CURRENT_LANGUAGE == 'en' %}Public details will be updated once approved by the moderator.{% else %}Публичные сведения на сайте обновятся сразу после проверки модератором KidsMap.{% endif %}</p>
+                <strong>{% translate "Изменения отправлены на проверку" context "organization workspace" %}</strong>
+                <p class="org-alert__detail">{% translate "Публичные сведения на сайте обновятся сразу после проверки модератором KidsMap." context "organization workspace" %}</p>
               </div>
             </div>
           {% endif %}
@@ -495,7 +495,7 @@
               {% csrf_token %}
               {% if candidate_form.errors %}
               <div class="org-alert org-alert--error org-editor-errors" id="org-editor-errors" role="alert" tabindex="-1" aria-labelledby="org-editor-errors-title" data-org-error-summary>
-                <strong id="org-editor-errors-title">{% if CURRENT_LANGUAGE == 'az' %}Formadakı səhvləri düzəldin{% elif CURRENT_LANGUAGE == 'en' %}Please correct the form errors{% else %}Исправьте ошибки в форме{% endif %}</strong>
+                <strong id="org-editor-errors-title">{% translate "Исправьте ошибки в форме" context "organization workspace" %}</strong>
                 <ul>
                   {% for error in candidate_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
                   {% for field in candidate_form %}{% for error in field.errors %}
@@ -511,42 +511,42 @@
               <label class="org-check">{{ candidate_form.whatsapp_same_as_phone }} {{ candidate_form.whatsapp_same_as_phone.label }}</label>
               <div class="org-fields">
                 <div class="org-editor-field{% if candidate_form.name_az.errors %} has-error{% endif %}"><label>
-                  {% if CURRENT_LANGUAGE == 'az' %}Ad (AZ){% elif CURRENT_LANGUAGE == 'en' %}Name (AZ){% else %}Название (AZ){% endif %}
+                  {% translate "Название (AZ)" context "organization workspace" %}
                   {{ candidate_form.name_az }}
                 </label>
                   {% include 'pages/includes/organization_field_errors.html' with field=candidate_form.name_az %}</div>
                 <div class="org-editor-field{% if candidate_form.name_ru.errors %} has-error{% endif %}"><label>
-                  {% if CURRENT_LANGUAGE == 'az' %}Ad (RU){% elif CURRENT_LANGUAGE == 'en' %}Name (RU){% else %}Название (RU){% endif %}
+                  {% translate "Название (RU)" context "organization workspace" %}
                   {{ candidate_form.name_ru }}
                 </label>
                   {% include 'pages/includes/organization_field_errors.html' with field=candidate_form.name_ru %}</div>
                 <div class="org-editor-field{% if candidate_form.name_en.errors %} has-error{% endif %}"><label>
-                  {% if CURRENT_LANGUAGE == 'az' %}Ad (EN){% elif CURRENT_LANGUAGE == 'en' %}Name (EN){% else %}Название (EN){% endif %}
+                  {% translate "Название (EN)" context "organization workspace" %}
                   {{ candidate_form.name_en }}
                 </label>
                   {% include 'pages/includes/organization_field_errors.html' with field=candidate_form.name_en %}</div>
                 <div class="org-editor-field{% if candidate_form.phone.errors %} has-error{% endif %}"><label>
-                  {% if CURRENT_LANGUAGE == 'az' %}Telefon{% elif CURRENT_LANGUAGE == 'en' %}Phone{% else %}Телефон сети{% endif %}
+                  {% translate "Телефон сети" context "organization workspace" %}
                   {{ candidate_form.phone }}
                 </label>
                   {% include 'pages/includes/organization_field_errors.html' with field=candidate_form.phone %}</div>
                 <div class="org-editor-field{% if candidate_form.whatsapp.errors %} has-error{% endif %}"><label>WhatsApp {{ candidate_form.whatsapp }}</label>
                   {% include 'pages/includes/organization_field_errors.html' with field=candidate_form.whatsapp %}</div>
                 <div class="org-editor-field{% if candidate_form.website.errors %} has-error{% endif %}"><label>
-                  {% if CURRENT_LANGUAGE == 'az' %}Rəsmi sayt{% elif CURRENT_LANGUAGE == 'en' %}Website{% else %}Официальный сайт{% endif %}
+                  {% translate "Официальный сайт" context "organization workspace" %}
                   {{ candidate_form.website }}
                 </label>
                   {% include 'pages/includes/organization_field_errors.html' with field=candidate_form.website %}</div>
                 <div class="org-editor-field org-editor-field--wide{% if candidate_form.address.errors %} has-error{% endif %}"><label>
-                  {% if CURRENT_LANGUAGE == 'az' %}Baş ofisin ünvanı{% elif CURRENT_LANGUAGE == 'en' %}Head office address{% else %}Адрес головного офиса{% endif %}
+                  {% translate "Адрес головного офиса" context "organization workspace" %}
                   {{ candidate_form.address }}
                 </label>
                   {% include 'pages/includes/organization_field_errors.html' with field=candidate_form.address %}</div>
               </div>
 
               <fieldset class="orgx-socials">
-                <legend>{% if CURRENT_LANGUAGE == 'az' %}Sosial şəbəkələr{% elif CURRENT_LANGUAGE == 'en' %}Social links{% else %}Соцсети{% endif %}</legend>
-                <p class="org-control-hint">{% if CURRENT_LANGUAGE == 'az' %}Profil linki və ya @ad.{% elif CURRENT_LANGUAGE == 'en' %}Profile link or @handle.{% else %}Ссылка на профиль или @имя.{% endif %}</p>
+                <legend>{% translate "Соцсети" context "organization workspace" %}</legend>
+                <p class="org-control-hint">{% translate "Ссылка на профиль или @имя." context "organization workspace" %}</p>
                 <div class="orgx-socials__grid">
                   {% for field in candidate_form %}{% if field.name == 'instagram' or field.name == 'facebook' or field.name == 'tiktok' %}
                     <div class="org-editor-field orgx-social orgx-social--{{ field.name }}{% if field.errors %} has-error{% endif %}">
@@ -560,62 +560,62 @@
               </fieldset>
 
               <div class="org-editor-field{% if candidate_form.description_az.errors %} has-error{% endif %}"><label class="org-wide">
-                {% if CURRENT_LANGUAGE == 'az' %}Təsvir (AZ){% elif CURRENT_LANGUAGE == 'en' %}Description (AZ){% else %}Описание сети (AZ){% endif %}
+                {% translate "Описание сети (AZ)" context "organization workspace" %}
                 {{ candidate_form.description_az }}
               </label>
                   {% include 'pages/includes/organization_field_errors.html' with field=candidate_form.description_az %}</div>
 
               <details class="orgx-translations"{% if candidate_form.description_ru.value or candidate_form.description_en.value or candidate_form.description_ru.errors or candidate_form.description_en.errors %} open{% endif %}>
-                <summary><span class="material-symbols-rounded" aria-hidden="true">translate</span>{% if CURRENT_LANGUAGE == 'az' %}Təsvirin tərcümələri (RU, EN){% elif CURRENT_LANGUAGE == 'en' %}Description translations (RU, EN){% else %}Переводы описания (RU, EN){% endif %}</summary>
+                <summary><span class="material-symbols-rounded" aria-hidden="true">translate</span>{% translate "Переводы описания (RU, EN)" context "organization workspace" %}</summary>
                 <div class="org-editor-field{% if candidate_form.description_ru.errors %} has-error{% endif %}"><label class="org-wide">
-                  {% if CURRENT_LANGUAGE == 'az' %}Təsvir (RU){% elif CURRENT_LANGUAGE == 'en' %}Description (RU){% else %}Описание сети (RU){% endif %}
+                  {% translate "Описание сети (RU)" context "organization workspace" %}
                   {{ candidate_form.description_ru }}
                 </label>{% include 'pages/includes/organization_field_errors.html' with field=candidate_form.description_ru %}</div>
                 <div class="org-editor-field{% if candidate_form.description_en.errors %} has-error{% endif %}"><label class="org-wide">
-                  {% if CURRENT_LANGUAGE == 'az' %}Təsvir (EN){% elif CURRENT_LANGUAGE == 'en' %}Description (EN){% else %}Описание сети (EN){% endif %}
+                  {% translate "Описание сети (EN)" context "organization workspace" %}
                   {{ candidate_form.description_en }}
                 </label>{% include 'pages/includes/organization_field_errors.html' with field=candidate_form.description_en %}</div>
               </details>
 
               <section class="orgx-media" id="org-media" aria-labelledby="org-media-title" tabindex="-1">
-                <h3 id="org-media-title">{% if CURRENT_LANGUAGE == 'az' %}Loqo və örtük{% elif CURRENT_LANGUAGE == 'en' %}Logo and cover{% else %}Логотип и обложка{% endif %}</h3>
+                <h3 id="org-media-title">{% translate "Логотип и обложка" context "organization workspace" %}</h3>
                 <div class="orgx-media__grid">
                   <div class="orgx-drop orgx-drop--logo{% if org_media_urls.logo %} has-file{% endif %}{% if candidate_form.logo.errors %} has-error{% endif %}" data-org-drop>
                     <div class="orgx-drop__preview" data-org-drop-preview>{% if org_media_urls.logo %}<img src="{{ org_media_urls.logo }}" alt="">{% else %}<span class="material-symbols-rounded" aria-hidden="true">add_photo_alternate</span>{% endif %}</div>
                     <label class="orgx-drop__label" for="{{ candidate_form.logo.id_for_label }}">
-                      <strong>{% if CURRENT_LANGUAGE == 'az' %}Loqo{% elif CURRENT_LANGUAGE == 'en' %}Logo{% else %}Логотип{% endif %}</strong>
-                      <span>{% if CURRENT_LANGUAGE == 'az' %}Kvadrat, 120 px-dən, 5 MB-a qədər{% elif CURRENT_LANGUAGE == 'en' %}Square, 120 px+, up to 5 MB{% else %}Квадрат от 120 px, до 5 МБ{% endif %} · JPG, PNG, WebP</span>
+                      <strong>{% translate "Логотип" context "organization workspace" %}</strong>
+                      <span>{% translate "Квадрат от 120 px, до 5 МБ" context "organization workspace" %} · JPG, PNG, WebP</span>
                     </label>
                     <input type="file" name="logo" id="{{ candidate_form.logo.id_for_label }}" accept="image/jpeg,image/png,image/webp" class="orgx-drop__input" data-org-drop-input data-max-mb="5" data-min-w="120" data-min-h="120">
-                    {% if org_media_urls.logo %}<label class="orgx-drop__clear"><input type="checkbox" name="logo_clear" value="1" data-org-drop-clear> {% if CURRENT_LANGUAGE == 'az' %}Sil{% elif CURRENT_LANGUAGE == 'en' %}Remove{% else %}Удалить{% endif %}</label>{% endif %}
+                    {% if org_media_urls.logo %}<label class="orgx-drop__clear"><input type="checkbox" name="logo_clear" value="1" data-org-drop-clear> {% translate "Удалить" context "organization workspace" %}</label>{% endif %}
                     <p class="orgx-drop__msg" data-org-drop-msg role="status" aria-live="polite"></p>
                     {% include 'pages/includes/organization_field_errors.html' with field=candidate_form.logo %}
                   </div>
                   <div class="orgx-drop orgx-drop--cover{% if org_media_urls.cover_photo %} has-file{% endif %}{% if candidate_form.cover_photo.errors %} has-error{% endif %}" data-org-drop>
                     <div class="orgx-drop__preview" data-org-drop-preview>{% if org_media_urls.cover_photo %}<img src="{{ org_media_urls.cover_photo }}" alt="">{% else %}<span class="material-symbols-rounded" aria-hidden="true">panorama</span>{% endif %}</div>
                     <label class="orgx-drop__label" for="{{ candidate_form.cover_photo.id_for_label }}">
-                      <strong>{% if CURRENT_LANGUAGE == 'az' %}Örtük şəkli{% elif CURRENT_LANGUAGE == 'en' %}Cover image{% else %}Обложка{% endif %}</strong>
-                      <span>{% if CURRENT_LANGUAGE == 'az' %}800×300 px-dən, 8 MB-a qədər{% elif CURRENT_LANGUAGE == 'en' %}800×300 px+, up to 8 MB{% else %}От 800×300 px, до 8 МБ{% endif %} · JPG, PNG, WebP</span>
+                      <strong>{% translate "Обложка" context "organization workspace" %}</strong>
+                      <span>{% translate "От 800×300 px, до 8 МБ" context "organization workspace" %} · JPG, PNG, WebP</span>
                     </label>
                     <input type="file" name="cover_photo" id="{{ candidate_form.cover_photo.id_for_label }}" accept="image/jpeg,image/png,image/webp" class="orgx-drop__input" data-org-drop-input data-max-mb="8" data-min-w="800" data-min-h="300">
-                    {% if org_media_urls.cover_photo %}<label class="orgx-drop__clear"><input type="checkbox" name="cover_photo_clear" value="1" data-org-drop-clear> {% if CURRENT_LANGUAGE == 'az' %}Sil{% elif CURRENT_LANGUAGE == 'en' %}Remove{% else %}Удалить{% endif %}</label>{% endif %}
+                    {% if org_media_urls.cover_photo %}<label class="orgx-drop__clear"><input type="checkbox" name="cover_photo_clear" value="1" data-org-drop-clear> {% translate "Удалить" context "organization workspace" %}</label>{% endif %}
                     <p class="orgx-drop__msg" data-org-drop-msg role="status" aria-live="polite"></p>
                     {% include 'pages/includes/organization_field_errors.html' with field=candidate_form.cover_photo %}
                   </div>
                 </div>
-                <p class="org-control-hint">{% if CURRENT_LANGUAGE == 'az' %}Şəkillər də moderasiyadan keçir və təsdiqdən sonra saytda görünür.{% elif CURRENT_LANGUAGE == 'en' %}Images are reviewed too and appear on the site after approval.{% else %}Изображения тоже проходят проверку и появятся на сайте после одобрения.{% endif %}</p>
+                <p class="org-control-hint">{% translate "Изображения тоже проходят проверку и появятся на сайте после одобрения." context "organization workspace" %}</p>
               </section>
 
               <div class="org-form-actions">
                 <button class="account-btn-action" type="submit" name="submit" value="1">
                   <span class="material-symbols-rounded" aria-hidden="true">send</span>
-                  <span>{% if CURRENT_LANGUAGE == 'az' %}Yoxlamaya göndər{% elif CURRENT_LANGUAGE == 'en' %}Submit for review{% else %}Отправить на проверку{% endif %}</span>
+                  <span>{% translate "Отправить на проверку" context "organization workspace" %}</span>
                 </button>
                 <p class="org-save-status" role="status" aria-live="polite" data-draft-status></p>
               </div>
             </form>
           {% else %}
-            <p class="org-muted">{% if CURRENT_LANGUAGE == 'az' %}Redaktə icazəsi yoxdur.{% elif CURRENT_LANGUAGE == 'en' %}You do not have edit access.{% else %}Нет права редактирования.{% endif %}</p>
+            <p class="org-muted">{% translate "Нет права редактирования." context "organization workspace" %}</p>
           {% endif %}
         </section>
       {% endif %}
@@ -623,6 +623,6 @@
   </div>
 </div>
 {% if organization_create_confirmation %}{{ organization_create_confirmation|json_script:"org-create-confirmation" }}{% endif %}
-<script src="{% static 'js/organization_workspace.js' %}?v=20261130_pagination" defer></script>
-<script src="{% static 'js/organization_cockpit.js' %}?v=20261121_org_v2" defer></script>
+<script src="{% static 'js/organization_workspace.js' %}" defer></script>
+<script src="{% static 'js/organization_cockpit.js' %}" defer></script>
 {% endblock %}

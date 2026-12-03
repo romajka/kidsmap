@@ -13,3 +13,11 @@
   font-feature-settings: "liga";
   -webkit-font-smoothing: antialiased;
 }
+
+/* Reserve one icon width while the ligature font loads. */
+html:not(.km-icons-ready) .material-symbols-rounded,
+html:not(.km-icons-ready) .material-symbols-outlined {
+  color: transparent !important;
+  max-width: 1em !important;
+  overflow: hidden !important;
+}

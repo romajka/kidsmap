@@ -1,6 +1,6 @@
-{% load i18n %}{% get_current_language as lang %}
+{% load i18n %}
 <section class="sw-card sw-document-review sw-review-section" id="specialist-documents" aria-labelledby="sw-review-docs-title">
-  <h2 id="sw-review-docs-title">{% if lang == 'en' %}Document review{% elif lang == 'az' %}Sənədlərin yoxlanması{% else %}Проверка документов{% endif %}</h2>
+  <h2 id="sw-review-docs-title">{% translate "Проверка документов" context "Specialist document review" %}</h2>
   {% if documents %}
     <ul class="sw-rows sw-review-list">
       {% for document in documents %}
@@ -13,12 +13,12 @@
             <h3 id="sw-document-{{ document.pk }}">{{ document.name }}</h3>
             <p class="sw-review-visibility">
               {% if document.is_public %}
-                {% if lang == 'en' %}Visible on the profile{% elif lang == 'az' %}Profildə görünür{% else %}Виден в профиле{% endif %}
+                {% translate "Виден в профиле" context "Specialist document review" %}
               {% elif document.is_published and document.opted_in_at and document.opted_in_by_id and document.opted_in_by_id == specialist.verified_person_user_id %}
-                {% if lang == 'en' %}The specialist chose to show this document. It is currently hidden.{% elif lang == 'az' %}Mütəxəssis bu sənədi göstərməyi seçib. Hazırda sənəd gizlidir.{% else %}Специалист разрешил показ. Сейчас документ скрыт.{% endif %}
+                {% translate "Специалист разрешил показ. Сейчас документ скрыт." context "Specialist document review" %}
               {% else %}
                 <span class="material-symbols-rounded" aria-hidden="true">lock</span>
-                {% if lang == 'en' %}Hidden from parents{% elif lang == 'az' %}Valideynlərə göstərilmir{% else %}Скрыт от родителей{% endif %}
+                {% translate "Скрыт от родителей" context "Specialist document review" %}
               {% endif %}
             </p>
           </div>
@@ -41,8 +41,8 @@
       {% endfor %}
     </ul>
   {% elif specialist.person_verified_at %}
-    <p class="sw-review-muted">{% if lang == 'en' %}No documents have been submitted.{% elif lang == 'az' %}Sənəd göndərilməyib.{% else %}Документы пока не поступили.{% endif %}</p>
+    <p class="sw-review-muted">{% translate "Документы пока не поступили." context "Specialist document review" %}</p>
   {% else %}
-    <p class="sw-review-muted">{% if lang == 'en' %}If the specialist attached diplomas or certificates, they will appear here once their identity is confirmed.{% elif lang == 'az' %}Mütəxəssis diplom və ya sertifikat əlavə edibsə, şəxsiyyəti təsdiqləndikdən sonra həmin sənədlər burada görünəcək.{% else %}Если специалист приложил дипломы или сертификаты, они появятся здесь после подтверждения личности.{% endif %}</p>
+    <p class="sw-review-muted">{% translate "Если специалист приложил дипломы или сертификаты, они появятся здесь после подтверждения личности." context "Specialist document review" %}</p>
   {% endif %}
 </section>

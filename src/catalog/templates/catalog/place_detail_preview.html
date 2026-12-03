@@ -4,8 +4,8 @@
 {% block structured_data %}{% endblock %}
 {% block navigation_motion %}{{ block.super }}<style>@view-transition { navigation: none; }</style>{% endblock %}
 {% block extra_head %}{{ block.super }}
-<link rel="stylesheet" href="{% static 'css/pages/place_site_preview.css' %}?v=1">
-<script defer src="{% static 'js/place_site_preview.js' %}?v=20261023_editor"></script>
+<link rel="stylesheet" href="{% static 'css/pages/place_site_preview.css' %}">
+<script defer src="{% static 'js/place_site_preview.js' %}"></script>
 {% endblock %}
 {% block content %}
 <aside class="site-preview-bar" aria-label="{% translate 'Превью на сайте' %}">

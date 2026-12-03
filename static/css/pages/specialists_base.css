@@ -1,0 +1,2217 @@
+/*
+   KidsMap Specialists Public Section Stylesheet (Scoped)
+   Handles styling for:
+   - Specialists Catalog List (.km-specialists-catalog)
+   - Specialists Detail Page (.km-specialists-detail)
+*/
+
+/* ----------------------------------------------------
+   1. COMMON UTILITIES & DESIGN SYSTEM TOKENS
+   ---------------------------------------------------- */
+:root {
+  --km-primary: #4f46e5;
+  --km-primary-hover: #4338ca;
+  --km-primary-light: #e0e7ff;
+  --km-secondary: #7c3aed;
+  --km-success: #1f8a4c;
+  --km-success-bg: #f3f9f2;
+  --km-warning: #fbbf24;
+  --km-gray-50: #f9fafb;
+  --km-gray-100: #f3f4f6;
+  --km-gray-200: #e5e7eb;
+  --km-gray-300: #d1d5db;
+  --km-gray-600: #4b5563;
+  --km-gray-700: #374151;
+  --km-gray-900: #111827;
+  --km-font-sans: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --km-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --km-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --km-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --km-radius-md: 12px;
+  --km-radius-lg: 16px;
+  --km-radius-xl: 24px;
+}
+
+/* ============================================================
+   Specialist UX refresh — scoped additions
+   ============================================================ */
+.km-specialists-page,
+.km-specialist-detail-page,
+.km-specialist-owner-page,
+.km-specialist-owner-form {
+  --km-primary: #136f38;
+  --km-primary-hover: #087b43;
+  --km-primary-light: #e8f7ef;
+  --km-secondary: #0f766e;
+  --km-ink: #12201a;
+  --km-muted: #647067;
+  --km-line: #dfe8e2;
+  --km-surface: #ffffff;
+  --km-page: #f7faf8;
+  --km-radius-sm: 8px;
+  --km-radius-md: 10px;
+  --km-radius-lg: 14px;
+  --km-shadow-card: 0 10px 30px rgba(20, 42, 31, 0.08);
+}
+
+.km-specialists-page [hidden],
+.km-specialist-owner-form [hidden] {
+  display: none !important;
+}
+
+body.km-filter-lock {
+  overflow: hidden;
+}
+
+.km-specialists-page {
+  background: var(--km-page);
+  padding: 20px clamp(14px, 3vw, 32px) 42px;
+}
+
+.km-btn-apply {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 0;
+  border-radius: var(--km-radius-sm);
+  background: var(--km-primary);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.km-chip,
+.km-spec-tag,
+.km-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: #fff;
+  border: 1px solid var(--km-line);
+  color: var(--km-ink);
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.km-specialists-page .km-specialists-layout {
+  max-width: 1240px;
+  margin: 0 auto;
+  grid-template-columns: 292px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.km-mobile-filter-button {
+  display: none;
+  width: min(100%, 1240px);
+  margin: 0 auto 14px;
+  min-height: 44px;
+  border: 1px solid var(--km-line);
+  border-radius: var(--km-radius-md);
+  background: #fff;
+  color: var(--km-ink);
+  font-weight: 750;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.km-mobile-filter-button span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--km-primary);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.km-filter-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.34);
+  z-index: 998;
+}
+
+.km-specialists-page .km-filters-panel,
+.km-specialists-page .km-catalog-toolbar,
+.km-specialists-page .km-specialist-card,
+.km-specialist-detail-page .km-detail-section,
+.km-specialist-detail-page .km-side-card {
+  border: 1px solid var(--km-line);
+  border-radius: var(--km-radius-lg);
+  box-shadow: var(--km-shadow-card);
+}
+
+.km-filter-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.km-specialists-page .km-filters-panel h2,
+.km-filter-title h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--km-ink);
+}
+
+.km-filter-close {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--km-line);
+  border-radius: var(--km-radius-sm);
+  background: #fff;
+  color: var(--km-ink);
+}
+
+.km-filter-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #314038;
+}
+
+.km-filter-group label i {
+  color: var(--km-primary);
+  width: 16px;
+  text-align: center;
+}
+
+.km-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ─── Premium Custom Select for Specialists Filters ─── */
+.km-specialists-page .km-custom-select {
+  position: relative;
+  width: 100%;
+}
+
+.km-specialists-page .km-custom-select__trigger {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+  border-radius: var(--km-radius-sm);
+  border: 1.5px solid var(--km-line);
+  background: #ffffff;
+  padding: 0 12px;
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--km-ink);
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 1px 3px rgba(31, 41, 51, 0.03);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: left;
+}
+
+.km-specialists-page .km-custom-select__trigger:hover {
+  border-color: var(--km-primary);
+  background: #fbfdfc;
+  box-shadow: 0 3px 8px rgba(19, 111, 56, 0.08);
+}
+
+.km-specialists-page .km-custom-select.is-open .km-custom-select__trigger,
+.km-specialists-page .km-custom-select__trigger:focus-visible {
+  border-color: var(--km-primary);
+  box-shadow: 0 0 0 3.5px rgba(19, 111, 56, 0.15);
+  background: #ffffff;
+}
+
+.km-specialists-page .km-custom-select__value {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--km-ink);
+}
+
+.km-specialists-page .km-custom-select__arrow {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #64776a;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+}
+
+.km-specialists-page .km-custom-select__arrow svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+.km-specialists-page .km-custom-select.is-open .km-custom-select__arrow {
+  transform: rotate(180deg);
+  color: var(--km-primary);
+}
+
+/* Floating Custom Select Menu */
+.km-specialists-page .km-custom-select__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 200px;
+  max-height: 270px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(19, 111, 56, 0.22);
+  border-radius: var(--radius-md, 12px);
+  padding: 6px;
+  box-shadow:
+    0 12px 28px -4px rgba(31, 41, 51, 0.14),
+    0 4px 10px rgba(31, 41, 51, 0.05);
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top center;
+  transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.18s;
+  pointer-events: none;
+}
+
+.km-specialists-page .km-custom-select.is-open .km-custom-select__menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.km-specialists-page .km-custom-select__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm, 8px);
+  font-size: 13px;
+  font-weight: 550;
+  color: #334439;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.14s ease;
+}
+
+.km-specialists-page .km-custom-select__option:hover {
+  background: #edf7f1;
+  color: #067245;
+  transform: translateX(2px);
+}
+
+.km-specialists-page .km-custom-select__option.is-selected {
+  background: #e1f4e9;
+  color: #086b3b;
+  font-weight: 700;
+}
+
+.km-specialists-page .km-custom-select__option.is-selected::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--km-primary);
+  box-shadow: 0 0 5px rgba(19, 111, 56, 0.6);
+  flex-shrink: 0;
+}
+
+.km-specialists-page .km-custom-select__opt-text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.km-specialists-page .km-custom-select__opt-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 11px;
+  font-weight: 700;
+  background: #e0e9e3;
+  color: #47584d;
+  flex-shrink: 0;
+}
+
+.km-specialists-page .km-custom-select__option:hover .km-custom-select__opt-count,
+.km-specialists-page .km-custom-select__option.is-selected .km-custom-select__opt-count {
+  background: #c2ebd4;
+  color: #086b3b;
+}
+
+/* Sort dropdown specifically on toolbar */
+
+/* ─── Age Range Slider in Specialists ─── */
+.km-specialists-page .range-filter {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.km-specialists-page .range-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.km-specialists-page .range-filter-current {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f2937;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.km-specialists-page .range-filter-track {
+  position: relative;
+  height: 36px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.km-specialists-page .range-filter-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 6px;
+  border-radius: var(--radius-pill, 999px);
+  background: linear-gradient(
+    to right,
+    #d1ded5 0%,
+    #d1ded5 var(--from-pct, 0%),
+    #136F38 var(--from-pct, 0%),
+    #136F38 var(--to-pct, 100%),
+    #d1ded5 var(--to-pct, 100%),
+    #d1ded5 100%
+  );
+  pointer-events: none;
+}
+
+.km-specialists-page .range-slider {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  touch-action: pan-y;
+  -webkit-appearance: none;
+  appearance: none;
+  z-index: 1;
+}
+
+.km-specialists-page .range-slider:focus {
+  z-index: 2;
+}
+
+.km-specialists-page .range-slider:active {
+  z-index: 3;
+}
+
+.km-specialists-page .range-slider::-webkit-slider-thumb {
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #136F38;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(19, 111, 56, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.km-specialists-page .range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 3px 10px rgba(19, 111, 56, 0.4), 0 0 0 2px rgba(19, 111, 56, 0.2);
+}
+
+.km-specialists-page .range-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.18);
+  background: #0e5229;
+  box-shadow: 0 4px 14px rgba(19, 111, 56, 0.45), 0 0 0 3px rgba(19, 111, 56, 0.25);
+}
+
+.km-specialists-page .range-slider::-moz-range-thumb {
+  pointer-events: auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #136F38;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(19, 111, 56, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.km-specialists-page .range-slider::-moz-range-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 3px 10px rgba(19, 111, 56, 0.4), 0 0 0 2px rgba(19, 111, 56, 0.2);
+}
+
+.km-specialists-page .range-slider::-moz-range-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.18);
+  background: #0e5229;
+  box-shadow: 0 4px 14px rgba(19, 111, 56, 0.45), 0 0 0 3px rgba(19, 111, 56, 0.25);
+}
+
+/* ─── Rating Filter Pills in Specialists ─── */
+.km-specialists-page .filter-rating-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.km-specialists-page .rating-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.km-specialists-page .rating-filter-pill {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid #e0e9e3;
+  background: #f8faf9;
+  color: #47584d;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  outline: none;
+}
+
+.km-specialists-page .rating-filter-pill:hover {
+  background: #f0f5f2;
+  border-color: #cad7ce;
+}
+
+.km-specialists-page .rating-filter-pill.is-active {
+  background: #fefce8 !important;
+  border-color: #facc15 !important;
+  color: #854d0e !important;
+  box-shadow: 0 1px 4px rgba(234, 179, 8, 0.2) !important;
+}
+
+.km-specialists-page .rating-filter-pill .rating-star-icon {
+  width: 13px;
+  height: 13px;
+  color: #eab308;
+}
+
+.km-filter-select {
+  border-radius: var(--km-radius-sm);
+  border-color: var(--km-line);
+}
+
+.km-filter-select:focus {
+  border-color: var(--km-primary);
+  box-shadow: 0 0 0 3px rgba(19, 111, 56, 0.14);
+}
+
+.km-btn-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+}
+
+.km-sort-select {
+  width: auto;
+  min-width: 190px;
+  padding: 0.58rem 2rem 0.58rem 0.75rem;
+}
+
+.km-specialists-page .km-specialists-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.km-specialists-page .km-specialist-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+
+
+.km-lang-pill {
+  min-height: 22px;
+  padding: 2px 7px;
+  margin-right: 3px;
+  background: var(--km-primary-light);
+  color: #087b43;
+  font-size: 0.72rem;
+}
+
+
+.km-specialist-detail-page {
+  background: var(--km-page);
+  padding: 20px clamp(14px, 3vw, 32px) 90px;
+}
+
+
+
+.km-detail-section h2,
+.km-side-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.km-detail-section h2 i,
+.km-side-card h3 i {
+  color: var(--km-primary);
+}
+
+.km-detail-info-block-spaced,
+.km-review-text-field {
+  margin-top: 1.5rem;
+}
+
+
+
+
+
+
+.km-review-note {
+  font-size: 0.8rem;
+  color: #9ca3af;
+  margin: 0.75rem 0 0;
+}
+
+.km-specialist-owner-form .owner-event-section {
+  border: 1px solid var(--km-line);
+  border-radius: var(--km-radius-lg);
+  box-shadow: var(--km-shadow-card);
+}
+
+.km-specialist-owner-form .owner-event-section h2,
+.km-specialist-owner-form .owner-event-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.km-specialist-owner-form .owner-event-section h2 i {
+  color: var(--km-primary);
+}
+
+.km-owner-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.km-owner-stepper button {
+  min-height: 46px;
+  border: 1px solid var(--km-line);
+  border-radius: var(--km-radius-sm);
+  background: #fff;
+  color: #314038;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.km-owner-stepper button span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  border-radius: var(--radius-pill, 999px);
+  background: #edf4ef;
+  color: #314038;
+}
+
+.km-owner-stepper button.is-active {
+  border-color: var(--km-primary);
+  background: var(--km-primary-light);
+  color: #075d35;
+}
+
+.km-owner-stepper button.is-active span {
+  background: var(--km-primary);
+  color: #fff;
+}
+
+.km-owner-mobile-progress {
+  display: none;
+  margin-bottom: 12px;
+  color: #314038;
+  font-weight: 750;
+}
+
+.km-owner-mobile-progress > .km-progress-track {
+  height: 8px;
+  margin-top: 7px;
+  border-radius: var(--radius-pill, 999px);
+  background: #e6eee9;
+  overflow: hidden;
+}
+
+.km-owner-mobile-progress span span,
+.km-owner-mobile-progress [data-owner-progress-bar] {
+  display: block;
+  height: 100%;
+  background: var(--km-primary);
+  border-radius: inherit;
+}
+
+
+
+.owner-specialist-chips,
+.owner-specialist-lang-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.owner-specialist-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--km-line);
+  border-radius: var(--radius-pill, 999px);
+  background: #fff;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.owner-specialist-chip:has(input:checked) {
+  border-color: var(--km-primary);
+  background: var(--km-primary-light);
+  color: #075d35;
+}
+
+.owner-specialist-chip input {
+  accent-color: var(--km-primary);
+}
+
+
+
+
+
+
+
+
+
+.owner-specialist-lang-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border: 1px solid var(--km-line);
+  border-radius: var(--km-radius-md);
+  background: #f7faf8;
+}
+
+.owner-specialist-lang-tabs button {
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--km-radius-sm);
+  padding: 0 16px;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.owner-specialist-lang-tabs button.is-active {
+  background: #fff;
+  color: var(--km-primary);
+  box-shadow: 0 1px 2px rgba(20, 42, 31, 0.1);
+}
+
+
+
+@media (max-width: 1100px) {
+  .km-specialists-page .km-specialists-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .km-owner-stepper {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .km-specialists-page {
+    padding-inline: 12px;
+  }
+
+  .km-mobile-filter-button {
+    display: flex;
+  }
+
+  .km-specialists-page .km-specialists-layout {
+    display: block;
+  }
+
+  .km-specialists-page .km-filters-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 999;
+    max-height: min(86vh, 720px);
+    overflow: auto;
+    border-radius: 18px 18px 0 0;
+    transform: translateY(105%);
+    transition: transform 0.22s ease;
+  }
+
+  .km-specialists-page .km-filters-panel.is-open {
+    transform: translateY(0);
+  }
+
+  .km-filter-close {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .km-specialists-page .km-specialists-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .km-catalog-toolbar {
+    align-items: stretch;
+  }
+
+  .km-sort-wrapper {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .km-sort-select {
+    min-width: 0;
+    width: 100%;
+  }
+
+
+
+  .km-owner-stepper {
+    display: none;
+  }
+
+  .km-owner-mobile-progress {
+    display: block;
+  }
+
+
+}
+
+/* ----------------------------------------------------
+   2. SPECIALISTS CATALOG LIST (.km-specialists-catalog)
+   ---------------------------------------------------- */
+.km-specialists-catalog {
+  font-family: var(--km-font-sans);
+  color: var(--km-gray-700);
+  background-color: #fafbfc;
+  padding: 1.5rem 0;
+}
+
+.km-specialists-catalog * {
+  box-sizing: border-box;
+}
+
+/* Hero Section */
+
+
+
+
+/* Layout Grid */
+.km-specialists-layout {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* Sidebar / Filters */
+.km-filters-panel {
+  background: #ffffff;
+  padding: 1.75rem;
+  border-radius: var(--km-radius-lg);
+  border: 1px solid var(--km-gray-200);
+  box-shadow: var(--km-shadow-sm);
+  position: sticky;
+  top: 20px;
+}
+
+.km-filters-panel h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0 0 1.5rem 0;
+  color: var(--km-gray-900);
+  border-bottom: 2px solid var(--km-gray-100);
+  padding-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.km-filters-panel h2 svg {
+  color: var(--km-primary);
+}
+
+.km-filter-group {
+  margin-bottom: 1.25rem;
+}
+
+.km-filter-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--km-gray-600);
+  margin-bottom: 0.5rem;
+}
+
+.km-filter-select {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--km-gray-300);
+  border-radius: var(--km-radius-md);
+  font-size: 0.95rem;
+  font-family: var(--km-font-sans);
+  background-color: #ffffff;
+  color: var(--km-gray-900);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.km-filter-select:focus {
+  border-color: var(--km-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+/* Double input wrapper (for prices) */
+
+/* Checkbox Style */
+
+/* Buttons inside filters */
+.km-filter-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.km-btn-apply {
+  background: var(--km-primary);
+  color: #ffffff;
+  border: none;
+  padding: 0.8rem;
+  border-radius: var(--km-radius-md);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+}
+
+.km-btn-apply:hover {
+  background: var(--km-primary-hover);
+}
+
+.km-btn-apply:active {
+  transform: scale(0.98);
+}
+
+.km-btn-reset {
+  background: #ffffff;
+  color: var(--km-gray-600);
+  border: 1px solid var(--km-gray-300);
+  padding: 0.8rem;
+  border-radius: var(--km-radius-md);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  text-align: center;
+  transition: background-color 0.2s, border-color 0.2s;
+  display: block;
+}
+
+.km-btn-reset:hover {
+  background-color: var(--km-gray-50);
+  border-color: var(--km-gray-600);
+  color: var(--km-gray-900);
+}
+
+/* Toolbar (Results count and sort) */
+.km-catalog-toolbar {
+  background: #ffffff;
+  padding: 1rem 1.5rem;
+  border-radius: var(--km-radius-lg);
+  border: 1px solid var(--km-gray-200);
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  box-shadow: var(--km-shadow-sm);
+}
+
+.km-results-count {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--km-gray-900);
+  margin: 0;
+}
+
+.km-sort-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.km-sort-wrapper label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--km-gray-600);
+}
+
+/* Filter Chips Bar */
+.km-chips-bar {
+  background: var(--km-gray-50);
+  padding: 0.75rem 1rem;
+  border-radius: var(--km-radius-md);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border: 1px solid var(--km-gray-200);
+}
+
+.km-chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.km-chip {
+  background: #ffffff;
+  border: 1px solid var(--km-gray-200);
+  border-radius: var(--radius-sm, 8px);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--km-gray-600);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.km-chip:hover {
+  border-color: var(--km-primary);
+  color: var(--km-primary);
+  background-color: var(--km-primary-light);
+}
+
+.km-chip-remove {
+  color: #9ca3af;
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.km-chips-reset-link {
+  color: var(--km-primary);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.km-chips-reset-link:hover {
+  text-decoration: underline;
+}
+
+/* Specialist Cards Grid */
+.km-specialists-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.75rem;
+}
+
+/* Specialist Card styling */
+.km-specialist-card {
+  background: #ffffff;
+  border: 1px solid var(--km-gray-200);
+  border-radius: var(--km-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--km-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.km-specialist-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--km-shadow-lg);
+}
+
+/* Card Avatar Block */
+
+
+
+
+/* Top badges on image */
+
+/* Bottom badges on image */
+
+/* Card Content Body */
+
+
+.km-spec-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--km-primary-light);
+  color: var(--km-primary-hover);
+  border-radius: var(--radius-sm, 8px);
+  padding: 0.2rem 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+
+
+
+
+/* Stars Rating */
+
+.km-stars {
+  color: var(--km-warning);
+  font-size: 1.1rem;
+}
+
+/* Card Bio text */
+
+/* Card details (meta details box) */
+
+
+
+
+
+/* Card locations text list */
+
+
+/* Card View Button */
+
+/* No results state */
+
+
+/* ----------------------------------------------------
+   3. SPECIALISTS DETAIL PAGE (.km-specialists-detail)
+   ---------------------------------------------------- */
+.km-specialists-detail {
+  font-family: var(--km-font-sans);
+  color: var(--km-gray-700);
+  background-color: #fafbfc;
+  padding: 1.5rem 0;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.km-specialists-detail * {
+  box-sizing: border-box;
+}
+
+/* Back Link */
+
+/* Profile Header Card */
+
+
+
+
+
+
+
+
+
+
+/* Two Column Layout */
+
+/* Sections in main column */
+.km-detail-section {
+  background: #ffffff;
+  border: 1px solid var(--km-gray-200);
+  border-radius: var(--km-radius-lg);
+  padding: 2rem;
+  box-shadow: var(--km-shadow-sm);
+  margin-bottom: 2rem;
+}
+
+.km-detail-section h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--km-gray-900);
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  border-bottom: 2px solid var(--km-gray-100);
+  padding-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.km-detail-section h2 svg {
+  color: var(--km-primary);
+}
+
+/* Education and Experience content blocks */
+.km-detail-info-block {
+  margin-bottom: 1.5rem;
+}
+
+.km-detail-info-block:last-child {
+  margin-bottom: 0;
+}
+
+.km-detail-info-block h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--km-gray-900);
+  margin: 0 0 0.5rem 0;
+}
+
+.km-detail-info-block p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--km-gray-700);
+  white-space: pre-line;
+  margin: 0;
+}
+
+/* Documents Grid */
+
+/* Sidebar Cards */
+
+
+
+/* Practice locations list in detail */
+
+
+
+
+
+
+
+
+
+
+/* Online Only Big Banner */
+
+/* Contacts Card Details */
+
+/* Floating/Sticking CTA box for phone & whatsapp on Mobile */
+
+/* Interactive Star Rating Selector */
+
+.km-star-btn {
+  transition: color 0.15s, transform 0.1s;
+}
+
+.km-star-btn:hover {
+  transform: scale(1.15);
+}
+
+/* Disclaimer text block */
+
+/* Map frame container */
+
+/* Reviews List styles */
+
+
+
+
+
+/* WhatsApp CTA Button styling */
+
+
+/* ----------------------------------------------------
+   4. RESPONSIVE MEDIA QUERIES (Desktop / Mobile)
+   ---------------------------------------------------- */
+
+/* Tablet & Mobile (max 991px) */
+@media (max-width: 991px) {
+  /* Catalog */
+  .km-specialists-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .km-filters-panel {
+    position: static;
+    margin-bottom: 2rem;
+  }
+
+  /* Details */
+}
+
+/* Mobile Devices (max 767px) */
+@media (max-width: 767px) {
+
+
+
+  /* Profile header card layout stack vertical */
+
+
+
+
+
+  .km-detail-section {
+    padding: 1.25rem;
+  }
+
+  /* Floating CTA on Mobile at the bottom so contacts are accessible instantly */
+
+
+
+
+
+
+
+
+  /* Ensure padding-bottom on wrapper so content isn't covered by sticky bottom bar */
+  .km-specialists-detail {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ==========================================================================
+   2. SPECIALISTS PUBLIC CATALOG REFRESH (.km-specialists-catalog)
+   ========================================================================== */
+
+.km-specialists-catalog {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 0 42px;
+  background: transparent;
+  color: var(--km-ink);
+  font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+}
+
+/* ----------------------------------------------------
+   Hero Banner & Contrast Card
+   ---------------------------------------------------- */
+/* ==========================================================================
+   KidsMap Specialists Hero - Unified Design System (matching Catalog Hero)
+   ========================================================================== */
+
+.km-specialists-catalog .km-breadcrumbs {
+  margin-bottom: 14px;
+}
+
+
+
+.km-specialists-catalog .catalog-hero-decoration {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  border-radius: inherit !important;
+  z-index: 1 !important;
+}
+
+/* Ambient gradient orbs */
+.km-specialists-catalog .faq-hero-orb1 {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  right: -40px;
+  top: -120px;
+  background: radial-gradient(circle, rgba(19, 111, 56, 0.12), rgba(19, 111, 56, 0) 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.km-specialists-catalog .faq-hero-orb2 {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  left: 45%;
+  bottom: -130px;
+  background: radial-gradient(circle, rgba(19, 111, 56, 0.08), rgba(19, 111, 56, 0) 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Left Hero Column */
+.km-specialists-catalog .hero-text {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+}
+
+.km-specialists-catalog .faq-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill, 999px);
+  background: #e2f4ea;
+  border: 1px solid #cbe7d8;
+  color: #0d4924;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+  width: fit-content;
+  line-height: 1;
+}
+
+.km-specialists-catalog .faq-hero-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1f8a4c;
+  display: inline-block;
+}
+
+
+
+/* Search Bar (Matching main catalog) */
+.km-specialists-catalog .catalog-hero-search-wrap {
+  position: relative;
+  max-width: 660px;
+  margin-bottom: 12px;
+}
+
+
+
+.km-specialists-catalog .catalog-hero-search__icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  height: auto !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #136F38 !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.km-specialists-catalog .catalog-hero-search__icon::before,
+.km-specialists-catalog .catalog-hero-search__icon::after {
+  display: none !important;
+  content: none !important;
+}
+
+.km-specialists-catalog .catalog-search-clear {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: #e0e9e3 !important;
+  color: #47584d !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  margin-right: 2px !important;
+  flex-shrink: 0 !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+.km-specialists-catalog .catalog-search-clear:hover {
+  background: #cad7ce !important;
+  color: #1f2933 !important;
+}
+
+.km-specialists-catalog .catalog-search-clear[hidden] {
+  display: none !important;
+}
+
+.km-specialists-catalog .hero-search-submit {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  grid-column: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 20px !important;
+  margin: 0 !important;
+  background: #136F38 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: var(--radius-md, 12px) !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 6px rgba(19, 111, 56, 0.28) !important;
+  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease !important;
+}
+
+.km-specialists-catalog .hero-search-submit:hover {
+  background: #0e5229 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(19, 111, 56, 0.35) !important;
+}
+
+.km-specialists-catalog .hero-search-submit:active {
+  transform: translateY(0) scale(0.98) !important;
+}
+
+/* Popular Suggestions (Bubble Pills matching Catalog Hero) */
+
+
+
+
+
+
+
+
+
+
+/* Right Column: 3 Trust & Value Cards (Matching Catalog Hero Stats) */
+
+.km-specialists-catalog .faq-hero-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: transform 0.16s ease;
+}
+
+.km-specialists-catalog .faq-hero-stat + .faq-hero-stat {
+  border-top: 1px solid rgba(203, 231, 216, 0.6);
+}
+
+.km-specialists-catalog .faq-hero-stat:hover {
+  transform: translateX(2px);
+}
+
+.km-specialists-catalog .faq-hero-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md, 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid #d3e5da;
+  box-shadow: 0 2px 6px rgba(31, 138, 76, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.km-specialists-catalog .faq-hero-stat:hover .faq-hero-stat-icon {
+  transform: scale(1.06);
+  box-shadow: 0 4px 12px rgba(31, 138, 76, 0.16);
+}
+
+.km-specialists-catalog .faq-hero-stat-icon--verified {
+  color: #1f8a4c;
+}
+
+.km-specialists-catalog .faq-hero-stat-icon--format {
+  color: #0284c7;
+}
+
+.km-specialists-catalog .faq-hero-stat-icon--direct {
+  color: #f59e0b;
+}
+
+.km-specialists-catalog .faq-hero-stat-val {
+  font-size: 14.5px;
+  font-weight: 750;
+  color: #1f2933;
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+
+.km-specialists-catalog .faq-hero-stat-label {
+  font-size: 12.5px;
+  color: #64776a;
+  line-height: 1.35;
+}
+
+/* Responsive adjustments */
+@media (max-width: 959px) {
+  .km-specialists-catalog .faq-hero-stat {
+    padding: 6px 0;
+    gap: 10px;
+  }
+  .km-specialists-catalog .faq-hero-stat + .faq-hero-stat {
+    border-top: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .km-specialists-catalog .hero-search-submit {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 16px !important;
+    font-size: 13px !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    grid-column: auto !important;
+  }
+}
+
+/* ----------------------------------------------------
+   Mobile Controls Bar
+   ---------------------------------------------------- */
+.km-mobile-bar {
+  display: none;
+}
+
+/* ----------------------------------------------------
+   Layout Grid (Sidebar + Main Content)
+   ---------------------------------------------------- */
+.km-specialists-catalog .km-specialists-layout {
+  display: grid;
+  grid-template-columns: 284px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 0;
+}
+
+/* ----------------------------------------------------
+   Filters Sidebar
+   ---------------------------------------------------- */
+.km-specialists-catalog .km-filters-panel {
+  position: sticky;
+  top: 88px;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  align-self: start;
+  padding: 18px;
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid #dfe8e2;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(18, 32, 26, 0.05);
+}
+
+.km-specialists-catalog .km-filter-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eef3f0;
+}
+
+.km-specialists-catalog .km-filter-title h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #12201a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.km-specialists-catalog .km-filter-title h2 i,
+.km-specialists-catalog .km-filter-title h2 .material-symbols-rounded {
+  color: #136f38;
+  font-size: 20px;
+}
+
+.km-specialists-catalog .km-filter-title-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.km-specialists-catalog .km-filter-head-reset {
+  font-size: 13px;
+  font-weight: 700;
+  color: #136f38;
+  text-decoration: none;
+}
+
+.km-specialists-catalog .km-filter-head-reset:hover {
+  text-decoration: underline;
+}
+
+.km-specialists-catalog .km-filter-group {
+  margin-bottom: 14px;
+}
+
+.km-specialists-catalog .km-filter-group label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #314038;
+  margin-bottom: 6px;
+}
+
+.km-specialists-catalog .km-filter-group label i,
+.km-specialists-catalog .km-filter-group label .material-symbols-rounded {
+  color: #136f38;
+  width: 18px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.km-specialists-catalog .km-filter-select {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #dfe8e2;
+  border-radius: var(--radius-sm, 8px);
+  background: #ffffff;
+  font-size: 13.5px;
+  color: #12201a;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.km-specialists-catalog .km-filter-select:focus {
+  border-color: #136f38;
+  box-shadow: 0 0 0 3px rgba(19, 111, 56, 0.14);
+}
+
+.km-specialists-catalog .km-filter-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #eef3f0;
+}
+
+.km-specialists-catalog .km-btn-apply {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  background: #136f38;
+  color: #ffffff;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.km-specialists-catalog .km-btn-apply:hover {
+  background: #087b43;
+}
+
+.km-specialists-catalog .km-btn-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  background: #f4fbf7;
+  color: #455a50;
+  border: 1px solid #dfe8e2;
+  border-radius: var(--radius-sm, 8px);
+  font-weight: 650;
+  font-size: 13px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.km-specialists-catalog .km-btn-reset:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+/* ----------------------------------------------------
+   Toolbar (Count & Sort)
+   ---------------------------------------------------- */
+.km-specialists-catalog .km-catalog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid #dfe8e2;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(18, 32, 26, 0.04);
+}
+
+.km-specialists-catalog .km-results-count {
+  margin: 0;
+  color: #12201a;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.km-specialists-catalog .km-sort-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.km-specialists-catalog .km-sort-wrapper label {
+  color: #647067;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.km-specialists-catalog .km-sort-select {
+  min-width: 175px;
+  width: auto;
+  min-height: 36px;
+  font-size: 13px;
+  padding: 4px 28px 4px 10px;
+}
+
+/* ----------------------------------------------------
+   Active Filter Chips Bar
+   ---------------------------------------------------- */
+.km-specialists-catalog .km-chips-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: #f0f7f3;
+  border: 1px solid #d3e5da;
+  border-radius: var(--radius-md, 12px);
+}
+
+.km-specialists-catalog .km-chips-container {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.km-specialists-catalog .km-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: #ffffff;
+  border: 1px solid #b8d9c5;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #12201a;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.km-specialists-catalog .km-chip:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.km-specialists-catalog .km-chip-remove {
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 700;
+  color: #647067;
+}
+
+.km-specialists-catalog .km-chip:hover .km-chip-remove {
+  color: #991b1b;
+}
+
+.km-specialists-catalog .km-chips-reset-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 750;
+  color: #d32f2f;
+  text-decoration: none;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm, 8px);
+  transition: background 0.15s ease;
+  white-space: nowrap;
+}
+
+.km-specialists-catalog .km-chips-reset-link:hover {
+  background: #fee2e2;
+}
+
+/* ----------------------------------------------------
+   Specialists Grid & Unified Cards
+   ---------------------------------------------------- */
+.km-specialists-catalog .km-specialists-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.km-specialists-catalog .km-specialist-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: var(--radius-lg, 16px);
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(31, 41, 51, 0.05);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  height: 100%;
+}
+
+.km-specialists-catalog .km-specialist-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(31, 41, 51, 0.1);
+  border-color: #b8d9c5;
+}
+
+/* Photo Wrapper: Strictly 4:3 Aspect Ratio */
+
+
+
+/* Monogram Avatar Placeholder */
+
+/* Corner Format Badge */
+
+
+
+
+/* Floating Price Pill (on photo bottom-left) */
+
+
+
+/* Card Body */
+
+
+
+
+
+/* Card Bio Snippet (2-line clamp with aligned min-height) */
+
+
+/* Metadata Chips Row */
+
+.km-specialists-catalog .card-meta-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3px 9px !important;
+  background: #f0f5f2 !important;
+  color: #334439 !important;
+  border-radius: var(--radius-sm, 8px) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.km-specialists-catalog .card-meta-chip--spec {
+  background: #f3f9f2 !important;
+  color: #0d4924 !important;
+  border: 1px solid #e8f3e5 !important;
+}
+
+.km-specialists-catalog .card-meta-chip--exp {
+  background: #f8faf9 !important;
+  border: 1px solid #e0e9e3 !important;
+  color: #64776a !important;
+}
+
+/* Rating, Experience, Languages Row */
+
+.km-specialists-catalog .card-score {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  font-weight: 700 !important;
+  color: #1f2933 !important;
+  background: #fffbeb !important;
+  padding: 2px 7px !important;
+  border-radius: var(--radius-sm, 8px) !important;
+  border: 1px solid #fef3c7 !important;
+}
+
+.km-specialists-catalog .card-score-star {
+  color: #f59e0b !important;
+  font-size: 14px !important;
+}
+
+.km-specialists-catalog .card-score-star--empty {
+  color: #cad7ce !important;
+}
+
+.km-specialists-catalog .card-review-count {
+  color: #64776a !important;
+  font-size: 12px !important;
+}
+
+
+.km-specialists-catalog .km-lang-pill {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  background: #e8f7ef;
+  color: #087b43;
+  border: 1px solid #c2e5d2;
+}
+
+/* Location Line */
+
+
+
+
+/* CTA Action */
+
+/* ----------------------------------------------------
+   Empty State Card
+   ---------------------------------------------------- */
+
+/* ----------------------------------------------------
+   Responsive Adjustments: 1100px, 768px, 520px, 360px
+   ---------------------------------------------------- */
+@media (max-width: 1100px) {
+  .km-specialists-catalog .km-specialists-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .km-specialists-catalog .km-specialists-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  /* Compact Hero */
+
+  .km-specialists-catalog .km-hero-card {
+    padding: 14px 14px 16px;
+    border-radius: var(--radius-md, 12px);
+    box-shadow: 0 6px 18px rgba(18, 32, 26, 0.08);
+  }
+
+  /* Mobile Bar */
+  .km-specialists-catalog .km-mobile-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .km-specialists-catalog .km-mobile-filter-button {
+    flex: 1;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1.5px solid #d3e5da;
+    border-radius: var(--radius-md, 12px);
+    font-weight: 750;
+    font-size: 13.5px;
+    color: #12201a;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  .km-specialists-catalog .km-mobile-filter-button .material-symbols-rounded {
+    font-size: 20px;
+    width: auto;
+    height: auto;
+    background: transparent;
+    color: #136f38;
+    border-radius: 0;
+  }
+
+  .km-specialists-catalog .km-mobile-filter-button span.km-filter-btn-text {
+    display: inline;
+    width: auto;
+    height: auto;
+    background: transparent;
+    color: #12201a;
+    font-size: 13.5px;
+    border-radius: 0;
+  }
+
+  .km-specialists-catalog .km-badge-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill, 999px);
+    background: #136f38;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 750;
+  }
+
+
+
+  /* Layout switch to single column */
+  .km-specialists-catalog .km-specialists-layout {
+    display: block;
+  }
+
+  /* Drawer Bottom Sheet */
+  .km-specialists-catalog .km-filters-panel {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    margin: 0;
+    border-radius: 20px 20px 0 0;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #ffffff;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+    transform: translateY(105%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 16px 18px 24px;
+  }
+
+  .km-specialists-catalog .km-filters-panel.is-open {
+    transform: translateY(0);
+  }
+
+  .km-specialists-catalog .km-filter-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm, 8px);
+    background: #f0f4f2;
+    border: 0;
+    color: #455a50;
+    cursor: pointer;
+  }
+
+  .km-specialists-catalog .km-filter-title {
+    padding-bottom: 12px;
+  }
+
+  .km-specialists-catalog .km-catalog-toolbar {
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+
+  .km-specialists-catalog .km-results-count {
+    font-size: 14px;
+  }
+
+  .km-specialists-catalog .km-sort-select {
+    min-width: 145px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 580px) {
+  .km-specialists-catalog .km-specialists-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+}
+
+@media (max-width: 360px) {
+
+
+  .km-specialists-catalog .km-spec-label {
+    min-width: 80px;
+    font-size: 11px;
+  }
+
+  .km-specialists-catalog .km-spec-loc {
+    max-width: 130px;
+  }
+}

@@ -14,30 +14,17 @@ html body .place-card:not(#kc-a):not(#kc-b) {
   --pc-pad: 16px;
 }
 
-/* the price moves from the photo to the stub */
-html body .place-card .card-price-pill:not(#kc-a):not(#kc-b) { display: none !important; }
-
 /* ── body: a column whose stub is always last and at the bottom ── */
-html body .place-card .card-body:not(#kc-a):not(#kc-b) {
-  display: flex !important; flex-direction: column !important; gap: 8px !important;
-  padding: 14px var(--pc-pad) 0 !important;
-}
 html body .place-card .card-body > .catalog-card-info:not(#kc-a) { display: flex !important; flex-direction: column !important; gap: 8px !important; flex: 1 1 auto !important; }
-html body .place-card .card-title:not(#kc-a):not(#kc-b) {
-  display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important; overflow: hidden !important;
-  min-height: 2.5em !important; margin: 0 !important; line-height: 1.25 !important;
+html body .place-card .card-title:not(#kc-a):not(#kc-b) { margin: 0 !important;
 }
-html body .place-card .card-title a:not(#kc-a) { color: var(--pc-ink) !important; }
-html body .place-card .card-description:not(#kc-a):not(#kc-b) { min-height: calc(2 * 1.45em) !important; }
-html body .place-card .card-description.is-empty:not(#kc-a):not(#kc-b) { display: block !important; visibility: hidden !important; }
+html body .place-card .card-description.is-empty:not(#kc-a):not(#kc-b) { visibility: hidden !important; }
 html body .place-card .card-rating-row:not(#kc-a):not(#kc-b) { margin: 0 !important; }
 
 /* ── the stub ── */
 html body .place-card .card-action-stack:not(#kc-a):not(#kc-b) {
-  margin: auto calc(-1 * var(--pc-pad)) 0 !important; padding: 12px var(--pc-pad) 14px !important;
   border-top: 2px dashed var(--pc-perf) !important; background: var(--pc-paper) !important;
 }
-html body .place-card .card-bottom-row:not(#kc-a):not(#kc-b) { display: flex !important; align-items: center !important; gap: 8px !important; }
 html body .place-card .card-stub-price:not(#kc-a) {
   flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   color: var(--pc-ink); font: 850 1.08rem/1.2 var(--font-display, inherit); letter-spacing: -.01em;
@@ -45,12 +32,9 @@ html body .place-card .card-stub-price:not(#kc-a) {
 html body .place-card .card-stub-price.is-empty:not(#kc-a) { color: #6b7a71; font-size: .9rem; font-weight: 700; }
 html body .place-card .card-bottom-row > :not(.card-go-btn):not(.card-stub-price):not(#kc-a) { order: 2; }
 html body .place-card .card-go-btn:not(#kc-a):not(#kc-b) {
-  order: 3; flex: 0 0 auto !important; width: 42px !important; height: 42px !important; padding: 0 !important;
-  border-radius: 50% !important; background: var(--pc-green) !important; color: #fff !important;
-  box-shadow: 0 6px 14px -8px rgb(19 111 56 / 80%) !important;
+  order: 3;
 }
-html body .place-card .card-go-btn .card-go-label:not(#kc-a) {
-  position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important;
+html body .place-card .card-go-btn .card-go-label:not(#kc-a) { clip: rect(0 0 0 0) !important; white-space: nowrap !important;
 }
 html body .place-card .card-go-btn .card-go-arrow:not(#kc-a) { display: grid; place-items: center; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
 html body .place-card .card-bottom-row > :not(.card-go-btn):not(.card-stub-price):not(#kc-a) :is(a, button),
@@ -61,9 +45,6 @@ html body .place-card .card-bottom-row > :is(a, button):not(.card-go-btn):not(#k
 
 /* ── motion: the card answers the pointer ── */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html body .place-card:not(#kc-a):not(#kc-b):hover { transform: translateY(-3px) !important; box-shadow: 0 18px 34px -20px rgb(13 73 36 / 45%) !important; }
-  html body .place-card:not(#kc-a):hover .card-media-img { transform: scale(1.04); }
-  html body .place-card .card-media-img:not(#kc-a) { transition: transform .5s cubic-bezier(.2,.8,.2,1) !important; }
   html body .place-card:not(#kc-a):hover .card-go-arrow { transform: translateX(3px); }
 }
 
@@ -117,8 +98,7 @@ html body .place-card .card-bottom-row > :is(a, button):not(.card-go-btn):not(#k
 
 /* the price is text, not one of the round icon buttons of the old row */
 html body .place-card .card-bottom-row > .card-stub-price:not(#kc-a):not(#kc-b):not(#kc-r) {
-  flex: 1 1 auto !important; width: auto !important; height: auto !important; min-width: 0 !important;
-  display: block !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  flex: 1 1 auto !important; width: auto !important; height: auto !important; min-width: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
   background: none !important; box-shadow: none !important; text-align: left !important;
 }
 html body .place-card .card-bottom-row:not(#kc-a):not(#kc-b):not(#kc-r) { justify-content: flex-start !important; }
@@ -126,16 +106,14 @@ html body .place-card .card-bottom-row:not(#kc-a):not(#kc-b):not(#kc-r) { justif
   /* decorative layers of the old card must not become grid cells */
   #top.page-place_list .grid .place-card:not(#kc-a):not(#kc-b):not(#kc-r)::before,
   #top.page-place_list .grid .place-card:not(#kc-a):not(#kc-b):not(#kc-r)::after { display: none !important; }
-  #top.page-place_list .grid .place-card .card-media-blur-bg:not(#kc-a):not(#kc-b) { display: none !important; }
 }
 html body .place-card .card-bottom-row .card-contact-toggle:not(#kc-a):not(#kc-b):not(#kc-r) {
   display: grid !important; place-items: center !important; width: 42px !important; height: 42px !important; padding: 0 !important;
-  border-radius: 50% !important; background: #fff !important; box-shadow: inset 0 0 0 1px #dcd6bf !important; color: var(--pc-green) !important;
+  border-radius: 50% !important; background: #fff !important; color: var(--pc-green) !important;
 }
 /* long prices ("33 ₼-dən · dərs üçün") wrap to a second line instead of being cut */
 html body .place-card .card-bottom-row > .card-stub-price:not(#kc-a):not(#kc-b):not(#kc-r) {
-  white-space: normal !important; display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important;
-  font-size: 1rem !important; line-height: 1.2 !important;
+  white-space: normal !important; display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: var(--card-price-line-clamp, 2) !important;
 }
 html body .place-card .card-go-btn .card-go-arrow:not(#kc-a):not(#kc-b):not(#kc-r) { width: auto !important; height: auto !important; background: none !important; box-shadow: none !important; }
 
@@ -143,15 +121,22 @@ html body .place-card .card-go-btn .card-go-arrow:not(#kc-a):not(#kc-b):not(#kc-
    Everything here is transform/opacity only (compositor), short, and off under
    prefers-reduced-motion. The ripple and the heart pop are started by
    static/js/km_card_fx.js; without it the card still works, just quieter. */
-html body .place-card:not(#kc-a):not(#kc-b) {
-  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s cubic-bezier(.2, .8, .2, 1) !important;
-}
 html body .place-card .card-action-stack:not(#kc-a):not(#kc-b) { transition: border-color .3s ease, background-color .3s ease !important; }
-html body .place-card .like-btn:not(#kc-a):not(#kc-b) { transition: transform .18s cubic-bezier(.2, .8, .2, 1) !important; }
 html body .place-card :is(.card-go-btn, .card-contact-toggle):not(#kc-a):not(#kc-b) {
   position: relative !important; overflow: hidden !important; isolation: isolate;
   transition: transform .18s cubic-bezier(.2, .8, .2, 1), background-color .2s ease, color .2s ease, box-shadow .25s ease !important;
 }
+.card-admission-note {
+  display: block;
+  margin-block-start: 3px;
+  color: var(--muted);
+  font: 600 .8125rem/1.35 var(--font-body);
+  overflow-wrap: anywhere;
+}
+html body .place-card .card-bottom-row > .card-stub-price:has(.card-admission-note):not(#kc-a):not(#kc-b):not(#kc-r) {
+  --card-price-line-clamp: none;
+}
+
 /* keyboard */
 html body .place-card :is(.card-go-btn, .card-contact-toggle, .like-btn, .card-title a):focus-visible { outline: 3px solid #9fd3a8 !important; outline-offset: 3px !important; }
 
@@ -178,19 +163,12 @@ html body .place-card .like-btn.km-pop:not(#kc-a)::after {
 @keyframes km-heart-ring { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html body .place-card:not(#kc-a):not(#kc-b):hover {
-    transform: translateY(-4px) !important;
-    box-shadow: 0 22px 40px -22px rgb(13 73 36 / 50%), 0 2px 6px rgb(13 73 36 / 6%) !important;
-  }
-  html body .place-card:not(#kc-a):hover .card-action-stack { border-top-color: #c3bb98 !important; background-color: #f6f0dc !important; }
   html body .place-card:not(#kc-a):hover .card-go-btn { animation: km-go-breathe 1.6s ease-in-out infinite; }
   /* the arrow leaves on the right and comes back from the left */
   html body .place-card .card-go-btn:not(#kc-a):hover .card-go-arrow { animation: km-go-arrow .5s cubic-bezier(.5, 0, .2, 1) !important; }
-  html body .place-card .card-go-btn:not(#kc-a):not(#kc-b):hover { background: #0f5c2e !important; }
   /* the phone rings once */
   html body .place-card .card-contact-toggle:not(#kc-a):not(#kc-b):not(#kc-r):hover { background: #136f38 !important; color: #fff !important; box-shadow: none !important; }
   html body .place-card .card-contact-toggle:not(#kc-a):hover svg { animation: km-ring .6s ease-in-out; transform-origin: 50% 60%; }
-  html body .place-card .like-btn:not(#kc-a):not(#kc-b):hover { transform: scale(1.1) !important; }
 }
 @keyframes km-go-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgb(19 111 56 / 35%); } 50% { box-shadow: 0 0 0 7px rgb(19 111 56 / 0%); } }
 @keyframes km-go-arrow { 0% { transform: none; } 45% { transform: translateX(16px); opacity: 0; } 46% { transform: translateX(-16px); opacity: 0; } 100% { transform: none; opacity: 1; } }

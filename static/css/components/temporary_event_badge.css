@@ -1,0 +1,155 @@
+/* Countdown badges in event listings and place details. */
+
+.temporary-event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(19, 111, 56, 0.18);
+  border-radius: var(--radius-lg, 16px);
+  background: linear-gradient(180deg, rgba(226, 247, 235, 0.96), rgba(245, 252, 248, 0.96));
+  color: var(--brand-spruce);
+  box-shadow: 0 8px 18px rgba(13, 73, 36, 0.08);
+}
+
+.temporary-event-badge__icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill, 999px);
+  background: #dff7ea;
+  color: var(--brand-turf);
+}
+
+.temporary-event-badge__icon::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("../../img/icon/coolicons.iconjar/icons/hourglass.svg") center / contain no-repeat;
+  mask: url("../../img/icon/coolicons.iconjar/icons/hourglass.svg") center / contain no-repeat;
+  transition: transform 0.3s ease;
+}
+
+.temporary-event-badge__icon svg {
+  display: none !important;
+}
+.temporary-event-badge[data-temporary-state="upcoming"] .temporary-event-badge__icon::before {
+  -webkit-mask-image: url("../../img/icon/coolicons.iconjar/icons/hourglass.svg");
+  mask-image: url("../../img/icon/coolicons.iconjar/icons/hourglass.svg");
+  animation: hourglassFlip 3.5s infinite cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.temporary-event-badge[data-temporary-state="running"] .temporary-event-badge__icon::before,
+.temporary-event-badge[data-temporary-state="ended"] .temporary-event-badge__icon::before {
+  -webkit-mask-image: url("../../img/icon/coolicons.iconjar/icons/hourglass.svg");
+  mask-image: url("../../img/icon/coolicons.iconjar/icons/hourglass.svg");
+  animation: none;
+}
+
+
+.temporary-event-badge__content {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.temporary-event-badge__title,
+.temporary-event-badge__timer {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.temporary-event-badge__title {
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+
+.temporary-event-badge__timer {
+  color: #527066;
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.temporary-event-badge[data-temporary-state="upcoming"] {
+  background: linear-gradient(180deg, #fff7ed, #fffcf9);
+  border-color: rgba(234, 88, 12, 0.2);
+  color: #9a3412;
+  box-shadow: 0 10px 22px rgba(234, 88, 12, 0.12);
+}
+
+.temporary-event-badge[data-temporary-state="upcoming"] .temporary-event-badge__icon {
+  background: #ffedd5;
+  color: #ea580c;
+  animation: iconPulseSoft 2s infinite ease-in-out;
+}
+
+.temporary-event-badge[data-temporary-state="running"] {
+  background: linear-gradient(180deg, #f3f9f2, #f8faf9);
+  border-color: rgba(22, 163, 74, 0.28);
+  color: #166534;
+  box-shadow: 0 10px 22px rgba(22, 163, 74, 0.14);
+}
+
+.temporary-event-badge[data-temporary-state="running"] .temporary-event-badge__icon {
+  background: #e8f3e5;
+  color: #1f8a4c;
+  animation: iconPulseSoft 1.5s infinite ease-in-out;
+}
+
+.temporary-event-badge[data-temporary-state="ended"] {
+  background: rgba(235, 241, 238, 0.92);
+  border-color: rgba(82, 112, 102, 0.18);
+  color: #61746d;
+  box-shadow: none;
+}
+
+.temporary-event-badge--compact {
+  width: 100%;
+  padding: 7px 9px;
+}
+
+.temporary-event-badge--detail {
+  width: 100%;
+  margin: 2px 0 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-xl, 24px);
+}
+
+.temporary-event-badge--detail .temporary-event-badge__icon {
+  width: 36px;
+  height: 36px;
+}
+@keyframes hourglassFlip {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  30% {
+    transform: rotate(0deg);
+  }
+
+  45% {
+    transform: rotate(180deg);
+  }
+
+  80% {
+    transform: rotate(180deg);
+  }
+
+  95% {
+    transform: rotate(360deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}

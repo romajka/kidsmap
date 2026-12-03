@@ -1,4 +1,4 @@
-{% load tz event_editorial %}{% comment %}Phone agenda for date chips: sticky day headers, time-first rows.{% endcomment %}
+{% load catalog_i18n i18n tz event_editorial %}{% comment %}Phone agenda for date chips: sticky day headers, time-first rows.{% endcomment %}
 <div class="km-ev-days" data-km-ev-days>
   {% for day in event_days %}
     <section class="km-ev-day" aria-labelledby="ev-day-{{ forloop.counter }}">
@@ -7,14 +7,14 @@
         {% for group in day.groups %}{% with event=group.event %}{% event_card_facts event as facts %}{% event_poster event as poster %}{% timezone 'Asia/Baku' %}
           <li class="km-ev-agenda" data-phase="{{ facts.phase }}">
             <div class="km-ev-agenda__time">
-              {% if facts.long %}<small>{% if language == 'az' %}son gün{% elif language == 'en' %}until{% else %}до{% endif %}</small><b class="is-date">{% day_month event.end_datetime language %}</b>
-              {% elif facts.phase == 'running' and event.start_datetime.date != day.day %}<small>{% if language == 'az' %}İndi{% elif language == 'en' %}Now{% else %}Сейчас{% endif %}</small><b>{{ event.end_datetime|date:'H:i' }}</b>
+              {% if facts.long %}<small>{% language language|supported_language:"ru" %}{% translate "до" context "Event day calendar" %}{% endlanguage %}</small><b class="is-date">{% day_month event.end_datetime language %}</b>
+              {% elif facts.phase == 'running' and event.start_datetime.date != day.day %}<small>{% language language|supported_language:"ru" %}{% translate "Сейчас" context "Event day calendar" %}{% endlanguage %}</small><b>{{ event.end_datetime|date:'H:i' }}</b>
               {% else %}<b>{{ event.start_datetime|date:'H:i' }}</b>{% endif %}
             </div>
             <div class="km-ev-agenda__main">
               <a class="km-ev-agenda__title" href="{{ event.get_absolute_url }}">{{ event.name_i18n }}</a>
-              <p class="km-ev-agenda__meta">{% if event.age_display and not group.variations.age %}{{ event.age_display }} {% if language == 'az' %}yaş{% elif language == 'en' %}y.o.{% else %}лет{% endif %}{% endif %}{% if event.age_display and not group.variations.age %}{% if event.event_format == 'online' or event.public_venue.address %} · {% endif %}{% endif %}{% if event.event_format == 'online' %}{% if language == 'az' %}Onlayn{% elif language == 'en' %}Online{% else %}Онлайн{% endif %}{% else %}{{ event.public_venue.address }}{% endif %}</p>
-              {% if event.is_free %}<span class="km-ev-agenda__price is-free">{% if language == 'az' %}Pulsuz{% elif language == 'en' %}Free{% else %}Бесплатно{% endif %}</span>{% elif event.price_display %}<span class="km-ev-agenda__price">{{ event.price_display }}</span>{% endif %}
+              <p class="km-ev-agenda__meta">{% if event.age_public_label and not group.variations.age %}{{ event.age_public_label }}{% if language != "ru" %} {% language language|supported_language:"ru" %}{% translate "лет" context "Event day calendar" %}{% endlanguage %}{% endif %}{% endif %}{% if event.age_public_label and not group.variations.age %}{% if event.event_format == 'online' or event.public_venue.address %} · {% endif %}{% endif %}{% if event.event_format == 'online' %}{% language language|supported_language:"ru" %}{% translate "Онлайн" context "Event day calendar" %}{% endlanguage %}{% else %}{{ event.public_venue.address }}{% endif %}</p>
+              {% if event.is_free %}<span class="km-ev-agenda__price is-free">{% language language|supported_language:"ru" %}{% translate "Бесплатно" context "Event day calendar" %}{% endlanguage %}</span>{% elif event.price_display %}<span class="km-ev-agenda__price">{{ event.price_display }}</span>{% endif %}
               {% if group.multi %}{% include 'catalog/includes/event_group_times.html' %}{% endif %}
             </div>
             <span class="km-ev-agenda__thumb" aria-hidden="true">{% if poster %}{% include 'catalog/includes/event_poster_media.html' with alt='' whole=True sizes='57px' %}{% else %}<span class="material-symbols-rounded">confirmation_number</span>{% endif %}</span>

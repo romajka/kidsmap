@@ -1,223 +1,8 @@
-/* Mappy Mascot Character · Animated, friendly, interactive cartoon companion */
-.mappy-helper {
-  margin-top: 18px;
-  margin-bottom: 24px;
-  min-width: 0;
-}
-.mappy-content {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  position: relative;
-  min-width: 0;
-  cursor: pointer;
-}
-.mappy-content[hidden],
-.mappy-restore[hidden] {
-  display: none !important;
-}
-
-/* Portrait */
-.mappy-portrait {
-  position: relative;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  flex: 0 0 144px;
-  height: 160px;
-  overflow: visible;
-  isolation: isolate;
-}
-.mappy-portrait::after {
-  content: "";
-  position: absolute;
-  bottom: 2px;
-  left: 14px;
-  width: 116px;
-  height: 12px;
-  background: radial-gradient(ellipse at center, rgba(16, 68, 38, 0.22) 0%, rgba(16, 68, 38, 0.06) 55%, transparent 75%);
-  border-radius: 50%;
-  z-index: 1;
-  pointer-events: none;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
-}
-.mappy-portrait img {
-  display: block;
-  position: relative;
-  z-index: 2;
-  width: 144px;
-  height: 160px;
-  max-width: none;
-  left: 0;
-  top: 0;
-  object-fit: contain;
-  object-position: bottom;
-  transform-origin: 50% 90%;
-  animation: mappy-breathe 3.8s ease-in-out infinite;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  filter: drop-shadow(0 4px 10px rgba(19, 111, 56, 0.08));
-}
-
-/* Speech Bubble (Cartoonish, cute, friendly) */
-.mappy-bubble {
-  position: relative;
-  flex: 1;
-  max-width: 360px;
-  min-width: 0;
-  margin-bottom: 14px;
-  padding: 14px 18px;
-  border: 1.5px solid #cae8d1;
-  border-radius: var(--radius-xl, 24px);
-  background: #f0f8f2;
-  color: #143c2d;
-  box-shadow: 0 6px 20px rgba(19, 111, 56, 0.07);
-  cursor: pointer;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
-  user-select: none;
-}
-.mappy-bubble::before {
-  content: "";
-  position: absolute;
-  left: -8px;
-  top: calc(50% - 7px);
-  width: 13px;
-  height: 13px;
-  background: #f0f8f2;
-  border-left: 1.5px solid #cae8d1;
-  border-bottom: 1.5px solid #cae8d1;
-  transform: rotate(45deg);
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-
-body.page-home .home-hero .mappy-helper .mappy-bubble p {
-  order: 0;
-  margin: 0;
-  max-width: none;
-  font-size: 14.5px;
-  line-height: 1.48;
-  font-weight: 600;
-  color: #143c2d;
-  overflow-wrap: normal;
-  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  transform: translateY(0);
-  opacity: 1;
-}
-.mappy-bubble p.is-switching {
-  opacity: 0;
-  transform: translateY(4px);
-}
-
-/* Close button permanently hidden as requested ("чтобы нельзя было закрыть") */
-.mappy-dismiss {
-  display: none !important;
-}
-
-/* Restore button */
-.mappy-restore {
-  border: 1px solid #cfdfd1;
-  background: #eef6ec;
-  color: #136f38;
-  border-radius: var(--radius-xl, 24px);
-  padding: 8px 14px;
-  min-height: 44px;
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-.mappy-dismiss:focus-visible,
-.mappy-restore:focus-visible,
+/* Catalog empty states and the owner submission confirmation. */
 .mappy-success-link:focus-visible {
   outline: 3px solid #136f38;
   outline-offset: 3px;
 }
-
-/* Hover effects */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .mappy-content:hover .mappy-portrait img {
-    animation: mappy-happy-bounce 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 1 both !important;
-  }
-  .mappy-content:hover .mappy-portrait::after {
-    transform: scale(0.85);
-    opacity: 0.6;
-  }
-  .mappy-content:hover .mappy-bubble {
-    border-color: #9fe0b3;
-    box-shadow: 0 8px 24px rgba(19, 111, 56, 0.12);
-    transform: translateY(-2px) scale(1.015);
-    background: #e3f5e7;
-  }
-  .mappy-content:hover .mappy-bubble::before {
-    border-left-color: #9fe0b3;
-    border-bottom-color: #9fe0b3;
-    background: #e3f5e7;
-  }
-}
-
-/* Reaction on tip change */
-.mappy-content.mappy-react .mappy-portrait img {
-  animation: mappy-squash-nod 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) 1 !important;
-}
-.mappy-content.mappy-react .mappy-portrait::after {
-  animation: mappy-shadow-react 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
-}
-.mappy-content.mappy-react .mappy-bubble {
-  animation: mappy-bubble-pulse 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
-}
-
-/* Entrance */
-.mappy-enter .mappy-portrait img {
-  animation: mappy-arrive 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) both;
-}
-.mappy-enter .mappy-bubble {
-  animation: mappy-speak 0.4s 0.17s ease-out both;
-}
-
-/* Keyframe animations */
-@keyframes mappy-breathe {
-  0%, 100% {
-    transform: translateY(0) scale(1, 1);
-  }
-  50% {
-    transform: translateY(-5px) scale(1.018, 1.012);
-  }
-}
-@keyframes mappy-happy-bounce {
-  0% { transform: translateY(0) scale(1, 1); }
-  30% { transform: translateY(-10px) scale(0.97, 1.05); }
-  60% { transform: translateY(2px) scale(1.03, 0.97); }
-  80% { transform: translateY(-3px) scale(0.99, 1.01); }
-  100% { transform: translateY(0) scale(1, 1); }
-}
-@keyframes mappy-squash-nod {
-  0% { transform: scale(1, 1); }
-  25% { transform: translateY(4px) scale(1.05, 0.94); }
-  55% { transform: translateY(-6px) scale(0.97, 1.04); }
-  80% { transform: translateY(1px) scale(1.01, 0.99); }
-  100% { transform: scale(1, 1); }
-}
-@keyframes mappy-shadow-react {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  25% { transform: scale(1.08); opacity: 1; }
-  55% { transform: scale(0.88); opacity: 0.65; }
-}
-@keyframes mappy-bubble-pulse {
-  0% { transform: scale(0.97); }
-  50% { transform: scale(1.025); }
-  100% { transform: scale(1); }
-}
-@keyframes mappy-arrive {
-  0% { opacity: 0; transform: translateY(20px) scale(0.92); }
-  65% { opacity: 1; transform: translateY(-3px) scale(1.02); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes mappy-speak {
-  from { opacity: 0; transform: translateX(-7px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* Catalog & Submission Scenes */
 .mappy-scene {
   position: relative;
   display: grid;
@@ -247,6 +32,7 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
   background: #e2ebd8;
   transform: rotate(-16deg);
 }
+/* Catalog empty state */
 :is(.page-place_list, .page-place_new) .catalog-empty-state.mappy-empty-state {
   display: grid !important;
   grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
@@ -285,6 +71,7 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
   justify-content: flex-start !important;
 }
 
+/* Confirmation of submission for moderation */
 .flash-message.mappy-submission {
   position: relative;
   display: grid;
@@ -359,91 +146,7 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
   font-size: 24px;
   color: #47715a;
 }
-
-/* Mobile */
 @media (max-width: 767px) {
-  body.page-home .home-hero-grid {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-  body.page-home .home-hero-grid > .home-hero-copy,
-  body.page-home .home-hero-grid > .home-hero-visual {
-    display: contents;
-  }
-  body.page-home .home-hero-grid > .home-hero-visual::before,
-  body.page-home .home-hero-grid > .home-hero-visual::after {
-    content: none;
-    display: none;
-  }
-  body.page-home .home-hero-grid .home-hero-copy > .home-redesign-eyebrow {
-    order: 0;
-    align-self: flex-start;
-    margin: 0;
-  }
-  body.page-home .home-hero-grid .home-hero-copy > h1 {
-    order: 1;
-    margin: 0;
-  }
-  body.page-home .home-hero .home-hero-grid .home-hero-copy > p:not(.home-hero-eyebrow) {
-    order: 2;
-    margin: 0 0 4px;
-  }
-  body.page-home .home-hero-grid .home-hero-visual > .home-hero-slider,
-  body.page-home .home-hero-grid .home-hero-visual > .home-hero-slide-grid {
-    order: 3;
-    width: 100%;
-    margin: 0;
-    max-width: none;
-  }
-  body.page-home .home-hero-grid .home-hero-copy > .mappy-helper {
-    order: 4;
-    margin-top: 4px;
-    margin-bottom: 8px;
-  }
-  body.page-home .home-hero-grid .home-hero-copy > .home-redesign-actions {
-    order: 5;
-    margin: 0;
-    gap: 8px;
-  }
-  body.page-home .home-hero-grid > .home-hero-search-area {
-    order: 6;
-    margin-top: 8px;
-  }
-  body.page-home .home-hero-grid .home-hero-visual > .home-hero-stats {
-    order: 7;
-    margin-top: 0;
-  }
-  .mappy-content {
-    gap: 10px;
-    align-items: center;
-  }
-  .mappy-portrait {
-    flex-basis: 52px;
-    width: 52px;
-    height: 58px;
-  }
-  .mappy-portrait::after {
-    display: none;
-  }
-  .mappy-portrait img {
-    width: 52px;
-    height: 58px;
-    object-fit: contain;
-    left: 0;
-    top: 0;
-  }
-  .mappy-bubble {
-    max-width: none;
-    margin-bottom: 0;
-    padding: 7px 12px;
-    border-radius: var(--radius-lg, 16px);
-  }
-  body.page-home .home-hero .mappy-helper .mappy-bubble p {
-    font-size: 12px;
-    line-height: 1.35;
-  }
   :is(.page-place_list, .page-place_new) .catalog-empty-state.mappy-empty-state {
     grid-template-columns: 1fr;
     gap: 18px;
@@ -497,39 +200,6 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
   }
 }
 
-@media (max-width: 359px) {
-  .mappy-portrait {
-    flex-basis: 92px;
-    height: 102px;
-  }
-  .mappy-portrait::after {
-    left: 8px;
-    width: 76px;
-    height: 8px;
-  }
-  .mappy-portrait img {
-    width: 92px;
-    height: 102px;
-    left: 0;
-    top: 0;
-  }
-  .mappy-bubble {
-    padding: 10px 12px;
-  }
-  .mappy-bubble p {
-    font-size: 12.5px;
-    overflow-wrap: anywhere;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mappy-helper *,
-  .mappy-helper *::before {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
 @media (min-width: 768px) and (max-width: 1100px) {
   :is(.page-place_list, .page-place_new) .catalog-empty-state.mappy-empty-state {
     grid-template-columns: 1fr;
@@ -553,150 +223,10 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
     justify-content: center !important;
   }
 }
-
-/* Mappy 3D: the live bear replaces the picture once it is ready (static/js/mappy3d_boot.js) */
 [data-mappy3d] { position: relative; }
 [data-mappy3d][data-mappy3d-state="ready"] { animation: none; outline-offset: 6px; cursor: pointer; }
 [data-mappy3d]:focus-visible { outline: 3px solid var(--brand-turf, #136f38); border-radius: 16px; }
-.mappy-portrait[data-mappy3d-state="ready"]::after,
 .mappy-scene[data-mappy3d-state="ready"]::after { display: none; }
-
-/* words of what the 3D bear says appear one by one, like in his speech cloud */
-.mappy-bubble .mappy-say__w { display: inline-block; white-space: pre; opacity: 0; translate: 0 6px; scale: .88; animation: mappy-say-word .42s cubic-bezier(.2, 1.2, .35, 1) forwards; animation-delay: calc(var(--i) * 55ms + 90ms); }
-@keyframes mappy-say-word { to { opacity: 1; translate: 0 0; scale: 1; } }
-@media (prefers-reduced-motion: reduce) { .mappy-bubble .mappy-say__w { animation: none; opacity: 1; translate: none; scale: none; } }
-
-/* Home companion: a stable stage and a soft thought cloud above his shoulder. */
-.page-home .mappy-helper { margin: 20px 0 14px; }
-.page-home .mappy-content {
-  display: grid;
-  grid-template-columns: clamp(180px, 16vw, 220px) minmax(0, 1fr);
-  gap: 0;
-  align-items: start;
-  min-height: 254px;
-  cursor: default;
-}
-.page-home .mappy-portrait {
-  width: 100%; height: 232px; margin-top: 22px;
-  flex: none; z-index: 1;
-}
-.page-home .mappy-portrait::after { display: none; }
-
-.mappy-tap-hint {
-  --mappy-tap-cycle: calc(3 * var(--dur-slow, 420ms));
-  --mappy-tap-x: 5%;
-  --mappy-tap-y: 8.5%;
-  --mappy-tap-press: -2px;
-  position: absolute;
-  z-index: 5;
-  inset-inline-end: -4px;
-  inset-block-end: -10px;
-  inline-size: clamp(44px, 5vw, 52px);
-  aspect-ratio: 1;
-  isolation: isolate;
-}
-
-.mappy-tap-hint .mappy-tap-hand {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: url("../../img/mappy/mappy-tap-hand.webp") center / contain no-repeat;
-  filter: drop-shadow(0 2px 2px rgb(13 73 36 / 22%));
-  transform-origin: var(--mappy-tap-x) var(--mappy-tap-y);
-}
-
-.mappy-tap-hint::before,
-.mappy-tap-hint::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: calc(var(--mappy-tap-x) + var(--mappy-tap-press));
-  inset-block-start: calc(var(--mappy-tap-y) + var(--mappy-tap-press));
-  inline-size: 61%;
-  aspect-ratio: 1;
-  border: 1.5px solid var(--brand-turf, #136f38);
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 75%);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(.25);
-  pointer-events: none;
-}
-
-.mappy-tap-hint[hidden],
-[data-mappy-activated] .mappy-tap-hint,
-[data-mappy-state="sleeping"] .mappy-tap-hint {
-  display: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .mappy-tap-hint .mappy-tap-hand {
-    animation: mappy-tap-press var(--mappy-tap-cycle) var(--ease-out-quint, ease-out) 2;
-  }
-
-  .mappy-tap-hint::before,
-  .mappy-tap-hint::after {
-    animation: mappy-tap-ripple var(--mappy-tap-cycle) var(--ease-out-quint, ease-out) 2;
-  }
-
-  .mappy-tap-hint::before { animation-delay: var(--dur-fast, 160ms); }
-  .mappy-tap-hint::after { animation-delay: var(--dur-base, 260ms); }
-
-  .page-home .mappy-portrait:not([data-mappy-activated]):not(:active) [data-mappy-fallback] {
-    animation: mappy-gentle-idle calc(4 * var(--dur-slow, 420ms)) ease-in-out 2 !important;
-  }
-
-  .page-home .mappy-portrait:active [data-mappy-fallback] {
-    transform: scale(.97);
-  }
-}
-
-@keyframes mappy-tap-press {
-  0%, 38%, 100% { transform: none; }
-  16% { transform: translate(var(--mappy-tap-press), var(--mappy-tap-press)) scale(.95); }
-}
-
-@keyframes mappy-tap-ripple {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(.25); }
-  10% { opacity: .8; }
-  59%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
-}
-
-@keyframes mappy-gentle-idle {
-  45% { transform: translateY(-4px) rotate(-1.5deg); }
-}
-.page-home .mappy-portrait img {
-  width: 100%; height: 100%; object-fit: contain;
-  animation: none !important; transform: none; filter: none;
-}
-.page-home .mappy-cloud {
-  position: relative;
-  z-index: 2;
-  min-width: 0;
-  translate: 0 -12px;
-}
-.page-home .mappy-bubble,
-.page-home .mappy-content:hover .mappy-bubble {
-  display: grid;
-  place-items: center;
-  width: fit-content;
-  max-width: min(100%, 14rem);
-  min-width: min(5rem, 100%);
-  min-height: 44px;
-  margin: 0;
-  padding: 17px 22px 17px 30px;
-  border: 0;
-  border-radius: 30px;
-  background: transparent;
-  box-shadow: none;
-  color: var(--brand-spruce, #173e2d);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.45;
-  text-align: center;
-  overflow-wrap: anywhere;
-  transform: none;
-  transform-origin: left 83%;
-}
 .mappy-cloud-art {
   position: absolute; inset: 0; width: 100%; height: 100%;
   overflow: visible; pointer-events: none;
@@ -707,89 +237,7 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
   vector-effect: non-scaling-stroke;
   transition: fill .2s ease, stroke .2s ease;
 }
-.page-home .mappy-bubble::before,
-.page-home .mappy-content:hover .mappy-bubble::before {
-  content: none;
-}
-.mappy-bubble-art {
-  position: absolute;
-  inset: 0 0 0 -14px;
-  width: calc(100% + 14px);
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  filter: drop-shadow(0 4px 8px rgb(31 91 63 / 9%));
-}
-.mappy-bubble-art path {
-  fill: var(--mappy-speech-fill, rgb(255 255 251 / 84%));
-  stroke: var(--mappy-speech-stroke, rgb(81 135 106 / 51%));
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .page-home .mappy-enter .mappy-bubble {
-    animation: mappy-speech-appear var(--dur-slow, 420ms) var(--ease-out-quint, ease-out) var(--dur-fast, 160ms) both;
-  }
-  .page-home .mappy-content.mappy-react .mappy-bubble {
-    animation: mappy-speech-reply var(--dur-slow, 420ms) var(--ease-out-quint, ease-out);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-home .mappy-content.mappy-react .mappy-bubble { animation: none; }
-}
-
-@keyframes mappy-speech-appear {
-  from { opacity: 0; transform: translate(-3px, 5px) scale(.9) rotate(-3deg); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes mappy-speech-reply {
-  from, to { transform: none; }
-  42% { transform: translateY(-2px) scale(1.025) rotate(-1deg); }
-}
-
-.page-home .mappy-bubble:focus-visible { outline: 3px solid #136f38; outline-offset: 5px; }
-.page-home .mappy-bubble [data-mappy-text] {
-  position: relative; z-index: 1; display: block;
-  min-width: 0; max-width: 100%;
-  text-wrap: balance;
-  transition: opacity .22s ease, transform .22s ease;
-}
-.page-home .mappy-bubble .mappy-say__w {
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.page-home .mappy-bubble [data-mappy-text].is-switching { opacity: 0; transform: translateY(4px); }
-.mappy-live {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-}
-/* Sleep is a persistent state: the model breathes, the letters mark each snore. */
-.mappy-sleep-sign {
-  display: none; position: absolute; z-index: 4;
-  top: -12px; left: 53%; width: 64px; height: 66px;
-  color: #41705c; pointer-events: none;
-  font: 800 23px/1 system-ui, sans-serif;
-}
-[data-mappy-state="sleeping"] .mappy-sleep-sign { display: block; }
-.mappy-sleep-sign span {
-  position: absolute; left: 0; bottom: 0; opacity: 0;
-  animation: mappy-snore 3s ease-in-out infinite;
-}
-.mappy-sleep-sign span:nth-child(2) { animation-delay: 1s; font-size: 27px; }
-.mappy-sleep-sign span:nth-child(3) { animation-delay: 2s; font-size: 31px; }
-@keyframes mappy-snore {
-  0% { opacity: 0; transform: translate(0, 0) rotate(-12deg) scale(.65); }
-  20% { opacity: .9; }
-  75% { opacity: .7; }
-  100% { opacity: 0; transform: translate(24px, -40px) rotate(8deg) scale(1.1); }
-}
-.page-home [data-mappy-state="sleeping"] .mappy-bubble {
-  --mappy-speech-fill: rgb(242 247 255 / 86%);
-  --mappy-speech-stroke: rgb(108 136 175 / 55%);
-}
-/* Contextual companions stay inside their message, clear of the next action. */
+/* Contextual illustration and speech cloud */
 .mappy-context { position: relative; min-width: 0; padding-top: 22px; }
 .mappy-context-cloud {
   position: relative; z-index: 3;
@@ -804,15 +252,8 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
   width: 7px; height: 7px; border: 1px solid #d9e9dc;
   border-radius: 50%; background: #fffef9;
 }
-:is(.page-place_list, .page-place_new) .catalog-empty-state.mappy-empty-state .mappy-context .mappy-scene,
-.mappy-submission .mappy-context .mappy-scene { width: 180px; height: 196px; margin: auto; }
-:is(.page-place_list, .page-place_new) .catalog-empty-state.mappy-empty-state .mappy-context img,
-.mappy-submission .mappy-context img { width: 100%; height: 100%; }
-@media (prefers-reduced-motion: reduce) {
-  .mappy-sleep-sign span { animation: none; opacity: 1; }
-  .mappy-sleep-sign span:nth-child(2) { left: 17px; bottom: 17px; }
-  .mappy-sleep-sign span:nth-child(3) { left: 37px; bottom: 37px; }
-}
+:is(.page-place_list, .page-place_new) .catalog-empty-state.mappy-empty-state .mappy-context .mappy-scene, .mappy-submission .mappy-context .mappy-scene { width: 180px; height: 196px; margin: auto; }
+:is(.page-place_list, .page-place_new) .catalog-empty-state.mappy-empty-state .mappy-context img, .mappy-submission .mappy-context img { width: 100%; height: 100%; }
 @media (max-width: 767px) {
   .mappy-context {
     display: grid; grid-template-columns: 112px minmax(0, 1fr);
@@ -823,47 +264,7 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
     margin: 0; padding: 22px 17px;
   }
   .mappy-context-cloud::after { left: 12%; }
-  :is(.page-place_list, .page-place_new) .catalog-empty-state.mappy-empty-state .mappy-context .mappy-scene,
-  .mappy-submission .mappy-context .mappy-scene {
+  :is(.page-place_list, .page-place_new) .catalog-empty-state.mappy-empty-state .mappy-context .mappy-scene, .mappy-submission .mappy-context .mappy-scene {
     grid-column: 1; grid-row: 1; width: 112px; height: 124px; margin: 24px 0 0;
-  }
-  .page-home .mappy-content {
-    grid-template-columns: clamp(124px, 40vw, 164px) minmax(0, 1fr);
-    min-height: 210px;
-  }
-  .page-home .mappy-portrait { height: 184px; margin-top: 26px; }
-}
-
-@media (max-width: 767px) {
-  body.page-home .home-hero-grid .home-hero-copy > .home-hero-search-area {
-    order: 3; margin: 4px 0 4px;
-  }
-  body.page-home .home-hero-grid .home-hero-visual > .home-hero-slider,
-  body.page-home .home-hero-grid .home-hero-visual > .home-hero-slide-grid { order: 4; }
-  body.page-home .home-hero-grid .home-hero-copy > .mappy-helper { order: 5; }
-  body.page-home .home-hero-grid .home-hero-copy > .home-redesign-actions { order: 6; }
-}
-
-/* Mobile introduction: search and a compact companion, then useful content. */
-@media (max-width: 767px) {
-  body.page-home .home-hero-grid > .home-hero-visual { display: none; }
-  body.page-home .home-hero-grid { gap: 10px; }
-  body.page-home .home-hero-grid .home-hero-copy > .mappy-helper {
-    margin: 0;
-  }
-  .page-home .home-hero .mappy-content {
-    grid-template-columns: clamp(90px, 28vw, 124px) minmax(0, 1fr);
-    gap: 8px;
-    align-items: center;
-    min-height: 0;
-    max-width: 430px;
-    margin-inline: auto;
-  }
-  .page-home .home-hero .mappy-portrait { height: clamp(112px, 32vw, 148px); margin-top: 0; }
-  .page-home .home-hero .mappy-bubble,
-  .page-home .home-hero .mappy-content:hover .mappy-bubble {
-    padding: 16px 18px 16px 29px;
-    font-size: 13px;
-    line-height: 1.4;
   }
 }

@@ -2,7 +2,7 @@
 from urllib.parse import urlencode
 
 from django.urls import reverse
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override, pgettext
 
 from catalog.models import ServerDraft
 
@@ -59,11 +59,13 @@ def place_working_draft_card(draft, *, language=None, include_readiness=False, r
     title = next((draft.fields.get(key) for key in (
         'name_'+language, 'name_az', 'name_ru', 'name_en',
     ) if draft.fields.get(key)), None)
-    fallback = {'az': 'Yeni məkan', 'ru': 'Новое место', 'en': 'New place'}
+    if not title:
+        with override(language if language in ('az', 'ru', 'en') else 'az'):
+            title = pgettext("Owner working draft", "Новое место")
     url = reverse('owner_place_edit', args=[draft.target_id]) if draft.target_id else reverse('owner_place_create')
     card = {
         'id': str(draft.pk), 'version': draft.version,
-        'title': title or fallback.get(language, fallback['az']),
+        'title': title,
         'saved_at': draft.saved_at,
         'delete_url': reverse('server_draft_detail', args=[draft.pk]),
         'url': url+'?'+urlencode({'type': 'permanent', 'draft_id': str(draft.pk), 'draft_session': str(draft.pk)}),

@@ -1,3 +1,173 @@
+/* Afisha filters, calendar and grouped lists */
+.events-chip-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--km-radius-pill);
+  background: var(--ev-mint);
+  color: var(--ev-deep);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.events-chip--active .events-chip-count { background: rgba(255, 255, 255, 0.24); color: var(--km-color-surface); }
+.events-results-count { font-weight: 800; color: var(--ev-deep); }
+.events-chip--past .events-chip-icon { color: #6b5b95; }
+.events-chip--past.events-chip--active { background: linear-gradient(135deg, #6b5b95, #4c3f78); box-shadow: 0 4px 14px rgba(76, 63, 120, 0.3); }
+.events-chip--past.events-chip--active .events-chip-icon { color: var(--km-color-surface); }
+.km-ev-grid--history .km-ev-card { opacity: 1; }
+.km-ev-grid--history .km-ev-card__media img { filter: saturate(0.55); }
+.km-ev-grid--history .km-ev-card:hover .km-ev-card__media img { filter: none; }
+.km-ev-grid--history .km-ev-card__stamp-top { background: #6b5b95; }
+.km-ev-grid--history .km-ev-card__when { color: #5c5475; }
+.events-filters__active {
+  padding: 2px 7px;
+  border-radius: var(--km-radius-pill);
+  background: var(--ev-mint);
+  color: var(--ev-deep);
+  font-size: .75rem;
+}
+.events-filters__toggle .events-filters__chevron { font-size: 1.1rem; }
+.events-filters[open] > summary .events-filters__chevron { transform: rotate(180deg); }
+#events-feed, #events-feed .km-ev-card { scroll-margin-block-start: 6rem; }
+.events-filters > summary:focus-visible {
+  outline: 2px solid var(--ev-green);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+.km-ev-grid--has-days { display: none !important; }
+}
+
+.km-ev-days { display: none; }
+
+@media (max-width: 600px) {
+.km-ev-days { display: block; }
+.km-ev-day + .km-ev-day { margin-top: 8px; }
+.km-ev-day__head {
+    position: sticky; top: var(--km-sticky-offset, 64px); z-index: 2;
+    margin: 0 -4px; padding: 8px 6px;
+    background: color-mix(in srgb, var(--page-bg, #f7faf8) 92%, transparent);
+    backdrop-filter: blur(8px);
+    font-family: var(--font-display, inherit); font-size: 15px; color: var(--ev-deep);
+  }
+.km-ev-day__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.km-ev-agenda {
+    position: relative;
+    display: grid; grid-template-columns: 58px minmax(0, 1fr) 57px; gap: 10px; align-items: center;
+    padding: 9px 10px; border-radius: 14px; background: var(--km-color-surface); border: 1px solid var(--ev-line);
+  }
+.km-ev-agenda[data-phase="ended"] { opacity: 0.6; }
+.km-ev-agenda__time { display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
+.km-ev-agenda__time b { font-family: var(--font-display, inherit); font-size: 17px; line-height: 1.05; color: var(--ev-ink); }
+.km-ev-agenda__time b.is-date { font-size: 13px; font-family: inherit; font-weight: 800; overflow-wrap: anywhere; }
+.km-ev-agenda__time small { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--ev-muted); }
+.km-ev-agenda__price { font-size: 11px; line-height: 1.35; font-weight: 800; color: var(--ev-hot-ink); overflow-wrap: anywhere; }
+.km-ev-agenda__price.is-free { color: #0b6b30; }
+.km-ev-agenda__main { min-width: 0; display: grid; gap: 2px; }
+.km-ev-agenda__title {
+    color: var(--ev-ink); font-weight: 800; font-size: 14px; line-height: 1.25; text-decoration: none;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+.km-ev-agenda__title::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.km-ev-agenda__title:focus-visible { outline: none; }
+.km-ev-agenda:has(.km-ev-agenda__title:focus-visible) { outline: 3px solid var(--ev-leaf); outline-offset: 2px; }
+.km-ev-agenda__meta { margin: 0; font-size: 12px; color: var(--ev-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-ev-agenda .km-ev-time { min-height: 30px; min-width: 48px; font-size: 0.76rem; }
+.km-ev-agenda__thumb { width: 57px; height: 48px; border-radius: 9px; overflow: hidden; display: grid; place-items: center; background: var(--ev-mint); color: var(--ev-green); }
+}
+
+/* Afisha header */
+.km-afisha-hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+  margin: 16px 0 18px;
+  padding: 26px 28px;
+  border-radius: 26px;
+  color: var(--km-color-surface);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(168, 213, 155, 0.35) 0%, transparent 55%),
+    radial-gradient(80% 120% at 0% 100%, rgba(255, 198, 92, 0.28) 0%, transparent 60%),
+    linear-gradient(135deg, #0f5a2d 0%, #136f38 55%, #1c8a49 100%);
+  box-shadow: 0 24px 50px -30px rgba(13, 73, 36, 0.8);
+  overflow: hidden;
+  isolation: isolate;
+}
+.km-afisha-hero::before, .km-afisha-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(2px);
+}
+.km-afisha-hero::before { width: 220px; height: 220px; right: -60px; top: -90px; background: rgba(255, 255, 255, 0.08); animation: km-float 9s ease-in-out infinite; }
+.km-afisha-hero::after { width: 120px; height: 120px; left: 38%; bottom: -70px; background: rgba(255, 214, 107, 0.22); animation: km-float 11s ease-in-out infinite reverse; }
+.km-afisha-hero__art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 48%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  opacity: .57;
+  mask-image: linear-gradient(to right, transparent, black 44%);
+}
+@media (max-width: 768px) {
+  .km-afisha-hero__art { width: 55%; opacity: .42; }
+}
+.km-afisha-hero__art ~ .km-afisha-stats .km-afisha-stat:not(.km-afisha-stat--total) { background: #185e39; }
+.km-afisha-hero__copy { min-width: 0; max-width: 620px; overflow-wrap: anywhere; }
+.km-afisha-hero h1 { margin: 10px 0 6px; font-family: var(--font-display, inherit); font-size: clamp(1.7rem, 4.6vw, 2.6rem); line-height: 1.05; color: var(--km-color-surface); }
+.km-afisha-hero p { margin: 0; color: rgba(255, 255, 255, 0.86); font-size: 0.98rem; line-height: 1.45; }
+.km-afisha-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.km-afisha-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 86px;
+  padding: 10px 14px;
+  border-radius: var(--km-radius-lg);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+}
+.km-afisha-stat b { font-family: var(--font-display, inherit); font-size: 1.6rem; line-height: 1; }
+.km-afisha-stat span { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.74rem; font-weight: 700; color: rgba(255, 255, 255, 0.85); }
+.km-afisha-stat--total { background: var(--km-color-surface); color: var(--ev-deep); }
+.km-afisha-stat--total span { color: var(--ev-muted); }
+.km-afisha-stat--live i { position: relative; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #7dff9f; }
+.km-afisha-stat--live i::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #7dff9f; animation: km-ping 1.6s var(--ev-ease) infinite; }
+
+@media (max-width: 640px) {
+  .km-afisha-hero { gap: 12px; padding: 16px; border-radius: 24px; margin-block: 10px 14px; }
+  .km-afisha-hero h1 { font-size: clamp(1.5rem, 6.2vw, 1.9rem); line-height: 1.12; text-wrap: balance; }
+  .km-afisha-hero p { font-size: .9rem; }
+  .km-afisha-stats { width: 100%; gap: 6px; }
+  .km-afisha-stat {
+    display: flex; align-items: center; flex: 0 1 auto; min-width: 0;
+    gap: 6px; padding: 7px 10px; border-radius: 12px;
+  }
+  .km-afisha-stat b { font-size: 1.125rem; }
+  .km-afisha-stat span { gap: 4px; margin-top: 0; font-size: .75rem; line-height: 1.25; }
+}
+.km-history-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 14px 16px; border-radius: 18px; background: #f4f1fa; border: 1px solid #e3dcf2; }
+.km-history-title { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-family: var(--font-display, inherit); font-size: 1.25rem; color: #3b2f63; }
+.km-history-title .material-symbols-rounded { color: #6b5b95; }
+.km-history-head .events-results-count { margin: 0; color: #5c5475; font-weight: 700; font-size: 0.86rem; }
+.km-afisha-hero__add {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 14px 8px 10px;
+  border-radius: var(--km-radius-pill); background: var(--km-color-surface); color: var(--ev-deep); font-size: 0.86rem; font-weight: 800; text-decoration: none;
+  box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.6); transition: transform 0.25s var(--ev-spring), box-shadow 0.25s;
+}
+.km-afisha-hero__add .material-symbols-rounded { font-size: 1.15rem; color: var(--ev-hot); transition: transform 0.4s var(--ev-spring); }
+.km-afisha-hero__add:hover { transform: translateY(-2px); color: var(--ev-deep); box-shadow: 0 14px 24px -14px rgba(0, 0, 0, 0.7); }
+.km-afisha-hero__add:hover .material-symbols-rounded { transform: rotate(90deg); }
+
 /* ═══════════════════════════════════════════════════════════════
    KidsMap Afisha — collections (/ru/afisha/vyhodnye/ …) and hub extras:
    breadcrumbs, answer card, quick-pick links, FAQ, fallback events.

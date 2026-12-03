@@ -1,3 +1,81 @@
+/* Document layout and print styles. */
+
+.legal-page {
+  gap: 24px;
+}
+.legal-toc {
+  position: sticky;
+  top: 96px;
+}
+
+.legal-document,
+.legal-contact-card {
+  border: 1px solid rgba(0, 133, 82, 0.14);
+  border-radius: var(--radius-xl, 24px);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 18px 40px rgba(19, 58, 40, 0.06);
+}
+
+.legal-document {
+  display: grid;
+  gap: 22px;
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.legal-contact-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 20px;
+}
+
+.legal-contact-card p {
+  margin: 0;
+  color: #536774;
+  line-height: 1.7;
+}
+
+.legal-page a:focus-visible {
+  outline: 3px solid rgba(13, 122, 71, 0.28);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .legal-toc {
+    position: static;
+  }
+
+  .legal-contact-card {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .legal-document {
+    padding: 18px 16px;
+  }
+}
+@media print {
+  .legal-page {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  .legal-toc {
+    position: static;
+    margin-bottom: 18px;
+  }
+
+  .legal-document,
+  .legal-contact-card {
+    border: 1px solid #d6dde1;
+    box-shadow: none;
+    background: #fff;
+  }
+}
+
 /* ── KidsMap Legal & Privacy Policy Modern Light Stylesheet ── */
 
 .legal-page-wrapper {

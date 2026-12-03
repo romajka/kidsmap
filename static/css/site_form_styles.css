@@ -1,0 +1,261 @@
+/* Authentication and editor form styles. */
+
+.auth-panel {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.auth-panel h1 {
+  margin: 0 0 8px;
+  font-size: clamp(30px, 4vw, 44px);
+  font-family: var(--font-display);
+}
+
+.auth-subtitle {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.auth-form {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-form-secondary {
+  margin-top: 12px;
+}
+
+.auth-form>label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.auth-errors {
+  border: 1px solid var(--form-error-border);
+  background: linear-gradient(180deg, rgba(255, 248, 248, 0.98), var(--form-error-bg));
+  border-radius: var(--radius-lg, 16px);
+  padding: 12px 14px;
+  box-shadow: 0 12px 24px rgba(201, 74, 74, 0.06);
+}
+
+.auth-error,
+.auth-field-error {
+  color: var(--form-error);
+  font-weight: 800;
+  margin: 0;
+}
+
+.auth-field-error {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+
+.auth-field-error::before {
+  content: "!";
+  flex: 0 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--form-error-bg);
+  color: var(--form-error);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.auth-alt {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.auth-alt a {
+  color: #0d4924;
+}
+
+.field-check {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid rgba(124, 176, 135, 0.74);
+  background: linear-gradient(180deg, #ffffff, #f3faf5);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    transform 0.16s ease;
+}
+
+.field-check {
+  border-radius: var(--radius-pill, 999px);
+  background: linear-gradient(180deg, #f7faf7, #eef4ef);
+}
+
+.field-check::before {
+  content: "";
+  border-radius: 50%;
+  transform: translateX(-10px);
+  background: #ffffff;
+  box-shadow: 0 8px 16px rgba(31, 41, 51, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.field-check:checked {
+  border-color: rgba(19, 111, 56, 0.8);
+  background: linear-gradient(180deg, #1fb154, #158d44);
+  box-shadow: 0 12px 24px rgba(19, 111, 56, 0.14);
+}
+
+.field-check:checked::before {
+  transform: translateX(10px);
+  background: #ffffff;
+  box-shadow: 0 10px 18px rgba(13, 73, 36, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+.field-check:focus-visible {
+  outline: none;
+  border-color: var(--form-border-hover);
+  box-shadow: var(--form-focus-ring);
+}
+
+.field-check:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.pac-container {
+  z-index: 2200;
+  border: 1px solid rgba(180, 209, 189, 0.92);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 18px 36px rgba(27, 52, 38, 0.14);
+  font-family: inherit;
+}
+
+.pac-container::after {
+  display: none;
+}
+
+.pac-item {
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.pac-item:first-child {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.pac-item:last-child {
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+.pac-item:hover,
+.pac-item-selected {
+  background: rgba(232, 244, 236, 0.96);
+}
+
+.pac-item-query {
+  font-size: 14px;
+  color: var(--ink);
+}
+.km-address-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.km-address-field-wrap {
+  min-width: 0;
+}
+
+.km-btn-find-on-map {
+  min-height: 42px;
+  white-space: nowrap;
+  border-radius: var(--radius-md, 12px);
+}
+@media (max-width: 760px) {
+
+  .km-address-search-row {
+    grid-template-columns: 1fr;
+  }
+
+  .km-btn-find-on-map {
+    width: 100%;
+  }
+
+}
+.field-check {
+  width: 48px;
+  height: 28px;
+}
+
+.field-check::before {
+  width: 20px;
+  height: 20px;
+  transform: translateX(-9px);
+}
+
+.field-check:checked::before {
+  transform: translateX(9px);
+}
+@media (max-width: 760px) {
+
+  .auth-form .field,
+  .auth-form input[type="text"],
+  .auth-form input[type="email"],
+  .auth-form input[type="password"],
+  .auth-form input[type="tel"],
+  .auth-form select,
+  .auth-form textarea,
+  .register-form input[type="text"],
+  .register-form input[type="email"],
+  .register-form input[type="password"],
+  .register-form input[type="tel"],
+  .register-form select,
+  .register-form textarea {
+    font-size: 16px !important;
+  }
+}
+
+.km-map-geocoding-status {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: var(--radius-pill, 999px);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.km-map-geocoding-status.is-found {
+  background-color: #e8f3e5;
+  color: #0d4924;
+  border: 1px solid #cde7c5;
+}
+
+.km-map-geocoding-status.is-refine {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}

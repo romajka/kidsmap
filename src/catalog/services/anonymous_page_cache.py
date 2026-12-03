@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 # Only names owned by client-side analytics may share anonymous HTML.
 ANALYTICS_COOKIE_NAMES = {"_ga", "_gid", "_fbp", "_fbc"}
 ANALYTICS_COOKIE_PREFIXES = ("_ga_", "_gat", "_gcl_")
-PUBLIC_PAGES = {"home", "place_list", "seo_landing", "place_detail", "parent_guide"}
+PUBLIC_PAGES = {"home", "place_list", "seo_landing", "place_detail", "parent_guide", "about"}
 # git archive expands this file when the release image is assembled.
 ARCHIVE_REVISION = Path(__file__).with_name("deploy_revision.txt").read_text().strip()
 CSRF_INPUT = re.compile(rb'<input type="hidden" name="csrfmiddlewaretoken" value="([a-zA-Z0-9]{64})">')
@@ -141,7 +141,11 @@ class AnonymousPageCacheMiddleware(MiddlewareMixin):
                 logger.warning("Could not store anonymous public HTML", exc_info=True)
                 return response
             response.content = data
-        get_token(request)  # Outer CsrfViewMiddleware issues the current visitor's cookie.
+        # Keep the shared entry token-free and render this visitor's form fields on the way out.
+        token = get_token(request).encode("ascii")
+        response.content = response.content.replace(
+            NEUTRAL_INPUT, b'<input type="hidden" name="csrfmiddlewaretoken" value="%s">' % token,
+        )
         patch_vary_headers(response, ("Cookie", "Accept-Language"))
         patch_cache_control(response, private=True, no_store=True)
         return response

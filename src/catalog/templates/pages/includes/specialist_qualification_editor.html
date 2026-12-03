@@ -3,15 +3,15 @@
 {% widthratio qualification_formset.max_batch_bytes 1048576 1 as per_save_mb %}
 <section class="owner-event-section km-step-section km-unified-section km-qual-editor" id="km-sec-documents" data-sec-id="km-sec-documents" aria-labelledby="km-qualification-title"
   data-qualification-editor data-max-files="{{ qualification_formset.max_num|stringformat:'d' }}" data-max-bytes="{{ qualification_formset.max_upload_bytes|stringformat:'d' }}" data-batch-bytes="{{ qualification_formset.max_batch_bytes|stringformat:'d' }}"
-  data-format-error="{% if lang == 'az' %}JPG, PNG və ya PDF seçin{% elif lang == 'en' %}Choose a JPG, PNG or PDF{% else %}Выберите JPG, PNG или PDF{% endif %}"
-  data-size-error="{% if lang == 'az' %}Boş olmayan və {{ per_file_mb }} MB həddini aşmayan fayl seçin{% elif lang == 'en' %}Choose a non-empty file of up to {{ per_file_mb }} MB{% else %}Выберите непустой файл размером до {{ per_file_mb }} МБ{% endif %}"
-  data-batch-error="{% if lang == 'az' %}Qaralamanı saxlayın, sonra bu faylı əlavə edin{% elif lang == 'en' %}Save the draft, then add this file{% else %}Сохраните черновик, затем добавьте этот файл{% endif %}"
-  data-count-error="{% if lang == 'az' %}Anketdə ən çox {{ qualification_formset.max_num }} sənəd ola bilər{% elif lang == 'en' %}The application can contain up to {{ qualification_formset.max_num }} documents{% else %}В заявке может быть до {{ qualification_formset.max_num }} документов{% endif %}"
-  data-count-label="{% if lang == 'az' %}Anketdəki sənədlər{% elif lang == 'en' %}Documents in application{% else %}Документов в заявке{% endif %}">
+  data-format-error="{% translate "Выберите JPG, PNG или PDF" context "Specialist qualification editor" %}"
+  data-size-error="{% blocktranslate context "Specialist qualification editor" %}Выберите непустой файл размером до {{ per_file_mb }} МБ{% endblocktranslate %}"
+  data-batch-error="{% translate "Сохраните черновик, затем добавьте этот файл" context "Specialist qualification editor" %}"
+  data-count-error="{% blocktranslate with document_limit=qualification_formset.max_num context "Specialist qualification editor" %}В заявке может быть до {{ document_limit }} документов{% endblocktranslate %}"
+  data-count-label="{% translate "Документов в заявке" context "Specialist qualification editor" %}">
   <div class="km-step-header">
     <div class="km-section-title-wrap">
       <span class="km-section-num-pill">6</span>
-      <h2 id="km-qualification-title"><span class="material-symbols-rounded" aria-hidden="true">workspace_premium</span> {% if lang == 'az' %}Diplomlar və sertifikatlar{% elif lang == 'en' %}Diplomas and certificates{% else %}Дипломы и сертификаты{% endif %}</h2>
+      <h2 id="km-qualification-title"><span class="material-symbols-rounded" aria-hidden="true">workspace_premium</span> {% translate "Дипломы и сертификаты" context "Specialist qualification editor" %}</h2>
       {% include "pages/includes/specialist_field_badge.html" with recommended=True CURRENT_LANGUAGE=lang %}
     </div>
   </div>
@@ -19,18 +19,18 @@
   {{ qualification_formset.non_form_errors }}
   <div class="km-qual-upload">
     <div data-qual-picker hidden>
-      <label for="km-qual-picker"><span class="material-symbols-rounded" aria-hidden="true">upload_file</span> {% if lang == 'az' %}Sənədləri əlavə edin{% elif lang == 'en' %}Add documents{% else %}Добавить документы{% endif %}</label>
+      <label for="km-qual-picker"><span class="material-symbols-rounded" aria-hidden="true">upload_file</span> {% translate "Добавить документы" context "Specialist qualification editor" %}</label>
       <input type="file" id="km-qual-picker" accept=".pdf,.jpg,.jpeg,.png" multiple aria-describedby="km-qual-file-hint">
     </div>
     <p class="km-qual-hint" id="km-qual-file-hint">
-      {% if lang == 'az' %}JPG, PNG və ya PDF · hər fayl {{ per_file_mb }} MB-dək. Ən çox {{ qualification_formset.max_num }} sənəd, hər saxlamada {{ per_save_mb }} MB-dək.{% elif lang == 'en' %}JPG, PNG or PDF · up to {{ per_file_mb }} MB each. Up to {{ qualification_formset.max_num }} documents, {{ per_save_mb }} MB per save.{% else %}JPG, PNG или PDF · до {{ per_file_mb }} МБ на файл. До {{ qualification_formset.max_num }} документов, до {{ per_save_mb }} МБ за одно сохранение.{% endif %}
+      {% blocktranslate with document_limit=qualification_formset.max_num context "Specialist qualification editor" %}JPG, PNG или PDF · до {{ per_file_mb }} МБ на файл. До {{ document_limit }} документов, до {{ per_save_mb }} МБ за одно сохранение.{% endblocktranslate %}
     </p>
   </div>
-  <p class="km-qual-hint km-qual-privacy"><span class="material-symbols-rounded" aria-hidden="true">lock</span><span>{% if lang == 'az' %}Paylaşmaq istəmədiyiniz şəxsi məlumatları faylda örtün.{% elif lang == 'en' %}Cover any personal details you want to keep private.{% else %}Закройте на копии личные данные, которые хотите скрыть.{% endif %}</span></p>
+  <p class="km-qual-hint km-qual-privacy"><span class="material-symbols-rounded" aria-hidden="true">lock</span><span>{% translate "Закройте на копии личные данные, которые хотите скрыть." context "Specialist qualification editor" %}</span></p>
   <p data-qual-message role="status" aria-live="polite"></p>
-  <p class="km-qual-hint" data-qual-fallback>{% if lang == 'az' %}Növbəti faylı əlavə etmək üçün qaralamanı saxlayın.{% elif lang == 'en' %}Save the draft to add another file.{% else %}Чтобы добавить следующий файл, сохраните черновик.{% endif %}</p>
+  <p class="km-qual-hint" data-qual-fallback>{% translate "Чтобы добавить следующий файл, сохраните черновик." context "Specialist qualification editor" %}</p>
   {% if qualification_formset.is_bound and qualification_formset.files %}
-    <p class="km-qual-hint" role="status">{% if lang == 'az' %}Yeni sənəd əlavə etmisinizsə, faylı yenidən seçin. Əvvəl saxlanılan sənədlər qaralamada qalır.{% elif lang == 'en' %}If you attached new documents, select those files again. Previously saved documents remain in your draft.{% else %}Если вы приложили новые документы, выберите эти файлы повторно. Ранее сохранённые документы остались в черновике.{% endif %}</p>
+    <p class="km-qual-hint" role="status">{% translate "Если вы приложили новые документы, выберите эти файлы повторно. Ранее сохранённые документы остались в черновике." context "Specialist qualification editor" %}</p>
   {% endif %}
   <div data-qual-rows>{% for row in qualification_formset %}{% include 'pages/includes/specialist_qualification_row.html' with row=row %}{% endfor %}</div>
   <template>{% include 'pages/includes/specialist_qualification_row.html' with row=qualification_formset.empty_form %}</template>

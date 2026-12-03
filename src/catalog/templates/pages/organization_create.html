@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load i18n static %}
-{% get_current_language as CURRENT_LANGUAGE %}
-{% block title %}{% if CURRENT_LANGUAGE == 'az' %}Təşkilat yarat{% elif CURRENT_LANGUAGE == 'en' %}Create organization{% else %}Создать организацию{% endif %}{% endblock %}
-{% block title_plain %}{% if CURRENT_LANGUAGE == 'az' %}Təşkilat yarat{% elif CURRENT_LANGUAGE == 'en' %}Create organization{% else %}Создать организацию{% endif %} | KidsMap{% endblock %}
+{% block title %}{% translate "Создать организацию" context "create organization" %}{% endblock %}
+{% block title_plain %}{% translate "Создать организацию" context "create organization" %} | KidsMap{% endblock %}
+{% block state_styles %}<link rel="stylesheet" href="{% static 'css/components/states_editor_bundle.css' %}" />{% endblock %}
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}?v=20261020_release_r1">
-  <link rel="stylesheet" href="{% static 'css/pages/organization_workspace.css' %}?v=20261026_org_flow_v1">
+  <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/organization_workspace.css' %}">
 {% endblock %}
 {% block content %}
 <div class="account-page-wrapper org-workspace" data-workspace="create" data-user-id="{{ request.user.pk }}">
@@ -15,42 +15,42 @@
       <nav class="org-back">
         <a href="{% url 'organization_workspace_index' %}" class="org-back-link">
           <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
-          <span>{% if CURRENT_LANGUAGE == 'az' %}Təşkilatlarım siyahısına qayıt{% elif CURRENT_LANGUAGE == 'en' %}Back to my organizations{% else %}Назад к моим организациям{% endif %}</span>
+          <span>{% translate "Назад к моим организациям" context "create organization" %}</span>
         </a>
       </nav>
 
       <header class="org-hero org-hero--create">
         <div>
-          <p class="org-eyebrow">KidsMap · {% if CURRENT_LANGUAGE == 'az' %}Biznes kabineti{% elif CURRENT_LANGUAGE == 'en' %}Business account{% else %}Кабинет бизнеса{% endif %}</p>
-          <h1>{% if CURRENT_LANGUAGE == 'az' %}Təşkilat yarat{% elif CURRENT_LANGUAGE == 'en' %}Create organization{% else %}Создать организацию{% endif %}</h1>
-          <p>{% if CURRENT_LANGUAGE == 'az' %}Şəbəkə filialları, tədris mərkəzləri və klublar üçün vahid idarəetmə profili.{% elif CURRENT_LANGUAGE == 'en' %}Unified management profile for network branches, learning centers and clubs.{% else %}Общий профиль сети. Филиалы и адрес можно добавить позже.{% endif %}</p>
+          <p class="org-eyebrow">KidsMap · {% translate "Кабинет бизнеса" context "create organization" %}</p>
+          <h1>{% translate "Создать организацию" context "create organization" %}</h1>
+          <p>{% translate "Общий профиль сети. Филиалы и адрес можно добавить позже." context "create organization" %}</p>
         </div>
       </header>
 
       <!-- Разница между организацией и филиалом -->
       <details class="org-guide-card org-guide-compact">
-        <summary>{% if CURRENT_LANGUAGE == 'az' %}Təşkilat və filial arasında fərq nədir?{% elif CURRENT_LANGUAGE == 'en' %}What is the difference between an organization and a branch?{% else %}Чем организация отличается от филиала?{% endif %}</summary>
+        <summary>{% translate "Чем организация отличается от филиала?" context "create organization" %}</summary>
         <div class="org-guide-card__grid">
           <article class="org-guide-card__col org-guide-card__col--org">
             <div class="org-guide-card__col-header">
               <span class="material-symbols-rounded" aria-hidden="true">corporate_fare</span>
-              <h3>{% if CURRENT_LANGUAGE == 'az' %}Təşkilat (Şəbəkə / Brend){% elif CURRENT_LANGUAGE == 'en' %}Organization (Network / Brand){% else %}Организация (Сеть / Бренд){% endif %}</h3>
+              <h3>{% translate "Организация (Сеть / Бренд)" context "create organization" %}</h3>
             </div>
             <ul>
-              <li>{% if CURRENT_LANGUAGE == 'az' %}Ümumi brend, proqramlar və komandanı birləşdirir.{% elif CURRENT_LANGUAGE == 'en' %}Unifies brand, shared programs and staff.{% else %}Объединяет бренд, общие программы и команду.{% endif %}</li>
-              <li>{% if CURRENT_LANGUAGE == 'az' %}Əlaqə məlumatları bütün filiallara şamil edilə bilər.{% elif CURRENT_LANGUAGE == 'en' %}Contacts can be inherited by all branches.{% else %}Контакты могут наследоваться всеми филиалами сети.{% endif %}</li>
-              <li><strong>{% if CURRENT_LANGUAGE == 'az' %}Başlanğıc üçün filial və ya ünvan tələb olunmur!{% elif CURRENT_LANGUAGE == 'en' %}No branch or address required to start!{% else %}Для старта не требуются филиал или адрес!{% endif %}</strong></li>
+              <li>{% translate "Объединяет бренд, общие программы и команду." context "create organization" %}</li>
+              <li>{% translate "Контакты могут наследоваться всеми филиалами сети." context "create organization" %}</li>
+              <li><strong>{% translate "Для старта не требуются филиал или адрес!" context "create organization" %}</strong></li>
             </ul>
           </article>
           <article class="org-guide-card__col org-guide-card__col--branch">
             <div class="org-guide-card__col-header">
               <span class="material-symbols-rounded" aria-hidden="true">location_on</span>
-              <h3>{% if CURRENT_LANGUAGE == 'az' %}Filial (Xəritədə konkret məkan){% elif CURRENT_LANGUAGE == 'en' %}Branch (Specific location on map){% else %}Филиал (Конкретная точка на карте){% endif %}</h3>
+              <h3>{% translate "Филиал (Конкретная точка на карте)" context "create organization" %}</h3>
             </div>
             <ul>
-              <li>{% if CURRENT_LANGUAGE == 'az' %}Dəqiq fiziki ünvan, cədvəl, qiymətlər və rəylər.{% elif CURRENT_LANGUAGE == 'en' %}Specific physical address, schedule, pricing and reviews.{% else %}Точный физический адрес, расписание, цены и отзывы.{% endif %}</li>
-              <li>{% if CURRENT_LANGUAGE == 'az' %}Valideynlər xəritədə məhz filialları görür və axtarır.{% elif CURRENT_LANGUAGE == 'en' %}Parents find specific branches on the map.{% else %}Родители находят на карте именно филиалы.{% endif %}</li>
-              <li>{% if CURRENT_LANGUAGE == 'az' %}Filialı təşkilata yaratdıqdan sonra istənilən vaxt əlavə edə bilərsiniz.{% elif CURRENT_LANGUAGE == 'en' %}You can add branches any time after creating the network.{% else %}Филиал можно добавить в любой момент после создания сети.{% endif %}</li>
+              <li>{% translate "Точный физический адрес, расписание, цены и отзывы." context "create organization" %}</li>
+              <li>{% translate "Родители находят на карте именно филиалы." context "create organization" %}</li>
+              <li>{% translate "Филиал можно добавить в любой момент после создания сети." context "create organization" %}</li>
             </ul>
           </article>
         </div>
@@ -66,14 +66,14 @@
               <div class="org-collision-banner__head">
                 <span class="material-symbols-rounded" aria-hidden="true">warning</span>
                 <div>
-                  <h4>{% if CURRENT_LANGUAGE == 'az' %}KidsMap kataloqunda oxşar ad aşkarlandı{% elif CURRENT_LANGUAGE == 'en' %}Similar name found in KidsMap catalog{% else %}Найдено совпадение в каталоге KidsMap{% endif %}</h4>
-                  <p>{% if CURRENT_LANGUAGE == 'az' %}Bu adda təşkilat artıq mövcuddur. Əgər bu sizin mövcud şəbəkənizdirsə, kataloqdan tapıb qoşulma sorğusu göndərə bilərsiniz.{% elif CURRENT_LANGUAGE == 'en' %}An organization with a similar name already exists. If this is your network, find it in the directory to request access.{% else %}Организация с похожим названием уже зарегистрирована в KidsMap. Если это ваша действующая сеть, найдите ее в каталоге для запроса доступа.{% endif %}</p>
+                  <h4>{% translate "Найдено совпадение в каталоге KidsMap" context "create organization" %}</h4>
+                  <p>{% translate "Организация с похожим названием уже зарегистрирована в KidsMap. Если это ваша действующая сеть, найдите ее в каталоге для запроса доступа." context "create organization" %}</p>
                 </div>
               </div>
               <div class="org-collision-banner__action">
                 <label class="org-check org-check--highlight">
                   {{ create_form.allow_separate }}
-                  <span><strong>{% if CURRENT_LANGUAGE == 'az' %}Təsdiq edirəm: bu ayrıca müstəqil təşkilatdır, ayrıca profil yarat{% elif CURRENT_LANGUAGE == 'en' %}I confirm: this is a separate independent organization, create new profile{% else %}Подтверждаю: это отдельная независимая организация, создать отдельный профиль{% endif %}</strong></span>
+                  <span><strong>{% translate "Подтверждаю: это отдельная независимая организация, создать отдельный профиль" context "create organization" %}</strong></span>
                 </label>
               </div>
             </div>
@@ -83,21 +83,21 @@
 
           <div class="org-card-box">
             <h2 class="org-card-box__title">
-              {% if CURRENT_LANGUAGE == 'az' %}Əsas məlumat{% elif CURRENT_LANGUAGE == 'en' %}Primary information{% else %}Основные сведения{% endif %}
+              {% translate "Основные сведения" context "create organization" %}
             </h2>
 
             <!-- Обязательное название AZ -->
             <div class="org-field-group {% if create_form.name_az.errors %}has-error{% endif %}">
               <label for="id_name_az" class="org-label org-label--required">
-                <span>{% if CURRENT_LANGUAGE == 'az' %}Təşkilatın adı (AZ){% elif CURRENT_LANGUAGE == 'en' %}Organization name (AZ){% else %}Название организации (AZ){% endif %}</span>
-                <span class="org-required-badge">{% if CURRENT_LANGUAGE == 'az' %}Məcburidir{% elif CURRENT_LANGUAGE == 'en' %}Required{% else %}Обязательно{% endif %}</span>
+                <span>{% translate "Название организации (AZ)" context "create organization" %}</span>
+                <span class="org-required-badge">{% translate "Обязательно" context "create organization" %}</span>
               </label>
               {{ create_form.name_az }}
               {% if create_form.name_az.errors %}
                 <p class="org-field-error" role="alert">{{ create_form.name_az.errors.0 }}</p>
               {% endif %}
               <p class="org-field-hint">
-                {% if CURRENT_LANGUAGE == 'az' %}KidsMap kataloqu üçün əsas ad. Məsələn: «Zəka Tədris Mərkəzi». Filial və ünvan tələb olunmur.{% elif CURRENT_LANGUAGE == 'en' %}Primary name for KidsMap. Branches and address are not required.{% else %}Базовое название для каталога KidsMap. Например: «Zəka Tədris Mərkəzi». Филиал и адрес для старта не нужны.{% endif %}
+                {% translate "Базовое название для каталога KidsMap. Например: «Zəka Tədris Mərkəzi». Филиал и адрес для старта не нужны." context "create organization" %}
               </p>
             </div>
 
@@ -106,18 +106,18 @@
               <summary class="org-disclosure__summary">
                 <span class="org-disclosure__left">
                   <span class="material-symbols-rounded" aria-hidden="true">translate</span>
-                  <span class="org-disclosure__title">{% if CURRENT_LANGUAGE == 'az' %}Adın digər dillərdə tərcüməsi (RU / EN){% elif CURRENT_LANGUAGE == 'en' %}Name translations (RU / EN){% else %}Переводы названия (RU / EN){% endif %}</span>
+                  <span class="org-disclosure__title">{% translate "Переводы названия (RU / EN)" context "create organization" %}</span>
                 </span>
                 <span class="org-disclosure__chevron material-symbols-rounded" aria-hidden="true">expand_more</span>
               </summary>
               <div class="org-disclosure__body">
                 <div class="org-fields-grid">
                   <div class="org-field-group">
-                    <label for="id_name_ru" class="org-label">{% if CURRENT_LANGUAGE == 'az' %}Ad (RU){% elif CURRENT_LANGUAGE == 'en' %}Name (RU){% else %}Название (RU){% endif %}</label>
+                    <label for="id_name_ru" class="org-label">{% translate "Название (RU)" context "create organization" %}</label>
                     {{ create_form.name_ru }}
                   </div>
                   <div class="org-field-group">
-                    <label for="id_name_en" class="org-label">{% if CURRENT_LANGUAGE == 'az' %}Ad (EN){% elif CURRENT_LANGUAGE == 'en' %}Name (EN){% else %}Название (EN){% endif %}</label>
+                    <label for="id_name_en" class="org-label">{% translate "Название (EN)" context "create organization" %}</label>
                     {{ create_form.name_en }}
                   </div>
                 </div>
@@ -129,18 +129,18 @@
               <summary class="org-disclosure__summary">
                 <span class="org-disclosure__left">
                   <span class="material-symbols-rounded" aria-hidden="true">contact_phone</span>
-                  <span class="org-disclosure__title">{% if CURRENT_LANGUAGE == 'az' %}Şəbəkənin əlaqə məlumatları (Telefon, WhatsApp, Sayt){% elif CURRENT_LANGUAGE == 'en' %}Network contacts (Phone, WhatsApp, Website){% else %}Контакты сети (телефон, WhatsApp, сайт){% endif %}</span>
+                  <span class="org-disclosure__title">{% translate "Контакты сети (телефон, WhatsApp, сайт)" context "create organization" %}</span>
                 </span>
                 <span class="org-disclosure__chevron material-symbols-rounded" aria-hidden="true">expand_more</span>
               </summary>
               <div class="org-disclosure__body">
                 <p class="org-disclosure__hint">
-                  {% if CURRENT_LANGUAGE == 'az' %}Bu əlaqələr filialların öz nömrəsi olmadıqda avtomatik olaraq tətbiq olunacaq.{% elif CURRENT_LANGUAGE == 'en' %}These contacts will be inherited by branches that don't have their own contact number.{% else %}Эти контакты будут автоматически наследоваться филиалами, если у филиала нет собственного номера.{% endif %}
+                  {% translate "Эти контакты будут автоматически наследоваться филиалами, если у филиала нет собственного номера." context "create organization" %}
                 </p>
                 <label class="org-check">{{ create_form.whatsapp_same_as_phone }} {{ create_form.whatsapp_same_as_phone.label }}</label>
                 <div class="org-fields-grid org-fields-grid--3">
                   <div class="org-field-group">
-                    <label for="id_phone" class="org-label">{% if CURRENT_LANGUAGE == 'az' %}Telefon{% elif CURRENT_LANGUAGE == 'en' %}Phone{% else %}Телефон сети{% endif %}</label>
+                    <label for="id_phone" class="org-label">{% translate "Телефон сети" context "create organization" %}</label>
                     {{ create_form.phone }}
                     {% include 'pages/includes/organization_field_errors.html' with field=create_form.phone %}
                   </div>
@@ -150,7 +150,7 @@
                     {% include 'pages/includes/organization_field_errors.html' with field=create_form.whatsapp %}
                   </div>
                   <div class="org-field-group {% if create_form.website.errors %}has-error{% endif %}">
-                    <label for="id_website" class="org-label">{% if CURRENT_LANGUAGE == 'az' %}Rəsmi sayt{% elif CURRENT_LANGUAGE == 'en' %}Website{% else %}Официальный сайт{% endif %}</label>
+                    <label for="id_website" class="org-label">{% translate "Официальный сайт" context "create organization" %}</label>
                     {{ create_form.website }}
                     {% if create_form.website.errors %}
                       <p class="org-field-error" role="alert">{{ create_form.website.errors.0 }}</p>
@@ -165,13 +165,13 @@
               <summary class="org-disclosure__summary">
                 <span class="org-disclosure__left">
                   <span class="material-symbols-rounded" aria-hidden="true">description</span>
-                  <span class="org-disclosure__title">{% if CURRENT_LANGUAGE == 'az' %}Təşkilat haqqında qısa təsvir (AZ){% elif CURRENT_LANGUAGE == 'en' %}Short description (AZ){% else %}Краткое описание сети (AZ){% endif %}</span>
+                  <span class="org-disclosure__title">{% translate "Краткое описание сети (AZ)" context "create organization" %}</span>
                 </span>
                 <span class="org-disclosure__chevron material-symbols-rounded" aria-hidden="true">expand_more</span>
               </summary>
               <div class="org-disclosure__body">
                 <div class="org-field-group">
-                  <label for="id_description_az" class="org-label">{% if CURRENT_LANGUAGE == 'az' %}Təsvir mətni{% elif CURRENT_LANGUAGE == 'en' %}Description text{% else %}Текст описания{% endif %}</label>
+                  <label for="id_description_az" class="org-label">{% translate "Текст описания" context "create organization" %}</label>
                   {{ create_form.description_az }}
                 </div>
               </div>
@@ -181,10 +181,10 @@
             <div class="org-form-actions">
               <button type="submit" class="account-btn-action org-btn-submit">
                 <span class="material-symbols-rounded" aria-hidden="true">add_business</span>
-                <span>{% if CURRENT_LANGUAGE == 'az' %}Təşkilat yarat{% elif CURRENT_LANGUAGE == 'en' %}Create organization{% else %}Создать организацию{% endif %}</span>
+                <span>{% translate "Создать организацию" context "create organization" %}</span>
               </button>
               <a href="{% url 'organization_workspace_index' %}" class="org-btn-cancel">
-                {% if CURRENT_LANGUAGE == 'az' %}Ləğv et{% elif CURRENT_LANGUAGE == 'en' %}Cancel{% else %}Отмена{% endif %}
+                {% translate "Отмена" context "create organization" %}
               </a>
               <p class="org-save-status" role="status" aria-live="polite" data-create-status></p>
             </div>
@@ -194,5 +194,5 @@
     </div>
   </div>
 </div>
-<script src="{% static 'js/organization_workspace.js' %}?v=20261026_org_flow_v1" defer></script>
+<script src="{% static 'js/organization_workspace.js' %}" defer></script>
 {% endblock %}

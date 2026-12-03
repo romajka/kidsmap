@@ -1,40 +1,258 @@
+import json
+import re
+from datetime import timedelta
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
 from django.test import TestCase, override_settings
+from django.utils import timezone
 from PIL import Image
 
+from catalog.models import Event, Place, SiteSettings
 from catalog.testcases.utils import create_quality_place
 
 
-@override_settings(GOOGLE_MAPS_API_KEY="map-preview-test")
+@override_settings(GOOGLE_MAPS_API_KEY="map-preview-test", GOOGLE_MAPS_GEOCODING_API_KEY="offline-server")
 class HomeMapPreviewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        create_quality_place(name_az="Baku Place", lat=40.4, lng=49.8)
+        cls.place = create_quality_place(name_az="Baku Place", lat=40.4, lng=49.8)
 
     def test_local_preview_is_reserved_before_the_rail_without_requesting_google_maps(self):
         for prefix, preview in (
-            ("", "Bakı xəritəsi"),
-            ("/ru", "Карта Баку"),
-            ("/en", "Map of Baku"),
+            ("", "Azərbaycan xəritəsi"),
+            ("/ru", "Карта Азербайджана"),
+            ("/en", "Map of Azerbaijan"),
         ):
             with self.subTest(url=prefix + "/"):
                 response = self.client.get(prefix + "/")
                 html = response.content.decode()
-                self.assertContains(response, preview)
-                self.assertContains(response, 'width="720" height="900"')
-                self.assertContains(response, 'width="720" height="900" loading="lazy"')
+                self.assertContains(
+                    response,
+                    '<img src="/static/img/azerbaijan-map-preview.webp" width="720" height="540" '
+                    f'loading="lazy" decoding="async" fetchpriority="high" alt="{preview}">',
+                    html=True,
+                )
                 self.assertNotContains(response, 'rel="preconnect" href="https://maps.googleapis.com"')
                 self.assertNotContains(response, 'rel="preconnect" href="https://maps.gstatic.com"')
                 self.assertContains(response, 'data-home-map-google-src="https://maps.googleapis.com/maps/api/js?')
+                self.assertIn('key=map-preview-test', html)
+                self.assertIn('&amp;auth_referrer_policy=origin"', html)
+                self.assertNotIn('offline-server', html)
                 self.assertLess(html.index('id="home-map-section"'), html.index("data-places-rail"))
-                self.assertLess(html.index("js/home_map"), html.index("</head>"))
+                self.assertLess(html.index("js/home_map_bundle.js"), html.index("</head>"))
+                _, _, map_template = html.partition('<template data-scripts-near=".home-map-toolbar">')
+                map_template = map_template.partition("</template>")[0]
+                self.assertIn("js/map_tools.js", map_template)
+                self.assertIn("js/home_map_bundle.js", map_template)
+                self.assertContains(response, "css/pages/home_layout_map_bundle.css", count=1)
+                self.assertNotContains(response, "css/pages/home_redesign.css")
+                self.assertLess(
+                    html.index("/static/css/pages/home_layout_map_bundle.css"),
+                    html.index('<template data-scripts-near=".home-map-toolbar">'),
+                )
+                self.assertIn('href="/static/css/pages/home_map_results.css" data-section-optional', map_template)
+                self.assertEqual(html.count("css/pages/home_map_results.css"), 1)
+                self.assertContains(response, 'id="home-map-base-styles"')
+                self.assertIn('data-home-map-overlay-css="/static/css/pages/home_map_overlays.css"', map_template)
+                self.assertEqual(html.count("css/pages/home_map_overlays.css"), 1)
+                self.assertIn(
+                    'data-home-map-provider-css="/static/css/components/public_interactive_maps.css"', map_template,
+                )
+                self.assertEqual(html.count("css/components/public_interactive_maps.css"), 1)
+                deferred_filters = (
+                    '<template data-home-filter-styles><link rel="stylesheet" '
+                    'href="/static/css/pages/home_map_filter_controls.css"></template>'
+                )
+                self.assertContains(response, deferred_filters, count=1)
+                self.assertLess(html.index(deferred_filters), html.index("/static/css/components/km_native_fields.css"))
+                self.assertNotContains(response, "/static/css/components/km_controls.css")
                 self.assertNotContains(response, "output=embed")
 
+    def test_home_map_age_menu_styles_are_only_in_the_optional_filter_bundle(self):
+        path = finders.find("css/pages/home_map_filter_controls.css")
+        stylesheet = Path(path).read_text()
+        self.assertIn(".km-age-dropdown", stylesheet)
+        for name in ("home_layout_bundle.css", "home_layout_map_bundle.css"):
+            main_layout = Path(finders.find(f"css/pages/{name}")).read_text()
+            self.assertNotIn(".km-age-dropdown", main_layout)
+
+    def test_public_map_selection_copy_uses_each_pages_language(self):
+        for language, prefix, location, places, groups in (
+            ("az", "", "Bu məkanda", ("1 məkan", "2 məkan", "5 məkan"), ("1 yer", "2 yer", "5 yer")),
+            ("ru", "/ru", "В этой локации", ("1 место", "2 места", "5 мест"), ("1 место", "2 места", "5 мест")),
+            ("en", "/en", "At this location", ("1 place", "2 places", "5 places"), ("1 place", "2 places", "5 places")),
+        ):
+            for suffix in ("/", "/catalog/"):
+                path = prefix + suffix
+                with self.subTest(path=path):
+                    response = self.client.get(path)
+                    match = re.search(
+                        rb'<script id="km-public-map-copy" type="application/json">([^<]+)</script>', response.content,
+                    )
+                    self.assertIsNotNone(match)
+                    copy = json.loads(match[1])
+                    self.assertEqual(copy["language"], language)
+                    self.assertEqual(copy["chooser"]["location"], location)
+                    for key, expected in (("places", places), ("chooser", groups)):
+                        forms = copy["counts"][key]
+                        rendered = tuple(
+                            forms[form].replace("{count}", str(number))
+                            for form, number in (("one", 1), ("few", 2), ("many", 5))
+                        )
+                        self.assertEqual(rendered, expected)
+
+    @override_settings(GOOGLE_MAPS_API_KEY="")
+    def test_home_map_places_and_event_counts_render_without_google_maps(self):
+        settings = SiteSettings.get_solo()
+        settings.events_section_enabled = True
+        settings.save(update_fields=["events_section_enabled"])
+        start = timezone.now() + timedelta(hours=2)
+        Event.objects.create(
+            name="Synthetic map event",
+            name_az="Synthetic map event",
+            category=self.place.category,
+            status=Event.STATUS_PUBLISHED,
+            start_datetime=start,
+            end_datetime=start + timedelta(hours=1),
+            venue_snapshot={"lat": "40.4", "lng": "49.8", "address": "Synthetic venue"},
+        )
+        for path, caption, nouns in (
+            ("/", "Burada afişa", ("tədbir", "tədbir", "tədbir")),
+            ("/ru/", "Афиша здесь", ("событие", "события", "событий")),
+            ("/en/", "Events here", ("event", "events", "events")),
+        ):
+            with self.subTest(path=path):
+                page = self.client.get(path)
+                self.assertContains(page, 'id="home-map-events"')
+                match = re.search(
+                    rb'<script id="km-public-map-copy" type="application/json">([^<]+)</script>', page.content,
+                )
+                self.assertIsNotNone(match)
+                copy = json.loads(match[1])
+                self.assertNotIn("chooser", copy)
+                self.assertEqual(copy["events"]["here"], caption)
+                self.assertEqual(
+                    tuple(copy["counts"]["events"][form] for form in ("one", "few", "many")),
+                    tuple("{count} " + noun for noun in nouns),
+                )
+        self.assertNotContains(self.client.get("/ru/catalog/"), 'id="km-public-map-copy"')
+
+    def test_home_without_coordinates_keeps_catalog_link_and_skips_map_assets(self):
+        Place.objects.filter(pk=self.place.pk).update(lat=None, lng=None)
+        response = self.client.get("/ru/")
+        self.assertContains(response, 'class="home-hero-map-link" href="/ru/catalog/"')
+        self.assertNotContains(response, 'id="home-map-section"')
+        self.assertContains(response, 'css/pages/home_layout_bundle.css', count=1)
+        self.assertNotContains(response, "css/pages/home_redesign.css")
+        self.assertNotContains(response, 'css/pages/home_layout_map_bundle.css')
+        self.assertNotContains(response, 'css/pages/home_map_results.css')
+        self.assertNotContains(response, 'data-home-filter-styles')
+
+    def test_home_widgets_keep_shared_photo_stack_and_group_hero_styles(self):
+        response = self.client.get("/ru/")
+        self.assertContains(response, "css/components/photo_stack.css", count=1)
+        self.assertContains(response, "css/pages/home_hero.css", count=1)
+        self.assertNotContains(response, "css/pages/home_hero_stage.css")
+        self.assertNotContains(response, "css/pages/home_hero_stack.css")
+        html = response.content.decode()
+        self.assertLess(
+            html.index("/static/css/components/photo_stack.css"), html.index("/static/css/pages/home_hero.css"),
+        )
+        self.assertLess(html.index("/static/css/pages/home_hero.css"), html.index("/static/css/public_motion.css"))
+
+    def test_catalog_sdk_configuration_is_inert_until_the_map_opens(self):
+        response = self.client.get("/ru/catalog/")
+        self.assertEqual(response.headers["Referrer-Policy"], "same-origin")
+        html = response.content.decode()
+        self.assertNotRegex(html, r'<script\b[^>]*\ssrc="https://maps\.googleapis\.com/maps/api/js\?')
+        sdk = re.search(r'data-catalog-google-src="(https://maps\.googleapis\.com/maps/api/js\?[^"]+)"', html)
+        self.assertIsNotNone(sdk)
+        self.assertIn('key=map-preview-test', sdk[1])
+        self.assertIn('language=ru', sdk[1])
+        self.assertIn('auth_referrer_policy=origin', sdk[1])
+        self.assertNotIn('offline-server', sdk[1])
+
+    def test_public_place_sdk_sends_only_the_site_origin(self):
+        response = self.client.get(self.place.get_absolute_url())
+        self.assertEqual(response.headers["Referrer-Policy"], "same-origin")
+        sdk = re.search(
+            r'<script\b[^>]*\ssrc="https://maps\.googleapis\.com/maps/api/js\?[^>]*>',
+            response.content.decode(),
+        )
+        self.assertIsNotNone(sdk)
+        self.assertIn('referrerpolicy="strict-origin"', sdk[0])
+        self.assertIn('auth_referrer_policy=origin', sdk[0])
+        self.assertNotIn('offline-server', sdk[0])
+
+    @override_settings(GOOGLE_MAPS_API_KEY="")
+    def test_a_geocoding_only_key_does_not_enable_or_enter_the_browser_sdk(self):
+        for url in ("/", "/ru/catalog/"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertNotContains(response, "offline-server")
+                self.assertNotContains(response, "https://maps.googleapis.com/maps/api/js?")
+
     def test_preview_image_matches_intrinsic_dimensions_and_budget(self):
-        path = finders.find("img/baku-map-preview.webp")
+        path = finders.find("img/azerbaijan-map-preview.webp")
         self.assertIsNotNone(path)
-        self.assertLessEqual(Path(path).stat().st_size, 40_000)
+        self.assertLessEqual(Path(path).stat().st_size, 14_428)
         with Image.open(path) as image:
-            self.assertEqual((image.format, image.size), ("WEBP", (720, 900)))
+            self.assertEqual((image.format, image.size), ("WEBP", (720, 540)))
+
+    def test_map_popup_styles_load_with_the_interactive_map(self):
+        shared_css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        overlay_css = Path(finders.find("css/pages/home_map_overlays.css")).read_text(encoding="utf-8")
+        for selector in (".home-map-popup", ".home-map-popup-body", ".home-map-popup-age-note"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(f"{selector} {{", shared_css)
+                self.assertIn(f"{selector} {{", overlay_css)
+
+    def test_native_popup_styles_load_with_the_provider_bundle(self):
+        shared_css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        bundle = Path(finders.find("css/components/public_interactive_maps.css")).read_text(
+            encoding="utf-8",
+        )
+        for selector in (".gm-style .gm-style-iw-d", ".leaflet-popup-close-button"):
+            with self.subTest(selector=selector):
+                self.assertFalse(f"{selector} {{" in shared_css, "Native popup CSS shipped on every page")
+                self.assertIn(f"{selector} {{", bundle)
+
+    def test_catalog_google_map_uses_its_own_card_without_native_popup_styles(self):
+        catalog = Path(finders.find("css/pages/catalog_map.css")).read_text(encoding="utf-8")
+        cards = Path(finders.find("css/pages/catalog_map_cards.css")).read_text(encoding="utf-8")
+        explorer = Path(finders.find("css/components/public_interactive_maps.css")).read_text(encoding="utf-8")
+        detail = Path(finders.find("css/components/google_maps.css")).read_text(encoding="utf-8")
+        self.assertIn(".catalog-map-mobile-sheet", catalog)
+        self.assertNotIn(".catalog-map-venue::-webkit-scrollbar", catalog)
+        self.assertIn(".catalog-map-venue::-webkit-scrollbar", cards)
+        self.assertIn("#home-map .gm-style-iw-d::-webkit-scrollbar-thumb {", explorer)
+        for styles in (explorer, detail):
+            self.assertNotIn(".catalog-map-mobile-sheet", styles)
+            self.assertNotIn(".catalog-map-venue::-webkit-scrollbar", styles)
+        for selector in (".gm-style-iw-c", ".gm-style-iw-chr", "@keyframes km-popup-spring-in"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(selector, catalog)
+                self.assertNotIn(selector, cards)
+                self.assertIn(selector, explorer)
+                self.assertIn(selector, detail)
+
+    def test_map_motion_styles_load_with_the_explorer(self):
+        preview_css = Path(finders.find("css/pages/home_map_fx.css")).read_text(encoding="utf-8")
+        overlay_css = Path(finders.find("css/pages/home_map_overlays.css")).read_text(encoding="utf-8")
+        self.assertIn("#home-map {", preview_css)
+        self.assertIn(".home-map-head h2::after {", preview_css)
+        for selector in (".kmfx-expand", ".kmfx-close", ".kmfx-expanded .home-explorer-workspace"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(f"{selector} {{", preview_css)
+                self.assertIn(f"{selector} {{", overlay_css)
+
+    def test_leaflet_pin_and_cluster_styles_load_with_the_interactive_map(self):
+        shared_css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        bundle = finders.find("css/components/public_interactive_maps.css")
+        self.assertIsNotNone(bundle)
+        provider_css = Path(bundle).read_text(encoding="utf-8")
+        for selector in (".custom-map-pin", ".kidsmap-map-cluster"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(f"{selector} {{", shared_css)
+                self.assertIn(f"{selector} {{", provider_css)

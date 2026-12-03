@@ -66,10 +66,16 @@
         return languages.some(lang => String(object[prefix+'_'+lang] || '').trim()) ? languages.filter(lang => !String(object[prefix+'_'+lang] || '').trim()).map(lang=>lang.toUpperCase()) : [];
       });
       translations.hidden = !missing.length;
-      translations.textContent = ({ru:'Не заполнены переводы: ',az:'Tərcümələr çatışmır: ',en:'Missing translations: '})[language]+[...new Set(missing)].join(', ');
+      translations.textContent = ui.nested_translation_warning.replace(
+        '{languages}',
+        () => [...new Set(missing)].join(', '),
+      );
       if (currency) {
         currency.hidden = !object.currency || object.currency === 'AZN' || ['free','on_request'].includes(object.price_kind);
-        currency.textContent = ({ru:`Валюта ${object.currency || 'AZN'}: тариф не участвует в фильтре AZN. Автоматической конвертации нет.`,az:`Valyuta ${object.currency || 'AZN'}: tarif AZN filtrinə daxil deyil. Avtomatik konvertasiya yoxdur.`,en:`Currency ${object.currency || 'AZN'}: this plan is excluded from the AZN budget filter. There is no automatic conversion.`})[language];
+        currency.textContent = ui.nested_currency_warning.replace(
+          '{currency}',
+          () => object.currency || 'AZN',
+        );
       }
     };
     summaries.push(refresh); refresh();

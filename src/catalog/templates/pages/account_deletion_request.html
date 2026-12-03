@@ -1,35 +1,34 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{% get_current_language as CURRENT_LANGUAGE %}
 
-{% block title %}{% if CURRENT_LANGUAGE == "az" %}Hesabı sil{% elif CURRENT_LANGUAGE == "en" %}Delete account{% else %}Удалить аккаунт{% endif %}{% endblock %}
+{% block title %}{% translate "Удалить аккаунт" context "Account deletion" %}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}?v=20261020_release_r1" />{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}" />{% endblock %}
 
 {% block content %}
 <div class="account-deletion-page">
-  <a class="account-deletion-back" href="{% url 'account_settings' %}">← {% if CURRENT_LANGUAGE == "az" %}Tənzimləmələrə qayıt{% elif CURRENT_LANGUAGE == "en" %}Back to settings{% else %}Вернуться в настройки{% endif %}</a>
+  <a class="account-deletion-back" href="{% url 'account_settings' %}">← {% translate "Вернуться в настройки" context "Account deletion" %}</a>
   <section class="account-deletion-card" aria-labelledby="deletion-request-title">
     <span class="account-deletion-icon material-symbols-rounded" aria-hidden="true">delete_forever</span>
-    <p class="account-danger-zone__eyebrow">{% if CURRENT_LANGUAGE == "az" %}Təhlükəli əməliyyat{% elif CURRENT_LANGUAGE == "en" %}Danger zone{% else %}Опасная зона{% endif %}</p>
-    <h1 id="deletion-request-title">{% if CURRENT_LANGUAGE == "az" %}Hesabı sil{% elif CURRENT_LANGUAGE == "en" %}Delete account{% else %}Удалить аккаунт{% endif %}</h1>
+    <p class="account-danger-zone__eyebrow">{% translate "Опасная зона" context "Account deletion" %}</p>
+    <h1 id="deletion-request-title">{% translate "Удалить аккаунт" context "Account deletion" %}</h1>
 
     {% if deletion_policy and not staff_blocked %}
-      <p>{% if CURRENT_LANGUAGE == "az" %}Sorğunu təsdiqlədikdən sonra hesab dərhal deaktiv ediləcək. Son silinməyə qədər {{ deletion_policy.grace_period_days }} təqvim günü ərzində sorğunu ləğv edə bilərsiniz.{% elif CURRENT_LANGUAGE == "en" %}After confirmation, the account is disabled immediately. You can cancel for {{ deletion_policy.grace_period_days }} calendar days before final processing.{% else %}После подтверждения аккаунт будет сразу отключён. Запрос можно отменить в течение {{ deletion_policy.grace_period_days }} календарных дней до окончательной обработки.{% endif %}</p>
+      <p>{% blocktranslate with days=deletion_policy.grace_period_days context "Account deletion" %}После подтверждения аккаунт будет сразу отключён. Запрос можно отменить в течение {{ days }} календарных дней до окончательной обработки.{% endblocktranslate %}</p>
       <dl class="account-deletion-facts">
-        <div><dt>{% if CURRENT_LANGUAGE == "az" %}Silinəcək{% elif CURRENT_LANGUAGE == "en" %}Deleted{% else %}Будет удалено{% endif %}</dt><dd>{{ policy_copy.deleted }}</dd></div>
-        <div><dt>{% if CURRENT_LANGUAGE == "az" %}Anonimləşdiriləcək{% elif CURRENT_LANGUAGE == "en" %}Anonymized{% else %}Будет обезличено{% endif %}</dt><dd>{{ policy_copy.anonymized }}</dd></div>
-        <div><dt>{% if CURRENT_LANGUAGE == "az" %}Dərc edilmiş məzmun{% elif CURRENT_LANGUAGE == "en" %}Published content{% else %}Опубликованный контент{% endif %}</dt><dd>{{ policy_copy.owner_content }}</dd></div>
-        <div><dt>{% if CURRENT_LANGUAGE == "az" %}Hüquqi saxlama{% elif CURRENT_LANGUAGE == "en" %}Legal hold{% else %}Правовое хранение{% endif %}</dt><dd>{{ policy_copy.legal_hold }}</dd></div>
-        <div><dt>{% if CURRENT_LANGUAGE == "az" %}Ehtiyat nüsxələri{% elif CURRENT_LANGUAGE == "en" %}Backups{% else %}Резервные копии{% endif %}</dt><dd>{{ policy_copy.backups }}</dd></div>
+        <div><dt>{% translate "Будет удалено" context "Account deletion" %}</dt><dd>{{ policy_copy.deleted }}</dd></div>
+        <div><dt>{% translate "Будет обезличено" context "Account deletion" %}</dt><dd>{{ policy_copy.anonymized }}</dd></div>
+        <div><dt>{% translate "Опубликованный контент" context "Account deletion" %}</dt><dd>{{ policy_copy.owner_content }}</dd></div>
+        <div><dt>{% translate "Правовое хранение" context "Account deletion" %}</dt><dd>{{ policy_copy.legal_hold }}</dd></div>
+        <div><dt>{% translate "Резервные копии" context "Account deletion" %}</dt><dd>{{ policy_copy.backups }}</dd></div>
       </dl>
-      <p class="account-deletion-policy">{% if CURRENT_LANGUAGE == "az" %}Siyasət{% elif CURRENT_LANGUAGE == "en" %}Policy{% else %}Политика{% endif %} {{ deletion_policy.version }} · {{ deletion_policy.effective_date }} · {{ deletion_policy.approved_by }}</p>
+      <p class="account-deletion-policy">{% translate "Политика" context "Account deletion" %} {{ deletion_policy.version }} · {{ deletion_policy.effective_date }} · {{ deletion_policy.approved_by }}</p>
       {% if form.non_field_errors %}<div class="account-deletion-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
       <form method="post" class="account-deletion-actions">
         {% csrf_token %}
         <input type="hidden" name="form_action" value="request">
-        <button class="account-btn-danger" type="submit"><span class="material-symbols-rounded" aria-hidden="true">mail</span>{% if CURRENT_LANGUAGE == "az" %}Kodu e-poçta göndər{% elif CURRENT_LANGUAGE == "en" %}Send code by email{% else %}Отправить код на email{% endif %}</button>
-        <a class="account-deletion-secondary" href="{% url 'account_settings' %}"><span class="material-symbols-rounded" aria-hidden="true">close</span>{% if CURRENT_LANGUAGE == "az" %}Ləğv et{% elif CURRENT_LANGUAGE == "en" %}Cancel{% else %}Отмена{% endif %}</a>
+        <button class="account-btn-danger" type="submit"><span class="material-symbols-rounded" aria-hidden="true">mail</span>{% translate "Отправить код на email" context "Account deletion" %}</button>
+        <a class="account-deletion-secondary" href="{% url 'account_settings' %}"><span class="material-symbols-rounded" aria-hidden="true">close</span>{% translate "Отмена" context "Account deletion" %}</a>
       </form>
     {% else %}
       {% if staff_blocked %}
@@ -39,16 +38,16 @@
               <span class="material-symbols-rounded km-staff-deletion-status__icon">hourglass_top</span>
               <div>
                 <strong class="km-staff-deletion-status__title">
-                  {% if CURRENT_LANGUAGE == "az" %}Hesabın silinməsi müraciətiniz baxılmadadır{% elif CURRENT_LANGUAGE == "en" %}Account deletion request is under review{% else %}Запрос на удаление аккаунта находится на рассмотрении{% endif %}
+                  {% translate "Запрос на удаление аккаунта находится на рассмотрении" context "Account deletion" %}
                 </strong>
                 <p class="km-staff-deletion-status__meta">
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Səbəb{% elif CURRENT_LANGUAGE == "en" %}Reason{% else %}Причина{% endif %}: <strong>{{ pending_staff_deletion.policy_snapshot.reason_display|default:pending_staff_deletion.policy_snapshot.reason }}</strong></span>
+                  <span>{% translate "Причина" context "Account deletion" %}: <strong>{{ pending_staff_deletion.policy_snapshot.reason_display|default:pending_staff_deletion.policy_snapshot.reason }}</strong></span>
                   {% if pending_staff_deletion.policy_snapshot.details %}
                     <span class="km-staff-deletion-status__quote">«{{ pending_staff_deletion.policy_snapshot.details }}»</span>
                   {% endif %}
                 </p>
                 <p class="km-staff-deletion-status__note">
-                  {% if CURRENT_LANGUAGE == "az" %}Səlahiyyətli administrator müraciətə baxdıqdan sonra hesab deaktiv ediləcək.{% elif CURRENT_LANGUAGE == "en" %}The account will be deactivated once an administrator approves the request.{% else %}Аккаунт будет отключён после подтверждения уполномоченным администратором.{% endif %}
+                  {% translate "Аккаунт будет отключён после подтверждения уполномоченным администратором." context "Account deletion" %}
                 </p>
               </div>
             </div>
@@ -57,14 +56,14 @@
               <input type="hidden" name="form_action" value="cancel_staff_deletion_request">
               <button type="submit" class="account-btn-ghost">
                 <span class="material-symbols-rounded">close</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Müraciəti ləğv et{% elif CURRENT_LANGUAGE == "en" %}Cancel request{% else %}Отменить запрос{% endif %}</span>
+                <span>{% translate "Отменить запрос" context "Account deletion" %}</span>
               </button>
             </form>
           </div>
         {% else %}
           <div class="account-deletion-unavailable" role="status">
-            <h2>{% if CURRENT_LANGUAGE == "az" %}Xidməti hesab üçün müraciət tələb olunur{% elif CURRENT_LANGUAGE == "en" %}Staff offboarding is required{% else %}Нужно оформить отключение сотрудника{% endif %}</h2>
-            <p>{% if CURRENT_LANGUAGE == "az" %}Rol və son Superadmin qorunmasını keçməmək üçün səlahiyyətli administratora müraciət edin.{% elif CURRENT_LANGUAGE == "en" %}Contact an authorized administrator so role and last-Superadmin protections are preserved.{% else %}Обратитесь к уполномоченному администратору, чтобы сохранить защиту ролей и последнего Superadmin.{% endif %}</p>
+            <h2>{% translate "Нужно оформить отключение сотрудника" context "Account deletion" %}</h2>
+            <p>{% translate "Обратитесь к уполномоченному администратору, чтобы сохранить защиту ролей и последнего Superadmin." context "Account deletion" %}</p>
             {% if form.non_field_errors %}<div class="account-deletion-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
           </div>
 
@@ -73,61 +72,55 @@
             <input type="hidden" name="form_action" value="staff_deletion_request">
             <div class="km-deletion-modal__body" style="padding: 0;">
               <p class="km-deletion-modal__desc">
-                {% if CURRENT_LANGUAGE == "az" %}
-                  Xidməti hesabın silinməsi təhlükəsizlik və audit məqsədilə səlahiyyətli administrator tərəfindən nəzərdən keçirilir. Zəhmət olmasa səbəbi qeyd edin:
-                {% elif CURRENT_LANGUAGE == "en" %}
-                  Staff account offboarding is reviewed by an authorized administrator for security and audit integrity. Please select a reason:
-                {% else %}
-                  Удаление служебного аккаунта рассматривается уполномоченным администратором в целях безопасности и сохранения аудита. Пожалуйста, выберите причину:
-                {% endif %}
+                {% translate "Удаление служебного аккаунта рассматривается уполномоченным администратором в целях безопасности и сохранения аудита. Пожалуйста, выберите причину:" context "Account deletion" %}
               </p>
 
-              <label class="km-deletion-modal__field-label">{% if CURRENT_LANGUAGE == "az" %}Silinmə səbəbi (tez seçim):{% elif CURRENT_LANGUAGE == "en" %}Reason (quick pick):{% else %}Причина удаления (быстрый выбор):{% endif %}</label>
-              <div class="km-deletion-chips" role="radiogroup" aria-label="{% if CURRENT_LANGUAGE == "az" %}Səbəb seçimi{% else %}Выбор причины{% endif %}">
+              <label class="km-deletion-modal__field-label">{% translate "Причина удаления (быстрый выбор):" context "Account deletion" %}</label>
+              <div class="km-deletion-chips" role="radiogroup" aria-label="{% translate "Выбор причины" context "Account deletion" %}">
                 <label class="km-deletion-chip">
                   <input type="radio" name="reason" value="leaving_project" checked>
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Artıq layihədə iştirak etmirəm{% elif CURRENT_LANGUAGE == "en" %}Leaving the project{% else %}Больше не участвую в проекте{% endif %}</span>
+                  <span>{% translate "Больше не участвую в проекте" context "Account deletion" %}</span>
                 </label>
                 <label class="km-deletion-chip">
                   <input type="radio" name="reason" value="new_account">
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Yeni hesab açmaq istəyirəm{% elif CURRENT_LANGUAGE == "en" %}Want to create a new account{% else %}Хочу создать новый аккаунт{% endif %}</span>
+                  <span>{% translate "Хочу создать новый аккаунт" context "Account deletion" %}</span>
                 </label>
                 <label class="km-deletion-chip">
                   <input type="radio" name="reason" value="clear_data">
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Şəxsi məlumatlarımı silmək istəyirəm{% elif CURRENT_LANGUAGE == "en" %}Want to erase personal data{% else %}Хочу удалить персональные данные{% endif %}</span>
+                  <span>{% translate "Хочу удалить персональные данные" context "Account deletion" %}</span>
                 </label>
                 <label class="km-deletion-chip">
                   <input type="radio" name="reason" value="security_issue">
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Təhlükəsizlik və ya giriş problemi{% elif CURRENT_LANGUAGE == "en" %}Security or login issue{% else %}Проблема безопасности или доступа{% endif %}</span>
+                  <span>{% translate "Проблема безопасности или доступа" context "Account deletion" %}</span>
                 </label>
                 <label class="km-deletion-chip">
                   <input type="radio" name="reason" value="other">
-                  <span>{% if CURRENT_LANGUAGE == "az" %}Digər səbəb{% elif CURRENT_LANGUAGE == "en" %}Other reason{% else %}Другая причина{% endif %}</span>
+                  <span>{% translate "Другая причина" context "Account deletion" %}</span>
                 </label>
               </div>
 
               <div class="km-deletion-modal__field">
                 <label for="km-direct-deletion-details" class="km-deletion-modal__field-label">
-                  {% if CURRENT_LANGUAGE == "az" %}Əlavə izahat və ya şərh:{% elif CURRENT_LANGUAGE == "en" %}Additional details or comment:{% else %}Дополнительное пояснение или комментарий:{% endif %}
+                  {% translate "Дополнительное пояснение или комментарий:" context "Account deletion" %}
                 </label>
-                <textarea id="km-direct-deletion-details" name="details" class="field km-deletion-details" rows="3" placeholder="{% if CURRENT_LANGUAGE == "az" %}İstəyə görə izahat daxil edin...{% elif CURRENT_LANGUAGE == "en" %}Optional comments...{% else %}Опишите детали при необходимости...{% endif %}"></textarea>
+                <textarea id="km-direct-deletion-details" name="details" class="field km-deletion-details" rows="3" placeholder="{% translate "Опишите детали при необходимости..." context "Account deletion" %}"></textarea>
               </div>
             </div>
             <div class="account-deletion-actions" style="margin-top: 18px;">
               <button class="account-btn-danger" type="submit">
                 <span class="material-symbols-rounded">send</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Müraciəti göndər{% elif CURRENT_LANGUAGE == "en" %}Submit request{% else %}Отправить на рассмотрение{% endif %}</span>
+                <span>{% translate "Отправить на рассмотрение" context "Account deletion" %}</span>
               </button>
               <a class="account-deletion-secondary" href="{% url 'account_settings' %}">
                 <span class="material-symbols-rounded">close</span>
-                <span>{% if CURRENT_LANGUAGE == "az" %}Ləğv et{% elif CURRENT_LANGUAGE == "en" %}Cancel{% else %}Отмена{% endif %}</span>
+                <span>{% translate "Отмена" context "Account deletion" %}</span>
               </a>
             </div>
           </form>
         {% endif %}
       {% else %}
         <div class="account-deletion-unavailable" role="status">
-          <h2>{% if CURRENT_LANGUAGE == "az" %}Silinmə hələ aktiv deyil{% elif CURRENT_LANGUAGE == "en" %}Deletion is not active yet{% else %}Удаление пока не активировано{% endif %}</h2>
+          <h2>{% translate "Удаление пока не активировано" context "Account deletion" %}</h2>
           <p>{% include "pages/includes/account_deletion_support.html" %}</p>
           {% if form.non_field_errors %}<div class="account-deletion-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
         </div>

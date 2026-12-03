@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load catalog_i18n i18n %}
 {% get_current_language as CURRENT_LANGUAGE %}
 {% trans 'Проверьте места приёма.' as locations_summary_message %}
 {% if form.errors or form.non_field_errors or locations.total_error_count %}
@@ -14,22 +14,14 @@
     <span class="material-symbols-rounded km-form-error-summary__icon" aria-hidden="true">error</span>
     <div>
       <h2 id="form-error-summary-title" class="km-form-error-summary__title">
-        {% if CURRENT_LANGUAGE == 'az' %}
-          Formada xətalar aşkarlandı ({{ form.errors|length }})
-        {% elif CURRENT_LANGUAGE == 'en' %}
-          There are errors in the form ({{ form.errors|length }})
-        {% else %}
-          В форме есть ошибки ({{ form.errors|length }})
-        {% endif %}
+        {% language CURRENT_LANGUAGE|supported_language:"ru" %}
+          {% blocktranslate with error_count=form.errors|length context "Form error summary" %}В форме есть ошибки ({{ error_count }}){% endblocktranslate %}
+        {% endlanguage %}
       </h2>
       <p class="km-form-error-summary__subtitle">
-        {% if CURRENT_LANGUAGE == 'az' %}
-          Davam etməzdən əvvəl aşağıdakı sahələri yoxlayın və düzəldin:
-        {% elif CURRENT_LANGUAGE == 'en' %}
-          Please review and fix the following fields before proceeding:
-        {% else %}
-          Пожалуйста, проверьте и исправьте указанные поля перед сохранением:
-        {% endif %}
+        {% language CURRENT_LANGUAGE|supported_language:"ru" %}
+          {% translate "Пожалуйста, проверьте и исправьте указанные поля перед сохранением:" context "Form error summary" %}
+        {% endlanguage %}
       </p>
     </div>
   </div>

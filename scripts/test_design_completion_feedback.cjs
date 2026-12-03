@@ -8,9 +8,9 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
 function setup(language='ru', fetch) {
   const dom = new JSDOM(`<html lang="${language}"><body><div data-toast-stack aria-live="polite"></div>
   <article class="place-card"><div class="card-media"><a class="card-media-link" href="/place/7/" aria-label="A real place">
-  <div class="card-media-blur-bg"></div><img data-photo-fallback src="/missing.webp" data-placeholder-text="Photo coming soon">
+  <img data-photo-fallback src="/missing.webp" data-placeholder-text="Photo coming soon">
   <template data-card-image-placeholder><div class="image-placeholder" data-category-placeholder role="img" aria-label="Photo coming soon"><span class="image-placeholder-icon" aria-hidden="true"><svg data-real-category="sport" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle></svg></span><span class="image-placeholder-text">Photo coming soon</span></div></template>
-  </a><div class="card-price-pill">80 ₼</div></div>
+  </a></div><span class="card-stub-price">80 ₼</span>
   <form method="post" action="/like/7/" data-like-form><input name="csrfmiddlewaretoken" value="test"><button type="submit" class="like-btn" aria-pressed="false" data-favorite-add-label="Add" data-favorite-remove-label="Remove">Heart</button><span class="like-count">0</span></form></article>
   </body></html>`, {url:'https://kidsmap.example/',runScripts:'dangerously'});
   dom.window.fetch = fetch;
@@ -24,8 +24,8 @@ test('failed card image keeps actual category placeholder, navigation and price'
   assert.ok(placeholder?.querySelector('[data-real-category="sport"]'));
   assert.equal(placeholder.getAttribute('role'), 'img');
   assert.equal(d.querySelector('.card-media-link').getAttribute('href'), '/place/7/');
-  assert.equal(d.querySelector('.card-price-pill').textContent, '80 ₼');
-  assert.equal(d.querySelector('.card-media-blur-bg, .card-media-link > img'), null);
+  assert.equal(d.querySelector('.card-stub-price').textContent, '80 ₼');
+  assert.equal(d.querySelector('.card-media-link > img'), null);
   assert.equal(d.querySelectorAll('.card-media-link > .image-placeholder').length, 1);
   dom.window.close();
 });

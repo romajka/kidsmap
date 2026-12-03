@@ -65,8 +65,9 @@ from catalog.services.place_readiness import (
     publication_blocked_message,
 )
 from catalog.services.pricing_plans import normalize_pricing_plans, pricing_audit_summary
-from catalog.services.place_schedule import FULL_DAY_LABELS, build_schedule_summary, serialize_place_schedule
+from catalog.services.place_schedule import build_schedule_summary, serialize_place_schedule
 from catalog.services.place_card_validation import validate_place_card
+from catalog.services.analytics_metrics import place_view_count
 from .queue_sorting import QueueSortingAdminMixin, QueueSortParameter
 from .review import PlaceReviewInline
 from .ui_utils import render_primary_action, render_action_menu, render_row_actions_container
@@ -81,6 +82,7 @@ from .place_admin.filters import (
     PlaceMapReadyFilter,
     PlacePublicationFilter,
     PlaceSortFilter,
+    PlaceVerificationFilter,
 )
 from .place_admin.forms import PlaceAdminForm
 from .place_admin.inlines import PlaceChangeAuditInline, PlacePhotoInline
@@ -225,6 +227,7 @@ class PlaceAdmin(PlaceAdminLayoutMixin, PlaceAdminChangelistMixin, PlaceAdminOpe
         "col_state",
         "col_marks",
         "col_updated",
+        "last_verified_at_display",
         "col_actions",
     )
     trash_list_display = (
@@ -243,6 +246,7 @@ class PlaceAdmin(PlaceAdminLayoutMixin, PlaceAdminChangelistMixin, PlaceAdminOpe
         PlaceCreatedByFilter,
         PlaceCreatedDateFilter,
         PlaceSortFilter,
+        PlaceVerificationFilter,
         "category",
         "is_temporary",
         "district",
@@ -356,8 +360,13 @@ class PlaceAdmin(PlaceAdminLayoutMixin, PlaceAdminChangelistMixin, PlaceAdminOpe
             return ["name_ru", "name_az", "id"]
         elif sort_param == "name_desc":
             return ["-name_ru", "-name_az", "-id"]
+        elif sort_param == "popular" and self.show_place_popularity(request):
+            now = timezone.now()
+            return [place_view_count(start=now - timezone.timedelta(days=30), end=now).desc(), "-pk"]
         return super().get_ordering(request)
 
+    def show_place_popularity(self, request):
+        return settings.LOCAL_ANALYTICS_STORAGE_ENABLED and not self._is_trash_changelist(request)
 
     actions = (
         "connect_to_organization",
@@ -637,30 +646,45 @@ class PlaceAdmin(PlaceAdminLayoutMixin, PlaceAdminChangelistMixin, PlaceAdminOpe
                 cutoff=getattr(request, '_km_explicit_save_cutoff', None))
 
     def _queue_place_save_result(self, request, obj):
-        from catalog.services.permanent_place_rules import copy as t
+        from catalog.services.permanent_place_rules import editor_pgettext as pgettext
         from catalog.services.place_editor_feedback import queue_editor_result
         from catalog.services.moderation_hub import reviewer_scopes
         revision = VolunteerPlaceRevision.objects.filter(place_id=obj.pk, status__in=["draft", "pending", "rejected"]).first()
         next_url = next_label = ""
         if revision and revision.status == "pending":
-            message = t("Изменения сохранены и ожидают модерации. На сайте пока показана опубликованная версия.", "Dəyişikliklər saxlanılıb və moderasiya gözləyir. Saytda hələ dərc edilmiş versiya göstərilir.", "Changes are saved and awaiting review. The website still shows the published version.") if obj.status == Place.STATUS_PUBLISHED else t("Карточка сохранена и ожидает модерации. Она ещё не опубликована.", "Kart saxlanılıb və moderasiya gözləyir. Hələ dərc edilməyib.", "The listing is saved and awaiting review. It is not published yet.")
+            message = pgettext(
+                "Place admin editor feedback",
+                "Изменения сохранены и ожидают модерации. На сайте пока показана опубликованная версия.",
+            ) if obj.status == Place.STATUS_PUBLISHED else pgettext(
+                "Place admin editor feedback",
+                "Карточка сохранена и ожидает модерации. Она ещё не опубликована.",
+            )
             try:
                 can_review = reviewer_scopes(request.user)[1]
             except PermissionDenied:
                 can_review = False
             if can_review:
                 next_url = reverse("admin:volunteer_moderation_detail", args=["content", revision.pk])
-                next_label = t("Проверить и опубликовать изменения", "Dəyişiklikləri yoxla və dərc et", "Review and publish changes")
+                next_label = pgettext(
+                    "Place admin editor feedback",
+                    "Проверить и опубликовать изменения",
+                )
             else:
                 next_url = self._place_change_url(obj)
-                next_label = t("Продолжить редактирование", "Redaktəyə davam et", "Continue editing")
+                next_label = pgettext("Place admin editor feedback", "Продолжить редактирование")
             action = "moderation"
         elif revision:
-            message = t("Рабочая версия сохранена. Изменения ещё не опубликованы.", "İş versiyası saxlanıldı. Dəyişikliklər hələ dərc edilməyib.", "The working version is saved. These changes are not published yet.")
-            next_url, next_label = self._place_change_url(obj), t("Продолжить редактирование", "Redaktəyə davam et", "Continue editing")
+            message = pgettext(
+                "Place admin editor feedback",
+                "Рабочая версия сохранена. Изменения ещё не опубликованы.",
+            )
+            next_url, next_label = self._place_change_url(obj), pgettext(
+                "Place admin editor feedback",
+                "Продолжить редактирование",
+            )
             action = "save"
         else:
-            message = t("Изменения сохранены.", "Dəyişikliklər saxlanıldı.", "Changes saved.")
+            message = pgettext("Place admin editor feedback", "Изменения сохранены.")
             action = "save"
         queue_editor_result(request, action=action, message=message, next_url=next_url, next_label=next_label)
         self.message_user(request, message, level=messages.SUCCESS)

@@ -1,10 +1,13 @@
 """Synthetic owner Event entry regressions; no changes to domain policy."""
+import json
+import re
 from datetime import datetime,timedelta,timezone as dt_timezone
 from zoneinfo import ZoneInfo
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import override
 from catalog.forms import OwnerEventForm
 from catalog.models import Category,Event,Organization,Specialist,SiteSettings,EventOccurrenceChange
 from catalog.services import event_domain
@@ -25,6 +28,22 @@ class OwnerEventEntryTests(TestCase):
     def event(self,**extra):
         values={'category':self.category,'organizer_organization':self.org,'event_format':'online','name_az':'Synthetic event','description_az':'Synthetic description','price_mode':'unknown','phone':'+994501234567','photo':'events/synthetic.jpg','languages':'az','start_datetime':timezone.now()+timedelta(days=3),'end_datetime':timezone.now()+timedelta(days=3,hours=1)}
         values.update(extra);return event_domain.create_event(actor=self.user,values={k+'_id' if k in ('category','organizer_organization') else k:v.pk if k in ('category','organizer_organization') else v for k,v in values.items()})
+
+    def test_owner_event_supplies_localized_calendar_accessible_names(self):
+        for language, monday, hour in (
+            ('az', 'Bazar ertəsi', 'Saat'),
+            ('ru', 'Понедельник', 'Часы'),
+            ('en', 'Monday', 'Hour'),
+        ):
+            with self.subTest(language=language), override(language):
+                response = self.client.get(reverse('owner_event_create'))
+                self.assertContains(response, 'id="km-datetime-picker-copy"', count=1)
+                copy = json.loads(re.search(
+                    r'<script id="km-datetime-picker-copy" type="application/json">(.*?)</script>',
+                    response.content.decode(),
+                ).group(1))
+                self.assertEqual(copy['weekdays']['longhand'][1], monday)
+                self.assertEqual(copy['hourAriaLabel'], hour)
 
     def test_draft_without_category_is_addressable_form_error(self):
         form=OwnerEventForm(user=self.user,data=self.data(category=''),draft_save_only=True)
@@ -70,6 +89,33 @@ class OwnerEventEntryTests(TestCase):
         self.assertContains(empty,reverse('organization_workspace_create'))
         self.assertContains(response,'data-photo-source-bytes="15728640"')
 
+    def test_browser_editor_messages_follow_the_rendered_language(self):
+        event = self.event()
+        for language, title, pending, action in (
+            ('az', 'Tədbirin adı (AZ)', 'Hələ serverdə saxlanılmayıb', 'Əməliyyat icra olunur…'),
+            ('ru', 'Название мероприятия (AZ)', 'Ещё не сохранено на сервере', 'Действие выполняется…'),
+            ('en', 'Event title (AZ)', 'Not saved on the server yet', 'Applying action…'),
+        ):
+            with self.subTest(language=language), override(language):
+                for url in (
+                    reverse('owner_event_create'),
+                    reverse('owner_event_edit', args=[event.pk]),
+                ):
+                    page = self.client.get(url)
+                    self.assertEqual(page.status_code, 200)
+                    payload = re.search(
+                        rb'<script id="event-ui-config" type="application/json">([^<]*)</script>',
+                        page.content,
+                    )
+                    self.assertIsNotNone(payload)
+                    config = json.loads(payload[1])
+                    self.assertIn('copy', config)
+                    copy = config['copy']
+                    self.assertEqual(copy['preview']['title'], title)
+                    self.assertEqual(copy['saveStatus']['unsaved'], pending)
+                page = self.client.get(reverse('owner_event_manage', args=[event.pk]))
+                self.assertContains(page, f'data-occurrence-applying-message="{action}"')
+
     def test_edit_organizer_locked_without_new_authority(self):
         event=self.event();response=self.client.get(reverse('owner_event_edit',kwargs={'pk':event.pk}))
         self.assertContains(response,'data-organizer-locked')
@@ -104,6 +150,19 @@ class OwnerEventEntryTests(TestCase):
                 response=self.client.get(url) if route.endswith('manage') else self.client.post(url,{'expected_updated_at':event.updated_at.isoformat(),'reason':'Forged'})
                 self.assertEqual(response.status_code,403)
         self.assertEqual(EventOccurrenceChange.objects.count(),0)
+
+    def test_management_repeat_action_uses_the_page_language(self):
+        event = self.event()
+        Event.objects.filter(pk=event.pk).update(status=Event.STATUS_PUBLISHED)
+        for language, label, help_text in (
+            ('az', 'Oxşar tədbir yarat', 'Yeni qaralama açılacaq. Tarixləri yenidən seçin.'),
+            ('ru', 'Создать похожее', 'Откроется новый черновик. Выберите новые даты.'),
+            ('en', 'Create similar event', 'A new draft will open. Choose new dates.'),
+        ):
+            with self.subTest(language=language), override(language):
+                page = self.client.get(reverse('owner_event_manage', kwargs={'pk': event.pk}))
+                self.assertContains(page, label)
+                self.assertContains(page, help_text)
 
     def test_management_stale_and_started_errors_keep_input(self):
         event=self.event(start_datetime=timezone.now()-timedelta(hours=1),end_datetime=timezone.now()+timedelta(hours=1))

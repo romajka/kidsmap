@@ -1,0 +1,464 @@
+/* Autocomplete Floating Dropdown */
+.catalog-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  background: var(--km-color-surface);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 20px 48px -10px rgba(31, 41, 51, 0.18), 0 4px 14px rgba(31, 41, 51, 0.06);
+  max-height: 480px;
+  overflow-y: auto;
+  z-index: 9999 !important;
+  padding: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #cad7ce transparent;
+  animation: searchDropdownSlideDown 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 761px) {
+  .catalog-hero-search-wrap .catalog-search-dropdown {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@keyframes searchDropdownSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.catalog-search-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+.catalog-search-dropdown::-webkit-scrollbar-thumb {
+  background: #cad7ce;
+  border-radius: var(--radius-pill, 999px);
+}
+
+.catalog-search-dropdown[hidden] {
+  display: none !important;
+}
+
+/* Photo suggestions: a scrollable tile grid with a persistent results button. */
+.catalog-search-dropdown {
+  box-sizing: border-box; display: flex; flex-direction: column; padding: 0;
+  max-height: min(400px, 55dvh, var(--suggestions-available-height, 400px)); overflow: hidden;
+}
+.catalog-search-dropdown .search-card-thumb[hidden] { display: none; }
+.catalog-hero-search-wrap:has(.catalog-search-dropdown:not([hidden])),
+.mobile-catalog-controls:has(.catalog-search-dropdown:not([hidden])) { position: relative; z-index: 100; }
+@media (max-width: 767px) {
+  .catalog-search-dropdown { max-height: min(340px, 44dvh, var(--suggestions-available-height, 340px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog-search-dropdown, .catalog-search-dropdown .search-card-item { animation: none; transition: none; }
+}
+
+html body .catalog-search-dropdown.kms:not(#kms-a):not(#kms-b) {
+  position: absolute !important;
+  top: calc(100% + 10px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: min(600px, var(--suggestions-available-height, 600px)) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(22, 122, 63, 0.14) !important;
+  border-radius: 22px !important;
+  background: var(--km-color-surface) !important;
+  box-shadow: 0 1px 2px rgba(17, 54, 33, 0.06), 0 18px 40px -12px rgba(17, 54, 33, 0.22), 0 40px 70px -40px rgba(17, 54, 33, 0.3) !important;
+  z-index: 9999 !important;
+  animation: none !important;
+  transform-origin: top center;
+}
+
+html body .catalog-search-dropdown.kms[hidden]:not(#kms-a):not(#kms-b) {
+  display: none !important;
+}
+
+html body .catalog-search-dropdown.kms.is-in {
+  animation: kms-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+
+html body .kms .kms-loading {
+  display: flex;
+  flex: 0 0 auto;
+  padding: 8px 12px 0;
+}
+
+html body .kms .kms-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(22, 122, 63, 0.25) transparent;
+}
+
+/* Categories / organisations as chips */
+html body .kms .kms-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 2px 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #edf2ee;
+}
+
+html body .kms .kms-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 0 13px 0 11px;
+  border: 1.5px solid #dbe7df;
+  border-radius: var(--km-radius-pill);
+  background: var(--km-color-surface);
+  color: #2a3d31;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  animation: kms-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html body .kms .kms-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html body .kms .kms-chip svg {
+  flex: 0 0 auto;
+  color: #167a3f;
+}
+
+html body .kms .kms-chip--org svg {
+  color: #6a5ad1;
+}
+
+html body .kms .kms-chip:is(:hover, .is-selected) {
+  border-color: #167a3f;
+  background: #e9f6ee;
+  color: #0e5f30;
+  transform: translateY(-1px);
+}
+
+/* Tiles */
+html body .kms .kms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 8px;
+}
+
+html body .kms .kms-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 10px 8px 8px;
+  border: 1px solid #edf2ee;
+  border-radius: var(--km-radius-lg);
+  background: var(--km-color-surface);
+  color: inherit;
+  text-decoration: none;
+  animation: kms-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html body .kms .kms-tile:is(:hover, .is-selected) {
+  border-color: #bfe0cb;
+  background: #f7fbf8;
+  box-shadow: 0 8px 18px -10px rgba(17, 54, 33, 0.35);
+  transform: translateY(-2px);
+}
+
+html body .kms .kms-tile.is-selected {
+  outline: 2px solid rgba(22, 122, 63, 0.35);
+  outline-offset: 1px;
+}
+
+html body .kms .kms-tile:active {
+  transform: scale(0.985);
+}
+
+html body .kms .kms-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: linear-gradient(140deg, #eef7f1, #e1f0e7);
+  color: #6aa585;
+}
+
+html body .kms .kms-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html body .kms .kms-tile:hover .kms-thumb img {
+  transform: scale(1.06);
+}
+
+html body .kms .kms-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html body .kms .kms-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: #17251d;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+html body .kms mark {
+  padding: 0 1px;
+  border-radius: 4px;
+  background: #d9f2e2;
+  color: #0e5f30;
+}
+
+html body .kms .kms-meta {
+  overflow: hidden;
+  color: #6a7d71;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body .kms .kms-meta i {
+  margin: 0 5px;
+  font-style: normal;
+  opacity: 0.6;
+}
+
+html body .kms .kms-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+html body .kms .kms-price,
+html body .kms .kms-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--km-radius-pill);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+html body .kms .kms-price {
+  background: #e9f6ee;
+  color: #0e5f30;
+}
+
+html body .kms .kms-rating {
+  background: #fff6e0;
+  color: #9a6400;
+}
+
+html body .kms .kms-rating svg {
+  color: #f2a50c;
+}
+
+html body .kms .kms-go {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f1f6f3;
+  color: #167a3f;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.18s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html body .kms .kms-tile:is(:hover, .is-selected) .kms-go {
+  opacity: 1;
+  transform: none;
+}
+
+/* Footer: open the full list with the same filters */
+html body .kms .kms-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 48px;
+  margin: 0;
+  border-top: 1px solid #edf2ee;
+  background: #fbfdfb;
+  color: #0e5f30;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 0.16s ease;
+}
+
+html body .kms .kms-all svg {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html body .kms .kms-all:is(:hover, .is-selected) {
+  background: #e9f6ee;
+}
+
+html body .kms .kms-all:is(:hover, .is-selected) svg {
+  transform: translateX(4px);
+}
+
+/* Skeleton while the very first answer loads */
+html body .kms .kms-tile--skeleton {
+  pointer-events: none;
+}
+
+html body .kms .kms-tile--skeleton .kms-thumb,
+html body .kms .kms-line {
+  background: #eaf2ec;
+}
+
+html body .kms .kms-line {
+  display: block;
+  height: 12px;
+  width: 80%;
+  border-radius: 6px;
+}
+
+html body .kms .kms-line--short {
+  width: 50%;
+  margin-top: 6px;
+}
+
+/* Empty / error */
+html body .kms .kms-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 26px 16px 28px;
+  text-align: center;
+  color: #6a7d71;
+  font-size: 13px;
+  animation: kms-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html body .kms .kms-empty strong {
+  color: #17251d;
+  font-size: 15px;
+}
+
+html body .kms .kms-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: #eef7f1;
+  color: #167a3f;
+}
+
+html body .kms .kms-retry {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--km-radius-pill);
+  background: #167a3f;
+  color: var(--km-color-surface);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Phones: one column, bigger targets, panel fits above the keyboard */
+@media (max-width: 760px) {
+  html body .catalog-search-dropdown.kms:not(#kms-a):not(#kms-b) {
+    top: calc(100% + 8px) !important;
+    border-radius: 18px !important;
+    max-height: var(--suggestions-available-height, 70vh) !important;
+  }
+
+  html body .kms .kms-scroll {
+    padding: 8px;
+  }
+
+  html body .kms .kms-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  html body .kms .kms-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -8px 8px;
+    padding: 2px 8px 10px;
+    scrollbar-width: none;
+  }
+
+  html body .kms .kms-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  html body .kms .kms-thumb {
+    flex-basis: 56px;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--km-radius-md);
+  }
+
+  html body .kms .kms-go {
+    display: none;
+  }
+
+  html body .kms .kms-tile:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .kms,
+  html body .kms * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

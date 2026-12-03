@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{% get_current_language as CURRENT_LANGUAGE %}
 
 {% block title %}
-  {% if CURRENT_LANGUAGE == "az" %}Yeni elan növü seçimi{% elif CURRENT_LANGUAGE == "en" %}Choose listing type{% else %}Выбор типа объявления{% endif %}
+  {% translate "Выбор типа объявления" context "Owner listing type" %}
 {% endblock %}
 {% block title_plain %}
-  {% if CURRENT_LANGUAGE == "az" %}Yeni elan növü seçimi{% elif CURRENT_LANGUAGE == "en" %}Choose listing type{% else %}Выбор типа объявления{% endif %} | KidsMap
+  {% translate "Выбор типа объявления" context "Owner listing type" %} | KidsMap
 {% endblock %}
 {% block title_plain_twitter %}
-  {% if CURRENT_LANGUAGE == "az" %}Yeni elan növü seçimi{% elif CURRENT_LANGUAGE == "en" %}Choose listing type{% else %}Выбор типа объявления{% endif %} | KidsMap
+  {% translate "Выбор типа объявления" context "Owner listing type" %} | KidsMap
 {% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
 {% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/pages/owner_listing_choice.css' %}" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block" rel="stylesheet">
@@ -25,24 +25,18 @@
   <!-- Back link to Cabinet -->
   <a href="{% url 'owner_places_dashboard' %}" class="owner-listing-back-link">
     <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
-    <span>{% if CURRENT_LANGUAGE == "az" %}Mənim məkanlarıma qayıt{% elif CURRENT_LANGUAGE == "en" %}Back to my places{% else %}Назад к моим местам{% endif %}</span>
+    <span>{% translate "Назад к моим местам" context "Owner listing type" %}</span>
   </a>
 
   <!-- Header section -->
   <div class="owner-listing-choice-head">
     <span class="owner-listing-choice-kicker">
       <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
-      <span>{% if CURRENT_LANGUAGE == "az" %}KidsMap elanları{% elif CURRENT_LANGUAGE == "en" %}KidsMap listings{% else %}Объявления KidsMap{% endif %}</span>
+      <span>{% translate "Объявления KidsMap" context "Owner listing type" %}</span>
     </span>
-    <h1>{% if CURRENT_LANGUAGE == "az" %}Nə əlavə etmək istəyirsiniz?{% elif CURRENT_LANGUAGE == "en" %}What would you like to add?{% else %}Что вы хотите добавить?{% endif %}</h1>
+    <h1>{% translate "Что вы хотите добавить?" context "Owner listing type" %}</h1>
     <p>
-      {% if CURRENT_LANGUAGE == "az" %}
-        Uyğun elan növünü seçin. Yoxlamadan sonra kartınız Bakı kataloqu və xəritəsində dərc olunacaq.
-      {% elif CURRENT_LANGUAGE == "en" %}
-        Choose the suitable listing type. Your profile will appear in the Baku catalog and map after review.
-      {% else %}
-        Выберите подходящий формат публикации. После проверки карточка появится в каталоге и на карте Баку.
-      {% endif %}
+      {% translate "Выберите подходящий формат публикации. После проверки карточка появится в каталоге и на карте Баку." context "Owner listing type" %}
     </p>
   </div>
 
@@ -56,48 +50,42 @@
           <span class="material-symbols-rounded" aria-hidden="true">storefront</span>
         </div>
         <span class="owner-listing-choice-card__badge">
-          {% if CURRENT_LANGUAGE == "az" %}4 bölmə · Sərbəst{% elif CURRENT_LANGUAGE == "en" %}4 sections · Flexible{% else %}4 раздела · Свободно{% endif %}
+          {% translate "4 раздела · Свободно" context "Owner listing type" %}
         </span>
       </div>
 
       <div class="owner-listing-choice-card__body">
         <strong class="owner-listing-choice-card__title">
-          {% if CURRENT_LANGUAGE == "az" %}Konkret məkan{% elif CURRENT_LANGUAGE == "en" %}Physical place{% else %}Конкретная площадка{% endif %}
+          {% translate "Конкретная площадка" context "Owner listing type" %}
         </strong>
         <p class="owner-listing-choice-card__text">
-          {% if CURRENT_LANGUAGE == "az" %}
-            Daimi ünvanı olan uşaq bağçası, inkişaf mərkəzi, idman bölməsi, hovuz, studiya və ya məktəb.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            A kindergarten, development center, sports club, swimming pool, studio, or school at a fixed address.
-          {% else %}
-            Детский сад, центр развития, спортивная секция, бассейн, студия или школа с постоянным адресом.
-          {% endif %}
+          {% translate "Детский сад, центр развития, спортивная секция, бассейн, студия или школа с постоянным адресом." context "Owner listing type" %}
         </p>
 
         <div class="owner-listing-choice-card__example">
           <span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>
-          <span><strong>{% if CURRENT_LANGUAGE == "az" %}Nümunə:{% elif CURRENT_LANGUAGE == "en" %}Example:{% else %}Пример:{% endif %}</strong>&nbsp;{% if CURRENT_LANGUAGE == "az" %}Səbaildə rəsm studiyası, bağça filialı{% elif CURRENT_LANGUAGE == "en" %}Art studio in Sabail, kindergarten branch{% else %}Студия рисования на Сабаиле, филиал детского сада{% endif %}</span>
+          <span><strong>{% translate "Пример:" context "Owner listing type" %}</strong>&nbsp;{% translate "Студия рисования на Сабаиле, филиал детского сада" context "Owner listing type" %}</span>
         </div>
 
         <div class="owner-listing-choice-features">
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Xəritədə və kataloqda daimi nöqtə{% elif CURRENT_LANGUAGE == "en" %}Fixed map point & catalog card{% else %}Постоянная точка на карте и в каталоге{% endif %}</span>
+            <span>{% translate "Постоянная точка на карте и в каталоге" context "Owner listing type" %}</span>
           </div>
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Ünvan, iş qrafiki və zal şəkilləri{% elif CURRENT_LANGUAGE == "en" %}Address, opening hours & venue photos{% else %}Адрес, график работы и фото залов{% endif %}</span>
+            <span>{% translate "Адрес, график работы и фото залов" context "Owner listing type" %}</span>
           </div>
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Valideynlərlə birbaşa zəng və WhatsApp{% elif CURRENT_LANGUAGE == "en" %}Direct phone calls & WhatsApp{% else %}Прямой контакт с родителями по телефону и WhatsApp{% endif %}</span>
+            <span>{% translate "Прямой контакт с родителями по телефону и WhatsApp" context "Owner listing type" %}</span>
           </div>
         </div>
       </div>
 
       <span class="owner-listing-choice-card__button">
         <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Məkan əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add a place{% else %}Добавить место{% endif %}</span>
+        <span>{% translate "Добавить место" context "Owner listing type" %}</span>
       </span>
     </a>
 
@@ -109,48 +97,42 @@
           <span class="material-symbols-rounded" aria-hidden="true">corporate_fare</span>
         </div>
         <span class="owner-listing-choice-card__badge">
-          {% if CURRENT_LANGUAGE == "az" %}Şəbəkə / Brend{% elif CURRENT_LANGUAGE == "en" %}Network / Brand{% else %}Сеть / Бренд{% endif %}
+          {% translate "Сеть / Бренд" context "Owner listing type" %}
         </span>
       </div>
 
       <div class="owner-listing-choice-card__body">
         <strong class="owner-listing-choice-card__title">
-          {% if CURRENT_LANGUAGE == "az" %}Şəbəkə və ya şirkət{% elif CURRENT_LANGUAGE == "en" %}Network or company{% else %}Сеть или компания{% endif %}
+          {% translate "Сеть или компания" context "Owner listing type" %}
         </strong>
         <p class="owner-listing-choice-card__text">
-          {% if CURRENT_LANGUAGE == "az" %}
-            Bir neçə filialı, şəbəkə proqramlarını və mütəxəssisləri birləşdirən şirkət və ya brend profili.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            A managing brand profile connecting multiple branches, joint programs, and staff specialists.
-          {% else %}
-            Управляющий профиль компании, объединяющий несколько филиалов, программы сети и команду специалистов.
-          {% endif %}
+          {% translate "Управляющий профиль компании, объединяющий несколько филиалов, программы сети и команду специалистов." context "Owner listing type" %}
         </p>
 
         <div class="owner-listing-choice-card__example">
           <span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>
-          <span><strong>{% if CURRENT_LANGUAGE == "az" %}Nümunə:{% elif CURRENT_LANGUAGE == "en" %}Example:{% else %}Пример:{% endif %}</strong>&nbsp;{% if CURRENT_LANGUAGE == "az" %}«Göyqurşağı» uşaq klubları şəbəkəsi (3 filial){% elif CURRENT_LANGUAGE == "en" %}Kiddo Children Club Network (3 branches){% else %}Сеть детских клубов «Радуга» (3 филиала){% endif %}</span>
+          <span><strong>{% translate "Пример:" context "Owner listing type" %}</strong>&nbsp;{% translate "Сеть детских клубов «Радуга» (3 филиала)" context "Owner listing type" %}</span>
         </div>
 
         <div class="owner-listing-choice-features">
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Vahid brend və ümumi şəbəkə proqramları{% elif CURRENT_LANGUAGE == "en" %}Single brand & shared programs{% else %}Единый бренд и общие программы сети{% endif %}</span>
+            <span>{% translate "Единый бренд и общие программы сети" context "Owner listing type" %}</span>
           </div>
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Bir neçə ünvan-filialın birləşdirilməsi{% elif CURRENT_LANGUAGE == "en" %}Connect multiple branch locations{% else %}Подключение нескольких адресов-филиалов{% endif %}</span>
+            <span>{% translate "Подключение нескольких адресов-филиалов" context "Owner listing type" %}</span>
           </div>
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Əməkdaşların giriş hüquqlarının idarəsi{% elif CURRENT_LANGUAGE == "en" %}Staff permissions & role access{% else %}Управление доступом сотрудников и филиалами{% endif %}</span>
+            <span>{% translate "Управление доступом сотрудников и филиалами" context "Owner listing type" %}</span>
           </div>
         </div>
       </div>
 
       <span class="owner-listing-choice-card__button">
         <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Təşkilat yarat{% elif CURRENT_LANGUAGE == "en" %}Create organization{% else %}Создать организацию{% endif %}</span>
+        <span>{% translate "Создать организацию" context "Owner listing type" %}</span>
       </span>
     </a>
     {% endif %}
@@ -163,7 +145,7 @@
           <span class="material-symbols-rounded" aria-hidden="true">psychology</span>
         </div>
         <span class="owner-listing-choice-card__badge">
-          {% if CURRENT_LANGUAGE == "az" %}5 mərhələ · Fərdi profil{% elif CURRENT_LANGUAGE == "en" %}5 stages · Personal profile{% else %}5 шагов · Личный профиль{% endif %}
+          {% translate "5 шагов · Личный профиль" context "Owner listing type" %}
         </span>
       </div>
 
@@ -172,32 +154,26 @@
           {% trans 'Я специалист' %}
         </strong>
         <p class="owner-listing-choice-card__text">
-          {% if CURRENT_LANGUAGE == "az" %}
-            Repetitor, loqoped, psixoloq, məşqçi və ya müəllim kimi öz profilinizi əlavə edin.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Add your own profile as a tutor, speech therapist, psychologist, coach, or teacher.
-          {% else %}
-            Добавьте свою анкету репетитора, логопеда, психолога, тренера или педагога.
-          {% endif %}
+          {% translate "Добавьте свою анкету репетитора, логопеда, психолога, тренера или педагога." context "Owner listing type" %}
         </p>
 
         <div class="owner-listing-choice-card__example">
           <span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>
-          <span><strong>{% if CURRENT_LANGUAGE == "az" %}Nümunə:{% elif CURRENT_LANGUAGE == "en" %}Example:{% else %}Пример:{% endif %}</strong>&nbsp;{% if CURRENT_LANGUAGE == "az" %}Loqoped-defektoloq, fərdi üzgüçülük məşqçisi{% elif CURRENT_LANGUAGE == "en" %}Speech therapist, private swimming coach{% else %}Логопед-дефектолог, частный тренер по плаванию{% endif %}</span>
+          <span><strong>{% translate "Пример:" context "Owner listing type" %}</strong>&nbsp;{% translate "Логопед-дефектолог, частный тренер по плаванию" context "Owner listing type" %}</span>
         </div>
 
         <div class="owner-listing-choice-features">
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Diplomlar, ixtisas və təcrübə{% elif CURRENT_LANGUAGE == "en" %}Diplomas, credentials & experience{% else %}Дипломы, квалификация и опыт работы{% endif %}</span>
+            <span>{% translate "Дипломы, квалификация и опыт работы" context "Owner listing type" %}</span>
           </div>
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Kabinetlərə bağlılıq və ya onlayn qəbul{% elif CURRENT_LANGUAGE == "en" %}Assigned rooms or online practice{% else %}Привязка к кабинетам или онлайн-приём{% endif %}</span>
+            <span>{% translate "Привязка к кабинетам или онлайн-приём" context "Owner listing type" %}</span>
           </div>
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Valideynlərlə birbaşa əlaqə və rəylər{% elif CURRENT_LANGUAGE == "en" %}Direct parent contacts & verified reviews{% else %}Прямая связь с родителями и отзывы{% endif %}</span>
+            <span>{% translate "Прямая связь с родителями и отзывы" context "Owner listing type" %}</span>
           </div>
         </div>
       </div>
@@ -217,48 +193,42 @@
           <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
         </div>
         <span class="owner-listing-choice-card__badge">
-          {% if CURRENT_LANGUAGE == "az" %}3 mərhələ · Afişa{% elif CURRENT_LANGUAGE == "en" %}3 steps · Event{% else %}3 шага · Афиша{% endif %}
+          {% translate "3 шага · Афиша" context "Owner listing type" %}
         </span>
       </div>
 
       <div class="owner-listing-choice-card__body">
         <strong class="owner-listing-choice-card__title">
-          {% if CURRENT_LANGUAGE == "az" %}Tarixli tədbir{% elif CURRENT_LANGUAGE == "en" %}Dated event{% else %}Событие с датой{% endif %}
+          {% translate "Событие с датой" context "Owner listing type" %}
         </strong>
         <p class="owner-listing-choice-card__text">
-          {% if CURRENT_LANGUAGE == "az" %}
-            Şəhər afişasında dəqiq tarix və başlama saatı olan ustad dərsi, tamaşa, turnir və ya bayram.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            A date-based workshop, theatrical show, festival, tournament, or open day in the events feed.
-          {% else %}
-            Разовое или периодическое событие с точной датой и временем старта в городской афише.
-          {% endif %}
+          {% translate "Разовое или периодическое событие с точной датой и временем старта в городской афише." context "Owner listing type" %}
         </p>
 
         <div class="owner-listing-choice-card__example">
           <span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>
-          <span><strong>{% if CURRENT_LANGUAGE == "az" %}Nümunə:{% elif CURRENT_LANGUAGE == "en" %}Example:{% else %}Пример:{% endif %}</strong>&nbsp;{% if CURRENT_LANGUAGE == "az" %}12 oktyabr keramika dərsi, şahmat turniri{% elif CURRENT_LANGUAGE == "en" %}Pottery workshop Oct 12, chess tournament{% else %}Мастер-класс по керамике 12 октября, шахматный турнир{% endif %}</span>
+          <span><strong>{% translate "Пример:" context "Owner listing type" %}</strong>&nbsp;{% translate "Мастер-класс по керамике 12 октября, шахматный турнир" context "Owner listing type" %}</span>
         </div>
 
         <div class="owner-listing-choice-features">
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Dəqiq tarix, saat və cədvəl{% elif CURRENT_LANGUAGE == "en" %}Precise date, time & session schedule{% else %}Точная дата, время и расписание старта{% endif %}</span>
+            <span>{% translate "Точная дата, время и расписание старта" context "Owner listing type" %}</span>
           </div>
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Keçirilmə formatı (məkanda və ya onlayn){% elif CURRENT_LANGUAGE == "en" %}Venue location or online format{% else %}Формат проведения (на площадке или онлайн){% endif %}</span>
+            <span>{% translate "Формат проведения (на площадке или онлайн)" context "Owner listing type" %}</span>
           </div>
           <div class="owner-listing-feature-item">
             <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-            <span>{% if CURRENT_LANGUAGE == "az" %}Şəhər afişasında və axtarışda vurğulanma{% elif CURRENT_LANGUAGE == "en" %}Highlight in city events feed & search{% else %}Выделение в городской афише мероприятий{% endif %}</span>
+            <span>{% translate "Выделение в городской афише мероприятий" context "Owner listing type" %}</span>
           </div>
         </div>
       </div>
 
       <span class="owner-listing-choice-card__button">
         <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Tədbir əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add an event{% else %}Добавить мероприятие{% endif %}</span>
+        <span>{% translate "Добавить мероприятие" context "Owner listing type" %}</span>
       </span>
     </a>
     {% endif %}
@@ -273,21 +243,21 @@
     </div>
     <div class="owner-listing-org-hint__content">
       <h3 id="org-vs-branch-title">
-        {% if CURRENT_LANGUAGE == "az" %}Təşkilat və filial (məkan) arasındakı fərq nədir?{% elif CURRENT_LANGUAGE == "en" %}What is the difference between an organization and a branch?{% else %}В чём разница между организацией и филиалом?{% endif %}
+        {% translate "В чём разница между организацией и филиалом?" context "Owner listing type" %}
       </h3>
       <div class="owner-listing-org-hint__grid">
         <div class="owner-listing-org-hint__item">
-          <strong>{% if CURRENT_LANGUAGE == "az" %}Təşkilat (Şəbəkə / Şirkət){% elif CURRENT_LANGUAGE == "en" %}Organization (Network / Company){% else %}Организация (Сеть / Компания){% endif %}</strong>
-          <p>{% if CURRENT_LANGUAGE == "az" %}Şəbəkənin idarəedici brendidir. Ümumi proqramları, vahid əlaqələri və əməkdaşların giriş hüquqlarını birləşdirir.{% elif CURRENT_LANGUAGE == "en" %}The managing network brand. Combines shared programs, central contacts, and employee permissions.{% else %}Управляющий бренд сети. Объединяет общие программы, единые контакты и права доступа сотрудников.{% endif %}</p>
+          <strong>{% translate "Организация (Сеть / Компания)" context "Owner listing type" %}</strong>
+          <p>{% translate "Управляющий бренд сети. Объединяет общие программы, единые контакты и права доступа сотрудников." context "Owner listing type" %}</p>
         </div>
         <div class="owner-listing-org-hint__item">
-          <strong>{% if CURRENT_LANGUAGE == "az" %}Filial (Konkret Məkan){% elif CURRENT_LANGUAGE == "en" %}Branch (Physical Place){% else %}Филиал (Конкретное место){% endif %}</strong>
-          <p>{% if CURRENT_LANGUAGE == "az" %}Xəritədə konkret ünvandır (məsələn, Yasamal filialı). Öz fotoşəkilləri, iş saatları və otaq cədvəli var.{% elif CURRENT_LANGUAGE == "en" %}A specific address on the map with its own room photos, working hours, and local schedule.{% else %}Конкретный адрес на карте Баку со своими фотографиями залов, графиком работы и расписанием.{% endif %}</p>
+          <strong>{% translate "Филиал (Конкретное место)" context "Owner listing type" %}</strong>
+          <p>{% translate "Конкретный адрес на карте Баку со своими фотографиями залов, графиком работы и расписанием." context "Owner listing type" %}</p>
         </div>
       </div>
       <p class="owner-listing-org-hint__rule">
         <span class="material-symbols-rounded" aria-hidden="true">info</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Yalnız bir ünvanınız varsa — birbaşa <strong>Məkan</strong> əlavə edin. Şəbəkəniz varsa — əvvəlcə <strong>Təşkilat</strong> yaradın, sonra filialları qoşun.{% elif CURRENT_LANGUAGE == "en" %}If you have one location — choose <strong>Place</strong>. If you run a network — create an <strong>Organization</strong> first, then add branches.{% else %}Если у вас один адрес — сразу выбирайте <strong>Место</strong>. Если у вас сеть — сначала создайте <strong>Организацию</strong>, а затем подключайте филиалы.{% endif %}</span>
+        <span>{% blocktranslate context "Owner listing type" %}Если у вас один адрес — сразу выбирайте <strong>Место</strong>. Если у вас сеть — сначала создайте <strong>Организацию</strong>, а затем подключайте филиалы.{% endblocktranslate %}</span>
       </p>
     </div>
   </aside>
@@ -298,22 +268,22 @@
     <div class="owner-how-step">
       <div class="owner-how-step__num">1</div>
       <div class="owner-how-step__content">
-        <h3 class="owner-how-step__title">{% if CURRENT_LANGUAGE == "az" %}Məlumatları doldurun{% elif CURRENT_LANGUAGE == "en" %}Fill in details{% else %}Заполните данные{% endif %}</h3>
-        <p class="owner-how-step__text">{% if CURRENT_LANGUAGE == "az" %}Təsvir, əlaqə və şəkilləri rahat addım-addım formaya daxil edin.{% elif CURRENT_LANGUAGE == "en" %}Enter description, contacts, and photos in the step-by-step form.{% else %}Укажите описание, контакты и фотографии в последовательной форме.{% endif %}</p>
+        <h3 class="owner-how-step__title">{% translate "Заполните данные" context "Owner listing type" %}</h3>
+        <p class="owner-how-step__text">{% translate "Укажите описание, контакты и фотографии в последовательной форме." context "Owner listing type" %}</p>
       </div>
     </div>
     <div class="owner-how-step">
       <div class="owner-how-step__num">2</div>
       <div class="owner-how-step__content">
-        <h3 class="owner-how-step__title">{% if CURRENT_LANGUAGE == "az" %}Məlumatların yoxlanması{% elif CURRENT_LANGUAGE == "en" %}Data review{% else %}Проверка данных{% endif %}</h3>
-        <p class="owner-how-step__text">{% if CURRENT_LANGUAGE == "az" %}Moderator ictimai baxışdan əvvəl məlumatların dəqiqliyini yoxlayır.{% elif CURRENT_LANGUAGE == "en" %}A moderator verifies data accuracy before opening public access.{% else %}Модератор проверяет корректность информации перед открытием публичного доступа.{% endif %}</p>
+        <h3 class="owner-how-step__title">{% translate "Проверка данных" context "Owner listing type" %}</h3>
+        <p class="owner-how-step__text">{% translate "Модератор проверяет корректность информации перед открытием публичного доступа." context "Owner listing type" %}</p>
       </div>
     </div>
     <div class="owner-how-step">
       <div class="owner-how-step__num">3</div>
       <div class="owner-how-step__content">
-        <h3 class="owner-how-step__title">{% if CURRENT_LANGUAGE == "az" %}Dərc və əlaqə{% elif CURRENT_LANGUAGE == "en" %}Live & contacts{% else %}Публикация и связь{% endif %}</h3>
-        <p class="owner-how-step__text">{% if CURRENT_LANGUAGE == "az" %}Kart kataloq və xəritədə görünür, valideynlər birbaşa sizə müraciət edir.{% elif CURRENT_LANGUAGE == "en" %}The listing appears in the catalog and on the map; parents contact you directly.{% else %}Карточка появляется в каталоге и на карте, родители связываются с вами напрямую.{% endif %}</p>
+        <h3 class="owner-how-step__title">{% translate "Публикация и связь" context "Owner listing type" %}</h3>
+        <p class="owner-how-step__text">{% translate "Карточка появляется в каталоге и на карте, родители связываются с вами напрямую." context "Owner listing type" %}</p>
       </div>
     </div>
   </div>

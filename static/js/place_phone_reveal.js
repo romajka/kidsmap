@@ -118,6 +118,15 @@
     return button.outerHTML;
   };
 
+  function loadMapContactStyles(id) {
+    const anchor = document.querySelector('template[data-catalog-map-phone-styles]');
+    if (!anchor) return;
+    const mapButtons = document.querySelectorAll('.catalog-map-card-action[data-phone-reveal]');
+    if (Array.from(mapButtons).some(button => button.dataset.phoneReveal === id && button.dataset.phoneWhatsapp !== '1')) {
+      return window.KidsMapLoadDeferredStyle?.(anchor);
+    }
+  }
+
   function reveal(id, data, focusedButton = null) {
     document.querySelectorAll('[data-phone-reveal]').forEach(button => {
       if (button.dataset.phoneReveal !== id) return;
@@ -277,10 +286,17 @@
     const id = button.dataset.phoneReveal;
     const isCard = button.classList.contains('card-contact-toggle') || button.dataset.phoneCard === '1';
     clearError(button);
+    const focusedButton = document.activeElement === button ? button : null;
+    const mapStyles = loadMapContactStyles(id);
 
     if (loaded.has(id)) {
       const data = loaded.get(id);
-      reveal(id, data);
+      if (mapStyles) {
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        await mapStyles;
+      }
+      reveal(id, data, focusedButton);
       if (isCard && button.dataset.phoneWhatsapp !== '1') {
         const phone = data.phones[Number(button.dataset.phoneIndex || 0)];
         callFromCard(id, phone);
@@ -288,7 +304,6 @@
       return;
     }
 
-    const focusedButton = document.activeElement === button ? button : null;
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
 
@@ -332,6 +347,9 @@
         })());
       }
       const data = await pending.get(id);
+      // A matching map card may have opened while the phone request was pending.
+      const contactStyles = mapStyles || loadMapContactStyles(id);
+      if (contactStyles) await contactStyles;
       reveal(id, data, focusedButton);
       if (isCard && button.dataset.phoneWhatsapp !== '1') {
         const phone = data.phones[Number(button.dataset.phoneIndex || 0)];

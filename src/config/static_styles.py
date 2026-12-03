@@ -1,0 +1,165 @@
+from django.core.files.base import ContentFile
+from rcssmin import cssmin
+from whitenoise.storage import CompressedManifestStaticFilesStorage
+
+from config.public_scripts import PublicBundleFinder
+
+
+AFISHA_CARD_STYLES = "pages/afisha_shared.css"
+AFISHA_BASE_STYLES = ("components/event_visuals.css", "components/event_controls.css", AFISHA_CARD_STYLES)
+AFISHA_CARD_VARIANTS = "pages/afisha_card_variants.css"
+FILTER_MENU_STYLES = "components/km_filter_menus.css"
+FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
+FILTER_RANGE_STYLES = "components/km_range_controls.css"
+PHONE_GROUP_STYLES = "components/phone_reveal_group.css"
+PHONE_COMPACT_STYLES = ("components/phone_reveal_base.css", "components/phone_reveal_card.css")
+PHONE_STYLES = (*PHONE_COMPACT_STYLES, PHONE_GROUP_STYLES)
+GOOGLE_MARKER_STYLES = "components/google_map_markers.css"
+GOOGLE_MAP_STYLES = (GOOGLE_MARKER_STYLES, "components/google_map_popup.css")
+INTERACTIVE_MAP_STYLES = (
+    "components/leaflet_public_markers.css", *GOOGLE_MAP_STYLES, "components/google_map_chooser.css",
+)
+GOOGLE_POPUP_STYLES = "components/google_info_window.css"
+LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
+SUGGESTION_MOTION = "components/search_suggestion_motion.css"
+CATALOG_BASE_STYLES = ("pages/catalog_shared_base.css", "pages/catalog_list_base.css")
+CATALOG_NEWEST_BASE = (
+    "pages/catalog_shared_base.css", "pages/catalog_newest_layout.css", "pages/catalog_shared_empty.css",
+)
+CATALOG_EMPTY_STYLES = ("pages/catalog_shared_empty.css", "pages/catalog_list_empty.css")
+CATALOG_CARD_STYLES = ("pages/catalog_shared_cards.css", "pages/catalog_list_cards.css")
+CATALOG_PRESENTATION = ("pages/catalog_polish.css", "pages/catalog_layout.css")
+CATALOG_CARD_LAYOUT = "pages/catalog_list_card_layout.css"
+CATALOG_CARD_PRESENTATION = (
+    "pages/catalog_list_card_summary.css", CATALOG_CARD_LAYOUT, "pages/catalog_list_place_cards.css",
+)
+HOME_LAYOUT_STYLES = ("pages/home_redesign.css", "pages/home_search.css", "pages/home_layout.css")
+SPECIALIST_BASE = "pages/specialists_base.css"
+SPECIALIST_DISCOVERY = "pages/specialist_discovery.css"
+SPECIALIST_TOKENS = "components/specialist_visual_tokens.css"
+SPECIALIST_MOTION = "components/specialist_motion.css"
+SPECIALIST_PROFILE_STYLES = (
+    SPECIALIST_TOKENS, "pages/specialist_profile_refresh.css", SPECIALIST_MOTION,
+    "pages/specialist_profile_portrait.css",
+)
+
+
+ACCOUNT_PAGE_FRAME = "pages/account_page_frame.css"
+ACCOUNT_PROFILE_COMMON = "pages/account_profile_common.css"
+ACCOUNT_PROFILE_DETAILS = "pages/account_profile_details.css"
+PUBLIC_THEME_STYLES = ("tokens.css", "components/icons.css")
+
+
+class PublicStyleFinder(PublicBundleFinder):
+    source_dir = "css"
+    separator = b"\n"
+    bundles = {
+        "css/public_theme.css": (*PUBLIC_THEME_STYLES, "icon_font.css"),
+        "css/public_theme_home.css": (*PUBLIC_THEME_STYLES, "icon_font_home.css"),
+        "css/public_theme_subset.css": (*PUBLIC_THEME_STYLES, "icon_font_subset.css"),
+        "css/public_motion.css": ("motion.css", "components/motion_budget.css"),
+        "css/components/auth_forms_bundle.css": (
+            "components/auth_entry_fields.css", "pages/auth_layout.css", "components/auth_forms.css",
+        ),
+        "css/pages/auth_verify_bundle.css": ("pages/auth_layout.css", "pages/verify_email.css"),
+        "css/components/km_controls.css": (FILTER_MENU_STYLES, *FILTER_CONTROL_STYLES),
+        "css/components/km_controls_ranges_bundle.css": (
+            FILTER_MENU_STYLES, *FILTER_CONTROL_STYLES, FILTER_RANGE_STYLES,
+        ),
+        "css/components/km_controls_catalog_bundle.css": (
+            *FILTER_CONTROL_STYLES, "components/km_catalog_controls.css", FILTER_RANGE_STYLES,
+        ),
+        "css/components/states_place_bundle.css": ("components/states.css", "components/map_fallback.css"),
+        "css/components/states_editor_bundle.css": (
+            "components/states.css", "components/map_fallback.css", "components/editor_form_states.css",
+        ),
+        "css/components/phone_reveal.css": PHONE_STYLES,
+        "css/components/phone_reveal_compact.css": PHONE_COMPACT_STYLES,
+        "css/components/phone_reveal_detail.css": (*PHONE_STYLES, "components/place_contact_controls.css"),
+        "css/components/public_interactive_maps.css": (
+            GOOGLE_POPUP_STYLES, LEAFLET_POPUP_STYLES, *INTERACTIVE_MAP_STYLES,
+        ),
+        "css/components/google_maps.css": GOOGLE_MAP_STYLES,
+        "css/pages/catalog_map.css": ("pages/catalog_map_panel.css", GOOGLE_MARKER_STYLES),
+        "css/pages/catalog_places.css": (*CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES),
+        "css/pages/catalog_filled.css": (
+            *CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES, *CATALOG_PRESENTATION, *CATALOG_CARD_PRESENTATION,
+            "components/pagination.css",
+        ),
+        "css/pages/catalog_places_base.css": CATALOG_BASE_STYLES,
+        "css/pages/catalog_places_cards.css": CATALOG_CARD_STYLES,
+        "css/pages/catalog_newest_base.css": CATALOG_NEWEST_BASE,
+        "css/pages/catalog_newest.css": (*CATALOG_NEWEST_BASE, "pages/catalog_shared_cards.css"),
+        "css/pages/catalog_empty_results.css": CATALOG_EMPTY_STYLES,
+        "css/pages/catalog_list_presentation.css": (*CATALOG_PRESENTATION, *CATALOG_CARD_PRESENTATION),
+        "css/pages/catalog_list_presentation_base.css": (*CATALOG_PRESENTATION, *CATALOG_EMPTY_STYLES),
+        "css/pages/catalog_list_presentation_cards.css": CATALOG_CARD_PRESENTATION,
+        "css/pages/catalog_event_presentation.css": (*CATALOG_PRESENTATION, CATALOG_CARD_LAYOUT),
+        "css/pages/catalog_event_badges.css": (
+            "components/temporary_event_badge.css", "pages/catalog_event_card_badges.css",
+        ),
+        "css/pages/organization_public_v3_map.css": (LEAFLET_POPUP_STYLES, "pages/organization_public_v3.css"),
+        "css/pages/catalog_search_suggestions.css": (SUGGESTION_MOTION, "pages/catalog_suggestions.css"),
+        "css/pages/home_search_suggestions.css": (SUGGESTION_MOTION, "pages/home_suggestions.css"),
+        "css/pages/home_map_filter_controls.css": (
+            FILTER_MENU_STYLES, "components/km_filter_widgets.css", "pages/home_map_age.css",
+        ),
+        "css/pages/home_layout_bundle.css": HOME_LAYOUT_STYLES,
+        "css/pages/home_layout_map_bundle.css": (*HOME_LAYOUT_STYLES, "pages/home_map_explorer.css"),
+        "css/pages/home_presentation.css": ("components/mappy_home.css", "pages/home_refresh.css"),
+        "css/pages/home_hero.css": ("pages/home_hero_stage.css", "pages/home_hero_stack.css"),
+        "css/pages/home_scene_layout.css": ("pages/home_how_it_works.css", "pages/home_join.css"),
+        "css/pages/home_sections_with_afisha.css": ("pages/home_afisha_rail.css", "pages/home_sections.css"),
+        "css/pages/account_profile.css": (
+            ACCOUNT_PAGE_FRAME, "pages/account_deletion_flow.css", ACCOUNT_PROFILE_COMMON,
+            "pages/account_owner_workspace.css", ACCOUNT_PROFILE_DETAILS,
+        ),
+        "css/pages/account_favorites.css": (ACCOUNT_PAGE_FRAME, ACCOUNT_PROFILE_COMMON, ACCOUNT_PROFILE_DETAILS),
+        "css/pages/public_review_lists.css": ("pages/legacy_reviews.css", "pages/review_list_layout.css"),
+        "css/pages/afisha_home.css": (*AFISHA_BASE_STYLES, AFISHA_CARD_VARIANTS),
+        "css/pages/home_afisha_cards.css": (AFISHA_CARD_STYLES, AFISHA_CARD_VARIANTS),
+        "css/pages/afisha.css": (
+            *AFISHA_BASE_STYLES, "pages/event_suggest.css", AFISHA_CARD_VARIANTS, "pages/afisha_routes.css",
+        ),
+        "css/pages/afisha-calendar-bundle.css": ("pages/afisha-collections.css", "pages/afisha-calendar.css"),
+        "css/components/km_card.css": ("components/card_action_alignment.css", "components/km_place_card.css"),
+        "css/components/km_card_refine.css": (
+            "components/place_card_grid.css", "components/place_card_layout.css",
+            "components/km_card_refinement.css", "components/km_card_fx.css",
+        ),
+        "css/pages/place_poster.css": ("components/photo_stack.css", "pages/place_poster_content.css"),
+        "css/pages/public_entities.css": ("components/public_detail_shared.css", "pages/public_entity_layout.css"),
+        "css/pages/specialists.css": (
+            SPECIALIST_BASE, SPECIALIST_DISCOVERY, "pages/specialist_directory.css", SPECIALIST_TOKENS,
+            "pages/specialists_refresh.css", SPECIALIST_MOTION, "pages/specialists_portrait.css",
+        ),
+        "css/pages/specialist_profile_visuals.css": SPECIALIST_PROFILE_STYLES,
+        "css/pages/specialist_profile_visuals_map.css": (
+            GOOGLE_POPUP_STYLES, *SPECIALIST_PROFILE_STYLES,
+        ),
+        "css/pages/specialists_owner.css": (
+            SPECIALIST_BASE, "pages/specialist_editor_layout.css", SPECIALIST_DISCOVERY,
+        ),
+    }
+
+
+class _MinifiedCSS:
+    def __init__(self, content):
+        self.content = content
+
+    def open(self, name):
+        return ContentFile(self.content, name=name)
+
+
+class PublicStaticFilesStorage(CompressedManifestStaticFilesStorage):
+    def post_process(self, paths, dry_run=False, **options):
+        if not dry_run:
+            # Feed smaller CSS to Django before URL rewriting and hashing.
+            paths = paths.copy()
+            for name, (storage, path) in paths.items():
+                if name.startswith("css/") and name.endswith(".css"):
+                    with storage.open(path) as source:
+                        content = cssmin(source.read().decode("utf-8"), keep_bang_comments=True)
+                    paths[name] = (_MinifiedCSS(content.encode("utf-8")), path)
+
+        return super().post_process(paths, dry_run=dry_run, **options)

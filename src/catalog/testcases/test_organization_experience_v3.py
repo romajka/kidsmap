@@ -127,10 +127,12 @@ class PublicExperienceTests(OrganizationV2Base):
         self.assertEqual(points[0]['lat'], 40.4093)
         self.assertNotIn(b'Filial <b>1</b>', page.content.split(b'orgv-map-points')[1][:400])
         self.assertContains(page, 'id="orgv-map-points"')
+        self.assertContains(page, 'organization_public_v3_map.css')
         Place.objects.filter(pk=place.pk).update(lat=None, lng=None)
         page = self.client.get(f'/ru/organizations/{self.org.slug}/')
         self.assertEqual(page.context['org_map_points'], [])
         self.assertNotContains(page, 'data-orgv-map ')
+        self.assertNotContains(page, 'organization_public_v3_map.css')
 
     def test_rating_is_zero_safe_without_reviews(self):
         page = self.client.get(f'/ru/organizations/{self.org.slug}/')

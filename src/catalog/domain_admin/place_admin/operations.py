@@ -11,7 +11,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.urls import path, reverse
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 from django.template.response import TemplateResponse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _, ngettext
@@ -47,7 +47,6 @@ class PlaceAdminOperationsMixin:
         from catalog.services.staff_roles import is_volunteer
         if is_volunteer(request.user):
             actions.pop('connect_to_organization',None)
-            actions.pop('mark_info_verified',None)
         return actions
 
     def has_connection_permission(self,request):
@@ -417,6 +416,11 @@ class PlaceAdminOperationsMixin:
                 "<int:object_id>/quick-action/",
                 self.admin_site.admin_view(self.quick_action_view),
                 name=f"{self.opts.app_label}_{self.opts.model_name}_quick_action",
+            ),
+            path(
+                "<int:object_id>/mark-info-verified/",
+                self.admin_site.admin_view(require_POST(self.mark_info_verified_view)),
+                name=f"{self.opts.app_label}_{self.opts.model_name}_mark_info_verified",
             ),
             path(
                 "<path:object_id>/restore/",
@@ -1151,13 +1155,33 @@ class PlaceAdminOperationsMixin:
             level=messages.SUCCESS if updated_count else messages.WARNING,
         )
 
-    @admin.action(description=_("Отметить: сведения проверены сегодня"))
-    def mark_info_verified(self, request, queryset):
-        # The public card shows this date to parents, so only platform staff
-        # (not volunteers) may confirm that the information was checked.
+    def has_mark_place_info_permission(self, request, obj=None):
         from catalog.services.staff_roles import is_volunteer
-        if is_volunteer(request.user) or not request.user.is_staff:
+
+        return (
+            request.user.is_staff and not is_volunteer(request.user)
+            and (obj is None or not obj.is_deleted)
+            and self.has_change_permission(request, obj)
+        )
+
+    def mark_info_verified_view(self, request, object_id):
+        if not self.has_mark_place_info_permission(request):
             raise PermissionDenied
+        obj = self.get_object(request, str(object_id))
+        if obj is None or not self.has_mark_place_info_permission(request, obj):
+            raise PermissionDenied
+        try:
+            expected_version = int(request.POST.get("content_version", ""))
+        except ValueError:
+            expected_version = None
+        current = Place.objects.filter(pk=obj.pk, content_version=expected_version)
+        if not self._mark_info_verified(current):
+            self.message_user(request, _("Карточка изменилась. Сверьте сведения заново."), messages.WARNING)
+        else:
+            self.message_user(request, _("Сведения отмечены как проверенные."), messages.SUCCESS)
+        return HttpResponseRedirect(self._place_change_url(obj))
+
+    def _mark_info_verified(self, queryset):
         now = timezone.now()
         # Only the date of the check; the retired "verified" badge flag
         # (is_verified) is deliberately left untouched.
@@ -1168,6 +1192,13 @@ class PlaceAdminOperationsMixin:
         )
         if updated_count:
             invalidate_on_commit(queryset.db)
+        return updated_count
+
+    @admin.action(description=_("Отметить: сведения проверены сегодня"), permissions=["mark_place_info"])
+    def mark_info_verified(self, request, queryset):
+        if not self.has_mark_place_info_permission(request):
+            raise PermissionDenied
+        updated_count = self._mark_info_verified(queryset)
         self.message_user(
             request,
             ngettext(

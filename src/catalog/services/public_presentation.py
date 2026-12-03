@@ -8,14 +8,14 @@ import re
 from urllib.parse import urlsplit
 from django.core.exceptions import ValidationError
 from django.urls import reverse
-from django.utils.translation import get_language, override
+from django.utils.translation import get_language, override, pgettext
 from catalog.models import Place, Organization, Program, Activity
 from catalog.services.contact_policy import LEGACY_DIRECTORY_PHONE, contact_optional_for_place
 from catalog.services.organization_ownership import affiliation_current
 from catalog.services.phone_numbers import format_phone, normalize_whatsapp, safe_phone
 from catalog.services.pricing_plans import (
     build_public_price_summary, current_pricing_plan_q, format_price_amount,
-    plan_billing_unit, pricing_plan_is_current,
+    place_pricing_records, plan_billing_unit, pricing_plan_is_current,
 )
 from catalog.services.age_display import format_age_range
 
@@ -170,28 +170,28 @@ def public_url(obj, language=None):
 
 def price_rows(group, language):
     rows = []
-    words = {'az': ('Pulsuz', 'Qiymət dəqiqləşdirilir', '-dən'), 'ru': ('Бесплатно', 'Цена уточняется', 'от'), 'en': ('Free', 'Price on request', 'from')}[language]
     plans = group._public_plans if hasattr(group, '_public_plans') else group.pricing_plan_records.filter(current_pricing_plan_q()).order_by('sort_order', 'pk')
     for plan in plans:
         if not pricing_plan_is_current(plan):
             continue
-        if plan.price_kind == 'free':
-            label = words[0]
-        elif plan.price_kind == 'on_request':
-            label = words[1]
-        elif plan.price_kind == 'range':
-            label = f'{format_price_amount(plan.price_min)}–{format_price_amount(plan.price_max)} {plan.currency}'
-        elif plan.price_kind == 'from':
-            amount = format_price_amount(plan.price_min)
-            label = f'{amount} {plan.currency}-dən' if language == 'az' else f'{words[2]} {amount} {plan.currency}'
-        else:
-            label = f'{format_price_amount(plan.price)} {plan.currency}'
+        with override(language):
+            if plan.price_kind == 'free':
+                label = pgettext("Offering public tariff", "Бесплатно")
+            elif plan.price_kind == 'on_request':
+                label = pgettext("Offering public tariff", "Цена уточняется")
+            elif plan.price_kind == 'range':
+                label = f'{format_price_amount(plan.price_min)}–{format_price_amount(plan.price_max)} {plan.currency}'
+            elif plan.price_kind == 'from':
+                label = pgettext("Offering public tariff", "от {amount} {currency}").format(
+                    amount=format_price_amount(plan.price_min), currency=plan.currency,
+                )
+            else:
+                label = f'{format_price_amount(plan.price)} {plan.currency}'
+            title = plan.title_i18n(language)
+            conditions = plan.conditions_i18n(language)
         unit = plan_billing_unit(plan, language)
         if unit and plan.price_kind not in {'free', 'on_request'}:
             label += ' / ' + unit
-        with override(language):
-            title = plan.title_i18n(language)
-            conditions = plan.conditions_i18n(language)
         rows.append({'id':plan.pk, 'title':title, 'label':label,
             'title_language': _price_text_language(plan, 'title', language),
             'conditions':conditions, 'conditions_language': _price_text_language(plan, 'conditions', language),
@@ -222,6 +222,7 @@ def schema_offers(place, lang):
     """Canonical tariff offers used by public SEO; preserve billing and required fees."""
     from catalog.services.pricing_plans import place_pricing_records
     pricing_records = list(place_pricing_records(place))
+    description_language = lang if lang in ("az", "ru", "en") else "en"
     offers = []
     for plan in pricing_records:
         if not pricing_plan_is_current(plan) or plan.charge_role != "primary" or plan.is_trial:
@@ -234,16 +235,25 @@ def schema_offers(place, lang):
         descriptions = []
         period = plan_billing_unit(plan, lang)
         if period:
-            descriptions.append({"ru": "Оплата за", "az": "Ödəniş", "en": "Billed per"}.get(lang, "Billed per") + f" {period}")
+            with override(description_language):
+                descriptions.append(pgettext(
+                    "Public tariff structured data",
+                    "Оплата за {period}",
+                ).format(period=period))
         if plan.offering_group_id:
             fees = [row for row in pricing_records if row.offering_group_id == plan.offering_group_id and pricing_plan_is_current(row) and row.is_required and row.charge_role != "primary"]
             for fee in fees:
                 fee_amount = fee.price if fee.price_kind in {"exact", "free"} else fee.price_min
                 if fee_amount is not None:
-                    prefix = {"ru": "Обязательный платёж", "az": "Məcburi ödəniş", "en": "Required fee"}.get(lang, "Required fee")
                     with override(lang):
                         fee_name = fee.title_i18n(lang)
-                    descriptions.append(f"{prefix}: {fee_name} {format_price_amount(fee_amount)} {fee.currency}")
+                    with override(description_language):
+                        text = pgettext(
+                            "Public tariff structured data", "Обязательный платёж: {name} {amount} {currency}",
+                        )
+                    descriptions.append(text.format(
+                        name=fee_name, amount=format_price_amount(fee_amount), currency=fee.currency,
+                    ))
         if descriptions:
             offer["description"] = "; ".join(descriptions)
         if plan.price_kind in {"exact", "free"}:
@@ -269,7 +279,8 @@ def schema_offers(place, lang):
     if not offers:
         price_mode = getattr(place, "price_mode", Place.PRICE_MODE_TARIFFS) or Place.PRICE_MODE_TARIFFS
         if price_mode == Place.PRICE_MODE_FREE:
-            free_label = {"az": "Pulsuz", "ru": "Бесплатно", "en": "Free"}.get(lang, "Бесплатно")
+            with override(lang if lang in ("az", "ru", "en") else "ru"):
+                free_label = pgettext("Offering public tariff", "Бесплатно")
             offers.append({
                 "@type": "Offer",
                 "name": free_label,
@@ -365,12 +376,30 @@ def present(obj, language=None, *, organizations_enabled=None, formatters=None):
             for code in ('az','ru','en'):
                 setattr(price_place, 'custom_price_badge_' + code, '')
         prices = build_public_price_summary(price_place, lang)
+        if prices['kind'] == 'free_entry':
+            services = copy.copy(price_place)
+            services.price_mode = Place.PRICE_MODE_TARIFFS
+            records = list(place_pricing_records(price_place))
+            if records:
+                services.price_from = services.price_to = None
+            else:
+                services.price_from = services.price_from or None
+                services.price_to = services.price_to or None
+                if services.price_from is None and services.price_to is None:
+                    amounts = [price for price in (services.price_per_lesson, services.price_per_month) if price]
+                    services.price_from = min(amounts, default=None)
+            services._pricing_records_cache = [
+                plan for plan in records
+                if not (plan.product_type == 'admission' and (
+                    plan.price_kind == 'free' or (plan.price_kind == 'exact' and plan.price == 0)
+                ))
+            ]
+            service_prices = build_public_price_summary(services, lang)
+            if service_prices['min_price'] is not None:
+                prices = {**service_prices, 'kind': 'free_entry', 'admission_label': prices['label']}
         if prices['kind'] == 'mixed' and prices['max_price'] is None:
-            prices['card_label'] = {
-                'az': 'Pulsuz və ödənişli',
-                'ru': 'Бесплатно и платно',
-                'en': 'Free and paid',
-            }[lang]
+            with override(lang):
+                prices['card_label'] = pgettext("Public place card price", "Бесплатно и платно")
         prices['schema_offers'] = schema_offers(price_place, lang)
         result['prices'] = prices
     return result
@@ -386,6 +415,7 @@ def prepare_cards(places, language=None, *, filters=None):
     from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Prefetch, Q, QuerySet
     from catalog.models import OfferingGroup, PricingPlan
     from catalog.services.catalog_search import matching_groups, has_offer_filters, place_audience_q
+    from catalog.services.place_schedule import load_public_schedule_rows
     from catalog.services.pricing_plans import prefetch_place_pricing_records
     # Re-evaluate QuerySets directly: materializing their old prefetches and then
     # fetching the same rows again doubles schedule work. Lists still need a
@@ -396,18 +426,19 @@ def prepare_cards(places, language=None, *, filters=None):
         return []
     lookup = places.all().prefetch_related(None) if queryset_input else Place.objects.filter(pk__in=[p.pk for p in source])
     exact = filters is not None and has_offer_filters(filters)
+    age_filtered = exact and filters._normalized_age_bounds() != (None, None)
     if exact:
         lookup = lookup.annotate(_matches_place_audience=ExpressionWrapper(place_audience_q(filters), output_field=BooleanField()))
     live_activities = Activity.objects.filter(place_id=OuterRef('pk'), status='published', archived_at__isnull=True)
     fresh = {p.pk:p for p in lookup
         .select_related('organization', 'category', 'subcategory', 'confirmed_location')
-        .annotate(_has_public_activities=Exists(live_activities))
-        .prefetch_related('schedule_days__intervals')}
+        .annotate(_has_public_activities=Exists(live_activities))}
     if source is None:
         source = list(fresh.values())
     if not source:
         return []
     batch = [fresh[p.pk] for p in source if p.pk in fresh]
+    load_public_schedule_rows(batch)
     # Keep dated canonical records for summary fallback guards; price_rows and
     # the canonical summary apply current-date eligibility when displaying them.
     plans = PricingPlan.objects.filter(is_active=True).order_by('sort_order','pk')
@@ -499,13 +530,15 @@ def prepare_cards(places, language=None, *, filters=None):
             if offer_filtered and by_place[place.pk]:
                 if not tariff_filtered:
                     place._pricing_records_cache = matched_plans if offers else [p for p in place._pricing_records_cache if p.place_id == place.pk and p.offering_group_id is None]
-                if offers:
+                if offers and place.price_mode != Place.PRICE_MODE_FREE_ENTRY:
                     place.price_mode='tariffs'
                 place.price_from=place.price_to=None
                 for code in ('az','ru','en'):
                     setattr(place,'custom_price_badge_'+code,'')
             presentation=present(place,language,organizations_enabled=organizations_enabled,formatters=formatters)
-            show_place_age = not exact or (place.age_varies_by_program and place._matches_place_audience)
+            show_place_age = not exact or (
+                place._matches_place_audience and (not offers or place.age_varies_by_program)
+            ) or (not age_filtered and not by_place[place.pk])
             presentation.update(
                 matched_offers=offers, exact_filtered=exact, show_place_age=show_place_age,
                 age_label=presentation['age_label'] if show_place_age else '',

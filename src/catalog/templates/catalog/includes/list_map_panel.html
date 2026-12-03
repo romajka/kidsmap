@@ -1,0 +1,75 @@
+{% load i18n static catalog_i18n l10n kidsmap_map %}      <section
+        id="catalog-map-panel"
+        class="panel catalog-map-panel"
+        data-catalog-map-panel
+        data-catalog-map-bundle="{% static 'js/catalog_map_bundle.js' %}"
+        data-map-provider="{% if google_maps_api_key %}google{% else %}fallback{% endif %}"
+        {% if google_maps_api_key %}data-catalog-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapInitCatalogResultsMap&amp;auth_referrer_policy=origin"{% endif %}
+        data-google-map-id="{{ google_maps_map_id|default:''|escape }}"
+        data-details-label="{% translate "Подробнее" context "Place catalog" %}"
+        data-route-label="{% translate "Маршрут" context "Place catalog" %}"
+        data-call-label="{% translate "Позвонить" context "Place catalog" %}"
+        data-close-label="{% translate "Закрыть" context "Place catalog" %}"
+        data-no-rating-label="{% translate "Нет отзывов" context "Place catalog" %}"
+        data-no-address-label="{% translate "Адрес уточняется" context "Place catalog" %}"
+        data-no-image-label="{% translate "Нет фото" context "Place catalog" %}"
+        data-marker-label="{% language language|default:"ru" %}{% translate "Открыть место на карте: {name}" context "Catalog map interface" %}{% endlanguage %}"
+        data-empty-message="{% translate "По текущим фильтрам пока нет карточек с координатами." context "Place catalog" %}"
+        data-fallback-message="{% language language|default:"ru" %}{% translate "Интерактивная карта временно недоступна. Можно пользоваться списком мест." context "Catalog map interface" %}{% endlanguage %}"
+        data-tiles-message="{% language language|default:"ru" %}{% translate "Фон карты загружается дольше обычного." context "Catalog map interface" %}{% endlanguage %}"
+        data-loading-message="{% translate "Загружаем карту…" context "Place catalog" %}"
+        data-error-message="{% language language|default:"ru" %}{% translate "Не удалось загрузить карту. Список мест остаётся доступен." context "Catalog map interface" %}{% endlanguage %}"
+        data-retry-label="{% translate "Попробовать снова" context "Place catalog" %}"
+        hidden
+      >{% if google_maps_api_key %}{% public_map_copy_config google_maps_api_key %}{% endif %}
+        <div class="catalog-map-head">
+          <div class="catalog-map-copy">
+            <h2>{% language language|default:"ru" %}{% translate "Результаты на карте" context "Catalog map interface" %}{% endlanguage %}</h2>
+            <p class="meta">{% language language|default:"ru" %}{% translate "Показаны только кружки, которые соответствуют текущим фильтрам." context "Catalog map interface" %}{% endlanguage %}</p>
+          </div>
+          <div class="catalog-map-actions">
+            <button type="button" class="catalog-map-expand" data-catalog-map-expand aria-haspopup="dialog" aria-controls="catalog-map-fullscreen" hidden
+              aria-label="{% language language|default:"ru" %}{% translate "Открыть карту на весь экран" context "Catalog map interface" %}{% endlanguage %}">
+              <span class="material-symbols-rounded" aria-hidden="true">fullscreen</span>
+              <span class="catalog-map-expand-label">{% language language|default:"ru" %}{% translate "На весь экран" context "Catalog map interface" %}{% endlanguage %}</span>
+            </button>
+            <button type="button" class="catalog-map-close" data-catalog-map-close aria-label="{% language language|default:"ru" %}{% translate "Закрыть карту" context "Catalog map interface" %}{% endlanguage %}">×</button>
+          </div>
+        </div>
+
+        <div class="catalog-map-meta">
+          {% if catalog_map_missing_count %}
+            <span class="catalog-map-note">
+              {% language language|default:"ru" %}
+                {% blocktranslate count total=catalog_map_missing_count context "Catalog map interface" %}{{ total }} карточка остаётся в списке без координат карты.{% plural %}{{ total }} карточки остаются в списке без координат карты.{% endblocktranslate %}
+              {% endlanguage %}
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="catalog-map-inline" data-catalog-map-inline>
+          <div class="catalog-map-content" data-catalog-map-content>
+            <div class="catalog-map-frame">
+              <div id="catalog-results-map" class="home-map catalog-results-map" data-catalog-map></div>
+              <div class="catalog-map-feedback" data-catalog-map-feedback hidden>
+                <div class="catalog-map-progress-card">
+                  <span class="material-symbols-rounded catalog-map-progress-icon" aria-hidden="true">map</span>
+                  <p class="km-load-status" data-catalog-map-progress role="status"></p>
+                </div>
+              </div>
+            </div>
+            {% include "catalog/includes/map_pagination.html" with map_kind="catalog" %}
+          </div>
+        </div>
+        <dialog class="catalog-map-fullscreen" id="catalog-map-fullscreen" data-catalog-map-fullscreen aria-labelledby="catalog-map-fullscreen-title">
+          <header class="catalog-map-fullscreen-head">
+            <h2 id="catalog-map-fullscreen-title">{% language language|default:"ru" %}{% translate "Результаты на карте" context "Catalog map interface" %}{% endlanguage %}</h2>
+            <button type="button" class="catalog-map-expand" data-catalog-map-exit autofocus
+              aria-label="{% language language|default:"ru" %}{% translate "Выйти из полноэкранного режима" context "Catalog map interface" %}{% endlanguage %}">
+              <span class="material-symbols-rounded" aria-hidden="true">fullscreen_exit</span>
+              <span class="catalog-map-expand-label">{% language language|default:"ru" %}{% translate "Свернуть карту" context "Catalog map interface" %}{% endlanguage %}</span>
+            </button>
+          </header>
+          <div class="catalog-map-fullscreen-body" data-catalog-map-fullscreen-body></div>
+        </dialog>
+      </section>

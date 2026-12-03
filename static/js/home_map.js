@@ -1,6 +1,4 @@
 (function () {
-  const DEFAULT_CENTER = { lat: 40.4093, lng: 49.8671 };
-  const DEFAULT_ZOOM = 11;
   const BRAND_MARKER_COLOR = "#136f38";
   const BRAND_MARKER_INNER_COLOR = "#a8d59b";
   const SCRIPT_CONFIG = (function () {
@@ -10,6 +8,8 @@
     return {
       googleMapsSrc: (scriptEl.dataset.homeMapGoogleSrc || "").trim(),
       googleMapsMapId: (scriptEl.dataset.homeMapGoogleMapId || "").trim(),
+      overlayCss: (scriptEl.dataset.homeMapOverlayCss || "").trim(),
+      providerCss: (scriptEl.dataset.homeMapProviderCss || "").trim(),
       leafletCss: (scriptEl.dataset.homeMapLeafletCss || "").trim(),
       leafletCssIntegrity: (scriptEl.dataset.homeMapLeafletCssIntegrity || "").trim(),
       leafletJs: (scriptEl.dataset.homeMapLeafletJs || "").trim(),
@@ -73,7 +73,21 @@
     if (!dataEl) return [];
 
     try {
-      return JSON.parse(dataEl.textContent || "[]");
+      const points = JSON.parse(dataEl.textContent || "[]");
+      const iconData = document.getElementById("home-map-data-icons");
+      if (!iconData) return points;
+
+      const icons = JSON.parse(iconData.textContent);
+      function restoreIcon(row) {
+        if (Number.isInteger(row.category_icon_svg)) {
+          row.category_icon_svg = icons[row.category_icon_svg] ?? "";
+        }
+      }
+      for (const point of points) {
+        restoreIcon(point);
+        if (Array.isArray(point.members)) point.members.forEach(restoreIcon);
+      }
+      return points;
     } catch (_error) {
       return [];
     }
@@ -167,6 +181,10 @@
       return interpolateAgeLabel(labels.to, from, to);
     }
     return "";
+  }
+
+  function loadHomeMapPhoneStyles() {
+    window.KidsMapLoadDeferredStyle?.(document.getElementById("home-phone-styles"));
   }
 
   function renderPopupContent(point, detailsLabel, ageLabels) {
@@ -423,7 +441,7 @@
     setMapNote(mapNoteEl, "", true);
   }
 
-  function loadStylesheet(href, integrity) {
+  function loadStylesheet(href, integrity, after) {
     return new Promise(function (resolve, reject) {
       const existing = document.querySelector('link[rel="stylesheet"][href="' + href + '"]');
       if (existing) {
@@ -456,11 +474,12 @@
       link.addEventListener("error", function () {
         reject(new Error("Failed to load stylesheet: " + href));
       }, { once: true });
-      document.head.appendChild(link);
+      if (after) after.after(link);
+      else document.head.appendChild(link);
     });
   }
 
-  function loadScript(href, integrity) {
+  function loadScript(href, { integrity, referrerPolicy } = {}) {
     return new Promise(function (resolve, reject) {
       const existing = document.querySelector('script[src="' + href + '"]');
       if (existing) {
@@ -485,6 +504,7 @@
         script.integrity = integrity;
         script.crossOrigin = "anonymous";
       }
+      if (referrerPolicy) script.referrerPolicy = referrerPolicy;
       script.addEventListener("load", function () {
         script.dataset.kmLoaded = "1";
         resolve(script);
@@ -634,8 +654,7 @@
     window.visualViewport?.addEventListener('resize', fitAutocompleteToViewport);
     window.visualViewport?.addEventListener('scroll', fitAutocompleteToViewport);
 
-    async function showAutocomplete() {
-      const generation = ++autocompleteGeneration;
+    async function showAutocomplete(generation, stylesReady) {
       autocompleteController?.abort();
       autocompleteController = new AbortController();
       const q = normalizeSearch(queryInput.value);
@@ -646,11 +665,12 @@
 
       try {
         const points = await fetchFilteredPoints(autocompleteController.signal, readHomeMapForm(form));
+        if (stylesReady && !await stylesReady) return;
         if (generation !== autocompleteGeneration || q !== normalizeSearch(queryInput.value)) return;
         allPlaces = points.flatMap(pointMembers);
         currentMatches = allPlaces;
       } catch (error) {
-        if (generation !== autocompleteGeneration || error.name === 'AbortError') return;
+        if (error.name === 'AbortError' || (stylesReady && !await stylesReady) || generation !== autocompleteGeneration) return;
         autocompleteEl.setAttribute('aria-busy', 'false');
         if (statusEl) { statusEl.hidden = false; statusEl.textContent = autocompleteEl.dataset.labelError || 'Could not load results'; }
         return;
@@ -724,6 +744,7 @@
       }
 
       autocompleteEl.hidden = false;
+      fitAutocompleteToViewport();
     }
 
     function selectPlaceById(placeId) {
@@ -753,11 +774,18 @@
       if (emptyEl) emptyEl.hidden = true;
       if (footerEl) footerEl.hidden = true;
       if (statusEl) { statusEl.hidden = false; statusEl.textContent = autocompleteEl.dataset.labelLoading || 'Searching…'; }
-      autocompleteEl.hidden = false;
       autocompleteEl.setAttribute('aria-busy', 'true');
-      queryInput.setAttribute('aria-expanded', 'true');
-      fitAutocompleteToViewport();
-      autocompleteTimer = window.setTimeout(showAutocomplete, 180);
+      const generation = autocompleteGeneration;
+      const stylesReady = window.KidsMapLoadSearchStyles?.();
+      function showLoading(ready) {
+        if (!ready || generation !== autocompleteGeneration) return;
+        autocompleteEl.hidden = false;
+        queryInput.setAttribute('aria-expanded', 'true');
+        fitAutocompleteToViewport();
+      }
+      if (stylesReady) stylesReady.then(showLoading);
+      else showLoading(true);
+      autocompleteTimer = window.setTimeout(() => showAutocomplete(generation, stylesReady), 180);
     }
     queryInput.addEventListener('input', scheduleAutocomplete);
     queryInput.addEventListener('compositionend', scheduleAutocomplete);
@@ -768,6 +796,8 @@
     queryInput.addEventListener("focus", function () {
       if (queryInput.value.trim()) {
         scheduleAutocomplete();
+      } else {
+        window.KidsMapLoadSearchStyles?.();
       }
     });
 
@@ -793,8 +823,8 @@
 
     // Keyboard navigation
     queryInput.addEventListener("keydown", function (e) {
-      if (autocompleteEl.hidden) return;
       if (e.key === 'Escape' || e.key === 'Tab') { hideAutocomplete(); return; }
+      if (autocompleteEl.hidden) return;
 
       const items = listEl ? Array.from(listEl.querySelectorAll(".hs-ac-item")) : [];
       if (!items.length) return;
@@ -811,8 +841,6 @@
         e.preventDefault();
         const selectedPlaceId = items[selectedIndex].dataset.placeId;
         selectPlaceById(selectedPlaceId);
-      } else if (e.key === "Escape") {
-        hideAutocomplete();
       }
     });
 
@@ -884,9 +912,9 @@
     picker.addEventListener("focusout", event => {
       if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
     });
-    document.addEventListener("click", event => {
+    document.addEventListener("pointerdown", event => {
       if (picker.open && !picker.contains(event.target)) picker.open = false;
-    });
+    }, true);
     select.hidden = true;
     widget.hidden = false;
     sync();
@@ -919,6 +947,7 @@
 
     let timer;
     let resetting = false;
+    let pendingExtra = null;
     const categoryPicker = bindHomeMapCategory(form, category, refreshMap);
     appliedHomeMapParams = readHomeMapForm(form);
 
@@ -938,19 +967,42 @@
 
     function setExtraOpen(open) {
       if (!extra || !filterToggle) return;
+      pendingExtra = null;
+      filterToggle.removeAttribute("aria-busy");
       extra.hidden = !open;
       filterToggle.setAttribute("aria-expanded", String(open));
       if (open) categoryPicker?.close();
     }
 
+    function toggleExtra() {
+      if (!extra.hidden || pendingExtra) {
+        setExtraOpen(false);
+        return;
+      }
+
+      const anchor = document.querySelector("template[data-home-filter-styles]");
+      const styles = window.KidsMapLoadDeferredStyle?.(anchor);
+      if (!styles) {
+        setExtraOpen(true);
+        return;
+      }
+
+      const opening = {};
+      pendingExtra = opening;
+      filterToggle.setAttribute("aria-busy", "true");
+      styles.then(() => {
+        if (pendingExtra === opening) setExtraOpen(true);
+      });
+    }
+
     function dismissExtraOutside(event) {
-      if (!extra.hidden && !extra.contains(event.target) && !filterToggle.contains(event.target)) {
+      if ((pendingExtra || !extra.hidden) && !extra.contains(event.target) && !filterToggle.contains(event.target)) {
         setExtraOpen(false);
       }
     }
 
     function dismissExtraOnEscape(event) {
-      if (extra.hidden || event.key !== "Escape" || event.defaultPrevented) return;
+      if ((extra.hidden && !pendingExtra) || event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       event.stopPropagation();
       setExtraOpen(false);
@@ -1001,7 +1053,7 @@
     }
     if (filterToggle && extra) {
       filterToggle.hidden = false;
-      filterToggle.addEventListener("click", () => setExtraOpen(extra.hidden));
+      filterToggle.addEventListener("click", toggleExtra);
       filterToggle.addEventListener("keydown", dismissExtraOnEscape);
       extra.addEventListener("keydown", dismissExtraOnEscape);
       document.addEventListener("pointerdown", dismissExtraOutside, true);
@@ -1097,9 +1149,10 @@
 
     mapEl.dataset.mapInitialized = "1";
 
+    const countryView = window.KidsMapCountryView;
     const mapOptions = {
-      center: DEFAULT_CENTER,
-      zoom: DEFAULT_ZOOM,
+      center: countryView.center,
+      zoom: countryView.zoom,
       mapTypeControl: false,
       streetViewControl: false,
       fullscreenControl: false,
@@ -1118,6 +1171,13 @@
       tilesListener.remove();
       if (mapEl.dataset.googleAuthFailed !== "1") showLiveMap(mapEl);
     });
+    let initialFitDone = false;
+    function fitInitialCountryView() {
+      if (initialFitDone || !mapEl.clientWidth || !mapEl.clientHeight) return;
+      initialFitDone = true;
+      map.fitBounds(countryView.bounds, countryView.padding);
+    }
+    fitInitialCountryView();
     const infoWindow = new google.maps.InfoWindow();
     // Only the visitor's own pan/zoom re-orders the list; camera moves made by
     // the page (fit, card reveal, popup auto-pan) do not.
@@ -1133,7 +1193,10 @@
       if (!bounds) return;
       homeExplorer?.setViewArea?.({contains:(lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && bounds.contains({lat, lng})});
     });
-    mapEl.addEventListener("kidsmap:home-map-visible", () => { if (google.maps.event?.trigger) google.maps.event.trigger(map, "resize"); });
+    mapEl.addEventListener("kidsmap:home-map-visible", () => {
+      google.maps.event?.trigger?.(map, "resize");
+      fitInitialCountryView();
+    });
 
     const motion = window.KidsMapGoogleMotion.create(map);
     const choice = window.KidsMapGoogleMotion.chooser(mapEl, openPlace);
@@ -1145,6 +1208,7 @@
       selectedMarker = null;
     }
     function openPlace(place, marker) {
+      loadHomeMapPhoneStyles();
       homeExplorer?.selectPoint(place);
       motion.cancel();
       choice.close(false);
@@ -1484,15 +1548,24 @@
     mapEl.dataset.mapInitialized = "1";
     mapEl.innerHTML = "";
 
+    const countryView = window.KidsMapCountryView;
+    const {south, west, north, east} = countryView.bounds;
+    const countryBounds = [[south, west], [north, east]];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const map = L.map(mapEl, {
       zoomAnimation: !reducedMotion, fadeAnimation: !reducedMotion, markerZoomAnimation: !reducedMotion,
-      center: [DEFAULT_CENTER.lat, DEFAULT_CENTER.lng],
-      zoom: DEFAULT_ZOOM,
+      center: [countryView.center.lat, countryView.center.lng],
+      zoom: countryView.zoom,
       maxZoom: 19,
       scrollWheelZoom: false,
       zoomControl: true,
     });
+    function fitCountryView() {
+      if (!mapEl.clientWidth || !mapEl.clientHeight) return false;
+      map.fitBounds(countryBounds, {padding: [countryView.padding, countryView.padding], animate: false});
+      return true;
+    }
+    let initialFitDone = fitCountryView();
 
     const basemap = createHomeBasemapLayer();
     let tilesFailed = false;
@@ -1523,7 +1596,10 @@
       if (!tilesFailed) showLiveMap(mapEl);
     });
     basemap.addTo(map);
-    mapEl.addEventListener("kidsmap:home-map-visible", () => map.invalidateSize({pan:false}));
+    mapEl.addEventListener("kidsmap:home-map-visible", () => {
+      map.invalidateSize({pan:false});
+      if (!initialFitDone) initialFitDone = fitCountryView();
+    });
 
     // ── Cluster group ───────────────────────────────────────────────────────
     const markerClusterGroup = L.markerClusterGroup({
@@ -1616,6 +1692,11 @@
     mapEl.addEventListener("touchstart", event => {
       if (event.touches.length > 1) userInteracted = true;
     }, {passive: true});
+    mapEl.addEventListener("keydown", event => {
+      if (event.target === mapEl && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "+", "-", "="].includes(event.key)) {
+        userInteracted = true;
+      }
+    });
 
     // ── Build markers ───────────────────────────────────────────────────────
     const markerItems = [];
@@ -1656,6 +1737,7 @@
 
       marker.on("click", function () { homeExplorer?.selectPoint(place); });
       marker.on("popupopen", function () {
+        loadHomeMapPhoneStyles();
         popupSelected = true;
         setHomeLeafletMarkerSelected(marker, true);
         homeExplorer?.selectPoint(place);
@@ -1704,7 +1786,7 @@
       syncPending = true;
       window.setTimeout(function () {
         syncPending = false;
-        _doSync();
+        _doSync({preserveCamera: true});
       }, 0);
     }
 
@@ -1742,7 +1824,7 @@
         return;
       }
       if (!visibleItems.length) {
-        if (!userInteracted && !preserveCamera) map.setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], DEFAULT_ZOOM, { animate: false });
+        if (!userInteracted && !preserveCamera) fitCountryView();
         setMapNote(mapNoteEl, mapEl.dataset.emptyLabel || "", false);
         return;
       }
@@ -1750,13 +1832,12 @@
       setMapNote(mapNoteEl, mapEl.dataset.emptyLabel || "", true);
 
       // Don't override zoom after user has manually navigated
-      if (userInteracted || preserveCamera) return;
+      if (userInteracted || preserveCamera || !mapEl.clientWidth || !mapEl.clientHeight) return;
 
       map.invalidateSize({ pan: false });
 
-      // No active filters → show default Baku overview (don't fitBounds all 33+ places)
       if (!hasActiveFilters(filters)) {
-        map.setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], DEFAULT_ZOOM, { animate: false });
+        fitCountryView();
         return;
       }
 
@@ -1805,7 +1886,7 @@
     // Initial load — single deferred call, no double-sync
     window.setTimeout(function () {
       map.invalidateSize({ pan: false });
-      _doSync();
+      _doSync({preserveCamera: true});
     }, 0);
 
     // Resize: only fix tile seams, never refits bounds
@@ -2216,7 +2297,19 @@
     }, () => {}, () => {});
     bindFilterListeners(earlyFilterUpdate);
 
-    function tryMount() {
+    let overlayStylesReady;
+    let mapStylesReady;
+    function loadOverlayStyles() {
+      if (!overlayStylesReady && SCRIPT_CONFIG.overlayCss) {
+        overlayStylesReady = loadStylesheet(SCRIPT_CONFIG.overlayCss, "", document.getElementById("home-map-base-styles"))
+          .then(() => true, () => false)
+          .then(loaded => mapSection.dispatchEvent(new CustomEvent("kidsmap:home-map-overlay-ready", {detail: loaded})));
+      }
+      return overlayStylesReady;
+    }
+
+    async function tryMount() {
+      if (mapStylesReady) await mapStylesReady;
       if (mountGoogleMap(sharedState)) return true;
       if (mountLeafletMap(sharedState)) return true;
       return false;
@@ -2239,14 +2332,12 @@
         loadStylesheet(clusterDefaultCss),
       ])
         .then(function () {
-          return loadScript(leafletJs, leafletJsIntegrity);
+          return loadScript(leafletJs, { integrity: leafletJsIntegrity });
         })
         .then(function () {
           return loadScript(clusterJs);
         })
-        .then(function () {
-          tryMount();
-        });
+        .then(tryMount);
     }
 
     function loadGoogleProvider() {
@@ -2261,20 +2352,16 @@
 
       window.kidsMapHomeMapGoogleLoaded = function () {
         const clusterReady = window.markerClusterer ? Promise.resolve() : loadScript(clusterJsHref);
-        clusterReady
-          .then(function () {
-            tryMount();
-          })
-          .catch(function () {
-            tryMount();
-          });
+        return clusterReady.then(tryMount, tryMount).catch(function () {
+          clearFallbackTimer();
+          renderMapUnavailable(mapEl, mapNoteEl);
+        });
       };
 
       if (window.google && window.google.maps && window.google.maps.Map) {
-        window.kidsMapHomeMapGoogleLoaded();
-        return Promise.resolve();
+        return window.kidsMapHomeMapGoogleLoaded();
       }
-      return loadScript(SCRIPT_CONFIG.googleMapsSrc);
+      return loadScript(SCRIPT_CONFIG.googleMapsSrc, { referrerPolicy: "strict-origin" });
     }
 
     let loadStarted = false;
@@ -2293,6 +2380,13 @@
       if (mapEl.dataset.mapInitialized === "1" || loadStarted) return;
       loadStarted = true;
       mapObserver?.disconnect();
+
+      loadHomeMapPhoneStyles();
+      const {providerCss} = SCRIPT_CONFIG;
+      mapStylesReady = Promise.all([
+        loadOverlayStyles(),
+        providerCss && loadStylesheet(providerCss, "", document.getElementById("home-map-provider-styles")).catch(() => {}),
+      ]);
 
       if (loading) {
         window.setTimeout(function () {
@@ -2326,6 +2420,10 @@
     // beneath the hero. The mobile map tab can explicitly reveal a hidden frame.
     mapEl.addEventListener("kidsmap:home-map-visible", loadAndMount);
     mapSection.addEventListener("pointerdown", loadAndMount, {once: true, passive: true});
+    for (const element of mapSection.querySelectorAll(".home-explorer-tabs, .home-explorer-workspace")) {
+      element.addEventListener("focusin", loadOverlayStyles, {once: true});
+      if (element.contains(document.activeElement)) loadOverlayStyles();
+    }
     if (typeof IntersectionObserver !== "function") {
       loadAndMount();
       return;

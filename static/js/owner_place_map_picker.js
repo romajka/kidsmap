@@ -48,14 +48,13 @@
 
     function updateGeocodingStatus(statusType) {
       if (!badgeEl) return;
-      const lang = document.documentElement.lang || "ru";
       badgeEl.className = "km-map-geocoding-status";
       if (statusType === "found") {
         badgeEl.classList.add("is-found");
-        badgeEl.textContent = lang === "az" ? "Məkan tapıldı" : (lang === "en" ? "Place found" : "Место найдено");
+        badgeEl.textContent = root.dataset.geocodingFound || "";
       } else if (statusType === "refine") {
         badgeEl.classList.add("is-refine");
-        badgeEl.textContent = lang === "az" ? "Nöqtəni dəqiqləşdirin" : (lang === "en" ? "Refine point" : "Уточните точку");
+        badgeEl.textContent = root.dataset.geocodingRefine || "";
       } else {
         badgeEl.textContent = "";
       }
@@ -86,6 +85,8 @@
       searchErrorLabel: searchErrorLabel,
       searchEmptyLabel: searchEmptyLabel,
       searchUnsupportedLabel: searchUnsupportedLabel,
+      searchingLabel: root.dataset.searching || "",
+      mapFallbackLabel: root.dataset.mapFallback || "",
       updateStatus: updateStatus,
       updateGeocodingStatus: updateGeocodingStatus,
       notifyChange: notifyChange,
@@ -169,7 +170,7 @@
         return;
       }
 
-      shared.statusEl.textContent = document.documentElement.lang === "az" ? "Axtarılır..." : (document.documentElement.lang === "en" ? "Searching..." : "Поиск...");
+      shared.statusEl.textContent = shared.searchingLabel;
 
       const url = "https://nominatim.openstreetmap.org/search?format=json&countrycodes=az&q=" + encodeURIComponent(rawQuery);
       fetch(url)
@@ -534,7 +535,7 @@
         if (!ready) {
           const placeholder = document.createElement("div");
           placeholder.className = "home-map-empty";
-          placeholder.textContent = shared.searchUnsupportedLabel || "Map is temporarily unavailable.";
+          placeholder.textContent = shared.searchUnsupportedLabel || shared.mapFallbackLabel;
           shared.mapEl.replaceChildren(placeholder);
         }
       }
@@ -580,9 +581,12 @@
     const shared = buildSharedState(root);
     if (!shared || root.dataset.mapInitialized === "1") return;
     root.dataset.mapInitialized = "1";
-    shared.mapEl.innerHTML = '<div class="home-map-empty"><p>' +
-      String(shared.searchUnsupportedLabel || "Map is temporarily unavailable.") +
-      "</p></div>";
+    const placeholder = document.createElement("div");
+    const message = document.createElement("p");
+    placeholder.className = "home-map-empty";
+    message.textContent = shared.searchUnsupportedLabel || shared.mapFallbackLabel;
+    placeholder.append(message);
+    shared.mapEl.replaceChildren(placeholder);
     if (shared.searchBtn) shared.searchBtn.disabled = true;
   }
 

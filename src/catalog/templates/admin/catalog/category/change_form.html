@@ -4,11 +4,11 @@
 {% block extrahead %}
   {{ block.super }}
   {% if is_popup %}
-    <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_category_popup.css' %}?v=4">
-    <script src="{% static 'admin/js/kidsmap_category_popup.js' %}?v=4" defer></script>
+    <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_category_popup.css' %}">
+    <script src="{% static 'admin/js/kidsmap_category_popup.js' %}" defer></script>
   {% else %}
-    <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_category_form.css' %}?v=4">
-    <script src="{% static 'admin/js/kidsmap_category_form.js' %}?v=4" defer></script>
+    <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_category_form.css' %}">
+    <script src="{% static 'admin/js/kidsmap_category_form.js' %}" defer></script>
   {% endif %}
 {% endblock %}
 

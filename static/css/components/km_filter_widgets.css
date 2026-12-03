@@ -1,0 +1,414 @@
+/* Menus toggled by a class: animate both ways. */
+html body .km-custom-select .km-custom-select__menu.km-pop,
+html body [data-catalog-sort-wrap] .km-sort-menu.km-pop {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translateY(-8px) scale(0.96) !important;
+  pointer-events: none !important;
+  transition: opacity 0.16s ease, transform 0.18s var(--kmc-out), visibility 0s linear 0.18s !important;
+}
+
+html body [data-catalog-sort-wrap] .km-sort-menu.km-pop {
+  transform-origin: top right !important;
+}
+
+html body .km-custom-select.is-open .km-custom-select__menu.km-pop,
+html body [data-catalog-sort-wrap].is-open .km-sort-menu.km-pop {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  transition: opacity 0.14s ease, transform 0.32s var(--kmc-spring), visibility 0s !important;
+}
+
+html body .km-custom-select.opens-up .km-custom-select__menu.km-pop {
+  transform-origin: bottom center !important;
+  transform: translateY(8px) scale(0.96) !important;
+}
+
+html body .km-custom-select.opens-up.is-open .km-custom-select__menu.km-pop {
+  transform: none !important;
+}
+
+/* ============ Triggers & native selects ============ */
+
+html body :is(.km-custom-select__trigger, .km-sort-trigger, .km-location-tree .km-tree-trigger) {
+  transition: border-color 0.18s ease, box-shadow 0.22s ease, background-color 0.18s ease, transform 0.18s var(--kmc-out) !important;
+}
+
+html body :is(.km-custom-select__trigger, .km-sort-trigger, .km-location-tree .km-tree-trigger):hover {
+  border-color: #a9d4b8 !important;
+  box-shadow: 0 4px 12px -4px rgba(22, 122, 63, 0.22) !important;
+}
+
+html body :is(.km-custom-select__trigger, .km-sort-trigger, .km-location-tree .km-tree-trigger):active {
+  transform: scale(0.985) !important;
+}
+
+html body .km-custom-select.is-open .km-custom-select__trigger,
+html body [data-catalog-sort-wrap].is-open .km-sort-trigger,
+html body .km-location-tree .km-tree-trigger[aria-expanded="true"] {
+  border-color: var(--kmc-green) !important;
+  box-shadow: 0 0 0 4px rgba(22, 122, 63, 0.12) !important;
+  background-color: #fff !important;
+}
+
+html body :is(.km-custom-select__trigger, .km-sort-trigger, .km-location-tree .km-tree-trigger):focus-visible {
+  outline: none !important;
+  border-color: var(--kmc-green) !important;
+  box-shadow: 0 0 0 4px rgba(22, 122, 63, 0.18) !important;
+}
+
+html body .km-custom-select__arrow,
+html body .km-sort-trigger-chevron {
+  transition: transform 0.34s var(--kmc-spring), color 0.18s ease !important;
+}
+
+/* Region tree: replace the hard triangle with the same chevron as the rest. */
+html body .km-location-tree .km-tree-trigger::after {
+  width: 16px !important;
+  height: 16px !important;
+  right: 14px !important;
+  clip-path: none !important;
+  background: currentColor !important;
+  color: #5f7567;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
+  transition: transform 0.34s var(--kmc-spring), color 0.18s ease !important;
+}
+
+html body .km-location-tree .km-tree-trigger[aria-expanded="true"]::after {
+  color: var(--kmc-green);
+}
+
+/* ============ Rating pills ============ */
+
+html body .rating-filter-pill {
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.25s var(--kmc-spring), box-shadow 0.2s ease !important;
+}
+
+html body .rating-filter-pill:hover {
+  transform: translateY(-1px) !important;
+}
+
+html body .rating-filter-pill:active {
+  transform: scale(0.94) !important;
+}
+
+html body .rating-filter-pill.is-active {
+  animation: kmc-pill-pop 0.38s var(--kmc-spring);
+}
+
+@keyframes kmc-pill-pop {
+  0% { transform: scale(0.9); }
+  100% { transform: none; }
+}
+
+/* ============ Buttons ============
+ * The :not(#kmc-a):not(#kmc-b) prefix only lifts specificity above the
+ * page files' !important chains; it matches every element.
+ */
+
+/* --- Rating pills --- */
+html body .rating-filter-pills:not(#kmc-a) {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+html body .rating-filter-pill:not(#kmc-a):not(#kmc-b) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  min-height: 38px !important;
+  height: auto !important;
+  padding: 0 8px !important;
+  border: 1.5px solid var(--kmc-line) !important;
+  border-radius: var(--km-radius-md) !important;
+  background: var(--km-color-surface) !important;
+  box-shadow: none !important;
+  color: #3d5045 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer !important;
+}
+
+html body .rating-filter-pill:not(#kmc-a):not(#kmc-b):hover {
+  border-color: #a9d4b8 !important;
+  background: #f7fbf8 !important;
+  transform: translateY(-1px) !important;
+}
+
+html body .rating-filter-pill:not(#kmc-a):not(#kmc-b).is-active {
+  border-color: var(--kmc-green) !important;
+  background: var(--kmc-green-soft) !important;
+  color: var(--kmc-green-deep) !important;
+  box-shadow: 0 0 0 3px rgba(22, 122, 63, 0.1) !important;
+}
+
+html body .rating-filter-pill:not(#kmc-a) :is(.rating-filter-pill-star, .material-symbols-rounded, svg) {
+  color: #f2a50c !important;
+  transition: transform 0.35s var(--kmc-spring) !important;
+}
+
+html body .rating-filter-pill:not(#kmc-a):hover :is(.rating-filter-pill-star, .material-symbols-rounded, svg),
+html body .rating-filter-pill.is-active:not(#kmc-a) :is(.rating-filter-pill-star, .material-symbols-rounded, svg) {
+  transform: rotate(-14deg) scale(1.15) !important;
+}
+
+/* --- Apply / Reset --- */
+html body .km-filter-actions:not(#kmc-a):not(#kmc-b) {
+  display: flex !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+}
+
+html body .km-filter-actions:not(#kmc-a):not(#kmc-b) > :is(.km-btn-apply, .km-btn-reset) {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 46px !important;
+  height: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 0 16px !important;
+  border-radius: 14px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transform: none !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.22s ease, transform 0.25s var(--kmc-spring) !important;
+}
+
+html body .km-filter-actions:not(#kmc-a):not(#kmc-b) > .km-btn-apply {
+  border: 0 !important;
+  color: var(--km-color-surface) !important;
+  background: linear-gradient(180deg, #1f8f4c, var(--kmc-green)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 14px -6px rgba(22, 122, 63, 0.6) !important;
+}
+
+html body .km-filter-actions:not(#kmc-a):not(#kmc-b) > .km-btn-apply:hover {
+  background: linear-gradient(180deg, #1a8445, var(--kmc-green-deep)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 20px -8px rgba(22, 122, 63, 0.7) !important;
+  transform: translateY(-1px) !important;
+}
+
+html body .km-filter-actions:not(#kmc-a):not(#kmc-b) > .km-btn-reset {
+  border: 1.5px solid var(--kmc-line) !important;
+  background: var(--km-color-surface) !important;
+  color: #3d5045 !important;
+  box-shadow: none !important;
+}
+
+html body .km-filter-actions:not(#kmc-a):not(#kmc-b) > .km-btn-reset:hover {
+  border-color: #a9d4b8 !important;
+  background: #f7fbf8 !important;
+  color: var(--kmc-green-deep) !important;
+}
+
+html body .km-filter-actions:not(#kmc-a):not(#kmc-b) > :is(.km-btn-apply, .km-btn-reset):active {
+  transform: scale(0.97) !important;
+}
+
+html body .km-filter-actions:not(#kmc-a) .material-symbols-rounded {
+  font-size: 19px !important;
+  transition: transform 0.5s var(--kmc-spring) !important;
+}
+
+html body .km-btn-reset:not(#kmc-a):hover .material-symbols-rounded,
+html body .km-mobile-reset-btn:not(#kmc-a):hover .material-symbols-rounded {
+  transform: rotate(-200deg) !important;
+}
+
+html body .km-btn-apply:not(#kmc-a):hover .material-symbols-rounded {
+  transform: scale(1.15) !important;
+}
+
+/* Header "Reset" text link */
+html body .km-filter-head-reset:not(#kmc-a):not(#kmc-b) {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: var(--kmc-green-soft) !important;
+  color: var(--kmc-green-deep) !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  text-decoration: none !important;
+  transition: background-color 0.18s ease, transform 0.25s var(--kmc-spring) !important;
+}
+
+html body .km-filter-head-reset:not(#kmc-a):not(#kmc-b):hover {
+  background: #d6efe0 !important;
+}
+
+html body .km-filter-head-reset:not(#kmc-a):not(#kmc-b):active {
+  transform: scale(0.95) !important;
+}
+
+/* --- Mobile filter actions --- */
+html body :is(.mobile-search-filter, .mobile-filters-toggle, .km-mobile-filter-button):not(#kmc-a):not(#kmc-b) {
+  position: relative !important;
+  min-height: 44px !important;
+  border: 1.5px solid var(--kmc-line) !important;
+  border-radius: 14px !important;
+  background: var(--km-color-surface) !important;
+  color: var(--kmc-green-deep) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 1px 2px rgba(17, 54, 33, 0.06) !important;
+  transition: border-color 0.18s ease, transform 0.25s var(--kmc-spring), box-shadow 0.2s ease !important;
+}
+
+html body :is(.mobile-search-filter, .mobile-filters-toggle, .km-mobile-filter-button):not(#kmc-a):not(#kmc-b):active {
+  transform: scale(0.96) !important;
+}
+
+html body :is(.mobile-search-filter__count, .km-badge-count):not(#kmc-a):not(#kmc-b) {
+  position: absolute !important;
+  top: -7px !important;
+  right: -7px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  padding: 0 5px !important;
+  border: 2px solid #fff !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: var(--kmc-green) !important;
+  color: var(--km-color-surface) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 16px !important;
+  text-align: center !important;
+  animation: kmc-badge-in 0.45s var(--kmc-spring) both;
+}
+
+@keyframes kmc-badge-in {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+/* Reset in the chip row: quiet text button, not an alarm. */
+html body :is(.mobile-active-chip-reset, .km-mobile-reset-btn, .active-filter-reset, .km-chips-reset-link):not(#kmc-a):not(#kmc-b) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: var(--km-radius-pill) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #5b6f62 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+
+html body :is(.mobile-active-chip-reset, .km-mobile-reset-btn, .active-filter-reset, .km-chips-reset-link):not(#kmc-a):not(#kmc-b) * {
+  color: inherit !important;
+  border: 0 !important;
+  text-decoration: none !important;
+}
+
+html body :is(.mobile-active-chip-reset, .km-mobile-reset-btn, .active-filter-reset, .km-chips-reset-link):not(#kmc-a):not(#kmc-b):hover {
+  color: var(--kmc-green-deep) !important;
+  background: #f1f6f3 !important;
+}
+
+/* Drawer close button */
+html body :is(.mobile-filters-close, .km-filter-close):not(#kmc-a):not(#kmc-b) {
+  box-shadow: none !important;
+  border: 1.5px solid var(--kmc-line) !important;
+  background: var(--km-color-surface) !important;
+  transition: transform 0.3s var(--kmc-spring), background-color 0.18s ease !important;
+}
+
+html body :is(.mobile-filters-close, .km-filter-close):not(#kmc-a):not(#kmc-b):active {
+  transform: scale(0.9) rotate(90deg) !important;
+}
+
+/* Desktop applies filters live: keep Apply hidden there. */
+@media (min-width: 761px) {
+  html body .filters-catalog.is-live-filters .km-filter-actions:not(#kmc-a):not(#kmc-b) > .km-btn-apply {
+    display: none !important;
+  }
+}
+
+html body .km-ico-reset:not(#kmc-a):not(#kmc-b) {
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  width: 17px !important;
+  height: 17px !important;
+  background: currentColor !important;
+  -webkit-mask: var(--km-ico-reset) center / contain no-repeat !important;
+  mask: var(--km-ico-reset) center / contain no-repeat !important;
+  transition: transform 0.5s var(--kmc-spring) !important;
+}
+
+html body :is(.km-btn-reset, .km-mobile-reset-btn):not(#kmc-a):hover .km-ico-reset {
+  transform: rotate(-200deg) !important;
+}
+
+/* Buttons that carry their own icon element: drop the old ::before glyph. */
+html body .icon-reset:not(#kmc-a):has(.km-ico-reset)::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Everything else that used the old reload glyph gets the same arrow. */
+html body .icon-reset:not(#kmc-a):not(:has(.km-ico-reset))::before {
+  -webkit-mask-image: var(--km-ico-reset) !important;
+  mask-image: var(--km-ico-reset) !important;
+  -webkit-mask-size: contain !important;
+  mask-size: contain !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+}
+
+html body :is(.filters, .km-filters-panel, .km-specialist-filters):not(#kmc-a) :is(legend, label):has(> .material-symbols-rounded) {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  float: none;
+  line-height: 1.25 !important;
+}
+
+html body :is(.filters, .km-filters-panel):not(#kmc-a) legend:has(> .material-symbols-rounded) {
+  padding: 0 !important;
+  margin: 0 0 8px !important;
+}
+
+/* Rating stars: same size in every pill, active one just tilts. */
+html body .rating-filter-pill:not(#kmc-a):not(#kmc-b) .rating-star-icon {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px !important;
+  overflow: visible !important;
+}
+
+/* ============ Reduced motion ============ */
+
+@media (prefers-reduced-motion: reduce) {
+  html body:not(#kmc-a) :is(.kmr, .kmr *, .km-pop, .km-pop *, .km-seg-ind, .rating-filter-pill, .rating-filter-pill *, .event-type-option, .results-view-btn, .km-btn-apply, .km-btn-reset, .km-ico-reset, .mobile-search-filter__count, .km-badge-count, .mobile-active-chip, .kmr__bubble) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ============ Prevent focus zoom on phones ============ */
+
+/* iOS Safari zooms the page into any field under 16px; keep every field at 16px on phones. */

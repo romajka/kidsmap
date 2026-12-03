@@ -71,3 +71,38 @@ test('a map whose initial tiles all fail switches to the branch list', async () 
   assertVisibleList(dom.window.document);
   dom.window.close();
 });
+
+test('opening a branch popup keeps the map in view and highlights its card until closed', () => {
+  const dom = fixture();
+  try {
+    const doc = dom.window.document;
+    const card = doc.querySelector('[data-branch-id="1"]');
+    const pin = doc.createElement('div');
+    const events = {};
+    let scrolls = 0;
+    card.scrollIntoView = () => { scrolls++; };
+    dom.window.L = {
+      map: () => ({ setView() {}, invalidateSize() {}, hasLayer: () => true, flyTo() {} }),
+      tileLayer: () => ({ once(event, callback) { if (event === 'tileload') this.loaded = callback; },
+        addTo() { queueMicrotask(this.loaded); } }),
+      divIcon() {},
+      marker: () => ({
+        addTo() { return this; }, bindPopup() {},
+        on(event, handler) { events[event] = handler; },
+        getElement() { return pin; }, getLatLng: () => [40.4, 49.8],
+      }),
+    };
+    dom.window.eval(code);
+    events.click?.();
+    events.popupopen?.();
+    events.mouseout();
+    assert.equal(scrolls, 0);
+    assert.equal(card.classList.contains('is-hot'), true);
+    assert.equal(pin.classList.contains('is-hot'), true);
+    events.popupclose();
+    assert.equal(card.classList.contains('is-hot'), false);
+    assert.equal(pin.classList.contains('is-hot'), false);
+  } finally {
+    dom.window.close();
+  }
+});

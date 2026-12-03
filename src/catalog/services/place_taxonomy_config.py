@@ -1,8 +1,9 @@
 """Shared form taxonomy for admin pickers and the ChatGPT JSON instruction."""
 from django.db.models import Count
-from django.utils.translation import get_language, gettext as _
+from django.utils.translation import gettext as _
 
 from catalog.models import Place, Subcategory
+from catalog.services.ui_translation import pgettext
 
 
 def build_place_taxonomy_config(form):
@@ -65,10 +66,14 @@ def build_place_taxonomy_config(form):
 
     return {
         "picker_copy": {
-            "ru": {"category":"Выберите категорию...", "category_search":"Поиск категории...", "category_empty":"Категории не найдены", "subcategory":"Выберите подкатегорию...", "category_first":"Сначала выберите категорию", "subcategory_search":"Поиск подкатегории...", "subcategory_empty":"Подкатегории не найдены"},
-            "az": {"category":"Kateqoriyanı seçin...", "category_search":"Kateqoriya axtarın...", "category_empty":"Kateqoriya tapılmadı", "subcategory":"Alt kateqoriyanı seçin...", "category_first":"Əvvəlcə kateqoriyanı seçin", "subcategory_search":"Alt kateqoriya axtarın...", "subcategory_empty":"Alt kateqoriya tapılmadı"},
-            "en": {"category":"Select a category...", "category_search":"Search categories...", "category_empty":"No categories found", "subcategory":"Select a subcategory...", "category_first":"Select a category first", "subcategory_search":"Search subcategories...", "subcategory_empty":"No subcategories found"},
-        }.get((get_language() or "az").split("-")[0], {"category":"Select a category...", "category_search":"Search categories...", "category_empty":"No categories found", "subcategory":"Select a subcategory...", "category_first":"Select a category first", "subcategory_search":"Search subcategories...", "subcategory_empty":"No subcategories found"}),
+            "category": pgettext("Staff taxonomy picker", "Выберите категорию..."),
+            "category_search": pgettext("Staff taxonomy picker", "Поиск категории..."),
+            "category_empty": pgettext("Staff taxonomy picker", "Категории не найдены"),
+            "subcategory": pgettext("Staff taxonomy picker", "Выберите подкатегорию..."),
+            "category_first": pgettext("Staff taxonomy picker", "Сначала выберите категорию"),
+            "subcategory_search": pgettext("Staff taxonomy picker", "Поиск подкатегории..."),
+            "subcategory_empty": pgettext("Staff taxonomy picker", "Подкатегории не найдены"),
+        },
         "import_errors": {
             "category": _("Выберите категорию места."),
             "subcategory": _("Подкатегория относится к другой категории — выберите подходящую."),

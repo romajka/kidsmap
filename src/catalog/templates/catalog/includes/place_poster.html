@@ -33,6 +33,95 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
     {% endif %}
   </div>
 
+  {% if pricing_summary.public_price_label or place.age_display or pricing_summary.schedule_has_details or presentation.contacts.has_phone or map_open_url %}
+  <div class="place-ticket">
+    {% if pricing_summary.public_price_label or place.age_display or pricing_summary.schedule_has_details %}
+    <dl class="place-ticket__facts">
+      {% if pricing_summary.public_price_label %}
+        <div class="place-ticket__fact place-ticket__fact--price">
+          <dt>{% trans "Цена" %}</dt>
+          <dd>
+            {% if presentation.prices.admission_label %}
+              <span class="detail-decision__price-value">{{ presentation.prices.label|money }}</span>
+              <small>{{ presentation.prices.admission_label }}</small>
+            {% else %}
+              <span class="detail-decision__price-value">{{ pricing_summary.public_price_label|money }}</span>
+            {% endif %}
+            {% if pricing_summary.show_pricing and pricing_summary.tariff_count %}<a class="place-ticket__more" href="#pricing">{{ pricing_summary.tariff_count|tariff_count }}</a>{% endif %}
+          </dd>
+        </div>
+      {% endif %}
+      {% if place.age_display %}
+        <div class="place-ticket__fact">
+          <dt>{% trans "Возраст" %}</dt>
+          <dd><strong>{{ place.age_public_label }}</strong>{% if place.age_program_hint %}<small>{{ place.age_program_hint }}</small>{% endif %}</dd>
+        </div>
+      {% endif %}
+      {% if pricing_summary.schedule_has_details %}
+        <div class="place-ticket__fact place-ticket__fact--today">
+          <dt>{% if pricing_summary.open_status and place.schedule_mode != 'always_open' %}{% trans "Сегодня" %}{% else %}{% trans "Расписание" %}{% endif %}</dt>
+          <dd>
+            {% if place.schedule_mode == 'always_open' %}
+              <strong>{{ pricing_summary.open_status.time }}</strong>
+            {% elif pricing_summary.open_status %}
+              <span class="place-ticket__open{% if not pricing_summary.open_status.is_open %} is-closed{% endif %}"><span class="place-ticket__dot" aria-hidden="true"></span>{{ pricing_summary.open_status.label }}</span>
+              {% if pricing_summary.open_status.time %}
+                <strong>{{ pricing_summary.open_status.time }}</strong>
+              {% elif not pricing_summary.open_status.is_open and pricing_summary.schedule_week|next_open_day %}
+                <small class="place-ticket__next">{% trans "Откроется" %}</small>
+                <strong>{{ pricing_summary.schedule_week|next_open_day }}</strong>
+              {% endif %}
+            {% elif place.schedule_mode == 'by_appointment' %}
+              <strong>{% trans "По записи" %}</strong>
+            {% elif place.schedule_mode == 'variable' %}
+              {% if variable_schedule %}
+                <span class="place-ticket__hours">
+                  <strong>{{ variable_schedule.hours }}</strong>
+                  {% if variable_schedule.suffix %}<small>{{ variable_schedule.suffix }}</small>{% endif %}
+                </span>
+                {% if variable_schedule.caption %}<small>{{ variable_schedule.caption }}</small>{% endif %}
+              {% else %}
+                <strong>{{ pricing_summary.strings.schedule_unconfirmed }}</strong>
+              {% endif %}
+            {% elif place.schedule_mode == 'events' %}
+              <strong>{{ pricing_summary.schedule_type_label }}</strong>
+            {% else %}
+              {% with summary=pricing_summary.schedule_rows|first_open_row %}
+                {% if pricing_summary.schedule_week and summary %}<strong>{{ summary }}</strong>{% endif %}
+              {% endwith %}
+            {% endif %}
+            <a class="place-ticket__more" href="#schedule">{{ pricing_summary.strings.schedule_details }}</a>
+          </dd>
+        </div>
+      {% endif %}
+    </dl>
+    {% endif %}
+    {% if presentation.contacts.has_phone or map_open_url %}
+      <div class="place-ticket__action">
+        {% if presentation.contacts.has_phone %}
+          {% include "catalog/includes/phone_reveal.html" with phone_class="detail-cta detail-cta--primary place-ticket__call" phone_index=0 %}
+          {% if presentation.contacts.phones|length > 1 %}
+            <details class="detail-contacts__more">
+              <summary>
+                {% blocktrans with count_label=presentation.contacts.phones|length|add:"-1" %}Ещё номера: {{ count_label }}{% endblocktrans %}
+                <span class="material-symbols-rounded detail-contacts__more-chevron" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="detail-contacts__secondary-items" aria-label="{% trans 'Дополнительные номера' %}">
+                {% for phone in presentation.contacts.phones|slice:"1:" %}
+                  {% include "catalog/includes/phone_reveal.html" with phone_class="detail-contacts__secondary-link" phone_index=forloop.counter %}
+                {% endfor %}
+              </div>
+            </details>
+          {% endif %}
+        {% else %}
+          <a class="detail-cta detail-cta--primary place-ticket__call" href="{{ map_open_url }}" target="_blank" rel="noopener noreferrer" data-track-event="directions_click" data-track-place-id="{{ place.id }}" data-track-source="place-poster">
+            <span class="material-symbols-rounded" aria-hidden="true">directions</span>{% trans "Проложить маршрут" %}
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+  {% endif %}
   <div class="place-poster__media">
     {% if gallery %}
       <div class="km-pstack{% if gallery|length == 1 %} km-pstack--single{% endif %}" data-km-pstack role="region" tabindex="0"
@@ -66,91 +155,4 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
       </div>
     {% endif %}
   </div>
-
-  {% if pricing_summary.public_price_label or place.age_display or pricing_summary.schedule_has_details or presentation.contacts.has_phone or map_open_url %}
-  <div class="place-ticket">
-    {% if pricing_summary.public_price_label or place.age_display or pricing_summary.schedule_has_details %}
-    <dl class="place-ticket__facts">
-      {% if pricing_summary.public_price_label %}
-        <div class="place-ticket__fact place-ticket__fact--price">
-          <dt>{% trans "Цена" %}</dt>
-          <dd>
-            <span class="detail-decision__price-value">{{ pricing_summary.public_price_label|money }}</span>
-            {% if pricing_summary.show_pricing and pricing_summary.tariff_count %}<a class="place-ticket__more" href="#pricing">{{ pricing_summary.tariff_count|tariff_count }}</a>{% endif %}
-          </dd>
-        </div>
-      {% endif %}
-      {% if place.age_display %}
-        <div class="place-ticket__fact">
-          <dt>{% trans "Возраст" %}</dt>
-          <dd><strong>{{ place.age_public_label }}</strong>{% if place.age_program_hint %}<small>{{ place.age_program_hint }}</small>{% endif %}</dd>
-        </div>
-      {% endif %}
-      {% if pricing_summary.schedule_has_details %}
-        <div class="place-ticket__fact place-ticket__fact--today">
-          <dt>{% if pricing_summary.open_status %}{% trans "Сегодня" %}{% else %}{% trans "Расписание" %}{% endif %}</dt>
-          <dd>
-            {% if pricing_summary.open_status %}
-              <span class="place-ticket__open{% if not pricing_summary.open_status.is_open %} is-closed{% endif %}"><span class="place-ticket__dot" aria-hidden="true"></span>{{ pricing_summary.open_status.label }}</span>
-              {% if pricing_summary.open_status.time %}
-                <strong>{{ pricing_summary.open_status.time }}</strong>
-              {% elif not pricing_summary.open_status.is_open and pricing_summary.schedule_week|next_open_day %}
-                <small class="place-ticket__next">{% trans "Откроется" %}</small>
-                <strong>{{ pricing_summary.schedule_week|next_open_day }}</strong>
-              {% endif %}
-              {% with summary=pricing_summary.schedule_rows|first_open_row %}
-                <a class="place-ticket__more" href="#schedule">{% if summary and place.schedule_mode != 'always_open' %}{{ summary }}{% else %}{{ pricing_summary.strings.schedule_details }}{% endif %}</a>
-              {% endwith %}
-            {% elif place.schedule_mode == 'by_appointment' %}
-              <a class="place-ticket__more" href="#schedule">{% trans "По записи" %}</a>
-            {% elif place.schedule_mode == 'variable' %}
-              {% if variable_schedule %}
-                <span class="place-ticket__hours">
-                  <strong>{{ variable_schedule.hours }}</strong>
-                  {% if variable_schedule.suffix %}<small>{{ variable_schedule.suffix }}</small>{% endif %}
-                </span>
-                {% if variable_schedule.caption %}<small>{{ variable_schedule.caption }}</small>{% endif %}
-              {% else %}
-                <strong>{{ pricing_summary.strings.schedule_unconfirmed }}</strong>
-              {% endif %}
-              <a class="place-ticket__more" href="#schedule">{{ pricing_summary.strings.schedule_details }}</a>
-            {% elif place.schedule_mode == 'events' %}
-              <a class="place-ticket__more" href="#schedule">{{ pricing_summary.schedule_type_label }}</a>
-            {% else %}
-              {% with summary=pricing_summary.schedule_rows|first_open_row %}
-                {% if pricing_summary.schedule_week and summary %}<strong>{{ summary }}</strong>{% endif %}
-                <a class="place-ticket__more" href="#schedule">{{ pricing_summary.strings.schedule_details }}</a>
-              {% endwith %}
-            {% endif %}
-          </dd>
-        </div>
-      {% endif %}
-    </dl>
-    {% endif %}
-    {% if presentation.contacts.has_phone or map_open_url %}
-      <div class="place-ticket__action">
-        {% if presentation.contacts.has_phone %}
-          {% include "catalog/includes/phone_reveal.html" with phone_class="detail-cta detail-cta--primary place-ticket__call" phone_index=0 %}
-          {% if presentation.contacts.phones|length > 1 %}
-            <details class="detail-contacts__more">
-              <summary>
-                {% blocktrans with count_label=presentation.contacts.phones|length|add:"-1" %}Ещё номера: {{ count_label }}{% endblocktrans %}
-                <span class="material-symbols-rounded detail-contacts__more-chevron" aria-hidden="true">expand_more</span>
-              </summary>
-              <div class="detail-contacts__secondary-items" aria-label="{% trans 'Дополнительные номера' %}">
-                {% for phone in presentation.contacts.phones|slice:"1:" %}
-                  {% include "catalog/includes/phone_reveal.html" with phone_class="detail-contacts__secondary-link" phone_index=forloop.counter %}
-                {% endfor %}
-              </div>
-            </details>
-          {% endif %}
-        {% else %}
-          <a class="detail-cta detail-cta--primary place-ticket__call" href="{{ map_open_url }}" target="_blank" rel="noopener noreferrer" data-track-event="directions_click" data-track-place-id="{{ place.id }}" data-track-source="place-poster">
-            <span class="material-symbols-rounded" aria-hidden="true">directions</span>{% trans "Проложить маршрут" %}
-          </a>
-        {% endif %}
-      </div>
-    {% endif %}
-  </div>
-  {% endif %}
 </header>

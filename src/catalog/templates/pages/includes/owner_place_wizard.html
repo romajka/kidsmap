@@ -1,25 +1,26 @@
-{% load i18n %}
+{% load i18n static catalog_i18n %}
+<link rel="stylesheet" href="{% static 'css/pages/legacy_place_wizard.css' %}">
 {% get_current_language as CURRENT_LANGUAGE %}
 
 {{ km_place_taxonomy_picker|json_script:"km-place-taxonomy-config" }}
 
 <div class="owner-wizard-shell" data-owner-wizard-shell
-  data-taxonomy-picker-change-label="{% if CURRENT_LANGUAGE == 'az' %}Dəyiş{% elif CURRENT_LANGUAGE == 'en' %}Change{% else %}Изменить{% endif %}"
-  data-taxonomy-picker-collapse-label="{% if CURRENT_LANGUAGE == 'az' %}Gizlət{% elif CURRENT_LANGUAGE == 'en' %}Collapse{% else %}Свернуть{% endif %}"
-  data-taxonomy-picker-select-category-label="{% if CURRENT_LANGUAGE == 'az' %}Kateqoriya seçin{% elif CURRENT_LANGUAGE == 'en' %}Select category{% else %}Выберите категорию{% endif %}"
-  data-taxonomy-picker-subcategories-hint="{% if CURRENT_LANGUAGE == 'az' %}Alt kateqoriyalar seçimdən sonra görünəcək.{% elif CURRENT_LANGUAGE == 'en' %}Subcategories will appear after selection.{% else %}Подкатегории появятся сразу после выбора.{% endif %}"
-  data-taxonomy-picker-subcategory-label="{% if CURRENT_LANGUAGE == 'az' %}Alt kateqoriya{% elif CURRENT_LANGUAGE == 'en' %}Subcategory{% else %}Подкатегория{% endif %}"
-  data-taxonomy-picker-subcategories-count-many="{% if CURRENT_LANGUAGE == 'az' %}alt kateqoriya{% elif CURRENT_LANGUAGE == 'en' %}subcategories{% else %}подкатегорий{% endif %}"
-  data-taxonomy-picker-subcategories-count-none="{% if CURRENT_LANGUAGE == 'az' %}alt kateqoriya yoxdur{% elif CURRENT_LANGUAGE == 'en' %}no subcategories{% else %}без подкатегорий{% endif %}"
-  data-taxonomy-picker-select-subcategory-first="{% if CURRENT_LANGUAGE == 'az' %}Əvvəlcə kateqoriya seçin.{% elif CURRENT_LANGUAGE == 'en' %}Please select a category first.{% else %}Сначала выберите категорию.{% endif %}"
-  data-taxonomy-picker-subcategories-not-needed="{% if CURRENT_LANGUAGE == 'az' %}Bu kateqoriya üçün alt kateqoriya lazım deyil.{% elif CURRENT_LANGUAGE == 'en' %}No subcategories are needed for this category.{% else %}Для этой категории подкатегории не нужны.{% endif %}"
-  data-taxonomy-picker-subcategories-variants="{% if CURRENT_LANGUAGE == 'az' %}variant{% elif CURRENT_LANGUAGE == 'en' %}variants{% else %}вариантов{% endif %}"
+  data-taxonomy-picker-change-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Изменить" context "Legacy place wizard" %}{% endlanguage %}"
+  data-taxonomy-picker-collapse-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Свернуть" context "Legacy place wizard" %}{% endlanguage %}"
+  data-taxonomy-picker-select-category-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Выберите категорию" context "Legacy place wizard" %}{% endlanguage %}"
+  data-taxonomy-picker-subcategories-hint="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Подкатегории появятся сразу после выбора." context "Legacy place wizard" %}{% endlanguage %}"
+  data-taxonomy-picker-subcategory-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Подкатегория" context "Legacy place wizard" %}{% endlanguage %}"
+  data-taxonomy-picker-subcategories-count-many="{% language CURRENT_LANGUAGE|supported_language %}{% translate "подкатегорий" context "Legacy place wizard" %}{% endlanguage %}"
+  data-taxonomy-picker-subcategories-count-none="{% language CURRENT_LANGUAGE|supported_language %}{% translate "без подкатегорий" context "Legacy place wizard" %}{% endlanguage %}"
+  data-taxonomy-picker-select-subcategory-first="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сначала выберите категорию." context "Legacy place wizard" %}{% endlanguage %}"
+  data-taxonomy-picker-subcategories-not-needed="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Для этой категории подкатегории не нужны." context "Legacy place wizard" %}{% endlanguage %}"
+  data-taxonomy-picker-subcategories-variants="{% language CURRENT_LANGUAGE|supported_language %}{% translate "вариантов" context "Legacy place wizard" %}{% endlanguage %}"
 >
   {% if listing_kind != "place" %}
-  <section class="owner-listing-type" aria-label="{% if CURRENT_LANGUAGE == 'az' %}Elan növü{% elif CURRENT_LANGUAGE == 'en' %}Listing type{% else %}Тип объявления{% endif %}">
+  <section class="owner-listing-type" aria-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Тип объявления" context "Legacy place wizard" %}{% endlanguage %}">
     <div class="owner-listing-type__intro">
-      <p>{% if CURRENT_LANGUAGE == "az" %}Əvvəlcə nə əlavə etdiyinizi seçin{% elif CURRENT_LANGUAGE == "en" %}Choose what you are adding first{% else %}Сначала выберите, что вы добавляете{% endif %}</p>
-      <span>{% if CURRENT_LANGUAGE == "az" %}Seçimdən sonra uyğun və daha rahat forma açılacaq.{% elif CURRENT_LANGUAGE == "en" %}After the choice, the right form will open.{% else %}После выбора откроется подходящая форма без лишних полей.{% endif %}</span>
+      <p>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сначала выберите, что вы добавляете" context "Legacy place wizard" %}{% endlanguage %}</p>
+      <span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "После выбора откроется подходящая форма без лишних полей." context "Legacy place wizard" %}{% endlanguage %}</span>
     </div>
     <div class="owner-listing-type__field">
       {{ form.is_temporary }}
@@ -35,9 +36,9 @@
     >
       <span class="owner-listing-type-card__icon owner-listing-type-card__icon--place" aria-hidden="true"></span>
       <span class="owner-listing-type-card__copy">
-        <strong>{% if CURRENT_LANGUAGE == "az" %}Daimi məkan{% elif CURRENT_LANGUAGE == "en" %}Permanent place{% else %}Постоянное место{% endif %}</strong>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Klub, kurs, mərkəz və ya müntəzəm fəaliyyət göstərən məkan.{% elif CURRENT_LANGUAGE == "en" %}A club, course, center, or regular place.{% else %}Кружок, курс, центр или место, которое работает регулярно.{% endif %}</span>
-        <em>{% if CURRENT_LANGUAGE == "az" %}5 addım · daha ətraflı{% elif CURRENT_LANGUAGE == "en" %}5 steps · more detailed{% else %}5 шагов · подробнее{% endif %}</em>
+        <strong>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Постоянное место" context "Legacy place wizard" %}{% endlanguage %}</strong>
+        <span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Кружок, курс, центр или место, которое работает регулярно." context "Legacy place wizard" %}{% endlanguage %}</span>
+        <em>{% language CURRENT_LANGUAGE|supported_language %}{% translate "5 шагов · подробнее" context "Legacy place wizard" %}{% endlanguage %}</em>
       </span>
     </button>
     <button
@@ -48,9 +49,9 @@
     >
       <span class="owner-listing-type-card__icon owner-listing-type-card__icon--event" aria-hidden="true"></span>
       <span class="owner-listing-type-card__copy">
-        <strong>{% if CURRENT_LANGUAGE == "az" %}Müvəqqəti tədbir{% elif CURRENT_LANGUAGE == "en" %}Temporary event{% else %}Временное мероприятие{% endif %}</strong>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Ustad dərsi, açıq dərs, festival, seminar və tarixə bağlı aktivlik.{% elif CURRENT_LANGUAGE == "en" %}A workshop, open lesson, festival, seminar, or date-based activity.{% else %}Мастер-класс, открытый урок, фестиваль, семинар или событие с датой.{% endif %}</span>
-        <em>{% if CURRENT_LANGUAGE == "az" %}Daha qısa forma{% elif CURRENT_LANGUAGE == "en" %}Shorter form{% else %}Короче и быстрее{% endif %}</em>
+        <strong>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Временное мероприятие" context "Legacy place wizard" %}{% endlanguage %}</strong>
+        <span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Мастер-класс, открытый урок, фестиваль, семинар или событие с датой." context "Legacy place wizard" %}{% endlanguage %}</span>
+        <em>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Короче и быстрее" context "Legacy place wizard" %}{% endlanguage %}</em>
       </span>
     </button>
   </section>
@@ -58,31 +59,31 @@
 
   <div class="owner-wizard-head">
     <div class="owner-wizard-progress">
-      <p class="owner-form-intro-title visually-hidden">{% if CURRENT_LANGUAGE == "az" %}Kartın əsas dili: AZ{% elif CURRENT_LANGUAGE == "en" %}Main card language: AZ{% else %}{% trans "Основной язык карточки: AZ" %}{% endif %}</p>
-      <nav class="wz-stepper" role="tablist" aria-label="{% if CURRENT_LANGUAGE == 'az' %}Form addımları{% elif CURRENT_LANGUAGE == 'en' %}Form steps{% else %}Шаги формы{% endif %}">
+      <p class="owner-form-intro-title visually-hidden">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Основной язык карточки: AZ" context "Legacy place wizard" %}{% endlanguage %}</p>
+      <nav class="wz-stepper" role="tablist" aria-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Шаги формы" context "Legacy place wizard" %}{% endlanguage %}">
         <div class="wz-stepper-track" aria-hidden="true"><div class="wz-stepper-fill" data-owner-progress-bar></div></div>
-        <button type="button" class="wz-step is-active" data-owner-step-target="1" data-owner-step-label="{% if CURRENT_LANGUAGE == 'az' %}Əsas{% elif CURRENT_LANGUAGE == 'en' %}Basics{% else %}Основное{% endif %}">
+        <button type="button" class="wz-step is-active" data-owner-step-target="1" data-owner-step-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Основное" context "Legacy place wizard" %}{% endlanguage %}">
           <span class="wz-dot" data-owner-step-indicator>1</span>
-          <span class="wz-label">{% if CURRENT_LANGUAGE == 'az' %}Əsas{% elif CURRENT_LANGUAGE == 'en' %}Basics{% else %}Основное{% endif %}</span>
+          <span class="wz-label">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Основное" context "Legacy place wizard" %}{% endlanguage %}</span>
         </button>
-        <button type="button" class="wz-step" data-owner-step-target="2" data-owner-step-label="{% if CURRENT_LANGUAGE == 'az' %}Əlaqə{% elif CURRENT_LANGUAGE == 'en' %}Contact{% else %}Контакты{% endif %}">
+        <button type="button" class="wz-step" data-owner-step-target="2" data-owner-step-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Контакты" context "Legacy place wizard" %}{% endlanguage %}">
           <span class="wz-dot" data-owner-step-indicator>2</span>
-          <span class="wz-label">{% if CURRENT_LANGUAGE == 'az' %}Əlaqə{% elif CURRENT_LANGUAGE == 'en' %}Contact{% else %}Контакты{% endif %}</span>
+          <span class="wz-label">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Контакты" context "Legacy place wizard" %}{% endlanguage %}</span>
         </button>
-        <button type="button" class="wz-step" data-owner-step-target="3" data-owner-step-label="{% if CURRENT_LANGUAGE == 'az' %}Məkan{% elif CURRENT_LANGUAGE == 'en' %}Location{% else %}Локация{% endif %}">
+        <button type="button" class="wz-step" data-owner-step-target="3" data-owner-step-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Локация" context "Legacy place wizard" %}{% endlanguage %}">
           <span class="wz-dot" data-owner-step-indicator>3</span>
-          <span class="wz-label">{% if CURRENT_LANGUAGE == 'az' %}Məkan{% elif CURRENT_LANGUAGE == 'en' %}Location{% else %}Локация{% endif %}</span>
+          <span class="wz-label">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Локация" context "Legacy place wizard" %}{% endlanguage %}</span>
         </button>
-        <button type="button" class="wz-step" data-owner-step-target="4" data-owner-step-label="{% if CURRENT_LANGUAGE == 'az' %}Şəkil{% elif CURRENT_LANGUAGE == 'en' %}Photo{% else %}Фото{% endif %}">
+        <button type="button" class="wz-step" data-owner-step-target="4" data-owner-step-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Фото" context "Legacy place wizard" %}{% endlanguage %}">
           <span class="wz-dot" data-owner-step-indicator>4</span>
-          <span class="wz-label">{% if CURRENT_LANGUAGE == 'az' %}Şəkil{% elif CURRENT_LANGUAGE == 'en' %}Photo{% else %}Фото{% endif %}</span>
+          <span class="wz-label">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Фото" context "Legacy place wizard" %}{% endlanguage %}</span>
         </button>
-        <button type="button" class="wz-step" data-owner-step-target="5" data-owner-step-label="{% if CURRENT_LANGUAGE == 'az' %}Yoxlama{% elif CURRENT_LANGUAGE == 'en' %}Verification{% else %}Проверка{% endif %}">
+        <button type="button" class="wz-step" data-owner-step-target="5" data-owner-step-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Проверка" context "Legacy place wizard" %}{% endlanguage %}">
           <span class="wz-dot" data-owner-step-indicator>5</span>
-          <span class="wz-label">{% if CURRENT_LANGUAGE == 'az' %}Yoxlama{% elif CURRENT_LANGUAGE == 'en' %}Verification{% else %}Проверка{% endif %}</span>
+          <span class="wz-label">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Проверка" context "Legacy place wizard" %}{% endlanguage %}</span>
         </button>
-        <span class="wz-counter" data-owner-progress-current aria-live="polite">{% if CURRENT_LANGUAGE == 'az' %}Addım 1/5{% elif CURRENT_LANGUAGE == 'en' %}Step 1/5{% else %}Шаг 1/5{% endif %}</span>
-        <span class="visually-hidden" data-owner-progress-title>{% if CURRENT_LANGUAGE == 'az' %}Əsas{% elif CURRENT_LANGUAGE == 'en' %}Basics{% else %}Основное{% endif %}</span>
+        <span class="wz-counter" data-owner-progress-current aria-live="polite">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Шаг 1/5" context "Legacy place wizard" %}{% endlanguage %}</span>
+        <span class="visually-hidden" data-owner-progress-title>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Основное" context "Legacy place wizard" %}{% endlanguage %}</span>
       </nav>
       <span class="owner-wizard-progressbar owner-wizard-progressbar--legacy" hidden aria-hidden="true"></span>
       {% include "pages/includes/owner_wizard_completion.html" %}
@@ -92,11 +93,11 @@
   <div
     class="owner-validation-notice"
     data-owner-validation-notice
-    data-title="{% if CURRENT_LANGUAGE == 'az' %}Bir az məlumat çatışmır{% elif CURRENT_LANGUAGE == 'en' %}A few details are missing{% else %}Не хватает нескольких данных{% endif %}"
-    data-single="{% if CURRENT_LANGUAGE == 'az' %}1 sahəni yoxlayın.{% elif CURRENT_LANGUAGE == 'en' %}Check 1 field.{% else %}Проверьте 1 поле.{% endif %}"
-    data-many="{% if CURRENT_LANGUAGE == 'az' %}Yoxlanılmalı sahələrin sayı:{% elif CURRENT_LANGUAGE == 'en' %}Fields to check:{% else %}Полей для проверки:{% endif %}"
-    data-go="{% if CURRENT_LANGUAGE == 'az' %}Sahəyə keç{% elif CURRENT_LANGUAGE == 'en' %}Go to field{% else %}Перейти к полю{% endif %}"
-    data-close="{% if CURRENT_LANGUAGE == 'az' %}Bildirişi bağla{% elif CURRENT_LANGUAGE == 'en' %}Dismiss notification{% else %}Закрыть уведомление{% endif %}"
+    data-title="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Не хватает нескольких данных" context "Legacy place wizard" %}{% endlanguage %}"
+    data-single="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Проверьте 1 поле." context "Legacy place wizard" %}{% endlanguage %}"
+    data-many="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Полей для проверки:" context "Legacy place wizard" %}{% endlanguage %}"
+    data-go="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Перейти к полю" context "Legacy place wizard" %}{% endlanguage %}"
+    data-close="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Закрыть уведомление" context "Legacy place wizard" %}{% endlanguage %}"
     hidden
     role="alert"
     aria-live="assertive"
@@ -114,21 +115,21 @@
     <section
       class="owner-wizard-step is-active"
       data-owner-step="1"
-      data-owner-step-title="{% if CURRENT_LANGUAGE == 'az' %}Əsas{% elif CURRENT_LANGUAGE == 'en' %}Basics{% else %}{% trans 'Основное' %}{% endif %}"
+      data-owner-step-title="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Основное" context "Legacy place wizard" %}{% endlanguage %}"
       data-owner-step-required-fields="name_az,category,description_az,age_from,age_to"
       data-owner-step-permanent-required-fields="name_az,category,description_az,age_from,age_to"
       data-owner-step-temporary-required-fields="name_az,category,description_az,temporary_start,temporary_end"
     >
       <section class="owner-form-section owner-form-section-primary">
         <div class="owner-form-section-head">
-          <h2>{% if CURRENT_LANGUAGE == "az" %}Əsas{% elif CURRENT_LANGUAGE == "en" %}Basics{% else %}{% trans "Основное" %}{% endif %}</h2>
-          <p class="meta owner-form-step-lead">{% if CURRENT_LANGUAGE == "az" %}Ad, təsvir, kateqoriya, yaş və qiymət.{% elif CURRENT_LANGUAGE == "en" %}Name, description, category, age, and price.{% else %}{% trans "Покажите только базу карточки." %}{% endif %}</p>
+          <h2>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Основное" context "Legacy place wizard" %}{% endlanguage %}</h2>
+          <p class="meta owner-form-step-lead">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Покажите только базу карточки." context "Legacy place wizard" %}{% endlanguage %}</p>
         </div>
         <div class="owner-language-tabs" data-owner-lang-tabs>
-          <div class="owner-language-tablist" role="tablist" aria-label="{% if CURRENT_LANGUAGE == 'az' %}Dillər{% elif CURRENT_LANGUAGE == 'en' %}Languages{% else %}{% trans 'Языки' %}{% endif %}">
-            <button type="button" class="owner-language-tab is-active" data-owner-lang-tab="az">🇦🇿 {% if CURRENT_LANGUAGE == "az" %}Azərbaycanca (Əsas){% elif CURRENT_LANGUAGE == "en" %}Azerbaijani (Main){% else %}{% trans "Азербайджанский (Основной)" %}{% endif %}</button>
-            <button type="button" class="owner-language-tab" data-owner-lang-tab="ru">🇷🇺 {% if CURRENT_LANGUAGE == "az" %}Rus dili{% elif CURRENT_LANGUAGE == "en" %}Russian{% else %}{% trans "Русский" %}{% endif %}</button>
-            <button type="button" class="owner-language-tab" data-owner-lang-tab="en">🇬🇧 {% if CURRENT_LANGUAGE == "az" %}İngilis dili{% elif CURRENT_LANGUAGE == "en" %}English{% else %}{% trans "Английский" %}{% endif %}</button>
+          <div class="owner-language-tablist" role="tablist" aria-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Языки" context "Legacy place wizard" %}{% endlanguage %}">
+            <button type="button" class="owner-language-tab is-active" data-owner-lang-tab="az">🇦🇿 {% language CURRENT_LANGUAGE|supported_language %}{% translate "Азербайджанский (Основной)" context "Legacy place wizard" %}{% endlanguage %}</button>
+            <button type="button" class="owner-language-tab" data-owner-lang-tab="ru">🇷🇺 {% language CURRENT_LANGUAGE|supported_language %}{% translate "Русский" context "Legacy place wizard" %}{% endlanguage %}</button>
+            <button type="button" class="owner-language-tab" data-owner-lang-tab="en">🇬🇧 {% language CURRENT_LANGUAGE|supported_language %}{% translate "Английский" context "Legacy place wizard" %}{% endlanguage %}</button>
           </div>
 
           <div class="owner-language-panel is-active" data-owner-lang-panel="az">
@@ -167,7 +168,7 @@
                   <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                 </svg>
               </span>
-              <strong>{% if CURRENT_LANGUAGE == "az" %}Yaş həddi{% elif CURRENT_LANGUAGE == "en" %}Age range{% else %}Возраст участников{% endif %}</strong>
+              <strong>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Возраст участников" context "Legacy place wizard" %}{% endlanguage %}</strong>
             </div>
             <div class="owner-form-group-card__grid owner-age-fields-grid">
               {% include "pages/includes/owner_form_field.html" with field=form.age_from %}
@@ -188,9 +189,9 @@
                           <strong>{{ choice.choice_label }}</strong>
                           <small>
                             {% if forloop.first %}
-                              {% if CURRENT_LANGUAGE == "az" %}Yalnız yuxarıda göstərilən yaşda uşaqlar{% elif CURRENT_LANGUAGE == "en" %}Only children in the age range above{% else %}Только дети указанного выше возраста{% endif %}
+                              {% language CURRENT_LANGUAGE|supported_language %}{% translate "Только дети указанного выше возраста" context "Legacy place wizard" %}{% endlanguage %}
                             {% else %}
-                              {% if CURRENT_LANGUAGE == "az" %}Uşaq proqramları ilə yanaşı böyüklər üçün ayrıca qruplar{% elif CURRENT_LANGUAGE == "en" %}Children's programs plus separate adult groups{% else %}Детские программы и отдельные взрослые группы{% endif %}
+                              {% language CURRENT_LANGUAGE|supported_language %}{% translate "Детские программы и отдельные взрослые группы" context "Legacy place wizard" %}{% endlanguage %}
                             {% endif %}
                           </small>
                         </span>
@@ -214,10 +215,10 @@
                   <path d="M6 12h.01M18 12h.01"></path>
                 </svg>
               </span>
-              <strong>{% if CURRENT_LANGUAGE == "az" %}Qiymət aralığı{% elif CURRENT_LANGUAGE == "en" %}Price range{% else %}Стоимость занятий{% endif %}</strong>
+              <strong>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Стоимость занятий" context "Legacy place wizard" %}{% endlanguage %}</strong>
             </div>
 
-            <p>{% if CURRENT_LANGUAGE == "az" %}Qiymətləri aşağıdakı tariflər bölməsində əlavə edin.{% elif CURRENT_LANGUAGE == "en" %}Add prices in the pricing plans section below.{% else %}Добавьте цены в тарифах ниже.{% endif %}</p>
+            <p>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Добавьте цены в тарифах ниже." context "Legacy place wizard" %}{% endlanguage %}</p>
           </div>
         </div>
 
@@ -233,7 +234,7 @@
                     <line x1="3" y1="10" x2="21" y2="10"></line>
                   </svg>
                 </span>
-                <strong>{% if CURRENT_LANGUAGE == "az" %}Tədbir tarixi{% elif CURRENT_LANGUAGE == "en" %}Event dates{% else %}Даты проведения{% endif %}</strong>
+                <strong>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Даты проведения" context "Legacy place wizard" %}{% endlanguage %}</strong>
               </div>
               <div class="owner-form-group-card__grid">
                 {% include "pages/includes/owner_form_field.html" with field=form.temporary_start temp_required=True %}
@@ -245,9 +246,9 @@
       </section>
 
       <details class="owner-form-details owner-form-details-secondary" data-owner-mode-panel="permanent"{% if form.subcategory.value or form.subcategory.errors %} open{% endif %}>
-        <summary>{% if CURRENT_LANGUAGE == "az" %}Alt kateqoriya{% elif CURRENT_LANGUAGE == "en" %}Subcategory{% else %}{% trans "Подкатегория" %}{% endif %}</summary>
+        <summary>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Подкатегория" context "Legacy place wizard" %}{% endlanguage %}</summary>
         <div class="owner-form-details-grid">
-          <p class="meta owner-form-details-copy">{% if CURRENT_LANGUAGE == "az" %}Formatı sonra dəqiqləşdirmək olar.{% elif CURRENT_LANGUAGE == "en" %}You can refine the format later.{% else %}{% trans "Можно уточнить формат занятий позже." %}{% endif %}</p>
+          <p class="meta owner-form-details-copy">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Можно уточнить формат занятий позже." context "Legacy place wizard" %}{% endlanguage %}</p>
           <div class="owner-form-grid owner-form-grid-tight">
             {% include "pages/includes/owner_form_field.html" with field=form.subcategory %}
           </div>
@@ -255,12 +256,12 @@
       </details>
 
       <div class="owner-wizard-actions">
-        <span class="meta">{% if CURRENT_LANGUAGE == "az" %}Məcburi minimumu tamamlayın.{% elif CURRENT_LANGUAGE == "en" %}Complete the required minimum first.{% else %}{% trans "Сначала закройте обязательный минимум." %}{% endif %}</span>
+        <span class="meta">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сначала закройте обязательный минимум." context "Legacy place wizard" %}{% endlanguage %}</span>
         <div class="owner-wizard-actions-group">
           {% if wizard_mode == "create" or wizard_mode == "edit" %}
-            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>{% if CURRENT_LANGUAGE == "az" %}Qaralamanı saxla{% elif CURRENT_LANGUAGE == "en" %}Save draft{% else %}{% trans "Сохранить черновик" %}{% endif %}</span></button>
+            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить черновик" context "Legacy place wizard" %}{% endlanguage %}</span></button>
           {% endif %}
-          <button type="button" class="btn wz-icon-btn" data-owner-next><span>{% if CURRENT_LANGUAGE == "az" %}Davam et{% elif CURRENT_LANGUAGE == "en" %}Continue{% else %}{% trans "Дальше" %}{% endif %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+          <button type="button" class="btn wz-icon-btn" data-owner-next><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Дальше" context "Legacy place wizard" %}{% endlanguage %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
         </div>
       </div>
     </section>
@@ -268,7 +269,7 @@
     <section
       class="owner-wizard-step"
       data-owner-step="2"
-      data-owner-step-title="{% if CURRENT_LANGUAGE == 'az' %}Əlaqə{% elif CURRENT_LANGUAGE == 'en' %}Contact{% else %}{% trans 'Контакты' %}{% endif %}"
+      data-owner-step-title="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Контакты" context "Legacy place wizard" %}{% endlanguage %}"
       data-owner-step-required-fields="phone1,structured_schedule"
       data-owner-step-permanent-required-fields="phone1,structured_schedule"
       data-owner-step-temporary-required-fields="phone1"
@@ -276,8 +277,8 @@
     >
       <section class="owner-form-section owner-form-section-primary">
         <div class="owner-form-section-head">
-          <h2>{% if CURRENT_LANGUAGE == "az" %}Əlaqə{% elif CURRENT_LANGUAGE == "en" %}Contact{% else %}{% trans "Контакты" %}{% endif %}</h2>
-          <p class="meta owner-form-step-lead">{% if CURRENT_LANGUAGE == "az" %}Göndərmək üçün telefon kifayətdir.{% elif CURRENT_LANGUAGE == "en" %}Phone is enough for submission.{% else %}{% trans "Для отправки нужен только телефон." %}{% endif %}</p>
+          <h2>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Контакты" context "Legacy place wizard" %}{% endlanguage %}</h2>
+          <p class="meta owner-form-step-lead">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Для отправки нужен только телефон." context "Legacy place wizard" %}{% endlanguage %}</p>
         </div>
         <div class="owner-form-grid owner-form-grid-tight">
           {% include "pages/includes/owner_form_field.html" with field=form.phone1 %}
@@ -285,7 +286,7 @@
       </section>
 
       <details class="owner-form-details owner-form-details-secondary"{% if form.instagram.value or form.website.value or form.instagram.errors or form.website.errors %} open{% endif %}>
-        <summary>{% if CURRENT_LANGUAGE == "az" %}Onlayn əlaqələr{% elif CURRENT_LANGUAGE == "en" %}Online contacts{% else %}{% trans "Онлайн-контакты" %}{% endif %}</summary>
+        <summary>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Онлайн-контакты" context "Legacy place wizard" %}{% endlanguage %}</summary>
         <div class="owner-form-details-grid">
           <div class="owner-form-grid owner-form-grid-tight">
             {% include "pages/includes/owner_form_field.html" with field=form.instagram %}
@@ -300,7 +301,7 @@
         data-owner-force-open
         open
       >
-        <summary>{% if CURRENT_LANGUAGE == "az" %}Məşğələ məlumatları{% elif CURRENT_LANGUAGE == "en" %}Class details{% else %}{% trans "Информация о занятиях" %}{% endif %}</summary>
+        <summary>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Информация о занятиях" context "Legacy place wizard" %}{% endlanguage %}</summary>
         <div class="owner-form-details-grid">
           <div class="owner-form-grid owner-form-grid-tight">
             <div class="owner-form-field owner-form-field-full">
@@ -313,44 +314,44 @@
             <div
               class="owner-form-field owner-form-field-full owner-tariff-editor"
               data-tariff-editor
-              data-format-label="{% if CURRENT_LANGUAGE == 'az' %}Format{% elif CURRENT_LANGUAGE == 'en' %}Format{% else %}Формат{% endif %}"
-              data-group-label="{% if CURRENT_LANGUAGE == 'az' %}Qrup{% elif CURRENT_LANGUAGE == 'en' %}Group{% else %}Групповые{% endif %}"
-              data-individual-label="{% if CURRENT_LANGUAGE == 'az' %}Fərdi{% elif CURRENT_LANGUAGE == 'en' %}Individual{% else %}Индивидуальные{% endif %}"
-              data-open-visit-label="{% if CURRENT_LANGUAGE == 'az' %}Sərbəst ziyarət{% elif CURRENT_LANGUAGE == 'en' %}Open visit{% else %}Свободное посещение{% endif %}"
-              data-payment-label="{% if CURRENT_LANGUAGE == 'az' %}Ödəniş növü{% elif CURRENT_LANGUAGE == 'en' %}Payment type{% else %}Тип оплаты{% endif %}"
-              data-per-lesson-label="{% if CURRENT_LANGUAGE == 'az' %}Dərs üçün{% elif CURRENT_LANGUAGE == 'en' %}Per lesson{% else %}За занятие{% endif %}"
-              data-per-month-label="{% if CURRENT_LANGUAGE == 'az' %}Ay üçün{% elif CURRENT_LANGUAGE == 'en' %}Per month{% else %}За месяц{% endif %}"
-              data-package-label="{% if CURRENT_LANGUAGE == 'az' %}Paket{% elif CURRENT_LANGUAGE == 'en' %}Package{% else %}Пакет{% endif %}"
-              data-per-visit-label="{% if CURRENT_LANGUAGE == 'az' %}Ziyarət üçün{% elif CURRENT_LANGUAGE == 'en' %}Per visit{% else %}За посещение{% endif %}"
-              data-entry-ticket-label="{% if CURRENT_LANGUAGE == 'az' %}Giriş bileti{% elif CURRENT_LANGUAGE == 'en' %}Entry ticket{% else %}Входной билет{% endif %}"
-              data-week-label="{% if CURRENT_LANGUAGE == 'az' %}Həftədə dərs{% elif CURRENT_LANGUAGE == 'en' %}Sessions/week{% else %}Занятий в неделю{% endif %}"
-              data-month-label="{% if CURRENT_LANGUAGE == 'az' %}Ayda dərs{% elif CURRENT_LANGUAGE == 'en' %}Sessions/month{% else %}Занятий в месяц{% endif %}"
-              data-package-sessions-label="{% if CURRENT_LANGUAGE == 'az' %}Paketdə dərs{% elif CURRENT_LANGUAGE == 'en' %}Package sessions{% else %}Занятий в пакете{% endif %}"
-              data-price-label="{% if CURRENT_LANGUAGE == 'az' %}Qiymət (AZN){% elif CURRENT_LANGUAGE == 'en' %}Price (AZN){% else %}Цена (AZN){% endif %}"
-              data-title-az-label="{% if CURRENT_LANGUAGE == 'az' %}Tarif adı (AZ){% elif CURRENT_LANGUAGE == 'en' %}Plan title (AZ){% else %}Название тарифа (AZ){% endif %}"
-              data-title-ru-label="{% if CURRENT_LANGUAGE == 'az' %}Tarif adı (RU){% elif CURRENT_LANGUAGE == 'en' %}Plan title (RU){% else %}Название тарифа (RU){% endif %}"
-              data-title-en-label="{% if CURRENT_LANGUAGE == 'az' %}Tarif adı (EN){% elif CURRENT_LANGUAGE == 'en' %}Plan title (EN){% else %}Название тарифа (EN){% endif %}"
-              data-active-label="{% if CURRENT_LANGUAGE == 'az' %}Aktiv{% elif CURRENT_LANGUAGE == 'en' %}Active{% else %}Активен{% endif %}"
-              data-remove-label="{% if CURRENT_LANGUAGE == 'az' %}Sil{% elif CURRENT_LANGUAGE == 'en' %}Remove{% else %}Удалить{% endif %}"
-              data-up-label="{% if CURRENT_LANGUAGE == 'az' %}Yuxarı{% elif CURRENT_LANGUAGE == 'en' %}Move up{% else %}Выше{% endif %}"
-              data-down-label="{% if CURRENT_LANGUAGE == 'az' %}Aşağı{% elif CURRENT_LANGUAGE == 'en' %}Move down{% else %}Ниже{% endif %}"
-              data-add-translation-label="{% if CURRENT_LANGUAGE == 'az' %}Tərcümə əlavə et (RU, EN){% elif CURRENT_LANGUAGE == 'en' %}Add translation (RU, EN){% else %}Добавить перевод (RU, EN){% endif %}"
-              data-eg-sessions-week="{% if CURRENT_LANGUAGE == 'az' %}məsələn, 3{% elif CURRENT_LANGUAGE == 'en' %}e.g., 3{% else %}например, 3{% endif %}"
-              data-eg-sessions-month="{% if CURRENT_LANGUAGE == 'az' %}məsələn, 12{% elif CURRENT_LANGUAGE == 'en' %}e.g., 12{% else %}например, 12{% endif %}"
-              data-eg-package-sessions="{% if CURRENT_LANGUAGE == 'az' %}məsələn, 10{% elif CURRENT_LANGUAGE == 'en' %}e.g., 10{% else %}например, 10{% endif %}"
-              data-eg-price="{% if CURRENT_LANGUAGE == 'az' %}məsələn, 120{% elif CURRENT_LANGUAGE == 'en' %}e.g., 120{% else %}например, 120{% endif %}"
-              data-choose-label="{% if CURRENT_LANGUAGE == 'az' %}Seçin{% elif CURRENT_LANGUAGE == 'en' %}Choose{% else %}Выберите{% endif %}"
+              data-format-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Формат" context "Legacy place wizard" %}{% endlanguage %}"
+              data-group-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Групповые" context "Legacy place wizard" %}{% endlanguage %}"
+              data-individual-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Индивидуальные" context "Legacy place wizard" %}{% endlanguage %}"
+              data-open-visit-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Свободное посещение" context "Legacy place wizard" %}{% endlanguage %}"
+              data-payment-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Тип оплаты" context "Legacy place wizard" %}{% endlanguage %}"
+              data-per-lesson-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "За занятие" context "Legacy place wizard" %}{% endlanguage %}"
+              data-per-month-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "За месяц" context "Legacy place wizard" %}{% endlanguage %}"
+              data-package-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Пакет" context "Legacy place wizard" %}{% endlanguage %}"
+              data-per-visit-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "За посещение" context "Legacy place wizard" %}{% endlanguage %}"
+              data-entry-ticket-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Входной билет" context "Legacy place wizard" %}{% endlanguage %}"
+              data-week-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Занятий в неделю" context "Legacy place wizard" %}{% endlanguage %}"
+              data-month-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Занятий в месяц" context "Legacy place wizard" %}{% endlanguage %}"
+              data-package-sessions-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Занятий в пакете" context "Legacy place wizard" %}{% endlanguage %}"
+              data-price-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Цена (AZN)" context "Legacy place wizard" %}{% endlanguage %}"
+              data-title-az-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Название тарифа (AZ)" context "Legacy place wizard" %}{% endlanguage %}"
+              data-title-ru-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Название тарифа (RU)" context "Legacy place wizard" %}{% endlanguage %}"
+              data-title-en-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Название тарифа (EN)" context "Legacy place wizard" %}{% endlanguage %}"
+              data-active-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Активен" context "Legacy place wizard" %}{% endlanguage %}"
+              data-remove-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Удалить" context "Legacy place wizard" %}{% endlanguage %}"
+              data-up-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Выше" context "Legacy place wizard" %}{% endlanguage %}"
+              data-down-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Ниже" context "Legacy place wizard" %}{% endlanguage %}"
+              data-add-translation-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Добавить перевод (RU, EN)" context "Legacy place wizard" %}{% endlanguage %}"
+              data-eg-sessions-week="{% language CURRENT_LANGUAGE|supported_language %}{% translate "например, 3" context "Legacy place wizard" %}{% endlanguage %}"
+              data-eg-sessions-month="{% language CURRENT_LANGUAGE|supported_language %}{% translate "например, 12" context "Legacy place wizard" %}{% endlanguage %}"
+              data-eg-package-sessions="{% language CURRENT_LANGUAGE|supported_language %}{% translate "например, 10" context "Legacy place wizard" %}{% endlanguage %}"
+              data-eg-price="{% language CURRENT_LANGUAGE|supported_language %}{% translate "например, 120" context "Legacy place wizard" %}{% endlanguage %}"
+              data-choose-label="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Выберите" context "Legacy place wizard" %}{% endlanguage %}"
             >
-              <div class="owner-form-field__label-row"><label>{% if CURRENT_LANGUAGE == "az" %}Tariflər{% elif CURRENT_LANGUAGE == "en" %}Pricing plans{% else %}Тарифы{% endif %}</label></div>
+              <div class="owner-form-field__label-row"><label>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Тарифы" context "Legacy place wizard" %}{% endlanguage %}</label></div>
               
               <div class="km-pricing-editor__guide">
                 <span class="km-pricing-editor__guide-icon"><i class="fas fa-info-circle"></i></span>
                 <div class="km-pricing-editor__guide-content">
                   <strong>
-                    {% if CURRENT_LANGUAGE == "az" %}Tarifləri necə tənzimləmək olar?{% elif CURRENT_LANGUAGE == "en" %}How to set up pricing plans?{% else %}Как настроить тарифы?{% endif %}
+                    {% language CURRENT_LANGUAGE|supported_language %}{% translate "Как настроить тарифы?" context "Legacy place wizard" %}{% endlanguage %}
                   </strong>
                   <p>
-                    {% if CURRENT_LANGUAGE == "az" %}Formatı və ödəniş növünü seçin. Lazımsız sahələr avtomatik gizlənəcək. Məsələn, abunə üçün: növü 'Ay üçün', 12 dərs, qiymət 120 AZN.{% elif CURRENT_LANGUAGE == "en" %}Select format and payment type. Unnecessary fields will hide automatically. For example, for subscription: type 'Per month', 12 sessions, price 120 AZN.{% else %}Выберите формат и тип оплаты. Лишние поля скроются автоматически. Например, для абонемента: тип 'За месяц', 12 занятий, цена 120 AZN.{% endif %}
+                    {% language CURRENT_LANGUAGE|supported_language %}{% translate "Выберите формат и тип оплаты. Лишние поля скроются автоматически. Например, для абонемента: тип 'За месяц', 12 занятий, цена 120 AZN." context "Legacy place wizard" %}{% endlanguage %}
                   </p>
                 </div>
               </div>
@@ -362,7 +363,7 @@
                 </div>
               {% endif %}
               <div class="owner-tariff-list" data-tariff-list></div>
-              <button type="button" class="btn-secondary owner-tariff-add" data-tariff-add>+ {% if CURRENT_LANGUAGE == "az" %}Tarif əlavə et{% elif CURRENT_LANGUAGE == "en" %}Add plan{% else %}Добавить тариф{% endif %}</button>
+              <button type="button" class="btn-secondary owner-tariff-add" data-tariff-add>+ {% language CURRENT_LANGUAGE|supported_language %}{% translate "Добавить тариф" context "Legacy place wizard" %}{% endlanguage %}</button>
             </div>
           </div>
         </div>
@@ -373,7 +374,7 @@
         data-owner-mode-panel="permanent"
         {% if form.extra_conditions.value or form.additional_info.value or form.extra_conditions.errors or form.additional_info.errors %} open{% endif %}
       >
-        <summary>{% if CURRENT_LANGUAGE == "az" %}Əlavə{% elif CURRENT_LANGUAGE == "en" %}Additional{% else %}{% trans "Дополнительно" %}{% endif %}</summary>
+        <summary>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Дополнительно" context "Legacy place wizard" %}{% endlanguage %}</summary>
         <div class="owner-form-details-grid">
           <div class="owner-form-grid owner-form-grid-tight">
             {% include "pages/includes/owner_form_field.html" with field=form.extra_conditions full_width=True %}
@@ -383,12 +384,12 @@
       </details>
 
       <div class="owner-wizard-actions">
-        <button type="button" class="link-btn wz-icon-btn" data-owner-prev><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>{% if CURRENT_LANGUAGE == "az" %}Geri{% elif CURRENT_LANGUAGE == "en" %}Back{% else %}{% trans "Назад" %}{% endif %}</span></button>
+        <button type="button" class="link-btn wz-icon-btn" data-owner-prev><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Назад" context "Legacy place wizard" %}{% endlanguage %}</span></button>
         <div class="owner-wizard-actions-group">
           {% if wizard_mode == "create" or wizard_mode == "edit" %}
-            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>{% if CURRENT_LANGUAGE == "az" %}Qaralamanı saxla{% elif CURRENT_LANGUAGE == "en" %}Save draft{% else %}{% trans "Сохранить черновик" %}{% endif %}</span></button>
+            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить черновик" context "Legacy place wizard" %}{% endlanguage %}</span></button>
           {% endif %}
-          <button type="button" class="btn wz-icon-btn" data-owner-next><span>{% if CURRENT_LANGUAGE == "az" %}Davam et{% elif CURRENT_LANGUAGE == "en" %}Continue{% else %}{% trans "Дальше" %}{% endif %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+          <button type="button" class="btn wz-icon-btn" data-owner-next><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Дальше" context "Legacy place wizard" %}{% endlanguage %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
         </div>
       </div>
     </section>
@@ -396,7 +397,7 @@
     <section
       class="owner-wizard-step"
       data-owner-step="3"
-      data-owner-step-title="{% if CURRENT_LANGUAGE == 'az' %}Məkan{% elif CURRENT_LANGUAGE == 'en' %}Location{% else %}{% trans 'Локация' %}{% endif %}"
+      data-owner-step-title="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Локация" context "Legacy place wizard" %}{% endlanguage %}"
       data-owner-step-required-fields="address,region"
       data-owner-step-permanent-required-fields="address,region"
       data-owner-step-temporary-required-fields="address,region"
@@ -407,8 +408,8 @@
     >
       <section class="owner-form-section owner-form-section-primary">
         <div class="owner-form-section-head">
-          <h2>{% if CURRENT_LANGUAGE == "az" %}Məkan{% elif CURRENT_LANGUAGE == "en" %}Location{% else %}{% trans "Локация" %}{% endif %}</h2>
-          <p class="meta owner-form-step-lead">{% if CURRENT_LANGUAGE == "az" %}Rayon, metro və ünvan.{% elif CURRENT_LANGUAGE == "en" %}District, metro, and address.{% else %}{% trans "Сначала адресный минимум." %}{% endif %}</p>
+          <h2>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Локация" context "Legacy place wizard" %}{% endlanguage %}</h2>
+          <p class="meta owner-form-step-lead">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сначала адресный минимум." context "Legacy place wizard" %}{% endlanguage %}</p>
         </div>
         <div class="owner-form-grid owner-form-grid-tight">
           {% include "pages/includes/owner_form_field.html" with field=form.region %}
@@ -420,7 +421,7 @@
             </div>
             <button type="button" class="btn km-btn-find-on-map" data-action-find-on-map>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px;flex-shrink:0;"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 00-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 00-8-8z"/></svg>
-              <span>{% if CURRENT_LANGUAGE == 'az' %}Xəritədə tap{% elif CURRENT_LANGUAGE == 'en' %}Find on map{% else %}Найти на карте{% endif %}</span>
+              <span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Найти на карте" context "Legacy place wizard" %}{% endlanguage %}</span>
             </button>
           </div>
         </div>
@@ -428,8 +429,8 @@
 
       <section class="owner-form-section owner-form-section-primary owner-form-section-map">
         <div class="owner-form-section-head owner-form-section-head-map">
-          <h2>{% if CURRENT_LANGUAGE == "az" %}Xəritə nöqtəsi{% elif CURRENT_LANGUAGE == "en" %}Map point{% else %}{% trans "Точка на карте" %}{% endif %}</h2>
-          <p class="meta owner-form-step-lead">{% if CURRENT_LANGUAGE == "az" %}Ünvanı tapın və markeri dəqiq girişə sürüşdürün.{% elif CURRENT_LANGUAGE == "en" %}Find the address and drag the marker to the exact entrance.{% else %}{% trans "Найдите адрес и перетащите маркер к точному входу." %}{% endif %}</p>
+          <h2>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Точка на карте" context "Legacy place wizard" %}{% endlanguage %}</h2>
+          <p class="meta owner-form-step-lead">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Найдите адрес и перетащите маркер к точному входу." context "Legacy place wizard" %}{% endlanguage %}</p>
         </div>
         <div class="owner-form-map-grid">
         <div class="owner-form-field owner-form-field-full">
@@ -440,26 +441,26 @@
       </section>
 
       <div class="owner-wizard-actions">
-        <button type="button" class="link-btn wz-icon-btn" data-owner-prev><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>{% if CURRENT_LANGUAGE == "az" %}Geri{% elif CURRENT_LANGUAGE == "en" %}Back{% else %}{% trans "Назад" %}{% endif %}</span></button>
+        <button type="button" class="link-btn wz-icon-btn" data-owner-prev><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Назад" context "Legacy place wizard" %}{% endlanguage %}</span></button>
         <div class="owner-wizard-actions-group">
           {% if wizard_mode == "create" or wizard_mode == "edit" %}
-            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>{% if CURRENT_LANGUAGE == "az" %}Qaralamanı saxla{% elif CURRENT_LANGUAGE == "en" %}Save draft{% else %}{% trans "Сохранить черновик" %}{% endif %}</span></button>
+            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить черновик" context "Legacy place wizard" %}{% endlanguage %}</span></button>
           {% endif %}
           <button type="submit" name="form_action" value="{% if wizard_mode == 'edit' %}refresh_coordinates{% else %}check_coordinates{% endif %}" class="btn-secondary" data-loading-button>
             {% if wizard_mode == "edit" %}
-              {% if CURRENT_LANGUAGE == "az" %}Saxla və koordinatları yenilə{% elif CURRENT_LANGUAGE == "en" %}Save and update coordinates{% else %}{% trans "Сохранить и обновить координаты" %}{% endif %}
+              {% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить и обновить координаты" context "Legacy place wizard" %}{% endlanguage %}
             {% else %}
-              {% if CURRENT_LANGUAGE == "az" %}Koordinatları yoxla{% elif CURRENT_LANGUAGE == "en" %}Check coordinates{% else %}{% trans "Проверить координаты" %}{% endif %}
+              {% language CURRENT_LANGUAGE|supported_language %}{% translate "Проверить координаты" context "Legacy place wizard" %}{% endlanguage %}
             {% endif %}
           </button>
-          <button type="button" class="btn wz-icon-btn" data-owner-next><span>{% if CURRENT_LANGUAGE == "az" %}Davam et{% elif CURRENT_LANGUAGE == "en" %}Continue{% else %}{% trans "Дальше" %}{% endif %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+          <button type="button" class="btn wz-icon-btn" data-owner-next><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Дальше" context "Legacy place wizard" %}{% endlanguage %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
         </div>
       </div>
       <p class="meta owner-wizard-note">
         {% if wizard_mode == "edit" %}
-          {% if CURRENT_LANGUAGE == "az" %}Koordinat yeniləməsi cari məlumatları saxlayır.{% elif CURRENT_LANGUAGE == "en" %}Updating coordinates saves the current form data.{% else %}{% trans "Обновление координат сохранит текущие данные формы." %}{% endif %}
+          {% language CURRENT_LANGUAGE|supported_language %}{% translate "Обновление координат сохранит текущие данные формы." context "Legacy place wizard" %}{% endlanguage %}
         {% else %}
-          {% if CURRENT_LANGUAGE == "az" %}Koordinat yoxlaması məkanı moderasiyaya göndərmir.{% elif CURRENT_LANGUAGE == "en" %}Checking coordinates does not submit the place for moderation.{% else %}{% trans "Проверка координат не отправляет карточку на модерацию." %}{% endif %}
+          {% language CURRENT_LANGUAGE|supported_language %}{% translate "Проверка координат не отправляет карточку на модерацию." context "Legacy place wizard" %}{% endlanguage %}
         {% endif %}
       </p>
     </section>
@@ -467,7 +468,7 @@
     <section
       class="owner-wizard-step"
       data-owner-step="4"
-      data-owner-step-title="{% if CURRENT_LANGUAGE == 'az' %}Şəkil{% elif CURRENT_LANGUAGE == 'en' %}Photo{% else %}{% trans 'Фото' %}{% endif %}"
+      data-owner-step-title="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Фото" context "Legacy place wizard" %}{% endlanguage %}"
       data-owner-step-required-fields="photo"
       data-owner-step-permanent-required-fields="photo"
       data-owner-step-temporary-required-fields="photo"
@@ -475,15 +476,15 @@
     >
       <section class="owner-form-section owner-form-section-primary">
         <div class="owner-form-section-head">
-          <h2>{% if CURRENT_LANGUAGE == "az" %}Foto{% elif CURRENT_LANGUAGE == "en" %}Photo{% else %}{% trans "Фото" %}{% endif %}</h2>
-          <p class="meta owner-form-step-lead">{% if CURRENT_LANGUAGE == "az" %}Əsas şəkil əlavə edin.{% elif CURRENT_LANGUAGE == "en" %}Upload the main photo.{% else %}{% trans "Загрузите главное фото." %}{% endif %}</p>
+          <h2>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Фото" context "Legacy place wizard photo section" %}{% endlanguage %}</h2>
+          <p class="meta owner-form-step-lead">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Загрузите главное фото." context "Legacy place wizard" %}{% endlanguage %}</p>
         </div>
         <div class="owner-photo-upload-grid">
           {% include "pages/includes/owner_form_field.html" with field=form.photo full_width=True %}
           {% if wizard_mode == "edit" and place.gallery.all %}
             <div class="owner-form-field owner-form-field-full owner-gallery-upload-block">
               <div class="owner-gallery-upload-head">
-                <span class="meta">{% if CURRENT_LANGUAGE == "az" %}Saxlanmış qalereya şəkilləri{% elif CURRENT_LANGUAGE == "en" %}Saved gallery photos{% else %}{% trans "Сохранённые фотографии галереи" %}{% endif %}</span>
+                <span class="meta">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранённые фотографии галереи" context "Legacy place wizard" %}{% endlanguage %}</span>
               </div>
               <div class="owner-file-uploader-list">
                 {% for gallery_photo in place.gallery.all %}
@@ -492,14 +493,14 @@
                       <img src="{{ gallery_photo.image.url }}" alt="" class="owner-file-uploader-mini-preview" loading="lazy" />
                     </a>
                     <span class="owner-file-uploader-item-name">{{ gallery_photo.image.name|cut:"places/gallery/" }}</span>
-                    <span class="owner-file-uploader-item-status is-uploaded">{% if CURRENT_LANGUAGE == "az" %}Yükləndi{% elif CURRENT_LANGUAGE == "en" %}Uploaded{% else %}Загружено{% endif %}</span>
+                    <span class="owner-file-uploader-item-status is-uploaded">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Загружено" context "Legacy place wizard" %}{% endlanguage %}</span>
                     <div class="owner-file-uploader-item-actions">
                       <button
                         type="submit"
                         form="owner-gallery-photo-delete-{{ gallery_photo.id }}"
                         class="owner-file-uploader-item-remove"
-                        onclick="return confirm('{% if CURRENT_LANGUAGE == 'az' %}Bu şəkil silinsin?{% elif CURRENT_LANGUAGE == 'en' %}Delete this photo?{% else %}Удалить эту фотографию?{% endif %}');"
-                      >{% if CURRENT_LANGUAGE == "az" %}Sil{% elif CURRENT_LANGUAGE == "en" %}Delete{% else %}{% trans "Удалить" %}{% endif %}</button>
+                        onclick="return confirm('{% language CURRENT_LANGUAGE|supported_language %}{% translate "Удалить эту фотографию?" context "Legacy place wizard" %}{% endlanguage %}');"
+                      >{% language CURRENT_LANGUAGE|supported_language %}{% translate "Удалить" context "Legacy place wizard gallery deletion" %}{% endlanguage %}</button>
                     </div>
                   </article>
                 {% endfor %}
@@ -509,7 +510,7 @@
           {% if wizard_mode == "create" or wizard_mode == "edit" %}
             <div class="owner-form-field owner-form-field-full owner-gallery-upload-block">
               <div class="owner-gallery-upload-head">
-                <span class="meta">{% if CURRENT_LANGUAGE == "az" %}İstəyə görə, cəmi 10-dək əlavə şəkil.{% elif CURRENT_LANGUAGE == "en" %}Optional, up to 10 extra photos total.{% else %}{% trans "Необязательно, до 10 дополнительных фото всего." %}{% endif %}</span>
+                <span class="meta">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Необязательно, до 10 дополнительных фото всего." context "Legacy place wizard" %}{% endlanguage %}</span>
               </div>
               {% include "pages/includes/owner_form_field.html" with field=form.gallery_images full_width=True %}
             </div>
@@ -519,7 +520,7 @@
 
       {% if wizard_mode == "create" %}
         <details class="owner-form-details owner-form-details-secondary"{% if form.moderation_note.value or form.moderation_note.errors %} open{% endif %}>
-          <summary>{% if CURRENT_LANGUAGE == "az" %}Moderasiya üçün şərh{% elif CURRENT_LANGUAGE == "en" %}Moderation comment{% else %}{% trans "Комментарий для модерации" %}{% endif %}</summary>
+          <summary>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Комментарий для модерации" context "Legacy place wizard" %}{% endlanguage %}</summary>
           <div class="owner-form-details-grid">
             <div class="owner-form-grid owner-form-grid-tight">
               {% include "pages/includes/owner_form_field.html" with field=form.moderation_note full_width=True %}
@@ -529,12 +530,12 @@
       {% endif %}
 
       <div class="owner-wizard-actions">
-        <button type="button" class="link-btn wz-icon-btn" data-owner-prev><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>{% if CURRENT_LANGUAGE == "az" %}Geri{% elif CURRENT_LANGUAGE == "en" %}Back{% else %}{% trans "Назад" %}{% endif %}</span></button>
+        <button type="button" class="link-btn wz-icon-btn" data-owner-prev><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Назад" context "Legacy place wizard" %}{% endlanguage %}</span></button>
         <div class="owner-wizard-actions-group">
           {% if wizard_mode == "create" or wizard_mode == "edit" %}
-            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>{% if CURRENT_LANGUAGE == "az" %}Qaralamanı saxla{% elif CURRENT_LANGUAGE == "en" %}Save draft{% else %}{% trans "Сохранить черновик" %}{% endif %}</span></button>
+            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить черновик" context "Legacy place wizard" %}{% endlanguage %}</span></button>
           {% endif %}
-          <button type="button" class="btn wz-icon-btn" data-owner-next><span>{% if CURRENT_LANGUAGE == "az" %}Davam et{% elif CURRENT_LANGUAGE == "en" %}Continue{% else %}{% trans "Дальше" %}{% endif %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+          <button type="button" class="btn wz-icon-btn" data-owner-next><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Дальше" context "Legacy place wizard" %}{% endlanguage %}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
         </div>
       </div>
     </section>
@@ -542,26 +543,26 @@
     <section
       class="owner-wizard-step"
       data-owner-step="5"
-      data-owner-step-title="{% if CURRENT_LANGUAGE == 'az' %}Yoxlama{% elif CURRENT_LANGUAGE == 'en' %}Verification{% else %}Проверка{% endif %}"
+      data-owner-step-title="{% language CURRENT_LANGUAGE|supported_language %}{% translate "Проверка" context "Legacy place wizard" %}{% endlanguage %}"
       hidden
     >
       <section class="owner-form-section owner-form-section-primary">
         <div class="owner-form-section-head">
-          <h2>{% if CURRENT_LANGUAGE == "az" %}Yoxlama{% elif CURRENT_LANGUAGE == "en" %}Verification{% else %}Проверка{% endif %}</h2>
-          <p class="meta owner-form-step-lead">{% if CURRENT_LANGUAGE == "az" %}Göndərmədən əvvəl məlumatları yoxlayın.{% elif CURRENT_LANGUAGE == "en" %}Review the details before submitting.{% else %}Проверьте данные перед отправкой.{% endif %}</p>
+          <h2>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Проверка" context "Legacy place wizard" %}{% endlanguage %}</h2>
+          <p class="meta owner-form-step-lead">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Проверьте данные перед отправкой." context "Legacy place wizard" %}{% endlanguage %}</p>
         </div>
 
         <div class="km-verification-container">
           <!-- Card Preview Column -->
           <div class="km-verification-preview-col">
-            <h3 class="km-verification-subheading">{% if CURRENT_LANGUAGE == "az" %}Kartın ön görünüşü{% elif CURRENT_LANGUAGE == "en" %}Card preview{% else %}Превью карточки{% endif %}</h3>
+            <h3 class="km-verification-subheading">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Превью карточки" context "Legacy place wizard" %}{% endlanguage %}</h3>
             
             <div class="km-preview-card">
               <div class="km-preview-card__image-container">
                 <img id="km-preview-image" src="" alt="Preview" style="display:none;" />
                 <div id="km-preview-image-placeholder" class="km-preview-image-placeholder">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 48px; height: 48px; color: #a0aeb1;"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  <span>{% if CURRENT_LANGUAGE == 'az' %}Foto yoxdur{% elif CURRENT_LANGUAGE == 'en' %}No photo{% else %}Нет фото{% endif %}</span>
+                  <span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Нет фото" context "Legacy place wizard" %}{% endlanguage %}</span>
                 </div>
               </div>
               <div class="km-preview-card__body">
@@ -585,21 +586,21 @@
 
           <!-- Checklist Column -->
           <div class="km-verification-checklist-col">
-            <h3 class="km-verification-subheading">{% if CURRENT_LANGUAGE == "az" %}Yoxlama statusları{% elif CURRENT_LANGUAGE == "en" %}Verification status{% else %}Статусы проверки{% endif %}</h3>
+            <h3 class="km-verification-subheading">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Статусы проверки" context "Legacy place wizard" %}{% endlanguage %}</h3>
 
             <div class="km-verification-status-panel">
               <div class="km-verification-status-row">
-                <span class="km-verification-status-label">{% if CURRENT_LANGUAGE == "az" %}Ünvan və koordinat{% elif CURRENT_LANGUAGE == "en" %}Address & coordinates{% else %}Адрес и координаты{% endif %}</span>
+                <span class="km-verification-status-label">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Адрес и координаты" context "Legacy place wizard" %}{% endlanguage %}</span>
                 <span class="km-verification-badge" id="km-status-badge-coords">-</span>
               </div>
               <div class="km-verification-status-row">
-                <span class="km-verification-status-label">{% if CURRENT_LANGUAGE == "az" %}Şəkillər{% elif CURRENT_LANGUAGE == "en" %}Photos status{% else %}Фотографии{% endif %}</span>
+                <span class="km-verification-status-label">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Фотографии" context "Legacy place wizard" %}{% endlanguage %}</span>
                 <span class="km-verification-badge" id="km-status-badge-photos">-</span>
               </div>
             </div>
 
             <div class="km-verification-todo" id="km-verification-todo-block" style="display:none;">
-              <h4 class="km-verification-todo-title">{% if CURRENT_LANGUAGE == "az" %}Doldurulmalı sahələr{% elif CURRENT_LANGUAGE == "en" %}Remaining fields to fill{% else %}Осталось заполнить{% endif %}</h4>
+              <h4 class="km-verification-todo-title">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Осталось заполнить" context "Legacy place wizard" %}{% endlanguage %}</h4>
               <ul class="km-verification-todo-list" id="km-verification-todo-list">
                 <!-- Filled dynamically by wizard.js -->
               </ul>
@@ -609,24 +610,24 @@
       </section>
 
       <div class="owner-wizard-actions owner-wizard-actions-final">
-        <button type="button" class="link-btn wz-icon-btn" data-owner-prev><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>{% if CURRENT_LANGUAGE == "az" %}Geri{% elif CURRENT_LANGUAGE == "en" %}Back{% else %}{% trans "Назад" %}{% endif %}</span></button>
+        <button type="button" class="link-btn wz-icon-btn" data-owner-prev><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Назад" context "Legacy place wizard" %}{% endlanguage %}</span></button>
         <div class="owner-wizard-actions-group">
           {% if wizard_mode == "edit" %}
             {% if place.is_active and not place.is_deleted %}
-              <a class="link-btn" href="{{ place.get_absolute_url }}">{% if CURRENT_LANGUAGE == "az" %}Məkan səhifəsini aç{% elif CURRENT_LANGUAGE == "en" %}Open place page{% else %}{% trans "Открыть страницу кружка" %}{% endif %}</a>
+              <a class="link-btn" href="{{ place.get_absolute_url }}">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Открыть страницу кружка" context "Legacy place wizard" %}{% endlanguage %}</a>
             {% else %}
-              <span class="owner-place-actions-note">{% if CURRENT_LANGUAGE == "az" %}Səhifə moderasiyadan sonra görünəcək.{% elif CURRENT_LANGUAGE == "en" %}The public page appears after moderation.{% else %}{% trans "Публичная страница появится после публикации карточки." %}{% endif %}</span>
+              <span class="owner-place-actions-note">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Публичная страница появится после публикации карточки." context "Legacy place wizard" %}{% endlanguage %}</span>
             {% endif %}
-            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate>{% if CURRENT_LANGUAGE == "az" %}Qaralamanı saxla{% elif CURRENT_LANGUAGE == "en" %}Save draft{% else %}{% trans "Сохранить черновик" %}{% endif %}</button>
+            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить черновик" context "Legacy place wizard" %}{% endlanguage %}</button>
             <div class="owner-publish-action">
-              <button type="submit" name="form_action" value="save_and_publish" class="btn btn-primary-submit" data-owner-publish-button data-loading-button disabled aria-disabled="true">{% if CURRENT_LANGUAGE == "az" %}Saxla və moderasiyaya göndər{% elif CURRENT_LANGUAGE == "en" %}Save and send for review{% else %}{% trans "Сохранить и отправить на модерацию" %}{% endif %}</button>
+              <button type="submit" name="form_action" value="save_and_publish" class="btn btn-primary-submit" data-owner-publish-button data-loading-button disabled aria-disabled="true">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить и отправить на модерацию" context "Legacy place wizard" %}{% endlanguage %}</button>
               <small class="owner-publish-hint" data-owner-publish-hint></small>
             </div>
           {% else %}
-            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>{% if CURRENT_LANGUAGE == "az" %}Qaralamanı saxla{% elif CURRENT_LANGUAGE == "en" %}Save draft{% else %}{% trans "Сохранить черновик" %}{% endif %}</span></button>
-            <a class="link-btn" href="{% url 'owner_places_dashboard' %}">{% if CURRENT_LANGUAGE == "az" %}Mənim məkanlarım{% elif CURRENT_LANGUAGE == "en" %}My places{% else %}{% trans "Мои места" %}{% endif %}</a>
+            <button type="submit" name="form_action" value="save_draft" class="btn-secondary wz-icon-btn" data-loading-button formnovalidate><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить черновик" context "Legacy place wizard" %}{% endlanguage %}</span></button>
+            <a class="link-btn" href="{% url 'owner_places_dashboard' %}">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Мои места" context "Legacy place wizard" %}{% endlanguage %}</a>
             <div class="owner-publish-action">
-              <button type="submit" name="form_action" value="save_and_publish" class="btn btn-primary-submit" data-owner-publish-button data-loading-button disabled aria-disabled="true">{% if CURRENT_LANGUAGE == "az" %}Saxla və dərc et{% elif CURRENT_LANGUAGE == "en" %}Save and publish{% else %}{% trans "Сохранить и опубликовать" %}{% endif %}</button>
+              <button type="submit" name="form_action" value="save_and_publish" class="btn btn-primary-submit" data-owner-publish-button data-loading-button disabled aria-disabled="true">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить и опубликовать" context "Legacy place wizard" %}{% endlanguage %}</button>
               <small class="owner-publish-hint" data-owner-publish-hint></small>
             </div>
           {% endif %}
@@ -636,7 +637,7 @@
       {% if wizard_mode == "edit" %}
         <div class="owner-place-actions owner-place-actions-draft">
           <div class="owner-place-actions-secondary owner-place-actions-secondary-draft">
-            <a class="link-btn" href="{% url 'owner_places_dashboard' %}">{% if CURRENT_LANGUAGE == "az" %}Məkanlara qayıt{% elif CURRENT_LANGUAGE == "en" %}Back to places{% else %}{% trans "Назад к карточкам" %}{% endif %}</a>
+            <a class="link-btn" href="{% url 'owner_places_dashboard' %}">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Назад к карточкам" context "Legacy place wizard" %}{% endlanguage %}</a>
           </div>
           <div class="owner-place-actions-danger">
             <button
@@ -644,7 +645,7 @@
               form="owner-place-delete-form"
               class="btn-secondary btn-danger owner-place-btn owner-place-btn-danger"
               onclick="return confirm('{{ delete_place_confirm_text|escapejs }}');"
-            >{% if CURRENT_LANGUAGE == "az" %}Məkanı sil{% elif CURRENT_LANGUAGE == "en" %}Delete place{% else %}{% trans "Удалить карточку" %}{% endif %}</button>
+            >{% language CURRENT_LANGUAGE|supported_language %}{% translate "Удалить карточку" context "Legacy place wizard" %}{% endlanguage %}</button>
           </div>
         </div>
       {% endif %}
@@ -662,13 +663,13 @@
       </svg>
     </div>
     <div class="owner-leave-guard__copy">
-      <h2 id="owner-leave-guard-title">{% if CURRENT_LANGUAGE == "az" %}Dəyişiklikləri saxlayaq?{% elif CURRENT_LANGUAGE == "en" %}Save your changes?{% else %}Сохранить изменения?{% endif %}</h2>
-      <p>{% if CURRENT_LANGUAGE == "az" %}Formada doldurduğunuz məlumatlar var. Qaralama kimi saxlayıb sonra davam edə bilərsiniz.{% elif CURRENT_LANGUAGE == "en" %}You have entered data in this form. Save it as a draft and continue later.{% else %}В форме есть заполненные данные. Можно сохранить черновик и продолжить позже.{% endif %}</p>
+      <h2 id="owner-leave-guard-title">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить изменения?" context "Legacy place wizard" %}{% endlanguage %}</h2>
+      <p>{% language CURRENT_LANGUAGE|supported_language %}{% translate "В форме есть заполненные данные. Можно сохранить черновик и продолжить позже." context "Legacy place wizard" %}{% endlanguage %}</p>
     </div>
     <div class="owner-leave-guard__actions">
-      <button type="button" class="btn" data-owner-leave-save data-owner-legacy-label="Saxla və çıx">{% if CURRENT_LANGUAGE == "az" %}Saxla və çıx{% elif CURRENT_LANGUAGE == "en" %}Save and leave{% else %}Сохранить и выйти{% endif %}</button>
-      <button type="button" class="btn-secondary" data-owner-leave-cancel>{% if CURRENT_LANGUAGE == "az" %}Davam et{% elif CURRENT_LANGUAGE == "en" %}Stay and continue{% else %}Не выходить, продолжить{% endif %}</button>
-      <button type="button" class="link-btn owner-leave-guard__discard" data-owner-leave-discard>{% if CURRENT_LANGUAGE == "az" %}Saxlamadan çıx{% elif CURRENT_LANGUAGE == "en" %}Leave without saving{% else %}Выйти без сохранения{% endif %}</button>
+      <button type="button" class="btn" data-owner-leave-save data-owner-legacy-label="Saxla və çıx">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Сохранить и выйти" context "Legacy place wizard" %}{% endlanguage %}</button>
+      <button type="button" class="btn-secondary" data-owner-leave-cancel>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Не выходить, продолжить" context "Legacy place wizard" %}{% endlanguage %}</button>
+      <button type="button" class="link-btn owner-leave-guard__discard" data-owner-leave-discard>{% language CURRENT_LANGUAGE|supported_language %}{% translate "Выйти без сохранения" context "Legacy place wizard" %}{% endlanguage %}</button>
     </div>
   </div>
 </div>

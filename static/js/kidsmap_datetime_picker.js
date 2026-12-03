@@ -1,52 +1,9 @@
 (function () {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
-  function currentLanguage() {
-    return String(document.documentElement.lang || "az").split("-")[0].toLowerCase();
-  }
-
-  function buildLocale(lang) {
-    const locales = {
-      az: {
-        weekdays: {
-          shorthand: ["B.", "B.e.", "Ç.a.", "Ç.", "C.a.", "C.", "Ş."],
-          longhand: ["Bazar", "Bazar ertəsi", "Çərşənbə axşamı", "Çərşənbə", "Cümə axşamı", "Cümə", "Şənbə"],
-        },
-        months: {
-          shorthand: ["Yan", "Fev", "Mar", "Apr", "May", "İyn", "İyl", "Avq", "Sen", "Okt", "Noy", "Dek"],
-          longhand: ["Yanvar", "Fevral", "Mart", "Aprel", "May", "İyun", "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"],
-        },
-        firstDayOfWeek: 1,
-        time_24hr: true,
-      },
-      ru: {
-        weekdays: {
-          shorthand: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
-          longhand: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"],
-        },
-        months: {
-          shorthand: ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"],
-          longhand: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
-        },
-        firstDayOfWeek: 1,
-        time_24hr: true,
-      },
-      en: {
-        weekdays: {
-          shorthand: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-          longhand: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-        },
-        months: {
-          shorthand: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-          longhand: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-        },
-        firstDayOfWeek: 1,
-        time_24hr: true,
-      },
-    };
-
-    return locales[lang] || locales.az;
-  }
+  const localeElement = document.getElementById("km-datetime-picker-copy");
+  if (!localeElement) return;
+  const locale = JSON.parse(localeElement.textContent);
 
   function applyAltInputDecorations(instance, input, config) {
     if (!instance || !instance.altInput) return;
@@ -135,10 +92,9 @@
 
   function initPicker(input, config) {
     if (!input || input.dataset.flatpickrReady === "1" || typeof window.flatpickr !== "function") return null;
-    const lang = currentLanguage();
     const mergedConfig = Object.assign(
       {
-        locale: buildLocale(lang),
+        locale,
         disableMobile: true,
         allowInput: input.dataset.allowInput === "1",
         static: false,

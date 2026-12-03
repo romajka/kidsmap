@@ -7,6 +7,7 @@ from django.urls import reverse
 from catalog.controllers.home_controller import HomeController
 from catalog.models import SiteSettings, Specialist
 from catalog.services.staff_roles import VOLUNTEER_GROUP
+from catalog.testcases.utils import create_ready_place
 
 
 class HomeFeaturedSpecialistsTests(TestCase):
@@ -27,6 +28,53 @@ class HomeFeaturedSpecialistsTests(TestCase):
         self.person("Auto One", photo="public/a.jpg")
         block = HomeController._specialists_block("ru")
         self.assertEqual(block["mode"], "teaser")
+
+    def test_disabled_specialists_do_not_load_block_styles(self):
+        site = SiteSettings.get_solo()
+        site.specialists_section_enabled = False
+        site.save(update_fields=["specialists_section_enabled"])
+
+        page = self.client.get("/ru/")
+
+        self.assertNotContains(page, "css/pages/home_specialists.css")
+        self.assertNotContains(page, "css/pages/home_specialists_featured.css")
+
+    def test_automatic_specialists_load_only_the_automatic_styles(self):
+        for count, mode in ((0, "soon"), (1, "teaser"), (6, "rail")):
+            with self.subTest(mode=mode):
+                for index in range(Specialist.objects.count(), count):
+                    self.person(f"Automatic {index}", photo=f"public/portrait-{index}.jpg")
+
+                page = self.client.get("/ru/")
+
+                self.assertEqual(page.context["home_specialists"]["mode"], mode)
+                url = "/static/css/pages/home_specialists.css"
+                link = f'<link rel="stylesheet" href="{url}">'
+                self.assertContains(page, f'<template id="home-specialist-styles">{link}</template>')
+                self.assertContains(page, f"<noscript>{link}</noscript>")
+                self.assertContains(page, url, count=2)
+                self.assertContains(
+                    page, 'data-scripts-near=".home-specialists" data-section-styles="#home-specialist-styles"',
+                )
+                self.assertNotContains(page, "css/pages/home_specialists_featured.css")
+
+    def test_specialist_styles_load_on_approach_after_the_map(self):
+        create_ready_place(lat=40.41, lng=49.88)
+        for featured in (False, True):
+            with self.subTest(featured=featured):
+                if featured:
+                    self.person("Featured", is_home_featured=True)
+                page = self.client.get("/ru/")
+                variant = "_featured" if featured else ""
+                url = f"/static/css/pages/home_specialists{variant}.css"
+                link = f'<link rel="stylesheet" href="{url}">'
+                self.assertContains(page, 'id="home-map-section"')
+                self.assertContains(page, f'<template id="home-specialist-styles">{link}</template>')
+                self.assertContains(page, f"<noscript>{link}</noscript>")
+                self.assertContains(
+                    page, 'data-scripts-near=".home-specialists" data-section-styles="#home-specialist-styles"',
+                )
+                self.assertContains(page, url, count=2)
 
     def test_featured_people_follow_admin_order_and_skip_hidden_profiles(self):
         third = self.person("Third", is_home_featured=True, home_featured_order=3)
@@ -64,6 +112,8 @@ class HomeFeaturedSpecialistsTests(TestCase):
         self.assertContains(page, "от 25 ₼")
         self.assertContains(page, "home-spx-card--all")
         self.assertContains(page, "js/home_specialists.js")
+        self.assertContains(page, "css/pages/home_specialists_featured.css", count=2)
+        self.assertNotContains(page, "css/pages/home_specialists.css")
         self.assertNotContains(page, "home-specialists--band")
 
     def test_filter_tabs_come_from_picked_people_and_whatsapp_is_offered(self):

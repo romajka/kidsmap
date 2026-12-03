@@ -388,8 +388,8 @@ class EventAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
                 expected_updated_at=request.POST.get("expected_updated_at"), review=True)
         except ValidationError as exc:
             return HttpResponse("; ".join(exc.messages), status=409)
-        from catalog.services.phone_numbers import contact_copy
-        self.message_user(request, contact_copy("Создан новый черновик. Выберите дату и проверьте условия.", "Yeni qaralama yaradıldı. Tarixi seçin və şərtləri yoxlayın.", "A new draft was created. Choose its date and review the details."), messages.SUCCESS)
+        from catalog.services.ui_translation import pgettext
+        self.message_user(request, pgettext("Event duplication", "Создан новый черновик. Выберите дату и проверьте условия."), messages.SUCCESS)
         return HttpResponseRedirect(self._event_change_url(draft))
 
     def review_view(self, request, object_id):

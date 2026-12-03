@@ -1,8 +1,32 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require(process.env.KIDSMAP_JSDOM||'jsdom');
+const workflowCopy = {
+  saved_in_drafts: "Сохранено в черновиках",
+  price_free: "Бесплатно",
+  price_events: "Цена зависит от мероприятия",
+  price_free_entry: "Бесплатный вход + платные услуги",
+  checking: "Проверяем изменения…",
+  correct_fields: "Исправьте отмеченные поля",
+  optional: "Необязательно",
+  ready: "Можно отправлять на проверку",
+  completed: "Заполнено",
+  remaining: "Осталось",
+  complete: "Готово",
+  photo_processing: "Проверьте фотографии: завершите обработку или удалите фото с ошибкой.",
+  check_failed: "Не удалось проверить заполнение. Попробуем снова после изменения.",
+  leave_title: "Сохранить изменения перед выходом?",
+  leave_message: "Сохраним текст и фотографии в ваших черновиках. Место не будет отправлено на проверку.",
+  leave_stay: "Продолжить заполнение",
+  leave_save: "Сохранить и выйти",
+  leave_discard: "Выйти без новых изменений",
+  search: "Поиск...",
+  no_options: "Ничего не найдено",
+  age_from: "от %(from)s лет",
+  age_range: "%(from)s–%(to)s лет",
+};
 function mount(setup=()=>{}){
  const readiness={items:[{code:'name',field:'name_az',complete:false,config:{}},{code:'price',field:'pricing_plans',complete:false,config:{}}],required_count:2,completed_count:0,is_ready:false};
- const d=new JSDOM(`<html lang="ru"><div data-place-mode="continuous"><script id="pw-copy" type="application/json">{"empty":"Не заполнено"}</script><script id="pc-readiness" type="application/json">${JSON.stringify(readiness)}</script><script id="pc-draft-fields" type="application/json">["name_az","pricing_plans"]</script><form data-permanent-place-form data-fresh="1" data-account-id="1" data-schema-version="1" data-source-version="0" data-draft-key="test" data-draft-url="/drafts/"><input name="csrfmiddlewaretoken" value="test"><input name="draft_client_key" value="test"><input name="server_draft_id"><input name="name_az"><input name="age_open_ended"><input name="pricing_plans" value="[]"><span data-pc-lifecycle></span><p data-pc-save-status></p><p data-pc-conflict-actions hidden><a></a></p><p data-pc-readiness-status></p><span data-pc-ready-count></span><div data-pc-progress-fill></div><span data-pc-progress-pct></span><div data-tariff-list><div>Invalid empty tariff</div></div><select data-pc-section-select></select>${[1,2,3,4].map(i=>`<span data-pc-step-badge="${i}"></span><span data-pc-section-tag="${i}"></span>`).join('')}${['description','name','address','offerings','price'].map(n=>`<span data-pc-preview-${n}></span>`).join('')}<button type="submit" data-km-preview formaction="/preview/" formtarget="_blank">Preview</button><button type="submit" data-pc-save-draft name="form_action" value="save_draft">Save</button><a href="/account/places/" id="leave">Leave</a></form></div></html>`,{url:'http://localhost/create/',runScripts:'outside-only',pretendToBeVisual:true});
+ const d=new JSDOM(`<html lang="ru"><div data-place-mode="continuous"><script id="pw-copy" type="application/json">${JSON.stringify({empty:"Не заполнено",owner_workflow:workflowCopy})}</script><script id="pc-readiness" type="application/json">${JSON.stringify(readiness)}</script><script id="pc-draft-fields" type="application/json">["name_az","pricing_plans"]</script><form data-permanent-place-form data-fresh="1" data-account-id="1" data-schema-version="1" data-source-version="0" data-draft-key="test" data-draft-url="/drafts/"><input name="csrfmiddlewaretoken" value="test"><input name="draft_client_key" value="test"><input name="server_draft_id"><input name="name_az"><input name="age_open_ended"><input name="pricing_plans" value="[]"><span data-pc-lifecycle></span><p data-pc-save-status></p><p data-pc-conflict-actions hidden><a></a></p><p data-pc-readiness-status></p><span data-pc-ready-count></span><div data-pc-progress-fill></div><span data-pc-progress-pct></span><div data-tariff-list><div>Invalid empty tariff</div></div><select data-pc-section-select></select>${[1,2,3,4].map(i=>`<span data-pc-step-badge="${i}"></span><span data-pc-section-tag="${i}"></span>`).join('')}${['description','name','address','offerings','price'].map(n=>`<span data-pc-preview-${n}></span>`).join('')}<button type="submit" data-km-preview formaction="/preview/" formtarget="_blank">Preview</button><button type="submit" data-pc-save-draft name="form_action" value="save_draft">Save</button><a href="/account/places/" id="leave">Leave</a></form></div></html>`,{url:'http://localhost/create/',runScripts:'outside-only',pretendToBeVisual:true});
  const w=d.window;w.matchMedia=()=>({matches:true});w.HTMLElement.prototype.scrollIntoView=()=>{};w.fetch=async()=>({ok:true,json:async()=>({drafts:[]})});setup(w);w.eval(fs.readFileSync('static/js/owner_place_continuous.js','utf8'));return d;
 }
 test('initial empty progress is zero and an invalid tariff row cannot complete prices',()=>{const d=mount(),doc=d.window.document;assert.equal(doc.querySelector('[data-pc-progress-fill]').style.width,'0%');assert.notEqual(doc.querySelector('[data-pc-step-badge="3"]').dataset.status,'complete');d.window.close();});
@@ -48,9 +72,18 @@ test('signed server copy restores structured editors through input events',async
 });
 
 test('cabinet discard requires confirmation and preserves the card on conflict',async()=>{
- const d=new JSDOM('<html lang="ru"><input name="csrfmiddlewaretoken" value="csrf"><article data-working-draft-id="id"><button data-working-draft-delete data-url="/api/drafts/id/" data-version="7">Delete</button><p data-working-draft-error></p></article></html>',{url:'http://localhost/',runScripts:'outside-only'}),w=d.window;
- let calls=0,allow=false;w.kmModal={confirm:async()=>allow};w.fetch=async(url,options)=>{calls++;assert.equal(options.method,'DELETE');assert.deepEqual(JSON.parse(options.body),{expected_version:7});assert.equal(options.headers['X-CSRFToken'],'csrf');return {ok:false,status:409};};
- w.eval(fs.readFileSync('static/js/owner_working_drafts.js','utf8'));const button=w.document.querySelector('button');button.click();await new Promise(r=>setTimeout(r,0));assert.equal(calls,0);allow=true;button.click();await new Promise(r=>setTimeout(r,0));assert.equal(calls,1);assert(w.document.querySelector('article'));assert.match(w.document.querySelector('[data-working-draft-error]').textContent,/измен/);assert.equal(button.disabled,false);w.close();
+ const copy={
+  title:'Discard this draft?', message:'Only this saved copy will be deleted.',
+  confirmText:'Discard draft', cancelText:'Keep draft',
+  conflict:'The draft changed.', failure:'The draft is still saved.'
+ };
+ const d=new JSDOM(`<html lang="ru"><script id="km-working-draft-copy" type="application/json">${JSON.stringify(copy)}</script><input name="csrfmiddlewaretoken" value="csrf"><article data-working-draft-id="id"><button data-working-draft-delete data-url="/api/drafts/id/" data-version="7">Delete</button><p data-working-draft-error></p></article></html>`,{url:'http://localhost/',runScripts:'outside-only'}),w=d.window;
+ let calls=0,allow=false;w.kmModal={confirm:async config=>{
+  assert.equal(config.title,copy.title);
+  assert.equal(config.confirmText,copy.confirmText);
+  return allow;
+ }};w.fetch=async(url,options)=>{calls++;assert.equal(options.method,'DELETE');assert.deepEqual(JSON.parse(options.body),{expected_version:7});assert.equal(options.headers['X-CSRFToken'],'csrf');return {ok:false,status:409};};
+ w.eval(fs.readFileSync('static/js/owner_working_drafts.js','utf8'));const button=w.document.querySelector('button');button.click();await new Promise(r=>setTimeout(r,0));assert.equal(calls,0);allow=true;button.click();await new Promise(r=>setTimeout(r,0));assert.equal(calls,1);assert(w.document.querySelector('article'));assert.equal(w.document.querySelector('[data-working-draft-error]').textContent,copy.conflict);assert.equal(button.disabled,false);w.close();
 });
 
 test('failed draft restoration cannot overwrite saved media on retry',async()=>{
@@ -134,4 +167,26 @@ for(const [mode,label] of [['free','Бесплатно'],['events','Цена з�
 test('a blocked photo explains why completion cannot be checked',async()=>{
  const d=mount(w=>{w.document.querySelector('form').insertAdjacentHTML('beforeend','<p data-pc-progress-summary></p>');w.KidsMapPhotoEditor={mount:()=>({blocking:()=>true})};});
  try{await d.window.KidsMapOwnerWorkflow.checkReadiness();assert.match(d.window.document.querySelector('[data-pc-progress-summary]').textContent,/фото/);}finally{d.window.close();}
+});
+
+
+test('owner workflow takes progress and price text from the rendered vocabulary', () => {
+  const d = mount(w => {
+    const copy = w.document.getElementById('pw-copy');
+    copy.textContent = JSON.stringify({owner_workflow: {
+      checking: 'Server checking label',
+      price_free: 'Server free price label',
+    }});
+    const form = w.document.querySelector('form');
+    form.insertAdjacentHTML('beforeend',
+      '<input name="price_mode" value="free"><p data-pc-progress-summary></p><p data-pc-preview-price></p>');
+  });
+  try {
+    const {window: w} = d;
+    w.KidsMapOwnerWorkflow.invalidateReadiness();
+    assert.equal(w.document.querySelector('[data-pc-progress-summary]').textContent, 'Server checking label');
+    assert.equal(w.document.querySelector('[data-pc-preview-price]').textContent, 'Server free price label');
+  } finally {
+    d.window.close();
+  }
 });

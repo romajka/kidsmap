@@ -1,0 +1,218 @@
+{% load i18n static kidsmap_map %}{% filter compact_catalog_layout %}        <footer class="site-footer panel">
+          {% if request.resolver_match.url_name != "home" %}{# the home page already shows these guides above #}
+          <!-- Dedicated Parent Guides Shelf -->
+          <section class="footer-guides-shelf" aria-labelledby="footer-guides-title">
+            <div class="footer-guides-header">
+              <div class="footer-guides-title-group">
+                <div class="footer-guides-badge">
+                  <span class="footer-guides-badge-dot" aria-hidden="true"></span>
+                  <span id="footer-guides-title" class="footer-guides-heading">{% translate "Гиды для родителей" context "Site footer" %}</span>
+                </div>
+                <p class="footer-guides-subtitle">
+                  {% translate "Проверенные прогулки, парки и подборки мест для отдыха с детьми в Баку" context "Site footer" %}
+                </p>
+              </div>
+              <div class="footer-guides-controls">
+                <div class="footer-guides-nav">
+                  <button type="button" class="footer-guides-nav-btn" data-guides-prev disabled aria-label="{% translate "Назад" context "Site footer" %}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button type="button" class="footer-guides-nav-btn" data-guides-next disabled aria-label="{% translate "Вперёд" context "Site footer" %}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+                <a class="footer-guides-all-link" href="{% url 'parent_guide_index' %}"{% if request.resolver_match.url_name == 'parent_guide_index' %} aria-current="page"{% endif %}>
+                  <span>{% translate "Все гиды" context "Site footer" %}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              </div>
+            </div>
+            <div class="footer-guides-grid" data-guides-rail>
+              <a href="{% url 'parent_guide' slug='parks' %}" class="footer-guide-card"{% if request.resolver_match.url_name == 'parent_guide' and request.resolver_match.kwargs.slug == 'parks' %} aria-current="page"{% endif %}>
+                <div class="footer-guide-visual">
+                  <img src="{% static 'img/guides/parks-hero-small.webp' %}" alt="" width="52" height="52" class="footer-guide-img" loading="lazy" decoding="async">
+                  <span class="footer-guide-visual-badge footer-guide-visual-badge--parks" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-7"></path><path d="M7 15a6 6 0 0 1 0-12h1a6 6 0 0 1 11.26 2.3A5 5 0 0 1 17 15H7z"></path></svg>
+                  </span>
+                </div>
+                <div class="footer-guide-info">
+                  <span class="footer-guide-name">{% translate "Парки и площадки Баку" context "Site footer" %}</span>
+                  <span class="footer-guide-desc">{% translate "Зелёные зоны и прогулки" context "Site footer" %}</span>
+                </div>
+                <span class="footer-guide-arrow" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                </span>
+              </a>
+              <a href="{% url 'parent_guide' slug='baku-with-kids' %}" class="footer-guide-card"{% if request.resolver_match.url_name == 'parent_guide' and request.resolver_match.kwargs.slug == 'baku-with-kids' %} aria-current="page"{% endif %}>
+                <div class="footer-guide-visual">
+                  <img src="{% static 'img/guides/family-hero.webp' %}" alt="" width="52" height="52" class="footer-guide-img" loading="lazy" decoding="async">
+                  <span class="footer-guide-visual-badge footer-guide-visual-badge--family" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+                  </span>
+                </div>
+                <div class="footer-guide-info">
+                  <span class="footer-guide-name">{% translate "Куда сходить с ребёнком" context "Site footer" %}</span>
+                  <span class="footer-guide-desc">{% translate "Идеи для семейных выходных" context "Site footer" %}</span>
+                </div>
+                <span class="footer-guide-arrow" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                </span>
+              </a>
+              <a href="{% url 'parent_guide' slug='museums' %}" class="footer-guide-card"{% if request.resolver_match.url_name == 'parent_guide' and request.resolver_match.kwargs.slug == 'museums' %} aria-current="page"{% endif %}>
+                <div class="footer-guide-visual">
+                  <img src="{% static 'img/guides/museums-hero-small.webp' %}" alt="" width="52" height="52" class="footer-guide-img" loading="lazy" decoding="async">
+                  <span class="footer-guide-visual-badge footer-guide-visual-badge--museums" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 18h16M4 10h16M12 2 2 7h20zM6 10v8M10 10v8M14 10v8M18 10v8"></path></svg>
+                  </span>
+                </div>
+                <div class="footer-guide-info">
+                  <span class="footer-guide-name">{% translate "Музеи Баку для детей" context "Site footer" %}</span>
+                  <span class="footer-guide-desc">{% translate "Первый визит и маленькие открытия" context "Site footer" %}</span>
+                </div>
+                <span class="footer-guide-arrow" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                </span>
+              </a>
+              <a href="{% url 'parent_guide' slug='play-centers' %}" class="footer-guide-card"{% if request.resolver_match.url_name == 'parent_guide' and request.resolver_match.kwargs.slug == 'play-centers' %} aria-current="page"{% endif %}>
+                <div class="footer-guide-visual">
+                  <img src="{% static 'img/guides/play-centers-hero-small.webp' %}" alt="" width="52" height="52" class="footer-guide-img" loading="lazy" decoding="async">
+                  <span class="footer-guide-visual-badge footer-guide-visual-badge--play" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"></path></svg>
+                  </span>
+                </div>
+                <div class="footer-guide-info">
+                  <span class="footer-guide-name">{% translate "Игровые центры Баку" context "Site footer" %}</span>
+                  <span class="footer-guide-desc">{% translate "Игры и семейный отдых" context "Site footer" %}</span>
+                </div>
+                <span class="footer-guide-arrow" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                </span>
+              </a>
+              <a href="{% url 'parent_guide' slug='sport' %}" class="footer-guide-card"{% if request.resolver_match.url_name == 'parent_guide' and request.resolver_match.kwargs.slug == 'sport' %} aria-current="page"{% endif %}>
+                <div class="footer-guide-visual">
+                  <img src="{% static 'img/guides/sport-hero.webp' %}" alt="" width="52" height="52" class="footer-guide-img" loading="lazy" decoding="async">
+                  <span class="footer-guide-visual-badge footer-guide-visual-badge--sport" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m4.93 4.93 4.24 4.24"></path><path d="m14.83 9.17 4.24-4.24"></path><path d="m14.83 14.83 4.24 4.24"></path><path d="m9.17 14.83-4.24 4.24"></path></svg>
+                  </span>
+                </div>
+                <div class="footer-guide-info">
+                  <span class="footer-guide-name">{% translate "Как выбрать спорт для ребёнка" context "Site footer" %}</span>
+                  <span class="footer-guide-desc">{% translate "Секции по возрасту и склонностям" context "Site footer" %}</span>
+                </div>
+                <span class="footer-guide-arrow" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                </span>
+              </a>
+            </div>
+          </section>
+          {% endif %}
+
+          <div class="footer-grid">
+            <!-- 1. Brand Column -->
+            <section class="footer-brand-block">
+              <a class="footer-brand-link" href="{% url 'home' %}" aria-label="{{ brand_name }}">
+                <span class="logo-slot footer-logo-slot" style="--logo-url:url('{% static 'img/logo-mark.svg' %}');" aria-hidden="true"></span>
+                <span class="footer-brand-name">{{ brand_name }}</span>
+              </a>
+              <p class="footer-brand-copy">{{ site_about_text }}</p>
+              <div class="footer-brand-actions">
+                <a class="footer-primary-link" href="{% url 'place_list' %}">
+                  <span class="material-symbols-rounded">search</span>
+                  <span>{% trans "Открыть каталог" %}</span>
+                </a>
+              </div>
+            </section>
+
+            <!-- 2. Catalog Navigation Column -->
+            <section class="footer-links-block" data-footer-accordion>
+              <h3><button class="footer-accordion-trigger" type="button" aria-expanded="true" disabled>
+                <span>{% translate "Каталог" context "Site footer" %}</span>
+                <span class="footer-accordion-icon" aria-hidden="true"></span>
+              </button></h3>
+              <div class="footer-accordion-content">
+                <nav class="footer-nav-list" aria-label="{% trans 'Каталог' %}">
+                  {% if is_organizations_directory_listed %}
+                    <a href="{% url 'organization_list' %}">{% translate "Организации" context "Site footer" %}</a>
+                  {% endif %}
+                  <a href="{% url 'place_list' %}">{% translate "Все кружки и заведения" context "Site footer" %}</a>
+                  <form class="footer-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}"><input type="hidden" name="category" value="SPRT"><button class="footer-filter-button" type="submit">{% translate "Спорт и единоборства" context "Site footer" %}</button></form>
+                  <form class="footer-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}"><input type="hidden" name="category" value="EDU"><button class="footer-filter-button" type="submit">{% translate "Образование и курсы" context "Site footer" %}</button></form>
+                  <form class="footer-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}"><input type="hidden" name="category" value="ART"><button class="footer-filter-button" type="submit">{% translate "Творчество и музыка" context "Site footer" %}</button></form>
+                  <form class="footer-filter-shortcut" data-catalog-shortcut method="get" action="{% url 'place_list' %}"><input type="hidden" name="category" value="FUN"><button class="footer-filter-button" type="submit">{% translate "Развлечения и досуг" context "Site footer" %}</button></form>
+                  {% if is_specialists_section_enabled %}
+                    <a href="{% url 'specialist_list' %}">{% translate "Педагоги и специалисты" context "Site footer" %}</a>
+                  {% endif %}
+                  {% if is_events_section_enabled %}
+                    <a href="{% url 'events_landing' %}">{% translate "Афиша" context "Site footer" %}</a>
+                  {% endif %}
+                </nav>
+              </div>
+            </section>
+
+            <!-- 3. Project / Service Column -->
+            <section class="footer-links-block" data-footer-accordion>
+              <h3><button class="footer-accordion-trigger" type="button" aria-expanded="true" disabled>
+                <span>{% translate "Информация" context "Site footer" %}</span>
+                <span class="footer-accordion-icon" aria-hidden="true"></span>
+              </button></h3>
+              <div class="footer-accordion-content">
+                <nav class="footer-nav-list" aria-label="{% trans 'Информация' %}">
+                  <a href="{% url 'about' %}">{% translate "О проекте" context "Site footer" %}</a>
+                  <a href="{% url 'add_place' %}">{% translate "Добавить место" context "Site footer" %}</a>
+                  <a href="{% url 'faq_page' %}">{% translate "Частые вопросы (FAQ)" context "Site footer" %}</a>
+                  <a href="{% url 'contacts' %}">{% translate "Контакты" context "Site footer" %}</a>
+                  <a href="{% url 'listing_rules' %}">{% translate "Правила размещения" context "Site footer" %}</a>
+                </nav>
+              </div>
+            </section>
+
+            <!-- 4. Contact & Socials Column -->
+            <section class="footer-links-block footer-contact-block" data-footer-accordion>
+              <h3><button class="footer-accordion-trigger" type="button" aria-expanded="true" disabled>
+                <span>{% translate "Связь с KidsMap" context "Site footer" %}</span>
+                <span class="footer-accordion-icon" aria-hidden="true"></span>
+              </button></h3>
+              <div class="footer-accordion-content">
+                <div class="footer-contact-list">
+                  <a href="{% url 'contacts' %}" class="footer-whatsapp-btn">
+                    <span class="footer-whatsapp-icon material-symbols-rounded" aria-hidden="true">support_agent</span>
+                    <span>{% translate "Поддержка KidsMap" context "Site footer" %}</span>
+                  </a>
+                </div>
+
+                {% if footer_social_links %}
+                  <div class="footer-social-wrapper">
+                    <span class="footer-social-heading">{% translate "Мы в соцсетях:" context "Site footer" %}</span>
+                    <div class="footer-social-links">
+                      {% include "pages/includes/site_social_links.html" with link_class="footer-social-link" %}
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </section>
+          </div>
+
+          <div class="footer-bottom-row">
+            <div class="footer-bottom-left">
+              <div class="footer-legal-line">
+                <p class="footer-copy-text">© {% now "Y" %} KidsMap</p>
+                <span class="footer-dot-sep">·</span>
+                <div class="footer-legal-links">
+                  <a href="{% url 'privacy' %}">{% trans "Политика конфиденциальности" %}</a>
+                  <span class="footer-dot-sep">·</span>
+                  <a href="{% url 'terms' %}">{% trans "Условия использования" %}</a>
+                  <span class="footer-dot-sep">·</span>
+                  <a href="{% url 'review_rules' %}">{% trans "Правила отзывов" %}</a>
+                  <span class="footer-dot-sep">·</span>
+                  <a href="{% url 'listing_rules' %}">{% trans "Правила размещения" %}</a>
+                </div>
+              </div>
+              <div class="footer-disclaimer-card">
+                <span class="material-symbols-rounded footer-disclaimer-icon">info</span>
+                <p class="footer-disclaimer">
+                  {% trans "Часть информации на сайте может быть получена из открытых источников и от третьих лиц. Перед записью или оплатой уточняйте данные у организации." %}
+                </p>
+              </div>
+            </div>
+          </div>
+        </footer>{% endfilter %}

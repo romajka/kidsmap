@@ -67,8 +67,6 @@
     var name = form.elements.namedItem('name');
     var contact = form.elements.namedItem('contact');
     var email = form.elements.namedItem('email');
-    var box = form.querySelector('[data-suggest-error]');
-    box.dataset.checkFields = box.dataset.checkFields || (document.documentElement.lang === 'az' ? 'Sahələri yoxlayın.' : document.documentElement.lang === 'en' ? 'Please check the fields.' : 'Проверьте поля формы.');
     var local = {};
     if (!title.value.trim()) local.title = ['required'];
     if (!name.value.trim()) local.name = ['required'];

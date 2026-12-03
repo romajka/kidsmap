@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static public_breadcrumbs %}
-{% get_current_language as CURRENT_LANGUAGE %}
+
 
 {% block title %}{{ page_title }}{% endblock %}
 {% block title_plain %}{{ page_title }}{% endblock %}
@@ -29,71 +29,35 @@
       <div class="faq-hero-badge">
         <span class="faq-hero-ping-dot"><span></span></span>
         <span>
-          {% if CURRENT_LANGUAGE == "az" %}
-            İcma və Rəy Qaydaları
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Community & Review Rules
-          {% else %}
-            Правила сообщества и отзывов
-          {% endif %}
+          {% translate "Правила сообщества и отзывов" context "Legal review rules" %}
         </span>
       </div>
 
       <h1 class="rules-hero-title">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Rəy qaydaları
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Review Rules
-        {% else %}
-          Правила отзывов
-        {% endif %}
+        {% translate "Правила отзывов" context "Legal review rules" %}
       </h1>
 
       <p class="rules-hero-lead">
-        {% if CURRENT_LANGUAGE == "az" %}
-          KidsMap-də rəylər valideynlərə uşaq dərnəkləri, bölmələri və kursları haqqında real və obyektiv təsəvvür əldə etməyə kömək edir. Aşağıda icmamızın etibarlı, faydalı və təhlükəsiz qalması üçün əsas qaydalar toplanıb.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Reviews on KidsMap help parents get a genuine and objective view of kids clubs, sports, and educational activities. Below are the core guidelines that keep our community authentic, constructive, and safe.
-        {% else %}
-          Отзывы на KidsMap помогают родителям получать реальное и объективное представление о детских кружках, секциях и развивающих занятиях. Ниже собраны ключевые правила, которые делают отзывы честными и полезными для всех.
-        {% endif %}
+        {% translate "Отзывы на KidsMap помогают родителям получать реальное и объективное представление о детских кружках, секциях и развивающих занятиях. Ниже собраны ключевые правила, которые делают отзывы честными и полезными для всех." context "Legal review rules" %}
       </p>
 
       <div class="rules-hero-chips">
         <div class="rules-hero-chip">
           <span class="material-symbols-rounded">verified</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Obyektiv və şəxsi təcrübə
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Genuine personal experience
-            {% else %}
-              Реальный личный опыт
-            {% endif %}
+            {% translate "Реальный личный опыт" context "Legal review rules" %}
           </span>
         </div>
         <div class="rules-hero-chip">
           <span class="material-symbols-rounded">shield</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Daimi moderasiya
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Continuous moderation
-            {% else %}
-              Постоянная модерация
-            {% endif %}
+            {% translate "Постоянная модерация" context "Legal review rules" %}
           </span>
         </div>
         <div class="rules-hero-chip">
           <span class="material-symbols-rounded">sentiment_satisfied</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Mədəni və faydalı icma
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Respectful community
-            {% else %}
-              Взаимное уважение
-            {% endif %}
+            {% translate "Взаимное уважение" context "Legal review rules" %}
           </span>
         </div>
       </div>
@@ -105,25 +69,13 @@
     <div class="rules-section-header">
       <span class="rules-section-tag">
         <span class="material-symbols-rounded">checklist</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Qısa icmal{% elif CURRENT_LANGUAGE == "en" %}Quick Overview{% else %}Краткий обзор{% endif %}</span>
+        <span>{% translate "Краткий обзор" context "Legal review rules" %}</span>
       </span>
       <h2 class="rules-section-title">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Əsas prinsiplər bir baxışda
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Core Principles at a Glance
-        {% else %}
-          Главные принципы в двух словах
-        {% endif %}
+        {% translate "Главные принципы в двух словах" context "Legal review rules" %}
       </h2>
       <p class="rules-section-sub">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Hansı rəylərin dəstəkləndiyini və hansı məzmunun qadağan olunduğunu dərhal öyrənin.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Quickly understand what makes a great review and what is strictly prohibited.
-        {% else %}
-          Быстрое сравнение того, какие отзывы приветствуются, а какие не допускаются к публикации.
-        {% endif %}
+        {% translate "Быстрое сравнение того, какие отзывы приветствуются, а какие не допускаются к публикации." context "Legal review rules" %}
       </p>
     </div>
 
@@ -133,61 +85,39 @@
         <div class="faq-rule-title" style="color: #136f38;">
           <span class="material-symbols-rounded" style="font-size: 24px; color: #136f38;">check_circle</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Faydalı və yaxşı rəy
-            {% elif CURRENT_LANGUAGE == "en" %}
-              What makes a good review
-            {% else %}
-              Каким должен быть хороший отзыв
-            {% endif %}
+            {% translate "Каким должен быть хороший отзыв" context "Legal review rules" %}
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #136f38; font-size: 19px; flex-shrink: 0;">task_alt</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Şəxsi təcrübə:</strong> siz və ya uşağınız həqiqətən bu məkanda məşğələlərdə iştirak etmisiniz.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Personal experience:</strong> you or your child actually attended classes or visited the place.
-            {% else %}
-              <strong>Личный опыт:</strong> вы или ваш ребёнок действительно посещали занятия в этом месте.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Личный опыт:</strong> вы или ваш ребёнок действительно посещали занятия в этом месте.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #136f38; font-size: 19px; flex-shrink: 0;">task_alt</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Konkret detallar:</strong> müəllimlər, şərait, dərslərin gedişatı, təmizlik və uşağın təəssüratları.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Specific details:</strong> instructors, facilities, class pace, cleanliness, and child's progress.
-            {% else %}
-              <strong>Конкретика и детали:</strong> педагоги, обстановка, чистота, подход к детям и результаты занятий.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Конкретика и детали:</strong> педагоги, обстановка, чистота, подход к детям и результаты занятий.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #136f38; font-size: 19px; flex-shrink: 0;">task_alt</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Mədəni və konstruktiv ton:</strong> həm müsbət, həm də çatışmayan cəhətlərin təmkinli təsviri.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Constructive tone:</strong> respectful and balanced description of both pros and cons.
-            {% else %}
-              <strong>Конструктивный тон:</strong> вежливое и взвешенное описание как плюсов, так и зон роста.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Конструктивный тон:</strong> вежливое и взвешенное описание как плюсов, так и зон роста.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #136f38; font-size: 19px; flex-shrink: 0;">task_alt</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Aktuallıq:</strong> son 1–2 ildə baş tutmuş təcrübə digər valideynlər üçün ən faydalısıdır.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Relevance:</strong> recent experience (last 1–2 years) is most helpful to other families.
-            {% else %}
-              <strong>Актуальность:</strong> недавний опыт (за последние 1–2 года) наиболее полезен другим семьям.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Актуальность:</strong> недавний опыт (за последние 1–2 года) наиболее полезен другим семьям.{% endblocktranslate %}
+
           </span>
         </div>
       </div>
@@ -197,61 +127,39 @@
         <div class="faq-rule-title" style="color: #c94a4a;">
           <span class="material-symbols-rounded" style="font-size: 24px; color: #c94a4a;">cancel</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Qəti qadağandır
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Strictly prohibited
-            {% else %}
-              Что запрещено публиковать
-            {% endif %}
+            {% translate "Что запрещено публиковать" context "Legal review rules" %}
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #c94a4a; font-size: 19px; flex-shrink: 0;">block</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Təhqir və aqressiya:</strong> nalayiq sözlər, şəxsi hücumlar, qərəz və hədə-qorxu məzmunu.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Abuse and profanity:</strong> insults, aggressive language, harassment, or personal attacks.
-            {% else %}
-              <strong>Оскорбления и агрессия:</strong> грубость, угрозы, нецензурная лексика и переход на личности.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Оскорбления и агрессия:</strong> грубость, угрозы, нецензурная лексика и переход на личности.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #c94a4a; font-size: 19px; flex-shrink: 0;">block</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Spam və reklam:</strong> kənar sayt linkləri, telefon nömrələri, kommersiya elanları.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Spam & advertising:</strong> third-party URLs, phone numbers, self-promotion, or affiliate links.
-            {% else %}
-              <strong>Спам и реклама:</strong> сторонние ссылки, промокоды, реклама других услуг и навязчивый пиар.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Спам и реклама:</strong> сторонние ссылки, промокоды, реклама других услуг и навязчивый пиар.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #c94a4a; font-size: 19px; flex-shrink: 0;">block</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Süni reytinq və saxtakarlıq:</strong> rəqibləri qaralama və ya öz məkanını süni tərifləmə.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Rating manipulation:</strong> fake reviews, paid reviews, or attacks on competitors.
-            {% else %}
-              <strong>Накрутка рейтинга:</strong> заказные, фейковые отзывы или намеренное занижение рейтинга конкурентов.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Накрутка рейтинга:</strong> заказные, фейковые отзывы или намеренное занижение рейтинга конкурентов.{% endblocktranslate %}
+
           </span>
         </div>
         <div class="faq-rule-item">
           <span class="material-symbols-rounded" style="color: #c94a4a; font-size: 19px; flex-shrink: 0;">block</span>
           <span>
-            {% if CURRENT_LANGUAGE == "az" %}
-              <strong>Fərdi məlumatlar:</strong> digər şəxslərin şəxsi telefonları, soyadları, pasport məlumatları.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              <strong>Personal data:</strong> publishing others' private phone numbers, home addresses, or credentials.
-            {% else %}
-              <strong>Персональные данные:</strong> публикация чужих личных телефонов, адресов и частной переписки.
-            {% endif %}
+
+              {% blocktranslate context "Public review rules" %}<strong>Персональные данные:</strong> публикация чужих личных телефонов, адресов и частной переписки.{% endblocktranslate %}
+
           </span>
         </div>
       </div>
@@ -263,25 +171,13 @@
     <div class="rules-section-header">
       <span class="rules-section-tag">
         <span class="material-symbols-rounded">gavel</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Məhdudiyyətlər{% elif CURRENT_LANGUAGE == "en" %}Detailed Standards{% else %}Подробные правила{% endif %}</span>
+        <span>{% translate "Подробные правила" context "Legal review rules" %}</span>
       </span>
       <h2 class="rules-section-title">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Məzmun tələbləri və qadağalar
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Content Guidelines & Prohibitions
-        {% else %}
-          Требования к содержанию и ограничения
-        {% endif %}
+        {% translate "Требования к содержанию и ограничения" context "Legal review rules" %}
       </h2>
       <p class="rules-section-sub">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Hər bir rəy bu tələblərə uyğunluq baxımından moderasiyadan keçir.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Every review is moderated according to these standards.
-        {% else %}
-          Каждый отзыв проверяется модерацией на соответствие следующим правилам.
-        {% endif %}
+        {% translate "Каждый отзыв проверяется модерацией на соответствие следующим правилам." context "Legal review rules" %}
       </p>
     </div>
 
@@ -294,22 +190,10 @@
         </div>
         <div class="rules-card-body">
           <h3>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Təhqir, hədə və aqressiv məzmun
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Harassment, Threats & Profanity
-            {% else %}
-              Оскорбления, угрозы и агрессия
-            {% endif %}
+            {% translate "Оскорбления, угрозы и агрессия" context "Legal review rules" %}
           </h3>
           <p>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Platformada söyüş, təhqiramiz ləqəblər, hədə-qorxu, diskriminasiya və şəxsi ləyaqəti alçaldan ifadələr qadağandır. Hətta mənfi təcrübə barədə yazarkən belə, fikirlərinizi mədəni və təmkinli şəkildə ifadə etməlisiniz.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Profanity, name-calling, threats, hate speech, or discriminatory remarks are not tolerated. Even when describing a negative experience, please maintain a respectful and calm tone.
-            {% else %}
-              На платформе запрещены нецензурные выражения, угрозы, дискриминация и унижение достоинства. Даже при негативном опыте формулируйте свои впечатления вежливо и корректно.
-            {% endif %}
+            {% translate "На платформе запрещены нецензурные выражения, угрозы, дискриминация и унижение достоинства. Даже при негативном опыте формулируйте свои впечатления вежливо и корректно." context "Legal review rules" %}
           </p>
         </div>
       </article>
@@ -321,22 +205,10 @@
         </div>
         <div class="rules-card-body">
           <h3>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Spam, reklam və kənar linklər
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Spam, Ads & External Links
-            {% else %}
-              Спам, реклама и сторонние ссылки
-            {% endif %}
+            {% translate "Спам, реклама и сторонние ссылки" context "Legal review rules" %}
           </h3>
           <p>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Rəylər bölməsi kommersiya elanları, digər xidmətlərin təşviqi, promo-kodlar və ya üçüncü tərəf veb-saytlarına keçidlər yerləşdirmək üçün deyil. Bu cür mətnlər avtomatik olaraq silinir.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Reviews are not a place for advertising, affiliate links, discount codes, or promotional material for unrelated businesses. Such content is automatically removed.
-            {% else %}
-              Раздел отзывов не предназначен для коммерческих объявлений, промокодов, ссылок на внешние сайты и рекламы сторонних услуг. Подобные сообщения удаляются.
-            {% endif %}
+            {% translate "Раздел отзывов не предназначен для коммерческих объявлений, промокодов, ссылок на внешние сайты и рекламы сторонних услуг. Подобные сообщения удаляются." context "Legal review rules" %}
           </p>
         </div>
       </article>
@@ -348,22 +220,10 @@
         </div>
         <div class="rules-card-body">
           <h3>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Yalan və ya çaşdırıcı məlumatlar
-            {% elif CURRENT_LANGUAGE == "en" %}
-              False or Misleading Information
-            {% else %}
-              Ложная или вводящая в заблуждение информация
-            {% endif %}
+            {% translate "Ложная или вводящая в заблуждение информация" context "Legal review rules" %}
           </h3>
           <p>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Məkanın fəaliyyəti, qiymətləri, müəllimləri və ya xidmətləri haqqında qəsdən uydurulmuş, şişirdilmiş və ya yoxlanılmamış şayiələrin yayılması yolverilməzdir. Rəy yalnız faktiki təcrübənizə söykənməlidir.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Do not publish deliberately false statements, unverified rumors, or exaggerated claims about a venue's staff or pricing. Write solely based on real facts.
-            {% else %}
-              Недопустимо распространять заведомо ложные сведения, слухи и непроверенную информацию о ценах, персонале или услугах центра. Опирайтесь только на факты.
-            {% endif %}
+            {% translate "Недопустимо распространять заведомо ложные сведения, слухи и непроверенную информацию о ценах, персонале или услугах центра. Опирайтесь только на факты." context "Legal review rules" %}
           </p>
         </div>
       </article>
@@ -375,22 +235,10 @@
         </div>
         <div class="rules-card-body">
           <h3>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Başqalarının fərdi məlumatları
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Private Personal Information
-            {% else %}
-              Персональные данные других людей
-            {% endif %}
+            {% translate "Персональные данные других людей" context "Legal review rules" %}
           </h3>
           <p>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Müəllimlərin və ya digər ziyarətçilərin şəxsi telefon nömrələri, ev ünvanları, şəxsi sosial şəbəkə profilləri və ya gizli sənədlərinin mətndə dərc olunması qəti qadağandır.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Never publish private phone numbers, home addresses, private chat transcripts, or personal social media handles of teachers, parents, or staff.
-            {% else %}
-              Запрещено публиковать личные телефонные номера педагогов и родителей, их домашние адреса, конфиденциальные документы и приватную переписку.
-            {% endif %}
+            {% translate "Запрещено публиковать личные телефонные номера педагогов и родителей, их домашние адреса, конфиденциальные документы и приватную переписку." context "Legal review rules" %}
           </p>
         </div>
       </article>
@@ -402,22 +250,10 @@
         </div>
         <div class="rules-card-body">
           <h3>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Reytinq manipulyasiyası və süni rəylər
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Rating Manipulation & Fake Reviews
-            {% else %}
-              Манипуляции рейтингом и накрутка
-            {% endif %}
+            {% translate "Манипуляции рейтингом и накрутка" context "Legal review rules" %}
           </h3>
           <p>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Reytinqi süni şəkildə artırmaq üçün sifarişli təriflər yazmaq, bir neçə saxta hesabdan rəy göndərmək və ya rəqiblərin reytinqini qəsdən salmaq məqsədilə koordinasiya olunmuş hücumlar qadağandır.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Posting coordinated reviews, using multiple accounts to boost scores, or submitting paid negative reviews against competitors is strictly forbidden.
-            {% else %}
-              Заказные положительные отзывы, использование множества аккаунтов для накрутки или атака на карточки конкурентов строго отслеживаются и блокируются.
-            {% endif %}
+            {% translate "Заказные положительные отзывы, использование множества аккаунтов для накрутки или атака на карточки конкурентов строго отслеживаются и блокируются." context "Legal review rules" %}
           </p>
         </div>
       </article>
@@ -429,22 +265,10 @@
         </div>
         <div class="rules-card-body">
           <h3>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Məkan sahibləri və əməkdaşların rəyləri
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Reviews by Owners & Employees
-            {% else %}
-              Отзывы владельцев и сотрудников
-            {% endif %}
+            {% translate "Отзывы владельцев и сотрудников" context "Legal review rules" %}
           </h3>
           <p>
-            {% if CURRENT_LANGUAGE == "az" %}
-              Məkan sahibləri, rəhbərlər və müəllimlər öz kartlarına müştəri qismində qiymət verə bilməzlər. Rəylərlə əlaqə qurmaq üçün rəsmi nümayəndənin cavab vermə mexanizmindən istifadə olunmalıdır.
-            {% elif CURRENT_LANGUAGE == "en" %}
-              Venue owners, managers, and teachers may not post customer reviews on their own places. To communicate with parents, please use the official representative response tool.
-            {% else %}
-              Владельцы, руководители и педагоги секций не могут оставлять отзывы к своим заведениям под видом клиентов. Для диалога предусмотрен инструмент официального ответа.
-            {% endif %}
+            {% translate "Владельцы, руководители и педагоги секций не могут оставлять отзывы к своим заведениям под видом клиентов. Для диалога предусмотрен инструмент официального ответа." context "Legal review rules" %}
           </p>
         </div>
       </article>
@@ -457,25 +281,13 @@
     <div class="rules-section-header">
       <span class="rules-section-tag">
         <span class="material-symbols-rounded">forum</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Dialoq və cavablar{% elif CURRENT_LANGUAGE == "en" %}Replies & Dialogue{% else %}Ответы и диалог{% endif %}</span>
+        <span>{% translate "Ответы и диалог" context "Legal review rules" %}</span>
       </span>
       <h2 class="rules-section-title">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Rəylərə cavablar və Rəsmi nümayəndə statusu
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Replies & Official Representative Status
-        {% else %}
-          Ответы на отзывы и официальный статус представителя
-        {% endif %}
+        {% translate "Ответы на отзывы и официальный статус представителя" context "Legal review rules" %}
       </h2>
       <p class="rules-section-sub">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Valideynlər və məkan sahibləri arasında sağlam ünsiyyət mühitini təmin edirik.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          We foster a transparent and constructive dialogue between families and activity centers.
-        {% else %}
-          Мы поддерживаем открытый и уважительный диалог между родителями и детскими центрами.
-        {% endif %}
+        {% translate "Мы поддерживаем открытый и уважительный диалог между родителями и детскими центрами." context "Legal review rules" %}
       </p>
     </div>
 
@@ -489,29 +301,17 @@
           <div>
             <div class="rules-verified-badge">
               <span class="material-symbols-rounded">verified</span>
-              <span>{% if CURRENT_LANGUAGE == "az" %}Rəsmi nümayəndənin cavabı{% elif CURRENT_LANGUAGE == "en" %}Official Representative Response{% else %}Официальный ответ представителя{% endif %}</span>
+              <span>{% translate "Официальный ответ представителя" context "Legal review rules" %}</span>
             </div>
             <h3 style="margin-top: 4px;">
-              {% if CURRENT_LANGUAGE == "az" %}
-                Məkan və mütəxəssis cavabları
-              {% elif CURRENT_LANGUAGE == "en" %}
-                Replies from venues and specialists
-              {% else %}
-                Ответ места или специалиста
-              {% endif %}
+              {% translate "Ответ места или специалиста" context "Legal review rules" %}
             </h3>
           </div>
         </div>
         <p>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Dərc edilmiş rəyə məkanın səlahiyyətli nümayəndəsi və ya şəxsiyyəti təsdiqlənmiş mütəxəssis cavab verə bilər. Cavab dərhal rəyin altında görünür və reytinqə təsir etmir. Uşağın şəxsi məlumatlarını paylaşmayın.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            An authorized venue representative or the verified specialist can respond to a published review. Their reply appears immediately below the review and does not affect its rating. Keep children’s personal details private.
-          {% else %}
-            На опубликованный отзыв может ответить представитель места с правом ответа или специалист с подтверждённым профилем. Ответ сразу появляется под отзывом. Оценка остаётся прежней. Пожалуйста, не указывайте личные данные ребёнка.
-          {% endif %}
+          {% translate "На опубликованный отзыв может ответить представитель места с правом ответа или специалист с подтверждённым профилем. Ответ сразу появляется под отзывом. Оценка остаётся прежней. Пожалуйста, не указывайте личные данные ребёнка." context "Legal review rules" %}
         </p>
-        <p>{% if CURRENT_LANGUAGE == "az" %}Cavabı dəqiqləşdirmək üçün əlavə mesaj yazın. Cavabın gizlədilməsi üçün yanındakı şikayət keçidindən KidsMap-a yazın və səbəbini göstərin.{% elif CURRENT_LANGUAGE == "en" %}To clarify a reply, add a follow-up. To ask KidsMap to hide a reply, use the report link beside it and explain the issue.{% else %}Чтобы уточнить свой ответ, отправьте дополнение. Чтобы попросить KidsMap скрыть ответ, нажмите ссылку для жалобы рядом с ним и укажите причину.{% endif %}</p>
+        <p>{% translate "Чтобы уточнить свой ответ, отправьте дополнение. Чтобы попросить KidsMap скрыть ответ, нажмите ссылку для жалобы рядом с ним и укажите причину." context "Legal review rules" %}</p>
       </div>
     </div>
   </section>
@@ -521,25 +321,13 @@
     <div class="rules-section-header">
       <span class="rules-section-tag">
         <span class="material-symbols-rounded">security</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Moderasiya prosesi{% elif CURRENT_LANGUAGE == "en" %}Moderation Policy{% else %}Процесс модерации{% endif %}</span>
+        <span>{% translate "Процесс модерации" context "Legal review rules" %}</span>
       </span>
       <h2 class="rules-section-title">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Moderasiya necə işləyir və şikayətlər
-        {% elif CURRENT_LANGUAGE == "en" %}
-          How Moderation & Reporting Work
-        {% else %}
-          Как работает модерация и рассмотрение жалоб
-        {% endif %}
+        {% translate "Как работает модерация и рассмотрение жалоб" context "Legal review rules" %}
       </h2>
       <p class="rules-section-sub">
-        {% if CURRENT_LANGUAGE == "az" %}
-          Rəylərin dürüstlüyünü və keyfiyyətini təmin etmək üçün görülən tədbirlər.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Our workflow for verifying content and resolving community reports.
-        {% else %}
-          Как мы обеспечиваем честность, проверяем спорные отзывы и обрабатываем обращения.
-        {% endif %}
+        {% translate "Как мы обеспечиваем честность, проверяем спорные отзывы и обрабатываем обращения." context "Legal review rules" %}
       </p>
     </div>
 
@@ -548,22 +336,10 @@
       <div class="rules-mod-card">
         <div class="rules-mod-num">01</div>
         <h4>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Avtomatik və manual yoxlama
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Automated & Manual Review
-          {% else %}
-            Автоматическая и ручная проверка
-          {% endif %}
+          {% translate "Автоматическая и ручная проверка" context "Legal review rules" %}
         </h4>
         <p>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Rəylər sistemin avtomatik filtrlərindən və moderatorların yoxlamasından keçir. Şübhəli və ya qaydaları pozan mətnlər dərhal saxlanılır.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Submissions are screened by automated safety filters and our moderation team. Suspicious or violating texts are halted.
-          {% else %}
-            Отзывы проходят проверку через спам-фильтры и ручную модерацию. Подозрительные тексты временно задерживаются до выяснения деталей.
-          {% endif %}
+          {% translate "Отзывы проходят проверку через спам-фильтры и ручную модерацию. Подозрительные тексты временно задерживаются до выяснения деталей." context "Legal review rules" %}
         </p>
       </div>
 
@@ -571,22 +347,10 @@
       <div class="rules-mod-card">
         <div class="rules-mod-num">02</div>
         <h4>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Rəyin gizlədilməsi və ya silinməsi
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Hiding or Removing Content
-          {% else %}
-            Скрытие или удаление отзыва
-          {% endif %}
+          {% translate "Скрытие или удаление отзыва" context "Legal review rules" %}
         </h4>
         <p>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Əgər rəy təhqir, spam, yalan məlumat və ya fərdi məlumatlar ehtiva edərsə, KidsMap onu bildirişsiz gizlətmək və ya silmək hüququnu özündə saxlayır.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            KidsMap reserves the right to hide or delete any review that violates guidelines, contains harassment, spam, or false information.
-          {% else %}
-            Если отзыв нарушает правила, содержит оскорбления, спам или чужие персональные данные, KidsMap вправе скрыть или удалить публикацию.
-          {% endif %}
+          {% translate "Если отзыв нарушает правила, содержит оскорбления, спам или чужие персональные данные, KidsMap вправе скрыть или удалить публикацию." context "Legal review rules" %}
         </p>
       </div>
 
@@ -594,22 +358,12 @@
       <div class="rules-mod-card">
         <div class="rules-mod-num">03</div>
         <h4>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Rəyə şikayət etmək imkanı
-          {% elif CURRENT_LANGUAGE == "en" %}
-            Reporting Violations
-          {% else %}
-            Возможность пожаловаться на отзыв
-          {% endif %}
+          {% translate "Возможность пожаловаться на отзыв" context "Legal review rules" %}
         </h4>
         <p>
-          {% if CURRENT_LANGUAGE == "az" %}
-            Əgər hər hansı rəyin qaydaları pozduğunu görürsünüzsə, bizə <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> və ya <a href="{% url 'contacts' %}">əlaqə bölməsi</a> vasitəsilə məkanın linkini və səbəbi bildirə bilərsiniz.
-          {% elif CURRENT_LANGUAGE == "en" %}
-            If you notice a review that breaches community standards, contact us via <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> or our <a href="{% url 'contacts' %}">Contact Page</a> with the link and reason.
-          {% else %}
-            Если вы заметили отзыв, нарушающий правила, напишите нам на <a href="mailto:{{ footer_email|default:'info@kidsmap.az' }}">email</a> или через <a href="{% url 'contacts' %}">страницу контактов</a> с ссылкой на карточку.
-          {% endif %}
+          {% url 'contacts' as contact_url %}
+            {% blocktranslate with contact_email=footer_email|default:'info@kidsmap.az' context "Public review rules" %}Если вы заметили отзыв, нарушающий правила, напишите нам на <a href="mailto:{{ contact_email }}">email</a> или через <a href="{{ contact_url }}">страницу контактов</a> с ссылкой на карточку.{% endblocktranslate %}
+
         </p>
       </div>
     </div>
@@ -622,22 +376,10 @@
     </div>
     <div class="rules-disclaimer-text">
       <h4>
-        {% if CURRENT_LANGUAGE == "az" %}
-          Məsuliyyətin məhdudlaşdırılması
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Disclaimer & Community Opinions
-        {% else %}
-          Мнение пользователей и ответственность
-        {% endif %}
+        {% translate "Мнение пользователей и ответственность" context "Legal review rules" %}
       </h4>
       <p>
-        {% if CURRENT_LANGUAGE == "az" %}
-          KidsMap platformasında dərc olunan rəylər və şərhlər yalnız onların müəlliflərinin şəxsi subyektiv təcrübəsini və fikirlərini əks etdirir. Bu fikirlər mütləq şəkildə KidsMap administrasiyasının rəsmi mövqeyini ifadə etmir.
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Reviews and comments published on KidsMap reflect solely the subjective opinions and experiences of their authors and do not necessarily represent the views of the KidsMap administration.
-        {% else %}
-          Отзывы и комментарии, опубликованные на платформе KidsMap, отражают исключительно личный опыт и субъективное мнение их авторов и могут не совпадать с позицией администрации KidsMap.
-        {% endif %}
+        {% translate "Отзывы и комментарии, опубликованные на платформе KidsMap, отражают исключительно личный опыт и субъективное мнение их авторов и могут не совпадать с позицией администрации KidsMap." context "Legal review rules" %}
       </p>
     </div>
   </section>
@@ -647,23 +389,19 @@
     <div class="rules-date-badge">
       <span class="material-symbols-rounded">event_note</span>
       <span>
-        {% if CURRENT_LANGUAGE == "az" %}
-          Son yenilənmə tarixi: <strong>03 sentyabr 2026</strong>
-        {% elif CURRENT_LANGUAGE == "en" %}
-          Last updated: <strong>September 03, 2026</strong>
-        {% else %}
-          Дата последнего обновления: <strong>03 сентября 2026</strong>
-        {% endif %}
+
+          {% blocktranslate context "Public review rules" %}Дата последнего обновления: <strong>03 сентября 2026</strong>{% endblocktranslate %}
+
       </span>
     </div>
     <div class="rules-footer-actions">
       <a class="faq-btn faq-btn--outline" href="{% url 'faq_page' %}">
         <span class="material-symbols-rounded">help_outline</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}FAQ bölməsi{% elif CURRENT_LANGUAGE == "en" %}FAQ Center{% else %}Раздел FAQ{% endif %}</span>
+        <span>{% translate "Раздел FAQ" context "Legal review rules" %}</span>
       </a>
       <a class="faq-btn faq-btn--primary" href="{% url 'place_list' %}">
         <span class="material-symbols-rounded">explore</span>
-        <span>{% if CURRENT_LANGUAGE == "az" %}Kataloqa keç{% elif CURRENT_LANGUAGE == "en" %}Explore Catalog{% else %}В каталог кружков{% endif %}</span>
+        <span>{% translate "В каталог кружков" context "Legal review rules" %}</span>
       </a>
     </div>
   </footer>

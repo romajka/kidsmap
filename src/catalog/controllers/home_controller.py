@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from django.db.models import Q
 from django.templatetags.static import static
 from django.utils.translation import gettext as _
+from django.utils.translation import npgettext, override, pgettext, pgettext_lazy
 
 from catalog.services.public_cache import cached
 from catalog.homepage_copy import HOME_TITLES, HOME_SUBTITLES
@@ -92,7 +93,6 @@ class HomeController:
                 return build_map_page(map_queryset, language_code, filters, newest_first=True)
             from django.db.models.functions import Coalesce
             from catalog.services.map_payload import prepared_map_points
-            from django.utils.translation import override
 
             ordered = map_queryset.annotate(km_publication_date=Coalesce("published_at", "created_at"))
             with override(language_code):
@@ -149,12 +149,9 @@ class HomeController:
         selected_filters = filters.selected()
         default_search_action = _("Начать поиск")
         search_action = site_settings.home_cta_text_i18n(language_code) or default_search_action
-        if map_places and search_action == default_search_action:
-            search_action = {
-                "az": "Xəritədə göstər",
-                "en": "Show on map",
-                "ru": "Показать на карте",
-            }.get(language_code, default_search_action)
+        if map_places and search_action == default_search_action and language_code in ("az", "ru", "en"):
+            with override(language_code):
+                search_action = pgettext("Home search map action", "Показать на карте")
         home_specialists = self._specialists_block(language_code)
         return {
             "home_age_from": selected_filters["age_from"],
@@ -285,14 +282,11 @@ class HomeController:
 
     @staticmethod
     def _specialists_count_label(count: int, language_code: str) -> str:
-        if language_code == "az":
-            return f"{count} mütəxəssis"
-        if language_code == "en":
-            return f"{count} specialist" if count == 1 else f"{count} specialists"
-        tail = count % 100
-        word = "специалист" if count % 10 == 1 and tail != 11 else (
-            "специалиста" if 2 <= count % 10 <= 4 and not 12 <= tail <= 14 else "специалистов")
-        return f"{count} {word}"
+        language = language_code if language_code in ("az", "en") else "ru"
+        with override(language):
+            return npgettext(
+                "Home specialist count", "{count} специалист", "{count} специалистов", count,
+            ).format(count=count)
 
     @staticmethod
     def _featured_card(person, language_code: str) -> dict:
@@ -315,22 +309,21 @@ class HomeController:
         name_parts = (person.name or "").split()
         image = responsive_image(person.photo, portrait=True)
         years = person.experience_years or 0
-        if not years:
-            experience = ""
-        elif language_code == "az":
-            experience = f"{years} il təcrübə"
-        elif language_code == "en":
-            experience = f"{years} yr experience" if years == 1 else f"{years} yrs experience"
-        else:
-            tail = years % 100
-            word = "год" if years % 10 == 1 and tail != 11 else (
-                "года" if 2 <= years % 10 <= 4 and not 12 <= tail <= 14 else "лет")
-            experience = f"Стаж {years} {word}"
+        experience = ""
         ages = ""
-        if person.age_from is not None or person.age_to is not None:
-            low, high = person.age_from, person.age_to
-            span = f"{low}–{high}" if low is not None and high is not None else (f"{low}+" if low is not None else f"0–{high}")
-            ages = {"az": f"{span} yaş", "en": f"Ages {span}"}.get(language_code, f"Возраст {span}")
+        language = language_code if language_code in ("az", "en") else "ru"
+        with override(language):
+            if years:
+                experience = npgettext(
+                    "Home specialist experience", "Стаж {years} год", "Стаж {years} лет", years,
+                ).format(years=years)
+            if person.age_from is not None or person.age_to is not None:
+                low, high = person.age_from, person.age_to
+                span = (
+                    f"{low}–{high}" if low is not None and high is not None
+                    else (f"{low}+" if low is not None else f"0–{high}")
+                )
+                ages = pgettext("Home specialist student ages", "Возраст {span}").format(span=span)
         bio = " ".join((person.bio_i18n(language_code) or "").split())
         return {
             "name": person.name,
@@ -356,13 +349,13 @@ class HomeController:
 
     # The rotating word under the hero headline. Each word opens the catalog already filtered
     # the way its landing page is (same category or query, Baku).
-    # (landing slug, labels, category of the matching popular chip under the search)
+    # (landing slug, label, category of the matching popular chip under the search)
     HERO_TOPICS = (
-        ("dzudo-dlya-detey-v-baku", {"ru": "Дзюдо", "az": "Cüdo", "en": "Judo"}, ""),
-        ("programmirovanie-dlya-detey-baku", {"ru": "Программирование", "az": "Proqramlaşdırma", "en": "Coding"}, "TECH"),
-        ("sportivnye-sekcii-v-baku", {"ru": "Спортивные секции", "az": "İdman bölmələri", "en": "Sports clubs"}, "SPRT"),
-        ("tvorcheskie-kruzhki-v-baku", {"ru": "Творческие кружки", "az": "Yaradıcılıq dərnəkləri", "en": "Art clubs"}, "ART"),
-        ("kursy-dlya-detey-v-baku", {"ru": "Курсы", "az": "Kurslar", "en": "Courses"}, "EDU"),
+        ("dzudo-dlya-detey-v-baku", pgettext_lazy("Home rotating topic", "Дзюдо"), ""),
+        ("programmirovanie-dlya-detey-baku", pgettext_lazy("Home rotating topic", "Программирование"), "TECH"),
+        ("sportivnye-sekcii-v-baku", pgettext_lazy("Home rotating topic", "Спортивные секции"), "SPRT"),
+        ("tvorcheskie-kruzhki-v-baku", pgettext_lazy("Home rotating topic", "Творческие кружки"), "ART"),
+        ("kursy-dlya-detey-v-baku", pgettext_lazy("Home rotating topic", "Курсы"), "EDU"),
     )
     HERO_TOPIC_MAX_CHARS = 22  # longer words would not fit one line on a 360px phone
 
@@ -377,7 +370,9 @@ class HomeController:
         lang = language_code if language_code in ("az", "ru", "en") else "az"
         landings = base_seo_landing_pages(lang)
         places = []
-        for slug, labels, chip_category in cls.HERO_TOPICS:
+        with override(lang):
+            topics = [(slug, str(label), chip) for slug, label, chip in cls.HERO_TOPICS]
+        for slug, label, chip_category in topics:
             page = landings.get(slug)
             if not page:
                 continue
@@ -387,9 +382,9 @@ class HomeController:
             except NoReverseMatch:
                 continue
             places.append({
-                "label": labels[lang],
+                "label": label,
                 "href": href,
-                "title": page.get("title") or page.get("h1") or labels[lang],
+                "title": page.get("title") or page.get("h1") or label,
                 "kind": "place",
                 "chip": chip_category,
             })
@@ -399,7 +394,9 @@ class HomeController:
             if not label or len(label) > cls.HERO_TOPIC_MAX_CHARS:
                 continue
             label = label[:1].upper() + label[1:]
-            title = {"ru": f"{label} для детей", "az": f"Uşaqlar üçün {label[:1].lower() + label[1:]}", "en": f"{label} for kids"}[lang]
+            title_label = label[:1].lower() + label[1:] if lang == "az" else label
+            with override(lang):
+                title = pgettext("Home rotating specialist title", "{label} для детей").format(label=title_label)
             people.append({
                 "label": label,
                 "href": f"{reverse('specialist_list')}?specialization={quote(str(chip['code']))}",
@@ -442,55 +439,46 @@ class HomeController:
             {
                 "image_url": static("img/home/photos/family-studio.jpg"),
                 "image_static_path": "img/home/photos/family-studio.jpg",
-                "image_webp_url": static("img/home/photos/family-studio.webp"),
                 "label": _("Семья"),
             },
             {
                 "image_url": static("img/home/photos/kids-craft.jpg"),
                 "image_static_path": "img/home/photos/kids-craft.jpg",
-                "image_webp_url": static("img/home/photos/kids-craft.webp"),
                 "label": _("Творчество"),
             },
             {
                 "image_url": static("img/home/photos/music-lesson.jpg"),
                 "image_static_path": "img/home/photos/music-lesson.jpg",
-                "image_webp_url": static("img/home/photos/music-lesson.webp"),
                 "label": _("Музыка"),
             },
             {
                 "image_url": static("img/home/photos/family-balloons.jpg"),
                 "image_static_path": "img/home/photos/family-balloons.jpg",
-                "image_webp_url": static("img/home/photos/family-balloons.webp"),
                 "label": _("Семейный досуг"),
             },
             {
                 "image_url": static("img/home/photos/art-class.jpg"),
                 "image_static_path": "img/home/photos/art-class.jpg",
-                "image_webp_url": static("img/home/photos/art-class.webp"),
                 "label": _("Творчество"),
             },
             {
                 "image_url": static("img/home/photos/sports-class.jpg"),
                 "image_static_path": "img/home/photos/sports-class.jpg",
-                "image_webp_url": static("img/home/photos/sports-class.webp"),
                 "label": _("Спорт"),
             },
             {
                 "image_url": static("img/home/photos/family-park.jpg"),
                 "image_static_path": "img/home/photos/family-park.jpg",
-                "image_webp_url": static("img/home/photos/family-park.webp"),
                 "label": _("Семейный досуг"),
             },
             {
                 "image_url": static("img/home/photos/art-drawing.jpg"),
                 "image_static_path": "img/home/photos/art-drawing.jpg",
-                "image_webp_url": static("img/home/photos/art-drawing.webp"),
                 "label": _("Рисование"),
             },
             {
                 "image_url": static("img/home/photos/team-hands.jpg"),
                 "image_static_path": "img/home/photos/team-hands.jpg",
-                "image_webp_url": static("img/home/photos/team-hands.webp"),
                 "label": _("Командные занятия"),
             },
         ]
@@ -498,22 +486,30 @@ class HomeController:
     def _build_hero_gallery_slides(self, *, gallery_images, language_code: str) -> list[dict[str, dict[str, str]]]:
         from catalog.services.responsive_images import responsive_image
 
-        items = [
-            {
+        items = []
+        for image in gallery_images:
+            if not image.image or not image.image.name:
+                continue
+            responsive = self._responsive_gallery_fields(responsive_image(image.image))
+            webp_name = self._smaller_webp_name(image.image) if not responsive["image_srcset"] else ""
+            items.append({
                 "image_url": image.image.url,
-                "image_webp_url": self._webp_url_for_gallery_image(image.image),
-                **self._responsive_gallery_fields(responsive_image(image.image)),
+                "image_webp_url": image.image.storage.url(webp_name) if webp_name else "",
+                **responsive,
                 "label": image.title_i18n(language_code),
-            }
-            for image in gallery_images
-            if image.image and getattr(image.image, "name", "")
-        ]
+            })
         if not items:
+            from django.core.files.storage import default_storage
+
+            from catalog.services.responsive_images import static_photo
+
             items = self._default_hero_gallery_items()
-            from catalog.services.responsive_images import responsive_static_image
             for item in items:
                 # Static defaults have the same derivative contract as uploads.
-                item.update(self._responsive_gallery_fields(responsive_static_image(item["image_static_path"])))
+                image = static_photo(item["image_static_path"])
+                item.update(self._responsive_gallery_fields(responsive_image(image, target_storage=default_storage)))
+                webp_name = self._smaller_webp_name(image) if not item["image_srcset"] else ""
+                item["image_webp_url"] = static(webp_name) if webp_name else ""
 
         slides = []
         for index in range(0, len(items), 3):
@@ -538,7 +534,10 @@ class HomeController:
                 item = slide[key]
                 if item["image_url"] not in seen:
                     seen.add(item["image_url"])
-                    photos.append(item)
+                    photos.append({
+                        **item,
+                        "display_url": item["image_responsive_url"] or item["image_webp_url"] or item["image_url"],
+                    })
         return photos
 
     @staticmethod
@@ -552,7 +551,7 @@ class HomeController:
         }
 
     @staticmethod
-    def _webp_url_for_gallery_image(file_field) -> str:
+    def _smaller_webp_name(file_field) -> str:
         if not file_field or not getattr(file_field, "name", ""):
             return ""
 
@@ -563,8 +562,12 @@ class HomeController:
         from pathlib import Path
 
         webp_name = str(Path(file_field.name).with_suffix(".webp"))
-        if storage.exists(webp_name):
-            return storage.url(webp_name)
+        try:
+            if webp_name != file_field.name and storage.exists(webp_name):
+                if storage.size(webp_name) < storage.size(file_field.name):
+                    return webp_name
+        except (OSError, ValueError, NotImplementedError):
+            pass
         return ""
 
     @staticmethod

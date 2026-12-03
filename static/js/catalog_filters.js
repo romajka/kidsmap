@@ -3,6 +3,8 @@
         const min = Number(root.dataset.min || 0);
         const max = Number(root.dataset.max || 100);
         const unit = root.dataset.unit || "";
+        const openPriceCaption = root.dataset.openPriceCaption
+          || `${root.dataset.fromLabel || ""}{price}${root.dataset.fromSuffix || ""}`;
         const fromInput = root.querySelector("[data-range-from-input]");
         const toInput = root.querySelector("[data-range-to-input]");
         const fromRange = root.querySelector("[data-range-from-range]");
@@ -20,7 +22,7 @@
           if (!caption) return;
           const openPriceRange = root.hasAttribute("data-price-range") && a > min && b >= max;
           caption.textContent = openPriceRange
-            ? `${root.dataset.fromLabel || ""}${a} ${unit}${root.dataset.fromSuffix || ""}`
+            ? openPriceCaption.replace("{price}", `${a} ${unit}`)
             : (unit ? `${a}–${b} ${unit}` : `${a}–${b}`);
           if (root.hasAttribute("data-price-range")) {
             toRange.setAttribute("aria-valuetext", openPriceRange ? caption.textContent : `${b} ${unit}`);
@@ -71,6 +73,26 @@
 
     /* ─── Unified Custom Selects Interactivity ─── */
     (function () {
+      const menuStyles = document.querySelector("template[data-catalog-filter-menu-styles]");
+      const triggers = ".km-custom-select__trigger, .km-tree-trigger, [data-sort-trigger], [data-quick-filter-toggle]";
+
+      function prepareMenuStyles() {
+        return menuStyles && window.KidsMapLoadDeferredStyle?.(menuStyles);
+      }
+
+      function preloadMenuStyles(event) {
+        if (!event.target.closest?.(triggers)) return;
+        document.removeEventListener("focusin", preloadMenuStyles);
+        prepareMenuStyles()?.then(ready => {
+          if (ready) document.removeEventListener("click", preloadMenuStyles, true);
+        });
+      }
+
+      if (menuStyles) {
+        document.addEventListener("focusin", preloadMenuStyles);
+        document.addEventListener("click", preloadMenuStyles, true);
+      }
+
       function closeAllCustomSelects(except) {
         document.querySelectorAll('.km-custom-select.is-open').forEach(function (other) {
           if (other !== except) {
@@ -172,7 +194,12 @@
             e.preventDefault();
             openMenu();
             const firstOpt = menu.querySelector('.km-custom-select__option.is-selected') || options[0];
-            if (firstOpt) focusOption(firstOpt);
+            if (firstOpt) {
+              // WebKit can drop focus while the newly inserted stylesheet blocks rendering.
+              const ready = prepareMenuStyles();
+              if (ready) ready.then(() => focusOption(firstOpt));
+              else focusOption(firstOpt);
+            }
           } else if (e.key === 'Escape' && cs.classList.contains('is-open')) {
             e.preventDefault();
             e.stopPropagation();
@@ -329,6 +356,8 @@
       if (!openButtons.length || !closeBtn || !backdrop || !drawer) return;
 
       const mobileMedia = window.matchMedia("(max-width: 820px)");
+      const drawerStyles = document.querySelector("template[data-catalog-filter-sheet-styles]");
+      let pendingOpen = null;
       let pendingFilterFocus = "";
       let activeOpenButton = null;
       let drawerOpen = false;
@@ -407,13 +436,41 @@
         }
       }
 
-      document.addEventListener("click", function (event) {
+      function prepareDrawerStyles() {
+        if (mobileMedia.matches) return window.KidsMapLoadDeferredStyle?.(drawerStyles);
+      }
+
+      function cancelPendingOpen() {
+        pendingOpen?.trigger.removeAttribute("aria-busy");
+        pendingOpen = null;
+      }
+
+      document.addEventListener("pointerdown", function (event) {
+        if (event.target.closest("[data-filters-open]")) prepareDrawerStyles();
+        else cancelPendingOpen();
+      });
+
+      document.addEventListener("click", async function (event) {
         const openTrigger = event.target.closest("[data-filters-open]");
-        if (openTrigger) {
+        if (openTrigger && mobileMedia.matches) {
           event.preventDefault();
-          if (window.kidsMapCloseQuickMenus) {
-            window.kidsMapCloseQuickMenus();
+          const canceled = pendingOpen?.trigger === openTrigger;
+          cancelPendingOpen();
+          if (canceled) return;
+
+          const styles = prepareDrawerStyles();
+          if (styles) {
+            const request = { trigger: openTrigger };
+            pendingOpen = request;
+            openTrigger.setAttribute("aria-busy", "true");
+            // The base stylesheet keeps the form usable if these enhancements fail.
+            await styles;
+            if (pendingOpen !== request) return;
+            cancelPendingOpen();
+            if (!openTrigger.isConnected) return;
           }
+
+          window.kidsMapCloseQuickMenus?.();
           pendingFilterFocus = openTrigger.dataset.filterFocus || "";
           activeOpenButton = openTrigger;
           setDrawerOpen(true);
@@ -427,6 +484,8 @@
       });
 
       document.addEventListener("focusin", function (event) {
+        if (event.target.closest("[data-filters-open]")) prepareDrawerStyles();
+        else cancelPendingOpen();
         lastDrawerFocus = drawer.contains(event.target) ? event.target : null;
         if (drawerOpen && !drawer.contains(event.target)) focusDrawer();
       });
@@ -442,13 +501,13 @@
       }
 
       document.addEventListener("keydown", function (event) {
-        if (!drawerOpen) return;
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && (pendingOpen || drawerOpen)) {
           event.preventDefault();
+          cancelPendingOpen();
           setDrawerOpen(false, true);
           return;
         }
-        if (event.key !== "Tab") return;
+        if (!drawerOpen || event.key !== "Tab") return;
         const controls = drawerControls();
         const first = controls[0] || closeBtn;
         const last = controls[controls.length - 1] || closeBtn;
@@ -461,6 +520,7 @@
       });
 
       function handleViewportChange() {
+        cancelPendingOpen();
         // A media change can hide the focused control before this callback;
         // Chromium then focuses BODY without another focusin event.
         const focusWasInside = drawer.contains(document.activeElement) ||
@@ -1048,13 +1108,6 @@
             window.kidsMapBindSelectTargets(block);
           }
         }
-        // Значение из чипа попадает в select, а отправляет форму именно его
-        // change — у свежевставленного узла слушателя ещё нет.
-        const select = block && block.querySelector(".filter-select");
-        if (select && select.dataset.submitBound !== "true") {
-          select.dataset.submitBound = "true";
-          select.addEventListener("change", triggerSubmit);
-        }
       }
 
       function replaceCatalogFragment(nextDocument, scrollTop, url) {
@@ -1081,8 +1134,17 @@
           });
           nextMapPanel.replaceWith(currentMapPanel);
         }
+        // The banner's copy is locale-specific but does not depend on the filters.
+        const currentBanner = currentMainColumn.querySelector('.catalog-expansion-banner');
+        const nextBanner = nextMainColumn.querySelector('.catalog-expansion-banner');
+        if (currentBanner && nextBanner) nextBanner.replaceWith(currentBanner);
         currentTopStack.replaceWith(nextTopStack);
         currentMainColumn.replaceWith(nextMainColumn);
+        if (window.kidsMapRefreshTemporaryEventTimers) {
+          window.kidsMapRefreshTemporaryEventTimers();
+        } else if (nextMainColumn.querySelector("[data-temporary-event-timer]")) {
+          window.KidsMapLoadDeferredScript?.(document.getElementById("catalog-event-timer"));
+        }
         observePlaceCards(nextMainColumn);
         syncOfferDetails(nextMainColumn);
         window.kidsMapBindSelectTargets(nextTopStack);
@@ -1156,7 +1218,8 @@
       }
 
       function submitFiltersAjax(urlOverride) {
-        if (!filtersForm || mobileMedia.matches) return false;
+        // New Places uses full navigation because its timeline has no AJAX results column.
+        if (!filtersForm || mobileMedia.matches || !document.querySelector(".catalog-main-column")) return false;
         const url = urlOverride || buildFiltersUrl();
         const scrollTop = window.scrollY;
 
@@ -1177,9 +1240,42 @@
             if (!response.ok) throw new Error("Filter request failed");
             return response.text();
           })
-          .then(function (html) {
+          .then(async function (html) {
             if (requestId !== requestSequence || controller.signal.aborted) return;
             const nextDocument = new DOMParser().parseFromString(html, "text/html");
+            const results = ".catalog-main-column .grid > .card:not(.card-placeholder)";
+            if (nextDocument.querySelector(results)) {
+              const hasPlaces = nextDocument.querySelector(results + ".place-card") !== null;
+              const hasEvents = nextDocument.querySelector(results + ".event-card") !== null;
+              const anchors = [...document.querySelectorAll("template[data-catalog-card-styles]")].filter(anchor => {
+                if (anchor.dataset.catalogCardStyles === "place") return hasPlaces;
+                if (anchor.dataset.catalogCardStyles === "event") return hasEvents;
+                return true;
+              });
+              const ready = await Promise.all(anchors.map(anchor => window.KidsMapLoadDeferredStyle?.(anchor)));
+              if (requestId !== requestSequence || controller.signal.aborted) return;
+              if (!ready.every(Boolean)) {
+                window.location.href = url.href;
+                return;
+              }
+            }
+            const emptyResults = nextDocument.querySelector(".catalog-main-column .catalog-empty-state");
+            if (emptyResults) {
+              const presentation = document.querySelector("template[data-catalog-empty-results-styles]");
+              const mappy = emptyResults.classList.contains("mappy-empty-state")
+                ? document.querySelector("template[data-catalog-empty-styles]") : null;
+              const loadStyle = window.KidsMapLoadDeferredStyle;
+              if ((presentation || mappy) && !loadStyle) {
+                window.location.href = url.href;
+                return;
+              }
+              const [ready] = await Promise.all([loadStyle?.(presentation), loadStyle?.(mappy)]);
+              if (requestId !== requestSequence || controller.signal.aborted) return;
+              if (presentation && !ready) {
+                window.location.href = url.href;
+                return;
+              }
+            }
             replaceCatalogFragment(nextDocument, scrollTop, url);
           })
           .catch(function (error) {
@@ -1302,7 +1398,13 @@
           if (mobileMedia.matches) return;
           if (event.target?.matches('[name="q"], [data-sort-submit]')) return;
           window.clearTimeout(liveFilterTimer);
-          liveFilterTimer = window.setTimeout(triggerSubmit, 220);
+          // Select changes bubble here even after AJAX replaces the subcategory.
+          if (event.target?.matches("select.filter-select")) {
+            triggerSubmit();
+            return;
+          }
+          const eventTypeChanged = event.target?.matches('input[name="event_type"]');
+          liveFilterTimer = window.setTimeout(triggerSubmit, eventTypeChanged ? 0 : 220);
         });
       }
 
@@ -1362,351 +1464,7 @@
         }
       });
 
-      function initLocationTreeSelect() {
-        const container = document.querySelector('[data-tree-select="district"]');
-        if (!container) return;
-        const trigger = container.querySelector('.km-tree-trigger');
-        const triggerText = container.querySelector('.km-tree-trigger-text');
-        const dropdown = container.querySelector('.km-tree-dropdown');
-        const targetSelect = document.querySelector('select[name="district"]');
-        if (!trigger || !dropdown || !targetSelect) return;
-
-        const currentLang = document.documentElement.lang || 'az';
-
-        function getBütünBakıRayonlarıLabel() {
-          if (currentLang === 'az') return 'Bütün Bakı rayonları';
-          if (currentLang === 'en') return 'All Baku districts';
-          return 'Все районы Баку';
-        }
-
-        function cleanDistrictLabel(label) {
-          if (label && label.includes(':')) {
-            return label.split(':')[1].trim();
-          }
-          return label;
-        }
-
-        function getOptions() {
-          return Array.from(targetSelect.options).map(function(opt) {
-            const label = opt.dataset.labelCurrent || opt.textContent.trim();
-            const labelWithCount = opt.textContent.trim();
-            return {
-              value: opt.value,
-              label: label,
-              labelWithCount: labelWithCount,
-              count: opt.value ? parseInt(labelWithCount.split('—')[1] || '0') : null
-            };
-          });
-        }
-
-        function createNodeRow(value, label, labelWithCount, hasChildren, isChild, isBakuAll, isLastChild) {
-          const row = document.createElement('div');
-          row.className = 'km-tree-row';
-          row.setAttribute('role', 'treeitem');
-          row.setAttribute('tabindex', '-1');
-          row.dataset.value = value;
-
-          if (isChild) {
-            row.classList.add('km-tree-row--child');
-            if (isBakuAll) {
-              row.classList.add('km-tree-row--baku-all');
-            }
-            if (isLastChild) {
-              row.classList.add('km-tree-row--last-child');
-            }
-          }
-
-          let isSelected = false;
-          if (value === 'baku') {
-            if (targetSelect.value === 'baku' && isBakuAll) {
-              isSelected = true;
-            }
-          } else {
-            if (targetSelect.value === value) {
-              isSelected = true;
-            }
-          }
-
-          if (isSelected) {
-            row.classList.add('is-selected');
-            row.setAttribute('aria-selected', 'true');
-          } else {
-            row.setAttribute('aria-selected', 'false');
-          }
-
-          if (hasChildren) {
-            const toggle = document.createElement('button');
-            toggle.type = 'button';
-            toggle.className = 'km-tree-chevron';
-            toggle.setAttribute('aria-label', 'Toggle');
-            toggle.setAttribute('tabindex', '-1');
-            toggle.innerHTML = `
-              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="km-tree-chevron-icon">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            `;
-            row.appendChild(toggle);
-          } else if (!isChild) {
-            const spacer = document.createElement('div');
-            spacer.className = 'km-tree-spacer';
-            row.appendChild(spacer);
-          }
-
-          if (isChild) {
-            const branch = document.createElement('div');
-            branch.className = 'km-tree-branch';
-            row.appendChild(branch);
-          }
-
-          const labelSpan = document.createElement('span');
-          labelSpan.className = 'km-tree-label';
-
-          const text = label;
-          const countPart = labelWithCount ? (labelWithCount.split('—')[1] || '').trim() : '';
-          labelSpan.innerHTML = text + (countPart ? ` <span class="km-tree-count">— ${countPart}</span>` : '');
-          row.appendChild(labelSpan);
-
-          row.addEventListener('click', function(e) {
-            if (hasChildren) {
-              toggleNode(row);
-            } else {
-              selectValue(value);
-            }
-          });
-
-          return row;
-        }
-
-        function toggleNode(row) {
-          const parentNode = row.closest('.km-tree-node');
-          if (!parentNode) return;
-          const children = parentNode.querySelector('.km-tree-children');
-          if (!children) return;
-
-          const isExpanded = row.getAttribute('aria-expanded') === 'true';
-          row.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
-          children.hidden = isExpanded;
-        }
-
-        function selectValue(value) {
-          targetSelect.value = value;
-          targetSelect.dispatchEvent(new Event('change', { bubbles: true }));
-          closeDropdown();
-        }
-
-        function buildTreeHTML() {
-          dropdown.innerHTML = '';
-          const options = getOptions();
-
-          const bakuOption = options.find(o => o.value === 'baku');
-          const bakuDistricts = options.filter(o => o.value.startsWith('baku_'));
-          const otherRegions = options.filter(o => o.value && o.value !== 'baku' && !o.value.startsWith('baku_'));
-
-          if (bakuOption) {
-            const bakuNode = document.createElement('div');
-            bakuNode.className = 'km-tree-node km-tree-parent';
-
-            const hasChildren = bakuDistricts.length > 0;
-            const bakuRow = createNodeRow(bakuOption.value, bakuOption.label, bakuOption.labelWithCount, hasChildren);
-            bakuNode.appendChild(bakuRow);
-
-            if (hasChildren) {
-              const childrenContainer = document.createElement('div');
-              childrenContainer.className = 'km-tree-children';
-              childrenContainer.setAttribute('role', 'group');
-
-              const isBakuSelected = targetSelect.value === 'baku' || targetSelect.value.startsWith('baku_');
-              bakuRow.setAttribute('aria-expanded', isBakuSelected ? 'true' : 'false');
-              childrenContainer.hidden = !isBakuSelected;
-
-              const bakuCountPart = bakuOption.labelWithCount.split('—')[1] || '';
-              const allBakuLabel = getBütünBakıRayonlarıLabel() + (bakuCountPart ? ' — ' + bakuCountPart : '');
-              const allBakuRow = createNodeRow('baku', getBütünBakıRayonlarıLabel(), allBakuLabel, false, true, true);
-              childrenContainer.appendChild(allBakuRow);
-
-              bakuDistricts.forEach((dist, idx) => {
-                const isLast = idx === bakuDistricts.length - 1;
-                const distRow = createNodeRow(dist.value, cleanDistrictLabel(dist.label), cleanDistrictLabel(dist.labelWithCount), false, true, false, isLast);
-                childrenContainer.appendChild(distRow);
-              });
-
-              bakuNode.appendChild(childrenContainer);
-            }
-            dropdown.appendChild(bakuNode);
-          }
-
-          otherRegions.forEach(reg => {
-            const regRow = createNodeRow(reg.value, reg.label, reg.labelWithCount, false);
-            dropdown.appendChild(regRow);
-          });
-        }
-
-        function toggleDropdown() {
-          const isHidden = dropdown.hidden;
-          if (isHidden) {
-            openDropdown();
-          } else {
-            closeDropdown();
-          }
-        }
-
-        function openDropdown() {
-          dropdown.hidden = false;
-          trigger.setAttribute('aria-expanded', 'true');
-          buildTreeHTML();
-
-          const firstItem = dropdown.querySelector('.km-tree-row');
-          if (firstItem) {
-            focusItem(firstItem);
-          }
-        }
-
-        function closeDropdown() {
-          dropdown.hidden = true;
-          trigger.setAttribute('aria-expanded', 'false');
-          trigger.focus();
-        }
-
-        function getVisibleItems() {
-          const items = [];
-          const rows = Array.from(dropdown.querySelectorAll('.km-tree-row'));
-          rows.forEach(row => {
-            const parentChildren = row.closest('.km-tree-children');
-            if (!parentChildren || !parentChildren.hidden) {
-              items.push(row);
-            }
-          });
-          return items;
-        }
-
-        function focusItem(item) {
-          if (!item) return;
-          const allRows = dropdown.querySelectorAll('.km-tree-row');
-          allRows.forEach(row => {
-            row.setAttribute('tabindex', '-1');
-          });
-          item.setAttribute('tabindex', '0');
-          item.focus();
-        }
-
-        dropdown.addEventListener('keydown', function(e) {
-          const active = document.activeElement;
-          if (!active || !active.classList.contains('km-tree-row')) return;
-
-          const visibleItems = getVisibleItems();
-          const index = visibleItems.indexOf(active);
-
-          switch (e.key) {
-            case 'ArrowDown':
-              e.preventDefault();
-              if (index < visibleItems.length - 1) {
-                focusItem(visibleItems[index + 1]);
-              }
-              break;
-            case 'ArrowUp':
-              e.preventDefault();
-              if (index > 0) {
-                focusItem(visibleItems[index - 1]);
-              }
-              break;
-            case 'ArrowRight':
-              e.preventDefault();
-              if (active.querySelector('.km-tree-chevron')) {
-                const isExpanded = active.getAttribute('aria-expanded') === 'true';
-                if (!isExpanded) {
-                  toggleNode(active);
-                } else {
-                  if (index < visibleItems.length - 1) {
-                    focusItem(visibleItems[index + 1]);
-                  }
-                }
-              }
-              break;
-            case 'ArrowLeft':
-              e.preventDefault();
-              if (active.querySelector('.km-tree-chevron')) {
-                const isExpanded = active.getAttribute('aria-expanded') === 'true';
-                if (isExpanded) {
-                  toggleNode(active);
-                }
-              } else if (active.classList.contains('km-tree-row--child')) {
-                const parentRow = dropdown.querySelector('.km-tree-node > .km-tree-row');
-                if (parentRow) {
-                  focusItem(parentRow);
-                }
-              }
-              break;
-            case 'Enter':
-            case ' ':
-              e.preventDefault();
-              active.click();
-              break;
-            case 'Escape':
-              e.preventDefault();
-              closeDropdown();
-              break;
-            case 'Home':
-              e.preventDefault();
-              if (visibleItems.length > 0) {
-                focusItem(visibleItems[0]);
-              }
-              break;
-            case 'End':
-              e.preventDefault();
-              if (visibleItems.length > 0) {
-                focusItem(visibleItems[visibleItems.length - 1]);
-              }
-              break;
-          }
-        });
-
-        trigger.addEventListener('click', function(e) {
-          e.stopPropagation();
-          toggleDropdown();
-        });
-
-        trigger.addEventListener('keydown', function(e) {
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openDropdown();
-          }
-        });
-
-        document.addEventListener('click', function(e) {
-          if (!container.contains(e.target)) {
-            dropdown.hidden = true;
-            trigger.setAttribute('aria-expanded', 'false');
-          }
-        });
-
-        function updateTriggerLabel() {
-          const selectedVal = targetSelect.value;
-          const options = getOptions();
-          const selectedOpt = options.find(o => o.value === selectedVal);
-          if (selectedOpt && selectedVal !== '') {
-            if (selectedVal.startsWith('baku_')) {
-              const bakuOpt = options.find(o => o.value === 'baku');
-              const bakuLabel = bakuOpt ? bakuOpt.label : 'Bakı';
-              triggerText.textContent = `${bakuLabel} · ${cleanDistrictLabel(selectedOpt.label)}`;
-            } else {
-              triggerText.textContent = selectedOpt.label;
-            }
-            container.classList.add('is-active');
-          } else {
-            let defaultLabel = 'Region / rayon';
-            if (currentLang === 'az') defaultLabel = 'Region / rayon';
-            else if (currentLang === 'en') defaultLabel = 'Region / district';
-            else defaultLabel = 'Регион / район';
-            triggerText.textContent = defaultLabel;
-            container.classList.remove('is-active');
-          }
-        }
-
-        targetSelect.addEventListener('change', updateTriggerLabel);
-        updateTriggerLabel();
-      }
-
-      initLocationTreeSelect();
+      window.kidsMapInitLocationTreeSelect?.();
 
       bindDynamicCatalogControls();
 
@@ -1736,14 +1494,6 @@
           renderCategoryOverflow();
         });
         renderCategoryOverflow();
-      });
-
-      document.querySelectorAll(".event-type-filter input[type='radio']").forEach(function(radio) {
-        radio.addEventListener("change", triggerSubmit);
-      });
-
-      document.querySelectorAll(".filter-select:not([data-sort-submit])").forEach(function(select) {
-        select.addEventListener("change", triggerSubmit);
       });
 
       document.querySelectorAll("[data-age-from][data-age-to]").forEach(function(btn) {

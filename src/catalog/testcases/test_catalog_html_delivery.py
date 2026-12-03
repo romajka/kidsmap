@@ -1,0 +1,36 @@
+from django.template.loader import render_to_string
+from django.test import SimpleTestCase
+
+from catalog.templatetags.kidsmap_map import compact_catalog_layout
+
+
+class CompactCatalogLayoutTests(SimpleTestCase):
+    def test_compacts_indented_attributes_without_changing_values_or_text(self):
+        source = '<input\n  title="Line one\n  line two"\n  data-example=\'x > y\'\n>\n  <span>keep  this</span>'
+        expected = '<input title="Line one\n  line two" data-example=\'x > y\' > <span>keep  this</span>'
+        self.assertEqual(compact_catalog_layout(source), expected)
+
+    def test_preserves_script_style_pre_textarea_and_comments(self):
+        for fragment in (
+            '<script type="application/json">{"description": "<div>\n  value"}</script>',
+            '<style>\n  p::before { content: "  "; }\n</style>',
+            '<pre>\n  <span>  value</span>\n</pre>',
+            '<textarea>\n  value\n</textarea>',
+            '<!--\n  <div>\n-->',
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertEqual(compact_catalog_layout(f'<section>\n{fragment}\n</section>'),
+                                 f'<section> {fragment} </section>')
+
+
+
+class CategoryVisualIconDeliveryTests(SimpleTestCase):
+    def test_svg_reference_is_emitted_once(self):
+        url = "/media/category_icons/art.svg"
+        html = render_to_string("catalog/includes/category_visual_icon.html", {
+            "icon_file_url": url,
+            "icon_is_svg": True,
+        })
+        self.assertEqual(html.count(url), 1)
+        self.assertIn('class="category-visual-icon category-visual-icon--mask"', html)
+        self.assertNotIn("<img", html)

@@ -29,7 +29,6 @@ from .common import (  # noqa: F401
     tracking_controller,
 )
 from .public import (  # noqa: F401
-    ADD_PLACE_CONTENT,
     _permanent_redirect_with_query,
     _render_place_list,
     _retired_public_page,

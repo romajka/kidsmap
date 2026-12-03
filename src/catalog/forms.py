@@ -19,12 +19,13 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils.text import slugify
 from django.utils import timezone
-from django.utils.translation import get_language, gettext as translate, gettext_lazy as _
+from django.utils.translation import get_language, gettext as translate, gettext_lazy as _, override, pgettext
 from legalconsent.forms import AgreementCheckbox, LegalAgreementMixin
 
 from catalog.content_data import BAKU_METRO_STATIONS
 from catalog.models import CatalogContentSettings, Event, Place, UserProfile, Category, Subcategory, Specialist, SpecialistSpecialization, Region, District, MetroStation
 from catalog.services.event_languages import EventLanguagesField
+from catalog.services.permanent_place_rules import place_editor_language
 from catalog.forms_specialist_pricing import SpecialistPricingFormMixin
 from catalog.specialist_forms import SpecialistPhotoField
 from catalog.services.place_schedule import (
@@ -79,14 +80,17 @@ class PlaceScheduleEditorFormMixin:
             # Older clients and saved browser drafts do not send this new field.
             # Treat an omitted value as the original weekly mode.
             self.fields["schedule_mode"].required = False
-            lang = (get_language() or "ru").split("-")[0]
-            mode_labels = {
-                "ru": ("По дням недели", "Круглосуточно (24/7)", "По предварительной записи", "Переменный график", "По мероприятиям"),
-                "az": ("Həftəlik cədvəl", "Günün 24 saatı (24/7)", "Əvvəlcədən qeydiyyatla", "Dəyişən cədvəl", "Tədbirlərə görə"),
-                "en": ("Weekly schedule", "Round the clock (24/7)", "By appointment", "Variable schedule", "By events"),
-            }
-            labels = mode_labels.get(lang, mode_labels["ru"])
-            placeholder = {"ru": "Выберите тип расписания", "az": "Cədvəl növünü seçin", "en": "Choose a schedule type"}.get(lang, "Выберите тип расписания")
+            language = place_editor_language() if get_language() else "ru"
+            with override(language):
+                labels = (
+                    pgettext("Place schedule editor", "По дням недели"),
+                    pgettext("Place schedule editor", "Круглосуточно (24/7)"),
+                    pgettext("Place schedule editor", "По предварительной записи"),
+                    pgettext("Place schedule editor", "Переменный график"),
+                    pgettext("Place schedule editor", "По мероприятиям"),
+                )
+                placeholder = pgettext("Place schedule editor", "Выберите тип расписания")
+                note_label = pgettext("Place schedule editor", "Примечание к расписанию")
             self.fields["schedule_mode"].choices = (("", placeholder),) + tuple(zip(
                 (
                     Place.SCHEDULE_MODE_REGULAR,
@@ -97,11 +101,6 @@ class PlaceScheduleEditorFormMixin:
                 ),
                 labels,
             ))
-            note_label = {
-                "ru": "Примечание к расписанию",
-                "az": "Cədvəl qeydi",
-                "en": "Schedule note",
-            }.get(lang, "Примечание к расписанию")
             for note_lang in ("az", "ru", "en"):
                 field_name = f"schedule_note_{note_lang}"
                 if field_name in self.fields:
@@ -215,12 +214,15 @@ def _normalize_azerbaijan_phone_candidate(value: str) -> str:
 
 
 def _azerbaijan_phone_error() -> ValidationError:
-    language = (get_language() or "ru").split("-")[0]
-    if language == "az":
-        return ValidationError("Azərbaycan nömrəsini düzgün daxil edin. Nümunə: +994 50 123 45 67")
-    if language == "en":
-        return ValidationError("Enter a valid Azerbaijan phone number. Example: +994 50 123 45 67")
-    return ValidationError(_("Укажите корректный номер Азербайджана. Пример: +994 50 123 45 67"))
+    language = get_language()
+    if not language or language.split("-")[0] != place_editor_language():
+        return ValidationError(_("Укажите корректный номер Азербайджана. Пример: +994 50 123 45 67"))
+    return ValidationError(
+        pgettext(
+            "Azerbaijan phone validation",
+            "Укажите корректный номер Азербайджана. Пример: +994 50 123 45 67",
+        )
+    )
 
 
 def _format_azerbaijan_phone_for_input(value: str) -> str:
@@ -386,74 +388,63 @@ class RegistrationForm(LegalAgreementMixin, UserCreationForm):
         self.fields["password2"].error_messages.update(
             {"required": _("Повторите пароль, чтобы подтвердить ввод.")}
         )
+        self.error_messages = self.error_messages.copy()
         self._apply_registration_copy()
 
     def _apply_registration_copy(self) -> None:
         language = (get_language() or "az").split("-")[0]
-        placeholders = {
-            "first_name": {
-                "az": "məs. Aynur",
-                "en": "e.g. Aynur",
-                "ru": "напр. Айнур",
-            },
-            "last_name": {
-                "az": "məs. Məmmədova",
-                "en": "e.g. Mammadova",
-                "ru": "напр. Мамедова",
-            },
-            "email": {
-                "az": "ad@mail.az",
-                "en": "name@mail.com",
-                "ru": "name@mail.ru",
-            },
-            "phone": {
-                "az": "50 123 45 67",
-                "en": "50 123 45 67",
-                "ru": "50 123 45 67",
-            },
-            "password1": {
-                "az": "Ən az 8 simvol",
-                "en": "At least 8 characters",
-                "ru": "Минимум 8 символов",
-            },
-            "password2": {
-                "az": "Şifrəni təkrar yazın",
-                "en": "Repeat the password",
-                "ru": "Повторите пароль",
-            },
-        }
-        for field_name, variants in placeholders.items():
-            self.fields[field_name].widget.attrs["placeholder"] = variants.get(language, variants["ru"])
-
-        if language != "az":
-            return
-
-        self.fields["first_name"].label = "Ad"
-        self.fields["last_name"].label = "Soyad"
-        self.fields["email"].label = "E-poçt"
-        self.fields["phone"].label = "Telefon"
-        self.fields["password1"].label = "Şifrə"
-        self.fields["password2"].label = "Şifrəni təkrarlayın"
-        self.fields["agreement"].label = "Qaydalar və Şəxsi məlumatların mühafizəsi siyasəti ilə razıyam."
-        self.fields["first_name"].help_text = ""
-        self.fields["last_name"].help_text = ""
-        self.fields["email"].help_text = ""
-        self.fields["phone"].help_text = ""
-        self.fields["first_name"].error_messages["required"] = "Adınızı daxil edin."
-        self.fields["last_name"].error_messages["required"] = "Soyadınızı daxil edin."
-        self.fields["email"].error_messages.update(
-            {
-                "required": "E-poçt ünvanınızı daxil edin.",
-                "invalid": "Düzgün e-poçt ünvanı daxil edin.",
+        with override(language if language in ("az", "ru", "en") else "ru"):
+            placeholders = {
+                "first_name": pgettext("Registration placeholder", "напр. Айнур"),
+                "last_name": pgettext("Registration placeholder", "напр. Мамедова"),
+                "email": pgettext("Registration placeholder", "name@mail.ru"),
+                "phone": "50 123 45 67",
+                "password1": pgettext("Registration placeholder", "Минимум 8 символов"),
+                "password2": pgettext("Registration placeholder", "Повторите пароль"),
             }
-        )
-        self.fields["phone"].error_messages["required"] = "Mobil nömrənizi daxil edin."
-        self.fields["password1"].error_messages["required"] = "Şifrəni daxil edin."
-        self.fields["password2"].error_messages["required"] = "Şifrəni yenidən daxil edin."
-        self.fields["agreement"].error_messages["required"] = (
-            "Qaydalar və məxfilik siyasəti ilə razı olduğunuzu təsdiqləyin."
-        )
-        self.error_messages["password_mismatch"] = "Şifrələr eyni deyil. Hər iki xanada eyni şifrəni yazın."
+        for field_name, placeholder in placeholders.items():
+            self.fields[field_name].widget.attrs["placeholder"] = placeholder
+
+        if language == "az":
+            with override("az"):
+                self.fields["first_name"].label = pgettext("Azerbaijani registration field", "Имя")
+                self.fields["last_name"].label = pgettext("Azerbaijani registration field", "Фамилия")
+                self.fields["email"].label = pgettext("Azerbaijani registration field", "Email")
+                self.fields["phone"].label = pgettext("Azerbaijani registration field", "Телефон")
+                self.fields["password1"].label = pgettext("Azerbaijani registration field", "Пароль")
+                self.fields["password2"].label = pgettext("Azerbaijani registration field", "Повторите пароль")
+                self.fields["agreement"].label = pgettext(
+                    "Azerbaijani registration field", "Я согласен с правилами и политикой конфиденциальности."
+                )
+                for field_name in ("first_name", "last_name", "email", "phone"):
+                    self.fields[field_name].help_text = ""
+                self.fields["first_name"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation", "Укажите имя."
+                )
+                self.fields["last_name"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation", "Укажите фамилию."
+                )
+                self.fields["email"].error_messages.update(
+                    required=pgettext("Azerbaijani registration validation", "Укажите email."),
+                    invalid=pgettext("Azerbaijani registration validation", "Укажите корректный email."),
+                )
+                self.fields["phone"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation", "Укажите номер мобильного телефона."
+                )
+                self.fields["password1"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation", "Введите пароль."
+                )
+                self.fields["password2"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation", "Введите пароль ещё раз."
+                )
+                self.fields["agreement"].error_messages["required"] = pgettext(
+                    "Azerbaijani registration validation",
+                    "Подтвердите согласие с правилами и политикой конфиденциальности.",
+                )
+                self.error_messages["password_mismatch"] = pgettext(
+                    "Azerbaijani registration validation",
+                    "Пароли не совпадают. Введите одинаковый пароль в обоих полях.",
+                )
 
     def clean_email(self):
         email = (self.cleaned_data.get("email") or "").strip().lower()
@@ -535,40 +526,23 @@ class LoginForm(AuthenticationForm):
 
     def _apply_login_copy(self) -> None:
         language = (get_language() or "ru").split("-")[0]
-        if language == "az":
-            self.fields["username"].label = "E-poçt"
-            self.fields["username"].widget.attrs["placeholder"] = "ad@mail.az"
-            self.fields["username"].error_messages.update(
-                {
-                    "required": "E-poçt ünvanı tələb olunur.",
-                    "invalid": "Düzgün e-poçt ünvanı daxil edin.",
-                }
+        with override(language if language in ("az", "en") else "ru"):
+            username = self.fields["username"]
+            password = self.fields["password"]
+            username.label = pgettext("Public login form", "Email")
+            username.widget.attrs["placeholder"] = pgettext("Public login form", "Введите email")
+            username.error_messages["required"] = pgettext("Public login form", "Укажите email.")
+            password.widget.attrs["placeholder"] = pgettext("Public login form", "Введите пароль")
+            self.error_messages["inactive"] = pgettext(
+                "Public login form", "Email не подтвержден. Подтвердите email кодом из письма, затем повторите вход."
             )
-            self.fields["password"].label = "Şifrə"
-            self.fields["password"].widget.attrs["placeholder"] = "Şifrənizi daxil edin"
-            self.fields["password"].error_messages["required"] = "Şifrə tələb olunur."
-            self.fields["remember_me"].label = "Məni xatırla"
-            self.error_messages["invalid_login"] = "E-poçt və ya şifrə yanlışdır."
-            self.error_messages["inactive"] = "Bu hesab aktivləşdirilməyib. E-poçtunuzu yoxlayın."
-            return
-
-        if language == "en":
-            self.fields["username"].label = "Email"
-            self.fields["username"].widget.attrs["placeholder"] = "Enter your email address"
-            self.fields["username"].error_messages["required"] = "Enter your email."
-            self.fields["password"].label = "Password"
-            self.fields["password"].widget.attrs["placeholder"] = "Enter your password"
-            self.fields["password"].error_messages["required"] = "Enter your password."
-            self.fields["remember_me"].label = "Remember me"
-            self.error_messages["invalid_login"] = "Incorrect email or password."
-            self.error_messages["inactive"] = "This account has not been verified yet. Check your email."
-            return
-
-        self.fields["username"].label = "Email"
-        self.fields["username"].widget.attrs["placeholder"] = "Введите email"
-        self.fields["username"].error_messages["required"] = "Укажите email."
-        self.fields["password"].widget.attrs["placeholder"] = "Введите пароль"
-        self.error_messages["inactive"] = "Email не подтвержден. Подтвердите email кодом из письма, затем повторите вход."
+            if language in ("az", "en"):
+                password.label = pgettext("Public login form", "Пароль")
+                password.error_messages["required"] = pgettext("Public login form", "Укажите пароль.")
+                self.fields["remember_me"].label = pgettext("Public login form", "Запомнить меня")
+                self.error_messages["invalid_login"] = pgettext("Public login form", "Неверный email или пароль.")
+            if language == "az":
+                username.error_messages["invalid"] = pgettext("Public login form", "Укажите корректный email.")
 
     def clean(self):
         login_value = (self.cleaned_data.get("username") or "").strip()
@@ -1279,8 +1253,8 @@ class OwnerPlaceEditForm(PublicLinksFormMixin, ContactPhoneFormMixin, PlaceSched
                 qs = Category.objects.filter(Q(is_active=True) | Q(code=instance.category_id))
             self.fields["category"].queryset = qs.order_by("order", "name_ru", "name")
             self.fields["category"].label_from_instance = lambda obj: obj.name_i18n(get_language())
-            from catalog.services.permanent_place_rules import copy as t
-            self.fields["category"].empty_label = t("Выберите категорию", "Kateqoriya seçin", "Select category")
+            with override(place_editor_language()):
+                self.fields["category"].empty_label = pgettext("Permanent place form", "Выберите категорию")
 
         if "subcategory" in self.fields:
             qs = Subcategory.active.all()
@@ -1288,8 +1262,8 @@ class OwnerPlaceEditForm(PublicLinksFormMixin, ContactPhoneFormMixin, PlaceSched
                 qs = Subcategory.objects.filter(Q(is_active=True) | Q(id=instance.subcategory_id))
             self.fields["subcategory"].queryset = qs.select_related("category").order_by("category__order", "order", "name_ru", "name")
             self.fields["subcategory"].label_from_instance = lambda obj: obj.name_i18n(get_language())
-            from catalog.services.permanent_place_rules import copy as t
-            self.fields["subcategory"].empty_label = t("Выберите подкатегорию", "Alt kateqoriya seçin", "Select subcategory")
+            with override(place_editor_language()):
+                self.fields["subcategory"].empty_label = pgettext("Permanent place form", "Выберите подкатегорию")
             self._coerce_bound_subcategory_value()
 
         self.fields["temporary_start"].input_formats = ["%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M"]
@@ -1405,16 +1379,26 @@ class OwnerPlaceEditForm(PublicLinksFormMixin, ContactPhoneFormMixin, PlaceSched
             open_age = self.data.get("age_open_ended") if self.is_bound else self.initial.get("age_open_ended")
             self.fields["age_from"].required = not bool(open_age)
             self.fields["age_to"].required = not bool(open_age)
-        from catalog.services.permanent_place_rules import copy as wizard_text
         self.fields["photo"].widget = forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp,.heic,.heif,.hif"})
         self.fields["gallery_images"].widget = PlainMultipleImageInput(attrs={"accept": "image/jpeg,image/png,image/webp,.heic,.heif,.hif"})
-        photo_help = wizard_text("JPG, PNG, WEBP, HEIC/HEIF — до 15 МБ, 50 Мп и 12000 пикселей по стороне. После обработки — до 2 МБ на фото, до 22 МБ вместе с главным фото.", "JPG, PNG, WEBP, HEIC/HEIF — 15 MB, 50 MP və hər tərəf 12000 pikselədək. Hazır şəkil 2 MB, bütün şəkillər 22 MB-dək.", "JPG, PNG, WEBP, HEIC/HEIF: up to 15 MB, 50 MP and 12000 px per side. Prepared photos: 2 MB each, 22 MB total.")
-        self.fields["photo"].help_text = self.fields["gallery_images"].help_text = photo_help
-        self.fields["description_az"].help_text = wizard_text("Обязательно. Подробное описание помогает родителям и поиску.", "Məcburidir. Ətraflı təsvir valideynlərə və axtarışa kömək edir.", "Required. A detailed description helps parents and search.")
-        self.fields["lat"].label = wizard_text("Широта", "Enlik", "Latitude")
-        self.fields["lng"].label = wizard_text("Долгота", "Uzunluq", "Longitude")
-        self.fields["lesson_format"].label = wizard_text("Формат занятий", "Məşğələ formatı", "Lesson format")
-        self.fields["name_az"].help_text = wizard_text("Название AZ нужно для отправки; RU и EN можно добавить позже.", "Göndərmək üçün AZ adı lazımdır; RU və EN daha sonra əlavə oluna bilər.", "An AZ name is needed to submit; RU and EN can be added later.")
+        with override(place_editor_language()):
+            photo_help = pgettext(
+                "Permanent place form",
+                "JPG, PNG, WEBP, HEIC/HEIF — до 15 МБ, 50 Мп и 12000 пикселей по стороне. После обработки — до 2 "
+                "МБ на фото, до 22 МБ вместе с главным фото.",
+            )
+            self.fields["photo"].help_text = self.fields["gallery_images"].help_text = photo_help
+            self.fields["description_az"].help_text = pgettext(
+                "Permanent place form",
+                "Обязательно. Подробное описание помогает родителям и поиску.",
+            )
+            self.fields["lat"].label = pgettext("Permanent place form", "Широта")
+            self.fields["lng"].label = pgettext("Permanent place form", "Долгота")
+            self.fields["lesson_format"].label = pgettext("Permanent place form", "Формат занятий")
+            self.fields["name_az"].help_text = pgettext(
+                "Permanent place form",
+                "Название AZ нужно для отправки; RU и EN можно добавить позже.",
+            )
         from catalog.services.permanent_place_rules import client_rules
         self.publication_rules = client_rules(self)
         for name in ("lat", "lng"):
@@ -2368,12 +2352,14 @@ class OwnerSpecialistForm(SpecialistPricingFormMixin, SpecialistFormatsFormMixin
         for name in ('lesson_type', 'lesson_price'):
             self.fields[name].widget.attrs['aria-required'] = 'true'
         # Numeric hints read as examples, not as values already filled in.
-        example_prefix = {'az': 'məs. ', 'en': 'e.g. ', 'ru': 'напр. '}.get((get_language() or 'az').split('-')[0], 'məs. ')
+        language = (get_language() or 'az').split('-')[0]
+        with override(language if language in ('az', 'ru', 'en') else 'az'):
+            example = pgettext("Specialist numeric form field example", "напр. {value}")
         for name in ('experience_years', 'age_from', 'age_to', 'price_from', 'price_to', 'duration_minutes', 'lesson_price'):
             field = self.fields.get(name)
             hint = field.widget.attrs.get('placeholder', '') if field else ''
             if hint[:1].isdigit():
-                field.widget.attrs['placeholder'] = example_prefix + hint
+                field.widget.attrs['placeholder'] = example.format(value=hint)
         for name in ('name_alt','education_az','education_ru','education_en','experience_info_az','experience_info_ru','experience_info_en'):
             self.fields[name].widget.attrs.update({'class':'field'})
         self.fields['experience_years'].widget.attrs['min']=0

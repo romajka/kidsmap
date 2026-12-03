@@ -3,11 +3,54 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require(process.env.KIDSMAP_JSDOM || '../../.tmp/phone-dom/node_modules/jsdom');
 const source=fs.readFileSync('static/js/home_map.js','utf8');
+const camera=fs.readFileSync('static/js/public_map_camera.js','utf8');
+const phoneStyles=source.slice(source.indexOf('  function loadHomeMapPhoneStyles('), source.indexOf('  function renderPopupContent('));
+const motion=fs.readFileSync('static/js/home_map_fx.js','utf8');
 const paging=fs.readFileSync('static/js/map_paging.js','utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
+
+test('initial map markers and venue members recover their SVGs', () => {
+  const dom = new JSDOM('', { runScripts: 'outside-only' });
+  const { window } = dom;
+  const art = '<svg data-icon="art"></svg>';
+  const music = '<svg data-icon="music"></svg>';
+  const points = window.document.createElement('script');
+  points.id = 'home-map-data';
+  points.type = 'application/json';
+  points.textContent = JSON.stringify([
+    { id: 1, category_code: 'ART', category_icon_svg: 0, members: [
+      { id: 1, category_code: 'ART' },
+      { id: 2, category_code: 'MUSIC', category_icon_svg: 1 },
+    ] },
+    { id: 3, category_icon_svg: 0 },
+    { id: 4, category_icon_svg: '' },
+    { id: 5, category_icon_svg: 9 },
+  ]);
+  const icons = window.document.createElement('script');
+  icons.id = 'home-map-data-icons';
+  icons.type = 'application/json';
+  icons.textContent = JSON.stringify([art, music]);
+  window.document.body.append(points, icons);
+  try {
+    window.eval(source.slice(source.indexOf('  function parsePlaces('), source.indexOf('  function businessCount(')));
+    const [venue, second, withoutIcon, missingIcon] = window.parsePlaces();
+    assert.equal(venue.category_icon_svg, art);
+    assert.equal(window.pointMembers(venue)[0].category_icon_svg, art);
+    assert.equal(window.pointMembers(venue)[1].category_icon_svg, music);
+    assert.equal(second.category_icon_svg, art);
+    assert.equal(withoutIcon.category_icon_svg, '');
+    assert.equal(missingIcon.category_icon_svg, '');
+    icons.remove();
+    points.textContent = JSON.stringify([{ id: 1, category_icon_svg: music }]);
+    assert.equal(window.parsePlaces()[0].category_icon_svg, music);
+  } finally {
+    window.close();
+  }
+});
+
 function member(id,name='Place '+id){return{id,name,url:'/ru/places/'+id+'/',image_url:'',price:'от 80 ₼ / месяц',age:'6–12 лет',category:'Sport',location:'Baku / Metro',content_language:'ru'};}
 function point(id,members=[member(id)]){return{...members[0],key:'place:'+id,lat:40.4+id/10000,lng:49.8,members};}
-function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc=""}={}){
+function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss=""}={}){
  const dom=new JSDOM(`<html lang="ru"><body>
  <section id="home-map-section" data-home-map-explorer data-select-label="Показать на карте: {name}" data-details-label="Подробнее" data-list-label="Места" data-loading-label="Загрузка мест…" data-error-label="Не удалось обновить места" data-empty-label="Мест пока нет" data-guide-label="Выберите место в списке или на карте" data-selected-label="Выбрано: {name}">
  ${toolbar ? `<fieldset><input type="radio" name="mode" data-km-mode value="all" checked><input type="radio" name="mode" data-km-mode value="places"><input type="radio" name="mode" data-km-mode value="events"></fieldset>` : ''}
@@ -23,7 +66,7 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
  <div id="home-map-extra-filters" hidden><select name="district"><option value="">All</option><option value="baku_yasamal">Yasamal</option></select>
  <input name="age_from" type="number" min="0" max="18"><input name="age_to" type="number" min="0" max="18">
  <button type="button" data-home-search-reset>Reset</button></div>` : ''}</form>
- <div role="tablist"><button data-home-explorer-tab="map" id="map-tab" role="tab" aria-selected="true">Карта</button><button data-home-explorer-tab="list" id="list-tab" role="tab" aria-selected="false">Список</button></div>
+ <div class="home-explorer-tabs" role="tablist"><button data-home-explorer-tab="map" id="map-tab" role="tab" aria-selected="true">Карта</button><button data-home-explorer-tab="list" id="list-tab" role="tab" aria-selected="false">Список</button></div>
  <p data-home-explorer-status role="status"></p><div data-home-explorer-list><ol data-home-map-list></ol><div data-home-explorer-empty hidden><img src="/static/img/mappy/mappy-empty.webp" alt=""><p>Мест пока нет</p></div></div>
  <div data-home-explorer-map><div id="home-map" data-map-endpoint="/api/map/points/" data-details-label="Подробнее" data-empty-label="Мест пока нет"></div><p id="home-map-note" hidden></p></div>
  <div data-home-map-guide><p data-home-map-guide-text></p></div>
@@ -36,17 +79,109 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
    observe(target){this.target=target;observers.push(this);}
    disconnect(){this.disconnected=true;}
  };
- if(googleSrc){
-   const config=w.document.createElement('script');config.dataset.homeMapGoogleSrc=googleSrc;
+ if(googleSrc || overlayCss){
+   const config=w.document.createElement('script');
+   config.dataset.homeMapGoogleSrc=googleSrc;
+   config.dataset.homeMapOverlayCss=overlayCss;
    Object.defineProperty(w.document,'currentScript',{get:()=>config});
+ }
+ if(googleSrc){
    const legacy=w.document.createElement('link');legacy.id='home-map-sdk';legacy.href=googleSrc;
    w.document.head.append(legacy);
+ }
+ if(overlayCss){
+   w.document.head.insertAdjacentHTML('afterbegin', '<link id="home-map-base-styles" rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/overrides.css">');
  }
  w.setTimeout=()=>1;w.clearTimeout=()=>{};
  w.fetch=(url,options)=>new Promise((resolve,reject)=>requests.push({url,options,resolve,reject}));
  w.eval(paging);w.eval(source);
  return{dom,w,d:w.document,requests,observers,close(){w.close();}};
 }
+test('advanced filters wait for their stylesheet and can cancel a pending open', async () => {
+ const t = setup(undefined, {toolbar:true});
+ try {
+  const toggle = t.d.querySelector('[data-home-filter-toggle]');
+  const panel = t.d.getElementById('home-map-extra-filters');
+  t.d.head.insertAdjacentHTML('beforeend', '<template data-home-filter-styles><link rel="stylesheet" href="/filters.css"></template><link id="native-fields" rel="stylesheet" href="/fields.css">');
+  t.w.eval(fs.readFileSync('static/js/lazy_sections.js', 'utf8'));
+  const stylesheet = () => t.d.querySelector('link[href="/filters.css"]');
+  assert.equal(stylesheet(), null);
+  toggle.click();
+  assert.equal(panel.hidden, true);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(toggle.getAttribute('aria-busy'), 'true');
+  assert.equal(stylesheet()?.nextElementSibling.id, 'native-fields');
+
+  toggle.dispatchEvent(new t.w.KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}));
+  assert.equal(toggle.hasAttribute('aria-busy'), false);
+  assert.equal(t.d.activeElement, toggle);
+  stylesheet().dispatchEvent(new t.w.Event('error'));
+  await tick();
+  assert.equal(panel.hidden, true);
+  assert.equal(stylesheet(), null);
+
+  toggle.click();
+  assert.equal(panel.hidden, true);
+  stylesheet().dispatchEvent(new t.w.Event('error'));
+  await tick();
+  assert.equal(panel.hidden, false);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(toggle.hasAttribute('aria-busy'), false);
+  toggle.click();
+
+  toggle.click();
+  const pending = stylesheet();
+  toggle.click();
+  toggle.click();
+  assert.equal(stylesheet(), pending);
+  pending.dispatchEvent(new t.w.Event('load'));
+  await tick();
+  assert.equal(panel.hidden, false);
+ } finally {
+  t.close();
+ }
+});
+test('interactive map styles start with the provider and precede later CSS overrides', async () => {
+ const googleSrc = 'https://maps.example/sdk.js';
+ const overlayCss = '/static/home-map-overlays.css';
+ const t = setup(undefined, {googleSrc, overlayCss});
+ try {
+  const provider = t.observers.find(observer => observer.target.id === 'home-map');
+  const overlay = () => t.d.querySelector('link[href="' + overlayCss + '"]');
+  const sdk = () => t.d.querySelector('script[src="' + googleSrc + '"]');
+  provider.callback([{intersectionRatio:0.1}]);
+  assert.equal(overlay(), null);
+  assert.equal(sdk(), null);
+  provider.callback([{intersectionRatio:0.25}]);
+  assert.equal(overlay()?.previousElementSibling.id, 'home-map-base-styles');
+  assert.equal(overlay()?.nextElementSibling.getAttribute('href'), '/overrides.css');
+  assert.ok(sdk());
+  overlay().dispatchEvent(new t.w.Event('error'));
+  await tick();
+  provider.callback([{intersectionRatio:0.9}]);
+  assert.equal(t.d.querySelectorAll('link[href="' + overlayCss + '"]').length, 1);
+ } finally { t.close(); }
+});
+test('the motion controls wait for the overlay stylesheet and stay hidden when it fails', async () => {
+ const overlayCss = '/static/home-map-overlays.css';
+ for (const loaded of [true, false]) {
+  const t = setup(undefined, {overlayCss});
+  try {
+   t.d.querySelector('[data-home-explorer-map]').className = 'home-map-container';
+   t.d.querySelector('[data-home-explorer-list]').className = 'home-explorer-workspace';
+   t.w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+   t.w.eval(motion);
+   const expand = () => t.d.querySelector('.kmfx-expand');
+   assert.equal(expand(), null);
+   if (loaded) t.d.getElementById('list-tab').focus();
+   else t.observers.find(observer => observer.target.id === 'home-map').callback([{intersectionRatio:0.25}]);
+   const css = t.d.querySelector('link[href="' + overlayCss + '"]');
+   css.dispatchEvent(new t.w.Event(loaded ? 'load' : 'error'));
+   await tick();
+   assert.equal(Boolean(expand()), loaded);
+  } finally { t.close(); }
+ }
+});
 test('advanced filters stay open while editing and dismiss without clearing selections', () => {
  const t=setup(undefined,{toolbar:true});
  try {
@@ -266,18 +401,20 @@ test('exact matched group ages are displayed verbatim without substituting broad
 // implements only its public marker/popup/cluster lifecycle (no external SDK).
 function leafletLifecycle(initial=[point(1)],size={width:340,height:430}){
  const vm=require('node:vm'),dom=new JSDOM('<div data-home-map-preview><div id="map" inert></div><p class="home-map-preview-status" hidden></p></div><p id="note"></p>');
- const d=dom.window.document,maps=[],markers=[],frames=[],viewports=[];let selected=1;
+ const d=dom.window.document,maps=[],markers=[],frames=[],viewports=[],countryFits=[];let selected=1;
  function events(target={}){const handlers={};return Object.assign(target,{on(names,fn){names.split(' ').forEach(name=>(handlers[name]||=[]).push(fn));return this;},off(name,fn){handlers[name]=(handlers[name]||[]).filter(item=>item!==fn);return this;},fire(name,event={}){(handlers[name]||[]).forEach(fn=>fn(event));}});}
- const map=events({popup:null,addLayer(){},removeLayer(){},invalidateSize(){this.invalidations=(this.invalidations||0)+1;},setView(){},fitBounds(){},getBounds:()=>({getSouthWest:()=>({lat:40,lng:49}),getNorthEast:()=>({lat:41,lng:50})}),closePopup(){const previous=this.popup;this.popup=null;if(previous)previous.fire('popupclose');}});maps.push(map);
+ const map=events({popup:null,addLayer(){},removeLayer(){},invalidateSize(){this.invalidations=(this.invalidations||0)+1;},setView(){},fitBounds(bounds){countryFits.push(JSON.parse(JSON.stringify(bounds)));},getBounds:()=>({getSouthWest:()=>({lat:40,lng:49}),getNorthEast:()=>({lat:41,lng:50})}),closePopup(){const previous=this.popup;this.popup=null;if(previous)previous.fire('popupclose');}});maps.push(map);
  const group=events({layers:[],clearLayers(){map.closePopup();this.layers=[];},addLayers(items){this.layers.push(...items);items.forEach(marker=>marker.fire('add'));},addLayer(marker){this.addLayers([marker]);},hasLayer(marker){return this.layers.includes(marker);},refreshClusters(){},zoomToShowLayer(_marker,done){done();}});
  const L={map:()=>map,markerClusterGroup:()=>group,divIcon:value=>value,marker(_position,options){const element=d.createElement('div');element.tabIndex=0;const marker=events({options,getElement:()=>element,bindPopup(content,options){this.content=content;this.popup={options:{autoPan:true,...options}};return this;},getPopup(){return this.popup;},isPopupOpen(){return map.popup===this;},openPopup(){this.autoPanDuringOpen=this.popup.options.autoPan;map.closePopup();map.popup=this;this.fire('popupopen');return this;}});markers.push(marker);return marker;},latLngBounds:()=>({extend(){},isValid:()=>true})};
- const ctx={window:{L,matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>frames.push(fn),setTimeout:()=>1,clearTimeout(){}},L,document:d,DEFAULT_CENTER:{lat:40.4,lng:49.8},DEFAULT_ZOOM:12,SCRIPT_CONFIG:{},createHomeBasemapLayer:()=>events({addTo(){}}),hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildDynamicMarkerSvg:()=>'',renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),hasActiveFilters:()=>false,businessCount:points=>points.reduce((sum,p)=>sum+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){if(!(p.members||[p]).some(m=>m.id===selected))selected=(p.members||[p])[0].id;},getSelectedMemberId:()=>selected,selectMember(id){selected=id;},clearSelection(){selected=null;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
+ const ctx={window:{L,matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>frames.push(fn),setTimeout:()=>1,clearTimeout(){}},L,document:d,SCRIPT_CONFIG:{},createHomeBasemapLayer:()=>events({addTo(){}}),hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildDynamicMarkerSvg:()=>'',renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),hasActiveFilters:()=>false,businessCount:points=>points.reduce((sum,p)=>sum+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){if(!(p.members||[p]).some(m=>m.id===selected))selected=(p.members||[p])[0].id;},getSelectedMemberId:()=>selected,selectMember(id){selected=id;},clearSelection(){selected=null;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
  ctx.CustomEvent = dom.window.CustomEvent;
  vm.createContext(ctx);
+ vm.runInContext(camera, ctx);
+ vm.runInContext(phoneStyles, ctx);
  vm.runInContext(source.slice(source.indexOf('  function announceHomeMap('), source.indexOf('  function mountGoogleMap(')), ctx);
  vm.runInContext(source.slice(source.indexOf('  function mountLeafletMap('), source.indexOf('  function safeHomeMapUrl(')), ctx);
  const state={mapEl:d.getElementById('map'),mapNoteEl:d.getElementById('note'),places:initial};Object.defineProperties(state.mapEl,{clientWidth:{value:size.width},clientHeight:{value:size.height}});assert.equal(ctx.mountLeafletMap(state),true);
- return{ctx,state,map,markers,viewports,get selected(){return selected;},select(id){selected=id;ctx.activeMapFocusHandler(id);},close(){dom.window.close();}};
+ return{ctx,state,map,markers,viewports,countryFits,get selected(){return selected;},select(id){selected=id;ctx.activeMapFocusHandler(id);},close(){dom.window.close();}};
 }
 test('late viewport results retain an open Leaflet popup for the same selected member',async()=>{
  const t=leafletLifecycle();t.select(1);assert.ok(t.map.popup);await tick();
@@ -312,6 +449,16 @@ test('showing the map panel invalidates Leaflet size synchronously before a card
  t.state.mapEl.dispatchEvent(new t.state.mapEl.ownerDocument.defaultView.Event('kidsmap:home-map-visible'));
  assert.equal(t.map.invalidations,before+1,'must not defer hidden-panel geometry repair to a later frame');t.close();
 });
+test('Leaflet first shows the country and does not fit it again after a zoom or refresh', () => {
+ const t = leafletLifecycle();
+ try {
+  assert.deepEqual(t.countryFits, [[[38.39, 44.75], [41.92, 50.85]]]);
+  t.map.fire('zoomstart', {originalEvent: {type: 'wheel'}});
+  t.state.applyPage([point(2)], {append: true});
+  t.state.mapEl.dispatchEvent(new t.state.mapEl.ownerDocument.defaultView.Event('kidsmap:home-map-visible'));
+  assert.equal(t.countryFits.length, 1);
+ } finally {t.close();}
+});
 test('Leaflet card reveal, popup auto-pan and manual camera movement never filter homepage results',()=>{
  const t=leafletLifecycle([point(1),point(2)]);
  try {
@@ -345,21 +492,39 @@ test('guide reduced motion suppresses reveal and hover motion',()=>{
 
 // Native SDK transport is substituted; the production homepage mounting and
 // camera/selection event handlers run unchanged.
-function googleLifecycle(initial=[point(1),point(2)]){
+function googleLifecycle(initial=[point(1),point(2)],size={width:340,height:430}){
  const vm=require('node:vm'),dom=new JSDOM('<div data-home-map-preview><div id="map" inert></div><p class="home-map-preview-status" hidden></p></div><p id="note"></p>');
- const d=dom.window.document,viewports=[],timers=[],markers=[],reveals=[];
+ const d=dom.window.document,viewports=[],timers=[],markers=[],reveals=[],countryFits=[];
  function events(target={}){const handlers={};return Object.assign(target,{addListener(name,fn){(handlers[name]||=[]).push(fn);return{remove(){handlers[name]=handlers[name].filter(item=>item!==fn);}};},fire(name){(handlers[name]||[]).slice().forEach(fn=>fn());}});}
- const map=events({zoom:12,center:{lat:40.4,lng:49.8},getCenter(){return{lat:()=>this.center.lat,lng:()=>this.center.lng};},getZoom(){return this.zoom;},setCenter(center){this.center=center;},setZoom(zoom){this.zoom=zoom;this.fire('zoom_changed');},getBounds:()=>({getSouthWest:()=>({lat:()=>40,lng:()=>49}),getNorthEast:()=>({lat:()=>41,lng:()=>50})})});
+ const map=events({fitBounds(bounds){countryFits.push({...bounds});},zoom:12,center:{lat:40.4,lng:49.8},getCenter(){return{lat:()=>this.center.lat,lng:()=>this.center.lng};},getZoom(){return this.zoom;},setCenter(center){this.center=center;},setZoom(zoom){this.zoom=zoom;this.fire('zoom_changed');},getBounds:()=>({getSouthWest:()=>({lat:()=>40,lng:()=>49}),getNorthEast:()=>({lat:()=>41,lng:()=>50})})});
  const popup=events({close(){this.opened=false;},setOptions(){},setContent(content){this.content=content;},open(){this.opened=true;}});
- const google={maps:{Map:function(){return map;},InfoWindow:function(){return popup;},ControlPosition:{RIGHT_TOP:1},event:{addListenerOnce(_map,_event,fn){reveals.push(fn);}}}};
- const ctx={window:{google,setTimeout:fn=>timers.push(fn),KidsMapGoogleMotion:{create:()=>({cancel(){},select(){}}),chooser:()=>({close(){},show(){}}),reduced:()=>false}},google,document:d,DEFAULT_CENTER:{lat:40.4,lng:49.8},DEFAULT_ZOOM:12,SCRIPT_CONFIG:{},hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildGoogleMarkerIcon:()=>({}),renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),businessCount:points=>points.reduce((n,p)=>n+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){ctx.selected=p.members[0].id;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
+ const google={maps:{Map:function(){return map;},InfoWindow:function(){return popup;},ControlPosition:{RIGHT_TOP:1},event:{trigger(){},addListenerOnce(_map,_event,fn){reveals.push(fn);}}}};
+ const ctx={window:{google,setTimeout:fn=>timers.push(fn),KidsMapGoogleMotion:{create:()=>({cancel(){},select(){}}),chooser:()=>({close(){},show(){}}),reduced:()=>false}},google,document:d,SCRIPT_CONFIG:{},hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildGoogleMarkerIcon:()=>({}),renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),businessCount:points=>points.reduce((n,p)=>n+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){ctx.selected=p.members[0].id;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
  ctx.window.kidsMapCreateGoogleMarker=()=>{const marker=events({setMap(){}});markers.push(marker);return marker;};
  ctx.CustomEvent = dom.window.CustomEvent;
  vm.createContext(ctx);
+ vm.runInContext(camera, ctx);
+ vm.runInContext(phoneStyles, ctx);
  vm.runInContext(source.slice(source.indexOf('  function showLiveMap('), source.indexOf('  // ── Coordinate helpers')), ctx);
- const state={mapEl:d.getElementById('map'),mapNoteEl:d.getElementById('note'),places:initial};ctx.mountGoogleMap(state);timers.splice(0).forEach(fn=>fn());
- return{ctx,state,map,popup,viewports,select(id){ctx.activeMapFocusHandler(id);map.fire('idle');reveals.splice(0).forEach(fn=>fn());},close(){dom.window.close();}};
+ const state={mapEl:d.getElementById('map'),mapNoteEl:d.getElementById('note'),places:initial};Object.defineProperties(state.mapEl,{clientWidth:{get:()=>size.width},clientHeight:{get:()=>size.height}});ctx.mountGoogleMap(state);timers.splice(0).forEach(fn=>fn());
+ return{ctx,state,map,popup,viewports,countryFits,select(id){ctx.activeMapFocusHandler(id);map.fire('idle');reveals.splice(0).forEach(fn=>fn());},close(){dom.window.close();}};
 }
+test('the home Google map waits for its visible frame and fits Azerbaijan once', () => {
+ const size = {width: 0, height: 0};
+ const t = googleLifecycle(undefined, size);
+ try {
+  assert.deepEqual(t.countryFits, []);
+  Object.assign(size, {width: 320, height: 420});
+  const show = () => t.state.mapEl.dispatchEvent(new t.state.mapEl.ownerDocument.defaultView.Event('kidsmap:home-map-visible'));
+  show();
+  assert.deepEqual(t.countryFits, [{south: 38.39, west: 44.75, north: 41.92, east: 50.85}]);
+  t.map.setZoom(13);
+  show();
+  assert.equal(t.countryFits.length, 1);
+  assert.equal(t.map.getZoom(), 13);
+ } finally {t.close();}
+});
+
 test('Google map keeps its preview until visible tiles finish loading',()=>{
  const t=googleLifecycle();
  try{

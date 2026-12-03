@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n catalog_i18n %}
 {% get_current_language as CURRENT_LANGUAGE %}
 <div class="wz-completion" data-owner-completion>
 
@@ -15,18 +15,18 @@
       </div>
       <div class="wz-metric-info">
         <span class="wz-metric-title">
-          {% if CURRENT_LANGUAGE == "az" %}Məcburi minimum{% elif CURRENT_LANGUAGE == "en" %}Required minimum{% else %}Обязательный минимум{% endif %}
+          {% language CURRENT_LANGUAGE|supported_language %}{% translate "Обязательный минимум" context "Legacy place wizard progress" %}{% endlanguage %}
         </span>
         <span class="wz-metric-sub">
           <span data-owner-completion-count="required">0/11</span>
-          {% if CURRENT_LANGUAGE == "az" %}sahə{% elif CURRENT_LANGUAGE == "en" %}fields{% else %}полей{% endif %}
+          {% language CURRENT_LANGUAGE|supported_language %}{% translate "полей" context "Legacy place wizard progress" %}{% endlanguage %}
         </span>
         <div class="wz-metric-bar-wrap" aria-hidden="true">
           <div class="wz-metric-bar wz-metric-bar-required"><span data-owner-completion-bar="required"></span></div>
         </div>
       </div>
       <span class="wz-metric-badge wz-metric-badge-required">
-        {% if CURRENT_LANGUAGE == "az" %}Dərc üçün{% elif CURRENT_LANGUAGE == "en" %}For publish{% else %}Для публикации{% endif %}
+        {% language CURRENT_LANGUAGE|supported_language %}{% translate "Для публикации" context "Legacy place wizard progress" %}{% endlanguage %}
       </span>
     </div>
 
@@ -44,18 +44,18 @@
       </div>
       <div class="wz-metric-info">
         <span class="wz-metric-title">
-          {% if CURRENT_LANGUAGE == "az" %}Ümumi profil{% elif CURRENT_LANGUAGE == "en" %}Full profile{% else %}Полная анкета{% endif %}
+          {% language CURRENT_LANGUAGE|supported_language %}{% translate "Полная анкета" context "Legacy place wizard progress" %}{% endlanguage %}
         </span>
         <span class="wz-metric-sub">
           <span data-owner-completion-count="overall">0/28</span>
-          {% if CURRENT_LANGUAGE == "az" %}sahə{% elif CURRENT_LANGUAGE == "en" %}fields{% else %}полей{% endif %}
+          {% language CURRENT_LANGUAGE|supported_language %}{% translate "полей" context "Legacy place wizard progress" %}{% endlanguage %}
         </span>
         <div class="wz-metric-bar-wrap" aria-hidden="true">
           <div class="wz-metric-bar"><span data-owner-completion-bar="overall"></span></div>
         </div>
       </div>
       <span class="wz-metric-badge wz-metric-badge-soft">
-        {% if CURRENT_LANGUAGE == "az" %}Daha faydalı{% elif CURRENT_LANGUAGE == "en" %}More useful{% else %}Больше доверия{% endif %}
+        {% language CURRENT_LANGUAGE|supported_language %}{% translate "Больше доверия" context "Legacy place wizard progress" %}{% endlanguage %}
       </span>
     </div>
   </div>
@@ -64,11 +64,11 @@
   <div class="wz-next-step" data-owner-next-step-block style="display:none;">
     <span class="wz-next-icon">💡</span>
     <div class="wz-next-body">
-      <span class="wz-next-label">{% if CURRENT_LANGUAGE == "az" %}Növbəti vacib sahə{% elif CURRENT_LANGUAGE == "en" %}Next important field{% else %}Следующее важное поле{% endif %}</span>
+      <span class="wz-next-label">{% language CURRENT_LANGUAGE|supported_language %}{% translate "Следующее важное поле" context "Legacy place wizard progress" %}{% endlanguage %}</span>
       <span class="wz-next-field" data-owner-completion-tip="required"></span>
     </div>
     <button type="button" class="wz-next-btn" data-owner-goto-next>
-      {% if CURRENT_LANGUAGE == "az" %}Keçid et{% elif CURRENT_LANGUAGE == "en" %}Go there{% else %}Перейти{% endif %} →
+      {% language CURRENT_LANGUAGE|supported_language %}{% translate "Перейти" context "Legacy place wizard progress" %}{% endlanguage %} →
     </button>
   </div>
 

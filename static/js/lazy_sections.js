@@ -1,9 +1,51 @@
-// Templates keep both the scripts and their configuration inert until a section is near.
+// Templates keep section assets and their configuration inert until needed.
 (function () {
+  function loadAsset(source, anchor) {
+    return new Promise((resolve, reject) => {
+      const asset = document.createElement(source.localName);
+      for (const {name, value} of source.attributes) asset.setAttribute(name, value);
+      asset.onload = resolve;
+      asset.onerror = () => { asset.remove(); reject(new Error("Section asset unavailable")); };
+      if (anchor) anchor.after(asset);
+      else document.head.appendChild(asset);
+    });
+  }
+
+  const deferredAssets = new WeakMap();
+
+  function loadDeferredAsset(source, anchor) {
+    if (!source) return;
+    if (!deferredAssets.has(source)) {
+      const ready = loadAsset(source, anchor).then(() => true, () => {
+        deferredAssets.delete(source);
+        return false;
+      });
+      deferredAssets.set(source, ready);
+    }
+    return deferredAssets.get(source);
+  }
+
+  function loadDeferredStyle(anchor) {
+    return loadDeferredAsset(anchor?.content.querySelector('link[rel="stylesheet"][href]'), anchor);
+  }
+
+  function loadDeferredScript(anchor) {
+    return loadDeferredAsset(anchor?.content.querySelector("script[src]"));
+  }
+
+  window.KidsMapLoadDeferredStyle = loadDeferredStyle;
+  window.KidsMapLoadDeferredScript = loadDeferredScript;
+
+  const searchAnchor = document.querySelector("template[data-search-suggestion-styles]");
+  if (searchAnchor) window.KidsMapLoadSearchStyles = () => loadDeferredStyle(searchAnchor);
+
   for (const group of document.querySelectorAll("template[data-scripts-near]")) {
     const targets = Array.from(document.querySelectorAll(group.dataset.scriptsNear));
     if (!targets.length) continue;
-    const sources = Array.from(group.content.querySelectorAll("script[src]"));
+    const styleAnchors = group.dataset.sectionStyles
+      ? Array.from(document.querySelectorAll(group.dataset.sectionStyles)) : [];
+    const scriptAnchor = group.dataset.sectionScript ? document.querySelector(group.dataset.sectionScript) : null;
+    const sources = Array.from(group.content.querySelectorAll('link[rel="stylesheet"][href], script[src]'));
     let pending = false;
     let observer;
 
@@ -11,14 +53,16 @@
       if (pending) return;
       pending = true;
       try {
+        if (styleAnchors.length) {
+          const ready = await Promise.all(styleAnchors.map(loadDeferredStyle));
+          if (!ready.every(Boolean)) return;
+        }
+        if (scriptAnchor && !(await loadDeferredScript(scriptAnchor))) return;
         while (sources.length) {
           const source = sources[0];
-          await new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            for (const {name, value} of source.attributes) script.setAttribute(name, value);
-            script.onload = resolve;
-            script.onerror = () => { script.remove(); reject(new Error("Script unavailable")); };
-            document.head.appendChild(script);
+          const optionalStyle = source.matches("link[data-section-optional]");
+          await loadAsset(source, optionalStyle ? group : undefined).catch(error => {
+            if (!optionalStyle) throw error;
           });
           sources.shift();
         }

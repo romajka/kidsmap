@@ -15,3 +15,32 @@ for(const [name,source] of [['catalog',catalog],['organization','function initCu
  let escapedParent=0;d.addEventListener('keydown',e=>{if(e.key==='Escape')escapedParent++});key('ArrowDown');key('Escape');assert.equal(escapedParent,0);assert.equal(d.activeElement,trigger);assert.equal(trigger.getAttribute('aria-expanded'),'false');w.close();
  });
 }
+
+test('catalog keyboard focus waits for the optional menu stylesheet', async t => {
+  const dom = new JSDOM(`
+    <template data-catalog-filter-menu-styles><link rel="stylesheet" href="/menus.css"></template>
+    <div class="km-custom-select">
+      <button class="km-custom-select__trigger">Category</button>
+      <div class="km-custom-select__menu" role="listbox">
+        <div class="km-custom-select__option is-selected" data-value="">All</div>
+      </div>
+    </div>`, {runScripts: 'outside-only'});
+  t.after(() => dom.window.close());
+  const {window} = dom;
+  const {document} = window;
+  let settleStyles;
+  const styles = new Promise(resolve => { settleStyles = resolve; });
+  window.KidsMapLoadDeferredStyle = () => styles;
+  window.eval(catalog);
+
+  const trigger = document.querySelector('button');
+  const option = document.querySelector('[role="listbox"] > div');
+  trigger.focus();
+  trigger.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true, cancelable: true}));
+  assert.equal(document.activeElement, trigger);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+
+  settleStyles(false);
+  await styles;
+  assert.equal(document.activeElement, option);
+});

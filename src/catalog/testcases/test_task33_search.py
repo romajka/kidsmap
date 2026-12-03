@@ -52,6 +52,26 @@ class ExactSearchTests(TestCase):
         self.assertIn(legacy.pk, self.search()[1].values_list('pk',flat=True))
         self.assertEqual(self.client.get(legacy.get_absolute_url()).status_code, 200)
 
+    def test_verified_legacy_age_is_discoverable_in_list_and_map(self):
+        legacy = create_quality_place(
+            name_az='Verified Judo', category='SPRT', age_from=6, age_to=18,
+            last_verified_at=timezone.now(),
+        )
+        category = {'category': 'SPRT'}
+        for age, expected in ((None, [legacy.pk]), (8, [legacy.pk]), (5, [])):
+            with self.subTest(age=age):
+                params = {**category, **({'age_from': age, 'age_to': age} if age else {})}
+                listing = self.client.get(reverse('place_list'), params)
+                self.assertEqual(listing.status_code, 200)
+                self.assertEqual([place.pk for place in listing.context['places']], expected)
+                response = self.client.get(reverse('public_map'), params)
+                self.assertEqual(response.status_code, 200)
+                markers = [member for point in response.json()['points'] for member in point['members']]
+                self.assertEqual([member['id'] for member in markers], expected)
+                if expected:
+                    self.assertIn('6–18', listing.context['places'][0]._card_presentation['age_label'])
+                    self.assertIn('6–18', markers[0]['age'])
+
     def test_double_reader_and_multiple_matching_groups_one_place(self):
         self.offer(self.place,'Second English',self.edu_category.pk,4,6)
         self.assertEqual(list(self.search(category='EDU',age='5')[1].values_list('pk',flat=True)), [self.place.pk])

@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_changelist.css' %}?v=20261026_specialist_r7">
-  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_moderation_changelist.css' %}?v=124">
-  <script src="{% static 'admin/js/kidsmap_place_changelist.js' %}?v=20261106_moderation_i18n" defer></script>
-  {% if km_decision_dialog %}<script src="{% static 'admin/js/kidsmap_moderation_decision.js' %}?v=1" defer></script>{% endif %}
+  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_changelist.css' %}">
+  <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_moderation_changelist.css' %}">
+  <script src="{% static 'admin/js/kidsmap_place_changelist.js' %}" defer></script>
+  {% if km_decision_dialog %}<script src="{% static 'admin/js/kidsmap_moderation_decision.js' %}" defer></script>{% endif %}
 {% endblock %}
 
 {% block bodyclass %}{{ block.super }} km-custom-changelist km-moderation-changelist{% endblock %}

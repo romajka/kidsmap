@@ -162,16 +162,16 @@ class ModerationPlaceAdmin(PendingModerationAdminMixin, PlaceAdmin):
         self._decide_selected(request, queryset, REJECTED)
 
     def _decide_selected(self, request, queryset, decision):
-        from catalog.services.permanent_place_rules import copy as t
+        from catalog.services.permanent_place_rules import editor_pgettext as pgettext
         from catalog.services.place_moderation_decision import NEEDS_CHANGES, clean_reason, decide
         reason = request.POST.get("moderation_comment", "")
         try:
             clean_reason(reason)
         except ValidationError:
-            self.message_user(request, t(
+            self.message_user(request, pgettext(
+                "Moderation request admin",
                 "Укажите причину — без неё автор не поймёт, что исправить. Решение не сохранено.",
-                "Səbəbi yazın — onsuz müəllif nəyi düzəltməli olduğunu bilməyəcək. Qərar saxlanmadı.",
-                "Add a reason — without it the author won't know what to fix. Nothing was saved."),
+            ),
                 level=messages.ERROR)
             return
         done, problems = 0, []
@@ -179,27 +179,29 @@ class ModerationPlaceAdmin(PendingModerationAdminMixin, PlaceAdmin):
             try:
                 decide(actor=request.user, place_id=place_id, decision=decision, reason=reason)
             except PermissionDenied:
-                problems.append(f"#{place_id}: " + t("нет прав", "icazə yoxdur", "no permission"))
+                problems.append(f"#{place_id}: " + pgettext("Moderation request admin", "нет прав"))
             except ValidationError as exc:
                 problems.append(f"#{place_id}: " + "; ".join(exc.messages))
             else:
                 done += 1
         if done:
-            text = (t("На доработку отправлено: %(n)s. Автор увидит причину в кабинете и получит письмо.",
-                      "Düzəlişə göndərildi: %(n)s. Müəllif səbəbi kabinetdə görəcək və məktub alacaq.",
-                      "Sent back for changes: %(n)s. The author will see the reason in their account and by email.")
+            text = (pgettext(
+                "Moderation request admin",
+                "На доработку отправлено: %(n)s. Автор увидит причину в кабинете и получит письмо.",
+            )
                     if decision == NEEDS_CHANGES else
-                    t("Отклонено: %(n)s. Автор увидит причину в кабинете и получит письмо.",
-                      "Rədd edildi: %(n)s. Müəllif səbəbi kabinetdə görəcək və məktub alacaq.",
-                      "Declined: %(n)s. The author will see the reason in their account and by email."))
+                    pgettext(
+                        "Moderation request admin",
+                        "Отклонено: %(n)s. Автор увидит причину в кабинете и получит письмо.",
+                    ))
             self.message_user(request, text % {"n": done}, level=messages.SUCCESS)
         if problems:
-            self.message_user(request, t("Не удалось: ", "Alınmadı: ", "Not done: ") + " · ".join(problems[:10]),
+            self.message_user(request, pgettext("Moderation request admin", "Не удалось: ") + " · ".join(problems[:10]),
                               level=messages.WARNING)
 
     @admin.display(description=_("Состояние"))
     def col_state(self, obj):
-        from catalog.services.permanent_place_rules import copy as t
+        from catalog.services.permanent_place_rules import editor_pgettext as pgettext
         state = super().col_state(obj)
         if not getattr(obj, "km_list_publish_allowed", False) or obj.is_deleted:
             return state
@@ -214,8 +216,8 @@ class ModerationPlaceAdmin(PendingModerationAdminMixin, PlaceAdmin):
             'data-place-id="{}" data-place-name="{}" data-edits="{}">{}</button>'
             '</div>',
             state,
-            obj.pk, name, edits, t("На доработку", "Düzəlişə", "Request changes"),
-            obj.pk, name, edits, t("Отклонить", "Rədd et", "Decline"),
+            obj.pk, name, edits, pgettext("Moderation request admin", "На доработку"),
+            obj.pk, name, edits, pgettext("Moderation request admin", "Отклонить"),
         )
 
     def changelist_view(self, request, extra_context=None):
@@ -230,81 +232,97 @@ class ModerationPlaceAdmin(PendingModerationAdminMixin, PlaceAdmin):
 
 def _decision_dialog_copy():
     """All dialog text in the admin's language, plus ready-made reasons."""
-    from catalog.services.permanent_place_rules import copy as t
+    from catalog.services.permanent_place_rules import editor_pgettext as pgettext
     presets = {
         "return_for_revision": [
-            (t("Фото", "Foto", "Photos"),
-             t("Добавьте качественные фото места: вход, помещения, занятия. Без чужих логотипов и водяных знаков.",
-               "Məkanın keyfiyyətli fotolarını əlavə edin: giriş, otaqlar, məşğələlər. Başqa loqo və su nişanı olmadan.",
-               "Add good photos of the place: entrance, rooms, classes. No third-party logos or watermarks.")),
-            (t("Адрес и карта", "Ünvan və xəritə", "Address and map"),
-             t("Проверьте адрес и точку на карте: сейчас они не совпадают или указаны неточно.",
-               "Ünvanı və xəritədəki nöqtəni yoxlayın: hazırda uyğun gəlmir və ya dəqiq deyil.",
-               "Check the address and the map pin: they don't match or aren't precise.")),
-            (t("Описание", "Təsvir", "Description"),
-             t("Расширьте описание: чем занимаются дети, для какого возраста, как проходят занятия.",
-               "Təsviri genişləndirin: uşaqlar nə ilə məşğul olur, hansı yaş üçündür, dərslər necə keçir.",
-               "Expand the description: what children do, for which ages, how classes run.")),
-            (t("Контакты и расписание", "Əlaqə və cədvəl", "Contacts and schedule"),
-             t("Укажите рабочий телефон и актуальное расписание занятий.",
-               "İşlək telefon nömrəsini və aktual dərs cədvəlini göstərin.",
-               "Add a working phone number and the current class schedule.")),
-            (t("Цены", "Qiymətlər", "Prices"),
-             t("Уточните цены: стоимость разового занятия или абонемента.",
-               "Qiymətləri dəqiqləşdirin: birdəfəlik dərsin və ya abonementin dəyəri.",
-               "Clarify prices: the cost of a single class or a membership.")),
+            (pgettext("Moderation request admin", "Фото"),
+             pgettext(
+                 "Moderation request admin",
+                 "Добавьте качественные фото места: вход, помещения, занятия. Без чужих логотипов и водяных "
+                 "знаков.",
+             )),
+            (pgettext("Moderation request admin", "Адрес и карта"),
+             pgettext(
+                 "Moderation request admin",
+                 "Проверьте адрес и точку на карте: сейчас они не совпадают или указаны неточно.",
+             )),
+            (pgettext("Moderation request admin", "Описание"),
+             pgettext(
+                 "Moderation request admin",
+                 "Расширьте описание: чем занимаются дети, для какого возраста, как проходят занятия.",
+             )),
+            (pgettext("Moderation request admin", "Контакты и расписание"),
+             pgettext(
+                 "Moderation request admin",
+                 "Укажите рабочий телефон и актуальное расписание занятий.",
+             )),
+            (pgettext("Moderation request admin", "Цены"),
+             pgettext(
+                 "Moderation request admin",
+                 "Уточните цены: стоимость разового занятия или абонемента.",
+             )),
         ],
         "mark_rejected": [
-            (t("Дубликат", "Dublikat", "Duplicate"),
-             t("Это место уже есть в каталоге. Чтобы управлять им, подайте заявку на владение существующей карточкой.",
-               "Bu məkan artıq kataloqdadır. Onu idarə etmək üçün mövcud kart üzrə sahiblik müraciəti göndərin.",
-               "This place is already in the catalog. To manage it, request ownership of the existing listing.")),
-            (t("Не для детей", "Uşaqlar üçün deyil", "Not for children"),
-             t("Место не относится к занятиям для детей, поэтому не может быть опубликовано в KidsMap.",
-               "Məkan uşaq məşğələləri ilə bağlı deyil, ona görə KidsMap-də dərc oluna bilməz.",
-               "The place isn't about children's activities, so it can't be published on KidsMap.")),
-            (t("Не работает", "Fəaliyyət göstərmir", "Closed"),
-             t("Место закрыто или не удалось подтвердить, что оно работает.",
-               "Məkan bağlanıb və ya onun fəaliyyət göstərdiyini təsdiqləmək mümkün olmadı.",
-               "The place is closed or we couldn't confirm that it operates.")),
+            (pgettext("Moderation request admin", "Дубликат"),
+             pgettext(
+                 "Moderation request admin",
+                 "Это место уже есть в каталоге. Чтобы управлять им, подайте заявку на владение существующей "
+                 "карточкой.",
+             )),
+            (pgettext("Moderation request admin", "Не для детей"),
+             pgettext(
+                 "Moderation request admin",
+                 "Место не относится к занятиям для детей, поэтому не может быть опубликовано в KidsMap.",
+             )),
+            (pgettext("Moderation request admin", "Не работает"),
+             pgettext(
+                 "Moderation request admin",
+                 "Место закрыто или не удалось подтвердить, что оно работает.",
+             )),
         ],
     }
     modes = {
         "return_for_revision": {
-            "title": t("Вернуть на доработку", "Düzəlişə qaytar", "Request changes"),
-            "hint": t("Автор сможет исправить карточку и отправить её снова. Причину он увидит в кабинете и в письме.",
-                      "Müəllif kartı düzəldib yenidən göndərə biləcək. Səbəbi kabinetdə və məktubda görəcək.",
-                      "The author can fix the listing and resubmit it. They'll see the reason in their account and by email."),
-            "submit": t("Вернуть на доработку", "Düzəlişə qaytar", "Request changes"),
+            "title": pgettext("Moderation request admin", "Вернуть на доработку"),
+            "hint": pgettext(
+                "Moderation request admin",
+                "Автор сможет исправить карточку и отправить её снова. Причину он увидит в кабинете и в письме.",
+            ),
+            "submit": pgettext("Moderation request admin", "Вернуть на доработку"),
         },
         "mark_rejected": {
-            "title": t("Отклонить", "Rədd et", "Decline"),
-            "hint": t("Окончательное решение: карточка не будет опубликована. Причину автор увидит в кабинете и в письме.",
-                      "Son qərar: kart dərc olunmayacaq. Səbəbi müəllif kabinetdə və məktubda görəcək.",
-                      "Final decision: the listing won't be published. The author will see the reason in their account and by email."),
-            "submit": t("Отклонить", "Rədd et", "Decline"),
+            "title": pgettext("Moderation request admin", "Отклонить"),
+            "hint": pgettext(
+                "Moderation request admin",
+                "Окончательное решение: карточка не будет опубликована. Причину автор увидит в кабинете и в "
+                "письме.",
+            ),
+            "submit": pgettext("Moderation request admin", "Отклонить"),
         },
     }
-    selected = t("Выбрано мест", "Seçilmiş məkan", "Places selected")
+    selected = pgettext("Moderation request admin", "Выбрано мест")
     return {
         "client": {
             "modes": {key: {name: str(value) for name, value in mode.items()} for key, mode in modes.items()},
             "selected": str(selected),
             "presets": {mode: [{"label": str(a), "text": str(b)} for a, b in items] for mode, items in presets.items()},
         },
-        "edits_note": t("Это правки к опубликованной карточке — версия на сайте останется без изменений.",
-                        "Bu, dərc olunmuş karta düzəlişlərdir — saytdakı versiya dəyişməyəcək.",
-                        "These are edits to a published listing — the version on the site stays unchanged."),
-        "reason_label": t("Причина для автора", "Müəllif üçün səbəb", "Reason for the author"),
-        "placeholder": t("Например: добавьте фото помещения и уточните расписание.",
-                         "Məsələn: otağın fotosunu əlavə edin və cədvəli dəqiqləşdirin.",
-                         "For example: add a photo of the room and update the schedule."),
-        "presets_label": t("Быстрые причины", "Hazır səbəblər", "Quick reasons"),
-        "cancel": t("Отмена", "Ləğv et", "Cancel"),
-        "close": t("Закрыть", "Bağla", "Close"),
-        "required": t("Напишите причину — без неё автор не поймёт, что исправить.",
-                      "Səbəbi yazın — onsuz müəllif nəyi düzəltməli olduğunu bilməyəcək.",
-                      "Write a reason — without it the author won't know what to fix."),
+        "edits_note": pgettext(
+            "Moderation request admin",
+            "Это правки к опубликованной карточке — версия на сайте останется без изменений.",
+        ),
+        "reason_label": pgettext("Moderation request admin", "Причина для автора"),
+        "placeholder": pgettext(
+            "Moderation request admin",
+            "Например: добавьте фото помещения и уточните расписание.",
+        ),
+        "presets_label": pgettext("Moderation request admin", "Быстрые причины"),
+        "cancel": pgettext("Moderation request admin", "Отмена"),
+        "close": pgettext("Moderation request admin", "Закрыть"),
+        "required": pgettext(
+            "Moderation request admin",
+            "Напишите причину — без неё автор не поймёт, что исправить.",
+        ),
     }
 
 

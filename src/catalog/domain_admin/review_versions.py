@@ -9,7 +9,7 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html, format_html_join
 from django.utils import timezone
-from django.utils.translation import get_language, gettext_lazy as _
+from django.utils.translation import get_language, gettext_lazy as _, override, pgettext
 from catalog.models import ActivityReview, EventReview, PlaceReviewResponse, SpecialistReviewResponse, ActivityReviewResponse, EventReviewResponse
 from catalog.services.review_versions import type_for_head, moderate_candidate, set_review_visibility, ReviewConflict
 
@@ -227,14 +227,16 @@ class OfficialReviewResponseAdmin(ReviewResponseAdmin):
     def visibility_link(self, obj):
         if obj.kind not in {'reply', 'hidden'}:
             return '—'
-        if obj.hidden_at:
-            action = 'restore'
-            labels = {'ru': 'Восстановить ответ', 'az': 'Cavabı bərpa et', 'en': 'Restore reply'}
-        else:
-            action = 'hide'
-            labels = {'ru': 'Скрыть ответ', 'az': 'Cavabı gizlət', 'en': 'Hide reply'}
+        language = get_language()
+        with override(language if language in ('az', 'ru', 'en') else 'az'):
+            if obj.hidden_at:
+                action = 'restore'
+                label = pgettext("Review reply visibility action", "Восстановить ответ")
+            else:
+                action = 'hide'
+                label = pgettext("Review reply visibility action", "Скрыть ответ")
         url = reverse(f'admin:catalog_{self.opts.model_name}_{action}', args=[obj.pk])
-        return format_html('<a href="{}">{}</a>', url, labels.get(get_language(), labels['az']))
+        return format_html('<a href="{}">{}</a>', url, label)
 
     def change_view(self, request, object_id, form_url='', extra_context=None):
         obj = self.get_object(request, object_id)
