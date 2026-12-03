@@ -1,0 +1,42 @@
+/* Numeric rating displayed as a row of stars. */
+
+.rating-stars {
+  --rating: 0;
+  --stars-size: 16px;
+  --stars-fill: #ffbf3a;
+  --stars-empty: #d7e2da;
+  --percent: calc((var(--rating) / 5) * 100%);
+  position: relative;
+  display: inline-block;
+  font-size: var(--stars-size);
+  line-height: 1;
+  letter-spacing: 2px;
+}
+
+.rating-stars::before {
+  content: "★★★★★";
+  color: var(--stars-empty);
+}
+
+.rating-stars::after {
+  content: "★★★★★";
+  color: var(--stars-fill);
+  position: absolute;
+  inset: 0;
+  width: var(--percent);
+  overflow: hidden;
+}
+
+.rating-stars.small {
+  --stars-size: 14px;
+}
+
+.rating-stars.large {
+  --stars-size: 22px;
+}
+
+.rating-stars {
+  /* Rating stars are gold everywhere; red read as an error state. */
+  --stars-fill: #ffbf3a;
+  --stars-empty: rgba(168, 213, 155, 0.45);
+}

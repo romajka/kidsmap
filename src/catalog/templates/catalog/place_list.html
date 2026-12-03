@@ -38,7 +38,15 @@
   <script type="application/ld+json">{{ catalog_item_list_schema_json|safe }}</script>
 {% endblock %}
 
-{% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" />{% if is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_newest_site.css' %}" />{% else %}{% include "includes/location_tree_options_styles.html" %}{% endif %}{% endblock %}
+{% block site_styles %}
+  <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+  {% if is_new_page %}<link rel="stylesheet" href="{% static 'css/components/review_stars.css' %}" /><link rel="stylesheet" href="{% static 'css/pages/catalog_newest_site.css' %}" />{% else %}{% include "includes/location_tree_options_styles.html" %}{% endif %}
+  {% if is_new_page and timeline_places or showing_events and events %}
+    <link rel="stylesheet" href="{% static 'css/components/temporary_event_badge.css' %}">
+  {% elif not is_new_page %}
+    <template data-catalog-card-styles="event"><link rel="stylesheet" href="{% static 'css/components/temporary_event_badge.css' %}"></template>
+  {% endif %}
+{% endblock %}
 
 {% block extra_head %}
   {% if messages or not places and not events and not site_settings.empty_results_image %}

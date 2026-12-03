@@ -1,3 +1,21 @@
+/* Base layout for event photos and galleries */
+
+.event-detail-media img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-xl, 24px);
+  border: 1px solid rgba(0, 153, 92, 0.18);
+}
+
+.event-detail-gallery {
+  margin: 28px 0;
+}
+
+.event-detail-gallery h2 {
+  margin: 0 0 14px;
+}
+
 /* A single event reads as a poster with a detachable admission ticket. */
 .event-detail-page {
   --poster-ink: var(--brand-spruce);

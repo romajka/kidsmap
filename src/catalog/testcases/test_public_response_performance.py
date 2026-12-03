@@ -25,6 +25,8 @@ SHARED_FILTER_STYLES = "/static/css/components/km_controls.css"
 NATIVE_FIELD_STYLES = "/static/css/components/km_native_fields.css"
 RANGE_FILTER_STYLES = "/static/css/components/km_controls_ranges_bundle.css"
 CATALOG_FILTER_STYLES = "/static/css/components/km_controls_catalog_bundle.css"
+FILLED_CATALOG_STYLES = "/static/css/pages/catalog_filled.css"
+EVENT_BADGE_STYLES = "/static/css/components/temporary_event_badge.css"
 
 
 class PublicResponsePerformanceTests(TestCase):
@@ -138,7 +140,7 @@ class PublicResponsePerformanceTests(TestCase):
             b'</template>'
         )
         self.assertContains(catalog, map_styles.decode(), count=1)
-        self.assertLess(catalog.content.index(b"css/pages/catalog_places.css"), catalog.content.index(map_styles))
+        self.assertLess(catalog.content.index(FILLED_CATALOG_STYLES.encode()), catalog.content.index(map_styles))
         self.assertLess(catalog.content.index(map_styles), catalog.content.index(b"css/components/phone_reveal_compact.css"))
         response = self.client.get("/api/catalog/map/", {"lang": "ru", "compact": "1"})
         point = next(item for item in response.json()["points"] if item["id"] == self.place.pk)
@@ -184,16 +186,17 @@ class PublicResponsePerformanceTests(TestCase):
                 else:
                     self.assertNotContains(response, "data-catalog-map-chooser-styles")
 
-    def test_catalog_map_styles_load_with_the_map(self):
+    def test_catalog_map_styles_follow_the_panel_and_the_selected_card(self):
         initial_css = "\n".join(
             Path(finders.find(source)).read_text(encoding="utf-8")
             for source in (
-                "css/site.css", "css/pages/catalog_places.css", "css/pages/catalog_list_presentation.css",
+                "css/site.css", FILLED_CATALOG_STYLES.removeprefix("/static/"),
             )
         )
         bundle = finders.find("css/pages/catalog_map.css")
         self.assertIsNotNone(bundle)
         map_css = Path(bundle).read_text(encoding="utf-8")
+        cards_css = Path(finders.find("css/pages/catalog_map_cards.css")).read_text(encoding="utf-8")
         panel_css = Path(finders.find("css/pages/catalog_map_panel.css")).read_text(encoding="utf-8")
         for selector in (
             ".catalog-map-card-shell", ".catalog-map-members", ".catalog-map-venue",
@@ -202,7 +205,8 @@ class PublicResponsePerformanceTests(TestCase):
             with self.subTest(selector=selector):
                 self.assertNotIn(f"{selector} {{", initial_css)
                 self.assertNotIn(f"{selector} {{", panel_css)
-                self.assertIn(f"{selector} {{", map_css)
+                self.assertNotIn(f"{selector} {{", map_css)
+                self.assertIn(f"{selector} {{", cards_css)
         for selector in (
             ".catalog-map-panel", ".catalog-map-head", ".catalog-map-loading",
             ".catalog-map-fullscreen", ".catalog-map-feedback", ".catalog-results-map",
@@ -222,7 +226,7 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertContains(response, stylesheet, count=2)
         self.assertNotContains(self.client.get(reverse("place_new")), stylesheet)
 
-        bundle = Path(finders.find("css/pages/catalog_list_presentation.css")).read_text(encoding="utf-8")
+        bundle = Path(finders.find(FILLED_CATALOG_STYLES.removeprefix("/static/"))).read_text(encoding="utf-8")
         self.assertNotIn("@keyframes kmc-sheet-in", bundle)
         sheet = Path(finders.find(stylesheet.removeprefix("/static/"))).read_text(encoding="utf-8")
         self.assertIn("@keyframes kmc-sheet-in", sheet)
@@ -242,16 +246,24 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertIn("@keyframes kmc-pop-in", menus)
         self.assertIn("@keyframes kmc-pop-in", eager)
 
-    def test_catalog_phone_group_styles_are_loaded_with_the_map(self):
-        catalog = self.client.get(reverse("place_list"))
+    def test_catalog_phone_group_styles_are_deferred_for_map_contacts(self):
+        with self.settings(GOOGLE_MAPS_API_KEY="catalog-test-key"):
+            catalog = self.client.get(reverse("place_list"))
         compact_asset = "css/components/phone_reveal_compact.css"
+        group_asset = "css/components/phone_reveal_group.css"
         self.assertContains(catalog, f'/static/{compact_asset}', count=1)
         self.assertNotContains(catalog, "/static/css/components/phone_reveal.css")
+        self.assertContains(
+            catalog, f'<template data-catalog-map-phone-styles><link rel="stylesheet" href="/static/{group_asset}">',
+        )
+        self.assertContains(catalog, f'/static/{group_asset}', count=1)
         compact = Path(finders.find(compact_asset)).read_text(encoding="utf-8")
         map_styles = Path(finders.find("css/pages/catalog_map.css")).read_text(encoding="utf-8")
+        group = Path(finders.find(group_asset)).read_text(encoding="utf-8")
         self.assertIn(".km-phone-whatsapp-revealed", compact)
         self.assertNotIn(".km-phone-copy-btn", compact)
-        self.assertIn(".km-phone-copy-btn", map_styles)
+        self.assertNotIn(".km-phone-copy-btn", map_styles)
+        self.assertIn(".km-phone-copy-btn", group)
 
     def test_location_tree_options_styles_follow_the_widget(self):
         stylesheet = "/static/css/components/location_tree_options.css"
@@ -654,7 +666,17 @@ class PublicResponsePerformanceTests(TestCase):
                 for stylesheet in card_styles:
                     self.assertContains(response, stylesheet, count=1)
                 html = response.content.decode(response.charset)
-                self.assertNotContains(response, "data-catalog-card-styles")
+                self.assertNotContains(response, "data-catalog-card-styles>")
+                self.assertNotContains(response, 'data-catalog-card-styles="place"')
+                if url == reverse("place_list"):
+                    event_anchor = (
+                        '<template data-catalog-card-styles="event">'
+                        f'<link rel="stylesheet" href="{EVENT_BADGE_STYLES}"'
+                    )
+                    self.assertContains(response, event_anchor, count=1)
+                    self.assertContains(response, EVENT_BADGE_STYLES, count=1)
+                else:
+                    self.assertNotContains(response, "data-catalog-card-styles")
                 self.assertNotContains(response, "/static/css/components/km_card_fx.css")
                 self.assertLess(html.index(card_styles[0]), html.index("/static/css/public_motion.css"))
                 self.assertLess(html.index(styles), html.index(card_styles[1]))
@@ -673,6 +695,8 @@ class PublicResponsePerformanceTests(TestCase):
         events = self.client.get(reverse("place_list"), {"event_type": "temporary"})
         self.assertContains(events, 'class="card event-card"')
         self.assertNotContains(events, 'class="card place-card')
+        self.assertContains(events, f'<link rel="stylesheet" href="{EVENT_BADGE_STYLES}">', count=1)
+        self.assertNotContains(events, 'data-catalog-card-styles="event"')
         for stylesheet in (*card_styles, "/static/css/pages/catalog_list_presentation_cards.css"):
             self.assertContains(events, stylesheet, count=1)
             self.assertContains(events, f'<template data-catalog-card-styles="place"><link rel="stylesheet" href="{stylesheet}"')
@@ -712,6 +736,8 @@ class PublicResponsePerformanceTests(TestCase):
         empty = self.client.get(reverse("place_list"), {"q": "empty-catalog-style-fixture"})
         self.assertContains(filled, 'class="card place-card')
         self.assertNotContains(empty, 'class="card place-card')
+        self.assertContains(filled, f'<link rel="stylesheet" href="{FILLED_CATALOG_STYLES}"', count=1)
+        self.assertNotContains(empty, FILLED_CATALOG_STYLES)
         for name, marker in (
             ("catalog_places", ".card h3 a"),
             ("catalog_list_presentation", ".catalog-card-info"),
@@ -720,7 +746,7 @@ class PublicResponsePerformanceTests(TestCase):
                 full = f"/static/css/pages/{name}.css"
                 base = f"/static/css/pages/{name}_base.css"
                 cards = f"/static/css/pages/{name}_cards.css"
-                self.assertContains(filled, f'<link rel="stylesheet" href="{full}"')
+                self.assertNotContains(filled, full)
                 self.assertNotContains(filled, base)
                 self.assertNotContains(filled, cards)
                 self.assertNotContains(empty, full)
@@ -728,7 +754,7 @@ class PublicResponsePerformanceTests(TestCase):
                 anchor = f'<template data-catalog-card-styles><link rel="stylesheet" href="{cards}"'
                 self.assertContains(empty, anchor)
                 self.assertLess(empty.content.index(base.encode()), empty.content.index(anchor.encode()))
-                for asset, should_include in ((full, True), (base, False), (cards, True)):
+                for asset, should_include in ((FILLED_CATALOG_STYLES, True), (base, False), (cards, True)):
                     css = Path(finders.find(asset.removeprefix("/static/"))).read_text(encoding="utf-8")
                     self.assertEqual(marker in css, should_include, asset)
 
@@ -757,7 +783,7 @@ class PublicResponsePerformanceTests(TestCase):
         base = "/static/css/pages/catalog_newest_base.css"
         normal = self.client.get(reverse("place_list"))
         newest = self.client.get(reverse("place_new"))
-        self.assertContains(normal, "/static/css/pages/catalog_places.css", count=1)
+        self.assertContains(normal, FILLED_CATALOG_STYLES, count=1)
         self.assertNotContains(normal, full)
         self.assertNotContains(normal, newest_site_asset)
         newest_site_link = f'<link rel="stylesheet" href="/static/{newest_site_asset}"'
@@ -771,6 +797,7 @@ class PublicResponsePerformanceTests(TestCase):
             self.assertNotIn(".page-place_new .catalog-hero-image", regular_styles)
         self.assertContains(newest, "new-timeline-grid")
         self.assertContains(newest, f'<link rel="stylesheet" href="{full}"', count=1)
+        self.assertNotContains(newest, FILLED_CATALOG_STYLES)
         self.assertNotContains(newest, "/static/css/pages/catalog_places.css")
         self.assertNotContains(newest, base)
         self.assertContains(newest, '<label id="district-select-label" for="newest-district-select">')
@@ -807,12 +834,11 @@ class PublicResponsePerformanceTests(TestCase):
                             response, f'<noscript><link rel="stylesheet" href="{stylesheet}"></noscript>',
                         )
                         self.assertContains(response, f'data-section-styles="#{anchor}"')
-                        catalog_asset = "catalog_places.css" if route == "place_list" else "catalog_newest.css"
-                        self.assertLess(html.index(f"/static/css/pages/{catalog_asset}"), html.index(stylesheet))
-                        if route == "place_list":
-                            self.assertLess(
-                                html.index(stylesheet), html.index("/static/css/pages/catalog_list_presentation.css"),
-                            )
+                        catalog_asset = (
+                            FILLED_CATALOG_STYLES if route == "place_list" else "/static/css/pages/catalog_newest.css"
+                        )
+                        self.assertLess(html.index(catalog_asset), html.index(stylesheet))
+                        self.assertLess(html.index(stylesheet), html.index("/static/css/public_motion.css"))
 
     def test_catalog_expansion_banner_follows_the_page_language(self):
         titles = (

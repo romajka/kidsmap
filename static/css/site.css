@@ -816,77 +816,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   box-shadow: 0 8px 18px rgba(13, 73, 36, 0.06);
 }
 
-.card-trust-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 4px;
-}
-
-.card-trust-badges:empty {
-  display: none;
-}
-
-/* Icon-only trust pill */
-.card-trust-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 1.5px solid #c5e0ce;
-  background: #f0faf4;
-  color: #1d7a45;
-  flex-shrink: 0;
-  transition: background 0.18s, border-color 0.18s, transform 0.18s;
-  cursor: default;
-}
-
-.card-trust-icon:hover {
-  background: #ddf2e5;
-  border-color: #8ecfaa;
-  transform: scale(1.12);
-}
-
-.card-trust-icon::before {
-  content: "";
-  width: 13px;
-  height: 13px;
-  background: currentColor;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-}
-
-/* Verified — green shield with check */
-
-/* Photo */
-.card-trust-icon--photo::before {
-  -webkit-mask-image: var(--icon-camera);
-  mask-image: var(--icon-camera);
-}
-
-/* WhatsApp / phone */
-.card-trust-icon--whatsapp::before {
-  -webkit-mask-image: var(--icon-whatsapp);
-  mask-image: var(--icon-whatsapp);
-}
-
-/* On map */
-.card-trust-icon--map::before {
-  -webkit-mask-image: var(--icon-badge-district);
-  mask-image: var(--icon-badge-district);
-}
-
-.card-no-reviews {
-  color: #6d7f89;
-  font-size: 13px;
-}
-
 .chip-link {
   text-decoration: none;
   font-weight: 700;
@@ -1358,14 +1287,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   margin-top: 8px;
 }
 
-.event-badge-row {
-  margin-top: 6px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
 .event-badge {
   display: inline-flex;
   align-items: center;
@@ -1383,66 +1304,8 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   font-weight: 600;
 }
 
-.rating-row {
-  margin-top: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  border-radius: var(--radius-pill, 999px);
-  border: 1px solid #d2e7d8;
-}
-
-.rating-stars {
-  --rating: 0;
-  --stars-size: 16px;
-  --stars-fill: #ffbf3a;
-  --stars-empty: #d7e2da;
-  --percent: calc((var(--rating) / 5) * 100%);
-  position: relative;
-  display: inline-block;
-  font-size: var(--stars-size);
-  line-height: 1;
-  letter-spacing: 2px;
-}
-
-.rating-stars::before {
-  content: "★★★★★";
-  color: var(--stars-empty);
-}
-
-.rating-stars::after {
-  content: "★★★★★";
-  color: var(--stars-fill);
-  position: absolute;
-  inset: 0;
-  width: var(--percent);
-  overflow: hidden;
-}
-
-.rating-stars.small {
-  --stars-size: 14px;
-}
-
-.rating-stars.large {
-  --stars-size: 22px;
-}
-
-.rating-text {
-  font-size: 14px;
-  font-weight: 700;
-}
-
 .details-btn {
   margin-top: 10px;
-}
-
-.card-cta-row {
-  margin-top: 10px;
-  margin-bottom: 14px;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 
 .cta-btn {
@@ -1945,21 +1808,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   border-color: rgba(19, 111, 56, 0.2);
 }
 
-.rating-row {
-  background: rgba(168, 213, 155, 0.1);
-  border-color: rgba(19, 111, 56, 0.22);
-}
-
-.rating-stars {
-  /* Rating stars are gold everywhere; red read as an error state. */
-  --stars-fill: #ffbf3a;
-  --stars-empty: rgba(168, 213, 155, 0.45);
-}
-
-.rating-text {
-  color: var(--brand-spruce);
-}
-
 .like-btn,
 :is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .like-btn {
   background: rgba(252, 252, 252, 0.94);
@@ -2190,10 +2038,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
     font-size: 16px;
   }
 
-  .card-cta-row {
-    gap: 8px;
-  }
-
   .cta-btn {
     flex: 1 1 100%;
     min-width: 0;
@@ -2272,164 +2116,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   background: var(--tone-danger-bg);
   color: var(--tone-danger-solid);
   border-color: var(--tone-danger-border);
-}
-
-.temporary-event-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  max-width: 100%;
-  padding: 8px 10px;
-  border: 1px solid rgba(19, 111, 56, 0.18);
-  border-radius: var(--radius-lg, 16px);
-  background: linear-gradient(180deg, rgba(226, 247, 235, 0.96), rgba(245, 252, 248, 0.96));
-  color: var(--brand-spruce);
-  box-shadow: 0 8px 18px rgba(13, 73, 36, 0.08);
-}
-
-.temporary-event-badge__icon {
-  display: inline-grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-pill, 999px);
-  background: #dff7ea;
-  color: var(--brand-turf);
-}
-
-.temporary-event-badge__icon::before {
-  content: "";
-  display: block;
-  width: 14px;
-  height: 14px;
-  background: currentColor;
-  -webkit-mask: var(--icon-hourglass) center / contain no-repeat;
-  mask: var(--icon-hourglass) center / contain no-repeat;
-  transition: transform 0.3s ease;
-}
-
-.temporary-event-badge__icon svg {
-  display: none !important;
-}
-
-/* State-specific icon visibility */
-.temporary-event-badge[data-temporary-state="upcoming"] .temporary-event-badge__icon::before {
-  -webkit-mask-image: var(--icon-hourglass);
-  mask-image: var(--icon-hourglass);
-  animation: hourglassFlip 3.5s infinite cubic-bezier(0.77, 0, 0.175, 1);
-}
-
-.temporary-event-badge[data-temporary-state="running"] .temporary-event-badge__icon::before,
-.temporary-event-badge[data-temporary-state="ended"] .temporary-event-badge__icon::before {
-  -webkit-mask-image: var(--icon-hourglass);
-  mask-image: var(--icon-hourglass);
-  animation: none;
-}
-
-/* Hourglass flipping animation */
-@keyframes hourglassFlip {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  30% {
-    transform: rotate(0deg);
-  }
-
-  45% {
-    transform: rotate(180deg);
-  }
-
-  80% {
-    transform: rotate(180deg);
-  }
-
-  95% {
-    transform: rotate(360deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-
-.temporary-event-badge__content {
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-}
-
-.temporary-event-badge__title,
-.temporary-event-badge__timer {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.temporary-event-badge__title {
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: 0.01em;
-}
-
-.temporary-event-badge__timer {
-  color: #527066;
-  font-size: 0.8rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-}
-
-.temporary-event-badge[data-temporary-state="upcoming"] {
-  background: linear-gradient(180deg, #fff7ed, #fffcf9);
-  border-color: rgba(234, 88, 12, 0.2);
-  color: #9a3412;
-  box-shadow: 0 10px 22px rgba(234, 88, 12, 0.12);
-}
-
-.temporary-event-badge[data-temporary-state="upcoming"] .temporary-event-badge__icon {
-  background: #ffedd5;
-  color: #ea580c;
-  animation: iconPulseSoft 2s infinite ease-in-out;
-}
-
-.temporary-event-badge[data-temporary-state="running"] {
-  background: linear-gradient(180deg, #f3f9f2, #f8faf9);
-  border-color: rgba(22, 163, 74, 0.28);
-  color: #166534;
-  box-shadow: 0 10px 22px rgba(22, 163, 74, 0.14);
-}
-
-.temporary-event-badge[data-temporary-state="running"] .temporary-event-badge__icon {
-  background: #e8f3e5;
-  color: #1f8a4c;
-  animation: iconPulseSoft 1.5s infinite ease-in-out;
-}
-
-.temporary-event-badge[data-temporary-state="ended"] {
-  background: rgba(235, 241, 238, 0.92);
-  border-color: rgba(82, 112, 102, 0.18);
-  color: #61746d;
-  box-shadow: none;
-}
-
-.temporary-event-badge--compact {
-  width: 100%;
-  padding: 7px 9px;
-}
-
-.temporary-event-badge--detail {
-  width: 100%;
-  margin: 2px 0 14px;
-  padding: 12px 14px;
-  border-radius: var(--radius-xl, 24px);
-}
-
-.temporary-event-badge--detail .temporary-event-badge__icon {
-  width: 36px;
-  height: 36px;
 }
 
 .filter-select:hover,
@@ -3323,22 +3009,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 /* Steps roadmap for single-card view */
 
 /* Bottom How It Works Info Box */
-
-.event-detail-media img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: var(--radius-xl, 24px);
-  border: 1px solid rgba(0, 153, 92, 0.18);
-}
-
-.event-detail-gallery {
-  margin: 28px 0;
-}
-
-.event-detail-gallery h2 {
-  margin: 0 0 14px;
-}
 
 /* Event Organizer & Venue Cards */
 

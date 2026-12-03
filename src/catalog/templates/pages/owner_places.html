@@ -15,6 +15,7 @@
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
 {% block extra_head %}
+{% if is_events_section_enabled and owner_events %}<link rel="stylesheet" href="{% static 'css/components/temporary_event_badge.css' %}">{% endif %}
 <link rel="stylesheet" href="{% static 'admin/css/kidsmap_notifications.css' %}">
 <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
   <link rel="preconnect" href="https://fonts.googleapis.com">

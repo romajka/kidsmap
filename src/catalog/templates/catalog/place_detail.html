@@ -23,7 +23,12 @@
   <template data-place-nearby-styles><link rel="stylesheet" href="{% static 'css/components/km_card.css' %}"></template>
   <noscript>{{ block.super }}</noscript>
 {% endif %}{% endblock %}
-{% block site_styles %}{{ block.super }}{% if place_reviews %}
+{% block site_styles %}{{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/components/review_stars.css' %}">
+  {% if place.is_temporary and place.temporary_start or place.is_temporary and place.temporary_end %}
+    <link rel="stylesheet" href="{% static 'css/components/temporary_event_badge.css' %}">
+  {% endif %}
+{% if place_reviews %}
   <template id="place-reviews-layout"><link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}"></template>
   <noscript><link rel="stylesheet" href="{% static 'css/pages/legacy_reviews.css' %}"></noscript>
 {% endif %}{% endblock %}

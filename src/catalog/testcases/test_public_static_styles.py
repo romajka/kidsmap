@@ -145,6 +145,22 @@ class PublicStaticStylesTests(SimpleTestCase):
                     self.assertFalse(f"{selector} {{" in shared, f"{selector} was in the shared stylesheet")
                     self.assertIn(f"{selector} {{", source)
 
+    def test_legacy_card_and_countdown_styles_are_scoped_to_their_views(self):
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        for asset, selectors in (
+            ("pages/catalog_newest_site.css", (".card-trust-badges", ".rating-row", ".card-cta-row")),
+            ("components/temporary_event_badge.css", (".temporary-event-badge", ".temporary-event-badge__icon")),
+            ("components/review_stars.css", (".rating-stars",)),
+            ("pages/event_public.css", (".event-detail-gallery",)),
+        ):
+            with self.subTest(asset=asset):
+                stylesheet = finders.find(f"css/{asset}")
+                self.assertIsNotNone(stylesheet)
+                content = Path(stylesheet).read_text(encoding="utf-8")
+                for selector in selectors:
+                    self.assertNotIn(f"{selector} {{", shared)
+                    self.assertIn(f"{selector} {{", content)
+
     def test_page_specific_hero_and_geocoding_rules_are_outside_shared_css(self):
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
         for stylesheet, selectors in (

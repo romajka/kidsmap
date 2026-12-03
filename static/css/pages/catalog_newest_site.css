@@ -1,3 +1,113 @@
+/* Timeline card details */
+
+.card-trust-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.card-trust-badges:empty {
+  display: none;
+}
+.card-trust-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid #c5e0ce;
+  background: #f0faf4;
+  color: #1d7a45;
+  flex-shrink: 0;
+  transition: background 0.18s, border-color 0.18s, transform 0.18s;
+  cursor: default;
+}
+
+.card-trust-icon:hover {
+  background: #ddf2e5;
+  border-color: #8ecfaa;
+  transform: scale(1.12);
+}
+
+.card-trust-icon::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+.card-trust-icon--photo::before {
+  -webkit-mask-image: url("../../img/icon/coolicons.iconjar/icons/camera.svg");
+  mask-image: url("../../img/icon/coolicons.iconjar/icons/camera.svg");
+}
+.card-trust-icon--whatsapp::before {
+  -webkit-mask-image: url("../../img/icon/coolicons.iconjar/icons/chat-conversation.svg");
+  mask-image: url("../../img/icon/coolicons.iconjar/icons/chat-conversation.svg");
+}
+.card-trust-icon--map::before {
+  -webkit-mask-image: url("../../img/icon/coolicons.iconjar/icons/map-pin.svg");
+  mask-image: url("../../img/icon/coolicons.iconjar/icons/map-pin.svg");
+}
+
+.card-no-reviews {
+  color: #6d7f89;
+  font-size: 13px;
+}
+
+.event-badge-row {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rating-row {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid #d2e7d8;
+}
+
+.rating-text {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.card-cta-row {
+  margin-top: 10px;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rating-row {
+  background: rgba(168, 213, 155, 0.1);
+  border-color: rgba(19, 111, 56, 0.22);
+}
+
+.rating-text {
+  color: var(--brand-spruce);
+}
+
+@media (max-width: 520px) {
+
+  .card-cta-row {
+    gap: 8px;
+  }
+}
+
 /* Site-wide styling refinements used only by the Newest catalog. */
 
 .new-stats h2 {

@@ -1242,9 +1242,12 @@
             const results = ".catalog-main-column .grid > .card:not(.card-placeholder)";
             if (nextDocument.querySelector(results)) {
               const hasPlaces = nextDocument.querySelector(results + ".place-card") !== null;
-              const anchors = [...document.querySelectorAll("template[data-catalog-card-styles]")].filter(
-                anchor => hasPlaces || anchor.dataset.catalogCardStyles !== "place"
-              );
+              const hasEvents = nextDocument.querySelector(results + ".event-card") !== null;
+              const anchors = [...document.querySelectorAll("template[data-catalog-card-styles]")].filter(anchor => {
+                if (anchor.dataset.catalogCardStyles === "place") return hasPlaces;
+                if (anchor.dataset.catalogCardStyles === "event") return hasEvents;
+                return true;
+              });
               const ready = await Promise.all(anchors.map(anchor => window.KidsMapLoadDeferredStyle?.(anchor)));
               if (requestId !== requestSequence || controller.signal.aborted) return;
               if (!ready.every(Boolean)) {
