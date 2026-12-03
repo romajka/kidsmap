@@ -55,7 +55,7 @@
       try {
         if (styleAnchors.length) {
           const ready = await Promise.all(styleAnchors.map(loadDeferredStyle));
-          if (!ready.every(Boolean)) return;
+          if (ready.some((loaded, index) => !loaded && !styleAnchors[index].hasAttribute("data-section-optional"))) return;
         }
         if (scriptAnchor && !(await loadDeferredScript(scriptAnchor))) return;
         while (sources.length) {

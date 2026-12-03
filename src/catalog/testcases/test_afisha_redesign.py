@@ -155,7 +155,9 @@ class AfishaDataTests(TestCase):
         self.assertNotContains(home, '/static/css/pages/home_sections.css')
         self.assertNotContains(home, '/static/css/pages/afisha.css')
         html = home.content.decode(home.charset)
-        _, group, modal = html.partition('<template data-scripts-near="[data-event-suggest]">')
+        _, group, modal = html.partition(
+            '<template data-scripts-near="[data-event-suggest]" data-section-styles="#home-event-visual-styles">',
+        )
         self.assertTrue(group)
         modal = modal.partition("</template>")[0]
         stylesheet = "/static/css/pages/event_suggest.css"
@@ -215,7 +217,10 @@ class AfishaDataTests(TestCase):
         controls_link = f'<link rel="stylesheet" href="{controls}">'
         card_styles = "/static/css/pages/home_afisha_cards.css"
         card_link = f'<link rel="stylesheet" href="{card_styles}">'
-        self.assertContains(home, visuals, count=1)
+        visuals_link = f'<link rel="stylesheet" href="{visuals}">'
+        self.assertContains(home, f'<template id="home-event-visual-styles" data-section-optional>{visuals_link}</template>')
+        self.assertContains(home, f"<noscript>{visuals_link}</noscript>")
+        self.assertContains(home, visuals, count=2)
         self.assertContains(home, f'<template id="home-event-controls-styles">{controls_link}</template>')
         self.assertContains(home, f"<noscript>{controls_link}</noscript>")
         self.assertContains(home, controls, count=2)
@@ -229,7 +234,8 @@ class AfishaDataTests(TestCase):
         self.assertContains(
             home,
             'data-scripts-near="[data-km-home-afisha]" '
-            'data-section-styles="#home-event-controls-styles, #home-afisha-card-styles, #home-section-styles"',
+            'data-section-styles="#home-event-visual-styles, #home-event-controls-styles, '
+            '#home-afisha-card-styles, #home-section-styles"',
         )
         self.assertLess(html.index(visuals), html.index(controls))
         self.assertLess(html.index(controls), html.index(card_styles))
@@ -249,6 +255,8 @@ class AfishaDataTests(TestCase):
         self.assertContains(home, 'id="home-map-events"')
         self.assertNotContains(home, 'id="home-afisha"')
         controls = "/static/css/components/event_controls.css"
+        self.assertContains(home, '<template id="home-event-visual-styles" data-section-optional>'
+                            '<link rel="stylesheet" href="/static/css/components/event_visuals.css"></template>')
         self.assertContains(home, "/static/css/components/event_visuals.css", count=1)
         self.assertContains(home, controls, count=1)
         self.assertContains(
@@ -261,13 +269,15 @@ class AfishaDataTests(TestCase):
         self.assertNotContains(home, "/static/css/pages/home_afisha_cards.css")
         self.assertNotContains(home, "/static/css/pages/afisha_home.css")
 
-    def test_home_map_without_events_loads_only_the_shared_visuals(self):
+    def test_home_map_without_events_keeps_event_visuals_deferred(self):
         create_quality_place(name_az='Afisha map style QA', lat=40.4, lng=49.8)
 
         home = self.client.get('/ru/')
 
         self.assertContains(home, 'id="home-map-section"')
-        self.assertContains(home, '/static/css/components/event_visuals.css')
+        self.assertContains(home, '<template id="home-event-visual-styles" data-section-optional>'
+                            '<link rel="stylesheet" href="/static/css/components/event_visuals.css"></template>')
+        self.assertContains(home, "/static/css/components/event_visuals.css", count=1)
         self.assertContains(home, '<template id="home-map-provider-styles"></template>')
         self.assertContains(
             home, '<template id="home-section-styles">'
