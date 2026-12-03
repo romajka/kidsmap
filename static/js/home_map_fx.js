@@ -22,14 +22,8 @@
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-  const lang = (document.documentElement.lang || "az").slice(0, 2);
-  const FALLBACK = {
-    az: {expand: "Tam ekran", close: "Bağla", map: "Xəritə", list: "Siyahı"},
-    ru: {expand: "На весь экран", close: "Закрыть", map: "Карта", list: "Список"},
-    en: {expand: "Full screen", close: "Close", map: "Map", list: "List"},
-  };
-  const fallback = FALLBACK[lang] || FALLBACK.az;
-  const label = (key) => root.dataset["fx" + key.charAt(0).toUpperCase() + key.slice(1)] || fallback[key];
+  const expandLabel = root.dataset.fxExpand || "";
+  const closeLabel = root.dataset.fxClose || "";
 
   const workspace = root.querySelector(".home-explorer-workspace");
   const container = root.querySelector(".home-map-container");
@@ -174,10 +168,10 @@
   const expandBtn = document.createElement("button");
   expandBtn.type = "button";
   expandBtn.className = "kmfx-expand";
-  expandBtn.setAttribute("aria-label", label("expand"));
+  expandBtn.setAttribute("aria-label", expandLabel);
   expandBtn.setAttribute("aria-expanded", "false");
   expandBtn.innerHTML = icon.expand + '<span class="kmfx-expand-text"></span>';
-  expandBtn.querySelector(".kmfx-expand-text").textContent = label("expand");
+  expandBtn.querySelector(".kmfx-expand-text").textContent = expandLabel;
   container.append(expandBtn);
 
   const bar = document.createElement("div");
@@ -188,12 +182,12 @@
     '<div class="kmfx-bar-switch" role="group"><button type="button" data-kmfx-view="map"></button><button type="button" data-kmfx-view="list"></button></div>' +
     '<button type="button" class="kmfx-close"></button>';
   bar.querySelector("strong").textContent = heading;
-  bar.querySelector('[data-kmfx-view="map"]').textContent = tabs.find((t) => t.dataset.homeExplorerTab === "map")?.textContent.trim() || label("map");
-  bar.querySelector('[data-kmfx-view="list"]').textContent = tabs.find((t) => t.dataset.homeExplorerTab === "list")?.textContent.trim() || label("list");
+  bar.querySelector('[data-kmfx-view="map"]').textContent = tabs.find((t) => t.dataset.homeExplorerTab === "map")?.textContent.trim() || "";
+  bar.querySelector('[data-kmfx-view="list"]').textContent = tabs.find((t) => t.dataset.homeExplorerTab === "list")?.textContent.trim() || "";
   const closeBtn = bar.querySelector(".kmfx-close");
   closeBtn.innerHTML = icon.close + '<span></span>';
-  closeBtn.querySelector("span").textContent = label("close");
-  closeBtn.setAttribute("aria-label", label("close"));
+  closeBtn.querySelector("span").textContent = closeLabel;
+  closeBtn.setAttribute("aria-label", closeLabel);
   workspace.prepend(bar);
 
   const barCount = bar.querySelector(".kmfx-bar-count");

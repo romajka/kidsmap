@@ -21,7 +21,7 @@
         data-error-message="{% language language|default:"ru" %}{% translate "Не удалось загрузить карту. Список мест остаётся доступен." context "Catalog map interface" %}{% endlanguage %}"
         data-retry-label="{% translate "Попробовать снова" context "Place catalog" %}"
         hidden
-      >
+      >{% if google_maps_api_key %}{% public_map_copy_config google_maps_api_key %}{% endif %}
         <div class="catalog-map-head">
           <div class="catalog-map-copy">
             <h2>{% language language|default:"ru" %}{% translate "Результаты на карте" context "Catalog map interface" %}{% endlanguage %}</h2>

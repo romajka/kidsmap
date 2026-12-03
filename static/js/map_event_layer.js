@@ -38,16 +38,8 @@
     return Math.max(0, Math.min(1, 1 - left / DAY));
   }
 
-  var UI = {
-    ru: { about: 'О месте', here: 'Афиша здесь', places: 'Места здесь', back: 'Все события здесь', open: 'Открыть', noLang: '',
-      ev: function (n) { var a = n % 10, b = n % 100; return n + ' ' + (b > 10 && b < 15 ? 'событий' : a === 1 ? 'событие' : a > 1 && a < 5 ? 'события' : 'событий'); },
-      pl: function (n) { var a = n % 10, b = n % 100; return n + ' ' + (b > 10 && b < 15 ? 'мест' : a === 1 ? 'место' : a > 1 && a < 5 ? 'места' : 'мест'); } },
-    az: { about: 'Məkan haqqında', here: 'Burada afişa', places: 'Burada məkanlar', back: 'Buradakı bütün tədbirlər', open: 'Aç', noLang: '',
-      ev: function (n) { return n + ' tədbir'; }, pl: function (n) { return n + ' məkan'; } },
-    en: { about: 'About the place', here: 'Events here', places: 'Places here', back: 'All events here', open: 'Open', noLang: '',
-      ev: function (n) { return n + (n === 1 ? ' event' : ' events'); }, pl: function (n) { return n + (n === 1 ? ' place' : ' places'); } },
-  };
-  function ui() { return UI[(document.documentElement.lang || 'az').slice(0, 2)] || UI.az; }
+  var mapCopy = window.KidsMapPublicMapCopy;
+  function venueCopy() { return mapCopy.read().events || {}; }
 
   function langChips(p, cls) {
     var codes = p.languages || [];
@@ -215,7 +207,7 @@
     this.groups().forEach(function (group, index) {
       var el = pinElement(group, self.L);
       el.style.setProperty('--km-i', Math.min(index, 12));
-      var label = group.points.length > 1 ? (group.points[0].venue || group.points[0].name) + ' · ' + ui().ev(group.points.length) : group.points[0].name;
+      var label = group.points.length > 1 ? (group.points[0].venue || group.points[0].name) + ' · ' + mapCopy.count('events', group.points.length) : group.points[0].name;
       var marker;
       if (self.engine === 'google' && window.kidsMapCreateGoogleMarker) {
         marker = window.kidsMapCreateGoogleMarker({
@@ -257,7 +249,7 @@
     if (!this.list) {
       this.list = document.createElement('ol');
       this.list.className = 'km-evlist';
-      this.list.setAttribute('aria-label', ui().here);
+      this.list.setAttribute('aria-label', venueCopy().here);
       panel.appendChild(this.list);
       this.list.addEventListener('click', function (event) {
         var row = event.target.closest('[data-km-evlist]');
@@ -323,7 +315,7 @@
     badge.innerHTML = '<span class="material-symbols-rounded">confirmation_number</span>' + attached.__kmEvents.length;
     el.classList.add('has-events');
     var host = el.closest('.leaflet-marker-icon, .kidsmap-marker-button');
-    if (host) host.setAttribute('aria-label', (host.getAttribute('aria-label') || '').replace(/ · .*$/, '') + ' · ' + ui().ev(attached.__kmEvents.length));
+    if (host) host.setAttribute('aria-label', (host.getAttribute('aria-label') || '').replace(/ · .*$/, '') + ' · ' + mapCopy.count('events', attached.__kmEvents.length));
   };
 
   Layer.prototype.attach = function (place, eventMarker) {
@@ -486,7 +478,7 @@
 
   // Venue sheet: every event at this point (and places there), newest first.
   Layer.prototype.openVenue = function (eventMarkers, placeMarkers) {
-    var self = this, L = this.L, t = ui(), now = Date.now();
+    var self = this, L = this.L, t = venueCopy(), now = Date.now();
     var points = [];
     eventMarkers.forEach(function (m) { points = points.concat(m.__kmEvents || []); });
     points.sort(function (a, b) { return a._start - b._start; });
@@ -502,7 +494,7 @@
     var first = points[0];
     var host = places.length === 1 ? places[0] : null;
     var title = host ? host.name : (first.venue || first.address || first.name);
-    var subtitle = [t.ev(points.length)].concat(places.length ? [t.pl(places.length)] : []).join(' · ');
+    var subtitle = [mapCopy.count('events', points.length)].concat(places.length ? [mapCopy.count('places', places.length)] : []).join(' · ');
     var rows = points.map(function (p, index) {
       var phase = phaseOf(p, now);
       return '<li style="--n:' + index + '"><button type="button" class="km-venue__row" data-km-venue-event="' + index + '" data-phase="' + esc(phase) + '">' +
@@ -527,7 +519,7 @@
       ? '<header class="km-venue__hero">' +
           '<a class="km-venue__photo" href="' + esc(host.url || '#') + '" tabindex="-1" aria-hidden="true">' +
             (host.image_url ? '<img src="' + esc(host.image_url) + '" alt="" decoding="async">' : '<span class="material-symbols-rounded">storefront</span>') +
-            '<span class="km-venue__badge"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>' + esc(t.ev(points.length)) + '</span>' +
+            '<span class="km-venue__badge"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>' + esc(mapCopy.count('events', points.length)) + '</span>' +
           '</a>' +
           '<div class="km-venue__about">' +
             (host.category ? '<span class="km-venue__cat" style="--cat:' + esc(host.category_color_text || '#136f38') + '">' + esc(host.category) + '</span>' : '') +
@@ -572,7 +564,7 @@
     var price = p.free ? L.free : p.price;
     if (this.kind === 'place') this.closeEnginePopup();
     var html =
-      (back ? '<button type="button" class="km-evcard__back" data-km-evcard-back><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span><span>' + esc(ui().back) + '</span></button>' : '') +
+      (back ? '<button type="button" class="km-evcard__back" data-km-evcard-back><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span><span>' + esc(venueCopy().back) + '</span></button>' : '') +
       '<a class="km-evcard__media" href="' + esc(p.url) + '" tabindex="-1" aria-hidden="true">' +
         (p.image ? '<img src="' + esc(p.image) + '" alt="" decoding="async">' : '<span class="km-evcard__ph material-symbols-rounded">celebration</span>') +
         '<span class="km-evcard__chips">' + whenChip + '</span>' +

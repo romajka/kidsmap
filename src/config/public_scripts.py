@@ -17,11 +17,12 @@ BUNDLES = {
         "public_actions.js", "lazy_sections.js", "km_card_fx.js",
     ),
     "js/map_tools.js": (
-        "kidsmap_map_pins.js", "google_maps_motion.js", "google_maps_markers.js",
+        "kidsmap_map_pins.js", "public_map_copy.js", "google_maps_motion.js", "google_maps_markers.js",
         "map_paging.js", "map_event_layer.js",
     ),
     "js/catalog_map_bundle.js": (
-        "kidsmap_map_pins.js", "google_maps_motion.js", "google_maps_markers.js", "map_paging.js", "catalog_map.js",
+        "kidsmap_map_pins.js", "public_map_copy.js", "google_maps_motion.js",
+        "google_maps_markers.js", "map_paging.js", "catalog_map.js",
     ),
     "js/catalog_filters_bundle.js": ("location_tree.js", "catalog_filters.js"),
     "js/home_sections_bundle.js": ("location_tree.js", "home_sections.js"),

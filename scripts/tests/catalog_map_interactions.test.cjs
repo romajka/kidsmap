@@ -195,12 +195,22 @@ test('loading the catalog bundle leaves controls and a direct map link idle befo
 });
 
 test('the shared marker chooser waits for catalog styles and ignores a closed panel', async () => {
-  const dom = new JSDOM('<div id="map"><button id="marker">Marker</button></div>',
+  const copy = {
+    language: 'ru',
+    chooser: {location: 'Fixture location', close: 'Close the fixture list'},
+    counts: {
+      places: {one: '{count} spot', few: '{count} spots', many: '{count} total spots'},
+      chooser: {one: '{count} row', few: '{count} rows from the server', many: '{count} rows'},
+    },
+  };
+  const dom = new JSDOM('<div id="map"><button id="marker">Marker</button></div>' +
+    '<script type="application/json" id="km-public-map-copy">' + JSON.stringify(copy) + '</script>',
     {url: 'https://example.test/catalog/', runScripts: 'outside-only'});
   const {window} = dom;
   const {document} = window;
   try {
     window.matchMedia = () => ({matches: false, addEventListener() {}});
+    window.eval(fs.readFileSync('static/js/public_map_copy.js', 'utf8'));
     window.eval(fs.readFileSync('static/js/google_maps_motion.js', 'utf8'));
     const map = document.getElementById('map');
     const markerButton = document.getElementById('marker');
@@ -217,6 +227,10 @@ test('the shared marker chooser waits for catalog styles and ignores a closed pa
     markerButton.focus();
     chooser.show([marker], marker);
     assert.equal(map.querySelector('.kidsmap-map-chooser').hidden, true);
+    assert.equal(map.querySelector('.kidsmap-map-chooser').getAttribute('aria-label'), 'Fixture location: 2 rows from the server');
+    assert.equal(map.querySelector('.kidsmap-map-chooser__close-btn').getAttribute('aria-label'), 'Close the fixture list');
+    assert.equal(window.KidsMapGoogleMotion.clusterTitle(21), '21 spot');
+    assert.equal(window.KidsMapGoogleMotion.clusterTitle(12), '12 total spots');
     assert.equal(document.activeElement, markerButton);
     chooser.close(true);
     requests[0](true);

@@ -1,4 +1,4 @@
-{% load i18n static kidsmap_map %}
+{% load i18n static kidsmap_map catalog_i18n %}
 <section class="panel home-map-panel home-map-explorer" id="home-map-section" tabindex="-1" aria-labelledby="home-map-heading" data-home-map-explorer data-explorer-view="map"
   data-select-label="{% translate "Показать на карте: {name}" context "Home map controls" %}"
   data-details-label="{% trans 'Подробнее' %}"
@@ -11,7 +11,7 @@
   data-selected-title="{% translate "Выбранное место" context "Home page" %}"
   data-fx-expand="{% translate "На весь экран" context "Home page" %}"
   data-fx-close="{% translate "Закрыть" context "Home page" %}"
-  {% include "pages/includes/home_map_event_labels.html" %}>
+  {% include "pages/includes/home_map_event_labels.html" %}>{% if google_maps_api_key or home_map_events %}{% public_map_copy_config google_maps_api_key home_map_events %}{% endif %}
 
   <div class="home-map-head">
     <div class="home-map-copy">

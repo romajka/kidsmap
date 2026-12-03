@@ -82,6 +82,13 @@ def place_photo_editor_copy_config():
 
 
 @register.simple_tag
+def public_map_copy_config(chooser, events=False):
+    from catalog.services.public_map_copy import public_map_copy
+
+    return json_script(public_map_copy(chooser, events), "km-public-map-copy")
+
+
+@register.simple_tag
 def place_editor_feedback_config(default_language="az"):
     from catalog.services.place_editor_feedback import editor_feedback_copy
 

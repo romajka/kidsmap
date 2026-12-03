@@ -120,48 +120,8 @@
     return {cancel, moveTo, expand, select};
   }
 
-  const labels = {
-    az: {
-      choose: 'Məkan seçin',
-      close: 'Bağla',
-      places: 'məkan',
-      locationTag: 'Bu məkanda',
-      placesCount: (n) => `${n} yer`,
-      cardHint: 'Xəritədə baxmaq üçün məkana klikləyin',
-      details: 'Ətraflı',
-    },
-    ru: {
-      choose: 'Выберите место',
-      close: 'Закрыть',
-      places: 'мест',
-      locationTag: 'В этой локации',
-      placesCount: (n) => {
-        const last = n % 10, teens = n % 100 >= 11 && n % 100 <= 14;
-        const noun = !teens && last === 1 ? 'место' : (!teens && last >= 2 && last <= 4 ? 'места' : 'мест');
-        return `${n} ${noun}`;
-      },
-      cardHint: 'Нажмите на карточку, чтобы посмотреть на карте',
-      details: 'Подробнее',
-    },
-    en: {
-      choose: 'Choose a place',
-      close: 'Close',
-      places: 'places',
-      locationTag: 'At this location',
-      placesCount: (n) => `${n} ${n === 1 ? 'place' : 'places'}`,
-      cardHint: 'Click a card to view on map',
-      details: 'Details',
-    },
-  };
-  function languageLabels() { return labels[((typeof document !== 'undefined' && document.documentElement?.lang) || 'az').slice(0, 2)] || labels.az; }
   function clusterTitle(count) {
-    let noun = languageLabels().places;
-    const lang = (typeof document !== 'undefined' && document.documentElement?.lang) || '';
-    if (lang.startsWith('ru')) {
-      const last = count % 10, teens = count % 100 >= 11 && count % 100 <= 14;
-      noun = !teens && last === 1 ? 'место' : !teens && last >= 2 && last <= 4 ? 'места' : 'мест';
-    }
-    return count + ' ' + noun;
+    return window.KidsMapPublicMapCopy.count('places', count);
   }
 
   // One local, non-modal chooser: rich cards for co-located places
@@ -206,11 +166,13 @@
       }
 
       trigger = anchor?.getElement?.() || document.activeElement;
-      const t = languageLabels();
+      const copy = window.KidsMapPublicMapCopy;
+      const {location = '', close: closeLabel = ''} = copy.read().chooser || {};
+      const countLabel = copy.count('chooser', entries.length);
 
       panel = document.createElement('section');
       panel.className = 'kidsmap-map-chooser';
-      panel.setAttribute('aria-label', `${t.locationTag}: ${t.placesCount ? t.placesCount(entries.length) : entries.length}`);
+      panel.setAttribute('aria-label', `${location ? location + ': ' : ''}${countLabel}`);
       panel.setAttribute('role', 'region');
 
       // Mobile handle bar
@@ -228,12 +190,13 @@
 
       const tag = document.createElement('div');
       tag.className = 'kidsmap-map-chooser__tag';
-      tag.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> <span>' + (t.locationTag || 'В этой локации') + '</span>';
+      tag.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> <span></span>';
+      tag.querySelector("span").textContent = location;
       headerText.appendChild(tag);
 
       const title = document.createElement('h3');
       title.className = 'kidsmap-map-chooser__title';
-      title.textContent = t.placesCount ? t.placesCount(entries.length) : `${entries.length} ${t.places}`;
+      title.textContent = countLabel;
       headerText.appendChild(title);
 
       // Shared address / location subtitle if present
@@ -250,7 +213,7 @@
       const closeButton = document.createElement('button');
       closeButton.type = 'button';
       closeButton.className = 'kidsmap-map-chooser__close-btn';
-      closeButton.setAttribute('aria-label', t.close);
+      closeButton.setAttribute('aria-label', closeLabel);
       closeButton.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
       closeButton.addEventListener('click', () => close(true));
       header.appendChild(closeButton);

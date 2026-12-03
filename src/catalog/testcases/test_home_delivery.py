@@ -54,8 +54,10 @@ class PublicScriptDeliveryTests(SimpleTestCase):
     def test_development_and_collectstatic_resolve_the_same_bundles(self):
         for name, markers in {
             "js/public_shell.js": (b"kidsMapEmitAnalyticsEvent", b"IntersectionObserver", b"km-ripple-dot"),
-            "js/map_tools.js": (b"KidsMapPaging", b"KidsMap"),
-            "js/catalog_map_bundle.js": (b"KidsMapPins", b"KidsMapPaging", b"kidsMapOpenCatalogMap"),
+            "js/map_tools.js": (b"KidsMapPaging", b"KidsMapPublicMapCopy"),
+            "js/catalog_map_bundle.js": (
+                b"KidsMapPins", b"KidsMapPaging", b"KidsMapPublicMapCopy", b"kidsMapOpenCatalogMap",
+            ),
             "js/catalog_filters_bundle.js": (b"kidsMapInitLocationTreeSelect", b"bindDynamicCatalogControls"),
             "js/home_sections_bundle.js": (b"kidsMapInitLocationTreeSelect", b"initCategorySelect"),
             "js/home_hero_bundle.js": (b"km-pstack__deck", b".home-hero-stack .km-pstack"),

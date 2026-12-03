@@ -6,6 +6,7 @@ const {JSDOM} = require(process.env.KIDSMAP_JSDOM || '../../.tmp/phone-dom/node_
 test('Google stacks sessions, retries failed card styling and keeps each session reachable', async () => {
   const html = '<template id="home-event-controls-styles"></template>'
     + '<section data-home-map-explorer><div id="home-map"></div></section>'
+    + '<script id="km-public-map-copy" type="application/json"></script>'
     + '<script id="home-map-events" type="application/json"></script>';
   const dom = new JSDOM(html, {runScripts: 'outside-only'});
   const w = dom.window;
@@ -23,6 +24,11 @@ test('Google stacks sessions, retries failed card styling and keeps each session
       end: new Date(now + (index + 2) * 3600000).toISOString(),
     }));
     w.document.getElementById('home-map-events').textContent = JSON.stringify(events);
+    w.document.getElementById('km-public-map-copy').textContent = JSON.stringify({
+      language: 'en',
+      events: {here: 'Sessions at this venue', back: 'Back to the venue sessions'},
+      counts: {events: {one: '{count} session', many: '{count} sessions'}},
+    });
     const mapEl = w.document.getElementById('home-map');
     const map = {getMapCapabilities: () => ({isAdvancedMarkersAvailable: true})};
     mapEl.__kidsMapMounted = {engine: 'google', map, mapId: 'test'};
@@ -39,7 +45,7 @@ test('Google stacks sessions, retries failed card styling and keeps each session
       Size: class {constructor(width, height) {Object.assign(this, {width, height});}},
       Point: class {constructor(x, y) {Object.assign(this, {x, y});}},
     }};
-    for (const file of ['kidsmap_map_pins', 'google_maps_markers', 'map_event_layer']) {
+    for (const file of ['kidsmap_map_pins', 'public_map_copy', 'google_maps_markers', 'map_event_layer']) {
       w.eval(fs.readFileSync('static/js/' + file + '.js', 'utf8'));
     }
     await new Promise(resolve => w.document.addEventListener('DOMContentLoaded', resolve, {once: true}));
@@ -60,6 +66,7 @@ test('Google stacks sessions, retries failed card styling and keeps each session
 
     stack.click();
     const card = w.document.querySelector('.km-evcard');
+    assert.equal(card.querySelector('.km-venue__sub').textContent, '2 sessions');
     await Promise.resolve();
     assert.equal(card.classList.contains('has-event-controls'), false);
     assert.deepEqual(styleRequests, ['home-event-controls-styles']);
@@ -72,7 +79,9 @@ test('Google stacks sessions, retries failed card styling and keeps each session
       assert.deepEqual(styleRequests, ['home-event-controls-styles', 'home-event-controls-styles']);
       assert.equal(card.querySelector('.km-evcard__title a').getAttribute('href'), session.url);
       assert.equal(card.querySelector('.km-evcard__langs b').textContent, session.languages[0]);
-      card.querySelector('[data-km-evcard-back]').click();
+      const back = card.querySelector('[data-km-evcard-back]');
+      assert.equal(back.querySelector('span:last-child').textContent, 'Back to the venue sessions');
+      back.click();
     }
   } finally {
     w.close();

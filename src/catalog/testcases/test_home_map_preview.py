@@ -1,11 +1,14 @@
+import json
 import re
+from datetime import timedelta
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
 from django.test import TestCase, override_settings
+from django.utils import timezone
 from PIL import Image
 
-from catalog.models import Place
+from catalog.models import Event, Place, SiteSettings
 from catalog.testcases.utils import create_quality_place
 
 
@@ -68,6 +71,67 @@ class HomeMapPreviewTests(TestCase):
         for name in ("home_layout_bundle.css", "home_layout_map_bundle.css"):
             main_layout = Path(finders.find(f"css/pages/{name}")).read_text()
             self.assertNotIn(".km-age-dropdown", main_layout)
+
+    def test_public_map_selection_copy_uses_each_pages_language(self):
+        for language, prefix, location, places, groups in (
+            ("az", "", "Bu məkanda", ("1 məkan", "2 məkan", "5 məkan"), ("1 yer", "2 yer", "5 yer")),
+            ("ru", "/ru", "В этой локации", ("1 место", "2 места", "5 мест"), ("1 место", "2 места", "5 мест")),
+            ("en", "/en", "At this location", ("1 place", "2 places", "5 places"), ("1 place", "2 places", "5 places")),
+        ):
+            for suffix in ("/", "/catalog/"):
+                path = prefix + suffix
+                with self.subTest(path=path):
+                    response = self.client.get(path)
+                    match = re.search(
+                        rb'<script id="km-public-map-copy" type="application/json">([^<]+)</script>', response.content,
+                    )
+                    self.assertIsNotNone(match)
+                    copy = json.loads(match[1])
+                    self.assertEqual(copy["language"], language)
+                    self.assertEqual(copy["chooser"]["location"], location)
+                    for key, expected in (("places", places), ("chooser", groups)):
+                        forms = copy["counts"][key]
+                        rendered = tuple(
+                            forms[form].replace("{count}", str(number))
+                            for form, number in (("one", 1), ("few", 2), ("many", 5))
+                        )
+                        self.assertEqual(rendered, expected)
+
+    @override_settings(GOOGLE_MAPS_API_KEY="")
+    def test_home_map_places_and_event_counts_render_without_google_maps(self):
+        settings = SiteSettings.get_solo()
+        settings.events_section_enabled = True
+        settings.save(update_fields=["events_section_enabled"])
+        start = timezone.now() + timedelta(hours=2)
+        Event.objects.create(
+            name="Synthetic map event",
+            name_az="Synthetic map event",
+            category=self.place.category,
+            status=Event.STATUS_PUBLISHED,
+            start_datetime=start,
+            end_datetime=start + timedelta(hours=1),
+            venue_snapshot={"lat": "40.4", "lng": "49.8", "address": "Synthetic venue"},
+        )
+        for path, caption, nouns in (
+            ("/", "Burada afişa", ("tədbir", "tədbir", "tədbir")),
+            ("/ru/", "Афиша здесь", ("событие", "события", "событий")),
+            ("/en/", "Events here", ("event", "events", "events")),
+        ):
+            with self.subTest(path=path):
+                page = self.client.get(path)
+                self.assertContains(page, 'id="home-map-events"')
+                match = re.search(
+                    rb'<script id="km-public-map-copy" type="application/json">([^<]+)</script>', page.content,
+                )
+                self.assertIsNotNone(match)
+                copy = json.loads(match[1])
+                self.assertNotIn("chooser", copy)
+                self.assertEqual(copy["events"]["here"], caption)
+                self.assertEqual(
+                    tuple(copy["counts"]["events"][form] for form in ("one", "few", "many")),
+                    tuple("{count} " + noun for noun in nouns),
+                )
+        self.assertNotContains(self.client.get("/ru/catalog/"), 'id="km-public-map-copy"')
 
     def test_home_without_coordinates_keeps_catalog_link_and_skips_map_assets(self):
         Place.objects.filter(pk=self.place.pk).update(lat=None, lng=None)
