@@ -138,3 +138,21 @@ def compact_map_point(point):
         if all(point.get(key) == value for key, value in members[0].items()):
             return {key: value for key, value in point.items() if key != 'members'}
     return point
+
+
+def pack_map_points(points):
+    """Send one copy of each category SVG across points and venue members."""
+    icons = {}
+
+    def share_icon(row):
+        icon = row.get('category_icon_svg')
+        return {**row, 'category_icon_svg': icons.setdefault(icon, len(icons))} if icon else row
+
+    packed = []
+    for point in points or ():
+        row = share_icon(compact_map_point(point))
+        members = row.get('members')
+        if members:
+            row = {**row, 'members': [share_icon(member) for member in members]}
+        packed.append(row)
+    return packed, list(icons)

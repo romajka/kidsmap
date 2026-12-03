@@ -2,7 +2,7 @@
 import json
 import re
 
-from catalog.services.map_payload import compact_map_point
+from catalog.services.map_payload import pack_map_points
 from django import template
 from django.core.serializers.json import DjangoJSONEncoder
 from django.utils.html import format_html
@@ -33,24 +33,11 @@ def compact_json_script(value, element_id):
 @register.filter
 def map_points_json(points, element_id):
     """Embed map points with one copy of each category SVG."""
-    icons = {}
-
-    def share_icon(row):
-        icon = row.get('category_icon_svg')
-        return {**row, 'category_icon_svg': icons.setdefault(icon, len(icons))} if icon else row
-
-    packed = []
-    for point in points or ():
-        row = share_icon(compact_map_point(point))
-        members = row.get('members')
-        if members:
-            row = {**row, 'members': [share_icon(member) for member in members]}
-        packed.append(row)
-
+    packed, icons = pack_map_points(points)
     data = compact_json_script(packed, element_id)
     if not icons:
         return data
-    return format_html('{}{}', data, compact_json_script(list(icons), f'{element_id}-icons'))
+    return format_html('{}{}', data, compact_json_script(icons, f'{element_id}-icons'))
 
 
 @register.simple_tag

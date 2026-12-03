@@ -77,19 +77,24 @@ class HomeController:
             home_map_events = event_map_points(language_code=language_code)
 
         from catalog.services.filtering import PlaceListFilters
-        from catalog.services.public_map_page import build_map_page, page_metadata
+        from catalog.services.public_map_page import PAGE_SIZE, build_map_page, coordinate_queryset, page_metadata
         filters = PlaceListFilters.from_request(request)
         map_queryset = filters.apply(self.place_repository.active_queryset())
+        unfiltered_home = (
+            type(self.place_repository) is DjangoPlaceRepository
+            and not (request.GET.keys() - HOME_CAMPAIGN_QUERY_PARAMS)
+        )
+        pinned_count = (
+            cached("home_map_pin_count", (), lambda: coordinate_queryset(map_queryset).order_by().values("pk").count())
+            if unfiltered_home else 0
+        )
+        defer_map = pinned_count > PAGE_SIZE
         public_rows = {}
 
         def build_map():
             # Only share a complete membership snapshot when the map has no filters.
             from catalog.services.catalog_aggregate_scope import can_share_home_rows, remember_public_rows
-            if (
-                request.GET.keys() - HOME_CAMPAIGN_QUERY_PARAMS
-                or type(self.place_repository) is not DjangoPlaceRepository
-                or not can_share_home_rows()
-            ):
+            if not unfiltered_home or not can_share_home_rows():
                 return build_map_page(map_queryset, language_code, filters, newest_first=True)
             from django.db.models.functions import Coalesce
             from catalog.services.map_payload import prepared_map_points
@@ -103,7 +108,10 @@ class HomeController:
             return {"points": points, "count": sum(len(point["members"]) for point in points),
                     "has_more": False, "next_cursor": None}
 
-        map_page = cached("home_map", (language_code, filters.selected()), build_map)
+        if defer_map:
+            map_page = {"points": [], "count": pinned_count, "has_more": False, "next_cursor": None}
+        else:
+            map_page = cached("home_map", (language_code, filters.selected()), build_map)
         if public_rows:
             recommendations = self.place_repository.top_popular(limit=max(4, rail_limit), public_rows=public_rows)
             # An unfiltered home card also describes activities without a group.
@@ -149,7 +157,7 @@ class HomeController:
         selected_filters = filters.selected()
         default_search_action = _("Начать поиск")
         search_action = site_settings.home_cta_text_i18n(language_code) or default_search_action
-        if map_places and search_action == default_search_action and language_code in ("az", "ru", "en"):
+        if map_business_count and search_action == default_search_action and language_code in ("az", "ru", "en"):
             with override(language_code):
                 search_action = pgettext("Home search map action", "Показать на карте")
         home_specialists = self._specialists_block(language_code)
@@ -175,6 +183,7 @@ class HomeController:
             "home_event_date_urls": home_event_date_urls,
             "home_map_events": home_map_events,
             "map_places": map_places,
+            "home_map_deferred": defer_map,
             "home_map_page": page_metadata(map_page),
             "map_business_count": map_business_count,
             "total_place_reviews_count": total_place_reviews_count,

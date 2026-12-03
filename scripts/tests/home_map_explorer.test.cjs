@@ -50,7 +50,7 @@ test('initial map markers and venue members recover their SVGs', () => {
 
 function member(id,name='Place '+id){return{id,name,url:'/ru/places/'+id+'/',image_url:'',price:'от 80 ₼ / месяц',age:'6–12 лет',category:'Sport',location:'Baku / Metro',content_language:'ru'};}
 function point(id,members=[member(id)]){return{...members[0],key:'place:'+id,lat:40.4+id/10000,lng:49.8,members};}
-function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss=""}={}){
+function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss="",deferredCount=0}={}){
  const dom=new JSDOM(`<html lang="ru"><body>
  <section id="home-map-section" data-home-map-explorer data-select-label="Показать на карте: {name}" data-details-label="Подробнее" data-list-label="Места" data-loading-label="Загрузка мест…" data-error-label="Не удалось обновить места" data-empty-label="Мест пока нет" data-guide-label="Выберите место в списке или на карте" data-selected-label="Выбрано: {name}">
  ${toolbar ? `<fieldset><input type="radio" name="mode" data-km-mode value="all" checked><input type="radio" name="mode" data-km-mode value="places"><input type="radio" name="mode" data-km-mode value="events"></fieldset>` : ''}
@@ -68,10 +68,10 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
  <button type="button" data-home-search-reset>Reset</button></div>` : ''}</form>
  <div class="home-explorer-tabs" role="tablist"><button data-home-explorer-tab="map" id="map-tab" role="tab" aria-selected="true">Карта</button><button data-home-explorer-tab="list" id="list-tab" role="tab" aria-selected="false">Список</button></div>
  <p data-home-explorer-status role="status"></p><div data-home-explorer-list><ol data-home-map-list></ol><div data-home-explorer-empty hidden><img src="/static/img/mappy/mappy-empty.webp" alt=""><p>Мест пока нет</p></div></div>
- <div data-home-explorer-map><div id="home-map" data-map-endpoint="/api/map/points/" data-details-label="Подробнее" data-empty-label="Мест пока нет"></div><p id="home-map-note" hidden></p></div>
+ <div data-home-explorer-map><div id="home-map" data-map-endpoint="/api/map/points/" ${deferredCount?'data-home-map-deferred':''} data-details-label="Подробнее" data-empty-label="Мест пока нет"></div><p id="home-map-note" hidden></p></div>
  <div data-home-map-guide><p data-home-map-guide-text></p></div>
  <div data-map-pagination="home" data-map-endpoint="/api/map/points/" data-shown-label="{shown} / {total}" data-loading-label="Загрузка" data-error-label="Не удалось загрузить места" data-more-label="Ещё" data-retry-label="Повторить"><p data-map-status></p><button data-map-more></button></div></section>
- <script type="application/json" id="home-map-data">${JSON.stringify(points)}</script><script type="application/json" id="home-map-page">${JSON.stringify({count:points.reduce((n,p)=>n+p.members.length,0),has_more:more,next_cursor:more?1:null})}</script></body></html>`,{url:'https://kidsmap.example/ru/',runScripts:'outside-only',pretendToBeVisual:true});
+ ${deferredCount?'':`<script type="application/json" id="home-map-data">${JSON.stringify(points)}</script>`}<script type="application/json" id="home-map-page">${JSON.stringify({count:deferredCount || points.reduce((n,p)=>n+p.members.length,0),has_more:more,next_cursor:more?1:null})}</script></body></html>`,{url:'https://kidsmap.example/ru/',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window, requests=[], observers=[];w.HTMLElement.prototype.scrollIntoView=function(){this.dataset.scrolled='1';};
  w.matchMedia=query=>({matches:query.includes('max-width')?mobile:false,addEventListener(){},removeEventListener(){}});
  w.IntersectionObserver=class{
@@ -97,6 +97,30 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
  w.eval(paging);w.eval(source);
  return{dom,w,d:w.document,requests,observers,close(){w.close();}};
 }
+
+test('a deferred homepage requests the newest map data and can retry before the provider loads', async () => {
+ const t = setup([], {mobile:true, deferredCount:105});
+ try {
+  const explorer = t.d.querySelector('[data-home-map-explorer]');
+  const retry = t.d.querySelector('[data-map-more]');
+  assert.equal(explorer.dataset.explorerStatus, 'loading');
+  assert.equal(t.requests.length, 1);
+  const params = new URL(t.requests[0].url, t.w.location.href).searchParams;
+  assert.equal(params.get('map_order'), 'newest');
+  assert.equal(params.get('compact'), 'icons');
+  t.requests[0].resolve({ok:false});
+  await tick();
+  assert.equal(explorer.dataset.explorerStatus, 'error');
+  assert.equal(retry.hidden, false);
+  retry.click();
+  assert.equal(t.requests.length, 2);
+  t.requests[1].resolve({ok:true,json:async()=>({points:[point(3),point(2)], count:2, has_more:false, next_cursor:null})});
+  await tick();
+  assert.equal(explorer.dataset.explorerStatus, 'ready');
+  assert.deepEqual([...t.d.querySelectorAll('[data-home-map-member-id]')].map(node=>node.dataset.homeMapMemberId), ['3','2']);
+  assert.equal(retry.hidden, true);
+ } finally { t.close(); }
+});
 test('advanced filters wait for their stylesheet and can cancel a pending open', async () => {
  const t = setup(undefined, {toolbar:true});
  try {

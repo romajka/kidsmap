@@ -108,12 +108,25 @@ class PublicMapPagingTests(TestCase):
         ids = [m['id'] for p in data['points'] for m in p['members']]
         self.assertEqual(ids, sorted(ids, reverse=True))
         self.assertIn(self.ids[-1], ids)
+        Place.objects.exclude(pk__in=ids).update(status=Place.STATUS_DRAFT)
         response = self.client.get('/en/')
+        self.assertEqual(response.status_code, 200)
         points = response.context['map_places']
-        ids = [m['id'] for p in points for m in p['members']]
-        self.assertEqual(ids, sorted(self.ids, reverse=True))
+        initial_ids = [m['id'] for p in points for m in p['members']]
+        self.assertEqual(initial_ids, ids)
         self.assertFalse(response.context['home_map_page']['has_more'])
         self.assertContains(response, 'name="map_order" value="newest"')
+
+    def test_home_icon_transport_preserves_points_and_page_metadata(self):
+        compact = self.points(map_order='newest', compact='1', q='Paging10')
+        packed = self.points(map_order='newest', compact='icons', q='Paging10')
+        icons = packed.pop('icons')
+        self.assertTrue(icons)
+        for point in packed['points']:
+            for row in (point, *point.get('members', [])):
+                if isinstance(row.get('category_icon_svg'), int):
+                    row['category_icon_svg'] = icons[row['category_icon_svg']]
+        self.assertEqual(packed, compact)
 
     def test_initial_html_is_bounded_and_counts_do_not_call_unloaded_places_missing(self):
         for url in ['/en/','/en/catalog/']:
@@ -121,10 +134,15 @@ class PublicMapPagingTests(TestCase):
                 response=self.client.get(url)
                 self.assertEqual(response.status_code,200)
                 context=response.context
-                points=context['map_places'] if url=='/en/' else self.points()['points']
-                self.assertEqual(sum(len(p['members']) for p in points),105 if url=='/en/' else 100)
                 self.assertLess(len(response.content),1_000_000)
-                if url=='/en/catalog/':
+                if url=='/en/':
+                    self.assertEqual(context['map_business_count'],105)
+                    self.assertEqual(context['map_places'],[])
+                    self.assertContains(response,'data-home-map-deferred')
+                    self.assertNotContains(response,'id="home-map-data"')
+                    self.assertContains(response,'name="map_order" value="newest"')
+                else:
+                    self.assertEqual(sum(len(p['members']) for p in self.points()['points']),100)
                     self.assertEqual(context['results_total'],105)
                     self.assertEqual(context['catalog_map_places_count'],105)
                     self.assertEqual(context['catalog_map_missing_count'],0)

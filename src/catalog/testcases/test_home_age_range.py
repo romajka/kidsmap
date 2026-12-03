@@ -4,11 +4,17 @@ from html.parser import HTMLParser
 from django.contrib.auth.models import AnonymousUser
 from django.template.loader import render_to_string
 from django.test import RequestFactory, TestCase
+from django.utils import timezone
 from django.utils.translation import override
 from catalog.controllers.home_controller import HomeController
+from catalog.testcases.utils import create_ready_place
 
 
 class HomeAgeRangeTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        create_ready_place(age_from=6, age_to=12, last_verified_at=timezone.now())
+
     def context(self, params):
         request = RequestFactory().get('/ru/', params)
         request.user = AnonymousUser()
@@ -27,8 +33,6 @@ class HomeAgeRangeTests(TestCase):
 
     def test_range_form_has_native_named_bounds_and_no_exact_age_chips(self):
         request, context = self.context({'age_from': '6', 'age_to': '12'})
-        # Exercise the actual conditional form without creating fake published map data.
-        context['map_places'] = [{'id': 1}]
         with override('ru'):
             html = render_to_string('pages/home.html', context, request=request)
         self.assertIn('name="age_from" type="number"', html)
@@ -47,7 +51,6 @@ class HomeAgeRangeTests(TestCase):
 
     def test_map_search_is_one_form_inside_explorer_without_duplicate_controls(self):
         request, context = self.context({})
-        context['map_places'] = [{'id': 1}]
         with override('ru'):
             html = render_to_string('pages/home.html', context, request=request)
         class Structure(HTMLParser):

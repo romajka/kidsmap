@@ -3,7 +3,7 @@
 
 {% block site_form_styles %}{% endblock %}
 
-{% block phone_reveal_styles %}{% if map_places or home_rail_places %}
+{% block phone_reveal_styles %}{% if map_business_count or home_rail_places %}
   <template id="home-phone-styles">{{ block.super }}</template>
   {% if home_rail_places %}<noscript>{{ block.super }}</noscript>{% endif %}
 {% endif %}{% endblock %}
@@ -15,9 +15,9 @@
   <template id="home-rail-card-styles">{{ block.super }}</template>
   <noscript>{{ block.super }}</noscript>
 {% endif %}{% endblock %}
-{% block site_styles %}{{ block.super }}{% if map_places %}{% include "includes/location_tree_options_styles.html" %}{% endif %}{% endblock %}
-{% block filter_control_styles %}{% if map_places %}<template data-home-filter-styles><link rel="stylesheet" href="{% static 'css/pages/home_map_filter_controls.css' %}"></template>{% endif %}{{ block.super }}{% endblock %}
-{% block catalog_search_styles %}{% if map_places %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/pages/home_search_suggestions.css' %}"></template>{% endif %}{% endblock %}
+{% block site_styles %}{{ block.super }}{% if map_business_count %}{% include "includes/location_tree_options_styles.html" %}{% endif %}{% endblock %}
+{% block filter_control_styles %}{% if map_business_count %}<template data-home-filter-styles><link rel="stylesheet" href="{% static 'css/pages/home_map_filter_controls.css' %}"></template>{% endif %}{{ block.super }}{% endblock %}
+{% block catalog_search_styles %}{% if map_business_count %}<template data-search-suggestion-styles><link rel="stylesheet" href="{% static 'css/pages/home_search_suggestions.css' %}"></template>{% endif %}{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
@@ -38,7 +38,7 @@
 {% endblock %}
 {% block extra_head %}
 <template data-scripts-near="[data-guide-slider]"><script defer src="{% static 'js/home_guide_slider.js' %}"></script></template>
-{% if map_places %}
+{% if map_business_count %}
 <link rel="stylesheet" href="{% static 'css/pages/home_layout_map_bundle.css' %}" />
 <template data-scripts-near=".home-map-toolbar" data-section-styles="#home-event-visual-styles">
 <link rel="stylesheet" href="{% static 'css/pages/home_map_results.css' %}" data-section-optional>
@@ -81,7 +81,7 @@
 {% if hero_gallery_photos %}<link rel="stylesheet" href="{% static 'css/components/photo_stack.css' %}" />{% endif %}
 <link rel="stylesheet" href="{% static 'css/pages/home_hero.css' %}" />
 {% if hero_gallery_photos %}<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>{% endif %}
-{% if map_places %}
+{% if map_business_count %}
   {% static 'css/components/event_visuals.css' as home_event_visual_css %}
   <template id="home-event-visual-styles" data-section-optional><link rel="stylesheet" href="{{ home_event_visual_css }}"></template>
   {% if upcoming_events %}<noscript><link rel="stylesheet" href="{{ home_event_visual_css }}"></noscript>{% endif %}
@@ -91,7 +91,7 @@
   {% endif %}
 {% endif %}
 {% if upcoming_events %}
-  {% if map_places %}
+  {% if map_business_count %}
     <noscript><link rel="stylesheet" href="{{ home_event_controls_css }}"></noscript>
     {% static 'css/pages/home_afisha_cards.css' as home_afisha_cards_css %}
   {% else %}
@@ -107,7 +107,7 @@
 {% endif %}
 <template id="home-section-styles"><link rel="stylesheet" href="{{ home_section_css }}"></template>
 <noscript><link rel="stylesheet" href="{{ home_section_css }}"></noscript>
-{% if map_places %}<template id="home-map-provider-styles"></template>{% endif %}
+{% if map_business_count %}<template id="home-map-provider-styles"></template>{% endif %}
 <template id="home-scene-layout-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_layout.css' %}"></noscript>
 <template data-scripts-near="#how-it-works, #add-place" data-section-styles="#home-scene-layout-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_details.css' %}"></template>
@@ -142,8 +142,8 @@
       <h1><span class="home-hero-desktop-copy">{{ hero_title }}</span><span class="home-hero-mobile-copy">{% if home_specialists %}{% translate "Кружки, секции и специалисты для детей" context "Home page" %}{% else %}{% translate "Кружки и секции для детей" context "Home page" %}{% endif %}</span></h1>
       {% if hero_topics %}{% include "pages/includes/home_hero_rotator.html" %}{% endif %}
       <p{% if hero_topics %} class="home-hero-sub--rot"{% endif %}><span class="home-hero-desktop-copy">{{ hero_subtitle }}</span> <span class="home-hero-mobile-copy">{% translate "Цены, возраст и отзывы родителей на одной карте." context "Home page" %}</span></p>
-      <a class="home-hero-map-link" href="{% if map_places %}#home-map-section{% else %}{% url 'place_list' %}{% endif %}">
-        {% if map_places %}
+      <a class="home-hero-map-link" href="{% if map_business_count %}#home-map-section{% else %}{% url 'place_list' %}{% endif %}">
+        {% if map_business_count %}
           <span class="material-symbols-rounded" aria-hidden="true">map</span>
           <span>{% translate "Перейти к карте" context "Home page" %}</span>
         {% else %}
@@ -159,7 +159,7 @@
     {% endif %}
       <div class="home-hero-stats" aria-label="{% trans 'Преимущества KidsMap' %}">
         <a class="home-hero-stat km-stat-card km-stat-places km-stat-link"
-          href="{% if map_places %}#home-map-section{% else %}{% url 'place_list' %}{% endif %}">
+          href="{% if map_business_count %}#home-map-section{% else %}{% url 'place_list' %}{% endif %}">
           <div class="km-stat-icon-wrapper">
             <svg class="km-stat-svg km-stat-svg--places" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <ellipse cx="16" cy="27" rx="6" ry="2" class="km-pin-ground-shadow" fill="rgba(19, 111, 56, 0.2)" />
@@ -207,7 +207,7 @@
   </div>
 </section>
 
-{% if map_places %}
+{% if map_business_count %}
 {% include "pages/includes/home_map_explorer.html" %}
 {% endif %}
 

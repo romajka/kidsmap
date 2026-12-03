@@ -95,7 +95,7 @@
             <a href="{% url 'place_list' %}">{% translate "Открыть список мест" context "Home page" %}</a>
           </div>
         </div>
-        <div id="home-map" inert data-map-endpoint="{% url 'public_map' %}" class="home-map" data-details-label="{% trans 'Подробнее' %}"
+        <div id="home-map" inert{% if home_map_deferred %} data-home-map-deferred{% endif %} data-map-endpoint="{% url 'public_map' %}" class="home-map" data-details-label="{% trans 'Подробнее' %}"
           data-age-range-label="{% translate "{from}–{to} лет" context "Home map controls" %}"
           data-age-from-label="{% translate "от {from} лет" context "Home map controls" %}"
           data-age-to-label="{% translate "до {to} лет" context "Home map controls" %}"
@@ -111,7 +111,7 @@
     </div>
   </div>
 
-  {{ map_places|map_points_json:"home-map-data" }}
+  {% if not home_map_deferred %}{{ map_places|map_points_json:"home-map-data" }}{% endif %}
   {{ home_map_page|compact_json_script:"home-map-page" }}
   {% if home_map_events %}{{ home_map_events|compact_json_script:"home-map-events" }}{% endif %}
   {% include "catalog/includes/map_pagination.html" with map_kind="home" map_page=home_map_page %}

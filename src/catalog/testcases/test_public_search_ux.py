@@ -68,22 +68,23 @@ class PublicSearchMarkupTests(SimpleTestCase):
                 'specialist_price_max': 500, 'hero_search_label': 'Search', 'hero_cta_text': 'Find', 'selected': dict.fromkeys(['q','age','age_from','age_to','price_from','price_to','specialization','subject','format','region','district','metro','sort','language','min_rating'], '')}
 
     def test_home_search_belongs_to_map_and_companion_stays_in_hero(self):
+        point = {'id': 1, 'name': 'QA place', 'lat': 40.4, 'lng': 49.85}
         for lang in ['az', 'ru', 'en']:
-            for places in [[], [{'id': 1, 'name': 'QA place', 'lat': 40.4, 'lng': 49.85}]]:
-                with self.subTest(lang=lang, populated=bool(places)), override(lang):
+            for places, count in (([], 0), ([point], 1), ([], 105)):
+                with self.subTest(lang=lang, count=count), override(lang):
                     context = self.context(lang)
-                    context['map_places'] = places
+                    context.update(map_places=places, map_business_count=count, home_map_deferred=count > 1)
                     html = render_to_string('pages/home.html', context)
-                    self.assertEqual(html.count('id="home-hero-search-input"'), int(bool(places)))
+                    self.assertEqual(html.count('id="home-hero-search-input"'), int(bool(count)))
                     parser = SearchAndCompanionParser()
                     parser.feed(html)
                     parser.close()
-                    self.assertEqual(parser.elements.count('search'), int(bool(places)))
+                    self.assertEqual(parser.elements.count('search'), int(bool(count)))
                     self.assertIn('companion', parser.elements)
-                    if places:
+                    if count:
                         self.assertLess(parser.elements.index('companion'), parser.elements.index('search'))
                         self.assertLess(html.index('id="home-map-section"'), html.index('data-home-map-filter-form'))
-                    self.assertEqual('id="home-map-section"' in html, bool(places))
+                    self.assertEqual('id="home-map-section"' in html, bool(count))
 
     def test_empty_catalog_class_uses_filtered_results(self):
         for count in [0, 1]:
