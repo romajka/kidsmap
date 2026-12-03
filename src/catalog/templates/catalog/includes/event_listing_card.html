@@ -1,5 +1,5 @@
 {% load i18n static tz event_editorial %}{% event_card_facts event as facts %}{% event_poster event as poster %}{% timezone 'Asia/Baku' %}
-<article class="km-ev-card panel{% if compact %} km-ev-card--compact{% endif %}{% if group.multi %} km-ev-card--sessions{% endif %}{% if poster %} km-ev-card--{{ poster.orientation }}{% endif %}" id="event-card-{{ event.pk }}" data-event-id="{{ event.pk }}" data-event-card data-phase="{{ facts.phase }}">
+<article class="km-ev-card panel{% if compact %} km-ev-card--compact{% endif %}{% if group.multi %} km-ev-card--sessions{% endif %}{% if group.sessions|length > 2 %} km-ev-card--many-times{% endif %}{% if poster %} km-ev-card--{{ poster.orientation }}{% endif %}" id="event-card-{{ event.pk }}" data-event-id="{{ event.pk }}" data-event-card data-phase="{{ facts.phase }}">
   <a class="km-ev-card__media" href="{{ event.get_absolute_url }}" tabindex="-1" aria-hidden="true">
     {% if poster %}
       {% include 'catalog/includes/event_poster_media.html' with alt=event.name_i18n %}
@@ -44,7 +44,7 @@
     <h3 class="km-ev-card__title"><a href="{{ event.get_absolute_url }}">{{ event.name_i18n }}</a>{% include 'catalog/includes/event_title_fallback.html' %}</h3>
     <p class="km-ev-card__meta">
       <span class="km-ev-card__cat">{{ event.get_category_display }}</span>
-      {% if event.age_display %}<span><span class="material-symbols-rounded" aria-hidden="true">child_care</span>{{ event.age_display }} {% if language == 'az' %}yaş{% elif language == 'en' %}y.o.{% else %}лет{% endif %}</span>{% endif %}
+      {% if event.age_public_label %}<span><span class="material-symbols-rounded" aria-hidden="true">child_care</span>{{ event.age_public_label }}{% if language == 'az' %} yaş{% elif language == 'en' %} y.o.{% endif %}</span>{% endif %}
       {% if event.language_list %}<span class="km-ev-lang" title="{% for item in event.language_list %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"><span class="material-symbols-rounded" aria-hidden="true">record_voice_over</span>{% if event.language_list|length == 1 %}{{ event.language_list.0.name }}{% else %}{% for item in event.language_list %}<b>{{ item.short }}</b>{% endfor %}{% endif %}</span>{% endif %}
     </p>
     {% if event.event_format == 'online' %}
@@ -55,10 +55,22 @@
 
     {% if group.multi %}
       <ul class="km-ev-card__times" aria-label="{% if language == 'az' %}Seanslar{% elif language == 'en' %}Showtimes{% else %}Сеансы{% endif %}">
-        {% for session in group.sessions %}<li><a class="km-ev-time{% if session.ended %} is-ended{% endif %}" href="{{ session.url }}"><time datetime="{{ session.start|date:'c' }}">{{ session.start|date:'H:i' }}</time></a></li>{% endfor %}
+        {% for session in group.sessions %}
+          <li{% if forloop.counter > 2 %} data-event-time-extra{% endif %}><a class="km-ev-time{% if session.ended %} is-ended{% endif %}" href="{{ session.url }}"><time datetime="{{ session.start|date:'c' }}">{{ session.start|date:'H:i' }}</time></a></li>
+          {% if forloop.counter == 2 and group.sessions|length > 2 %}
+            <li class="km-ev-time-control">
+              <button type="button" class="km-ev-time km-ev-time-toggle" data-event-times-toggle aria-expanded="false"
+                aria-label="{% if language == 'az' %}Qalan seansları göstər{% elif language == 'en' %}Show remaining showtimes{% else %}Показать остальные сеансы{% endif %}"
+                data-collapse-label="{% if language == 'az' %}Əlavə seansları gizlət{% elif language == 'en' %}Hide additional showtimes{% else %}Свернуть сеансы{% endif %}">
+                <span class="km-ev-time-count">+{{ group.sessions|length|add:"-2" }}</span>
+                <span class="material-symbols-rounded" aria-hidden="true">expand_less</span>
+              </button>
+            </li>
+          {% endif %}
+        {% endfor %}
       </ul>
     {% endif %}
-    {% if event.age_display %}<span class="km-ev-card__age">{{ event.age_display }} {% if language == 'az' %}yaş{% elif language == 'en' %}y.o.{% else %}лет{% endif %}</span>{% endif %}
+    {% if event.age_public_label %}<span class="km-ev-card__age">{{ event.age_public_label }}{% if language == 'az' %} yaş{% elif language == 'en' %} y.o.{% endif %}</span>{% endif %}
     <div class="km-ev-card__foot">
       {% if event.is_free or event.price_display %}<span class="km-ev-card__rowprice{% if event.is_free %} is-free{% endif %}">{% if event.is_free %}{% if language == 'az' %}Pulsuz{% elif language == 'en' %}Free{% else %}Бесплатно{% endif %}{% else %}{{ event.price_display }}{% endif %}</span>{% endif %}
       {% include 'catalog/includes/event_timer.html' with variant='card' %}
@@ -69,7 +81,7 @@
         {% include 'catalog/includes/event_registration.html' with registration_class='km-ev-btn km-ev-btn--primary' %}
         <a class="km-ev-btn km-ev-btn--ghost" href="{{ event.get_absolute_url }}">{% if language == 'az' %}Ətraflı{% elif language == 'en' %}Details{% else %}Подробнее{% endif %}</a>
       {% else %}
-        <a class="km-ev-btn km-ev-btn--primary" href="{{ event.get_absolute_url }}"><span>{% if language == 'az' %}Ətraflı{% elif language == 'en' %}Details{% else %}Подробнее{% endif %}</span><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+        <a class="km-ev-btn km-ev-btn--primary" href="{{ event.get_absolute_url }}">{% if language == 'az' %}Ətraflı{% elif language == 'en' %}Details{% else %}Подробнее{% endif %}</a>
       {% endif %}
       <a class="km-ev-btn km-ev-btn--ghost km-ev-btn--reviews" data-event-reviews="{{ event.pk }}" href="{{ event.get_absolute_url }}#event-reviews">{% if language == 'az' %}Rəylər{% elif language == 'en' %}Reviews{% else %}Отзывы{% endif %}</a>
     </div>

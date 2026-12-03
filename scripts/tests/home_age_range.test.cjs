@@ -3,7 +3,7 @@ const source=fs.readFileSync('static/js/home_map.js','utf8');
 function setup(){
  const low=new EventTarget(),high=new EventTarget(),reset=new EventTarget();low.value='0';high.value='12';
  const form={dataset:{},querySelector:s=>({'[name="age_from"]':low,'[name="age_to"]':high,'[data-home-search-reset]':reset}[s]||null),addEventListener(){}};
- let updates=0;const ctx={document:{querySelector:()=>form},getDistrictOptions:()=>[],getAgeInput:()=>null,getAgeButtons:()=>[],syncAgeButtons(){},initHomeSearchAutocomplete(){},scrollToMap(){},normalizeValue:v=>String(v??'').trim(),normalizeSearch:v=>String(v??'').trim(),window:{setTimeout:f=>{f();return 1},clearTimeout(){}}};
+ let updates=0;const ctx={document:{querySelector:()=>form},bindHomeMapCategory(){},readHomeMapForm:()=>new URLSearchParams([['age_from',low.value],['age_to',high.value]]),currentHomeMapParams(){return ctx.readHomeMapForm()},initHomeSearchAutocomplete(){},scrollToMap(){},normalizeValue:v=>String(v??'').trim(),normalizeSearch:v=>String(v??'').trim(),window:{setTimeout:f=>{f();return 1},clearTimeout(){}}};
  vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('  function bindFilterListeners('),source.indexOf('  function mountGoogleMap(')),ctx);
  vm.runInContext(source.slice(source.indexOf('  function getFilterState('),source.indexOf('  function isPlaceInBaku(')),ctx);
  vm.runInContext(source.slice(source.indexOf('  function hasActiveFilters('),source.indexOf('  // Baku bounding box')),ctx);

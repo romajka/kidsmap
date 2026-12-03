@@ -66,10 +66,9 @@ class ParentGuideImageTests(TestCase):
                         '@type': 'ImageObject', 'url': absolute, 'contentUrl': absolute,
                         'width': width, 'height': height, 'caption': hero['alt'],
                     })
-                    for directive in ('robots', 'googlebot'):
-                        self.assertIn('max-image-preview:large', parsed.meta[directive])
-                        self.assertNotIn('noimageindex', parsed.meta[directive])
-                        self.assertNotIn('noindex', parsed.meta[directive])
+                    self.assertIn('max-image-preview:large', parsed.meta['robots'])
+                    self.assertNotIn('noimageindex', parsed.meta['robots'])
+                    self.assertNotIn('noindex', parsed.meta['robots'])
 
     @override_settings(STATIC_URL='https://cdn.example.test/assets/')
     def test_absolute_static_url_is_not_prefixed_with_the_site_origin(self):

@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils.html import escape
 from django.utils.translation import override
-from catalog.models import VolunteerPlaceRevision
+from catalog.models import Place, VolunteerPlaceRevision
 from catalog.testcases.test_task33_publication import PublicationFixture
 
 
@@ -62,6 +62,41 @@ class PlaceRejectionFeedbackTests(PublicationFixture, TestCase):
             self.assertNotContains(response,'<script>window.qaUnexpected')
         revision.refresh_from_db()
         self.assertEqual(revision.review_note,self.note)
+
+    def test_legacy_queue_return_reason_is_visible_only_to_owner(self):
+        self.place.status = Place.STATUS_PENDING
+        self.place.save(update_fields=['status'])
+        self.client.force_login(self.staff)
+        with override('ru'):
+            queue_url = reverse('admin:moderation_needs_changes', args=[self.place.pk])
+            self.assertEqual(self.client.post(queue_url, {'reason': self.note}).status_code, 302)
+        self.place.refresh_from_db()
+        self.assertEqual(self.place.status, Place.STATUS_NEEDS_CHANGES)
+        self.assertEqual(self.place.rejection_reason, self.note)
+        self.assertFalse(VolunteerPlaceRevision.objects.filter(place=self.place).exists())
+
+        self.client.force_login(self.owner)
+        response = self.page()
+        self.assertContains(response, 'data-place-review-note')
+        rendered = ReviewNoteHTML(response.content.decode())
+        self.assertIn(self.note, rendered.text)
+        self.assertEqual(rendered.scripts, 0)
+
+        self.client.force_login(self.other)
+        with override('ru'):
+            response = self.client.get(reverse('owner_place_edit', args=[self.place.pk]), follow=True)
+        self.assertNotContains(response, escape(self.note.splitlines()[0]))
+
+    def test_new_submission_hides_older_legacy_comment(self):
+        self.place.status = Place.STATUS_NEEDS_CHANGES
+        self.place.rejection_reason = 'Previous return note'
+        self.place.save(update_fields=['status', 'rejection_reason'])
+        self.client.force_login(self.owner)
+        self.propose({'description_az': 'Resubmitted description'})
+
+        response = self.page()
+        self.assertNotContains(response, 'data-place-review-note')
+        self.assertNotContains(response, self.place.rejection_reason)
 
     def test_rejection_heading_uses_selected_locale(self):
         self.reject(final=True); self.client.force_login(self.owner)

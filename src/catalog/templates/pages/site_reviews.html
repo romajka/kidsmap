@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static catalog_pagination %}
 
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
@@ -10,6 +10,7 @@
 {% endblock %}
 
 {% block extra_head %}{% include "pages/includes/editorial_styles.html" %}
+  {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
 {% block content %}
@@ -121,35 +122,7 @@
       </div>
     {% endif %}
 
-    {% if page_obj.paginator.num_pages > 1 %}
-      <nav class="pagination" aria-label="{% trans 'Пагинация' %}">
-        {% if page_obj.has_previous %}
-          <a class="page-nav" href="?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ page_obj.previous_page_number }}">‹ {% trans "Назад" %}</a>
-        {% else %}
-          <span class="page-nav disabled">‹ {% trans "Назад" %}</span>
-        {% endif %}
-
-        <div class="page-list">
-          {% for num in page_obj.paginator.page_range %}
-            {% if num == page_obj.number %}
-              <span class="page-item active">{{ num }}</span>
-            {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
-              <a class="page-item" href="?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ num }}">{{ num }}</a>
-            {% elif num == 1 or num == page_obj.paginator.num_pages %}
-              <a class="page-item" href="?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ num }}">{{ num }}</a>
-            {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
-              <span class="page-dots">…</span>
-            {% endif %}
-          {% endfor %}
-        </div>
-
-        {% if page_obj.has_next %}
-          <a class="page-nav" href="?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ page_obj.next_page_number }}">{% trans "Вперед" %} ›</a>
-        {% else %}
-          <span class="page-nav disabled">{% trans "Вперед" %} ›</span>
-        {% endif %}
-      </nav>
-    {% endif %}
+    {% catalog_pagination page_obj query=query_without_page %}
 
     <section id="site-reviews" class="review-form-wrap">
             {% include "catalog/includes/review_submission_notice.html" %}

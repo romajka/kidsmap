@@ -455,7 +455,25 @@ def _owner_event_occurrence_action(request, pk, reschedule):
 def _place_revision_context(place):
     from catalog.models import VolunteerPlaceRevision
     from catalog.services.place_readiness import inherited_contact
-    return {'place_revision': VolunteerPlaceRevision.objects.filter(place=place).first(), 'inherited_contact_source': bool(inherited_contact(place))} if place else {}
+
+    if not place:
+        return {}
+    revision = VolunteerPlaceRevision.objects.filter(place=place).first()
+    status = VolunteerPlaceRevision.Status
+    review_note = ""
+    if revision and revision.status in {status.REJECTED, status.DECLINED, status.DRAFT}:
+        review_note = revision.review_note
+    if (
+        not review_note
+        and place.status == Place.STATUS_NEEDS_CHANGES
+        and (revision is None or revision.status in {status.DRAFT, status.APPROVED})
+    ):
+        review_note = place.rejection_reason
+    return {
+        "place_revision": revision,
+        "place_review_note": review_note,
+        "inherited_contact_source": bool(inherited_contact(place)),
+    }
 
 def owner_place_edit(request, pk):
     explicit_save_cutoff = timezone.now()

@@ -32,16 +32,16 @@ class LocationAssignmentTests(TestCase):
         values.update(kw)
         return Place.objects.create(**values)
 
-    def test_model_autofills_and_partial_coordinate_save_clears_stale_district(self):
+    def test_model_autofills_and_partial_coordinate_save_replaces_stale_district(self):
         place = self.place()
         self.assertEqual(place.district, 'baku_narimanov')
         self.assertEqual(place.city, 'baku')
-        place.lat, place.lng = 0, 0
+        place.lat, place.lng = 39.765482, 46.752536
         place.save(update_fields=['lat', 'lng'])
         place.refresh_from_db()
-        self.assertEqual(place.district, '')
-        self.assertEqual(place.city, '')
-        self.assertEqual(place.location_resolution_status, 'outside_coverage')
+        self.assertEqual(place.district, 'shusha')
+        self.assertEqual(place.city, 'shusha')
+        self.assertEqual(place.location_resolution_status, 'resolved')
 
     def test_partial_lat_save_uses_persisted_longitude(self):
         place = self.place()
@@ -68,15 +68,30 @@ class LocationAssignmentTests(TestCase):
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data['district'], 'baku_sabail')
 
-    def test_uncovered_draft_clears_old_values_and_publication_is_blocked(self):
+    def test_ambiguous_draft_clears_old_values_and_publication_is_blocked(self):
         place = self.place()
-        data = {'lat': 0, 'lng': 0, 'region': 'baku', 'district': place.district}
+        data = {'lat': 40.394863, 'lng': 49.959879, 'region': 'baku', 'district': place.district}
         form = LocationForm(data, instance=place)
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data['district'], '')
         place = self.place()
         form = LocationForm(data, instance=place, draft=False)
         self.assertFalse(form.is_valid())
+
+    def test_foreign_point_is_rejected_in_draft_and_by_override(self):
+        from catalog.services.location_assignment import set_location_override
+        place = self.place()
+        form = LocationForm({'lat': 41.699, 'lng': 44.802}, instance=place)
+        self.assertFalse(form.is_valid())
+        self.assertIn('lat', form.errors)
+        place.lat, place.lng = 41.699, 44.802
+        admin = get_user_model().objects.create_superuser('regional-reviewer')
+        with self.assertRaises(ValidationError):
+            set_location_override(place, actor=admin, city='baku', district='baku_narimanov', reason='Regional fixture')
+        with self.assertRaises(ValidationError):
+            place.save(update_fields=['lat', 'lng'])
+        place.refresh_from_db()
+        self.assertEqual((place.lat, place.lng), (40.4093, 49.8671))
 
     def test_unrelated_partial_save_keeps_legacy_location(self):
         place = self.place()

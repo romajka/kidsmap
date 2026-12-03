@@ -812,12 +812,13 @@ html body .sp-detail .km-detail-info-block h3:not(#ksp-a):not(#ksp-b) {
 
 html body .sp-detail .sp-contact-actions:not(#ksp-a):not(#ksp-b) {
   display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)) !important;
   gap: 8px !important;
 }
 
-html body .sp-detail .sp-contact-actions > :only-child:not(#ksp-a) {
-  grid-column: 1 / -1 !important;
+html body .sp-detail .sp-contact-actions .sp-button:not(#ksp-a):not(#ksp-b) {
+  min-width: 0;
+  padding: 6px 8px !important;
 }
 
 html body .sp-detail .sp-button:not(#ksp-a):not(#ksp-b) {
@@ -1115,8 +1116,7 @@ html body .sp-detail .sp-back:not(#ksp-a):not(#ksp-b) {
     bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
     width: auto !important;
     display: grid !important;
-    grid-auto-flow: column !important;
-    grid-auto-columns: 1fr !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)) !important;
     gap: 8px !important;
     padding: 8px !important;
     border: 1px solid rgba(22, 122, 63, 0.14) !important;
@@ -1130,6 +1130,7 @@ html body .sp-detail .sp-back:not(#ksp-a):not(#ksp-b) {
 
   html body .sp-mobile-contact .sp-button:not(#ksp-a):not(#ksp-b) {
     min-height: 46px !important;
+    padding: 6px 8px !important;
     border-radius: 14px !important;
   }
 

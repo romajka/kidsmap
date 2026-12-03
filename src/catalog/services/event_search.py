@@ -3,8 +3,9 @@
 from django.utils.translation import override
 
 from catalog.services import event_languages
-from catalog.services.event_afisha import is_long_event, ru_plural
+from catalog.services.event_afisha import is_long_event
 from catalog.services.event_collections import format_day
+from catalog.services.event_presentation import russian_event_age_label
 from catalog.services.event_queries import BAKU
 from catalog.services.locations import (
     AZERBAIJAN_REGIONS_MAP, BAKU_DISTRICTS_MAP, _normalize_location_segment, normalize_to_key,
@@ -68,17 +69,7 @@ def _age_line(event, language):
         return f"Yaş — {age}"
     if language == "en":
         return f"Ages {age}"
-    low, high = event.age_from, event.age_to
-    if low is not None and high is not None:
-        bounds = str(low) if low == high else f"{low}–{high}"
-        label = f"{bounds} {ru_plural(high, 'год', 'года', 'лет')}"
-    elif low == 0:
-        label = "с рождения"
-    else:
-        bound = high if low is None else low
-        prefix = "до" if low is None else "от"
-        label = f"{prefix} {bound} {ru_plural(bound, 'года', 'лет', 'лет')}"
-    return f"Возраст — {label}"
+    return f"Возраст — {russian_event_age_label(event.age_from, event.age_to).lower()}"
 
 
 def occurrence_copy(event, language, venue, geography, online):

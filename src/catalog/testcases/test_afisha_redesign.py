@@ -1,6 +1,7 @@
 """Afisha redesign: shared counters, card phases, compact calendar split, home block."""
 from datetime import datetime, timedelta
 from types import SimpleNamespace
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from django.test import SimpleTestCase, TestCase
@@ -105,6 +106,39 @@ class AfishaDataTests(TestCase):
         listing = self.client.get('/ru/afisha/')
         self.assertContains(listing, 'data-km-timer')
         self.assertContains(listing, 'data-event-card')
+
+    def test_russian_public_event_countdown_has_one_label_and_full_words(self):
+        event = self.event(self.now + timedelta(days=2, hours=19, minutes=30))
+        with patch('django.utils.timezone.now', return_value=self.now):
+            for path in ('/ru/', '/ru/afisha/', f'/ru/event/{event.slug}/'):
+                with self.subTest(path=path):
+                    response = self.client.get(path)
+                    self.assertContains(response, 'data-km-timer-label>До начала:</span> <span data-km-timer-duration>2 дня 19 часов')
+                    self.assertNotContains(response, 'data-km-timer-short')
+
+    def test_russian_public_event_age_and_address(self):
+        event = self.event(self.now + timedelta(days=2), age_from=3)
+        raw_address = 'Баку город, Neftçilər prospekti 36'
+        Event.objects.filter(pk=event.pk).update(venue_snapshot={'address': raw_address})
+        for path in ('/ru/afisha/', f'/ru/event/{event.slug}/'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertContains(response, 'От 3 лет')
+                self.assertContains(response, 'Баку, проспект Нефтяников, 36')
+                self.assertNotContains(response, '3+ лет')
+                self.assertNotContains(response, raw_address)
+        event.refresh_from_db()
+        self.assertEqual(event.venue_snapshot['address'], raw_address)
+
+    def test_russian_home_copy_has_sentence_boundary_between_variants(self):
+        from django.utils.html import strip_tags
+
+        settings = SiteSettings.get_solo()
+        settings.home_subtitle_ru = 'Кружки, секции, парки и развлечения — выбирайте по возрасту и району.'
+        settings.save(update_fields=['home_subtitle_ru'])
+        response = self.client.get('/ru/')
+        copy = strip_tags(response.content.decode().split('<span class="home-hero-desktop-copy">', 2)[2].split('</p>', 1)[0])
+        self.assertIn('по возрасту и району. Цены, возраст и отзывы', ' '.join(copy.split()))
 
     def test_active_filters_stay_collapsed_and_pagination_keeps_the_exact_age(self):
         from urllib.parse import parse_qs

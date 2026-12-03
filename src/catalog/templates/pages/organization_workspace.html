@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{% static 'css/pages/account_profile.css' %}?v=20261020_release_r1">
   <link rel="stylesheet" href="{% static 'css/pages/organization_workspace.css' %}?v=20261026_org_flow_v1">
   <link rel="stylesheet" href="{% static 'css/pages/organization_cockpit.css' %}?v=20261121_org_v2">
+  {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 {% block content %}
 <div class="account-page-wrapper org-workspace" data-workspace="{{ workspace_mode }}" data-user-id="{{ request.user.pk }}" {% if organization %}data-org-id="{{ organization.pk }}"{% endif %}>
@@ -205,8 +206,13 @@
               {% endfor %}
             </div>
 
-            <!-- Контейнер клиентской пагинации -->
-            <nav class="org-pagination" data-branch-pagination aria-label="{% if CURRENT_LANGUAGE == 'az' %}Filialların səhifələnməsi{% elif CURRENT_LANGUAGE == 'en' %}Branch pagination{% else %}Пагинация филиалов{% endif %}"></nav>
+            <nav class="catalog-pagination-wrap" data-branch-pagination hidden aria-label="{% if CURRENT_LANGUAGE == 'az' %}Filialların səhifələnməsi{% elif CURRENT_LANGUAGE == 'en' %}Branch pagination{% else %}Пагинация филиалов{% endif %}">
+              <div class="catalog-pagination-bar">
+                <button type="button" class="catalog-pag-nav" data-page-control="prev" aria-label="{% translate 'Предыдущая страница' %}">{% include "catalog/includes/pagination_direction.html" with previous=True only %}</button>
+                <div class="catalog-pag-numbers" data-branch-page-numbers></div>
+                <button type="button" class="catalog-pag-nav" data-page-control="next" aria-label="{% translate 'Следующая страница' %}">{% include "catalog/includes/pagination_direction.html" with previous=False only %}</button>
+              </div>
+            </nav>
 
           {% else %}
             <div class="org-empty" data-empty-branches>
@@ -617,6 +623,6 @@
   </div>
 </div>
 {% if organization_create_confirmation %}{{ organization_create_confirmation|json_script:"org-create-confirmation" }}{% endif %}
-<script src="{% static 'js/organization_workspace.js' %}?v=20261121_org_v2" defer></script>
+<script src="{% static 'js/organization_workspace.js' %}?v=20261130_pagination" defer></script>
 <script src="{% static 'js/organization_cockpit.js' %}?v=20261121_org_v2" defer></script>
 {% endblock %}

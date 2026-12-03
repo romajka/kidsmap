@@ -226,35 +226,35 @@ body.page-home .km-age-select.is-open .km-age-trigger {
 body.page-home .km-age-select.is-open .km-age-trigger::after {
   transform: translateY(-50%) rotate(180deg);
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-trigger-icon {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-trigger-icon {
   color: #136f38;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-trigger-text {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-trigger-text {
   display: flex;
   align-items: baseline;
   gap: 5px;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-label-prefix {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-label-prefix {
   font-size: 13px;
   font-weight: 500;
   color: #587166;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-value-text {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-value-text {
   font-size: 13.5px;
   font-weight: 700;
   color: #143c2d;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-select.is-active .km-age-value-text {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select.is-active .km-age-value-text {
   color: #136f38;
 }
 
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-dropdown {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-dropdown {
   position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
   width: 290px;
   max-width: calc(100vw - 32px);
   background: #ffffff;
@@ -265,7 +265,15 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-d
   z-index: 1050;
   box-sizing: border-box;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-dropdown-header {
+body.page-home .home-map-explorer .home-map-extra-filters .km-age-dropdown {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  max-width: calc(100vw - 64px);
+  max-height: min(24rem, 60dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-dropdown-header {
   padding: 4px 6px 8px;
   margin-bottom: 6px;
   border-bottom: 1px solid #edf4ef;
@@ -273,19 +281,19 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-d
   align-items: center;
   justify-content: space-between;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-dropdown-title {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-dropdown-title {
   font-size: 11.5px;
   font-weight: 700;
   color: #587166;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-preset-list {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-list {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-preset-item {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-item {
   display: flex;
   align-items: center;
   width: 100%;
@@ -301,7 +309,7 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-p
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   box-sizing: border-box;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-preset-dot {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -310,44 +318,44 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-p
   flex-shrink: 0;
   transition: background 0.15s ease, box-shadow 0.15s ease;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-preset-name {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-name {
   flex: 1;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-preset-hint {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-hint {
   font-size: 11.5px;
   color: #6d887b;
   font-weight: 500;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-preset-item:hover {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-item:hover {
   background: #f0f7f2;
   color: #136f38;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-preset-item:hover .km-age-preset-dot {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-item:hover .km-age-preset-dot {
   background: #136f38;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-preset-item.is-active {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-item.is-active {
   background: #e8f4ec;
   border-color: rgba(19, 111, 56, 0.25);
   color: #136f38;
   font-weight: 700;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-preset-item.is-active .km-age-preset-dot {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-item.is-active .km-age-preset-dot {
   background: #136f38;
   box-shadow: 0 0 0 3px rgba(19, 111, 56, 0.18);
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-custom-section {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-custom-section {
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px dashed #dce8df;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-custom-title {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-custom-title {
   font-size: 11.5px;
   font-weight: 600;
   color: #587166;
   margin-bottom: 6px;
   padding-inline: 4px;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-custom-row {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-custom-row {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -355,7 +363,7 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-c
   width: 100%;
   box-sizing: border-box;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-custom-row .km-age-field {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-custom-row .km-age-field {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -363,7 +371,7 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-c
   color: #587166;
   flex: 0 0 auto;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-custom-row .km-age-field input {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-custom-row .km-age-field input {
   width: 38px;
   height: 32px;
   border: 1px solid #dce8df;
@@ -377,17 +385,17 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-c
   padding: 0 2px;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-custom-row .km-age-field input:focus {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-custom-row .km-age-field input:focus {
   border-color: #136f38;
   background: #fff;
   outline: none;
   box-shadow: 0 0 0 2px rgba(19, 111, 56, 0.18);
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-sep {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-sep {
   color: #8fa79c;
   font-weight: 700;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-apply-btn {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-apply-btn {
   margin-left: auto;
   height: 32px;
   padding: 0 10px;
@@ -402,7 +410,7 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-a
   box-sizing: border-box;
   transition: background-color 0.15s ease;
 }
-body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-apply-btn:hover {
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-apply-btn:hover {
   background: #0d4924;
 }
 
@@ -606,7 +614,7 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-popular-chip.is-
     font-size: 11.5px;
   }
 
-  body.page-home :is(.home-hero, .home-map-explorer) .home-search-refine .km-age-custom-row .km-age-field input {
+  body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-custom-row .km-age-field input {
     width: 44px;
     height: 36px;
     font-size: 16px !important;

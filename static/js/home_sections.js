@@ -342,12 +342,14 @@
         }
       });
 
-      document.addEventListener('click', function (e) {
+      function dismissOnOutsideInteraction(e) {
         if (!container.contains(e.target)) {
           dropdown.hidden = true;
           trigger.setAttribute('aria-expanded', 'false');
         }
-      });
+      }
+      document.addEventListener('pointerdown', dismissOnOutsideInteraction, true);
+      document.addEventListener('focusin', dismissOnOutsideInteraction);
 
       function updateTriggerLabel() {
         const selectedVal = targetSelect.value;
@@ -590,10 +592,7 @@
           const to = item.dataset.to || '';
           inputFrom.value = from;
           inputTo.value = to;
-          inputFrom.dispatchEvent(new Event('input', { bubbles: true }));
           inputFrom.dispatchEvent(new Event('change', { bubbles: true }));
-          inputTo.dispatchEvent(new Event('input', { bubbles: true }));
-          inputTo.dispatchEvent(new Event('change', { bubbles: true }));
           updateTriggerLabel();
           closeDropdown();
         });
@@ -602,10 +601,7 @@
       if (applyBtn) {
         applyBtn.addEventListener('click', function (e) {
           e.preventDefault();
-          inputFrom.dispatchEvent(new Event('input', { bubbles: true }));
           inputFrom.dispatchEvent(new Event('change', { bubbles: true }));
-          inputTo.dispatchEvent(new Event('input', { bubbles: true }));
-          inputTo.dispatchEvent(new Event('change', { bubbles: true }));
           updateTriggerLabel();
           closeDropdown();
         });
@@ -671,13 +667,15 @@
         }
       });
 
-      document.addEventListener('click', function (e) {
+      function dismissOnOutsideInteraction(e) {
         if (!container.contains(e.target)) {
           dropdown.hidden = true;
           container.classList.remove('is-open');
           trigger.setAttribute('aria-expanded', 'false');
         }
-      });
+      }
+      document.addEventListener('pointerdown', dismissOnOutsideInteraction, true);
+      document.addEventListener('focusin', dismissOnOutsideInteraction);
 
       inputFrom.addEventListener('change', updateTriggerLabel);
       inputTo.addEventListener('change', updateTriggerLabel);

@@ -21,7 +21,7 @@ class Site12PublicNotFoundRecoveryTests(TestCase):
     def test_404_is_not_indexable(self):
         for lang in ('az','ru','en'):
             with self.subTest(lang=lang):
-                _,p,_,_=self.page(lang);self.assertEqual(p.robots,{'robots':'noindex, follow','googlebot':'noindex, follow'})
+                _,p,_,_=self.page(lang);self.assertEqual(p.robots,{'robots':'noindex, follow'})
     def test_recovery_links_work_and_missing_page_stays_404(self):
         _,_,home,catalog=self.page('en')
         for url in [home,catalog]:self.assertEqual(self.client.get(url).status_code,200)

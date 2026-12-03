@@ -628,7 +628,7 @@ def _schedule_picks(queryset, now, language):
                 venue = {'az': 'Onlayn', 'ru': 'Онлайн', 'en': 'Online'}[language]
             price = event.price_display if event.price_mode not in ('unknown', 'legacy') or event.is_free else ''
             langs = ', '.join(entry['name'] for entry in event.language_list)
-            details = ' · '.join(part for part in (when, venue, event.age_display, langs, price) if part)
+            details = ' · '.join(part for part in (when, venue, event.age_public_label, langs, price) if part)
             picks.append({'name': event.name_i18n(language), 'url': event.get_absolute_url(), 'details': details})
     return picks
 

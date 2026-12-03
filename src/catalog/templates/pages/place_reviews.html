@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static catalog_pagination %}
 
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
@@ -8,6 +8,7 @@
 
 {% block extra_head %}{% include "pages/includes/editorial_styles.html" %}
   <link rel="stylesheet" href="{% static 'css/components/official_reviews.css' %}?v=20261120_threads">
+  {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
 {% block content %}
@@ -58,17 +59,6 @@
   </div>
   {% endif %}
 
-  {% if page_obj.paginator.num_pages > 1 %}
-  <nav class="pagination" aria-label="{% if request.LANGUAGE_CODE == 'az' %}Səhifələmə{% elif request.LANGUAGE_CODE == 'en' %}Pagination{% else %}Пагинация{% endif %}">
-    {% if page_obj.has_previous %}<a class="page-nav" href="?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ page_obj.previous_page_number }}">‹ {% if request.LANGUAGE_CODE == 'az' %}Geri{% elif request.LANGUAGE_CODE == 'en' %}Back{% else %}Назад{% endif %}</a>{% endif %}
-    <div class="page-list">
-      {% for num in page_obj.paginator.page_range %}
-        {% if num == page_obj.number %}<span class="page-item active">{{ num }}</span>
-        {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}<a class="page-item" href="?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ num }}">{{ num }}</a>{% endif %}
-      {% endfor %}
-    </div>
-    {% if page_obj.has_next %}<a class="page-nav" href="?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ page_obj.next_page_number }}">{% if request.LANGUAGE_CODE == 'az' %}İrəli{% elif request.LANGUAGE_CODE == 'en' %}Next{% else %}Вперед{% endif %} ›</a>{% endif %}
-  </nav>
-  {% endif %}
+  {% catalog_pagination page_obj query=query_without_page %}
 </section>
 {% endblock %}

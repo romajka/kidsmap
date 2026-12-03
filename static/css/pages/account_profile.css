@@ -4112,8 +4112,7 @@
 .account-review-workspace .account-main-content { min-width: 0; gap: 20px; }
 .account-review-workspace__head,
 .account-review-toolbar,
-.account-review-card__top,
-.account-review-pages {
+.account-review-card__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4125,7 +4124,7 @@
   color: var(--brand-spruce);
   font: 750 clamp(1.65rem, 3vw, 2.2rem)/1.15 var(--font-display);
 }
-.account-review-workspace :is(.account-review-workspace__head a, .account-review-scope, .account-review-pages a) {
+.account-review-workspace :is(.account-review-workspace__head a, .account-review-scope) {
   color: var(--brand-spruce);
   font-size: .875rem;
   font-weight: 650;
@@ -4254,9 +4253,6 @@
 .account-review-button.is-secondary:hover { background: var(--tint-turf-050); }
 .account-review-report { color: var(--muted); font-size: .85rem; text-decoration: underline; text-underline-offset: .19em; }
 .account-review-empty { margin: 0; padding: 24px 0; color: var(--muted); }
-.account-review-pages { border-block-start: 1px solid var(--tint-line-200); padding: 8px 0; justify-content: center; }
-.account-review-pages span { font-size: .875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.account-review-pages a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; }
 .account-review-workspace :is(a, button):focus-visible { outline: 3px solid var(--brand-turf); outline-offset: 2px; }
 @media (max-width: 500px) {
   .account-review-workspace .account-main-content { gap: 14px; }

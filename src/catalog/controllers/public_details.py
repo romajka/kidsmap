@@ -195,7 +195,7 @@ def organization_detail_context(entity, lang, *, preview_media=None):
                 'start_datetime': ev.start_datetime,
                 'end_datetime': ev.end_datetime,
                 'price': ev.price_display,
-                'age': ev.age_display,
+                'age': ev.age_public_label,
                 'venue_name': venue_name,
                 'photo': ev.photo.url if ev.photo else None,
             })

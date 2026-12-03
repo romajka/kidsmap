@@ -84,6 +84,24 @@ class PlacePricingModesReadinessAndVisibilityTests(TestCase):
 
 
 class ScheduleModesCatalogVisibilityTests(TestCase):
+    def test_public_schedule_labels_and_notes_describe_the_place(self):
+        museum = create_ready_place(category='museums-culture')
+        variable = create_ready_place(schedule_mode=Place.SCHEDULE_MODE_VARIABLE,
+            schedule_note_az='Hər həftə yenilənir.', schedule_note_ru='Часы обновляются каждую неделю.',
+            schedule_note_en='Hours are updated weekly.')
+        all_day = create_ready_place(schedule_mode=Place.SCHEDULE_MODE_ALWAYS_OPEN)
+
+        for lang, label in [('az', 'İş saatları'), ('ru', 'Рабочие часы'), ('en', 'Working hours')]:
+            with self.subTest(language=lang), override(lang):
+                def schedule_html(place):
+                    response = self.client.get(place.get_absolute_url(), follow=True)
+                    self.assertEqual(response.status_code, 200)
+                    return response.content.decode().split('id="schedule"', 1)[1].split('</section>', 1)[0]
+
+                self.assertIn(label, schedule_html(museum))
+                self.assertEqual(schedule_html(variable).count(getattr(variable, f'schedule_note_{lang}')), 1)
+                self.assertNotIn('detail-schedule__note', schedule_html(all_day))
+
     def test_non_regular_schedule_modes_are_visible_in_catalog(self):
         for mode in (
             Place.SCHEDULE_MODE_ALWAYS_OPEN,

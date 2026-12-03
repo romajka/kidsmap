@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static l10n catalog_i18n public_breadcrumbs %}
+{% load i18n static l10n catalog_i18n public_breadcrumbs catalog_pagination %}
 
 {% block title %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
@@ -9,11 +9,12 @@
 <link rel="stylesheet" href="{% static 'css/pages/specialists.css' %}?v=20261118_directory" />
 <script src="{% static 'js/specialists.js' %}?v=20261120_formats" defer></script>
 <link rel="stylesheet" href="{% static 'css/pages/specialist_directory.css' %}?v=20261129_search" />
-<link rel="stylesheet" href="{% static 'css/pages/specialists_refresh.css' %}?v=20261118_sp_r2" />
+<link rel="stylesheet" href="{% static 'css/pages/specialists_refresh.css' %}?v=20261130_cta" />
 <link rel="stylesheet" href="{% static 'css/pages/specialists_portrait.css' %}?v=20261125_portrait4" />
 <link rel="stylesheet" href="{% static 'css/components/km_select.css' %}?v=20261125_kms4" />
 <link rel="stylesheet" href="{% static 'css/pages/specialists_filters.css' %}?v=20261125_filters5" />
 <script src="{% static 'js/km_select.js' %}?v=20261125_kms4" defer></script>
+  {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
 {% block content %}
@@ -341,32 +342,7 @@
         {% endfor %}
       </div>
 
-      <!-- Pagination -->
-      {% if page_obj.has_other_pages %}
-        <nav class="km-pagination" aria-label="{% if language == 'az' %}Səhifələmə{% elif language == 'en' %}Pagination{% else %}Пагинация{% endif %}">
-          {% if page_obj.has_previous %}
-            <a class="km-pagination-btn" href="{{ specialist_pagination_url }}?{% if specialist_query_without_page %}{{ specialist_query_without_page }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="{% if language == 'az' %}Əvvəlki səhifə{% elif language == 'en' %}Previous page{% else %}Предыдущая страница{% endif %}">
-              &larr;
-            </a>
-          {% endif %}
-
-          {% for num in page_obj.paginator.page_range %}
-            {% if page_obj.number == num %}
-              <span class="km-pagination-btn active" aria-current="page">{{ num }}</span>
-            {% else %}
-              <a class="km-pagination-btn" href="{{ specialist_pagination_url }}?{% if specialist_query_without_page %}{{ specialist_query_without_page }}&amp;{% endif %}page={{ num }}">
-                {{ num }}
-              </a>
-            {% endif %}
-          {% endfor %}
-
-          {% if page_obj.has_next %}
-            <a class="km-pagination-btn" href="{{ specialist_pagination_url }}?{% if specialist_query_without_page %}{{ specialist_query_without_page }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="{% if language == 'az' %}Növbəti səhifə{% elif language == 'en' %}Next page{% else %}Следующая страница{% endif %}">
-              &rarr;
-            </a>
-          {% endif %}
-        </nav>
-      {% endif %}
+      {% catalog_pagination page_obj query=specialist_query_without_page path=specialist_pagination_url %}
 
     </div>
   </div>

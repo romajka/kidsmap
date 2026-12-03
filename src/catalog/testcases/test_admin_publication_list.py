@@ -2,6 +2,7 @@
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
@@ -122,22 +123,22 @@ class AdminPublicationListTests(TestCase):
         self.listing()
         self.assertNotIn('data-publication-action',self.model_admin.col_state(viewer_row))
 
-    def test_ready_working_copy_cannot_offer_publish_when_stored_point_is_missing(self):
+    def test_ready_working_copy_offers_publish_using_its_saved_point(self):
         Place.objects.filter(pk=self.place.pk).update(status='draft', is_active=False, lat=None, lng=None)
         self.place.refresh_from_db()
         publication.propose(actor=self.staff, target_type='place', target_id=self.place.pk,
-            patch={'lat': 40.4, 'lng': 49.8}, schema_version=1,
+            patch={'lat': 40.40931, 'lng': 49.8671}, schema_version=1,
             expected_version=self.place.content_version, submit=False, explicit_save=False)
         response = self.listing()
         obj = self.row(response)
         card = next(c for c in response.context['cl'].place_cards if c['pk'] == self.place.pk)
         self.assertEqual(card['readiness_score'], 100)
         self.assertTrue(card['has_coordinates'])
-        self.assertFalse(card['is_ready'])
-        self.assertTrue(card['publication_blockers'])
-        self.assertNotIn('>Опубликовать</button>', self.model_admin.col_state(obj))
-        self.assertIn('data-can-toggle-publication="0"', self.model_admin.col_actions(obj))
-        self.assertNotIn(self.place.pk, [p.pk for p in self.listing(publication_state='ready').context['cl'].result_list])
+        self.assertTrue(card['is_ready'])
+        self.assertFalse(card['publication_blockers'])
+        self.assertIn('>Опубликовать</button>', self.model_admin.col_state(obj))
+        self.assertIn('data-can-toggle-publication="1"', self.model_admin.col_actions(obj))
+        self.assertIn(self.place.pk, [p.pk for p in self.listing(publication_state='ready').context['cl'].result_list])
 
     def test_pending_source_conflict_is_not_offered_as_ready(self):
         Place.objects.filter(pk=self.place.pk).update(status='draft', is_active=False)
@@ -155,11 +156,42 @@ class AdminPublicationListTests(TestCase):
         self.assertNotIn('>Опубликовать</button>', self.model_admin.col_state(obj))
         self.assertNotIn(self.place.pk, [p.pk for p in self.listing(publication_state='ready').context['cl'].result_list])
 
+    def test_shusha_region_enters_ready_filter_when_saved_for_review(self):
+        Place.objects.filter(pk=self.place.pk).update(
+            status='draft', is_active=False, city='', district='',
+            lat=39.765482, lng=46.752536, location_resolution_status='outside_coverage')
+        self.place.refresh_from_db()
+        self.assertFalse(self.listing(publication_state='ready').context['cl'].result_list)
+
+        publication.propose(actor=self.staff, target_type='place', target_id=self.place.pk,
+            patch={'district': 'shusha'}, schema_version=1, expected_version=self.place.content_version,
+            submit=True, explicit_save=False)
+        self.assertEqual(self.row(self.listing(publication_state='ready')).pk, self.place.pk)
+
+        response = self.client.post(reverse('admin:catalog_place_toggle_publication', args=[self.place.pk]),
+            {'intent': 'publish'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(response.status_code, 200, response.content)
+        self.place.refresh_from_db()
+        self.assertTrue(self.place.is_public)
+        self.assertEqual((self.place.city, self.place.district), ('shusha', 'shusha'))
+
+    def test_foreign_pin_with_stale_region_is_excluded_and_cannot_be_published(self):
+        Place.objects.filter(pk=self.place.pk).update(status='draft', is_active=False, lat=41.699, lng=44.802)
+        self.place.refresh_from_db()
+        self.assertFalse(self.listing(publication_state='ready').context['cl'].result_list)
+        response = self.client.post(reverse('admin:catalog_place_toggle_publication', args=[self.place.pk]),
+            {'intent': 'publish'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(response.status_code, 400, response.content)
+        with self.assertRaises(ValidationError):
+            publication.publish(actor=self.staff, place_id=self.place.pk, expected_version=self.place.content_version)
+        self.place.refresh_from_db()
+        self.assertEqual(self.place.status, 'draft')
+
     def test_pending_valid_point_is_ready_and_can_really_be_published(self):
         Place.objects.filter(pk=self.place.pk).update(status='draft', is_active=False, lat=None, lng=None)
         self.place.refresh_from_db()
         publication.propose(actor=self.staff, target_type='place', target_id=self.place.pk,
-            patch={'lat': 40.4, 'lng': 49.8}, schema_version=1,
+            patch={'lat': 40.40931, 'lng': 49.8671}, schema_version=1,
             expected_version=self.place.content_version, submit=True, explicit_save=False)
         response = self.listing(publication_state='ready')
         card = next(c for c in response.context['cl'].place_cards if c['pk'] == self.place.pk)
@@ -169,4 +201,60 @@ class AdminPublicationListTests(TestCase):
             {'intent': 'publish'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         self.assertEqual(result.status_code, 200, result.content)
         self.place.refresh_from_db()
+        self.assertTrue(self.place.is_public)
+
+    def test_publish_from_ready_list_applies_saved_draft_with_valid_point(self):
+        Place.objects.filter(pk=self.place.pk).update(status='draft', is_active=False, lat=None, lng=None)
+        self.place.refresh_from_db()
+        revision = publication.propose(
+            actor=self.staff, target_type='place', target_id=self.place.pk,
+            patch={'lat': 39.765482, 'lng': 46.752536, 'district': 'shusha', 'address': 'Saved Shusha address'},
+            schema_version=1, expected_version=self.place.content_version, submit=False, explicit_save=False,
+        )
+        self.assertEqual(revision.status, 'draft')
+        self.assertEqual(self.row(self.listing(publication_state='ready')).pk, self.place.pk)
+        result = self.client.post(reverse('admin:catalog_place_toggle_publication', args=[self.place.pk]),
+            {'intent': 'publish'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(result.status_code, 200, result.content)
+        self.place.refresh_from_db()
+        revision.refresh_from_db()
+        self.assertTrue(self.place.is_public)
+        self.assertEqual(self.place.city, 'shusha')
+        self.assertEqual(self.place.address, 'Saved Shusha address')
+        self.assertEqual(revision.status, 'approved')
+
+    def test_partial_schedule_can_be_saved_but_excludes_draft_from_ready_list(self):
+        Place.objects.filter(pk=self.place.pk).update(status='draft', is_active=False)
+        self.place.refresh_from_db()
+        revision = publication.propose(
+            actor=self.staff, target_type='place', target_id=self.place.pk,
+            patch={'structured_schedule': [
+                {'weekday': 'mon', 'is_closed': False, 'intervals': [{'start': '10:00', 'end': '18:00'}]},
+            ]},
+            schema_version=1, expected_version=self.place.content_version, submit=False, explicit_save=False,
+        )
+        self.assertEqual(len(revision.payload['structured_schedule']), 1)
+        self.assertFalse(self.listing(publication_state='ready').context['cl'].result_list)
+        with self.assertRaises(ValidationError):
+            publication.publish(actor=self.staff, place_id=self.place.pk, expected_version=self.place.content_version)
+        self.place.refresh_from_db()
+        revision.refresh_from_db()
+        self.assertEqual(self.place.status, 'draft')
+        self.assertEqual(revision.status, 'draft')
+
+    def test_partial_regular_edit_keeps_existing_public_hours(self):
+        from catalog.services.place_schedule import serialize_place_schedule
+
+        existing_hours = serialize_place_schedule(self.place)
+        revision = publication.propose(
+            actor=self.staff, target_type='place', target_id=self.place.pk,
+            patch={'structured_schedule': [
+                {'weekday': 'mon', 'is_closed': False, 'intervals': [{'start': '12:00', 'end': '18:00'}]},
+            ]},
+            schema_version=1, expected_version=self.place.content_version, submit=True,
+        )
+        with self.assertRaises(ValidationError):
+            publication.review(actor=self.staff, revision_id=revision.pk, version=revision.version, approve=True)
+        self.place.refresh_from_db()
+        self.assertEqual(serialize_place_schedule(self.place), existing_hours)
         self.assertTrue(self.place.is_public)

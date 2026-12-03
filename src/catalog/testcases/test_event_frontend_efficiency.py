@@ -18,7 +18,7 @@ class EventFrontendEfficiencyTests(SimpleTestCase):
         now = timezone.now()
         self.event = SimpleNamespace(pk=123, name_i18n='Event title', name_az='Event title', name_ru='Event title',
             description_az='Long event description', start_datetime=now+timedelta(days=1),
-            end_datetime=now+timedelta(days=1,hours=1), age_display='6–12', price_display='15 AZN',
+            end_datetime=now+timedelta(days=1,hours=1), age_public_label='6–12 лет', price_display='15 AZN',
             photo=None, gallery=SimpleNamespace(all=[]), occurrence_state='scheduled', has_ended=False,
             get_category_display='Art', get_absolute_url='/ru/event/123-event/',
             registration={'url':'https://example.com/book', 'label':'Записаться', 'kind':'link'},

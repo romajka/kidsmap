@@ -1012,7 +1012,7 @@ a.public-place-org.detail-org-badge {
   border-radius: var(--radius-sm, 8px);
   background: #F3F4F6;
   color: #4B5563;
-  font-size: 11px;
+  font-size: .875rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -1039,7 +1039,7 @@ a.public-place-org.detail-org-badge {
   background: #F8FAF9;
   border: 1px solid #E5EBE7;
   color: #4B5563;
-  font-size: 12.5px;
+  font-size: .9375rem;
   line-height: 1.45;
   width: fit-content;
   max-width: 100%;
@@ -1249,7 +1249,6 @@ a.public-place-org.detail-org-badge {
   }
 
   .detail-plans__badge {
-    font-size: 10.5px;
     padding: 2px 7px;
   }
 
@@ -1260,7 +1259,7 @@ a.public-place-org.detail-org-badge {
     font-weight: 800;
     padding: 5px 11px;
     border-radius: var(--radius-md, 12px);
-    white-space: nowrap;
+    white-space: normal;
     background: #F4F9F5;
     border: 1px solid #D8EADB;
     color: #136F38;
@@ -1374,30 +1373,11 @@ a.public-place-org.detail-org-badge {
   .detail-schedule__status,
   .detail-card--schedule .detail-card__aside {
     padding: 4px 9px;
-    font-size: 11px;
-    flex-shrink: 0;
-  }
-
-  .detail-week {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
   }
 
   .detail-week__day {
     padding: 12px 10px;
     min-height: 64px;
-  }
-
-  .detail-week__day:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 12px 18px;
-    min-height: 48px;
-  }
-
-  .detail-week__day:last-child:nth-child(odd) .detail-week__time {
-    margin: 0;
   }
 
   .detail-schedule-rows__item {
@@ -1444,7 +1424,7 @@ a.public-place-org.detail-org-badge {
   gap: 6px;
   padding: 4px 11px;
   border-radius: var(--radius-pill, 999px);
-  font-size: 12px;
+  font-size: .875rem;
   font-weight: 750;
   letter-spacing: 0.01em;
 }
@@ -1458,7 +1438,7 @@ a.public-place-org.detail-org-badge {
 .detail-schedule__status--closed {
   background: #F3F4F6;
   border: 1px solid #E5E7EB;
-  color: #6B7280;
+  color: #4b5563;
 }
 
 .detail-schedule__status-dot {
@@ -1495,8 +1475,14 @@ a.public-place-org.detail-org-badge {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
   gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .detail-week {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.75rem), 1fr));
+  }
 }
 
 .detail-week__day {
@@ -1525,15 +1511,23 @@ a.public-place-org.detail-org-badge {
 .detail-week__label {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 5px;
-  font-size: 12.5px;
   font-weight: 750;
   color: #4B5563;
+  overflow-wrap: anywhere;
+}
+
+.detail-week__today {
+  font-size: .875rem;
+  font-weight: 650;
 }
 
 .detail-week__today-dot {
   width: 6px;
   height: 6px;
+  flex: none;
   border-radius: 50%;
   background: #1F8A4C;
 }
@@ -1543,8 +1537,9 @@ a.public-place-org.detail-org-badge {
   font-weight: 800;
   color: #111827;
   line-height: 1.35;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .detail-week__day--today {
@@ -1565,12 +1560,12 @@ a.public-place-org.detail-org-badge {
 }
 
 .detail-week__day--closed .detail-week__label {
-  color: #9CA3AF;
+  color: #4B5563;
   font-weight: 650;
 }
 
 .detail-week__day--closed .detail-week__time {
-  color: #9CA3AF;
+  color: #4B5563;
   font-weight: 600;
   font-size: 12.5px;
 }
@@ -1586,6 +1581,7 @@ a.public-place-org.detail-org-badge {
 
 .detail-schedule-rows__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -1607,19 +1603,20 @@ a.public-place-org.detail-org-badge {
 }
 
 .detail-schedule-rows__days {
+  font-size: 1rem;
   font-weight: 750;
   color: #1F2937;
 }
 
 .detail-schedule-rows__time {
-  font-size: 13.5px;
+  font-size: 1.0625rem;
   font-weight: 800;
   color: #136F38;
   background: #F4F9F5;
   border: 1px solid #D8EADB;
   padding: 4px 11px;
   border-radius: var(--radius-sm, 8px);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .detail-schedule-rows__time:has(> a) {
@@ -1632,9 +1629,11 @@ a.public-place-org.detail-org-badge {
   background: transparent;
   border: 0;
   padding: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--detail-ink);
   line-height: 1.45;
+  white-space: pre-line;
   white-space: normal;
 }
 
@@ -1922,7 +1921,7 @@ a.public-place-org.detail-org-badge {
   padding: 14px 16px;
   border-radius: var(--radius-lg, 16px);
   background: var(--tint-mist-050);
-  font-size: 14.5px;
+  font-size: 1rem;
   color: var(--detail-ink-soft);
 }
 
@@ -2253,7 +2252,7 @@ a.public-place-org.detail-org-badge {
 .detail-compose__auth-copy {
   margin: 0;
   flex: 1 1 200px;
-  font-size: 14px;
+  font-size: 1rem;
   color: var(--detail-ink-soft);
 }
 
@@ -2339,6 +2338,8 @@ a.public-place-org.detail-org-badge {
 }
 
 .detail-map__address-text {
+  color: var(--detail-ink);
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 
@@ -3185,10 +3186,6 @@ html:has(.detail-page) {
     scroll-snap-align: start;
   }
 
-  .detail-week {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
   .detail-facts {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
@@ -3223,13 +3220,6 @@ html:has(.detail-page) {
   .detail-histogram {
     min-width: 0;
     width: 100%;
-  }
-
-  @media (max-width: 420px) {
-    .detail-week {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
   }
 
   /* Sticky call bar; only rendered when the place has a phone. */

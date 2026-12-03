@@ -395,6 +395,18 @@
 .pc .owner-map-picker-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;color:#5d7568}
 .pc .pw-map,.pc [data-pw-map]{margin:0;border-radius:var(--radius-sm, 8px);max-height:210px!important;height:210px!important}
 
+@media (max-width: 760px) {
+  .pc .owner-map-picker-head {
+    flex-flow: column nowrap;
+    align-items: stretch;
+  }
+  .pc .owner-map-picker-actions { flex-direction: row; }
+  .pc .owner-map-picker-actions > button { flex: 1 1 auto; }
+  .pc .owner-map-picker-search { min-width: 0; }
+  .pc .km-custom-select__trigger { height: auto; padding-block: 8px; }
+  .pc .km-custom-select__value { min-width: 0; white-space: normal; }
+}
+
 /* Compact Schedule Editor inside Continuous Form */
 .pc .km-schedule-editor{padding:12px 14px!important;border-radius:var(--radius-md, 12px)!important;margin:8px 0!important;background:#fff!important;border:1px solid #dce8e0!important;overflow:visible!important}
 .pc .km-schedule-editor__head{margin-bottom:20px}

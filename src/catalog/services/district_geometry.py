@@ -13,9 +13,9 @@ import json
 import math
 from pathlib import Path
 
-from catalog.services.locations import BAKU_DISTRICTS_MAP, normalize_to_key
+from catalog.services.locations import AZERBAIJAN_REGIONS_MAP, BAKU_DISTRICTS_MAP
 
-DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "baku_districts.geojson"
+DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "azerbaijan_administrative.geojson"
 BOUNDARY_EPSILON = 1e-6
 
 
@@ -27,6 +27,11 @@ class LocationResolution:
     candidates: tuple[str, ...] = ()
     dataset_version: str = ""
 
+    @property
+    def place_district(self) -> str:
+        """The Place district column also stores regions outside Baku."""
+        return (self.district_key or self.city_key) if self.status == 'resolved' else ''
+
 
 @lru_cache(maxsize=1)
 def _dataset():
@@ -35,7 +40,7 @@ def _dataset():
     features = data['features']
     if not features or data.get('type') != 'FeatureCollection':
         raise ValueError('Invalid administrative dataset')
-    return features, 'baku-' + hashlib.sha256(raw).hexdigest()[:16]
+    return features, 'az-' + hashlib.sha256(raw).hexdigest()[:16]
 
 
 def _features():
@@ -83,9 +88,15 @@ def resolve_location(lat, lng) -> LocationResolution:
         features = _features()
         version = _dataset()[1]
         for feature in features:
-            key = normalize_to_key(feature['properties']['district'])
-            if key not in BAKU_DISTRICTS_MAP:
+            key = feature['properties']['key']
+            if key not in BAKU_DISTRICTS_MAP and key not in AZERBAIJAN_REGIONS_MAP:
                 raise ValueError('Unknown administrative key')
+            bounds = feature.get('bbox')
+            if bounds:
+                west, south, east, north = bounds
+                if not (west - BOUNDARY_EPSILON <= lng <= east + BOUNDARY_EPSILON
+                        and south - BOUNDARY_EPSILON <= lat <= north + BOUNDARY_EPSILON):
+                    continue
             geometry = feature['geometry']
             if geometry['type'] not in ('Polygon', 'MultiPolygon'):
                 raise ValueError('Invalid administrative geometry')
@@ -103,10 +114,13 @@ def resolve_location(lat, lng) -> LocationResolution:
 
     candidates = tuple(sorted(matches))
     if boundary or len(matches) > 1:
-        return LocationResolution('ambiguous', 'baku', candidates=candidates, dataset_version=version)
+        city = 'baku' if matches and matches <= BAKU_DISTRICTS_MAP.keys() else ''
+        return LocationResolution('ambiguous', city, candidates=candidates, dataset_version=version)
     if matches:
-        return LocationResolution('resolved', 'baku', candidates[0], candidates, version)
-    return LocationResolution('outside_coverage', dataset_version=version)
+        key = candidates[0]
+        city, district = ('baku', key) if key in BAKU_DISTRICTS_MAP else (key, '')
+        return LocationResolution('resolved', city, district, candidates, version)
+    return LocationResolution('outside_country', dataset_version=version)
 
 
 def district_for_coordinates(lat, lng) -> str | None:

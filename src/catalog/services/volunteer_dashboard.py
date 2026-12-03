@@ -8,7 +8,7 @@ from django.utils.translation import pgettext_lazy, get_language
 from catalog.models import Category, Place, Subcategory
 from catalog.services.volunteer_places import own_places, candidate_from_payload, content_snapshot, can_delete_working_place
 from catalog.services.place_readiness import evaluate_readiness, readiness_data_from_place
-from catalog.services.place_schedule import is_meaningful_schedule, build_schedule_summary
+from catalog.services.place_schedule import is_complete_week, is_meaningful_schedule, build_schedule_summary, serialize_place_schedule
 from catalog.services.moderation_sla import submission_message
 from catalog.services.permanent_place_rules import copy as t
 
@@ -45,7 +45,11 @@ def display_card(place):
     candidate.category = Category.objects.filter(pk=candidate.category_id).first()
     candidate.subcategory = Subcategory.objects.select_related('category').filter(pk=candidate.subcategory_id).first()
     data = readiness_data_from_place(candidate)
-    readiness = evaluate_readiness(replace(data, schedule_has_structured=is_meaningful_schedule(payload.get('structured_schedule', []))))
+    days = payload.get('structured_schedule', serialize_place_schedule(place))
+    complete_week = is_complete_week(days)
+    readiness = evaluate_readiness(replace(data,
+        schedule_has_structured=complete_week and is_meaningful_schedule(days),
+        schedule_is_partial=bool(days) and not complete_week))
     state = place.workflow_state
     label, explanation, action = STATES[state]
     if state == 'pending':
