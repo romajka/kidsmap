@@ -42669,3 +42669,355 @@ msgid "Расписание скопировано на %(count)s день."
 msgid_plural "Расписание скопировано на %(count)s дней."
 msgstr[0] "Schedule copied to %(count)s day."
 msgstr[1] "Schedule copied to %(count)s days."
+
+msgctxt "Place pricing editor headings"
+msgid "Выберите тип"
+msgstr "Choose a type"
+
+msgctxt "Place pricing editor headings"
+msgid "Цена не указана"
+msgstr "Price not specified"
+
+msgctxt "Place pricing editor headings"
+msgid "Дополнительные условия"
+msgstr "Additional terms"
+
+msgctxt "Place pricing editor headings"
+msgid "аудитория, сроки, переводы, источник"
+msgstr "audience, validity, translations, source"
+
+msgctxt "Place pricing editor fields"
+msgid "Занятий в неделю"
+msgstr "Sessions/week"
+
+msgctxt "Place pricing editor fields"
+msgid "Занятий в месяц"
+msgstr "Sessions/month"
+
+msgctxt "Place pricing editor fields"
+msgid "Цена от"
+msgstr "Price from"
+
+msgctxt "Place pricing editor fields"
+msgid "Цена до"
+msgstr "Price to"
+
+msgctxt "Place pricing editor fields"
+msgid "Вверх"
+msgstr "Move up"
+
+msgctxt "Place pricing editor fields"
+msgid "Вниз"
+msgstr "Move down"
+
+msgctxt "Place pricing editor fields"
+msgid "Как указана цена"
+msgstr "Price type"
+
+msgctxt "Place pricing editor fields"
+msgid "Оплата"
+msgstr "Billing"
+
+msgctxt "Place pricing editor fields"
+msgid "Регулярная"
+msgstr "Recurring"
+
+msgctxt "Place pricing editor fields"
+msgid "Количество периодов"
+msgstr "Period count"
+
+msgctxt "Place pricing editor fields"
+msgid "Количество платежей"
+msgstr "Billing cycles"
+
+msgctxt "Place pricing editor fields"
+msgid "Аудитория"
+msgstr "Audience"
+
+msgctxt "Place pricing editor fields"
+msgid "Возраст от"
+msgstr "Age from"
+
+msgctxt "Place pricing editor fields"
+msgid "Возраст до"
+msgstr "Age to"
+
+msgctxt "Place pricing editor fields"
+msgid "Условия (AZ)"
+msgstr "Terms (AZ)"
+
+msgctxt "Place pricing editor fields"
+msgid "Условия (RU)"
+msgstr "Terms (RU)"
+
+msgctxt "Place pricing editor fields"
+msgid "Условия (EN)"
+msgstr "Terms (EN)"
+
+msgctxt "Place pricing editor fields"
+msgid "Источник"
+msgstr "Source URL"
+
+msgctxt "Place pricing editor fields"
+msgid "Подтверждено сотрудником"
+msgstr "Verified by staff"
+
+msgctxt "Place pricing editor fields"
+msgid "Без ограничений"
+msgstr "Unlimited"
+
+msgctxt "Place pricing editor fields"
+msgid "Срок действия"
+msgstr "Validity period"
+
+msgctxt "Place pricing editor fields"
+msgid "Срок"
+msgstr "Duration"
+
+msgctxt "Place pricing editor fields"
+msgid "Действует с"
+msgstr "Valid from"
+
+msgctxt "Place pricing editor fields"
+msgid "Действует до"
+msgstr "Valid until"
+
+msgctxt "Place pricing editor fields"
+msgid "Минимум людей"
+msgstr "Min people"
+
+msgctxt "Place pricing editor fields"
+msgid "Максимум людей"
+msgstr "Max people"
+
+msgctxt "Place pricing editor fields"
+msgid "Разовая"
+msgstr "One-time"
+
+msgctxt "Place pricing editor tariff types"
+msgid "Ежемесячная оплата"
+msgstr "Monthly payment"
+
+msgctxt "Place pricing editor tariff types"
+msgid "Пробное"
+msgstr "Trial"
+
+msgctxt "Place pricing editor tariff types"
+msgid "Занятий включено"
+msgstr "Lessons included"
+
+msgctxt "Place pricing editor workflow"
+msgid "За что платят"
+msgstr "What people pay for"
+
+msgctxt "Place pricing editor workflow"
+msgid "Цена и оплата"
+msgstr "Price and payment"
+
+msgctxt "Place pricing editor workflow"
+msgid "Что входит и на какой срок"
+msgstr "What is included and for how long"
+
+msgctxt "Place pricing editor workflow"
+msgid "Использовать в течение"
+msgstr "Use within"
+
+msgctxt "Place pricing editor workflow"
+msgid "Количество"
+msgstr "Number"
+
+msgctxt "Place pricing editor workflow"
+msgid "Единица срока"
+msgstr "Time unit"
+
+msgctxt "Place pricing editor workflow"
+msgid "Необязательно. Например, 8 занятий нужно использовать за 1 месяц. Это срок использования, а не частота оплаты."
+msgstr "Optional. For example, use 8 lessons within 1 month. This is the usage period, not payment frequency."
+
+msgctxt "Place pricing editor workflow"
+msgid "Даты предложения · необязательно"
+msgstr "Offer dates · optional"
+
+msgctxt "Place pricing editor workflow"
+msgid "Например, летняя акция с 1 июня по 31 августа. Эти даты не заменяют срок использования купленных посещений."
+msgstr "For example, a summer offer from June 1 to August 31. These dates do not replace the usage period for purchased visits."
+
+msgctxt "Place pricing editor workflow"
+msgid "Предложение действует с"
+msgstr "Offer starts on"
+
+msgctxt "Place pricing editor workflow"
+msgid "Предложение действует до"
+msgstr "Offer ends on"
+
+msgctxt "Place pricing editor workflow"
+msgid "Один платёж"
+msgstr "One payment"
+
+msgctxt "Place pricing editor workflow"
+msgid "Оплата каждые"
+msgstr "Pay every"
+
+msgctxt "Place pricing editor workflow"
+msgid "Безлимит посещений"
+msgstr "Unlimited visits"
+
+msgctxt "Place pricing editor workflow"
+msgid "Использовать за"
+msgstr "Use within"
+
+msgctxt "Place pricing editor workflow"
+msgid "Один платёж может покрывать месяц или весь курс. Регулярные платежи повторяются через выбранный период."
+msgstr "One payment can cover a month or a whole course. Recurring payments repeat at the selected interval."
+
+msgctxt "Place pricing editor amount fields"
+msgid "Стоимость"
+msgstr "Amount"
+
+msgctxt "Place pricing editor amount fields"
+msgid "Стоимость от"
+msgstr "Minimum amount"
+
+msgctxt "Place pricing editor amount fields"
+msgid "Стоимость до"
+msgstr "Maximum amount"
+
+msgctxt "Place pricing editor field hints"
+msgid "За урок — одно занятие. Пакет — несколько занятий, например 8. Абонемент — оплата за неделю или месяц."
+msgstr "Lesson means one session. A package can contain 8 lessons. Membership supports weekly or monthly payments."
+
+msgctxt "Place pricing editor field hints"
+msgid "Сколько входит в эту цену: например 8 занятий или 2 часа."
+msgstr "What this price includes: for example 8 lessons or 2 hours."
+
+msgctxt "Place pricing editor field hints"
+msgid "Разово — один платёж; регулярно — каждую неделю или месяц; рассрочка — несколько платежей за весь курс."
+msgstr "One-time: a single payment. Recurring: weekly or monthly. Installments: several payments for the whole course."
+
+msgctxt "Place pricing editor field hints"
+msgid "Как часто повторяется оплата: например раз в неделю или месяц."
+msgstr "How often the payment repeats, such as weekly or monthly."
+
+msgctxt "Place pricing editor field hints"
+msgid "Например, 1 — каждый период, 2 — раз в два периода."
+msgstr "1 means every period; 2 means every two periods."
+
+msgctxt "Place pricing editor field hints"
+msgid "За какое время нужно использовать купленные посещения."
+msgstr "How long purchased visits can be used."
+
+msgctxt "Place pricing editor field hints"
+msgid "Например, 2 месяца с даты покупки."
+msgstr "For example, 2 months from purchase."
+
+msgctxt "Place pricing editor field hints"
+msgid "Необязательно: публичная страница с подтверждением цены."
+msgstr "Optional: a public page confirming the price."
+
+msgctxt "Place pricing editor field hints"
+msgid "Количество посещений не ограничено в пределах срока действия."
+msgstr "Unlimited visits during the validity period."
+
+msgctxt "Place pricing editor feedback"
+msgid "Заменить количество занятий безлимитом?"
+msgstr "Replace the included quantity with unlimited?"
+
+msgctxt "Place pricing editor feedback"
+msgid "Смена типа может очистить суммы или периоды. Продолжить?"
+msgstr "Changing the type may clear amounts or periods. Continue?"
+
+msgctxt "Place pricing editor feedback"
+msgid "Удалить этот тариф?"
+msgstr "Remove this plan?"
+
+msgctxt "Place pricing editor feedback"
+msgid "Этот тариф предоставляется бесплатно (0 ₼)"
+msgstr "This service is free of charge (0 ₼)"
+
+msgctxt "Place pricing editor feedback"
+msgid "Цена согласуется по запросу клиента"
+msgstr "Price is agreed upon customer request"
+
+msgctxt "Place pricing editor feedback"
+msgid "Цена сохранена в {currency}. В бюджетном фильтре AZN этот тариф не участвует. Автоматической конвертации нет; добавьте отдельный тариф AZN только при подтверждённой цене."
+msgstr "This price is stored in {currency} and is excluded from the AZN budget filter. There is no automatic conversion; add a separate AZN plan only for a confirmed price."
+
+msgctxt "Place pricing editor feedback"
+msgid "название"
+msgstr "title"
+
+msgctxt "Place pricing editor feedback"
+msgid "условия"
+msgstr "conditions"
+
+msgctxt "Place pricing editor feedback"
+msgid "Не заполнены переводы — "
+msgstr "Missing translations — "
+
+msgctxt "Place pricing editor feedback"
+msgid "Сохранённые тарифы не удаляются."
+msgstr "Saved plans are preserved."
+
+msgctxt "Place pricing editor price policy"
+msgid "Платные услуги"
+msgstr "Paid services"
+
+msgctxt "Place pricing editor price policy"
+msgid "Добавить платную услугу"
+msgstr "Add a paid service"
+
+msgctxt "Place pricing editor price policy"
+msgid "Вход бесплатный. Добавьте цены только на платные услуги: например аттракцион, прокат или занятие. У каждой услуги — свои цена, период оплаты и условия."
+msgstr "Entry is free. Add prices only for paid services, such as a ride, rental or lesson. Each service has its own price, billing period and conditions."
+
+msgctxt "Place pricing editor event prices"
+msgid "У места нет постоянного тарифа. Стоимость указывается отдельно для каждого мероприятия."
+msgstr "This place has no permanent pricing plan. The price is specified separately for each event."
+
+msgctxt "Place pricing editor event prices"
+msgid "Необязательно: свой текст о стоимости мероприятий"
+msgstr "Optional: your own text about event prices"
+
+msgctxt "Place pricing editor event prices"
+msgid "Оставьте поля пустыми — посетители увидят «Цена зависит от мероприятия». Свой текст нужен только для дополнительного пояснения; стоимость каждого мероприятия укажите в его карточке."
+msgstr "Leave these fields blank to show “Price depends on the event”. Use custom text only for an additional explanation; enter each event’s price on its own page."
+
+msgctxt "Place pricing editor event prices"
+msgid "Автоматически по режиму цены"
+msgstr "Automatic for this pricing mode"
+
+msgctxt "Place pricing editor event prices"
+msgid "Ранее добавленные тарифы сохранены. Их можно снова показать, выбрав режим «Есть тарифы»."
+msgstr "Previously added plans are preserved. Choose the pricing plans mode to show them again."
+
+msgctxt "Place pricing editor examples"
+msgid "например, Абонемент на месяц (12 занятий)"
+msgstr "e.g., Monthly subscription (12 sessions)"
+
+msgctxt "Place pricing editor examples"
+msgid "Например: Стоимость уточняйте в карточке мероприятия"
+msgstr "For example: See the event page for its price"
+
+msgctxt "Place pricing editor duration units"
+msgid "день"
+msgid_plural "дней"
+msgstr[0] "day"
+msgstr[1] "days"
+
+msgctxt "Place pricing editor duration units"
+msgid "неделя"
+msgid_plural "недель"
+msgstr[0] "week"
+msgstr[1] "weeks"
+
+msgctxt "Place pricing editor duration units"
+msgid "месяц"
+msgid_plural "месяцев"
+msgstr[0] "month"
+msgstr[1] "months"
+
+msgctxt "Place pricing editor duration units"
+msgid "год"
+msgid_plural "лет"
+msgstr[0] "year"
+msgstr[1] "years"

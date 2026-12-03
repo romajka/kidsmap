@@ -2,6 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require(process.env.KIDSMAP_JSDOM||'jsdom');
+const {installPricingConfig} = require('./helpers/pricing-editor.cjs');
 const file='static/js/kidsmap_pricing_editor.js';
 
 test('compact summary retains from and range prices and the actual currency',()=>{
@@ -32,11 +33,12 @@ test('compact summary excludes inactive and supplementary plans without combinin
 
 test('recurring period controls are visibly required without guessing a billing period count',()=>{const m=mount();try{m.q('[data-tariff-add]').click();m.change('editor_kind','membership');m.change('billing_mode','recurring');for(const key of ['billing_interval','billing_interval_count'])assert.equal(m.q(`[data-tariff-key=${key}]`).closest('.owner-tariff-field').dataset.kmRequired,'true');assert(!m.value()[0].billing_interval_count);assert.equal(m.q('[data-tariff-key=title_az]').closest('.owner-tariff-field').dataset.kmRequired,'false');}finally{m.close();}});
 
-test('free entry changes visible plans to paid services without mutating saved pricing',()=>{const plan={id:17,product_type:'lesson',price_kind:'exact',price:'25',currency:'AZN',billing_mode:'one_time'},d=new JSDOM('<html lang="ru"><form data-permanent-place-form><div data-tariff-editor><input name="price_mode" value="tariffs"><input data-tariff-input><p data-tariff-heading>Тарифы места</p><p data-tariff-description></p><div data-tariff-list></div><button type="button" data-tariff-add>Добавить тариф</button><button type="button" data-price-policy="free_entry_paid_services">Free entry</button><button type="button" data-price-policy="tariffs">Tariffs</button></div></form></html>',{runScripts:'outside-only'}),w=d.window;w.document.querySelector('[data-tariff-input]').value=JSON.stringify([plan]);w.eval(fs.readFileSync(file,'utf8'));w.document.querySelector('[data-price-policy=free_entry_paid_services]').click();assert.equal(w.document.querySelector('[data-tariff-heading]').textContent,'Платные услуги');assert.match(w.document.querySelector('[data-tariff-add]').textContent,/Добавить платную услугу/);assert.deepEqual(JSON.parse(w.document.querySelector('[data-tariff-input]').value),[plan]);w.document.querySelector('[data-price-policy=tariffs]').click();assert.equal(w.document.querySelector('[data-tariff-heading]').textContent,'Тарифы места');w.close();});
+test('free entry changes visible plans to paid services without mutating saved pricing',()=>{const plan={id:17,product_type:'lesson',price_kind:'exact',price:'25',currency:'AZN',billing_mode:'one_time'},d=new JSDOM('<html lang="ru"><form data-permanent-place-form><div data-tariff-editor><input name="price_mode" value="tariffs"><input data-tariff-input><p data-tariff-heading>Тарифы места</p><p data-tariff-description></p><div data-tariff-list></div><button type="button" data-tariff-add>Добавить тариф</button><button type="button" data-price-policy="free_entry_paid_services">Free entry</button><button type="button" data-price-policy="tariffs">Tariffs</button></div></form></html>',{runScripts:'outside-only'}),w=d.window;w.document.querySelector('[data-tariff-input]').value=JSON.stringify([plan]);installPricingConfig(w.document);w.eval(fs.readFileSync(file,'utf8'));w.document.querySelector('[data-price-policy=free_entry_paid_services]').click();assert.equal(w.document.querySelector('[data-tariff-heading]').textContent,'Платные услуги');assert.match(w.document.querySelector('[data-tariff-add]').textContent,/Добавить платную услугу/);assert.deepEqual(JSON.parse(w.document.querySelector('[data-tariff-input]').value),[plan]);w.document.querySelector('[data-price-policy=tariffs]').click();assert.equal(w.document.querySelector('[data-tariff-heading]').textContent,'Тарифы места');w.close();});
 test('active checkbox belongs to the action footer, outside the advanced grid',()=>{const m=mount([{product_type:'lesson',price_kind:'exact',price:'25',currency:'AZN'}]);try{const active=m.q('.owner-tariff-active');assert(active.closest('.owner-tariff-footer'));assert.equal(active.querySelector('input').type,'checkbox');active.querySelector('input').click();assert.equal(m.value()[0].is_active,false);}finally{m.close();}});
-function mount(plans=[]){
+function mount(plans=[], copy={}){
  assert(fs.existsSync(file),'Both place forms need the shared pricing editor');
  const dom=new JSDOM('<html lang="ru"><form data-permanent-place-form><div data-tariff-editor data-can-verify="1"><input data-tariff-input><div data-tariff-list></div><button data-tariff-add type="button">Add</button></div></form></html>',{runScripts:'outside-only'});
+ installPricingConfig(dom.window.document, 'ru', copy);
  dom.window.document.querySelector('[data-tariff-input]').value=JSON.stringify(plans);
  dom.window.confirm=()=>true;
  dom.window.eval(fs.readFileSync(file,'utf8'));
@@ -148,4 +150,20 @@ test('foreign price explains AZN search exclusion while preserving its currency'
 });
 test('tariff translation warning covers titles and conditions, and refreshes after editing',()=>{
  const m=mount([{product_type:'visit',currency:'AZN',price_kind:'exact',price:'20',title_az:'Bilet',title_ru:'Билет',conditions_ru:'По записи'}]);try{assert.match(m.q('[data-tariff-translation-warning]').textContent,/EN/);assert.match(m.q('[data-tariff-translation-warning]').textContent,/AZ/);m.change('title_en','Ticket');m.change('conditions_az','Qeydiyyat');m.change('conditions_en','Reservation');assert.equal(m.q('[data-tariff-translation-warning]').hidden,true);}finally{m.close();}
+});
+
+
+test('the pricing editor shows the translated field names and hints supplied by Django', () => {
+ const m = mount([{product_type: 'visit', price_kind: 'exact', price: '25'}], {
+  amounts: {price: 'Synthetic amount & deposit'},
+  hints: {editor_kind: 'Synthetic product explanation'},
+ });
+ try {
+  const price = m.q('.owner-tariff-field--price .owner-tariff-label');
+  const kind = m.q('[data-tariff-key="editor_kind"]');
+  const hint = m.dom.window.document.getElementById(kind.getAttribute('aria-describedby'));
+  assert.match(price.textContent, /Synthetic amount & deposit/);
+  assert.equal(hint.textContent, 'Synthetic product explanation');
+  assert.equal(m.value()[0].price, '25');
+ } finally { m.close(); }
 });

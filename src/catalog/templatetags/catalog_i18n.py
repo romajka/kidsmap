@@ -69,6 +69,13 @@ def place_schedule_copy_config(editor_id):
 
 
 @register.simple_tag
+def place_pricing_copy_config():
+    from catalog.services.place_pricing_copy import pricing_editor_copy
+
+    return json_script(pricing_editor_copy(), "km-pricing-editor-copy")
+
+
+@register.simple_tag
 def place_editor_feedback_config(default_language="az"):
     from catalog.services.place_editor_feedback import editor_feedback_copy
 
