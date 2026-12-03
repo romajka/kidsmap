@@ -85,9 +85,13 @@ def taxonomy_counts(public_qs):
 
 
 def place_audience_q(filters):
-    """A confirmed admission age or an explicitly approximate place audience."""
+    """Match a venue-wide audience without assigning it to individual groups."""
     low, high = filters._normalized_age_bounds()
-    audience = general_admission_q() | Q(age_varies_by_program=True)
+    published_activities = Activity.objects.filter(
+        place_id=OuterRef('pk'), status='published', archived_at__isnull=True,
+    )
+    verified_venue = Q(last_verified_at__isnull=False) & ~Exists(published_activities)
+    audience = general_admission_q() | Q(age_varies_by_program=True) | verified_venue
     if filters.category: audience &= Q(category_id=filters.category)
     if filters.subcategory: audience &= Q(subcategory_id=filters.subcategory)
     if low is not None or high is not None:

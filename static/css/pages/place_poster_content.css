@@ -65,6 +65,7 @@ body.page-place_detail .place-poster .place-poster__title {
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .place-poster__venue { display: flex; align-items: flex-start; gap: 10px; max-width: 52ch; }
+.place-poster__venue > div { min-width: 0; overflow-wrap: anywhere; }
 .place-poster__venue > .material-symbols-rounded { color: var(--pp-celadon); font-size: 22px; margin-top: 1px; }
 .place-poster .place-poster__venue a:not(#kd-a) { display: block; color: var(--pp-cream) !important; font-weight: 650; line-height: 1.45; text-decoration-color: rgb(255 255 255 / 40%); text-underline-offset: 3px; }
 .place-poster__venue a:hover { text-decoration-color: currentColor; }
@@ -148,17 +149,21 @@ body.page-place_detail .detail-side .detail-decision__cta:not(#kd-a):not(#kd-b) 
 
 /* ── tablet / phone ──────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .place-poster { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "media" "ticket"; border-radius: 24px; }
-  .place-poster__intro { padding: 24px 20px 6px; }
-  .place-poster__media { padding: 10px 26px 40px; }
-  .place-ticket { flex-direction: column; border-radius: 0 0 24px 24px; }
+  .place-poster { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "ticket" "media"; border-radius: 24px; }
+  .place-poster::before { height: 100%; }
+  .place-poster__intro { padding: 22px 20px 16px; }
+  .place-poster__media { padding: 22px 26px 28px; }
+  .place-ticket { flex-direction: column; margin-inline: 16px; border-radius: 16px; }
   .place-ticket__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .place-ticket__fact { padding: 16px 18px; border-right: 0; border-bottom: 0; }
-  .place-ticket__fact:not(.place-ticket__fact--price):not(:last-child) { border-right: 2px dashed #d9e5dc; }
-  .place-ticket__fact:last-child { border-bottom: 0; }
-  .place-ticket__action { width: auto; padding: 16px 18px 20px; border-left: 0; border-top: 2px dashed #cddbd1; }
+  .place-ticket__fact { padding: 12px 14px; border-right: 0; align-content: start; }
+  .place-ticket__fact--price:not(:last-child) { border-right: 2px dashed var(--tint-line-200); }
+  .place-ticket__fact--price:only-child,
+  .place-ticket__fact--price:has(+ .place-ticket__fact--today) { grid-column: 1 / -1; border-right: 0; }
+  .place-ticket__fact--today { grid-column: 1 / -1; border-top: 2px dashed var(--tint-line-200); }
+  .place-ticket__action { width: auto; padding: 10px 14px 14px; border-left: 0; border-top: 2px dashed var(--tint-line-200); }
   .place-ticket__action::before { display: none; }
-  body.page-place_detail .place-poster .place-poster__title { margin: 14px 0 12px; font-size: clamp(1.9rem, 8vw, 2.6rem); }
+  body.page-place_detail .place-poster .place-poster__title { margin: 12px 0; font-size: clamp(1.65rem, 7vw, 2.55rem); }
+  body.page-place_detail .place-ticket .detail-decision__price-value { font-size: 1.2rem; }
   body.page-place_detail .detail-page .detail-body.detail-body--poster:not(#kd-a):not(#kd-b) { margin-top: 16px !important; }
 }
 @media (max-width: 420px) {

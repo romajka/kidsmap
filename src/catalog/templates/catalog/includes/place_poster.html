@@ -33,40 +33,6 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
     {% endif %}
   </div>
 
-  <div class="place-poster__media">
-    {% if gallery %}
-      <div class="km-pstack{% if gallery|length == 1 %} km-pstack--single{% endif %}" data-km-pstack role="region" tabindex="0"
-           aria-roledescription="{% trans "стопка фото" %}"
-           aria-label="{% trans 'Галерея фотографий' %}: {{ gallery|length }}"
-           data-l-open="{% trans "Открыть фото" %}"
-           data-l-close="{% trans "Закрыть" %}"
-           data-l-prev="{% trans 'Предыдущее фото' %}" data-l-next="{% trans 'Следующее фото' %}">
-        <div class="km-pstack__deck">
-          {% for file in gallery %}{% responsive_image file as photo %}
-            <a class="km-pstack__card" href="{{ photo.large }}" data-km-pstack-card data-index="{{ forloop.counter0 }}" style="--i:{{ forloop.counter0 }}" draggable="false">
-              <img src="{{ photo.src }}"{% if photo.srcset %} srcset="{{ photo.srcset }}" sizes="(max-width: 767px) 90vw, 550px" width="{{ photo.width }}" height="{{ photo.height }}"{% endif %} alt="{{ presentation.name }} — {{ forloop.counter }}" draggable="false" decoding="async"
-                   {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
-                   data-photo-fallback="1" data-fallback-src="{% static 'img/banners/listing-placeholder.webp' %}">
-            </a>
-          {% endfor %}
-        </div>
-        {% if gallery|length > 1 %}
-          <div class="km-pstack__bar">
-            <button type="button" class="km-pstack__btn" data-km-pstack-prev aria-label="{% trans 'Предыдущее фото' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span></button>
-            <span class="km-pstack__count" aria-live="polite"><b data-km-pstack-current>1</b> / {{ gallery|length }}</span>
-            <button type="button" class="km-pstack__btn" data-km-pstack-next aria-label="{% trans 'Следующее фото' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
-          </div>
-          <span class="km-pstack__hint" aria-hidden="true"><span class="material-symbols-rounded">swipe</span>{% trans "Листайте" %}</span>
-        {% endif %}
-      </div>
-    {% else %}
-      <div class="place-poster__placeholder" data-category-placeholder role="img" aria-label="{% trans 'У этого места пока нет фотографий' %}">
-        {% include "catalog/includes/public_category_icon.html" with icon=presentation.placeholder_icon %}
-        <span>{% trans "У этого места пока нет фотографий" %}</span>
-      </div>
-    {% endif %}
-  </div>
-
   {% if pricing_summary.public_price_label or place.age_display or pricing_summary.schedule_has_details or presentation.contacts.has_phone or map_open_url %}
   <div class="place-ticket">
     {% if pricing_summary.public_price_label or place.age_display or pricing_summary.schedule_has_details %}
@@ -75,7 +41,12 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
         <div class="place-ticket__fact place-ticket__fact--price">
           <dt>{% trans "Цена" %}</dt>
           <dd>
-            <span class="detail-decision__price-value">{{ pricing_summary.public_price_label|money }}</span>
+            {% if presentation.prices.admission_label %}
+              <span class="detail-decision__price-value">{{ presentation.prices.label|money }}</span>
+              <small>{{ presentation.prices.admission_label }}</small>
+            {% else %}
+              <span class="detail-decision__price-value">{{ pricing_summary.public_price_label|money }}</span>
+            {% endif %}
             {% if pricing_summary.show_pricing and pricing_summary.tariff_count %}<a class="place-ticket__more" href="#pricing">{{ pricing_summary.tariff_count|tariff_count }}</a>{% endif %}
           </dd>
         </div>
@@ -151,4 +122,37 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
     {% endif %}
   </div>
   {% endif %}
+  <div class="place-poster__media">
+    {% if gallery %}
+      <div class="km-pstack{% if gallery|length == 1 %} km-pstack--single{% endif %}" data-km-pstack role="region" tabindex="0"
+           aria-roledescription="{% trans "стопка фото" %}"
+           aria-label="{% trans 'Галерея фотографий' %}: {{ gallery|length }}"
+           data-l-open="{% trans "Открыть фото" %}"
+           data-l-close="{% trans "Закрыть" %}"
+           data-l-prev="{% trans 'Предыдущее фото' %}" data-l-next="{% trans 'Следующее фото' %}">
+        <div class="km-pstack__deck">
+          {% for file in gallery %}{% responsive_image file as photo %}
+            <a class="km-pstack__card" href="{{ photo.large }}" data-km-pstack-card data-index="{{ forloop.counter0 }}" style="--i:{{ forloop.counter0 }}" draggable="false">
+              <img src="{{ photo.src }}"{% if photo.srcset %} srcset="{{ photo.srcset }}" sizes="(max-width: 767px) 90vw, 550px" width="{{ photo.width }}" height="{{ photo.height }}"{% endif %} alt="{{ presentation.name }} — {{ forloop.counter }}" draggable="false" decoding="async"
+                   {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                   data-photo-fallback="1" data-fallback-src="{% static 'img/banners/listing-placeholder.webp' %}">
+            </a>
+          {% endfor %}
+        </div>
+        {% if gallery|length > 1 %}
+          <div class="km-pstack__bar">
+            <button type="button" class="km-pstack__btn" data-km-pstack-prev aria-label="{% trans 'Предыдущее фото' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span></button>
+            <span class="km-pstack__count" aria-live="polite"><b data-km-pstack-current>1</b> / {{ gallery|length }}</span>
+            <button type="button" class="km-pstack__btn" data-km-pstack-next aria-label="{% trans 'Следующее фото' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>
+          </div>
+          <span class="km-pstack__hint" aria-hidden="true"><span class="material-symbols-rounded">swipe</span>{% trans "Листайте" %}</span>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="place-poster__placeholder" data-category-placeholder role="img" aria-label="{% trans 'У этого места пока нет фотографий' %}">
+        {% include "catalog/includes/public_category_icon.html" with icon=presentation.placeholder_icon %}
+        <span>{% trans "У этого места пока нет фотографий" %}</span>
+      </div>
+    {% endif %}
+  </div>
 </header>

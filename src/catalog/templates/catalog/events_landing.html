@@ -30,7 +30,6 @@
       <span class="km-afisha-eyebrow"><span class="material-symbols-rounded" aria-hidden="true">celebration</span>{% translate "Афиша для детей" context "Afisha event discovery" %}</span>
       <h1>{{ events_heading }}</h1>
       <p>{{ events_intro }}</p>
-      <a class="km-afisha-hero__add" href="{% url 'event_suggest' %}" data-event-suggest><span class="material-symbols-rounded" aria-hidden="true">add_circle</span><span>{% translate "Добавить мероприятие" context "Afisha event discovery" %}</span></a>
     </div>
     {% if collection_stats %}
     <ul class="km-afisha-stats" aria-label="{{ collection_label }}">
@@ -46,16 +45,6 @@
     {% endif %}
   </header>
   {% endwith %}
-  {% if afisha_answer %}
-  <section class="km-afisha-answer" aria-label="{% translate "Коротко" context "Afisha event discovery" %}">
-    <span class="km-afisha-answer__icon" aria-hidden="true"><span class="material-symbols-rounded">tips_and_updates</span></span>
-    <div>
-      <p class="km-afisha-answer__text">{{ afisha_answer }}</p>
-      {% for pick in afisha_picks %}<p class="km-afisha-answer__text"><a href="{{ pick.url }}">{{ pick.name }}</a> · {{ pick.details }}</p>{% endfor %}
-      {% if afisha_updated %}<span class="km-afisha-answer__meta"><span class="km-afisha-answer__pulse" aria-hidden="true"></span>{% translate "Последнее изменение карточек" context "Afisha event discovery" %} · {{ afisha_updated }}</span>{% endif %}
-    </div>
-  </section>
-  {% endif %}
   <div class="events-hub">
     <div class="events-hub-top">
       <div class="events-quick-chips" role="navigation" aria-label="{% translate "Быстрый выбор даты" context "Afisha event discovery" %}">
@@ -252,9 +241,20 @@
       </div>
     </section>
 
-    {% include 'catalog/includes/event_suggest_cta.html' with variant='banner' %}
     {% catalog_pagination page_obj query=query_without_page anchor="events-feed" first_page="unfiltered" %}
   {% endif %}
+
+  {% if afisha_answer %}
+  <section class="km-afisha-answer" aria-label="{% translate "Коротко" context "Afisha event discovery" %}">
+    <span class="km-afisha-answer__icon" aria-hidden="true"><span class="material-symbols-rounded">tips_and_updates</span></span>
+    <div>
+      <p class="km-afisha-answer__text">{{ afisha_answer }}</p>
+      {% for pick in afisha_picks %}<p class="km-afisha-answer__text"><a href="{{ pick.url }}">{{ pick.name }}</a> · {{ pick.details }}</p>{% endfor %}
+      {% if afisha_updated %}<span class="km-afisha-answer__meta"><span class="km-afisha-answer__pulse" aria-hidden="true"></span>{% translate "Последнее изменение карточек" context "Afisha event discovery" %} · {{ afisha_updated }}</span>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+  {% include 'catalog/includes/event_suggest_cta.html' with variant='banner' %}
 
   {% if collection_fallback %}
   <section class="km-col-section km-col-fallback" aria-labelledby="km-col-fallback-title">

@@ -344,11 +344,19 @@
 
     // Phone bar hides while the card's own call button is on screen (no double buttons).
     var bar = document.querySelector(".detail-mobile-bar");
-    var cta = document.querySelector(".detail-decision__cta");
-    if (bar && cta && window.IntersectionObserver) {
-      new IntersectionObserver(function (entries) {
-        bar.classList.toggle("is-tucked", entries[0].isIntersecting);
-      }, { threshold: 0.2 }).observe(cta);
+    var contactActions = document.querySelectorAll(".place-ticket__call, .detail-decision__cta");
+    if (bar && contactActions.length && window.IntersectionObserver) {
+      var visibleActions = new Set();
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.intersectionRatio >= 0.75) visibleActions.add(entry.target);
+          else visibleActions.delete(entry.target);
+        });
+        var tucked = visibleActions.size > 0;
+        bar.classList.toggle("is-tucked", tucked);
+        bar.inert = tucked;
+      }, { threshold: 0.75 });
+      contactActions.forEach(function (action) { observer.observe(action); });
     }
   }
 

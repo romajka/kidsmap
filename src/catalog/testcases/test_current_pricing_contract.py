@@ -180,6 +180,21 @@ class CurrentTariffBudgetTests(TestCase):
         self.assertTrue(self.has_price(40, 60, age='10'))
         self.assertTrue(self.has_price(0, 20, age='5'))
 
+    def test_free_entry_does_not_substitute_for_a_paid_activities_tariff(self):
+        self.plan(product_type='admission', price_kind='free', price=0)
+        self.plan(product_type='lesson', price_kind='range', price_min=25, price_max=200)
+        Place.objects.filter(pk=self.place.pk).update(price_mode=Place.PRICE_MODE_FREE_ENTRY)
+
+        self.assertFalse(self.has_price(high=20))
+        self.assertTrue(self.has_price(high=25))
+
+    def test_free_entry_does_not_substitute_for_a_legacy_paid_service(self):
+        Place.objects.filter(pk=self.place.pk).update(
+            price_mode=Place.PRICE_MODE_FREE_ENTRY, price_from=25, price_to=200,
+        )
+        self.assertFalse(self.has_price(high=20))
+        self.assertTrue(self.has_price(high=25))
+
     def test_expired_and_future_tariffs_cannot_resurrect_legacy_scalars(self):
         today = timezone.localdate()
         for dates in ({'valid_until': today - timedelta(days=1)}, {'valid_from': today + timedelta(days=1)}):

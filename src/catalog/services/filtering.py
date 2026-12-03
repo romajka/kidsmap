@@ -116,50 +116,37 @@ def matching_pricing_plan_q(price_from_int, price_to_int, filters=None):
     return plan_q
 
 
+def free_admission_plan_q():
+    return Q(product_type="admission") & (Q(price_kind="free") | Q(price_kind="exact", price=0))
+
+
 def apply_price_filter(qs, price_from_int, price_to_int, filters=None):
     from catalog.models import Place, PricingPlan
+    from catalog.services.catalog_search import has_offer_filters, matching_groups
+    from catalog.services.pricing_plans import current_pricing_plan_q
 
     plan_q = matching_pricing_plan_q(price_from_int, price_to_int, filters)
-
-    direct_plans = PricingPlan.objects.filter(
-        plan_q & _direct_price_audience_q(filters, "place__"),
-        place_id=OuterRef("pk"),
-        offering_group__isnull=True,
+    direct_scope = Q(place_id=OuterRef("pk"), offering_group__isnull=True)
+    direct_scope &= _direct_price_audience_q(filters, "place__")
+    nested_scope = Q(
+        place__isnull=True,
+        offering_group__activity__place_id=OuterRef("pk"),
+        offering_group__activity__status="published",
+        offering_group__activity__archived_at__isnull=True,
+        offering_group__archived_at__isnull=True,
     )
+    if filters is not None and has_offer_filters(filters):
+        nested_scope &= Q(offering_group__in=matching_groups(filters))
 
-    if filters is not None:
-        from catalog.services.catalog_search import has_offer_filters, matching_groups
-        if has_offer_filters(filters):
-            nested_plans = PricingPlan.objects.filter(
-                plan_q,
-                place__isnull=True,
-                offering_group__in=matching_groups(filters),
-                offering_group__activity__place_id=OuterRef("pk"),
-            )
-        else:
-            nested_plans = PricingPlan.objects.filter(
-                plan_q,
-                place__isnull=True,
-                offering_group__activity__place_id=OuterRef("pk"),
-                offering_group__activity__status="published",
-                offering_group__archived_at__isnull=True,
-                offering_group__activity__archived_at__isnull=True,
-            )
-    else:
-        nested_plans = PricingPlan.objects.filter(
-            plan_q,
-            place__isnull=True,
-            offering_group__activity__place_id=OuterRef("pk"),
-            offering_group__activity__status="published",
-            offering_group__archived_at__isnull=True,
-            offering_group__activity__archived_at__isnull=True,
-        )
-
+    free_entry = Q(price_mode=Place.PRICE_MODE_FREE_ENTRY)
+    free_admission = free_admission_plan_q()
+    direct_plans = PricingPlan.objects.filter(plan_q, direct_scope).exclude(
+        free_admission & Q(place__price_mode=Place.PRICE_MODE_FREE_ENTRY)
+    )
+    nested_plans = PricingPlan.objects.filter(plan_q, nested_scope).exclude(
+        free_admission & Q(offering_group__activity__place__price_mode=Place.PRICE_MODE_FREE_ENTRY)
+    )
     has_matching_plan = Exists(direct_plans) | Exists(nested_plans)
-
-    free_mode_match = Q(pk__in=[])
-    if (price_from_int is None or price_from_int <= 0) and (price_to_int is None or price_to_int >= 0):
-        free_mode_match = Q(price_mode__in=(Place.PRICE_MODE_FREE, Place.PRICE_MODE_FREE_ENTRY)) & _direct_price_audience_q(filters)
 
     all_plans = PricingPlan.objects.filter(
         Q(place_id=OuterRef("pk"), offering_group__isnull=True)
@@ -174,6 +161,22 @@ def apply_price_filter(qs, price_from_int, price_to_int, filters=None):
         is_trial=False,
     )
     legacy_q = ~Exists(all_plans) & _direct_price_audience_q(filters)
+    free_mode_match = Q(pk__in=[])
+    if (price_from_int is None or price_from_int <= 0) and (price_to_int is None or price_to_int >= 0):
+        current_services = PricingPlan.objects.filter(
+            current_pricing_plan_q(), pricing_plan_age_q(filters), direct_scope | nested_scope,
+            charge_role="primary", is_trial=False,
+        ).exclude(free_admission)
+        legacy_paid_service = legacy_q & (
+            Q(price_from__gt=0) | Q(price_to__gt=0)
+            | Q(price_per_lesson__gt=0) | Q(price_per_month__gt=0)
+        )
+        # Free entry still represents a visit when there is no applicable service.
+        free_mode_match = (
+            Q(price_mode=Place.PRICE_MODE_FREE)
+            | (free_entry & ~Exists(current_services) & ~legacy_paid_service)
+        ) & _direct_price_audience_q(filters)
+
     # Check both budget bounds on one source before OR-ing independent units.
     # The explicit legacy range is a real interval; a lone lower bound is a
     # known starting price, not evidence of an arbitrary higher ticket.

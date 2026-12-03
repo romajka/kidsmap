@@ -292,7 +292,8 @@
       "</div>" +
       "</div>" +
       "</div>" +
-      '<p class="catalog-map-card-price">' + escapeHtml(place.price || '') + '</p>' +
+      '<p class="catalog-map-card-price">' + escapeHtml(place.price || '') +
+      (place.admission_label ? '<small class="card-admission-note">' + escapeHtml(place.admission_label) + '</small>' : '') + '</p>' +
       '<ul class="catalog-map-offers">' + (place.matched_offers || []).map(offer => '<li><a href="' + escapeHtml(offer.url) + '">' + escapeHtml(offer.name) + '</a><ul>' + offer.groups.map(group => '<li>' + escapeHtml(group.name) + (group.age ? ' · ' + escapeHtml(group.age) : '') + '</li>').join('') + '</ul></li>').join('') + '</ul>' +
       '<div class="catalog-map-card-actions">' +
       detailsButton +
