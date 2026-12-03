@@ -237,3 +237,25 @@
     font-size: 16px !important;
   }
 }
+
+.km-map-geocoding-status {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: var(--radius-pill, 999px);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.km-map-geocoding-status.is-found {
+  background-color: #e8f3e5;
+  color: #0d4924;
+  border: 1px solid #cde7c5;
+}
+
+.km-map-geocoding-status.is-refine {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}

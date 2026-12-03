@@ -816,14 +816,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   box-shadow: 0 8px 18px rgba(13, 73, 36, 0.06);
 }
 
-.business-title-mobile {
-  display: none;
-}
-
-.mobile-page-hero-actions {
-  display: none;
-}
-
 .card-trust-badges {
   display: flex;
   flex-wrap: wrap;
@@ -3309,43 +3301,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
     transform: none !important;
   }
 
-  .mobile-page-hero-actions {
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    width: 100%;
-    margin: 10px 0 18px;
-  }
-
-  .mobile-page-hero-actions :is(.btn, .link-btn, .btn-secondary) {
-    box-sizing: border-box;
-    display: inline-flex;
-    width: 100%;
-    min-height: 50px;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-pill, 999px);
-    text-align: center;
-    white-space: normal;
-  }
-
-  .business-title-desktop {
-    display: none;
-  }
-
-  .business-title-mobile {
-    display: inline;
-  }
-
-  .page-contacts .contacts-hero-lead {
-    max-width: 18ch;
-    margin: 0;
-    color: #006b3b;
-    font-size: clamp(20px, 5.8vw, 25px);
-    line-height: 1.22;
-  }
-
 }
 
 
@@ -3619,30 +3574,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
 
 
 /* KidsMap Public Wizard Modernization CSS */
-
-/* Geocoding Status Badge in Map Picker Toolbar */
-
-.km-map-geocoding-status {
-  display: inline-block;
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  border-radius: var(--radius-pill, 999px);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.km-map-geocoding-status.is-found {
-  background-color: #e8f3e5;
-  color: #0d4924;
-  border: 1px solid #cde7c5;
-}
-
-.km-map-geocoding-status.is-refine {
-  background-color: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
-}
 
 /* Drag-and-drop File Upload states */
 

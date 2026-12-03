@@ -845,3 +845,17 @@
   background: var(--tint-turf-100, #e8f3e5);
   color: var(--brand-turf, #136f38);
 }
+
+.business-title-mobile {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .business-title-desktop {
+    display: none;
+  }
+
+  .business-title-mobile {
+    display: inline;
+  }
+}

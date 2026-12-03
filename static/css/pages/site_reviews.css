@@ -470,3 +470,30 @@
   }
 
 }
+
+.mobile-page-hero-actions {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .mobile-page-hero-actions {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+    margin: 10px 0 18px;
+  }
+
+  .mobile-page-hero-actions :is(.btn, .link-btn, .btn-secondary) {
+    box-sizing: border-box;
+    display: inline-flex;
+    width: 100%;
+    min-height: 50px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill, 999px);
+    text-align: center;
+    white-space: normal;
+  }
+}

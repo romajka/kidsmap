@@ -128,6 +128,20 @@ class PublicStaticStylesTests(SimpleTestCase):
                     self.assertFalse(f"{selector} {{" in shared, f"{selector} was in the shared stylesheet")
                     self.assertIn(f"{selector} {{", source)
 
+    def test_page_specific_hero_and_geocoding_rules_are_outside_shared_css(self):
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        for stylesheet, selectors in (
+            ("css/pages/add_place.css", (".business-title-mobile", ".business-title-desktop")),
+            ("css/pages/site_reviews.css", (".mobile-page-hero-actions",)),
+            ("css/pages/contacts.css", (".page-contacts .contacts-hero-lead",)),
+            ("css/site_form_styles.css", (".km-map-geocoding-status",)),
+        ):
+            source = Path(finders.find(stylesheet)).read_text(encoding="utf-8")
+            for selector in selectors:
+                with self.subTest(stylesheet=stylesheet, selector=selector):
+                    self.assertNotIn(f"{selector} {{", shared)
+                    self.assertIn(f"{selector} {{", source)
+
     def test_catalog_filter_layout_is_scoped_to_catalog_bundles(self):
         catalog_selectors = (".mobile-quick-filter {", ".event-type-option {")
         shared_selectors = (".desktop-category-chip {", ".mobile-category-chip {", ".active-filter-chip {")
