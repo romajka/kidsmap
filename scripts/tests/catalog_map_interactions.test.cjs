@@ -353,7 +353,7 @@ test('a map card waits for its styles and a closed selection does not reopen', a
   }
 });
 
-test('only a selection with a phone loads the map contact stylesheet', async () => {
+test('opening a map card with a phone only loads the card stylesheet', async () => {
   const dom = new JSDOM(`
     <template data-catalog-map-card-styles></template>
     <template data-catalog-map-phone-styles></template>
@@ -377,7 +377,7 @@ test('only a selection with a phone loads the map contact stylesheet', async () 
     openActiveCard(state, next, {});
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(loads, [
-      'data-catalog-map-card-styles', 'data-catalog-map-card-styles', 'data-catalog-map-phone-styles',
+      'data-catalog-map-card-styles', 'data-catalog-map-card-styles',
     ]);
     assert.equal(state.activePlace, next);
     assert.match(mapEl.textContent, /Gallery/);

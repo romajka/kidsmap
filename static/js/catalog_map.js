@@ -508,7 +508,6 @@
     const place = previous === state.activeMarker.__kidsMapPlace ? point :
       (point.members || [point]).find(member => member.url === previous.url);
     if (!place) { closeActiveCard(state); return; }
-    loadMapContactStyles(place);
     const mobile = isMobileViewport();
     const card = mobile ? state.mobileSheetEl : state.desktopCardEl;
     const html = renderMapCard(place, state, mobile);
@@ -523,19 +522,12 @@
     positionDesktopCard(state);
   }
 
-  function loadMapContactStyles(place) {
-    if (!place.has_phone) return;
-    const anchor = document.querySelector("template[data-catalog-map-phone-styles]");
-    if (anchor) return window.KidsMapLoadDeferredStyle?.(anchor);
-  }
-
   function openActiveCard(state, place, marker) {
     if (!state || !place || !marker) return;
     const selection = {marker};
     state.pendingCard = selection;
     const cardStyles = document.querySelector("template[data-catalog-map-card-styles]");
     const cardReady = cardStyles && window.KidsMapLoadDeferredStyle?.(cardStyles);
-    const contactReady = loadMapContactStyles(place);
 
     function show(styled) {
       if (state.pendingCard !== selection || state.panel.hidden) return;
@@ -545,7 +537,7 @@
       renderActiveCard(state, place, marker, styled);
     }
 
-    if (cardReady || contactReady) Promise.all([cardReady, contactReady]).then(([styled]) => show(styled));
+    if (cardReady) cardReady.then(show);
     else show(!cardStyles);
   }
 

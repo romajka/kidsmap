@@ -1026,10 +1026,18 @@ class PublicResponsePerformanceTests(TestCase):
         editor = "/static/css/components/states_editor_bundle.css"
         SiteSettings.objects.filter(pk=self.cfg.pk).update(events_section_enabled=True, specialists_section_enabled=True)
         self.client.force_login(get_user_model().objects.create_user(username="editor-styles"))
-        for name in ("home", "place_list", "account_dashboard"):
+        for name in ("home", "account_dashboard"):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, shared, count=1)
+                self.assertNotContains(response, editor)
+        for name, params in (
+            ("place_list", {}), ("place_list", {"q": "no-matching-place"}),
+            ("place_list", {"event_type": "temporary"}), ("place_new", {}),
+        ):
+            with self.subTest(name=name, params=params):
+                response = self.client.get(reverse(name), params)
+                self.assertNotContains(response, shared)
                 self.assertNotContains(response, editor)
         for name in ("owner_event_create", "specialist_workspace_proposal", "organization_workspace_create"):
             with self.subTest(name=name):

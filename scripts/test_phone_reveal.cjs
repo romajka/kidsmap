@@ -19,6 +19,90 @@ function setup(fetch) {
   return dom;
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
+test('map contact styles load alongside the request and the split call control waits for them', async () => {
+  let calls = 0;
+  const dom = setup(async () => {
+    calls++;
+    return {ok: true, json: async () => contacts};
+  });
+  const document = dom.window.document;
+  document.head.insertAdjacentHTML('beforeend', '<template data-catalog-map-phone-styles></template>');
+  const button = document.querySelector('button');
+  button.classList.add('catalog-map-card-action');
+  let finishStyles;
+  let styleCalls = 0;
+  const pendingStyles = new Promise(resolve => { finishStyles = resolve; });
+  dom.window.KidsMapLoadDeferredStyle = anchor => {
+    assert.equal(anchor, document.querySelector('[data-catalog-map-phone-styles]'));
+    styleCalls++;
+    return pendingStyles;
+  };
+  assert.equal(styleCalls, 0);
+  button.focus();
+  button.click();
+  await settle();
+  assert.equal(styleCalls, 1);
+  assert.equal(calls, 1);
+  assert.equal(button.getAttribute('aria-busy'), 'true');
+  assert.equal(document.querySelector('.km-phone-group'), null);
+  finishStyles(true);
+  await settle();
+  const call = document.querySelector('.catalog-map-card-action .km-phone-call-btn');
+  assert.equal(call.getAttribute('href'), 'tel:+994501234567');
+  assert.equal(document.activeElement, call);
+  assert.ok(document.querySelector('.catalog-map-card-action .km-phone-copy-btn'));
+  dom.window.close();
+});
+
+test('a cached number can still load the map contact styles and survive a stylesheet error', async () => {
+  let calls = 0;
+  const dom = setup(async () => {
+    calls++;
+    return {ok: true, json: async () => contacts};
+  });
+  const document = dom.window.document;
+  document.querySelector('button').click();
+  await settle();
+  document.head.insertAdjacentHTML('beforeend', '<template data-catalog-map-phone-styles></template>');
+  document.body.insertAdjacentHTML('beforeend', '<button class="catalog-map-card-action" data-phone-reveal="7"></button>');
+  let finishStyles;
+  const pendingStyles = new Promise(resolve => { finishStyles = resolve; });
+  dom.window.KidsMapLoadDeferredStyle = () => pendingStyles;
+  const button = document.querySelector('button.catalog-map-card-action');
+  button.focus();
+  button.click();
+  assert.equal(button.disabled, true);
+  assert.equal(document.querySelector('.catalog-map-card-action .km-phone-call-btn'), null);
+  finishStyles(false);
+  await settle();
+  const call = document.querySelector('.catalog-map-card-action .km-phone-call-btn');
+  assert.equal(call.getAttribute('href'), 'tel:+994501234567');
+  assert.equal(document.activeElement, call);
+  assert.equal(calls, 1);
+  dom.window.close();
+});
+
+test('a map card added during the request waits for its contact styles', async () => {
+  let finishContacts;
+  const response = new Promise(resolve => { finishContacts = resolve; });
+  const dom = setup(() => response);
+  const document = dom.window.document;
+  document.head.insertAdjacentHTML('beforeend', '<template data-catalog-map-phone-styles></template>');
+  let loadedStyles = false;
+  dom.window.KidsMapLoadDeferredStyle = () => {
+    loadedStyles = true;
+    return Promise.resolve(true);
+  };
+  document.querySelector('button').click();
+  assert.equal(loadedStyles, false);
+  document.body.insertAdjacentHTML('beforeend', '<button class="catalog-map-card-action" data-phone-reveal="7"></button>');
+  finishContacts({ok: true, json: async () => contacts});
+  await settle();
+  assert.equal(loadedStyles, true);
+  assert.ok(document.querySelector('.catalog-map-card-action .km-phone-call-btn'));
+  dom.window.close();
+});
+
 test('organization phone reveal restores keyboard focus after the disabled button loses it', async () => {
   const endpoint = '/api/organizations/888f2224-ef0b-4245-9845-00bfacb1990b/phones/';
   const dom = setup(async url => {
