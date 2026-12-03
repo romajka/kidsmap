@@ -30,7 +30,7 @@ class HomeMapPreviewTests(TestCase):
                 self.assertContains(
                     response,
                     '<img src="/static/img/azerbaijan-map-preview.webp" width="720" height="540" '
-                    f'loading="lazy" decoding="async" alt="{preview}">',
+                    f'loading="lazy" decoding="async" fetchpriority="high" alt="{preview}">',
                     html=True,
                 )
                 self.assertNotContains(response, 'rel="preconnect" href="https://maps.googleapis.com"')

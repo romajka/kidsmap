@@ -106,6 +106,7 @@ class PublicStyleFinder(PublicBundleFinder):
         ),
         "css/pages/home_layout_bundle.css": HOME_LAYOUT_STYLES,
         "css/pages/home_layout_map_bundle.css": (*HOME_LAYOUT_STYLES, "pages/home_map_explorer.css"),
+        "css/pages/home_presentation.css": ("components/mappy_home.css", "pages/home_refresh.css"),
         "css/pages/home_hero.css": ("pages/home_hero_stage.css", "pages/home_hero_stack.css"),
         "css/pages/home_scene_layout.css": ("pages/home_how_it_works.css", "pages/home_join.css"),
         "css/pages/home_sections_with_afisha.css": ("pages/home_afisha_rail.css", "pages/home_sections.css"),

@@ -87,7 +87,7 @@
       <div class="home-map-container" data-home-map-preview>
         <div class="home-map-preview">
           <img src="{% static 'img/azerbaijan-map-preview.webp' %}" width="720" height="540" loading="lazy" decoding="async"
-            alt="{% translate "Карта Азербайджана" context "Home page" %}">
+            fetchpriority="high" alt="{% translate "Карта Азербайджана" context "Home page" %}">
           <a class="home-map-preview-credit" href="https://opendata.az/en/@azerbaycan-respublikasinin-ekologiya-ve-tebii-servetler-nazirliyi/azerbaycanin-rayonlari">© Open Data Azerbaijan</a>
           <span class="km-load-status home-map-loading" role="status" data-home-map-loading="{% translate "Загружаем карту…" context "Home page" %}"></span>
           <div class="home-map-preview-status" hidden>

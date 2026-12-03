@@ -61,7 +61,6 @@
 {% else %}
 <link rel="stylesheet" href="{% static 'css/pages/home_layout_bundle.css' %}" />
 {% endif %}
-<link rel="stylesheet" href="{% static 'css/components/mappy_home.css' %}" />
 {% if home_specialists %}
   {% if home_specialists.mode == "featured" %}
     {% static 'css/pages/home_specialists_featured.css' as home_specialist_css %}
@@ -71,7 +70,7 @@
   <template id="home-specialist-styles"><link rel="stylesheet" href="{{ home_specialist_css }}"></template>
   <noscript><link rel="stylesheet" href="{{ home_specialist_css }}"></noscript>
 {% endif %}
-<link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}" />
+<link rel="stylesheet" href="{% static 'css/pages/home_presentation.css' %}" />
 {% if home_rail_places %}
 <template id="home-rail-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_rail_presentation.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_rail_presentation.css' %}"></noscript>

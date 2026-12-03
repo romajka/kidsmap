@@ -83,6 +83,7 @@ module.exports = async (page, url, width) => {
       const image = img.getBoundingClientRect();
       const surface = img.parentElement.getBoundingClientRect();
       return img.naturalWidth === 720 && img.naturalHeight === 540
+        && img.loading === 'lazy' && img.fetchPriority === 'high'
         && getComputedStyle(img).objectFit === 'contain'
         && Math.abs(image.width - surface.width) < 1
         && Math.abs(image.height - surface.height) < 1;
