@@ -2730,9 +2730,11 @@ class TestCatalogEnhancements(TestCase):
             response = self.client.get(place.get_absolute_url(), follow=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Понедельник–Пятница")
+        self.assertEqual(response.context["pricing_summary"]["schedule_rows"][0]["days"], "Понедельник–Пятница")
+        self.assertContains(response, "<span>Понедельник</span>", html=True)
+        self.assertContains(response, "<span>Пятница</span>", html=True)
         self.assertContains(response, "09:00–18:00")
-        self.assertContains(response, "Суббота")
+        self.assertContains(response, "<span>Суббота</span>", html=True)
         self.assertContains(response, "10:00–16:00")
 
     def test_place_detail_does_not_show_owner_request_block(self):

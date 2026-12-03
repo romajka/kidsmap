@@ -8,7 +8,7 @@
                       {{ pricing_summary.open_status.label }}
                     </span>
                   {% endif %}
-                  {% if place.schedule_mode == 'events' %}
+                  {% if pricing_summary.schedule_type_label and place.schedule_mode != 'always_open' and place.schedule_mode != 'by_appointment' and place.schedule_mode != 'variable' %}
                     <span class="detail-card__aside">{{ pricing_summary.schedule_type_label }}</span>
                   {% endif %}
                 </div>
