@@ -42,6 +42,19 @@ class PublicStaticStylesTests(SimpleTestCase):
             ),
             ("css/public_motion.css", ("css/motion.css", "css/components/motion_budget.css")),
             (
+                "css/pages/home_layout_bundle.css",
+                ("css/pages/home_redesign.css", "css/pages/home_search.css", "css/pages/home_layout.css"),
+            ),
+            (
+                "css/pages/home_layout_map_bundle.css",
+                ("css/pages/home_redesign.css", "css/pages/home_search.css", "css/pages/home_layout.css",
+                 "css/pages/home_map_explorer.css"),
+            ),
+            (
+                "css/pages/home_hero.css",
+                ("css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css"),
+            ),
+            (
                 "css/pages/catalog_filled.css",
                 ("css/pages/catalog_shared_base.css", "css/pages/catalog_list_base.css",
                  "css/pages/catalog_shared_cards.css", "css/pages/catalog_list_cards.css",

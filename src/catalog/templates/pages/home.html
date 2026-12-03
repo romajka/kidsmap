@@ -38,7 +38,6 @@
 {% endblock %}
 {% block extra_head %}
 <template data-scripts-near="[data-guide-slider]"><script defer src="{% static 'js/home_guide_slider.js' %}"></script></template>
-<link rel="stylesheet" href="{% static 'css/pages/home_redesign.css' %}" />
 {% if map_places %}
 <link rel="stylesheet" href="{% static 'css/pages/home_layout_map_bundle.css' %}" />
 <template data-scripts-near=".home-map-toolbar">
@@ -79,10 +78,9 @@
 {% endif %}
 <template id="home-scene-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></noscript>
-<link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}" />
 <template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}"></script></template>
 {% if hero_gallery_photos %}<link rel="stylesheet" href="{% static 'css/components/photo_stack.css' %}" />{% endif %}
-<link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}" />
+<link rel="stylesheet" href="{% static 'css/pages/home_hero.css' %}" />
 {% if hero_gallery_photos %}<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>{% endif %}
 {% if map_places %}
   <link rel="stylesheet" href="{% static 'css/components/event_visuals.css' %}">

@@ -40,6 +40,11 @@ class HomeMapPreviewTests(TestCase):
                 self.assertIn("js/map_tools.js", map_template)
                 self.assertIn("js/home_map_bundle.js", map_template)
                 self.assertContains(response, "css/pages/home_layout_map_bundle.css", count=1)
+                self.assertNotContains(response, "css/pages/home_redesign.css")
+                self.assertLess(
+                    html.index("/static/css/pages/home_layout_map_bundle.css"),
+                    html.index('<template data-scripts-near=".home-map-toolbar">'),
+                )
                 self.assertIn('href="/static/css/pages/home_map_results.css" data-section-optional', map_template)
                 self.assertEqual(html.count("css/pages/home_map_results.css"), 1)
                 self.assertContains(response, 'id="home-map-base-styles"')
@@ -70,9 +75,22 @@ class HomeMapPreviewTests(TestCase):
         self.assertContains(response, 'class="home-hero-map-link" href="/ru/catalog/"')
         self.assertNotContains(response, 'id="home-map-section"')
         self.assertContains(response, 'css/pages/home_layout_bundle.css', count=1)
+        self.assertNotContains(response, "css/pages/home_redesign.css")
         self.assertNotContains(response, 'css/pages/home_layout_map_bundle.css')
         self.assertNotContains(response, 'css/pages/home_map_results.css')
         self.assertNotContains(response, 'data-home-filter-styles')
+
+    def test_home_widgets_keep_shared_photo_stack_and_group_hero_styles(self):
+        response = self.client.get("/ru/")
+        self.assertContains(response, "css/components/photo_stack.css", count=1)
+        self.assertContains(response, "css/pages/home_hero.css", count=1)
+        self.assertNotContains(response, "css/pages/home_hero_stage.css")
+        self.assertNotContains(response, "css/pages/home_hero_stack.css")
+        html = response.content.decode()
+        self.assertLess(
+            html.index("/static/css/components/photo_stack.css"), html.index("/static/css/pages/home_hero.css"),
+        )
+        self.assertLess(html.index("/static/css/pages/home_hero.css"), html.index("/static/css/public_motion.css"))
 
     def test_catalog_sdk_configuration_is_inert_until_the_map_opens(self):
         response = self.client.get("/ru/catalog/")
@@ -133,10 +151,12 @@ class HomeMapPreviewTests(TestCase):
 
     def test_catalog_google_map_uses_its_own_card_without_native_popup_styles(self):
         catalog = Path(finders.find("css/pages/catalog_map.css")).read_text(encoding="utf-8")
+        cards = Path(finders.find("css/pages/catalog_map_cards.css")).read_text(encoding="utf-8")
         explorer = Path(finders.find("css/components/public_interactive_maps.css")).read_text(encoding="utf-8")
         detail = Path(finders.find("css/components/google_maps.css")).read_text(encoding="utf-8")
         self.assertIn(".catalog-map-mobile-sheet", catalog)
-        self.assertIn(".catalog-map-venue::-webkit-scrollbar", catalog)
+        self.assertNotIn(".catalog-map-venue::-webkit-scrollbar", catalog)
+        self.assertIn(".catalog-map-venue::-webkit-scrollbar", cards)
         self.assertIn("#home-map .gm-style-iw-d::-webkit-scrollbar-thumb {", explorer)
         for styles in (explorer, detail):
             self.assertNotIn(".catalog-map-mobile-sheet", styles)
@@ -144,6 +164,7 @@ class HomeMapPreviewTests(TestCase):
         for selector in (".gm-style-iw-c", ".gm-style-iw-chr", "@keyframes km-popup-spring-in"):
             with self.subTest(selector=selector):
                 self.assertNotIn(selector, catalog)
+                self.assertNotIn(selector, cards)
                 self.assertIn(selector, explorer)
                 self.assertIn(selector, detail)
 
