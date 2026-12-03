@@ -70,7 +70,7 @@
       {% if event_error_code == 'stale_version' %}<div class="km-event-notice" role="alert">{% trans "Сохранение заблокировано: версия изменилась. Ваш ввод остаётся в форме. После обновления сравните копию с сервером; автоматической перезаписи нет." %}<p>{{ event_current.name_az }} · {{ event_current.updated_at|date:'d.m.Y H:i' }}</p><a href="{% url 'owner_event_edit' event.id %}">{% trans "Загрузить актуальную версию" %}</a></div>{% endif %}
       {% if event_possible_duplicate %}<p class="km-event-notice" role="status">{% translate "Уже есть событие с теми же организатором, названием и датой. Проверьте, что создаёте его намеренно." context "owner event form" %}</p>{% endif %}
       {{ event_requirements|json_script:'event-requirements' }}
-      {{ form.event_ui_config|json_script:'event-ui-config' }}
+      {{ event_ui_config|json_script:'event-ui-config' }}
       {% csrf_token %}
       {{ form.expected_updated_at }}
       {{ form.start_datetime }}

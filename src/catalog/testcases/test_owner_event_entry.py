@@ -1,4 +1,6 @@
 """Synthetic owner Event entry regressions; no changes to domain policy."""
+import json
+import re
 from datetime import datetime,timedelta,timezone as dt_timezone
 from zoneinfo import ZoneInfo
 from django.contrib.auth import get_user_model
@@ -70,6 +72,33 @@ class OwnerEventEntryTests(TestCase):
         empty = self.client.get(reverse('owner_event_create'))
         self.assertContains(empty,reverse('organization_workspace_create'))
         self.assertContains(response,'data-photo-source-bytes="15728640"')
+
+    def test_browser_editor_messages_follow_the_rendered_language(self):
+        event = self.event()
+        for language, title, pending, action in (
+            ('az', 'Tədbirin adı (AZ)', 'Hələ serverdə saxlanılmayıb', 'Əməliyyat icra olunur…'),
+            ('ru', 'Название мероприятия (AZ)', 'Ещё не сохранено на сервере', 'Действие выполняется…'),
+            ('en', 'Event title (AZ)', 'Not saved on the server yet', 'Applying action…'),
+        ):
+            with self.subTest(language=language), override(language):
+                for url in (
+                    reverse('owner_event_create'),
+                    reverse('owner_event_edit', args=[event.pk]),
+                ):
+                    page = self.client.get(url)
+                    self.assertEqual(page.status_code, 200)
+                    payload = re.search(
+                        rb'<script id="event-ui-config" type="application/json">([^<]*)</script>',
+                        page.content,
+                    )
+                    self.assertIsNotNone(payload)
+                    config = json.loads(payload[1])
+                    self.assertIn('copy', config)
+                    copy = config['copy']
+                    self.assertEqual(copy['preview']['title'], title)
+                    self.assertEqual(copy['saveStatus']['unsaved'], pending)
+                page = self.client.get(reverse('owner_event_manage', args=[event.pk]))
+                self.assertContains(page, f'data-occurrence-applying-message="{action}"')
 
     def test_edit_organizer_locked_without_new_authority(self):
         event=self.event();response=self.client.get(reverse('owner_event_edit',kwargs={'pk':event.pk}))

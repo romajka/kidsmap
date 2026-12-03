@@ -4,6 +4,7 @@ from datetime import datetime
 from django.db import transaction
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext, pgettext
 from django.utils.translation import gettext_lazy as _
 
 from catalog.models import Event
@@ -118,6 +119,74 @@ def validation_code(exc):
     return 'stale_version' if any(getattr(item, 'code', None) == 'stale_version' for item in errors) else 'validation_error'
 
 
+def _entry_messages():
+    return {
+        "venueRequired": pgettext(
+            "Event editor browser messages",
+            "Выберите доступную площадку или собственный адрес.",
+        ),
+        "fieldsReady": pgettext(
+            "Event editor browser messages",
+            "Поля заполнены. При отправке сервер проверит значения, даты и права.",
+        ),
+        "errorCount": pgettext("Event editor browser messages", "Ошибок: "),
+        "preview": {
+            "dateMissing": pgettext("Event editor browser messages", "Дата и время не указаны"),
+            "title": gettext("Название мероприятия (AZ)"),
+            "organizerMissing": pgettext("Event editor browser messages", "Организатор не выбран"),
+            "online": gettext("Онлайн"),
+            "inPerson": gettext("Очно"),
+            "addressOptional": gettext("Физический адрес не требуется"),
+            "addressMissing": pgettext("Event editor browser messages", "Адрес не указан"),
+            "ageYears": gettext("лет"),
+            "ageMaximum": pgettext("Event editor browser messages", "До "),
+            "ageUnknown": pgettext("Event editor browser messages", "Возраст уточняется"),
+            "minutes": gettext("мин."),
+        },
+        "photo": {
+            "selectionFailed": pgettext("Event editor browser messages", "Не удалось выбрать фото"),
+            "sourceTooLarge": pgettext(
+                "Event editor browser messages",
+                "Исходник превышает лимит сервера. Выберите меньший файл.",
+            ),
+            "unsupportedType": pgettext("Event editor browser messages", "Выберите JPG, PNG, WEBP или HEIC/HEIF."),
+            "selected": pgettext("Event editor browser messages", "Выбранное фото"),
+            "previewUnavailable": pgettext(
+                "Event editor browser messages",
+                "Предпросмотр недоступен; файл проверит сервер.",
+            ),
+        },
+        "saveStatus": {
+            "unsaved": pgettext("Event editor browser messages", "Ещё не сохранено на сервере"),
+            "saved": pgettext("Event editor browser messages", "Данные сохранены на сервере"),
+            "loaded": pgettext("Event editor browser messages", "Данные загружены с сервера"),
+            "dirty": pgettext("Event editor browser messages", "Есть несохранённые изменения"),
+            "saving": pgettext("Event editor browser messages", "Сохранение…"),
+            "error": pgettext("Event editor browser messages", "Изменения не сохранены. Исправьте ошибки."),
+            "conflict": pgettext("Event editor browser messages", "Конфликт версии. Изменения не сохранены."),
+        },
+        "recovery": {
+            "storageUnavailable": pgettext(
+                "Event editor browser messages",
+                "Хранилище браузера недоступно. Сохраняйте черновик кнопкой.",
+            ),
+            "conflict": pgettext(
+                "Event editor browser messages",
+                "Версия сервера изменилась. Сравните ввод ниже; восстановление старой версии заблокировано. "
+                "Файл выберите заново.",
+            ),
+            "offer": pgettext(
+                "Event editor browser messages",
+                "Восстановление только по вашему выбору. Это локальная копия, не сохранение на сервере. Файл "
+                "нужно выбрать заново.",
+            ),
+            "form": pgettext("Event editor browser messages", "Форма: "),
+            "server": pgettext("Event editor browser messages", "Сервер: "),
+            "copy": pgettext("Event editor browser messages", "Копия: "),
+        },
+    }
+
+
 def entry_context(request, form, event=None, error_code=''):
     """UI inventory follows the current owner submission contract, not admin rules."""
     from catalog.services.locations import init_location_fields
@@ -146,11 +215,24 @@ def entry_context(request, form, event=None, error_code=''):
     saved = bool(marker and event and marker.get('entity') == identity and marker.get('revision') == event.updated_at.isoformat())
     current = Event.objects.filter(pk=event.pk).first() if event and error_code == 'stale_version' else None
     from catalog.services.event_readiness import has_possible_duplicate
-    return {'event_ui_config': form.event_ui_config, 'event_possible_duplicate': has_possible_duplicate(form.instance), 'event_venues': venues, 'event_requirements': requirements, 'event_error_code': error_code,
-            'event_recovery_key': key, 'event_recovery_clear_key': marker.get('key', '') if marker else '',
-            'event_explicit_saved': saved, 'event_server_version': current.updated_at.isoformat() if current else (event.updated_at.isoformat() if event else ''),
-            'event_current': current,
-            'event_venue_unavailable': bool(form['related_place'].value() and not form.fields['related_place'].queryset.filter(pk=form['related_place'].value()).exists()) if str(form['related_place'].value() or '').isdigit() else bool(form['related_place'].value())}
+    venue_value = form['related_place'].value()
+    venue_unavailable = bool(venue_value)
+    if str(venue_value or '').isdigit():
+        venue_unavailable = not form.fields['related_place'].queryset.filter(pk=venue_value).exists()
+    revision = current or event
+    return {
+        'event_ui_config': {**form.event_ui_config, 'copy': _entry_messages()},
+        'event_possible_duplicate': has_possible_duplicate(form.instance),
+        'event_venues': venues,
+        'event_requirements': requirements,
+        'event_error_code': error_code,
+        'event_recovery_key': key,
+        'event_recovery_clear_key': marker.get('key', '') if marker else '',
+        'event_explicit_saved': saved,
+        'event_server_version': revision.updated_at.isoformat() if revision else '',
+        'event_current': current,
+        'event_venue_unavailable': venue_unavailable,
+    }
 
 
 from django import forms

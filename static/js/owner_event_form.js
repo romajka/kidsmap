@@ -1,14 +1,12 @@
 (function () {
   'use strict';
-  const lang = (document.documentElement.lang || 'az').split('-')[0];
-  const text = (ru, az, en) => lang === 'az' ? az : lang === 'en' ? en : ru;
   const actionForm = document.querySelector('[data-occurrence-form]');
   if (actionForm) {
     actionForm.addEventListener('submit', event => {
       if (actionForm.dataset.sending === '1') { event.preventDefault(); return; }
       actionForm.dataset.sending = '1';
       actionForm.setAttribute('aria-busy', 'true');
-      actionForm.querySelector('[data-occurrence-status]').textContent = text('Действие выполняется…', 'Əməliyyat icra olunur…', 'Applying action…');
+      actionForm.querySelector('[data-occurrence-status]').textContent = actionForm.dataset.occurrenceApplyingMessage;
       // Do not disable the submitter before the browser reads its formaction.
       actionForm.querySelectorAll('button').forEach(button => button.setAttribute('aria-disabled', 'true'));
     });
@@ -30,6 +28,7 @@
   const missingList = form.querySelector('[data-event-missing]');
   const requirements = JSON.parse(document.getElementById('event-requirements').textContent);
   const uiConfig = JSON.parse(document.getElementById('event-ui-config')?.textContent || '{}') || {};
+  const copy = uiConfig.copy;
   let step = 0, sending = false, previewUrl = null;
   const online = () => value('event_format') === form.dataset.onlineFormat;
   const visibleControl = input => input?._flatpickr?.altInput || input;
@@ -132,7 +131,7 @@
     if (field('address')) field('address').readOnly = related;
     const map = form.querySelector('[data-venue-block="map"]'); if (map) { map.hidden = related; map.style.display = related ? 'none' : ''; }
     const venueStatus = form.querySelector('[data-venue-status]');
-    if (venueStatus) venueStatus.textContent = related && !selectedVenue()?.value ? text('Выберите доступную площадку или собственный адрес.','Əlçatan məkan və ya öz ünvanınızı seçin.','Choose an available venue or your own address.') : '';
+    if (venueStatus) venueStatus.textContent = related && !selectedVenue()?.value ? copy.venueRequired : '';
     const phoneButton = form.querySelector('[data-use-venue-phone]'); if (phoneButton) phoneButton.disabled = online() || !selectedVenue()?.dataset.phone;
   }
   organizerRadios.forEach(radio => radio.addEventListener('change', () => {syncOrganizer();updatePreview();}));
@@ -157,17 +156,17 @@
   }
   function updatePreview() {
     const {start,end,startDate,endDate}=dateInterval();
-    const dateText = startDate && value('start_time_input') ? startDate+' '+value('start_time_input')+' — '+endDate+' '+value('end_time_input')+' · Asia/Baku' : text('Дата и время не указаны','Tarix və vaxt göstərilməyib','Date and time not set');
-    put('[data-preview-title]',value('name_az') || text('Название мероприятия (AZ)','Tədbirin adı (AZ)','Event title (AZ)'));
+    const dateText = startDate && value('start_time_input') ? startDate+' '+value('start_time_input')+' — '+endDate+' '+value('end_time_input')+' · Asia/Baku' : copy.preview.dateMissing;
+    put('[data-preview-title]',value('name_az') || copy.preview.title);
     const org=field('organizer_organization'),spec=field('organizer_specialist');
     const chosen=(org && !org.disabled && org.value ? org : spec && !spec.disabled && spec.value ? spec : null);
-    put('[data-preview-organizer-text]',chosen?.options?.[chosen.selectedIndex]?.text || form.querySelector('[data-organizer-locked] strong')?.textContent || text('Организатор не выбран','Təşkilatçı seçilməyib','No organizer selected'));
+    put('[data-preview-organizer-text]',chosen?.options?.[chosen.selectedIndex]?.text || form.querySelector('[data-organizer-locked] strong')?.textContent || copy.preview.organizerMissing);
     put('[data-preview-cat-tag]',field('category')?.selectedOptions?.[0]?.text || '');
-    put('[data-preview-format-tag]',online()?text('Онлайн','Onlayn','Online'):text('Очно','Əyani','In person'));
-    put('[data-preview-location-text]',online()?text('Физический адрес не требуется','Fiziki ünvan lazım deyil','No physical address required'):value('address') || text('Адрес не указан','Ünvan göstərilməyib','No address set'));
+    put('[data-preview-format-tag]',online()?copy.preview.online:copy.preview.inPerson);
+    put('[data-preview-location-text]',online()?copy.preview.addressOptional:value('address') || copy.preview.addressMissing);
     put('[data-preview-datetime-text]',dateText);
     const ageFrom=value('age_from'),ageTo=value('age_to');
-    put('[data-preview-age-text]',ageFrom !== '' && ageTo !== '' ? ageFrom+' – '+ageTo+' '+text('лет','yaş','years') : ageFrom !== '' ? ageFrom+'+' : ageTo !== '' ? text('До ','Maksimum ','Up to ')+ageTo : text('Возраст уточняется','Yaş dəqiqləşdirilir','Age to be confirmed'));
+    put('[data-preview-age-text]',ageFrom !== '' && ageTo !== '' ? ageFrom+' – '+ageTo+' '+copy.preview.ageYears : ageFrom !== '' ? ageFrom+'+' : ageTo !== '' ? copy.preview.ageMaximum+ageTo : copy.preview.ageUnknown);
     const priceLabel = field('price_mode')?.selectedOptions?.[0]?.textContent || '';
     const priceFields = uiConfig.priceFields?.[value('price_mode')] || ['price_text'];
     const priceValues = priceFields.filter(name => name !== 'price_text').map(value).filter(Boolean).join(' · ');
@@ -176,10 +175,10 @@
     put('[data-preview-phone-text]', contactFields.map(value).filter(Boolean).join(' · ') || '—');
     put('#event-description-counter',value('description_az').length);
     const duration=form.querySelector('[data-owner-event-datetime-summary]');
-    if(duration){ const valid=start && end && end>start;duration.classList.toggle('is-error',Boolean(start&&end&&!valid));duration.textContent=valid?dateText+' · '+Math.round((end-start)/60000)+' '+text('мин.','dəq.','min'):start&&end?form.dataset.endBeforeStartMessage:duration.dataset.emptyLabel; }
+    if(duration){ const valid=start && end && end>start;duration.classList.toggle('is-error',Boolean(start&&end&&!valid));duration.textContent=valid?dateText+' · '+Math.round((end-start)/60000)+' '+copy.preview.minutes:start&&end?form.dataset.endBeforeStartMessage:duration.dataset.emptyLabel; }
     if(missingList){missingList.replaceChildren(); const missing=requirements.filter(rule=>!(rule.physical&&online()) && (!rule.when || rule.when.values.includes(value(rule.when.field))) && (rule.oneOf?!rule.oneOf.some(name=>field(name)&&!field(name).disabled&&value(name)):rule.field==='photo'?!(photoInput.files.length||form.dataset.hasPhoto==='1'):value(rule.field).trim()===''));
       missing.forEach(rule=>{const li=document.createElement('li'),link=document.createElement('a');link.href='#id_'+rule.field;link.textContent=rule.label;link.addEventListener('click',e=>{e.preventDefault();reveal(field(rule.field));});li.append(link);missingList.append(li);});
-      if(!missing.length){const li=document.createElement('li');li.textContent=text('Поля заполнены. При отправке сервер проверит значения, даты и права.','Sahələr doldurulub. Server göndərmədə dəyərləri, tarixləri və hüquqları yoxlayacaq.','Fields are filled. The server checks values, dates and permissions on submission.');missingList.append(li);}
+      if(!missing.length){const li=document.createElement('li');li.textContent=copy.fieldsReady;missingList.append(li);}
     }
   }
 
@@ -188,13 +187,14 @@
   photoInput.addEventListener('change',()=>{
     const file=photoInput.files[0],box=form.querySelector('[data-file-error-box]');if(!file)return;
     const supported=/\.(jpe?g|png|webp|heic|heif|hif)$/i.test(file.name);
-    if(file.size>Number(form.dataset.photoSourceBytes)||!supported){photoInput.value='';box.style.display='block';put('[data-file-error-title]',text('Не удалось выбрать фото','Foto seçmək mümkün olmadı','Could not select photo'));put('[data-file-error-desc]',file.size>Number(form.dataset.photoSourceBytes)?text('Исходник превышает лимит сервера. Выберите меньший файл.','Mənbə fayl server limitini keçir. Kiçik fayl seçin.','The source exceeds the server limit. Choose a smaller file.'):text('Выберите JPG, PNG, WEBP или HEIC/HEIF.','JPG, PNG, WEBP və ya HEIC/HEIF seçin.','Choose JPG, PNG, WEBP or HEIC/HEIF.'));updatePreview();return;}
+    if(file.size>Number(form.dataset.photoSourceBytes)||!supported){photoInput.value='';box.style.display='block';put('[data-file-error-title]',copy.photo.selectionFailed);put('[data-file-error-desc]',file.size>Number(form.dataset.photoSourceBytes)?copy.photo.sourceTooLarge:copy.photo.unsupportedType);updatePreview();return;}
     box.style.display='none';if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);
-    ['[data-owner-photo-preview]','[data-preview-img-wrap]'].forEach(selector=>{const wrap=form.querySelector(selector),img=document.createElement('img');img.src=previewUrl;img.alt=text('Выбранное фото','Seçilmiş foto','Selected photo');img.onerror=()=>{wrap.replaceChildren(document.createTextNode(text('Предпросмотр недоступен; файл проверит сервер.','Önbaxış mümkün deyil; faylı server yoxlayacaq.','Preview unavailable; the server will validate the file.')));};wrap.replaceChildren(img);});updatePreview();
+    ['[data-owner-photo-preview]','[data-preview-img-wrap]'].forEach(selector=>{const wrap=form.querySelector(selector),img=document.createElement('img');img.src=previewUrl;img.alt=copy.photo.selected;img.onerror=()=>{wrap.replaceChildren(document.createTextNode(copy.photo.previewUnavailable));};wrap.replaceChildren(img);});updatePreview();
   });
 
   function setStatus(kind) {
-    const messages={unsaved:text('Ещё не сохранено на сервере','Hələ serverdə saxlanılmayıb','Not saved on the server yet'),saved:text('Данные сохранены на сервере','Məlumatlar serverdə saxlanılıb','Data saved on the server'),loaded:text('Данные загружены с сервера','Məlumatlar serverdən yüklənib','Data loaded from the server'),dirty:text('Есть несохранённые изменения','Saxlanılmamış dəyişikliklər var','There are unsaved changes'),saving:text('Сохранение…','Saxlanılır…','Saving…'),error:text('Изменения не сохранены. Исправьте ошибки.','Dəyişikliklər saxlanılmayıb. Xətaları düzəldin.','Changes were not saved. Correct the errors.'),conflict:text('Конфликт версии. Изменения не сохранены.','Versiya ziddiyyəti. Dəyişikliklər saxlanılmayıb.','Version conflict. Changes were not saved.')};status.textContent=messages[kind];status.dataset.state=kind;
+    status.textContent = copy.saveStatus[kind];
+    status.dataset.state = kind;
   }
   form.addEventListener('input',()=>{if(!sending)setStatus('dirty');updatePreview();});
   form.addEventListener('change',()=>{if(!sending)setStatus('dirty');updatePreview();});
@@ -213,7 +213,7 @@
     if(input){if(!error.id)error.id='event-error-'+(input.name||'photo');visibleControl(input).setAttribute('aria-invalid','true');visibleControl(input).setAttribute('aria-describedby',error.id);}
   }));
   ['event_date','end_date','start_time_input','end_time_input'].forEach(name=>{const input=field(name),visible=visibleControl(input);if(visible&&visible!==input){visible.setAttribute('aria-label',input.closest('label')?.querySelector('.km-field-label')?.textContent || name);}});
-  stepButtons.forEach((button,index)=>{const count=sections[index].querySelectorAll('.auth-field-error').length;button.classList.toggle('has-step-error',count>0);if(count){const badge=document.createElement('span');badge.className='km-step-error-badge';badge.textContent=count;badge.setAttribute('aria-label',text('Ошибок: ','Xətalar: ','Errors: ')+count);button.append(badge);}});
+  stepButtons.forEach((button,index)=>{const count=sections[index].querySelectorAll('.auth-field-error').length;button.classList.toggle('has-step-error',count>0);if(count){const badge=document.createElement('span');badge.className='km-step-error-badge';badge.textContent=count;badge.setAttribute('aria-label',copy.errorCount+count);button.append(badge);}});
   form.querySelector('[data-map-search-input]')?.setAttribute('aria-label',form.dataset.mapSearchLabel);
   const summary=form.querySelector('[data-error-summary]');
   syncOrganizer();syncFormat();syncChoices();syncEndDate();showStep(0);updatePreview();

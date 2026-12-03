@@ -10,7 +10,8 @@
 {% if event.occurrence_state == 'cancelled' %}<p role="status">{% trans "Мероприятие отменено. Перенос недоступен." %}</p>{% endif %}
 {% if not can_reschedule %}<p>{% trans "Перенос доступен только до начала неотменённого события. Для начавшегося или прошедшего нужен новый ID." %}</p>{% endif %}
 <div data-error-code="{{ event_error_code }}">{% include "includes/form_error_summary.html" with form=occurrence_form %}</div>
-<form method="post" class="km-event-owner-form" data-occurrence-form>{% csrf_token %}{{ occurrence_form.expected_updated_at }}
+<form method="post" class="km-event-owner-form" data-occurrence-form
+      data-occurrence-applying-message="{% translate "Действие выполняется…" context "Event editor browser messages" %}">{% csrf_token %}{{ occurrence_form.expected_updated_at }}
 <label class="km-field-group">{{ occurrence_form.reason.label }}{{ occurrence_form.reason }}{{ occurrence_form.reason.errors }}</label>
 <fieldset><legend>{% trans "Новый интервал для переноса" %}</legend><div class="km-event-grid">
 <label class="km-field-group">{{ occurrence_form.start_datetime.label }}{{ occurrence_form.start_datetime }}{{ occurrence_form.start_datetime.errors }}</label>
