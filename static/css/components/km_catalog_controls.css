@@ -62,14 +62,6 @@
   }
 }
 
-html body .event-type-option {
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease, transform 0.25s var(--kmc-spring) !important;
-}
-
-html body .event-type-option:active {
-  transform: scale(0.95) !important;
-}
-
 /* --- Segmented controls: place type, list / map --- */
 html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) {
   position: relative !important;
@@ -157,11 +149,6 @@ html body .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option span {
   }
 }
 
-html body .event-type-option:not(#kmc-a):not(#kmc-b) svg {
-  width: 13px !important;
-  height: 13px !important;
-}
-
 html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn):hover {
   color: var(--kmc-ink) !important;
 }
@@ -172,20 +159,6 @@ html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > 
 
 html body :is(.event-type-filter, .results-view-mode):not(#kmc-a):not(#kmc-b) > :is(.event-type-option, .results-view-btn).is-active {
   color: var(--kmc-green-deep) !important;
-}
-
-/* No indicator yet (JS off): selected item draws its own white pill. */
-html body :is(.event-type-filter, .results-view-mode):not(.has-seg-ind):not(#kmc-a) > :is(.event-type-option, .results-view-btn).is-active {
-  background: var(--km-color-surface) !important;
-  box-shadow: 0 1px 2px rgba(17, 54, 33, 0.1), 0 4px 10px -4px rgba(17, 54, 33, 0.25) !important;
-}
-
-html body .event-type-option:not(#kmc-a) svg,
-html body .results-view-btn:not(#kmc-a) svg {
-  width: 15px !important;
-  height: 15px !important;
-  flex-shrink: 0 !important;
-  opacity: 0.85;
 }
 
 html body .event-type-option:not(#kmc-a) input[type="radio"] {

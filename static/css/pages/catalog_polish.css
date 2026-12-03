@@ -565,62 +565,15 @@
    Segmented View Switcher (List / Map)
    ========================================================================== */
 .page-place_list .results-view-mode {
-  display: inline-flex !important;
   align-items: center !important;
-  background: #f0f5f2 !important;
-  padding: 3px !important;
-  border-radius: var(--radius-md, 12px) !important;
-  border: 1px solid #e0e9e3 !important;
-  gap: 2px !important;
 }
 
 .page-place_list .results-view-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 12px !important;
-  border-radius: var(--radius-md, 12px) !important;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  color: #64776a !important;
-  font-size: 13px !important;
-  font-weight: 650 !important;
   line-height: 1 !important;
-  cursor: pointer !important;
-  transition: all 0.16s ease !important;
-  white-space: nowrap !important;
   text-decoration: none !important;
-  box-shadow: none !important;
-}
-
-.page-place_list .results-view-btn:hover {
-  color: #1e2b23 !important;
-  background: rgba(255, 255, 255, 0.6) !important;
-}
-
-.page-place_list .results-view-btn.is-active {
-  background: #ffffff !important;
-  color: #1f2933 !important;
-  border-color: rgba(0, 0, 0, 0.06) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
-  font-weight: 700 !important;
-}
-
-.page-place_list .results-view-btn--map.is-active {
-  background: #1f8a4c !important;
-  color: #ffffff !important;
-  border-color: #136f38 !important;
-  box-shadow: 0 2px 6px rgba(31, 138, 76, 0.28) !important;
 }
 
 .page-place_list .results-view-btn__icon {
-  width: 15px !important;
-  height: 15px !important;
-  display: block !important;
-  flex-shrink: 0 !important;
   stroke: currentColor !important;
 }
 
@@ -633,11 +586,6 @@
   align-items: center !important;
   justify-content: center !important;
   transition: all 0.16s ease !important;
-}
-
-.page-place_list .results-view-btn--map.is-active .results-map-count {
-  background: rgba(255, 255, 255, 0.25) !important;
-  color: #ffffff !important;
 }
 
 /* ==========================================================================
@@ -989,22 +937,6 @@
     grid-row: 1 !important;
     justify-self: end !important;
     align-self: center !important;
-    padding: 2px !important;
-    border-radius: var(--radius-md, 12px) !important;
-  }
-
-  .page-place_list .results-view-btn {
-    height: 29px !important;
-    min-height: 29px !important;
-    padding: 0 8px !important;
-    font-size: 12px !important;
-    gap: 4px !important;
-    border-radius: var(--radius-sm, 8px) !important;
-  }
-
-  .page-place_list .results-view-btn__icon {
-    width: 13px !important;
-    height: 13px !important;
   }
 }
 
