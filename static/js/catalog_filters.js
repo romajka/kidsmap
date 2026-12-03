@@ -1140,7 +1140,11 @@
         if (currentBanner && nextBanner) nextBanner.replaceWith(currentBanner);
         currentTopStack.replaceWith(nextTopStack);
         currentMainColumn.replaceWith(nextMainColumn);
-        window.kidsMapRefreshTemporaryEventTimers?.();
+        if (window.kidsMapRefreshTemporaryEventTimers) {
+          window.kidsMapRefreshTemporaryEventTimers();
+        } else if (nextMainColumn.querySelector("[data-temporary-event-timer]")) {
+          window.KidsMapLoadDeferredScript?.(document.getElementById("catalog-event-timer"));
+        }
         observePlaceCards(nextMainColumn);
         syncOfferDetails(nextMainColumn);
         window.kidsMapBindSelectTargets(nextTopStack);

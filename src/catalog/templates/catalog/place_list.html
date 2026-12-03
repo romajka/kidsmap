@@ -709,10 +709,13 @@
     <script defer src="{% static 'js/catalog_map_boot.js' %}"></script>
   {% endif %}
   {% if is_events_section_enabled %}
-    <script src="{% static 'js/temporary_event_timer.js' %}"></script>
+    <template id="catalog-event-timer"><script src="{% static 'js/temporary_event_timer.js' %}"></script></template>
+    <template data-scripts-near="[data-temporary-event-timer]" data-section-script="#catalog-event-timer"></template>
   {% endif %}
   <script defer src="{% static 'js/catalog_search.js' %}"></script>
-  <script src="{% static 'js/catalog_category_strip.js' %}"></script>
+  {% if not is_new_page %}
+    <script async src="{% static 'js/catalog_category_strip.js' %}"></script>
+  {% endif %}
 {% endfilter %}
   <script defer src="{% static 'js/catalog_filters_bundle.js' %}"></script>
 {% endblock %}

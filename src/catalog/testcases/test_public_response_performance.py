@@ -806,6 +806,37 @@ class PublicResponsePerformanceTests(TestCase):
                 source = Path(finders.find(name)).read_text(encoding="utf-8")
                 self.assertNotIn(".card-price-pill", source)
 
+    def test_catalog_countdown_script_is_deferred_to_results_with_a_timer(self):
+        timer = "/static/js/temporary_event_timer.js"
+        source = f'<template id="catalog-event-timer"><script src="{timer}"></script></template>'
+        observer = '<template data-scripts-near="[data-temporary-event-timer]" data-section-script="#catalog-event-timer">'
+        category_strip = "/static/js/catalog_category_strip.js"
+        site = SiteSettings.get_solo()
+        site.events_section_enabled = True
+        site.save(update_fields=["events_section_enabled"])
+        start = timezone.now() + timedelta(days=2)
+        Event.objects.create(
+            name="QA event with a countdown", category_id=self.place.category_id,
+            status=Event.STATUS_PUBLISHED, start_datetime=start, end_datetime=start + timedelta(hours=2),
+        )
+        catalog = reverse("place_list")
+        for query, has_timer in (({}, False), ({"event_type": "temporary"}, True)):
+            with self.subTest(query=query):
+                response = self.client.get(catalog, query)
+                self.assertContains(response, timer, count=1)
+                self.assertContains(response, source, count=1)
+                self.assertContains(response, observer, count=1)
+                self.assertEqual(b"data-label-upcoming=" in response.content, has_timer)
+                self.assertContains(response, f'<script async src="{category_strip}">', count=1)
+
+        newest = self.client.get(reverse("place_new"))
+        self.assertContains(newest, source, count=1)
+        self.assertNotContains(newest, category_strip)
+
+        site.events_section_enabled = False
+        site.save(update_fields=["events_section_enabled"])
+        self.assertNotContains(self.client.get(catalog), timer)
+
     def test_newest_uses_shared_styles_without_regular_catalog_rules(self):
         newest_site_asset = "css/pages/catalog_newest_site.css"
         full = "/static/css/pages/catalog_newest.css"
