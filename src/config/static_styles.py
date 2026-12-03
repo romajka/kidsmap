@@ -95,6 +95,9 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/catalog_list_presentation_base.css": (*CATALOG_PRESENTATION, *CATALOG_EMPTY_STYLES),
         "css/pages/catalog_list_presentation_cards.css": CATALOG_CARD_PRESENTATION,
         "css/pages/catalog_event_presentation.css": (*CATALOG_PRESENTATION, CATALOG_CARD_LAYOUT),
+        "css/pages/catalog_event_badges.css": (
+            "components/temporary_event_badge.css", "pages/catalog_event_card_badges.css",
+        ),
         "css/pages/organization_public_v3_map.css": (LEAFLET_POPUP_STYLES, "pages/organization_public_v3.css"),
         "css/pages/catalog_search_suggestions.css": (SUGGESTION_MOTION, "pages/catalog_suggestions.css"),
         "css/pages/home_search_suggestions.css": (SUGGESTION_MOTION, "pages/home_suggestions.css"),

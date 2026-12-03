@@ -93,6 +93,10 @@ class PublicStaticStylesTests(SimpleTestCase):
                 ("css/pages/catalog_polish.css", "css/pages/catalog_layout.css", "css/pages/catalog_list_card_layout.css"),
             ),
             (
+                "css/pages/catalog_event_badges.css",
+                ("css/components/temporary_event_badge.css", "css/pages/catalog_event_card_badges.css"),
+            ),
+            (
                 "css/pages/catalog_list_presentation_base.css",
                 ("css/pages/catalog_polish.css", "css/pages/catalog_layout.css",
                  "css/pages/catalog_shared_empty.css", "css/pages/catalog_list_empty.css"),

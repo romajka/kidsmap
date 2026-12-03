@@ -21,14 +21,6 @@
   height: 100%;
 }
 
-:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-price-pill {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  top: auto;
-  z-index: 4;
-}
-
 :is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-body {
   padding: 12px 4px 4px;
   display: flex;
@@ -91,10 +83,6 @@
 :is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .card-score-star {
   color: #f5be35;
   font-size: 13px;
-}
-
-:is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .event-badge-row {
-  display: flex;
 }
 
 :is(.page-place_list, .page-place_new) .grid:not(.results-list-mode) .rating-row {

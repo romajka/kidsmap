@@ -1,0 +1,44 @@
+/* Price and type labels on catalog event cards. */
+.page-place_list .grid:not(.results-list-mode) .card-price-pill {
+  position: absolute;
+  top: auto;
+  bottom: 12px;
+  left: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #fff;
+  text-shadow: none;
+}
+
+.event-card .card-price-pill {
+  background: rgba(13, 73, 36, 0.88);
+}
+
+.event-card .card-price-pill__amount {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.event-card .event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius-pill, 999px);
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid var(--tone-danger-border);
+  background: var(--tone-danger-bg);
+  color: var(--tone-danger-solid);
+}

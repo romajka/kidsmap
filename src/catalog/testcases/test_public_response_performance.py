@@ -27,6 +27,7 @@ RANGE_FILTER_STYLES = "/static/css/components/km_controls_ranges_bundle.css"
 CATALOG_FILTER_STYLES = "/static/css/components/km_controls_catalog_bundle.css"
 FILLED_CATALOG_STYLES = "/static/css/pages/catalog_filled.css"
 EVENT_BADGE_STYLES = "/static/css/components/temporary_event_badge.css"
+CATALOG_EVENT_BADGE_STYLES = "/static/css/pages/catalog_event_badges.css"
 
 
 class PublicResponsePerformanceTests(TestCase):
@@ -671,10 +672,10 @@ class PublicResponsePerformanceTests(TestCase):
                 if url == reverse("place_list"):
                     event_anchor = (
                         '<template data-catalog-card-styles="event">'
-                        f'<link rel="stylesheet" href="{EVENT_BADGE_STYLES}"'
+                        f'<link rel="stylesheet" href="{CATALOG_EVENT_BADGE_STYLES}"'
                     )
                     self.assertContains(response, event_anchor, count=1)
-                    self.assertContains(response, EVENT_BADGE_STYLES, count=1)
+                    self.assertContains(response, CATALOG_EVENT_BADGE_STYLES, count=1)
                 else:
                     self.assertNotContains(response, "data-catalog-card-styles")
                 self.assertNotContains(response, "/static/css/components/km_card_fx.css")
@@ -695,7 +696,7 @@ class PublicResponsePerformanceTests(TestCase):
         events = self.client.get(reverse("place_list"), {"event_type": "temporary"})
         self.assertContains(events, 'class="card event-card"')
         self.assertNotContains(events, 'class="card place-card')
-        self.assertContains(events, f'<link rel="stylesheet" href="{EVENT_BADGE_STYLES}">', count=1)
+        self.assertContains(events, f'<link rel="stylesheet" href="{CATALOG_EVENT_BADGE_STYLES}">', count=1)
         self.assertNotContains(events, 'data-catalog-card-styles="event"')
         for stylesheet in (*card_styles, "/static/css/pages/catalog_list_presentation_cards.css"):
             self.assertContains(events, stylesheet, count=1)
@@ -776,6 +777,34 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertIn(".catalog-empty-state", empty_css)
         filled_bundle = Path(finders.find("css/pages/catalog_list_presentation.css")).read_text(encoding="utf-8")
         self.assertNotIn(".catalog-empty-state", filled_bundle)
+
+    def test_catalog_price_and_type_badges_are_loaded_with_event_cards(self):
+        asset = CATALOG_EVENT_BADGE_STYLES
+        catalog = reverse("place_list")
+        for query in ({}, {"q": "no-catalog-matches"}):
+            with self.subTest(query=query):
+                response = self.client.get(catalog, query)
+                self.assertContains(response, asset, count=1)
+                self.assertContains(
+                    response, f'<template data-catalog-card-styles="event"><link rel="stylesheet" href="{asset}"',
+                )
+
+        start = timezone.now() + timedelta(days=2)
+        Event.objects.create(
+            name="QA paid event", category_id=self.place.category_id, status=Event.STATUS_PUBLISHED,
+            start_datetime=start, end_datetime=start + timedelta(hours=2), price_mode="fixed", price_amount=12,
+        )
+        events = self.client.get(catalog, {"event_type": "temporary"})
+        self.assertContains(events, 'class="card-price-pill"')
+        self.assertContains(events, f'<link rel="stylesheet" href="{asset}">', count=1)
+        self.assertNotContains(events, EVENT_BADGE_STYLES)
+        self.assertNotContains(events, 'data-catalog-card-styles="event"')
+        self.assertNotContains(self.client.get(reverse("place_new")), asset)
+
+        for name in ("css/site.css", "css/public_motion.css", "css/pages/catalog_filled.css"):
+            with self.subTest(name=name):
+                source = Path(finders.find(name)).read_text(encoding="utf-8")
+                self.assertNotIn(".card-price-pill", source)
 
     def test_newest_uses_shared_styles_without_regular_catalog_rules(self):
         newest_site_asset = "css/pages/catalog_newest_site.css"
