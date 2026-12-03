@@ -1,5 +1,5 @@
 {% extends "admin/base.html" %}
-{% load i18n static %}
+{% load i18n static catalog_i18n %}
 
 {% block extrastyle %}
   {{ block.super }}
@@ -9,7 +9,10 @@
 {% block extrahead %}
   {{ block.super }}
   <script src="{% static 'admin/js/kidsmap_notifications.js' %}"></script>
-  <script src="{% static 'js/kidsmap_editor_feedback.js' %}" defer></script>
+  {% if place_editor_result or km_place_entry_copy or volunteer_editor %}
+    {% place_editor_feedback_config "en" %}
+    <script src="{% static 'js/kidsmap_editor_feedback.js' %}" defer></script>
+  {% endif %}
 {% endblock %}
 
 {% block extrajs %}

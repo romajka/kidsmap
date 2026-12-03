@@ -62,6 +62,13 @@ def place_editor_interaction_config(default_language="az"):
 
 
 @register.simple_tag
+def place_editor_feedback_config(default_language="az"):
+    from catalog.services.place_editor_feedback import editor_feedback_copy
+
+    return json_script(editor_feedback_copy(default_language), "km-place-editor-feedback")
+
+
+@register.simple_tag
 def localized_content(obj, field):
     from catalog.services.localized_content import localized_content as display
     return display(obj, field)

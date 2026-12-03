@@ -647,7 +647,10 @@
   </div>
 </div>
 <script src="{% static 'admin/js/kidsmap_notifications.js' %}" defer></script>
+{% if place_editor_result %}
+{% place_editor_feedback_config %}
 <script src="{% static 'js/kidsmap_editor_feedback.js' %}" defer></script>
+{% endif %}
 <script src="{% static 'js/owner_working_drafts.js' %}" defer></script>
 <script src="{% static 'js/owner_places_tabs.js' %}" defer></script>
 {% endblock %}

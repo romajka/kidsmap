@@ -1,9 +1,39 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require(process.env.KIDSMAP_JSDOM||'jsdom');
-function mount(lang='ru',extra=''){
+const feedbackFixture = {
+  draft: 'Черновик сохранён',
+  draftBody: 'Продолжить заполнение можно в своих черновиках. Место пока не опубликовано.',
+  save: 'Изменения сохранены',
+  saveBody: 'Обновлённые данные успешно сохранены.',
+  moderation: 'Место отправлено на модерацию',
+  moderationBody: 'Администратор проверит информацию перед публикацией.',
+  publish: 'Место опубликовано',
+  publishBody: 'Карточка доступна посетителям сайта.',
+  validation: 'Проверьте отмеченные поля',
+  validationBody: 'Исправьте подсказанные ошибки и повторите действие. Введённые данные остаются в форме.',
+  conflict: 'Карточка изменилась',
+  conflictBody: 'Откройте актуальную версию перед продолжением. Ваши изменения остаются в этой форме.',
+  network: 'Нет связи с сервером',
+  networkBody: 'Проверьте соединение и нажмите «Повторить». Подтверждение сохранения ещё не получено.',
+  server: 'Не удалось завершить действие',
+  serverBody: 'Сервер не подтвердил сохранение. Данные остаются в форме — попробуйте ещё раз.',
+  pending: 'Остались несохранённые изменения',
+  pendingBody: 'Дождитесь завершения сохранения и повторите действие.',
+  okText: 'Понятно',
+};
+
+function installFeedback(document, copy = feedbackFixture) {
+  const node = document.createElement('script');
+  node.id = 'km-place-editor-feedback';
+  node.type = 'application/json';
+  node.textContent = JSON.stringify(copy);
+  document.head.append(node);
+}
+
+function mount(lang='ru',extra='',copy=feedbackFixture){
  const d=new JSDOM(`<html lang=${lang}><form id=place_form><input name=name_az><button type=submit name=_save_draft>Save</button></form>${extra}</html>`,{runScripts:'outside-only',url:'http://localhost/'}),w=d.window,notices=[];
  w.kmToast=Object.fromEntries(['success','error','warning','info'].map(t=>[t,(title,opts)=>notices.push({tone:t,title,...opts})]));
- assert(fs.existsSync('static/js/kidsmap_editor_feedback.js'));w.eval(fs.readFileSync('static/js/kidsmap_editor_feedback.js','utf8'));w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+ installFeedback(w.document, copy); assert(fs.existsSync('static/js/kidsmap_editor_feedback.js'));w.eval(fs.readFileSync('static/js/kidsmap_editor_feedback.js','utf8'));w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
  return {d,w,form:w.document.querySelector('form'),notices,api:w.KidsMapEditorFeedback,close:()=>w.close()};
 }
 for(const lang of ['az','ru','en'])test(`${lang}: manual save waits for server result, merges repeated clicks and restores busy controls`,async()=>{
@@ -29,7 +59,7 @@ function ownerMount(setup=()=>{}){
  const w=d.window;w.matchMedia=()=>({matches:true});w.HTMLElement.prototype.scrollIntoView=()=>{};w.fetch=async()=>({ok:true,json:async()=>({drafts:[]})});setup(w);w.eval(fs.readFileSync('static/js/owner_place_continuous.js','utf8'));return d;
 }
 
-function owner(){const notices=[],handlers={},d=ownerMount(w=>{const f=w.document.querySelector('form'),add=f.addEventListener.bind(f);f.querySelector('[data-km-preview]').formAction='http://localhost/preview/';f.addEventListener=(type,handler,...rest)=>{if(type==='input')handlers.input=handler;return add(type,handler,...rest);};w.kmToast=Object.fromEntries(['success','warning','error'].map(t=>[t,(title,opts)=>notices.push({tone:t,title,...opts})]));w.eval(fs.readFileSync('static/js/kidsmap_editor_feedback.js','utf8'));});return {w:d.window,form:d.window.document.querySelector('form'),notices,trustedInput:()=>handlers.input({isTrusted:true,target:d.window.document.querySelector('[name=name_az]')}),close:()=>d.window.close()};}
+function owner(){const notices=[],handlers={},d=ownerMount(w=>{const f=w.document.querySelector('form'),add=f.addEventListener.bind(f);f.querySelector('[data-km-preview]').formAction='http://localhost/preview/';f.addEventListener=(type,handler,...rest)=>{if(type==='input')handlers.input=handler;return add(type,handler,...rest);};w.kmToast=Object.fromEntries(['success','warning','error'].map(t=>[t,(title,opts)=>notices.push({tone:t,title,...opts})]));installFeedback(w.document);w.eval(fs.readFileSync('static/js/kidsmap_editor_feedback.js','utf8'));});return {w:d.window,form:d.window.document.querySelector('form'),notices,trustedInput:()=>handlers.input({isTrusted:true,target:d.window.document.querySelector('[name=name_az]')}),close:()=>d.window.close()};}
 test('owner explicit save rejects malformed confirmation and retry reports real confirmation only',async()=>{const m=owner();try{m.w.fetch=async()=>({ok:true,status:200,json:async()=>({})});assert.equal(await m.w.KidsMapOwnerWorkflow.save(),false);assert.equal(m.form.dataset.editorFeedbackOutcome,'server');m.w.fetch=async(url,options)=>({ok:true,status:200,json:async()=>({draft_id:JSON.parse(options.body).draft_id,version:1})});assert.equal(await m.w.KidsMapOwnerWorkflow.save(),true);assert.equal(m.notices.filter(n=>n.tone==='success').length,1);}finally{m.close();}});
 for(const make of [owner,staff])test(`${make.name}: current validation values and errors delivered; HTTP503 never clears errors`,async()=>{const m=make();try{const seen=[];m.form.addEventListener('km:server-validation',e=>seen.push(e.detail));m.form.elements.name_az.value='Latest';let requests=0;m.w.fetch=async()=>{requests++;return {ok:false,status:422,json:async()=>({errors:{name_az:['Required']},error_targets:{name_az:'name_az'}})};};m.form.dispatchEvent(new m.w.Event('km:validation-request'));m.form.dispatchEvent(new m.w.Event('km:validation-request'));await new Promise(r=>setTimeout(r,600));assert.equal(requests,1);assert.equal(seen.length,1);assert.equal(seen[0].values.name_az,'Latest');m.w.fetch=async()=>({ok:false,status:503,json:async()=>({})});m.form.dispatchEvent(new m.w.Event('km:validation-request'));await new Promise(r=>setTimeout(r,600));assert.equal(seen.length,1);}finally{m.close();}});
 test('submission metadata uses a dialog, save uses a long toast, and duplicate server receipts are consumed once',()=>{const m=mount();try{const dialogs=[];m.w.kmModal={alert:o=>dialogs.push(o)};m.api.report(null,{action:'moderation',outcome:'success'});assert.equal(dialogs.length,1);assert.match(dialogs[0].title,/модерац/);m.api.report(null,{action:'save',outcome:'success'});assert.equal(m.notices.at(-1).title,'Изменения сохранены');assert(m.notices.at(-1).duration>=6000);}finally{m.close();}});
@@ -42,10 +72,31 @@ test('real branded toast renders title and body as text',()=>{const m=mount();tr
 
 for(const make of [owner,staff])test(`${make.name}: malformed readiness body cannot clear server errors`,async()=>{const m=make();try{const seen=[];m.form.addEventListener('km:server-validation',e=>seen.push(e.detail));m.w.fetch=async()=>({ok:true,status:200,json:async()=>({})});m.form.dispatchEvent(new m.w.Event('km:validation-request'));await new Promise(r=>setTimeout(r,600));assert.equal(seen.length,0);}finally{m.close();}});
 
-test('owner native submission waits for confirmation, deduplicates clicks, and reports validation without false success',async()=>{let finish,calls=0;const notices=[],d=ownerMount(w=>{w.kmToast=Object.fromEntries(['success','warning','error'].map(t=>[t,(title,opts)=>notices.push({tone:t,title,...opts})]));w.eval(fs.readFileSync('static/js/kidsmap_editor_feedback.js','utf8'));w.KidsMapPhotoEditor={mount:()=>({save:()=>{calls++;return new Promise(r=>finish=r);},hasChanges:()=>false})};const f=w.document.querySelector('form');f.insertAdjacentHTML('beforeend','<div data-pc-errors tabindex=-1></div><input name=category value=EDU><button type=submit value=submit id=publish>Send</button>');f.elements.name_az.value='Named';});try{const w=d.window,f=w.document.querySelector('form'),button=f.querySelector('#publish');f.dispatchEvent(new w.SubmitEvent('submit',{bubbles:true,cancelable:true,submitter:button}));f.dispatchEvent(new w.SubmitEvent('submit',{bubbles:true,cancelable:true,submitter:button}));await new Promise(r=>setTimeout(r,0));assert.equal(calls,1);assert.equal(notices.length,0);finish({ok:false,status:422,kind:'validation',errors:{name_az:['Check name']}});await new Promise(r=>setTimeout(r,0));assert.equal(notices.length,1);assert.equal(notices[0].tone,'warning');assert.equal(f.dataset.editorFeedbackOutcome,'validation');}finally{d.window.close();}});
+test('owner native submission waits for confirmation, deduplicates clicks, and reports validation without false success',async()=>{let finish,calls=0;const notices=[],d=ownerMount(w=>{w.kmToast=Object.fromEntries(['success','warning','error'].map(t=>[t,(title,opts)=>notices.push({tone:t,title,...opts})]));installFeedback(w.document);w.eval(fs.readFileSync('static/js/kidsmap_editor_feedback.js','utf8'));w.KidsMapPhotoEditor={mount:()=>({save:()=>{calls++;return new Promise(r=>finish=r);},hasChanges:()=>false})};const f=w.document.querySelector('form');f.insertAdjacentHTML('beforeend','<div data-pc-errors tabindex=-1></div><input name=category value=EDU><button type=submit value=submit id=publish>Send</button>');f.elements.name_az.value='Named';});try{const w=d.window,f=w.document.querySelector('form'),button=f.querySelector('#publish');f.dispatchEvent(new w.SubmitEvent('submit',{bubbles:true,cancelable:true,submitter:button}));f.dispatchEvent(new w.SubmitEvent('submit',{bubbles:true,cancelable:true,submitter:button}));await new Promise(r=>setTimeout(r,0));assert.equal(calls,1);assert.equal(notices.length,0);finish({ok:false,status:422,kind:'validation',errors:{name_az:['Check name']}});await new Promise(r=>setTimeout(r,0));assert.equal(notices.length,1);assert.equal(notices[0].tone,'warning');assert.equal(f.dataset.editorFeedbackOutcome,'validation');}finally{d.window.close();}});
 test('owner ignores stale check errors after a newer validation request',async()=>{const m=owner();try{const seen=[];m.form.addEventListener('km:server-validation',e=>seen.push(e.detail));let finish;m.w.fetch=()=>new Promise(r=>finish=r);const old=m.w.KidsMapOwnerWorkflow.checkReadiness();m.form.elements.name_az.value='New';m.form.dispatchEvent(new m.w.Event('km:validation-request'));finish({ok:false,status:422,json:async()=>({errors:{name_az:['Old error']}})});await old;assert.equal(seen.length,0);}finally{m.close();}});
 
 for(const [name,value,outcome]of [['_save_draft','','validation'],['_continue','','validation'],['action','submit','validation'],['_publish_place','','validation'],['form_action','save_and_publish','pending']])test(`explicit blocked ${name} ${value} emits one clear feedback popup`,()=>{const m=mount();try{const button=m.form.querySelector('button');button.name=name;button.value=value;m.form.dispatchEvent(new m.w.CustomEvent('km:submit-invalid',{bubbles:true,detail:{submitter:button,outcome}}));assert.equal(m.notices.length,1);assert.equal(m.form.dataset.editorFeedbackOutcome,outcome);assert.notEqual(m.notices[0].tone,'success');m.form.dispatchEvent(new m.w.CustomEvent('km:server-validation',{bubbles:true,detail:{errors:{name_az:['Required']},values:{name_az:''}}}));assert.equal(m.notices.length,1,'Live validation does not add popup spam');}finally{m.close();}});
 
 function legacyAdminNotification(html){const d=new JSDOM(html),source=fs.readFileSync('static/admin/js/kidsmap_place_form.js','utf8'),start=source.indexOf('// Check on-page errors or success'),end=source.indexOf('}, 200);',start),notices=[];require('node:vm').runInNewContext('(function(){'+source.slice(start,end)+'})();',{root:d.window.document.body,qs:(selector,root)=> (root||d.window.document).querySelector(selector),kmToast:{success:(...args)=>notices.push(['success',...args]),error:(...args)=>notices.push(['error',...args])}});d.window.close();return notices;}
 for(const outcome of ['success','validation'])test(`admin authoritative ${outcome} receipt suppresses only duplicate legacy toast`,()=>{const banner=outcome==='success'?'<div class=alert-success>Saved</div>':'<div data-place-error-summary>Required field</div>';assert.equal(legacyAdminNotification(banner+`<span data-km-editor-result data-action=save data-outcome=${outcome}></span>`).length,0);assert.equal(legacyAdminNotification(banner).length,1,'Fallback remains without an authoritative receipt');assert.equal(legacyAdminNotification(banner+`<span data-km-editor-result data-action=unknown data-outcome=${outcome}></span>`).length,1,'Unknown marker cannot suppress the normal result');});
+
+
+test('explicit feedback uses the server title, message and confirmation label', () => {
+  const m = mount('ru', '', {
+    ...feedbackFixture,
+    moderation: 'Localized moderation title',
+    moderationBody: 'Localized moderation message',
+    okText: 'Localized confirmation',
+  });
+  try {
+    const dialogs = [];
+    m.w.kmModal = {alert: options => dialogs.push(options)};
+    m.api.report(m.form, {action: 'moderation', outcome: 'success'});
+    assert.equal(dialogs.length, 1);
+    assert.equal(dialogs[0].title, 'Localized moderation title');
+    assert.equal(dialogs[0].message, 'Localized moderation message');
+    assert.equal(dialogs[0].okText, 'Localized confirmation');
+  } finally {
+    m.close();
+  }
+});
