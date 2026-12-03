@@ -143,6 +143,14 @@ async function capture(browser, fixture, origin, name, route, width, output, men
         .map(anchor => window.KidsMapLoadDeferredStyle(anchor)),
     ));
     assert(sectionStyles.every(Boolean), 'Section styles needed for full-page capture');
+    if (name === 'catalog-ru' && width === 390) {
+      const transitions = await page.locator(
+        '.catalog-expansion-banner__btn, .catalog-seo-column, .catalog-seo-link-item, .catalog-seo-arrow',
+      ).evaluateAll(nodes => nodes.flatMap(node => getComputedStyle(node).transitionDuration.split(',')));
+      assert(transitions.length > 0, 'The catalog fixture includes the lower sections');
+      assert(transitions.every(duration => Number.parseFloat(duration) <= 0.001),
+        'The catalog lower sections respect reduced motion');
+    }
     const footer = page.locator('.site-footer');
     if (await footer.count()) {
       await footer.dispatchEvent('focusin');
