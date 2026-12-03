@@ -42523,3 +42523,149 @@ msgstr "from %(from)s years"
 msgctxt "Owner place age"
 msgid "%(from)s–%(to)s лет"
 msgstr "%(from)s–%(to)s years"
+
+msgctxt "Schedule editor weekdays"
+msgid "Пн"
+msgstr "Mon"
+
+msgctxt "Schedule editor weekdays"
+msgid "Вт"
+msgstr "Tue"
+
+msgctxt "Schedule editor weekdays"
+msgid "Ср"
+msgstr "Wed"
+
+msgctxt "Schedule editor weekdays"
+msgid "Чт"
+msgstr "Thu"
+
+msgctxt "Schedule editor weekdays"
+msgid "Пт"
+msgstr "Fri"
+
+msgctxt "Schedule editor weekdays"
+msgid "Сб"
+msgstr "Sat"
+
+msgctxt "Schedule editor weekdays"
+msgid "Вс"
+msgstr "Sun"
+
+msgctxt "Schedule editor confirmation"
+msgid "Очистить расписание?"
+msgstr "Clear the schedule?"
+
+msgctxt "Schedule editor confirmation"
+msgid "Указанные часы будут удалены. После этого можно выбрать шаблон или заполнить расписание заново."
+msgstr "The entered hours will be removed. You can then choose a template or enter a new schedule."
+
+msgctxt "Schedule editor confirmation"
+msgid "Очистить"
+msgstr "Clear schedule"
+
+msgctxt "Schedule editor confirmation"
+msgid "Заменить часы выбранных дней?"
+msgstr "Replace the selected days’ hours?"
+
+msgctxt "Schedule editor confirmation"
+msgid "Текущие часы выбранных дней будут заменены расписанием, которое вы копируете."
+msgstr "The selected days’ current hours will be replaced with the schedule you are copying."
+
+msgctxt "Schedule editor confirmation"
+msgid "Заменить часы"
+msgstr "Replace hours"
+
+msgctxt "Schedule editor confirmation"
+msgid "Отмена"
+msgstr "Cancel"
+
+msgctxt "Schedule editor mode help"
+msgid "Выберите режим посещения. Если часы ещё неизвестны, сохраните черновик."
+msgstr "Choose how visitors can attend. If the hours are still unknown, save a draft."
+
+msgctxt "Schedule editor mode help"
+msgid "Отметьте рабочие дни и введите время открытия и закрытия. Эти дни и часы появятся в карточке."
+msgstr "Select the days the venue is open and enter its opening and closing times. These days and times will appear on the place page."
+
+msgctxt "Schedule editor mode help"
+msgid "Выберите этот режим, если вход открыт 24 часа каждый день."
+msgstr "Choose this when visitors can enter 24 hours a day, every day."
+
+msgctxt "Schedule editor mode help"
+msgid "Выберите этот режим, если визит нужно согласовать заранее. Укажите в примечании, как записаться."
+msgstr "Choose this when visitors need to arrange their visit in advance. Explain how to book in the note."
+
+msgctxt "Schedule editor mode help"
+msgid "Выберите этот режим, если площадка подтверждает, что график меняется. Укажите, где посетитель может проверить время."
+msgstr "Choose this when the venue confirms its hours vary. Tell visitors where to check the current hours."
+
+msgctxt "Schedule editor copy presets"
+msgid "Все будние дни"
+msgstr "All weekdays"
+
+msgctxt "Schedule editor copy presets"
+msgid "Все выходные"
+msgstr "All weekends"
+
+msgctxt "Schedule editor copy presets"
+msgid "Все дни"
+msgstr "All days"
+
+msgctxt "Schedule editor copy presets"
+msgid "Снять выбор"
+msgstr "Clear selection"
+
+msgctxt "Schedule editor copy presets"
+msgid "Применить"
+msgstr "Apply"
+
+msgctxt "Schedule editor time validation"
+msgid "Неверный формат времени (ЧЧ:ММ)"
+msgstr "Invalid time format (HH:MM)"
+
+msgctxt "Schedule editor time validation"
+msgid "Заполните время окончания"
+msgstr "Enter an end time"
+
+msgctxt "Schedule editor time validation"
+msgid "Заполните время начала"
+msgstr "Enter a start time"
+
+msgctxt "Schedule editor time validation"
+msgid "Начало должно быть раньше окончания"
+msgstr "Start time must be before end time"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание понедельника"
+msgstr "Copy Monday schedule"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание вторника"
+msgstr "Copy Tuesday schedule"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание среды"
+msgstr "Copy Wednesday schedule"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание четверга"
+msgstr "Copy Thursday schedule"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание пятницы"
+msgstr "Copy Friday schedule"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание субботы"
+msgstr "Copy Saturday schedule"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание воскресенья"
+msgstr "Copy Sunday schedule"
+
+msgctxt "Schedule editor copy result"
+msgid "Расписание скопировано на %(count)s день."
+msgid_plural "Расписание скопировано на %(count)s дней."
+msgstr[0] "Schedule copied to %(count)s day."
+msgstr[1] "Schedule copied to %(count)s days."

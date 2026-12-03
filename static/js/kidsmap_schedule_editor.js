@@ -6,82 +6,13 @@
 (function () {
   "use strict";
 
-  var DAY_SETS = {
-    ru: {
-      full: {
-        mon: "Понедельник",
-        tue: "Вторник",
-        wed: "Среда",
-        thu: "Четверг",
-        fri: "Пятница",
-        sat: "Суббота",
-        sun: "Воскресенье",
-      },
-      short: {
-        mon: "Пн",
-        tue: "Вт",
-        wed: "Ср",
-        thu: "Чт",
-        fri: "Пт",
-        sat: "Сб",
-        sun: "Вс",
-      },
-    },
-    az: {
-      full: {
-        mon: "Bazar ertəsi",
-        tue: "Çərşənbə axşamı",
-        wed: "Çərşənbə",
-        thu: "Cümə axşamı",
-        fri: "Cümə",
-        sat: "Şənbə",
-        sun: "Bazar",
-      },
-      short: {
-        mon: "B.e.",
-        tue: "Ç.a.",
-        wed: "Ç.",
-        thu: "C.a.",
-        fri: "C.",
-        sat: "Ş.",
-        sun: "B.",
-      },
-    },
-    en: {
-      full: {
-        mon: "Monday",
-        tue: "Tuesday",
-        wed: "Wednesday",
-        thu: "Thursday",
-        fri: "Friday",
-        sat: "Saturday",
-        sun: "Sunday",
-      },
-      short: {
-        mon: "Mon",
-        tue: "Tue",
-        wed: "Wed",
-        thu: "Thu",
-        fri: "Fri",
-        sat: "Sat",
-        sun: "Sun",
-      },
-    },
-  };
-
   var WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
   var activeDropdown = null;
   var activeScheduleConfirmation = null;
 
   async function confirmScheduleChange(state, kind) {
     if (activeScheduleConfirmation || !window.kmModal || !window.kmModal.confirm) return false;
-    var lang = (document.documentElement.lang || "ru").split("-")[0].toLowerCase();
-    var copy = {
-      ru: {clearTitle:"Очистить расписание?",clearMessage:"Указанные часы будут удалены. После этого можно выбрать шаблон или заполнить расписание заново.",clear:"Очистить",copyTitle:"Заменить часы выбранных дней?",copyMessage:"Текущие часы выбранных дней будут заменены расписанием, которое вы копируете.",replace:"Заменить часы",cancel:"Отмена"},
-      az: {clearTitle:"Cədvəli təmizləmək?",clearMessage:"Göstərilən saatlar silinəcək. Sonra şablon seçə və ya cədvəli yenidən doldura bilərsiniz.",clear:"Təmizlə",copyTitle:"Seçilmiş günlərin saatları əvəzlənsin?",copyMessage:"Seçilmiş günlərin cari saatları kopyaladığınız cədvəllə əvəzlənəcək.",replace:"Saatları əvəz et",cancel:"Ləğv et"},
-      en: {clearTitle:"Clear the schedule?",clearMessage:"The entered hours will be removed. You can then choose a template or enter a new schedule.",clear:"Clear schedule",copyTitle:"Replace the selected days’ hours?",copyMessage:"The selected days’ current hours will be replaced with the schedule you are copying.",replace:"Replace hours",cancel:"Cancel"}
-    };
-    var text = copy[lang] || copy.ru;
+    var text = state.config.confirm || {};
     state.confirmPending = true;
     activeScheduleConfirmation = state;
     try {
@@ -96,11 +27,6 @@
     return WEEKDAYS.map(function (weekday) {
       return { weekday: weekday, is_unknown: true, is_closed: true, is_24_hours: false, intervals: [] };
     });
-  }
-
-  function localeConfig(root) {
-    var lang = ((document.documentElement.lang || "ru").split("-")[0] || "ru").toLowerCase();
-    return DAY_SETS[lang] || DAY_SETS.ru;
   }
 
   function parsePayload(value) {
@@ -281,14 +207,14 @@
       var endNorm = endVal ? parseTimeStr(endVal) : null;
 
       if (startVal && !startNorm) {
-        setInputError(startInput, "Неверный формат времени (ЧЧ:ММ)");
+        setInputError(startInput, state.config.validation?.format || "");
         rowValid = false;
       } else if (startVal) {
         startInput.value = startNorm;
       }
 
       if (endVal && !endNorm) {
-        setInputError(endInput, "Неверный формат времени (ЧЧ:ММ)");
+        setInputError(endInput, state.config.validation?.format || "");
         rowValid = false;
       } else if (endVal) {
         endInput.value = endNorm;
@@ -296,16 +222,16 @@
 
       if (rowValid) {
         if (startNorm && !endVal) {
-          setInputError(endInput, "Заполните время окончания");
+          setInputError(endInput, state.config.validation?.end || "");
           rowValid = false;
         } else if (!startVal && endNorm) {
-          setInputError(startInput, "Заполните время начала");
+          setInputError(startInput, state.config.validation?.start || "");
           rowValid = false;
         } else if (startNorm && endNorm) {
           var startMins = timeToMins(startNorm);
           var endMins = timeToMins(endNorm);
           if (startMins >= endMins) {
-            setInputError(startInput, "Начало должно быть раньше окончания");
+            setInputError(startInput, state.config.validation?.order || "");
             rowValid = false;
           }
         }
@@ -446,7 +372,8 @@
       return null;
     }
 
-    var config = localeConfig(root);
+    var copyNode = document.getElementById(root.dataset.editorId + "-copy");
+    var config = copyNode ? JSON.parse(copyNode.textContent) : {};
     return {
       root: root,
       input: input,
@@ -463,41 +390,13 @@
     };
   }
 
-  function scheduleModeMessage(mode) {
-    var lang = ((document.documentElement.lang || "ru").split("-")[0] || "ru").toLowerCase();
-    var copy = {
-      ru: {
-        "": "Выберите режим посещения. Если часы ещё неизвестны, сохраните черновик.",
-        regular: "Отметьте рабочие дни и введите время открытия и закрытия. Эти дни и часы появятся в карточке.",
-        always_open: "Выберите этот режим, если вход открыт 24 часа каждый день.",
-        by_appointment: "Выберите этот режим, если визит нужно согласовать заранее. Укажите в примечании, как записаться.",
-        variable: "Выберите этот режим, если площадка подтверждает, что график меняется. Укажите, где посетитель может проверить время.",
-      },
-      az: {
-        "": "Ziyarət qaydasını seçin. İş saatları məlum deyilsə, qaralama kimi saxlayın.",
-        regular: "İş günlərini seçin, açılış və bağlanış saatlarını yazın. Bu günlər və saatlar məkan səhifəsində göstəriləcək.",
-        always_open: "Giriş hər gün 24 saat açıqdırsa, bu rejimi seçin.",
-        by_appointment: "Ziyarəti əvvəlcədən razılaşdırmaq lazımdırsa, bu rejimi seçin. Qeyddə qeydiyyat qaydasını yazın.",
-        variable: "Məkan iş qrafikinin dəyişdiyini təsdiqləyirsə, bu rejimi seçin. Ziyarətçiyə saatları haradan öyrənə biləcəyini göstərin.",
-      },
-      en: {
-        "": "Choose how visitors can attend. If the hours are still unknown, save a draft.",
-        regular: "Select the days the venue is open and enter its opening and closing times. These days and times will appear on the place page.",
-        always_open: "Choose this when visitors can enter 24 hours a day, every day.",
-        by_appointment: "Choose this when visitors need to arrange their visit in advance. Explain how to book in the note.",
-        variable: "Choose this when the venue confirms its hours vary. Tell visitors where to check the current hours.",
-      },
-    };
-    return (copy[lang] || copy.ru)[mode] || "";
-  }
-
   function applyScheduleMode(state, notify) {
     var mode = state.modeField ? state.modeField.value : "regular";
     var isRegular = mode === "regular";
     if (state.regularPanel) state.regularPanel.hidden = !isRegular;
     if (state.modeSummary) {
       state.modeSummary.hidden = mode === "events";
-      state.modeSummary.textContent = scheduleModeMessage(mode);
+      state.modeSummary.textContent = state.config.modes?.[mode] || "";
     }
     if (state.modeNotes) {
       state.modeNotes.hidden = !mode;
@@ -548,7 +447,7 @@
   }
 
   function weekdayLabel(state, weekday, mode) {
-    return state.config[mode || "full"][weekday] || weekday;
+    return state.config[mode || "full"]?.[weekday] || weekday;
   }
 
   function signature(day) {
@@ -628,8 +527,7 @@
   function renderIntervalsHtml(state, day) {
     if (day.is_closed) {
       var dayOff = day.is_unknown ? state.root.dataset.unknownLabel : (state.root.dataset.dayOffLabel || state.root.dataset.closedLabel || "Выходной");
-      var lang = ((document.documentElement.lang || "ru").split("-")[0] || "ru").toLowerCase();
-      var openBtnLabel = lang === "az" ? "Saatları təyin et" : (lang === "en" ? "Set hours" : "Указать часы");
+      var openBtnLabel = state.config.controls?.openHours || "";
       return (
         '<div class="km-schedule-editor__closed-state">' +
           '<span class="km-schedule-editor__state-copy km-schedule-editor__state-copy--closed">— ' + escapeHtml(dayOff) + ' —</span>' +
@@ -658,11 +556,11 @@
       '<div class="km-schedule-editor__intervals">' +
         intervals.map(function (interval, index) {
           var hideRemove = intervals.length <= 1 ? ' style="display:none;"' : "";
-          var lang = ((document.documentElement.lang || "ru").split("-")[0] || "ru").toLowerCase();
-          var startAria = lang === "az" ? "Başlama vaxtı" : (lang === "en" ? "Start time" : "Время начала");
-          var endAria = lang === "az" ? "Bitmə vaxtı" : (lang === "en" ? "End time" : "Время окончания");
-          var clockTitle = lang === "az" ? "Vaxtı seçin" : (lang === "en" ? "Select time" : "Выбрать время");
-          var removeLabel = escapeHtml(state.root.dataset.removeLabel || (lang === "az" ? "Sil" : (lang === "en" ? "Remove" : "Удалить")));
+          var controls = state.config.controls || {};
+          var startAria = escapeHtml(controls.startTime || "");
+          var endAria = escapeHtml(controls.endTime || "");
+          var clockTitle = escapeHtml(controls.selectTime || "");
+          var removeLabel = escapeHtml(state.root.dataset.removeLabel || "");
 
           return (
             '<div class="km-schedule-editor__interval" data-km-schedule-interval data-weekday="' + day.weekday + '" data-index="' + index + '">' +
@@ -1023,31 +921,25 @@
       );
     }).join("");
 
-    var lang = ((document.documentElement.lang || "ru").split("-")[0] || "ru").toLowerCase();
-    var presetWeekdaysText = lang === "az" ? "Bütün iş günləri" : (lang === "en" ? "All weekdays" : "Все будние дни");
-    var presetWeekendsText = lang === "az" ? "Bütün istirahət günləri" : (lang === "en" ? "All weekends" : "Все выходные");
-    var presetAllText = lang === "az" ? "Bütün günlər" : (lang === "en" ? "All days" : "Все дни");
-    var presetNoneText = lang === "az" ? "Seçimi təmizlə" : (lang === "en" ? "Clear selection" : "Снять выбор");
-    var cancelText = lang === "az" ? "Ləğv et" : (lang === "en" ? "Cancel" : "Отмена");
-    var applyText = lang === "az" ? "Tətbiq et" : (lang === "en" ? "Apply" : "Применить");
+    var presets = state.config.presets || {};
 
     popover.innerHTML =
       '<div class="km-schedule-editor__popover-head">' +
-        '<strong>' + escapeHtml(getCopyTitle(state, sourceWeekday)) + '</strong>' +
+        '<strong>' + escapeHtml(state.config.copyTitles?.[sourceWeekday] || sourceWeekday) + '</strong>' +
         '<button type="button" class="km-schedule-editor__popover-close" data-popover-close>×</button>' +
       '</div>' +
       '<div class="km-schedule-editor__popover-days">' +
         daysHtml +
       '</div>' +
       '<div class="km-schedule-editor__popover-presets">' +
-        '<button type="button" class="km-schedule-editor__popover-preset" data-preset="weekdays">' + escapeHtml(presetWeekdaysText) + '</button>' +
-        '<button type="button" class="km-schedule-editor__popover-preset" data-preset="weekends">' + escapeHtml(presetWeekendsText) + '</button>' +
-        '<button type="button" class="km-schedule-editor__popover-preset" data-preset="all">' + escapeHtml(presetAllText) + '</button>' +
-        '<button type="button" class="km-schedule-editor__popover-preset" data-preset="none">' + escapeHtml(presetNoneText) + '</button>' +
+        '<button type="button" class="km-schedule-editor__popover-preset" data-preset="weekdays">' + escapeHtml(presets.weekdays || "") + '</button>' +
+        '<button type="button" class="km-schedule-editor__popover-preset" data-preset="weekends">' + escapeHtml(presets.weekends || "") + '</button>' +
+        '<button type="button" class="km-schedule-editor__popover-preset" data-preset="all">' + escapeHtml(presets.allDays || "") + '</button>' +
+        '<button type="button" class="km-schedule-editor__popover-preset" data-preset="none">' + escapeHtml(presets.noDays || "") + '</button>' +
       '</div>' +
       '<div class="km-schedule-editor__popover-buttons">' +
-        '<button type="button" class="km-schedule-editor__popover-btn km-schedule-editor__popover-btn--cancel" data-popover-close>' + escapeHtml(cancelText) + '</button>' +
-        '<button type="button" class="km-schedule-editor__popover-btn km-schedule-editor__popover-btn--apply">' + escapeHtml(applyText) + '</button>' +
+        '<button type="button" class="km-schedule-editor__popover-btn km-schedule-editor__popover-btn--cancel" data-popover-close>' + escapeHtml(state.config.confirm?.cancel || "") + '</button>' +
+        '<button type="button" class="km-schedule-editor__popover-btn km-schedule-editor__popover-btn--apply">' + escapeHtml(presets.apply || "") + '</button>' +
       '</div>';
 
     popover.addEventListener("click", function (e) {
@@ -1103,59 +995,6 @@
     }
   }
 
-  function getCopyTitle(state, weekday) {
-    var lang = ((document.documentElement.lang || "ru").split("-")[0] || "ru").toLowerCase();
-    if (lang === "ru") {
-      var names = {
-        mon: "понедельника",
-        tue: "вторника",
-        wed: "среды",
-        thu: "четверга",
-        fri: "пятницы",
-        sat: "субботы",
-        sun: "воскресенья"
-      };
-      return "Скопировать расписание " + (names[weekday] || weekday);
-    } else if (lang === "az") {
-      var namesAz = {
-        mon: "Bazar ertəsi",
-        tue: "Çərşənbə axşamı",
-        wed: "Çərşənbə",
-        thu: "Cümə axşamı",
-        fri: "Cümə",
-        sat: "Şənbə",
-        sun: "Bazar"
-      };
-      return namesAz[weekday] + " cədvəlini kopyala";
-    } else {
-      var namesEn = {
-        mon: "Monday",
-        tue: "Tuesday",
-        wed: "Wednesday",
-        thu: "Thursday",
-        fri: "Friday",
-        sat: "Saturday",
-        sun: "Sunday"
-      };
-      return "Copy " + (namesEn[weekday] || weekday) + " schedule";
-    }
-  }
-
-  function formatSuccessMsg(count) {
-    var lang = ((document.documentElement.lang || "ru").split("-")[0] || "ru").toLowerCase();
-    if (lang === "ru") {
-      var word;
-      if (count === 1) word = "день";
-      else if (count >= 2 && count <= 4) word = "дня";
-      else word = "дней";
-      return "Расписание скопировано на " + count + " " + word + ".";
-    } else if (lang === "az") {
-      return "Cədvəl " + count + " günə kopyalandı.";
-    } else {
-      return "Schedule copied to " + count + " " + (count === 1 ? "day" : "days") + ".";
-    }
-  }
-
   function closePopover() {
     var activePopover = document.querySelector(".km-schedule-editor__copy-popover");
     if (activePopover) activePopover.remove();
@@ -1202,7 +1041,8 @@
     var copyButton = state.root.querySelector('[data-km-schedule-copy-day="' + sourceWeekday + '"]');
     if (copyButton) copyButton.focus({ preventScroll: true });
 
-    showToast(state, formatSuccessMsg(checked.length));
+    var message = state.config.success?.[checked.length - 1];
+    if (message) showToast(state, message);
   }
 
   function showToast(state, message) {

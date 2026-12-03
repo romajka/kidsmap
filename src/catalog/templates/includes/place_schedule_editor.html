@@ -24,6 +24,7 @@
     {{ legacy_field }}
     {{ structured_field }}
     {{ form.media }}
+    {% place_schedule_copy_config editor_id %}
     {% with errors_id=editor_id|add:"-errors" %}
       {{ form.schedule_editor_errors|json_script:errors_id }}
     {% endwith %}

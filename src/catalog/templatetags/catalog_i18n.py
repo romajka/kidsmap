@@ -62,6 +62,13 @@ def place_editor_interaction_config(default_language="az"):
 
 
 @register.simple_tag
+def place_schedule_copy_config(editor_id):
+    from catalog.services.place_schedule_copy import schedule_editor_copy
+
+    return json_script(schedule_editor_copy(), f"{editor_id}-copy")
+
+
+@register.simple_tag
 def place_editor_feedback_config(default_language="az"):
     from catalog.services.place_editor_feedback import editor_feedback_copy
 

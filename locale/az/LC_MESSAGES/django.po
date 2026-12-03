@@ -42694,3 +42694,149 @@ msgstr "%(from)s+ yaşdan"
 msgctxt "Owner place age"
 msgid "%(from)s–%(to)s лет"
 msgstr "%(from)s–%(to)s yaş"
+
+msgctxt "Schedule editor weekdays"
+msgid "Пн"
+msgstr "B.e."
+
+msgctxt "Schedule editor weekdays"
+msgid "Вт"
+msgstr "Ç.a."
+
+msgctxt "Schedule editor weekdays"
+msgid "Ср"
+msgstr "Ç."
+
+msgctxt "Schedule editor weekdays"
+msgid "Чт"
+msgstr "C.a."
+
+msgctxt "Schedule editor weekdays"
+msgid "Пт"
+msgstr "C."
+
+msgctxt "Schedule editor weekdays"
+msgid "Сб"
+msgstr "Ş."
+
+msgctxt "Schedule editor weekdays"
+msgid "Вс"
+msgstr "B."
+
+msgctxt "Schedule editor confirmation"
+msgid "Очистить расписание?"
+msgstr "Cədvəli təmizləmək?"
+
+msgctxt "Schedule editor confirmation"
+msgid "Указанные часы будут удалены. После этого можно выбрать шаблон или заполнить расписание заново."
+msgstr "Göstərilən saatlar silinəcək. Sonra şablon seçə və ya cədvəli yenidən doldura bilərsiniz."
+
+msgctxt "Schedule editor confirmation"
+msgid "Очистить"
+msgstr "Təmizlə"
+
+msgctxt "Schedule editor confirmation"
+msgid "Заменить часы выбранных дней?"
+msgstr "Seçilmiş günlərin saatları əvəzlənsin?"
+
+msgctxt "Schedule editor confirmation"
+msgid "Текущие часы выбранных дней будут заменены расписанием, которое вы копируете."
+msgstr "Seçilmiş günlərin cari saatları kopyaladığınız cədvəllə əvəzlənəcək."
+
+msgctxt "Schedule editor confirmation"
+msgid "Заменить часы"
+msgstr "Saatları əvəz et"
+
+msgctxt "Schedule editor confirmation"
+msgid "Отмена"
+msgstr "Ləğv et"
+
+msgctxt "Schedule editor mode help"
+msgid "Выберите режим посещения. Если часы ещё неизвестны, сохраните черновик."
+msgstr "Ziyarət qaydasını seçin. İş saatları məlum deyilsə, qaralama kimi saxlayın."
+
+msgctxt "Schedule editor mode help"
+msgid "Отметьте рабочие дни и введите время открытия и закрытия. Эти дни и часы появятся в карточке."
+msgstr "İş günlərini seçin, açılış və bağlanış saatlarını yazın. Bu günlər və saatlar məkan səhifəsində göstəriləcək."
+
+msgctxt "Schedule editor mode help"
+msgid "Выберите этот режим, если вход открыт 24 часа каждый день."
+msgstr "Giriş hər gün 24 saat açıqdırsa, bu rejimi seçin."
+
+msgctxt "Schedule editor mode help"
+msgid "Выберите этот режим, если визит нужно согласовать заранее. Укажите в примечании, как записаться."
+msgstr "Ziyarəti əvvəlcədən razılaşdırmaq lazımdırsa, bu rejimi seçin. Qeyddə qeydiyyat qaydasını yazın."
+
+msgctxt "Schedule editor mode help"
+msgid "Выберите этот режим, если площадка подтверждает, что график меняется. Укажите, где посетитель может проверить время."
+msgstr "Məkan iş qrafikinin dəyişdiyini təsdiqləyirsə, bu rejimi seçin. Ziyarətçiyə saatları haradan öyrənə biləcəyini göstərin."
+
+msgctxt "Schedule editor copy presets"
+msgid "Все будние дни"
+msgstr "Bütün iş günləri"
+
+msgctxt "Schedule editor copy presets"
+msgid "Все выходные"
+msgstr "Bütün istirahət günləri"
+
+msgctxt "Schedule editor copy presets"
+msgid "Все дни"
+msgstr "Bütün günlər"
+
+msgctxt "Schedule editor copy presets"
+msgid "Снять выбор"
+msgstr "Seçimi təmizlə"
+
+msgctxt "Schedule editor copy presets"
+msgid "Применить"
+msgstr "Tətbiq et"
+
+msgctxt "Schedule editor time validation"
+msgid "Неверный формат времени (ЧЧ:ММ)"
+msgstr "Vaxt formatı yanlışdır (SS:DD)"
+
+msgctxt "Schedule editor time validation"
+msgid "Заполните время окончания"
+msgstr "Bitmə vaxtını daxil edin"
+
+msgctxt "Schedule editor time validation"
+msgid "Заполните время начала"
+msgstr "Başlama vaxtını daxil edin"
+
+msgctxt "Schedule editor time validation"
+msgid "Начало должно быть раньше окончания"
+msgstr "Başlama vaxtı bitmə vaxtından əvvəl olmalıdır"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание понедельника"
+msgstr "Bazar ertəsi cədvəlini kopyala"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание вторника"
+msgstr "Çərşənbə axşamı cədvəlini kopyala"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание среды"
+msgstr "Çərşənbə cədvəlini kopyala"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание четверга"
+msgstr "Cümə axşamı cədvəlini kopyala"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание пятницы"
+msgstr "Cümə cədvəlini kopyala"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание субботы"
+msgstr "Şənbə cədvəlini kopyala"
+
+msgctxt "Schedule editor copy title"
+msgid "Скопировать расписание воскресенья"
+msgstr "Bazar cədvəlini kopyala"
+
+msgctxt "Schedule editor copy result"
+msgid "Расписание скопировано на %(count)s день."
+msgid_plural "Расписание скопировано на %(count)s дней."
+msgstr[0] "Cədvəl %(count)s günə kopyalandı."
+msgstr[1] "Cədvəl %(count)s günə kopyalandı."
