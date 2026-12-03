@@ -113,11 +113,34 @@ def seed(output, *, hero_gallery=False):
     }, ensure_ascii=False), encoding='utf-8')
 
 
+def prepare_home_gallery(manifest):
+    from catalog.models import SiteGalleryImage
+    from catalog.services.responsive_images import generate_variants
+
+    gallery = list(SiteGalleryImage.objects.filter(
+        placement=SiteGalleryImage.PLACEMENT_HOME_HERO, is_active=True,
+    ).exclude(image='').order_by('order', 'pk'))
+    if not gallery:
+        raise RuntimeError('The Lighthouse fixture has no homepage gallery.')
+    responsive = [generate_variants(item.image) for item in gallery]
+    if not all(photo['srcset'] for photo in responsive):
+        raise RuntimeError('Could not prepare every homepage gallery photo for Lighthouse.')
+
+    fixture = json.loads(manifest.read_text(encoding='utf-8'))
+    fixture['home_gallery'] = {
+        'originals': [item.image.url for item in gallery],
+        'first_variants': [candidate.rsplit(' ', 1)[0] for candidate in responsive[0]['srcset'].split(', ')],
+    }
+    manifest.write_text(json.dumps(fixture, ensure_ascii=False), encoding='utf-8')
+    print(f'Prepared responsive variants for {len(gallery)} homepage gallery photos.', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('port', type=int)
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--hero-gallery', action='store_true')
+    parser.add_argument('--prepare-home-gallery', action='store_true')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import django
@@ -127,12 +150,23 @@ def main():
         django.setup()
         from django.conf import settings
         from django.db import connection
+        from django.test.utils import override_settings
 
-        if not settings.TESTING or connection.vendor != 'sqlite' or Path(connection.settings_dict['NAME']).exists():
-            raise RuntimeError('A fresh local disposable SQLite database is required.')
-        call_command('migrate', interactive=False, verbosity=0)
-        seed(args.manifest, hero_gallery=args.hero_gallery)
-        call_command('runserver', f'127.0.0.1:{args.port}', use_reloader=False, insecure_serving=True)
+        if not settings.TESTING or connection.vendor != 'sqlite':
+            raise RuntimeError('A local disposable SQLite database is required.')
+        database = Path(connection.settings_dict['NAME'])
+        # The visual server and the Lighthouse preparation process share only this fixture's media.
+        with override_settings(MEDIA_ROOT=database.parent / 'visual-media'):
+            if args.prepare_home_gallery:
+                if not database.is_file() or not args.manifest.is_file():
+                    raise RuntimeError('Prepare the homepage gallery after seeding the local test database.')
+                prepare_home_gallery(args.manifest)
+                return
+            if database.exists():
+                raise RuntimeError('A fresh local disposable SQLite database is required.')
+            call_command('migrate', interactive=False, verbosity=0)
+            seed(args.manifest, hero_gallery=args.hero_gallery)
+            call_command('runserver', f'127.0.0.1:{args.port}', use_reloader=False, insecure_serving=True)
 
 
 if __name__ == '__main__':

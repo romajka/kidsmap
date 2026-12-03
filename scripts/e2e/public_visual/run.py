@@ -78,6 +78,8 @@ def capture(output, mode, measure_lighthouse):
                         *container, str(HERE / 'capture.cjs'), *fixture_args, str(output / 'actual'), mode,
                     ], check=True)
                 if mode in ('all', 'lighthouse-only'):
+                    # Capture the original-photo fallback before preparing responsive media for Lighthouse.
+                    subprocess.run([*command, '--prepare-home-gallery'], cwd=ROOT, env=env, check=True)
                     args = ['--measure'] if measure_lighthouse else []
                     subprocess.run([
                         *container, str(HERE / 'lighthouse.cjs'), *fixture_args, str(output), *args,
