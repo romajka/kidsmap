@@ -277,6 +277,43 @@ async function checkNewestFilters(browser, fixture, origin) {
   }
 }
 
+async function checkCatalogToolbarOnTablet(browser, fixture, origin) {
+  const browserContext = await context(browser, origin, 821);
+  try {
+    const page = await browserContext.newPage();
+    const catalog = new URL(new Map(fixture.routes).get('catalog-ru'), origin);
+    for (const sort of ['new', 'reviews_desc']) {
+      catalog.searchParams.set('sort', sort);
+      const response = await page.goto(catalog.href);
+      assert.equal(response.status(), 200);
+      const positions = await page.locator('.catalog-layout .results-toolbar').evaluate(toolbar => {
+        toolbar.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const { left, right } = toolbar.getBoundingClientRect();
+        const controls = toolbar.querySelectorAll(
+          '.results-count-text, [data-catalog-list-view], [data-catalog-map-open], [data-sort-trigger]',
+        );
+        return Array.from(controls, element => {
+          const bounds = element.getBoundingClientRect();
+          const hit = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+          return {
+            label: element.textContent.trim(),
+            reachable: element.contains(hit),
+            fits: bounds.left >= left - 1 && bounds.right <= right + 1,
+          };
+        });
+      });
+      assert.equal(positions.length, 4);
+      assert.ok(
+        positions.every(item => item.reachable && item.fits),
+        `Catalog toolbar at 821px: ${JSON.stringify(positions)}`,
+      );
+    }
+    console.log('Checked catalog toolbar and sorting at 821px');
+  } finally {
+    await browserContext.close();
+  }
+}
+
 async function main() {
   const [manifest, origin, output, mode] = process.argv.slice(2);
   const fixture = JSON.parse(fs.readFileSync(manifest, 'utf8'));
@@ -299,7 +336,10 @@ async function main() {
     }
     if (!options.axeOnly) {
       await capture(browser, fixture, origin, 'home-ru', '/ru/', 390, output, true, options);
-      if (!options.cssCoverage) await checkNewestFilters(browser, fixture, origin);
+      if (!options.cssCoverage) {
+        await checkNewestFilters(browser, fixture, origin);
+        await checkCatalogToolbarOnTablet(browser, fixture, origin);
+      }
     }
     if (!options.cssCoverage) {
       await capture(browser, fixture, origin, 'login-ru', '/ru/auth/login/', 390, output, false, options);
