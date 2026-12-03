@@ -894,7 +894,7 @@ class PlaceController:
                     "start_datetime": ev.start_datetime,
                     "end_datetime": ev.end_datetime,
                     "price": ev.price_display,
-                    "age": ev.age_display,
+                    "age": ev.age_public_label,
                     "photo": responsive_image(ev.photo)['preview'] or None,
                 })
 

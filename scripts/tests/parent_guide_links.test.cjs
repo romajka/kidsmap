@@ -49,3 +49,25 @@ for (const hash of ['#outside', '#missing', '#%E0%A4%A', '#guide-faq-%66ree']) {
     dom.window.close();
   });
 }
+
+test('places filter uses its rendered label and displays the current count', () => {
+  const dom = new JSDOM(`<article class="parent-guide">
+    <section id="guide-places" data-filter-all-label="Venues &amp; activities">
+      <div class="pg-places__grid">
+        ${['Yasamal', 'Khazar', 'Sabail'].map(district => `
+          <article class="pg-place"><p class="pg-place__location">${district}</p></article>`).join('')}
+      </div>
+    </section>
+  </article>`, { runScripts: 'outside-only' });
+  try {
+    dom.window.eval(source);
+    const nav = dom.window.document.querySelector('.pg-places-filter-bar');
+    assert.equal(nav.getAttribute('aria-label'), 'Venues & activities');
+    const chip = nav.querySelector('[data-target="all"]');
+    assert.equal(chip.querySelector('span').textContent, 'Venues & activities');
+    assert.equal(chip.querySelector('.pg-filter-chip__count').textContent, '3');
+    assert.equal(chip.getAttribute('aria-pressed'), 'true');
+  } finally {
+    dom.window.close();
+  }
+});

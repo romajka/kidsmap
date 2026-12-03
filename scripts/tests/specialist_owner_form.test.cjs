@@ -13,7 +13,7 @@ async function setup({locale = 'ru', formats = ['online'], phone = '+99450123456
       <input id="id_name" value="Test specialist"><label class="owner-specialist-chip"><input name="specializations" type="checkbox" checked><span class="chip-title">Speech therapist</span></label>
       <div data-portrait data-saved-photo="true"><input id="id_photo" name="photo" type="file"><input type="checkbox" name="photo-clear"></div>
       <label class="owner-specialist-chip"><input id="id_language_ru" name="language_ru" type="checkbox" checked><span class="chip-title">Russian</span></label>
-      <div data-owner-selected-specs><span data-selected-count></span><div data-selected-chips></div><button type="button" data-clear-specs>Clear specializations</button></div>
+      <div data-owner-selected-specs data-own-label="Custom specialty"><span data-selected-count></span><div data-selected-chips></div><button type="button" data-clear-specs>Clear specializations</button></div>
       ${['online','office','visit'].map(code => `<input type="checkbox" name="session_formats" value="${code}" ${formats.includes(code) ? 'checked' : ''}>`).join('')}
       <fieldset data-owner-location-block>
         <input type="hidden" name="locations-TOTAL_FORMS" value="1"><input type="hidden" name="locations-INITIAL_FORMS" value="0">
@@ -27,8 +27,8 @@ async function setup({locale = 'ru', formats = ['online'], phone = '+99450123456
       <input id="id_phone" value="${phone}" pattern="[+0-9 ()-]{7,25}"><input id="id_whatsapp">
       <select name="lesson_type"><option value=""></option><option value="individual" selected>Individual</option></select>
       <input name="lesson_price" type="number" min="0" step="0.01" value="25"><span data-sec-status="km-sec-pricing-contacts"></span>
-      <div data-req-progress-fill></div><span data-req-badge></span><span data-req-invalid hidden>Correct the values</span><span data-req-status-text data-all-done="Filled"></span>
-      <div data-owner-spec-dropdown><button type="button" data-owner-spec-dropdown-trigger aria-expanded="false"><span data-owner-spec-placeholder>Choose</span><span data-selected-count-badge></span></button>
+      <div data-req-progress-fill></div><span data-req-badge></span><span data-req-invalid hidden>Correct the values</span>
+      <div data-owner-spec-dropdown><button type="button" data-owner-spec-dropdown-trigger aria-expanded="false"><span data-owner-spec-placeholder data-empty-label="Choose an approved category">Choose an approved category</span><span data-selected-count-badge></span></button>
         <div data-owner-spec-dropdown-panel hidden><input data-spec-search></div></div>
       <div role="tablist">${['az','ru','en'].map(l=>`<button type="button" data-owner-lang-tab="${l}">${l}</button>`).join('')}</div>
       ${['az','ru','en'].map(l=>`<div data-owner-lang-panel="${l}"><textarea id="id_bio_${l}">${l==='ru'?'Biography':''}</textarea>${l===errorLocale?'<small class="auth-field-error">Invalid</small>':''}</div>`).join('')}
@@ -45,6 +45,22 @@ async function setup({locale = 'ru', formats = ['online'], phone = '+99450123456
   await new Promise(resolve=>setTimeout(resolve, 65));
   return {dom, w, doc:w.document, form:w.document.querySelector('form')};
 }
+test('specialty picker restores the rendered hint and labels a custom selection', async () => {
+  const { doc, form, w } = await setup({ row: '<div data-spec-suggest><input name="requested_specialization"></div>' });
+  try {
+    const placeholder = doc.querySelector('[data-owner-spec-placeholder]');
+    assert.equal(placeholder.textContent, 'Speech therapist');
+    form.querySelector('[data-clear-specs]').click();
+    assert.equal(placeholder.textContent, 'Choose an approved category');
+    const custom = form.elements.requested_specialization;
+    custom.value = 'Robotics';
+    custom.dispatchEvent(new w.Event('input', { bubbles: true }));
+    assert.equal(placeholder.textContent, 'Robotics');
+    assert.equal(form.querySelector('.selected-chip-pill--own .pill-name').textContent, 'Custom specialty: Robotics');
+  } finally {
+    w.close();
+  }
+});
 const locationRow = (fields='') => `<article data-practice-row><input name="locations-0-is_active" type="checkbox" checked><input name="locations-0-DELETE" type="checkbox">${fields}</article>`;
 test('a saved portrait counts toward readiness, clearing it requires a replacement', async () => {
   const t = await setup();

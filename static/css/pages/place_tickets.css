@@ -1,15 +1,13 @@
 /* ═══ Place page as paper tickets (2026-11-26) ═══
-   Same language as the event page: cream poster paper, a dashed tear line under
-   every card's heading with two round bites at its ends, the summary card as a
-   ticket with a perforated stub for the call buttons. Loaded last on the page;
+   Cream poster paper, a dashed tear line below each heading and a
+   perforated stub for the call buttons.
    the :not(#kd-…) chain only matches the specificity the older layers use. */
 body.page-place_detail {
   --tk-paper: #f3f8f4;
   --tk-line: #d9e5dc;
   --tk-perf: #cddbd1;
   --tk-ink: var(--brand-spruce, #0d4a2a);
-  --tk-bite: 12px;
-  --tk-cut: 70px;
+  --tk-card-padding: clamp(18px, 2.4vw, 28px);
 }
 
 /* main column cards */
@@ -19,39 +17,41 @@ body.page-place_detail .detail-main > .detail-card:not(#reviews):not(#kd-a):not(
   flex-direction: column !important;
   gap: 16px !important;
   margin: 0 0 16px !important;
-  padding: 18px clamp(18px, 2.4vw, 28px) 24px !important;
+  padding: 18px var(--tk-card-padding) 24px !important;
   border: 0 !important;
   border-radius: 22px !important;
   background: var(--tk-paper) !important;
   box-shadow: inset 0 0 0 1px var(--tk-line) !important;
 }
-body.page-place_detail .detail-main > .detail-card:not(#reviews, #nearby):not(#kd-a):not(#kd-b):not(#kd-t) {
-  background:
-    linear-gradient(90deg, var(--tk-perf) 55%, transparent 0) 0 calc(var(--tk-cut) - 1px) / 12px 2px repeat-x,
-    var(--tk-paper) !important;
-  -webkit-mask:
-    radial-gradient(circle var(--tk-bite) at 0 var(--tk-cut), #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--tk-bite) at 100% var(--tk-cut), #0000 97%, #000) right / 51% 100% no-repeat !important;
-  mask:
-    radial-gradient(circle var(--tk-bite) at 0 var(--tk-cut), #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--tk-bite) at 100% var(--tk-cut), #0000 97%, #000) right / 51% 100% no-repeat !important;
-}
 body.page-place_detail .detail-main > .detail-card:not(#reviews):not(#kd-a):not(#kd-b):not(#kd-t):hover { box-shadow: inset 0 0 0 1px var(--tk-line) !important; }
-/* the heading row always sits above the tear line */
+/* Keep the perforation below the heading when translations or zoom wrap it. */
 body.page-place_detail .detail-main > .detail-card:not(#reviews, #nearby) > :is(.detail-card__head, h2.detail-card__title):not(#kd-a):not(#kd-b) {
   order: -1 !important;
+  position: relative;
   display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
-  height: calc(var(--tk-cut) - 18px - 8px) !important; min-height: 0 !important; margin: 0 0 8px !important;
+  flex-wrap: wrap;
+  margin: 0 !important;
+  padding-bottom: 14px;
 }
-body.page-place_detail .detail-main > .detail-card > .detail-card__head > .detail-card__title,
-body.page-place_detail .detail-main > .detail-card > h2.detail-card__title {
-  min-width: 0 !important; margin: 0 !important; overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important;
-  color: var(--tk-ink) !important; font-size: clamp(1.12rem, 1.6vw, 1.3rem) !important;
+body.page-place_detail .detail-main > .detail-card:not(#reviews, #nearby) > :is(.detail-card__head, h2.detail-card__title)::after {
+  content: "";
+  position: absolute;
+  inset: auto calc(-1 * var(--tk-card-padding)) 0;
+  border-bottom: 2px dashed var(--tk-perf);
+  pointer-events: none;
+}
+body.page-place_detail .detail-main > .detail-card:not(#nearby) .detail-card__title:not(#kd-a):not(#kd-b) {
+  min-width: 0; margin: 0 !important; white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--tk-ink) !important; font-size: clamp(1.375rem, 1.1rem + .45vw, 1.625rem) !important;
+  line-height: 1.25;
 }
 body.page-place_detail .detail-main > .detail-card:not(#reviews) > h2.detail-card__title:not(#kd-a):not(#kd-b) { justify-content: flex-start !important; gap: 10px !important; }
 body.page-place_detail .detail-main .detail-card__aside {
   flex: none !important; padding: 4px 10px !important; border-radius: 999px !important; background: #fff !important; box-shadow: inset 0 0 0 1px var(--tk-line) !important;
-  color: var(--tk-ink) !important; font-size: .78rem !important; font-weight: 750 !important;
+  color: var(--tk-ink) !important; font-size: .875rem !important; font-weight: 750 !important;
+  max-width: 100%;
+  white-space: normal;
 }
 /* inner tiles on paper: white, quiet */
 body.page-place_detail .detail-main :is(.detail-week__day, .detail-facts__item, .detail-plans__item, .detail-plan, .detail-pricing__row):not(#kd-a) {
@@ -64,8 +64,14 @@ body.page-place_detail .detail-main :is(.detail-week__day, .detail-facts__item, 
   padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--tk-line);
 }
 .detail-week-uniform .material-symbols-rounded { color: var(--brand-turf, #1f8a4c); }
-.detail-week-uniform__days { color: #4b5a51; font-weight: 650; }
-.detail-week-uniform__time { color: var(--tk-ink); font: 800 1.15rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.detail-week-uniform__days { color: #374d40; font-size: 1rem; font-weight: 650; }
+.detail-week-uniform__time { color: var(--tk-ink); font: 800 1.25rem/1.25 var(--font-display); font-variant-numeric: tabular-nums; }
+.detail-pricing-price {
+  color: var(--tk-ink);
+  font: 800 1.625rem/1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
 
 /* summary card on the right: a ticket, the call buttons on its stub */
 body.page-place_detail .detail-side .detail-decision:not(#kd-a):not(#kd-b):not(#kd-t) {
@@ -84,7 +90,7 @@ body.page-place_detail .detail-side > .detail-card:not(#kd-a):not(#kd-b) {
 .detail-contacts__more { margin-top: 8px; }
 .detail-contacts__more summary {
   display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px;
-  list-style: none; cursor: pointer; color: var(--tk-ink, #0d4a2a); font-size: .9rem; font-weight: 700;
+  list-style: none; cursor: pointer; color: var(--tk-ink, #0d4a2a); font-size: .9375rem; font-weight: 700;
 }
 .detail-contacts__more summary::-webkit-details-marker { display: none; }
 .detail-contacts__more summary .material-symbols-rounded { font-size: 1.1rem; }
@@ -95,7 +101,7 @@ body.page-place_detail .detail-side > .detail-card:not(#kd-a):not(#kd-b) {
 /* where the facts come from: one quiet line at the end of the page */
 .detail-provenance {
   display: flex; align-items: flex-start; gap: 10px; margin: 8px 4px 18px;
-  color: var(--muted, #5b6b62); font-size: .84rem; line-height: 1.5;
+  color: #41564a; font-size: .9375rem; line-height: 1.5;
 }
 .detail-provenance > .material-symbols-rounded { flex: none; font-size: 1.1rem; margin-top: 1px; }
 .detail-provenance p { margin: 0; }
@@ -105,9 +111,8 @@ body.page-place_detail .detail-side > .detail-card:not(#kd-a):not(#kd-b) {
 .detail-sponsor-slot--main { margin: 0 0 24px; max-width: 420px; }
 
 @media (max-width: 767px) {
-  body.page-place_detail { --tk-cut: 64px; }
-  body.page-place_detail .detail-main > .detail-card:not(#reviews):not(#kd-a):not(#kd-b):not(#kd-t) { padding: 16px 16px 20px !important; border-radius: 20px !important; }
-  body.page-place_detail .detail-main > .detail-card:not(#reviews, #nearby) > :is(.detail-card__head, h2.detail-card__title):not(#kd-a):not(#kd-b) { height: calc(var(--tk-cut) - 16px - 8px) !important; }
+  body.page-place_detail { --tk-card-padding: 16px; }
+  body.page-place_detail .detail-main > .detail-card:not(#reviews):not(#kd-a):not(#kd-b):not(#kd-t) { padding-block: 16px 20px !important; border-radius: 20px !important; }
   body.page-place_detail .detail-side .detail-decision__cta:not(#kd-a):not(#kd-b) { margin-inline: -16px !important; padding-inline: 16px !important; }
 }
 
@@ -117,7 +122,6 @@ body.page-place_detail .detail-main > #reviews.detail-card:not(#kd-a):not(#kd-b)
   margin: 8px 0 16px !important; padding: 8px 0 0 !important; border: 0 !important; border-radius: 0 !important;
   background: none !important; box-shadow: none !important; -webkit-mask: none !important; mask: none !important;
 }
-body.page-place_detail #reviews > .detail-card__head .detail-card__title { font-size: clamp(1.35rem, 2.2vw, 1.75rem) !important; color: var(--tk-ink) !important; }
 body.page-place_detail #reviews .detail-rating-summary:not(#kd-a) {
   border: 0 !important; border-radius: 22px !important; background: var(--tk-ink) !important; color: #f6fbf7 !important;
 }

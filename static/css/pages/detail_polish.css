@@ -13,6 +13,12 @@
 .detail-page .public-place-offers > article > h3 { margin: 0 0 8px; font-size: 19px; line-height: 1.35; }
 .detail-page .public-place-offers > article > h3 a { color: var(--brand-turf); text-underline-offset: 4px; }
 .detail-page .public-place-offers > article > p { color: var(--detail-ink-soft); line-height: 1.65; }
+.detail-page .public-place-offers :is(.public-offering p, .public-price-list li, .public-muted) {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--detail-ink);
+}
+.detail-page .public-place-offers .public-facts dt { font-size: .9375rem; color: var(--detail-ink-soft); }
 .detail-page .public-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 20px; }
 .detail-page .public-facts > div { min-width: 0; }
 .detail-page .public-price-list { margin-top: 12px; }
@@ -127,14 +133,6 @@
   }
   .detail-page .detail-sponsor-slot {
     order: 6;
-  }
-}
-
-/* The schedule shares the page with a sidebar on desktop. Wrap days
-   according to the space in the card; phones have their own swipeable row. */
-@media (min-width: 761px) {
-  .detail-page .detail-week {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
   }
 }
 
@@ -276,7 +274,7 @@
 /* Label typography */
 .detail-page .detail-decision__cta-row .detail-cta__label,
 .detail-page .detail-decision__cta-row .km-phone-label {
-  font-size: 13.5px !important;
+  font-size: .9375rem !important;
   font-weight: 700 !important;
   line-height: 1.25 !important;
   white-space: normal !important;
@@ -298,6 +296,7 @@
   min-width: 0;
   padding: 6px 10px;
   white-space: normal;
+  font-size: .9375rem;
 }
 
 /* Hover elevation & Active tactile bounce */
@@ -458,7 +457,7 @@
 }
 
 /* Photo attribution stays accessible without crowding visiting information. */
-.detail-page .detail-photo-credits { margin-top: 12px; color: var(--detail-ink-soft); font-size: 12px; }
+.detail-page .detail-photo-credits { margin-top: 12px; color: var(--detail-ink-soft); font-size: .9375rem; }
 .detail-page .detail-photo-credits summary { width: fit-content; min-height: 32px; padding-block: 6px; cursor: pointer; }
 .detail-page .detail-photo-credits summary:focus-visible { outline: 2px solid var(--brand-turf); outline-offset: 3px; }
 .detail-page .detail-photo-credits .detail-note { margin-top: 4px; font-size: inherit; overflow-wrap: anywhere; }
@@ -639,28 +638,16 @@
 }
 
 .detail-schedule-special__title {
-  font-size: 16px;
+  font-size: 1.125rem;
   font-weight: 800;
   color: #1E2B23;
 }
 
 .detail-schedule-special__desc {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 1rem;
   color: #47584d;
   line-height: 1.4;
-}
-
-@media (max-width: 580px) {
-  .detail-schedule-247 {
-    padding: 16px;
-  }
-  .detail-schedule-247__week {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .detail-schedule-247__day:last-child {
-    grid-column: span 2;
-  }
 }
 
 /* ==========================================================================

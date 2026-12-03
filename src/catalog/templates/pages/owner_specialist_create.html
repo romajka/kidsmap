@@ -292,8 +292,9 @@
               <div class="km-owner-spec-dropdown-trigger" id="id_specializations" {% if form.specializations.errors %}aria-invalid="true" aria-describedby="specialization-errors"{% endif %} data-owner-spec-dropdown-trigger tabindex="0" role="combobox" aria-expanded="false" aria-label="{% trans 'Выбор направлений' %}">
                 <div class="trigger-icon"><span class="material-symbols-rounded" aria-hidden="true">school</span></div>
                 <div class="trigger-content">
-                  <span class="trigger-placeholder" data-owner-spec-placeholder>
-                    {% translate "Выберите категорию: репетитор, логопед, психолог..." context "owner specialist form" %}
+                  {% translate "Выберите категорию: репетитор, логопед, психолог..." context "owner specialist form" as specialization_placeholder %}
+                  <span class="trigger-placeholder" data-owner-spec-placeholder data-empty-label="{{ specialization_placeholder }}">
+                    {{ specialization_placeholder }}
                   </span>
                 </div>
                 <div class="trigger-badge-box">
@@ -389,7 +390,7 @@
             </div>
 
             <!-- Selected chips bar -->
-            <div class="owner-specialist-selected-bar" data-owner-selected-specs data-remove-label="{% trans 'Убрать направление' %}" hidden>
+            <div class="owner-specialist-selected-bar" data-owner-selected-specs data-remove-label="{% trans 'Убрать направление' %}" data-own-label="{% translate "Своё" context "owner specialist form" %}" hidden>
               <div class="selected-bar-header">
                 <span class="selected-bar-title">{% translate "Категории и предметы" context "owner specialist form" %} (<span aria-live="polite" data-selected-count>0</span>):</span>
               </div>

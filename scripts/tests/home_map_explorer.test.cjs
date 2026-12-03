@@ -169,6 +169,7 @@ test('the motion controls wait for the overlay stylesheet and stay hidden when i
   try {
    t.d.querySelector('[data-home-explorer-map]').className = 'home-map-container';
    t.d.querySelector('[data-home-explorer-list]').className = 'home-explorer-workspace';
+   t.w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
    t.w.eval(motion);
    const expand = () => t.d.querySelector('.kmfx-expand');
    assert.equal(expand(), null);

@@ -234,32 +234,29 @@ html.kmfx-lock body {
   overflow: hidden !important;
   overscroll-behavior: none;
 }
-body.page-home .home-map-explorer.kmfx.kmfx-expanded {
-  position: relative;
-  z-index: 2000 !important;
-  transform: none !important;
-  filter: none !important;
-  contain: none !important;
-  content-visibility: visible !important;
-  will-change: auto !important;
-}
-/* main is its own stacking context (z-index 0) under the sticky header (1000). */
-html.kmfx-lock main {
-  z-index: 1001 !important;
+.kmfx-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--form-surface, #fff);
 }
 body.page-home .home-map-explorer.kmfx .kmfx-bar {
   display: none;
 }
 body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-explorer-workspace {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
   display: grid !important;
   grid-template-columns: 360px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   gap: 14px;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   margin: 0;
   padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   box-sizing: border-box;
@@ -293,31 +290,7 @@ body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-map {
 body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-map-container {
   border-radius: 20px;
 }
-/* Morph out of / back into the map's place in the page */
-body.page-home .home-map-explorer.kmfx .home-explorer-workspace.kmfx-opening {
-  animation: kmfx-open 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-body.page-home .home-map-explorer.kmfx .home-explorer-workspace.kmfx-closing {
-  animation: kmfx-close 0.46s cubic-bezier(0.55, 0, 0.1, 1) both;
-}
-@keyframes kmfx-open {
-  from { clip-path: inset(var(--kmfx-t, 20%) var(--kmfx-r, 10%) var(--kmfx-b, 20%) var(--kmfx-l, 10%) round 18px); }
-  to { clip-path: inset(0 0 0 0 round 0); }
-}
-@keyframes kmfx-close {
-  from { clip-path: inset(0 0 0 0 round 0); opacity: 1; }
-  to { clip-path: inset(var(--kmfx-t, 20%) var(--kmfx-r, 10%) var(--kmfx-b, 20%) var(--kmfx-l, 10%) round 18px); opacity: 0.4; }
-}
-body.page-home .home-map-explorer.kmfx .home-explorer-workspace.kmfx-opening .kmfx-bar {
-  animation: kmfx-bar-in 0.55s var(--kmfx-out) 0.22s both;
-}
-body.page-home .home-map-explorer.kmfx .home-explorer-workspace.kmfx-opening .home-explorer-list-panel {
-  animation: kmfx-slide-right 0.6s var(--kmfx-out) 0.28s both;
-}
-@keyframes kmfx-bar-in {
-  from { opacity: 0; transform: translateY(-14px); }
-  to { opacity: 1; transform: none; }
-}
+
 /* Top bar */
 body.page-home .home-map-explorer.kmfx .kmfx-bar-title {
   display: flex;
@@ -367,7 +340,7 @@ body.page-home .home-map-explorer.kmfx .kmfx-close {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 42px;
+  min-height: 44px;
   padding: 0 16px 0 13px;
   border: 0;
   border-radius: 999px;
@@ -393,11 +366,15 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:hover svg {
 body.page-home .home-map-explorer.kmfx .kmfx-close:active {
   transform: scale(0.95);
 }
+
+/* ── Tablet ────────────────────────────────────────────────────────────── */
 @media (min-width: 768px) and (max-width: 1024px) {
   body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-explorer-workspace {
     grid-template-columns: 300px minmax(0, 1fr);
   }
 }
+
+/* ── Phones ────────────────────────────────────────────────────────────── */
 @media (max-width: 820px) {
   /* Sliding indicator behind the Map / List tabs */
   body.page-home .home-map-explorer.kmfx .home-explorer-tabs {
@@ -434,6 +411,8 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:active {
     transform: scale(1.12);
   }
 }
+
+/* 768–820px shows both panels side by side, so the Map/List tabs did nothing there. */
 @media (min-width: 768px) and (max-width: 820px) {
   body.page-home .home-map-explorer.kmfx .home-explorer-tabs {
     display: none !important;
@@ -443,6 +422,11 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:active {
 @media (max-width: 767px) {
   body.page-home .home-map-explorer.kmfx .home-explorer-list {
     max-height: clamp(380px, 64svh, 560px);
+  }
+  body.page-home .home-map-explorer .home-map-head h2::after {
+    width: 48px;
+    height: 3px;
+    margin-top: 6px;
   }
   body.page-home .home-map-explorer.kmfx .kmfx-expand {
     top: 10px;
@@ -459,35 +443,8 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:active {
     transform: none;
   }
 
-  /* Full screen on a phone: map edge to edge, list one tap away */
-  body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-explorer-workspace {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-  }
-  body.page-home .home-map-explorer.kmfx.kmfx-expanded .kmfx-bar {
-    flex-wrap: wrap;
-    gap: 8px 10px;
-  }
-  body.page-home .home-map-explorer.kmfx.kmfx-expanded .kmfx-bar-title {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
-    padding-left: 2px;
-  }
-  body.page-home .home-map-explorer.kmfx .kmfx-bar-dot {
-    display: none;
-  }
-  body.page-home .home-map-explorer.kmfx .kmfx-bar-title strong {
-    font-size: 17px;
-    max-width: 100%;
-  }
-  body.page-home .home-map-explorer.kmfx .kmfx-bar-count {
-    font-size: 12px;
-  }
   body.page-home .home-map-explorer.kmfx.kmfx-expanded .kmfx-bar-switch {
-    order: 3;
-    flex: 1 0 100%;
+    flex: 1 1 auto;
     display: flex;
     gap: 4px;
     padding: 4px;
@@ -496,7 +453,7 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:active {
   }
   body.page-home .home-map-explorer.kmfx .kmfx-bar-switch button {
     flex: 1;
-    height: 38px;
+    min-height: 44px;
     border: 0;
     border-radius: 9px;
     background: transparent;
@@ -513,28 +470,41 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:active {
     box-shadow: 0 4px 12px rgba(19, 111, 56, 0.35);
   }
   body.page-home .home-map-explorer.kmfx .kmfx-close {
-    height: 40px;
     padding: 0 14px 0 11px;
   }
-  body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-map-container {
-    border-radius: 16px;
-  }
 }
+
+/* ── Reduced motion: keep the layout, drop the movement ────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  body.page-home .home-map-explorer.kmfx .kmfx-reveal {
+  body.page-home .home-map-explorer.kmfx .kmfx-reveal,
+  body.page-home .home-map-explorer .home-map-head h2::after {
     opacity: 1 !important;
     transform: none !important;
   }
 
 }
+
+/* ── Phones: the map comes first ───────────────────────────────────────── */
 @media (max-width: 767px) {
+  /* Edge to edge inside the card and taller */
+  body.page-home .home-map-explorer .home-explorer-map-panel {
+    margin: 0 -12px;
+  }
+  body.page-home .home-map-explorer .home-map-container,
+  body.page-home .home-map-explorer .home-map {
+    border-radius: 0;
+  }
+  body.page-home .home-map-explorer .home-map {
+    height: clamp(420px, 72svh, 640px);
+    min-height: 420px;
+  }
   body.page-home .home-map-explorer.kmfx .home-map-container {
     box-shadow: none;
   }
   /* Full-screen entry is a labelled pill, easy to hit with a thumb */
   body.page-home .home-map-explorer.kmfx .kmfx-expand {
     width: auto;
-    height: 40px;
+    height: 44px;
     padding: 0 14px 0 12px;
     background: var(--kmfx-green);
     color: #fff;
@@ -544,51 +514,34 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:active {
     display: inline;
   }
 
-  /* Full screen on a phone: the map takes the whole screen,
-     the controls float over it */
   body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-explorer-workspace {
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding: 0;
-    background: #fff;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   body.page-home .home-map-explorer.kmfx.kmfx-expanded .kmfx-bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 20;
-    flex-wrap: nowrap;
-    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 14px max(10px, env(safe-area-inset-left));
-    background: linear-gradient(rgba(255, 255, 255, 0.92) 55%, rgba(255, 255, 255, 0));
-    pointer-events: none;
-  }
-  body.page-home .home-map-explorer.kmfx.kmfx-expanded .kmfx-bar > * {
-    pointer-events: auto;
+    gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) 10px 8px;
   }
   body.page-home .home-map-explorer.kmfx.kmfx-expanded .kmfx-bar-title {
     display: none;
   }
-  body.page-home .home-map-explorer.kmfx.kmfx-expanded .kmfx-bar-switch {
-    order: 0;
-    flex: 1 1 auto;
-    box-shadow: 0 6px 18px -8px rgba(19, 60, 40, 0.45);
-  }
   body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-explorer-map-panel,
   body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-explorer-list-panel {
-    grid-row: 1;
+    grid-row: 2;
     grid-column: 1;
     margin: 0;
   }
   body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-explorer-list-panel {
-    padding: calc(max(10px, env(safe-area-inset-top)) + 60px) 10px max(10px, env(safe-area-inset-bottom));
-    background: #f6faf3;
+    padding: 0 10px 10px;
   }
   body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-map-container,
   body.page-home .home-map-explorer.kmfx.kmfx-expanded .home-map {
     border-radius: 0;
   }
 }
+
+/* Touch screens: keep the map's own frames cheap */
 @media (hover: none) and (pointer: coarse) {
   body.page-home .home-map-explorer.kmfx .kmfx-expand {
     -webkit-backdrop-filter: none;
@@ -598,7 +551,6 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:active {
     display: none;
   }
 }
-
 /* Map markers, event lists and popups, loaded with the map provider. */
 
 /* Place cards in the map popup and event drawer. */

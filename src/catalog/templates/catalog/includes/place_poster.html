@@ -88,9 +88,11 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
       {% endif %}
       {% if pricing_summary.schedule_has_details %}
         <div class="place-ticket__fact place-ticket__fact--today">
-          <dt>{% if pricing_summary.open_status %}{% trans "Сегодня" %}{% else %}{% trans "Расписание" %}{% endif %}</dt>
+          <dt>{% if pricing_summary.open_status and place.schedule_mode != 'always_open' %}{% trans "Сегодня" %}{% else %}{% trans "Расписание" %}{% endif %}</dt>
           <dd>
-            {% if pricing_summary.open_status %}
+            {% if place.schedule_mode == 'always_open' %}
+              <strong>{{ pricing_summary.open_status.time }}</strong>
+            {% elif pricing_summary.open_status %}
               <span class="place-ticket__open{% if not pricing_summary.open_status.is_open %} is-closed{% endif %}"><span class="place-ticket__dot" aria-hidden="true"></span>{{ pricing_summary.open_status.label }}</span>
               {% if pricing_summary.open_status.time %}
                 <strong>{{ pricing_summary.open_status.time }}</strong>
@@ -98,11 +100,8 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
                 <small class="place-ticket__next">{% trans "Откроется" %}</small>
                 <strong>{{ pricing_summary.schedule_week|next_open_day }}</strong>
               {% endif %}
-              {% with summary=pricing_summary.schedule_rows|first_open_row %}
-                <a class="place-ticket__more" href="#schedule">{% if summary and place.schedule_mode != 'always_open' %}{{ summary }}{% else %}{{ pricing_summary.strings.schedule_details }}{% endif %}</a>
-              {% endwith %}
             {% elif place.schedule_mode == 'by_appointment' %}
-              <a class="place-ticket__more" href="#schedule">{% trans "По записи" %}</a>
+              <strong>{% trans "По записи" %}</strong>
             {% elif place.schedule_mode == 'variable' %}
               {% if variable_schedule %}
                 <span class="place-ticket__hours">
@@ -113,15 +112,14 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
               {% else %}
                 <strong>{{ pricing_summary.strings.schedule_unconfirmed }}</strong>
               {% endif %}
-              <a class="place-ticket__more" href="#schedule">{{ pricing_summary.strings.schedule_details }}</a>
             {% elif place.schedule_mode == 'events' %}
-              <a class="place-ticket__more" href="#schedule">{{ pricing_summary.schedule_type_label }}</a>
+              <strong>{{ pricing_summary.schedule_type_label }}</strong>
             {% else %}
               {% with summary=pricing_summary.schedule_rows|first_open_row %}
                 {% if pricing_summary.schedule_week and summary %}<strong>{{ summary }}</strong>{% endif %}
-                <a class="place-ticket__more" href="#schedule">{{ pricing_summary.strings.schedule_details }}</a>
               {% endwith %}
             {% endif %}
+            <a class="place-ticket__more" href="#schedule">{{ pricing_summary.strings.schedule_details }}</a>
           </dd>
         </div>
       {% endif %}

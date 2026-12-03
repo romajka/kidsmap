@@ -61,7 +61,7 @@
     <a href="#guide-faq"><span aria-hidden="true">{% if guide_has_directory or guide.planning %}04{% else %}03{% endif %}</span><span class="pg-control-full">{{ guide.toc_faq }}</span><span class="pg-control-short">{{ guide.mobile_faq_label }}</span></a>
   </nav>
 
-  <section id="guide-places" class="pg-section pg-places" aria-labelledby="guide-places-title">
+  <section id="guide-places" class="pg-section pg-places" aria-labelledby="guide-places-title" data-filter-all-label="{% translate "Все места" context "Place catalog" %}">
     <div class="pg-section-heading"><div><h2 id="guide-places-title">{{ guide.places_title }}</h2></div><p>{{ guide.places_intro }}</p></div>
     {% if guide_quick_choices %}
     <nav class="pg-quick" aria-label="{{ guide.quick_label }}">

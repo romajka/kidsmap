@@ -7,7 +7,7 @@
               </div>
 
               {% if pricing_summary.show_pricing and not pricing_summary.plans and pricing_summary.public_price_label %}
-                <p class="detail-note"><strong>{{ pricing_summary.public_price_label|money }}</strong></p>
+                <p class="detail-pricing-price">{{ pricing_summary.public_price_label|money }}</p>
               {% endif %}
 
               {% if pricing_summary.show_pricing and not pricing_summary.plans and pricing_summary.format_label %}

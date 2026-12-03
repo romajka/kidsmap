@@ -1,10 +1,11 @@
 """Search copy and structured facts derived from the published event occurrence."""
 
-from django.utils.translation import npgettext, override, pgettext, pgettext_lazy
+from django.utils.translation import override, pgettext, pgettext_lazy
 
 from catalog.services import event_languages
 from catalog.services.event_afisha import is_long_event
 from catalog.services.event_collections import format_day
+from catalog.services.event_presentation import russian_event_age_label
 from catalog.services.event_queries import BAKU
 from catalog.services.locations import (
     AZERBAIJAN_REGIONS_MAP, BAKU_DISTRICTS_MAP, _normalize_location_segment, normalize_to_key,
@@ -81,16 +82,7 @@ def _age_line(event, language):
     if not age:
         return ""
     if language == "ru":
-        low, high = event.age_from, event.age_to
-        if low is not None and high is not None:
-            bounds = str(low) if low == high else f"{low}–{high}"
-            age = npgettext("Public event age", "{age} год", "{age} лет", high).format(age=bounds)
-        elif low == 0:
-            age = pgettext("Public event age", "с рождения")
-        elif low is None:
-            age = npgettext("Public event age", "до {age} года", "до {age} лет", high).format(age=high)
-        else:
-            age = npgettext("Public event age", "от {age} года", "от {age} лет", low).format(age=low)
+        age = russian_event_age_label(event.age_from, event.age_to).lower()
     return pgettext("Public event age", "Возраст — {age}").format(age=age)
 
 

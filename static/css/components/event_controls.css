@@ -26,6 +26,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+.km-timer--text .km-timer__label { letter-spacing: normal; text-transform: none; white-space: normal; }
 .km-timer__pulse {
   position: relative;
   width: 8px;

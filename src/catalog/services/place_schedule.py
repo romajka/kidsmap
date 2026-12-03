@@ -659,12 +659,18 @@ def build_place_detail_schedule(place, language=None) -> dict[str, object]:
     note = _public_schedule_note(place, lang)
     rows = _public_schedule_rows(place, lang, mode, days, note, 3)
     has_details = bool(rows or note)
+    week_days = days
+    if mode == "always_open":
+        week_days = [
+            {"weekday": weekday, "is_closed": False, "is_24_hours": True}
+            for weekday in WEEKDAY_ORDER
+        ]
     if len(rows) == 1 and rows[0]["time"] == note:
         note = ""
 
     return {
         "rows": rows,
-        "week": _public_schedule_week(days, lang),
+        "week": _public_schedule_week(week_days, lang),
         "open_status": _open_status(mode, days, lang),
         "note": note,
         "has_details": has_details,
@@ -689,7 +695,8 @@ def _day_display_lines(day: dict[str, object], language=None) -> list[str]:
     if day["is_closed"]:
         return [_localized_closed_label(lang)]
     if day["is_24_hours"]:
-        return [_localized_around_clock_label(lang)]
+        with override(lang):
+            return [_("24 часа")]
     return [f"{item['start']}–{item['end']}" for item in day.get("intervals") or []]
 
 
@@ -729,7 +736,8 @@ def build_open_status(place, language=None) -> dict[str, object]:
 def _open_status(mode, days, lang) -> dict[str, object]:
     if mode == "always_open":
         label = _schedule_label(TODAY_STATUS_LABELS["open"], lang)
-        return {"is_open": True, "label": label, "time": _localized_around_clock_label(lang)}
+        with override(lang):
+            return {"is_open": True, "label": label, "time": _("24 часа")}
     if not days:
         return {}
 

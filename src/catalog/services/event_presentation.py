@@ -8,7 +8,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.utils import timezone
 
-from catalog.services.locations import normalize_to_key
+from catalog.services.locations import localize_address_text, normalize_to_key
 from catalog.services.phone_numbers import normalize_phone, normalize_whatsapp
 from catalog.services.ui_translation import pgettext
 
@@ -96,6 +96,40 @@ def registration(event):
     return {'url': url, 'label': label, 'kind': method, 'availability': availability}
 
 
+def localize_event_address(value, language):
+    address = localize_address_text(value, language)
+    if language != 'ru' or not address:
+        return address
+
+    parts = []
+    for segment in address.split(', '):
+        if segment.casefold() == 'баку город':
+            segment = 'Баку'
+        avenue = re.fullmatch(r'Neftçilər prospekti(?: (\d.*))?', segment, re.IGNORECASE)
+        if avenue:
+            parts.append('проспект Нефтяников')
+            if avenue[1]:
+                parts.append(avenue[1])
+        else:
+            parts.append(segment)
+    return ', '.join(parts)
+
+
+def russian_event_age_label(low, high):
+    from catalog.services.event_afisha import ru_plural
+
+    if low is not None and high is not None:
+        bounds = str(low) if low == high else f'{low}–{high}'
+        return f"{bounds} {ru_plural(high, 'год', 'года', 'лет')}"
+    if low == 0:
+        return 'С рождения'
+    if low is not None:
+        return f"От {low} {ru_plural(low, 'года', 'лет', 'лет')}"
+    if high is not None:
+        return f"До {high} {ru_plural(high, 'года', 'лет', 'лет')}"
+    return ''
+
+
 def public_detail_venue(event, language):
     """Resolve one venue for the detail header, visit panel and Event schema.
 
@@ -122,7 +156,7 @@ def public_detail_venue(event, language):
     if saved_name and saved_name not in names:
         return venue, None
     saved_address = normalize(venue.get("address"))
-    current_address = normalize(place.address_i18n(language))
+    current_address = normalize(localize_event_address(place.address_i18n(language), language))
     if saved_address and current_address and saved_address != current_address:
         return venue, None
     saved_district = normalize_to_key(venue.get("district"))

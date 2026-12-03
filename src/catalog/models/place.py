@@ -1008,15 +1008,15 @@ class Event(models.Model):
 
     def public_venue(self, lang=None):
         """Localized approved venue copy; never mutate history or read today's Place."""
-        from catalog.services.locations import localize_address_text
+        from catalog.services.event_presentation import localize_event_address
         venue = dict(self.venue_snapshot) if isinstance(self.venue_snapshot, dict) else {}
-        venue['address'] = localize_address_text(venue.get('address', ''), self._normalize_lang(lang))
+        venue['address'] = localize_event_address(venue.get('address', ''), self._normalize_lang(lang))
         return venue
 
     def address_i18n(self, lang=None):
-        from catalog.services.locations import localize_address_text
+        from catalog.services.event_presentation import localize_event_address
 
-        return localize_address_text(self.address, self._normalize_lang(lang))
+        return localize_event_address(self.address, self._normalize_lang(lang))
 
     @property
     def has_coordinates(self):
@@ -1037,6 +1037,13 @@ class Event(models.Model):
             from catalog.services.ui_translation import pgettext
             return pgettext("Event age", "до {age}").format(age=self.age_to)
         return ""
+
+    @property
+    def age_public_label(self) -> str:
+        if self._normalize_lang(None) == 'ru':
+            from catalog.services.event_presentation import russian_event_age_label
+            return russian_event_age_label(self.age_from, self.age_to)
+        return self.age_display
 
     @property
     def price_display(self) -> str:

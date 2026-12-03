@@ -139,7 +139,7 @@
       <div class="home-redesign-eyebrow"><span aria-hidden="true"></span>{% translate "Карта детских мест Азербайджана" context "Home page" %}</div>
       <h1><span class="home-hero-desktop-copy">{{ hero_title }}</span><span class="home-hero-mobile-copy">{% if home_specialists %}{% translate "Кружки, секции и специалисты для детей" context "Home page" %}{% else %}{% translate "Кружки и секции для детей" context "Home page" %}{% endif %}</span></h1>
       {% if hero_topics %}{% include "pages/includes/home_hero_rotator.html" %}{% endif %}
-      <p{% if hero_topics %} class="home-hero-sub--rot"{% endif %}><span class="home-hero-desktop-copy">{{ hero_subtitle }}</span><span class="home-hero-mobile-copy">{% translate "Цены, возраст и отзывы родителей на одной карте." context "Home page" %}</span></p>
+      <p{% if hero_topics %} class="home-hero-sub--rot"{% endif %}><span class="home-hero-desktop-copy">{{ hero_subtitle }}</span> <span class="home-hero-mobile-copy">{% translate "Цены, возраст и отзывы родителей на одной карте." context "Home page" %}</span></p>
       <a class="home-hero-map-link" href="{% if map_places %}#home-map-section{% else %}{% url 'place_list' %}{% endif %}">
         {% if map_places %}
           <span class="material-symbols-rounded" aria-hidden="true">map</span>

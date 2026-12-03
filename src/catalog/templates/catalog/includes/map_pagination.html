@@ -1,10 +1,10 @@
 {% load catalog_i18n i18n %}
-<div class="home-map-pagination" data-map-pagination="{{ map_kind }}" data-map-endpoint="{% url 'public_map' %}"{% if map_kind == "catalog" %} data-language="{{ request.LANGUAGE_CODE }}" data-count="{{ catalog_map_places_count }}"{% endif %}
-  data-shown-label="{% if map_kind == 'catalog' %}{% language request.LANGUAGE_CODE|supported_language:"ru" %}{% translate "На карте: {shown} из {total}" context "Map pagination labels" %}{% endlanguage %}{% else %}{% language request.LANGUAGE_CODE|supported_language:"ru" %}{% translate "Показано: {shown} / {total}" context "Map pagination labels" %}{% endlanguage %}{% endif %}"
+<div class="home-map-pagination" data-map-pagination="{{ map_kind }}" data-map-endpoint="{% url 'public_map' %}"{% if map_kind == "home" and not map_page.has_more %} hidden{% endif %}{% if map_kind == "catalog" %} data-language="{{ request.LANGUAGE_CODE }}" data-count="{{ catalog_map_places_count }}"{% endif %}
+  {% if map_kind == 'catalog' %}data-shown-label="{% language request.LANGUAGE_CODE|supported_language:"ru" %}{% translate "На карте: {shown} из {total}" context "Map pagination labels" %}{% endlanguage %}"{% endif %}
   data-more-label="{% if map_kind == 'catalog' %}{% language request.LANGUAGE_CODE|supported_language:"ru" %}{% translate "Загрузить ещё на карту" context "Map pagination labels" %}{% endlanguage %}{% else %}{% language request.LANGUAGE_CODE|supported_language:"ru" %}{% translate "Загрузить места" context "Map pagination labels" %}{% endlanguage %}{% endif %}"
   data-loading-label="{% translate "Загрузка…" context "Catalog map pagination" %}"
   data-retry-label="{% translate "Повторить" context "Catalog map pagination" %}"
   data-error-label="{% translate "Не удалось загрузить места. Повторите попытку." context "Catalog map pagination" %}">
-  <p class="home-map-note" data-map-status role="status" aria-live="polite"></p>
+  <p class="home-map-note" data-map-status role="status" aria-live="polite"{% if map_kind == "home" %} hidden{% endif %}></p>
   <button class="btn btn-outline" type="button" data-map-more{% if not map_page.has_more %} hidden{% endif %}>{% translate "Загрузить места" context "Catalog map pagination" %}</button>
 </div>

@@ -39,7 +39,8 @@
     </label>
   </div>
   <p class="km-suggest__hint">{% translate "* — обязательно. Оставьте телефон или e-mail, чтобы мы могли ответить." context "Event suggestion" %}</p>
-  <p class="km-suggest__error" data-suggest-error role="alert"{% if not suggest_form.errors and not suggest_message or suggest_ok %} hidden{% endif %}>{% if suggest_form.non_field_errors %}{{ suggest_form.non_field_errors.0 }}{% elif suggest_form.errors %}{% translate "Проверьте поля формы." context "Event suggestion" %}{% elif not suggest_ok %}{{ suggest_message }}{% endif %}</p>
+  {% translate "Проверьте поля формы." context "Event suggestion" as suggest_check_fields %}
+  <p class="km-suggest__error" data-suggest-error data-check-fields="{{ suggest_check_fields }}" role="alert"{% if not suggest_form.errors and not suggest_message or suggest_ok %} hidden{% endif %}>{% if suggest_form.non_field_errors %}{{ suggest_form.non_field_errors.0 }}{% elif suggest_form.errors %}{{ suggest_check_fields }}{% elif not suggest_ok %}{{ suggest_message }}{% endif %}</p>
   <div class="km-suggest__actions">
     <button type="submit" class="km-ev-btn km-ev-btn--primary km-ev-btn--lg km-suggest__submit" data-suggest-submit>
       <span class="material-symbols-rounded" aria-hidden="true">send</span>

@@ -2,70 +2,19 @@
               <div class="detail-card__head">
                 <h2 id="place-schedule-title" class="detail-card__title">{% trans "Расписание" %}</h2>
                 <div class="detail-schedule__badges">
-                  {% if pricing_summary.open_status and pricing_summary.open_status.label %}
+                  {% if pricing_summary.open_status.label and place.schedule_mode != 'always_open' %}
                     <span class="detail-schedule__status{% if pricing_summary.open_status.is_open %} detail-schedule__status--open{% else %} detail-schedule__status--closed{% endif %}">
                       <span class="detail-schedule__status-dot" aria-hidden="true"></span>
                       {{ pricing_summary.open_status.label }}
                     </span>
                   {% endif %}
-                  {% if pricing_summary.schedule_type_label and place.schedule_mode != 'always_open' and place.schedule_mode != 'by_appointment' and place.schedule_mode != 'variable' %}
+                  {% if place.schedule_mode == 'events' %}
                     <span class="detail-card__aside">{{ pricing_summary.schedule_type_label }}</span>
                   {% endif %}
                 </div>
               </div>
 
-              {% if place.schedule_mode == 'always_open' %}
-                <div class="detail-schedule-247">
-                  <div class="detail-schedule-247__main">
-                    <div class="detail-schedule-247__icon-wrap" aria-hidden="true">
-                      <svg class="detail-schedule-247__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                      </svg>
-                    </div>
-                    <div class="detail-schedule-247__info">
-                      <strong class="detail-schedule-247__title">
-                        {% language language|default:"ru" %}{% translate "Открыто круглосуточно · 24/7" context "Place schedule" %}{% endlanguage %}
-                      </strong>
-                      <p class="detail-schedule-247__desc">
-                        {% language language|default:"ru" %}{% translate "Каждый день, без выходных · Понедельник — Воскресенье" context "Place schedule" %}{% endlanguage %}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="detail-schedule-247__week" aria-label="{% trans 'Дни недели' %}">
-                    {% now "w" as current_weekday_num %}
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '1' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Пн" context "Place schedule" %}{% endlanguage %}</span>
-                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '2' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Вт" context "Place schedule" %}{% endlanguage %}</span>
-                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '3' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Ср" context "Place schedule" %}{% endlanguage %}</span>
-                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '4' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Чт" context "Place schedule" %}{% endlanguage %}</span>
-                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '5' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Пт" context "Place schedule" %}{% endlanguage %}</span>
-                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '6' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Сб" context "Place schedule" %}{% endlanguage %}</span>
-                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
-                    </div>
-                    <div class="detail-schedule-247__day{% if current_weekday_num == '0' %} detail-schedule-247__day--today{% endif %}">
-                      <span class="detail-schedule-247__day-name">{% language language|default:"ru" %}{% translate "Вс" context "Place schedule" %}{% endlanguage %}</span>
-                      <span class="detail-schedule-247__day-time">{% language language|default:"ru" %}{% translate "24ч" context "Place schedule" %}{% endlanguage %}</span>
-                    </div>
-                  </div>
-                </div>
-              {% elif place.schedule_mode == 'by_appointment' %}
+              {% if place.schedule_mode == 'by_appointment' %}
                 <div class="detail-schedule-special detail-schedule-special--appointment">
                   <div class="detail-schedule-special__icon-wrap" aria-hidden="true">
                     <svg class="detail-schedule-special__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -88,12 +37,13 @@
                 {% trans "Ежедневно" as daily_label %}
                 {% include "catalog/includes/place_week_schedule_card.html" with hours=pricing_summary.schedule_week|uniform_week caption=daily_label days=pricing_summary.schedule_week only %}
               {% elif pricing_summary.schedule_week %}
-                <ul class="detail-week" tabindex="0" aria-labelledby="place-schedule-title">
+                <ul class="detail-week" aria-labelledby="place-schedule-title">
                   {% for day in pricing_summary.schedule_week %}
                     <li class="detail-week__day{% if day.is_today %} detail-week__day--today{% endif %}{% if day.is_closed %} detail-week__day--closed{% endif %}"{% if day.is_today %} aria-current="date"{% endif %}>
                       <span class="detail-week__label">
                         {% if day.is_today %}<span class="detail-week__today-dot" aria-hidden="true"></span>{% endif %}
-                        <abbr title="{{ day.full_label }}"><span aria-hidden="true">{{ day.label }}</span><span class="visually-hidden">{{ day.full_label }}</span></abbr>{% if day.is_today %} · {% trans "сегодня" %}{% endif %}
+                        <span>{{ day.full_label }}</span>
+                        {% if day.is_today %}<span class="detail-week__today">{% trans "сегодня" %}</span>{% endif %}
                       </span>
                       <span class="detail-week__time">
                         {% for line in day.lines %}{{ line }}{% if not forloop.last %}<br />{% endif %}{% endfor %}

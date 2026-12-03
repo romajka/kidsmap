@@ -17,7 +17,7 @@
       <div class="event-poster-meta">
         {% if event.get_category_display %}<span class="event-category"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>{{ event.get_category_display }}</span>{% endif %}
         {% if event.language_list %}<span class="event-langs" title="{% for item in event.language_list %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"><span class="material-symbols-rounded" aria-hidden="true">translate</span>{% for item in event.language_list %}<span>{{ item.flag }} {{ item.name }}</span>{% endfor %}</span>{% endif %}
-        {% if event.age_display %}<span class="event-age"><span class="visually-hidden">{% language language|default:"ru" %}{% translate "Возраст" context "Event detail interface" %}{% endlanguage %} </span>{{ event.age_display }}</span>{% endif %}
+        {% if event.age_public_label %}<span class="event-age"><span class="visually-hidden">{% language language|default:"ru" %}{% translate "Возраст" context "Event detail interface" %}{% endlanguage %} </span>{{ event.age_public_label }}</span>{% endif %}
       </div>
       <h1>{{ event.name_i18n }}</h1>
       {% include 'catalog/includes/event_state.html' %}

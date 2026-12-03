@@ -30,7 +30,6 @@
   const mapEl = document.getElementById("home-map");
   const list = root.querySelector("[data-home-map-list]");
   const tabs = Array.from(root.querySelectorAll("[data-home-explorer-tab]"));
-  const mobile = window.matchMedia("(max-width: 767px)");
 
   const icon = {
     expand: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>',
@@ -165,10 +164,19 @@
   /* ── 5. Full-screen explorer ──────────────────────────────────────── */
   if (!workspace || !container) return;
 
+  const dialog = document.createElement("dialog");
+  if (typeof dialog.showModal !== "function") return;
+  dialog.id = "home-map-fullscreen";
+  dialog.className = "kmfx-fullscreen";
+  dialog.setAttribute("aria-labelledby", "home-map-heading");
+  workspace.after(dialog);
+
   const expandBtn = document.createElement("button");
   expandBtn.type = "button";
   expandBtn.className = "kmfx-expand";
   expandBtn.setAttribute("aria-label", expandLabel);
+  expandBtn.setAttribute("aria-haspopup", "dialog");
+  expandBtn.setAttribute("aria-controls", dialog.id);
   expandBtn.setAttribute("aria-expanded", "false");
   expandBtn.innerHTML = icon.expand + '<span class="kmfx-expand-text"></span>';
   expandBtn.querySelector(".kmfx-expand-text").textContent = expandLabel;
@@ -188,6 +196,7 @@
   closeBtn.innerHTML = icon.close + '<span></span>';
   closeBtn.querySelector("span").textContent = closeLabel;
   closeBtn.setAttribute("aria-label", closeLabel);
+  closeBtn.autofocus = true;
   workspace.prepend(bar);
 
   const barCount = bar.querySelector(".kmfx-bar-count");
@@ -209,113 +218,62 @@
   }
 
   const placeholder = document.createElement("div");
-  placeholder.className = "kmfx-placeholder";
   placeholder.setAttribute("aria-hidden", "true");
-  let expanded = false;
-  let ownHistory = false;
-  let lastFocus = null;
+  let returning = false;
 
   function googleMap() { return mapEl && mapEl.__kidsMapGoogle; }
   function nudgeMap() {
     mapEl?.dispatchEvent(new Event("kidsmap:home-map-visible"));
-    window.dispatchEvent(new Event("resize"));
-  }
-  function setOrigin() {
-    const box = container.getBoundingClientRect();
-    const vw = window.innerWidth, vh = window.innerHeight;
-    workspace.style.setProperty("--kmfx-t", Math.max(0, box.top) + "px");
-    workspace.style.setProperty("--kmfx-r", Math.max(0, vw - box.right) + "px");
-    workspace.style.setProperty("--kmfx-b", Math.max(0, vh - box.bottom) + "px");
-    workspace.style.setProperty("--kmfx-l", Math.max(0, box.left) + "px");
   }
 
   function open() {
-    if (expanded) return;
-    expanded = true;
-    lastFocus = document.activeElement;
-    setOrigin();
-    // Placeholder keeps the page from jumping while the workspace is lifted out.
+    if (dialog.open) return;
     placeholder.style.height = workspace.offsetHeight + "px";
-    workspace.before(placeholder);
+    workspace.replaceWith(placeholder);
+    dialog.append(workspace);
     root.classList.add("kmfx-expanded");
     document.documentElement.classList.add("kmfx-lock");
     expandBtn.setAttribute("aria-expanded", "true");
-    workspace.setAttribute("role", "dialog");
-    workspace.setAttribute("aria-modal", "true");
-    workspace.setAttribute("aria-label", heading);
-    // Full screen: one finger pans, pinch zooms; on phones the +/- buttons
-    // would sit under the top bar, and pinch already does their job.
-    googleMap()?.setOptions?.({gestureHandling: "greedy", zoomControl: !mobile.matches});
     syncBar();
-    if (!reduced.matches) {
-      workspace.classList.add("kmfx-opening");
-      workspace.addEventListener("animationend", function done(e) {
-        if (e.target !== workspace) return;
-        workspace.removeEventListener("animationend", done);
-        workspace.classList.remove("kmfx-opening");
-        nudgeMap();
-      });
-    }
+    dialog.showModal();
+    googleMap()?.setOptions?.({gestureHandling: "greedy"});
     nudgeMap();
-    window.requestAnimationFrame(nudgeMap);
-    closeBtn.focus({preventScroll: true});
-    try { history.pushState({kmfxMap: true}, ""); ownHistory = true; } catch { ownHistory = false; }
+    if (!history.state?.kmfxMap) {
+      try { history.pushState({...history.state, kmfxMap: true}, ""); } catch (e) { /* Back remains available to the browser. */ }
+    }
   }
 
   function close(fromHistory) {
-    if (!expanded) return;
-    expanded = false;
-    const finish = () => {
-      placeholder.remove();
-      workspace.classList.remove("kmfx-closing");
-      root.classList.remove("kmfx-expanded");
-      document.documentElement.classList.remove("kmfx-lock");
-      workspace.removeAttribute("role");
-      workspace.removeAttribute("aria-modal");
-      workspace.removeAttribute("aria-label");
-      googleMap()?.setOptions?.({gestureHandling: "cooperative", zoomControl: true});
-      nudgeMap();
-      window.requestAnimationFrame(nudgeMap);
-      (lastFocus && lastFocus.isConnected ? lastFocus : expandBtn).focus({preventScroll: true});
-    };
-    expandBtn.setAttribute("aria-expanded", "false");
-    if (reduced.matches) finish();
-    else {
-      // Collapse back to where the map sits in the page (--kmfx-t/r/b/l).
-      workspace.classList.add("kmfx-closing");
-      let called = false;
-      const once = () => { if (!called) { called = true; finish(); } };
-      workspace.addEventListener("animationend", function done(e) {
-        if (e.target !== workspace) return;
-        workspace.removeEventListener("animationend", done);
-        once();
-      });
-      window.setTimeout(once, 600);
+    if (!dialog.open) return;
+    if (!fromHistory && history.state?.kmfxMap) {
+      if (!returning) {
+        returning = true;
+        history.back();
+      }
+      return;
     }
-    if (!fromHistory && ownHistory) { ownHistory = false; try { history.back(); } catch { /* ignore */ } }
-    ownHistory = false;
+    returning = false;
+    dialog.close();
+    placeholder.replaceWith(workspace);
+    root.classList.remove("kmfx-expanded");
+    document.documentElement.classList.remove("kmfx-lock");
+    expandBtn.setAttribute("aria-expanded", "false");
+    googleMap()?.setOptions?.({gestureHandling: "cooperative"});
+    nudgeMap();
+    // A history entry with a fragment can move focus to its target after popstate.
+    window.requestAnimationFrame(() => {
+      if (dialog.open) return;
+      const visibleControl = expandBtn.getClientRects().length
+        ? expandBtn : tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+      visibleControl?.focus({preventScroll: true});
+    });
   }
 
   expandBtn.addEventListener("click", (event) => { event.stopPropagation(); open(); });
   closeBtn.addEventListener("click", () => close(false));
-  window.addEventListener("popstate", () => { if (expanded) close(true); });
-  document.addEventListener("keydown", (event) => {
-    if (!expanded) return;
-    if (event.key === "Escape") {
-      // Let an open info window close first.
-      if (mapEl?.querySelector(".gm-style-iw, .leaflet-popup")) return;
-      event.preventDefault();
-      close(false);
-    } else if (event.key === "Tab") {
-      const focusable = Array.from(workspace.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
-        .filter((el) => el.offsetParent !== null || el === document.activeElement);
-      if (!focusable.length) return;
-      const first = focusable[0], last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    }
+  window.addEventListener("popstate", () => close(true));
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    close(false);
   });
-  // Picking a place in the full-screen list on a phone jumps to the map view;
-  // home_map.js already does this through the tabs, the bar just follows.
-  mobile.addEventListener?.("change", syncBar);
 })();
