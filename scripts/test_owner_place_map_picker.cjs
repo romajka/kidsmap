@@ -13,6 +13,7 @@ function fixture(provider = 'unavailable', geolocation) {
       data-empty-label="No point selected" data-selected-prefix="Selected point:"
       data-locate-error="Location failed. Enter coordinates manually."
       data-locating="Detecting location"
+      data-geocoding-refine="Synthetic refine point"
       data-locate-unsupported="Geolocation unavailable. Enter coordinates manually."
       data-search-unsupported="Map unavailable. Enter coordinates manually.">
       <input name="lat" value="40.4093"><input name="lng" value="49.8671">
@@ -166,4 +167,18 @@ test('failed renderer construction leaves controls and safe placeholder availabl
     f.click('clear');assert.equal(f.input('lat').value,'');assert.equal(f.changes(),1);
     f.click('locate');assert.match(f.status(),/Geolocation unavailable/);
   } finally {f.dom.window.close();}
+});
+
+
+test('the map reads the geocoding label from the rendered widget', () => {
+  const f = fixture('unavailable', {getCurrentPosition(resolve) {
+    resolve({coords: {latitude: 40.4, longitude: 49.9}});
+  }});
+  try {
+    f.click('locate');
+    const badge = f.root.querySelector('[data-geocoding-status-badge]');
+    assert.equal(badge.textContent, 'Synthetic refine point');
+    assert.equal(badge.classList.contains('is-refine'), true);
+    assert.equal(f.input('lat').value, '40.400000');
+  } finally { f.dom.window.close(); }
 });

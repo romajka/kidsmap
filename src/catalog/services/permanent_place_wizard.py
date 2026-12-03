@@ -190,6 +190,14 @@ def ui_copy():
             fields_remaining=pgettext("permanent place editor", "Осталось"),
             draft_hint=pgettext("permanent place editor", "Для черновика можно заполнить позже. Дополнительные поля отмечены отдельно."),
             translations=pgettext("permanent place editor", "Другие языки · RU / EN"),
+            nested_translation_warning=pgettext(
+                "Owner offerings warnings",
+                "Не заполнены переводы: {languages}",
+            ),
+            nested_currency_warning=pgettext(
+                "Owner offerings warnings",
+                "Валюта {currency}: тариф не участвует в фильтре AZN. Автоматической конвертации нет.",
+            ),
             range=pgettext("permanent place editor", "Диапазон возраста"),
             open_age=pgettext("permanent place editor", "От указанного возраста"),
             children_age=pgettext("permanent place editor", "Возраст детей"),

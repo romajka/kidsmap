@@ -7,7 +7,7 @@ const path = require('node:path');
 const {JSDOM} = require(process.env.KIDSMAP_JSDOM || '../.tmp/phone-dom/node_modules/jsdom');
 const source = fs.readFileSync(path.join(__dirname,'../static/js/permanent_place_photos.js'),'utf8');
 const tick = () => new Promise(resolve => setImmediate(resolve));
-function setup({saved=false, failSave=false, rendered='', holdSaves=false, language='ru'}={}) {
+function setup({saved=false, failSave=false, rendered='', holdSaves=false, language='ru', copy={}}={}) {
   const savedNode = id => `<div data-photo-saved="${id}" data-photo-name="${id}.webp" data-photo-url="/media/${id}.webp" data-photo-preview="/thumb/${id}"></div>`;
   const dom = new JSDOM(rendered || `<html lang="${language}"><script id="pw-photo-config" type="application/json">${JSON.stringify({sourceBytes:15*1024*1024,outputBytes:2*1024*1024,batchBytes:22*1024*1024,maxPixels:50000000,maxDimension:12000,maxGallery:10,heif:true})}</script>
     <form><input name="csrfmiddlewaretoken" value="csrf">
@@ -55,6 +55,26 @@ function setup({saved=false, failSave=false, rendered='', holdSaves=false, langu
     }
   };
   w.fetch=async()=>({ok:true,json:async()=>({drafts:[]}),blob:async()=>new w.Blob(['saved-image'],{type:'image/webp'})});
+  if (!rendered) {
+    const config = w.document.createElement('script');
+    config.id = 'pw-photo-copy';
+    config.type = 'application/json';
+    config.textContent = JSON.stringify({
+      cover: {ru: 'Обложка карточки', az: 'Məkan kartının üz qabığı', en: 'Place card cover'}[language],
+      count: 'из', choose: 'Choose', drop: 'Drop', order: 'Reorder', retry: 'Retry',
+      main: 'Make main photo', remove: 'Remove', up: 'Earlier', down: 'Later',
+      ready: 'Ready', saved: 'Сохранено', preparing: 'Preparing', queued: 'Queued',
+      saving: 'Saving', error: 'Error', wait: 'Wait', unsaved: 'Unsaved', batch: 'Batch limit',
+      format: 'Unsupported format', size: 'File size limit', one: 'Choose one main photo',
+      failed: 'Processing failed', heif: 'HEIC unavailable',
+      duplicate: 'Это фото уже добавлено',
+      full: 'Можно добавить до 10 дополнительных фото',
+      pixels: 'Максимум 50 Мп и 12000 пикселей по стороне',
+      saveFailed: 'Не удалось сохранить. Фото остаются в форме — повторите сохранение.',
+      ...copy,
+    });
+    w.document.body.prepend(config);
+  }
   w.eval(source);
   const form=w.document.querySelector('[data-permanent-place-form]') || w.document.querySelector('form'), editor=rendered ? null : w.KidsMapPhotoEditor.mount(form);
   function file(name,tag=1){const bytes=new Uint8Array(32);bytes.set([137,80,78,71,13,10,26,10]);new DataView(bytes.buffer).setUint32(16,64);new DataView(bytes.buffer).setUint32(20,48);bytes[31]=tag;return new w.File([bytes],name,{type:'image/png'});}
@@ -188,4 +208,13 @@ test('photo editor integrates with the actual current Django continuous form', {
     assert.equal(button.disabled,false);
     assert.equal(t.form.querySelector('[data-photo-save-status]').textContent,'Сохранено');
   } finally {t.dom.window.close();}
+});
+
+
+test('the photo editor reads copy from the rendered widget', () => {
+  const t = setup({saved: true, copy: {cover: 'Synthetic cover', count: 'from'}});
+  try {
+    assert.equal(t.form.querySelector('[data-photo-main-label]').textContent, 'Synthetic cover');
+    assert.equal(t.form.querySelector('[data-photo-count]').textContent, '2 from 10');
+  } finally { t.dom.window.close(); }
 });

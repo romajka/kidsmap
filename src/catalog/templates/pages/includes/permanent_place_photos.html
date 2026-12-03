@@ -1,6 +1,7 @@
 {% load catalog_i18n i18n %}
 {% get_current_language as photo_language %}
 {{ form.photo_upload_config|json_script:'pw-photo-config' }}
+{% place_photo_editor_copy_config %}
 <div class="km-pf-media" data-photo-editor data-place-media-section data-prepare-url="{% url 'owner_photo_prepare' %}" data-save-url="{% if place %}{% url 'owner_photo_edit_save' place.pk %}{% else %}{% url 'owner_photo_create_save' %}{% endif %}">
   {% include 'catalog/includes/place_photo_picker.html' %}
   <div class="pw-field" data-pw-field="photo">

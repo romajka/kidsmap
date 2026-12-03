@@ -4,7 +4,6 @@ from django.utils.translation import get_language, override, pgettext
 
 from catalog.services.place_editorial import photo_credit_lines, split_public_text
 
-
 register = template.Library()
 
 
@@ -73,6 +72,13 @@ def place_pricing_copy_config():
     from catalog.services.place_pricing_copy import pricing_editor_copy
 
     return json_script(pricing_editor_copy(), "km-pricing-editor-copy")
+
+
+@register.simple_tag
+def place_photo_editor_copy_config():
+    from catalog.services.place_photo_editor_copy import photo_editor_copy
+
+    return json_script(photo_editor_copy(), "pw-photo-copy")
 
 
 @register.simple_tag

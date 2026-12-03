@@ -1,0 +1,8 @@
+{% load catalog_i18n i18n %}
+{% get_current_language as map_language %}
+{% language map_language|supported_language:"ru" %}
+  data-geocoding-found="{% translate "Место найдено" context "Owner map picker status" %}"
+  data-geocoding-refine="{% translate "Уточните точку" context "Owner map picker status" %}"
+  data-searching="{% translate "Поиск..." context "Owner map picker status" %}"
+  data-map-fallback="{% translate "Карта временно недоступна." context "Owner map picker status" %}"
+{% endlanguage %}
