@@ -48,6 +48,16 @@ class AfishaPresentationTests(SimpleTestCase):
             self.assertEqual(dict(choices('en-GB'))['tr'], expected)
             self.assertEqual(present('tr,az', 'unknown')[0]['name'], 'Azərbaycan dili')
 
+    def test_suggestion_form_exposes_the_localized_client_validation_message(self):
+        for language, expected in (
+            ('az', 'Sahələri yoxlayın.'),
+            ('ru', 'Проверьте поля формы.'),
+            ('en', 'Please check the fields.'),
+        ):
+            with self.subTest(language=language), translation.override(language):
+                html = render_to_string('catalog/includes/event_suggest_form.html')
+                self.assertIn(f'data-check-fields="{expected}"', html)
+
     def test_phases_and_remaining_time(self):
         facts = card_facts(self.ev(50), now=self.now)
         self.assertEqual((facts['phase'], facts['when']), ('upcoming', 'later'))

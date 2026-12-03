@@ -585,7 +585,6 @@
         // Top Card Elements
         var topFill = form.querySelector("[data-req-progress-fill]");
         var topBadge = form.querySelector("[data-req-badge]");
-        var topStatus = form.querySelector("[data-req-status-text]");
         var invalidNotice = form.querySelector("[data-req-invalid]");
         if (invalidNotice) invalidNotice.hidden = !invalidField;
 
@@ -602,31 +601,9 @@
           var progressCard = topBadge.closest("[data-req-progress-card]");
           if (progressCard) progressCard.hidden = !readinessRules;
         }
-        if (topStatus) {
-          var langCode = (document.documentElement.lang || "ru").toLowerCase();
-          if (isAllDone) {
-            topStatus.textContent = topStatus.getAttribute("data-all-done") || "Все обязательные поля заполнены! Анкету можно отправлять на модерацию.";
-            topStatus.classList.add("is-complete");
-          } else {
-            topStatus.classList.remove("is-complete");
-            var remaining = totalReq - doneCount;
-            if (invalidField || !readinessRules) {
-              topStatus.textContent = langCode === 'az' ? 'Daxil etdiyiniz məlumatların formatını yoxlayın.' :
-                langCode === 'en' ? 'Check the format of the entered details.' : 'Проверьте формат введённых данных.';
-            } else if (langCode === "az") {
-              topStatus.textContent = "Doldurulub: " + doneCount + " / " + totalReq + " (" + pct + "%). Qalıb: " + remaining + ".";
-            } else if (langCode === "en") {
-              topStatus.textContent = "Completed: " + doneCount + " of " + totalReq + " (" + pct + "%). Remaining: " + remaining + ".";
-            } else {
-              topStatus.textContent = "Заполнено: " + doneCount + " из " + totalReq + " (" + pct + "%). Осталось: " + remaining + ".";
-            }
-          }
-        }
-
         // Sidebar Elements
         var sideFill = form.querySelector("[data-req-sidebar-fill]");
         var sideBadge = form.querySelector("[data-req-sidebar-badge]");
-        var sideStatus = form.querySelector("[data-req-sidebar-status]");
 
         if (sideFill) {
           sideFill.style.width = pct + "%";
@@ -639,17 +616,6 @@
           sideBadge.classList.toggle("is-complete", isAllDone);
           sideBadge.classList.toggle("is-low", pct < 50);
         }
-        if (sideStatus) {
-          var langCode = (document.documentElement.lang || "ru").toLowerCase();
-          if (langCode === "az") {
-            sideStatus.textContent = "Məcburi: " + doneCount + " / " + totalReq + " (" + pct + "%)";
-          } else if (langCode === "en") {
-            sideStatus.textContent = "Required: " + doneCount + " of " + totalReq + " (" + pct + "%)";
-          } else {
-            sideStatus.textContent = "Обязательно: " + doneCount + " из " + totalReq + " (" + pct + "%)";
-          }
-        }
-
         // TOC Status Checkmarks
         function setTocStatus(secId, isDone) {
           var statEl = form.querySelector('[data-sec-status="' + secId + '"]');
@@ -837,23 +803,6 @@
       selectedBar.hidden = checkedBoxes.length === 0;
       selectedChipsBox.innerHTML = "";
 
-      var categoryBoxes = checkedBoxes.filter(function (cb) { return !cb.closest('[data-subject-picker]'); });
-      var dropdownPlaceholder = form.querySelector("[data-owner-spec-placeholder]");
-      var dropdownBadge = form.querySelector("[data-selected-count-badge]");
-      if (dropdownBadge) {
-        dropdownBadge.textContent = categoryBoxes.length;
-        dropdownBadge.hidden = categoryBoxes.length === 0;
-      }
-      if (dropdownPlaceholder) {
-        var language = (document.documentElement.lang || '').toLowerCase();
-        var isAz = language === 'az';
-        if (categoryBoxes.length > 0) {
-          dropdownPlaceholder.textContent = (isAz ? 'Kateqoriyalar' : language === 'en' ? 'Categories' : 'Категории');
-        } else {
-          dropdownPlaceholder.textContent = isAz ? 'Kateqoriya seçin: repetitor, loqoped, psixoloq...' : language === 'en' ? 'Choose a category: tutor, speech therapist, psychologist...' : 'Выберите категорию: репетитор, логопед, психолог...';
-        }
-      }
-
       checkedBoxes.forEach(function (cb) {
         var labelEl = cb.closest(".owner-specialist-chip");
         var titleText = labelEl ? (labelEl.querySelector(".chip-title") || labelEl).textContent.trim() : "";
@@ -949,8 +898,6 @@
     var suggestInput = form.querySelector('[name="requested_specialization"]');
     var suggestQueryBtn = form.querySelector("[data-spec-suggest-query]");
     var doneCount = form.querySelector("[data-spec-done-count]");
-    var pickerLang = (document.documentElement.lang || "ru").slice(0, 2);
-    var ownLabel = { az: "Öz istiqamətiniz", en: "Your own" }[pickerLang] || "Своё";
     var baseSyncSelected = syncSelectedSpecs;
     syncSelectedSpecs = function () {
       baseSyncSelected();
@@ -965,11 +912,11 @@
       var badge = form.querySelector("[data-selected-count-badge]");
       if (badge) { badge.textContent = total; badge.hidden = !total; }
       var placeholder = form.querySelector("[data-owner-spec-placeholder]");
-      if (placeholder && total) {
-        placeholder.textContent = names.slice(0, 2).join(", ") + (total > 2 ? " +" + (total - 2) : "");
-        placeholder.classList.add("has-value");
-      } else if (placeholder) {
-        placeholder.classList.remove("has-value");
+      if (placeholder) {
+        placeholder.textContent = total
+          ? names.slice(0, 2).join(", ") + (total > 2 ? " +" + (total - 2) : "")
+          : placeholder.dataset.emptyLabel;
+        placeholder.classList.toggle("has-value", total > 0);
       }
       if (selectedBar && selectedChipsBox && own) {
         selectedBar.hidden = false;
@@ -977,7 +924,7 @@
         pill.className = "selected-chip-pill selected-chip-pill--own";
         var title = document.createElement("span");
         title.className = "pill-name";
-        title.textContent = ownLabel + ": " + own;
+        title.textContent = selectedBar.dataset.ownLabel + ": " + own;
         var remove = document.createElement("button");
         remove.type = "button";
         remove.className = "pill-remove";
