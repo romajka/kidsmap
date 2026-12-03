@@ -77,6 +77,17 @@ module.exports = async (page, url, width) => {
     ]);
     await page.locator('#home-map[data-map-bootstrap-started="1"]').waitFor({ state: 'attached' });
     await page.locator('[data-home-map-explorer][data-kmfx-ready="1"]').waitFor({ state: 'attached' });
+    const preview = page.locator('.home-map-preview img');
+    const completeOverview = await preview.evaluate(async img => {
+      await img.decode();
+      const image = img.getBoundingClientRect();
+      const surface = img.parentElement.getBoundingClientRect();
+      return img.naturalWidth === 720 && img.naturalHeight === 540
+        && getComputedStyle(img).objectFit === 'contain'
+        && Math.abs(image.width - surface.width) < 1
+        && Math.abs(image.height - surface.height) < 1;
+    });
+    if (!completeOverview) throw new Error('The offline map must fit the entire country inside the reserved surface');
     if (overlayRequests !== 1 || providerStyleRequests !== 1) {
       throw new Error('Expected one request per live map stylesheet near the map');
     }

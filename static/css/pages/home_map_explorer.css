@@ -367,13 +367,14 @@ body.page-home .home-map-explorer .home-map {
 body.page-home .home-map-explorer .home-map-preview {
   position: absolute;
   inset: 0;
-  display: grid;
   background: var(--tint-turf-050, #eaf1dc);
 }
 body.page-home .home-map-explorer .home-map-preview img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .home-map-preview-credit,
 .home-map-preview-status {

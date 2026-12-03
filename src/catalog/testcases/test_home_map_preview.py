@@ -20,16 +20,19 @@ class HomeMapPreviewTests(TestCase):
 
     def test_local_preview_is_reserved_before_the_rail_without_requesting_google_maps(self):
         for prefix, preview in (
-            ("", "Bakı xəritəsi"),
-            ("/ru", "Карта Баку"),
-            ("/en", "Map of Baku"),
+            ("", "Azərbaycan xəritəsi"),
+            ("/ru", "Карта Азербайджана"),
+            ("/en", "Map of Azerbaijan"),
         ):
             with self.subTest(url=prefix + "/"):
                 response = self.client.get(prefix + "/")
                 html = response.content.decode()
-                self.assertContains(response, preview)
-                self.assertContains(response, 'width="720" height="900"')
-                self.assertContains(response, 'width="720" height="900" loading="lazy"')
+                self.assertContains(
+                    response,
+                    '<img src="/static/img/azerbaijan-map-preview.webp" width="720" height="540" '
+                    f'loading="lazy" decoding="async" alt="{preview}">',
+                    html=True,
+                )
                 self.assertNotContains(response, 'rel="preconnect" href="https://maps.googleapis.com"')
                 self.assertNotContains(response, 'rel="preconnect" href="https://maps.gstatic.com"')
                 self.assertContains(response, 'data-home-map-google-src="https://maps.googleapis.com/maps/api/js?')
@@ -53,7 +56,9 @@ class HomeMapPreviewTests(TestCase):
                 self.assertContains(response, 'id="home-map-base-styles"')
                 self.assertIn('data-home-map-overlay-css="/static/css/pages/home_map_overlays.css"', map_template)
                 self.assertEqual(html.count("css/pages/home_map_overlays.css"), 1)
-                self.assertIn('data-home-map-provider-css="/static/css/components/public_interactive_maps.css"', map_template)
+                self.assertIn(
+                    'data-home-map-provider-css="/static/css/components/public_interactive_maps.css"', map_template,
+                )
                 self.assertEqual(html.count("css/components/public_interactive_maps.css"), 1)
                 deferred_filters = (
                     '<template data-home-filter-styles><link rel="stylesheet" '
@@ -189,11 +194,11 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotContains(response, "https://maps.googleapis.com/maps/api/js?")
 
     def test_preview_image_matches_intrinsic_dimensions_and_budget(self):
-        path = finders.find("img/baku-map-preview.webp")
+        path = finders.find("img/azerbaijan-map-preview.webp")
         self.assertIsNotNone(path)
-        self.assertLessEqual(Path(path).stat().st_size, 40_000)
+        self.assertLessEqual(Path(path).stat().st_size, 14_428)
         with Image.open(path) as image:
-            self.assertEqual((image.format, image.size), ("WEBP", (720, 900)))
+            self.assertEqual((image.format, image.size), ("WEBP", (720, 540)))
 
     def test_map_popup_styles_load_with_the_interactive_map(self):
         shared_css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
