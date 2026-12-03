@@ -475,7 +475,8 @@
 
   function closeActiveCard(state, restoreMarkerFocus) {
     if (!state) return;
-    const marker = state.activeMarker;
+    const marker = state.pendingCard?.marker || state.activeMarker;
+    state.pendingCard = null;
     if (state.motion) state.motion.select(null);
     state.activePlace = null;
     state.activeMarker = null;
@@ -529,6 +530,7 @@
     const place = previous === state.activeMarker.__kidsMapPlace ? point :
       (point.members || [point]).find(member => member.url === previous.url);
     if (!place) { closeActiveCard(state); return; }
+    loadMapContactStyles(place);
     const mobile = isMobileViewport();
     const card = mobile ? state.mobileSheetEl : state.desktopCardEl;
     const html = renderMapCard(place, state, mobile);
@@ -543,10 +545,36 @@
     positionDesktopCard(state);
   }
 
+  function loadMapContactStyles(place) {
+    if (!place.has_phone) return;
+    const anchor = document.querySelector("template[data-catalog-map-phone-styles]");
+    if (anchor) return window.KidsMapLoadDeferredStyle?.(anchor);
+  }
+
   function openActiveCard(state, place, marker) {
     if (!state || !place || !marker) return;
+    const selection = {marker};
+    state.pendingCard = selection;
+    const cardStyles = document.querySelector("template[data-catalog-map-card-styles]");
+    const cardReady = cardStyles && window.KidsMapLoadDeferredStyle?.(cardStyles);
+    const contactReady = loadMapContactStyles(place);
 
+    function show(styled) {
+      if (state.pendingCard !== selection || state.panel.hidden) return;
+      state.pendingCard = null;
+      const current = state.markersByUrl;
+      if (current && place.url && current[place.url] !== marker) return;
+      renderActiveCard(state, place, marker, styled);
+    }
+
+    if (cardReady || contactReady) Promise.all([cardReady, contactReady]).then(([styled]) => show(styled));
+    else show(!cardStyles);
+  }
+
+  function renderActiveCard(state, place, marker, styled) {
     ensureMapChrome(state);
+    state.desktopCardEl.classList.toggle("catalog-map-card--plain", !styled);
+    state.mobileSheetEl.classList.toggle("catalog-map-card--plain", !styled);
     if (state.motion) { state.motion.cancel(); state.motion.select(marker); }
     if (state.choice) state.choice.close(false);
     state.activePlace = place;
@@ -1046,7 +1074,7 @@
       if (event.key !== "Escape" || !event.target.closest(".kidsmap-marker-button")) return;
       event.preventDefault();
       event.stopPropagation();
-      if (state.activePlace) closeActiveCard(state, true);
+      if (state.activePlace || state.pendingCard) closeActiveCard(state, true);
       else if (state.fullscreen?.open) state.fullscreen.close();
       else {
         setCatalogMapOpen(false);
@@ -1067,7 +1095,7 @@
         if (event.key !== "Escape") return;
         const currentState = ensureCatalogMapState();
         if (!currentState || currentState.fullscreen?.open) return;
-        if (currentState.activePlace) {
+        if (currentState.activePlace || currentState.pendingCard) {
           closeActiveCard(currentState, true);
           return;
         }

@@ -49,7 +49,8 @@
   {% if is_new_page %}
     {% if places or timeline_places %}<link rel="stylesheet" href="{% static 'css/pages/catalog_newest.css' %}" />
     {% else %}<link rel="stylesheet" href="{% static 'css/pages/catalog_newest_base.css' %}" />{% endif %}
-  {% elif places or showing_events and events %}<link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}" />{% else %}
+  {% elif places %}<link rel="stylesheet" href="{% static 'css/pages/catalog_filled.css' %}" />
+  {% elif showing_events and events %}<link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}" />{% else %}
     <link rel="stylesheet" href="{% static 'css/pages/catalog_places_base.css' %}" />
     <template data-catalog-card-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_places_cards.css' %}"></template>
   {% endif %}
@@ -59,11 +60,13 @@
   <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_expansion.css' %}"></noscript>
   {% if not is_new_page %}
     <template data-catalog-map-styles><link rel="stylesheet" href="{% if google_maps_api_key %}{% static 'css/pages/catalog_map.css' %}{% else %}{% static 'css/pages/catalog_map_panel.css' %}{% endif %}"></template>{% if google_maps_api_key %}
+    <template data-catalog-map-card-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_map_cards.css' %}"></template>
+    <template data-catalog-map-phone-styles><link rel="stylesheet" href="{% static 'css/components/phone_reveal_group.css' %}"></template>
     <template data-catalog-map-chooser-styles><link rel="stylesheet" href="{% static 'css/components/google_map_chooser.css' %}"></template>{% endif %}
-    {% if places %}<link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation.css' %}" />{% elif events %}
+    {% if not places and events %}
       <link rel="stylesheet" href="{% static 'css/pages/catalog_event_presentation.css' %}">
       <template data-catalog-card-styles="place"><link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_cards.css' %}"></template>
-    {% else %}
+    {% elif not places %}
       <link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_base.css' %}" />
       <template data-catalog-card-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_list_presentation_cards.css' %}"></template>
     {% endif %}
@@ -73,7 +76,7 @@
     <template data-catalog-filter-sheet-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_filter_sheet.css' %}"></template>
     <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_filter_sheet.css' %}"></noscript>
   {% endif %}
-  {% include "catalog/includes/pagination_styles.html" %}
+  {% if is_new_page or not places %}{% include "catalog/includes/pagination_styles.html" %}{% endif %}
 {% endblock %}
 
 {% block content %}{% filter compact_catalog_layout %}

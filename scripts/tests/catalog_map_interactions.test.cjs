@@ -6,7 +6,7 @@ const source = fs.readFileSync('static/js/catalog_map.js', 'utf8');
 
 function loadCatalogInternals(window) {
   window.eval(source.replace(/\}\)\(\);\s*$/,
-    '  window.catalogTest = {resetCatalogPaging, rebindActiveCard};\n})();'));
+    '  window.catalogTest = {resetCatalogPaging, rebindActiveCard, openActiveCard, closeActiveCard};\n})();'));
   return window.catalogTest;
 }
 
@@ -241,6 +241,75 @@ test('the shared marker chooser waits for catalog styles and ignores a closed pa
     assert.equal(ready.hidden, false);
     assert.equal(ready.classList.contains('kidsmap-map-chooser--fallback'), false);
     assert.equal(document.activeElement, ready.querySelector('li button'));
+  } finally {
+    window.close();
+  }
+});
+
+test('a map card waits for its styles and a closed selection does not reopen', async () => {
+  const dom = new JSDOM(`
+    <template data-catalog-map-card-styles></template>
+    <template data-catalog-map-phone-styles></template>
+    <section><div id="map"></div></section>
+  `, {runScripts:'outside-only'});
+  const {window} = dom;
+  try {
+    window.matchMedia = () => ({matches: false});
+    const {openActiveCard, closeActiveCard} = loadCatalogInternals(window);
+    const mapEl = window.document.querySelector('#map');
+    const state = {mapEl, panel: mapEl.parentElement};
+    const loads = [];
+    let finishCard;
+    const cardReady = new Promise(resolve => { finishCard = resolve; });
+    window.KidsMapLoadDeferredStyle = anchor => {
+      loads.push(anchor.attributes[0].name);
+      return cardReady;
+    };
+    const place = {id: 1, url: '/place/one/', name: 'Museum'};
+    const marker = {};
+    openActiveCard(state, place, marker);
+    assert.deepEqual(loads, ['data-catalog-map-card-styles']);
+    assert.equal(state.activePlace, undefined);
+    closeActiveCard(state);
+    finishCard(true);
+    await cardReady;
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(state.activePlace, null);
+    assert.equal(mapEl.textContent, '');
+  } finally {
+    window.close();
+  }
+});
+
+test('only a selection with a phone loads the map contact stylesheet', async () => {
+  const dom = new JSDOM(`
+    <template data-catalog-map-card-styles></template>
+    <template data-catalog-map-phone-styles></template>
+    <section><div id="map"></div></section>
+  `, {runScripts:'outside-only'});
+  const {window} = dom;
+  try {
+    window.matchMedia = () => ({matches: false});
+    window.kidsMapPhoneButton = () => '<button>Phone</button>';
+    const {openActiveCard} = loadCatalogInternals(window);
+    const mapEl = window.document.querySelector('#map');
+    const state = {mapEl, panel: mapEl.parentElement};
+    const loads = [];
+    window.KidsMapLoadDeferredStyle = anchor => {
+      loads.push(anchor.attributes[0].name);
+      return Promise.resolve(false);
+    };
+    const first = {id: 1, url: '/place/one/', name: 'Museum'};
+    const next = {id: 2, url: '/place/two/', name: 'Gallery', has_phone: true};
+    openActiveCard(state, first, {});
+    openActiveCard(state, next, {});
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(loads, [
+      'data-catalog-map-card-styles', 'data-catalog-map-card-styles', 'data-catalog-map-phone-styles',
+    ]);
+    assert.equal(state.activePlace, next);
+    assert.match(mapEl.textContent, /Gallery/);
+    assert.match(mapEl.textContent, /Phone/);
   } finally {
     window.close();
   }

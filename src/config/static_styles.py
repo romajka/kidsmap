@@ -80,11 +80,12 @@ class PublicStyleFinder(PublicBundleFinder):
             GOOGLE_POPUP_STYLES, LEAFLET_POPUP_STYLES, *INTERACTIVE_MAP_STYLES,
         ),
         "css/components/google_maps.css": GOOGLE_MAP_STYLES,
-        "css/pages/catalog_map.css": (
-            "pages/catalog_map_panel.css", "pages/catalog_map_cards.css", GOOGLE_MARKER_STYLES,
-            PHONE_GROUP_STYLES,
-        ),
+        "css/pages/catalog_map.css": ("pages/catalog_map_panel.css", GOOGLE_MARKER_STYLES),
         "css/pages/catalog_places.css": (*CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES),
+        "css/pages/catalog_filled.css": (
+            *CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES, *CATALOG_PRESENTATION, *CATALOG_CARD_PRESENTATION,
+            "components/pagination.css",
+        ),
         "css/pages/catalog_places_base.css": CATALOG_BASE_STYLES,
         "css/pages/catalog_places_cards.css": CATALOG_CARD_STYLES,
         "css/pages/catalog_newest_base.css": CATALOG_NEWEST_BASE,

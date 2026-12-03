@@ -42,6 +42,14 @@ class PublicStaticStylesTests(SimpleTestCase):
             ),
             ("css/public_motion.css", ("css/motion.css", "css/components/motion_budget.css")),
             (
+                "css/pages/catalog_filled.css",
+                ("css/pages/catalog_shared_base.css", "css/pages/catalog_list_base.css",
+                 "css/pages/catalog_shared_cards.css", "css/pages/catalog_list_cards.css",
+                 "css/pages/catalog_polish.css", "css/pages/catalog_layout.css",
+                 "css/pages/catalog_list_card_summary.css", "css/pages/catalog_list_card_layout.css",
+                 "css/pages/catalog_list_place_cards.css", "css/components/pagination.css"),
+            ),
+            (
                 "css/pages/catalog_places.css",
                 ("css/pages/catalog_shared_base.css", "css/pages/catalog_list_base.css",
                  "css/pages/catalog_shared_cards.css", "css/pages/catalog_list_cards.css"),
@@ -100,6 +108,15 @@ class PublicStaticStylesTests(SimpleTestCase):
         self.assertNotIn(".kidsmap-map-chooser__thumb-box {", catalog)
         self.assertIn(".kidsmap-map-chooser__thumb-box {", chooser)
         self.assertIn(".kidsmap-map-chooser__thumb-box {", home)
+
+    def test_catalog_map_cards_and_contacts_have_their_own_styles(self):
+        catalog = Path(finders.find("css/pages/catalog_map.css")).read_text(encoding="utf-8")
+        cards = Path(finders.find("css/pages/catalog_map_cards.css")).read_text(encoding="utf-8")
+        phone = Path(finders.find("css/components/phone_reveal_group.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".catalog-map-card-shell {", catalog)
+        self.assertNotIn(".km-phone-group {", catalog)
+        self.assertIn(".catalog-map-card-shell {", cards)
+        self.assertIn(".km-phone-group {", phone)
 
     def test_hidden_mobile_filter_details_are_in_the_filter_sheet(self):
         selector = ".page-place_list .mobile-filters-head h2::after"

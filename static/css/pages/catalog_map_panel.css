@@ -244,3 +244,18 @@ html:has(.catalog-map-fullscreen:modal) { overflow: hidden; }
   .catalog-map-actions .catalog-map-expand-label { display: none; }
   .catalog-map-close { width: 44px; min-width: 44px; height: 44px; }
 }
+
+.catalog-map-card--plain {
+  position: absolute;
+  z-index: 6;
+  left: 12px;
+  top: 12px;
+  max-width: calc(100% - 24px);
+  padding: 12px;
+  background: var(--surface, #fff);
+}
+
+.catalog-map-mobile-sheet.catalog-map-card--plain {
+  top: auto;
+  bottom: 12px;
+}
