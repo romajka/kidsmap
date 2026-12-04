@@ -6,6 +6,18 @@
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block meta_description_og %}{{ meta_description }}{% endblock %}
 {% block meta_description_twitter %}{{ meta_description }}{% endblock %}
+{% block og_image %}{% if request.LANGUAGE_CODE == "ru" and social_image.jpeg_url %}
+    <meta property="og:image" content="{{ social_image.jpeg_url }}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="{{ social_image.width }}" />
+    <meta property="og:image:height" content="{{ social_image.height }}" />
+    <meta property="og:image:alt" content="{{ social_image.alt }}" />
+    <meta property="og:image" content="{{ social_image.url }}" />
+    <meta property="og:image:type" content="{{ social_image.type }}" />
+    <meta property="og:image:width" content="{{ social_image.width }}" />
+    <meta property="og:image:height" content="{{ social_image.height }}" />
+    <meta property="og:image:alt" content="{{ social_image.alt }}" />
+{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/organization_directory.css' %}"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}"><script src="{% static 'js/organization_public.js' %}" defer></script>{% include "pages/includes/editorial_styles.html" %}
   {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
