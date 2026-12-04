@@ -43466,3 +43466,128 @@ msgstr "The draft changed. Refresh and review it before deleting."
 msgctxt "Saved place draft"
 msgid "Не удалось удалить черновик. Он сохранён — попробуйте ещё раз."
 msgstr "Could not discard the draft. It is still saved — please try again."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:3
+msgctxt "organization workspace interaction"
+msgid "Черновик сохранён в этом браузере"
+msgstr "Draft saved in this browser"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:4
+msgctxt "organization workspace interaction"
+msgid "Сохраняем…"
+msgstr "Saving…"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:5
+msgctxt "organization workspace interaction"
+msgid "Сохранено на сервере"
+msgstr "Saved on server"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:6
+msgctxt "organization workspace interaction"
+msgid "Конфликт: ваш ввод сохранён. Обновите страницу и сравните версии."
+msgstr "Conflict: your input is preserved. Reload and compare versions."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:7
+msgctxt "organization workspace interaction"
+msgid "Серверное сохранение не удалось; ваш ввод сохранён."
+msgstr "Server save failed; your input is preserved."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:8
+msgctxt "organization workspace interaction"
+msgid "Приглашение отправлено"
+msgstr "Invitation sent"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:9
+msgctxt "organization workspace interaction"
+msgid "Приглашение не отправлено; проверьте права и поля."
+msgstr "Invitation failed; check permissions and fields."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:10
+msgctxt "organization workspace interaction"
+msgid "Приглашаем…"
+msgstr "Inviting…"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:11
+msgctxt "organization workspace interaction"
+msgid "Приглашение отправлено. Не удалось обновить список; обновите его перед повторной отправкой."
+msgstr "Invitation sent. Could not refresh the list; refresh it before sending again."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:12
+msgctxt "organization workspace interaction"
+msgid "Приглашение уже существует. Проверьте список перед повторной отправкой."
+msgstr "An invitation already exists. Check the list before sending again."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:13
+msgctxt "organization workspace interaction"
+msgid "Не удалось получить ответ сервера. Проверьте список перед повторной отправкой."
+msgstr "Could not receive a response from the server. Check the list before sending again."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:14
+msgctxt "organization workspace interaction"
+msgid "Обновляем список приглашений…"
+msgstr "Refreshing invitations…"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:15
+msgctxt "organization workspace interaction"
+msgid "Список приглашений обновлён."
+msgstr "Invitation list refreshed."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:16
+msgctxt "organization workspace interaction"
+msgid "Не удалось обновить список приглашений. Попробуйте ещё раз."
+msgstr "Could not refresh the invitation list. Try again."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:17
+msgctxt "organization workspace interaction"
+msgid "Филиалов по вашему запросу не найдено"
+msgstr "No branches match your search"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:18
+msgctxt "organization workspace interaction"
+msgid "Показано {start}–{end} из {total}"
+msgstr "Showing {start}–{end} of {total}"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:21
+msgctxt "organization workspace interaction"
+msgid "Роль сохранена."
+msgstr "Role saved."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:22
+msgctxt "organization workspace interaction"
+msgid "Доступ отозван."
+msgstr "Access revoked."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:23
+msgctxt "organization workspace interaction"
+msgid "Приглашение отменено."
+msgstr "Invitation canceled."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:24
+msgctxt "organization workspace interaction"
+msgid "Запись изменилась. Список обновлён; проверьте данные перед повторным действием."
+msgstr "The record changed. The list was refreshed; check it before trying again."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:25
+msgctxt "organization workspace interaction"
+msgid "Нет права выполнить действие."
+msgstr "You do not have permission for this action."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:26
+msgctxt "organization workspace interaction"
+msgid "Действие не выполнено. Проверьте данные."
+msgstr "The action was not completed. Check the details."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:27
+msgctxt "organization workspace interaction"
+msgid "Не удалось подтвердить результат. Обновите список перед повторным действием."
+msgstr "Could not confirm the result. Refresh the list before trying again."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:28
+msgctxt "organization workspace interaction"
+msgid "Не удалось обновить список. Обновите его перед повторным действием."
+msgstr "Could not refresh the list. Refresh it before trying again."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:29
+msgctxt "organization workspace interaction"
+msgid "Список обновлён."
+msgstr "List refreshed."

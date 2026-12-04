@@ -41911,3 +41911,128 @@ msgstr "Черновик изменился. Обновите страницу �
 msgctxt "Saved place draft"
 msgid "Не удалось удалить черновик. Он сохранён — попробуйте ещё раз."
 msgstr "Не удалось удалить черновик. Он сохранён — попробуйте ещё раз."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:3
+msgctxt "organization workspace interaction"
+msgid "Черновик сохранён в этом браузере"
+msgstr "Черновик сохранён в этом браузере"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:4
+msgctxt "organization workspace interaction"
+msgid "Сохраняем…"
+msgstr "Сохраняем…"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:5
+msgctxt "organization workspace interaction"
+msgid "Сохранено на сервере"
+msgstr "Сохранено на сервере"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:6
+msgctxt "organization workspace interaction"
+msgid "Конфликт: ваш ввод сохранён. Обновите страницу и сравните версии."
+msgstr "Конфликт: ваш ввод сохранён. Обновите страницу и сравните версии."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:7
+msgctxt "organization workspace interaction"
+msgid "Серверное сохранение не удалось; ваш ввод сохранён."
+msgstr "Серверное сохранение не удалось; ваш ввод сохранён."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:8
+msgctxt "organization workspace interaction"
+msgid "Приглашение отправлено"
+msgstr "Приглашение отправлено"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:9
+msgctxt "organization workspace interaction"
+msgid "Приглашение не отправлено; проверьте права и поля."
+msgstr "Приглашение не отправлено; проверьте права и поля."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:10
+msgctxt "organization workspace interaction"
+msgid "Приглашаем…"
+msgstr "Приглашаем…"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:11
+msgctxt "organization workspace interaction"
+msgid "Приглашение отправлено. Не удалось обновить список; обновите его перед повторной отправкой."
+msgstr "Приглашение отправлено. Не удалось обновить список; обновите его перед повторной отправкой."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:12
+msgctxt "organization workspace interaction"
+msgid "Приглашение уже существует. Проверьте список перед повторной отправкой."
+msgstr "Приглашение уже существует. Проверьте список перед повторной отправкой."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:13
+msgctxt "organization workspace interaction"
+msgid "Не удалось получить ответ сервера. Проверьте список перед повторной отправкой."
+msgstr "Не удалось получить ответ сервера. Проверьте список перед повторной отправкой."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:14
+msgctxt "organization workspace interaction"
+msgid "Обновляем список приглашений…"
+msgstr "Обновляем список приглашений…"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:15
+msgctxt "organization workspace interaction"
+msgid "Список приглашений обновлён."
+msgstr "Список приглашений обновлён."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:16
+msgctxt "organization workspace interaction"
+msgid "Не удалось обновить список приглашений. Попробуйте ещё раз."
+msgstr "Не удалось обновить список приглашений. Попробуйте ещё раз."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:17
+msgctxt "organization workspace interaction"
+msgid "Филиалов по вашему запросу не найдено"
+msgstr "Филиалов по вашему запросу не найдено"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:18
+msgctxt "organization workspace interaction"
+msgid "Показано {start}–{end} из {total}"
+msgstr "Показано {start}–{end} из {total}"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:21
+msgctxt "organization workspace interaction"
+msgid "Роль сохранена."
+msgstr "Роль сохранена."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:22
+msgctxt "organization workspace interaction"
+msgid "Доступ отозван."
+msgstr "Доступ отозван."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:23
+msgctxt "organization workspace interaction"
+msgid "Приглашение отменено."
+msgstr "Приглашение отменено."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:24
+msgctxt "organization workspace interaction"
+msgid "Запись изменилась. Список обновлён; проверьте данные перед повторным действием."
+msgstr "Запись изменилась. Список обновлён; проверьте данные перед повторным действием."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:25
+msgctxt "organization workspace interaction"
+msgid "Нет права выполнить действие."
+msgstr "Нет права выполнить действие."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:26
+msgctxt "organization workspace interaction"
+msgid "Действие не выполнено. Проверьте данные."
+msgstr "Действие не выполнено. Проверьте данные."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:27
+msgctxt "organization workspace interaction"
+msgid "Не удалось подтвердить результат. Обновите список перед повторным действием."
+msgstr "Не удалось подтвердить результат. Обновите список перед повторным действием."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:28
+msgctxt "organization workspace interaction"
+msgid "Не удалось обновить список. Обновите его перед повторным действием."
+msgstr "Не удалось обновить список. Обновите его перед повторным действием."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:29
+msgctxt "organization workspace interaction"
+msgid "Список обновлён."
+msgstr "Список обновлён."

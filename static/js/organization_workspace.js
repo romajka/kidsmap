@@ -1,66 +1,22 @@
 (() => {
-  const lang = (document.documentElement.lang || 'az').slice(0, 2);
   const copy = {
-    az: {
-      browser: 'Qaralama bu brauzerdə saxlanıb',
-      saving: 'Saxlanır…',
-      saved: 'Serverdə saxlanıb',
-      conflict: 'Konflikt: daxil etdiyiniz məlumat saxlanılıb. Səhifəni yeniləyib müqayisə edin.',
-      failed: 'Serverdə saxlamaq mümkün olmadı; daxil etdiyiniz məlumat qalıb.',
-      invited: 'Dəvət göndərildi',
-      inviteFailed: 'Dəvət göndərilmədi; icazə və sahəni yoxlayın.',
-      inviting: "Dəvət göndərilir…",
-      invitedListFailed: "Dəvət göndərildi. Siyahını yeniləmək mümkün olmadı; təkrar göndərməzdən əvvəl onu yeniləyin.",
-      inviteConflict: "Dəvət artıq mövcuddur. Təkrar göndərməzdən əvvəl siyahını yoxlayın.",
-      inviteUncertain: "Serverdən cavab almaq mümkün olmadı. Təkrar göndərməzdən əvvəl siyahını yoxlayın.",
-      listRefreshing: "Dəvət siyahısı yenilənir…",
-      listUpdated: "Dəvət siyahısı yeniləndi.",
-      listFailed: "Dəvət siyahısını yeniləmək mümkün olmadı. Yenidən cəhd edin.",
-      showing: 'Göstərilir',
-      from: '/',
-      noBranchesFound: 'Axtarışa uyğun filial tapılmadı'
-    },
-    ru: {
-      browser: 'Черновик сохранён в этом браузере',
-      saving: 'Сохраняем…',
-      saved: 'Сохранено на сервере',
-      conflict: 'Конфликт: ваш ввод сохранён. Обновите страницу и сравните версии.',
-      failed: 'Серверное сохранение не удалось; ваш ввод сохранён.',
-      invited: 'Приглашение отправлено',
-      inviteFailed: 'Приглашение не отправлено; проверьте права и поля.',
-      inviting: "Приглашаем…",
-      invitedListFailed: "Приглашение отправлено. Не удалось обновить список; обновите его перед повторной отправкой.",
-      inviteConflict: "Приглашение уже существует. Проверьте список перед повторной отправкой.",
-      inviteUncertain: "Не удалось получить ответ сервера. Проверьте список перед повторной отправкой.",
-      listRefreshing: "Обновляем список приглашений…",
-      listUpdated: "Список приглашений обновлён.",
-      listFailed: "Не удалось обновить список приглашений. Попробуйте ещё раз.",
-      showing: 'Показано',
-      from: 'из',
-      noBranchesFound: 'Филиалов по вашему запросу не найдено'
-    },
-    en: {
-      browser: 'Draft saved in this browser',
-      saving: 'Saving…',
-      saved: 'Saved on server',
-      conflict: 'Conflict: your input is preserved. Reload and compare versions.',
-      failed: 'Server save failed; your input is preserved.',
-      invited: 'Invitation sent',
-      inviteFailed: 'Invitation failed; check permissions and fields.',
-      inviting: "Inviting…",
-      invitedListFailed: "Invitation sent. Could not refresh the list; refresh it before sending again.",
-      inviteConflict: "An invitation already exists. Check the list before sending again.",
-      inviteUncertain: "Could not receive a response from the server. Check the list before sending again.",
-      listRefreshing: "Refreshing invitations…",
-      listUpdated: "Invitation list refreshed.",
-      listFailed: "Could not refresh the invitation list. Try again.",
-      showing: 'Showing',
-      from: 'of',
-      noBranchesFound: 'No branches match your search'
-    }
-  }[lang] || {
-    browser: 'Draft saved', saving: 'Saving…', saved: 'Saved', conflict: 'Conflict', failed: 'Save failed', invited: 'Invited', inviteFailed: 'Invite failed',
-    showing: 'Showing', from: 'of', noBranchesFound: 'No branches found'
+    browser: "Draft saved in this browser",
+    saving: "Saving…",
+    saved: "Saved on server",
+    conflict: "Conflict: your input is preserved. Reload and compare versions.",
+    failed: "Server save failed; your input is preserved.",
+    invited: "Invitation sent",
+    inviteFailed: "Invitation failed; check permissions and fields.",
+    inviting: "Inviting…",
+    invitedListFailed: "Invitation sent. Could not refresh the list; refresh it before sending again.",
+    inviteConflict: "An invitation already exists. Check the list before sending again.",
+    inviteUncertain: "Could not receive a response from the server. Check the list before sending again.",
+    listRefreshing: "Refreshing invitations…",
+    listUpdated: "Invitation list refreshed.",
+    listFailed: "Could not refresh the invitation list. Try again.",
+    noBranchesFound: "No branches match your search",
+    branchCount: "Showing {start}–{end} of {total}",
+    ...document.querySelector('[data-org-workspace-copy]')?.dataset,
   };
 
   // Progressive enhancement: all content remains accessible without JS.
@@ -322,10 +278,17 @@
     const managementStatus = management?.querySelector('[data-team-management-status]');
     const managementRefresh = management?.querySelector('[data-team-management-refresh]');
     const managementCopy = {
-      ru: { busy: 'Сохраняем…', role: 'Роль сохранена.', revoke: 'Доступ отозван.', cancel: 'Приглашение отменено.', conflict: 'Запись изменилась. Список обновлён; проверьте данные перед повторным действием.', forbidden: 'Нет права выполнить действие.', invalid: 'Действие не выполнено. Проверьте данные.', uncertain: 'Не удалось подтвердить результат. Обновите список перед повторным действием.', listFailed: 'Не удалось обновить список. Обновите его перед повторным действием.', refreshed: 'Список обновлён.' },
-      az: { busy: 'Saxlanır…', role: 'Rol saxlanıldı.', revoke: 'Giriş ləğv edildi.', cancel: 'Dəvət ləğv edildi.', conflict: 'Məlumat dəyişib. Siyahı yeniləndi; təkrar əməliyyatdan əvvəl məlumatı yoxlayın.', forbidden: 'Bu əməliyyat üçün icazə yoxdur.', invalid: 'Əməliyyat yerinə yetirilmədi. Məlumatı yoxlayın.', uncertain: 'Nəticəni təsdiqləmək mümkün olmadı. Təkrar əməliyyatdan əvvəl siyahını yeniləyin.', listFailed: 'Siyahını yeniləmək mümkün olmadı. Təkrar əməliyyatdan əvvəl onu yeniləyin.', refreshed: 'Siyahı yeniləndi.' },
-      en: { busy: 'Saving…', role: 'Role saved.', revoke: 'Access revoked.', cancel: 'Invitation canceled.', conflict: 'The record changed. The list was refreshed; check it before trying again.', forbidden: 'You do not have permission for this action.', invalid: 'The action was not completed. Check the details.', uncertain: 'Could not confirm the result. Refresh the list before trying again.', listFailed: 'Could not refresh the list. Refresh it before trying again.', refreshed: 'List refreshed.' }
-    }[lang] || { busy: 'Saving…', role: 'Role saved.', revoke: 'Access revoked.', cancel: 'Invitation canceled.', conflict: 'The record changed.', forbidden: 'Permission denied.', invalid: 'Action failed.', uncertain: 'Could not confirm the result. Refresh the list.', listFailed: 'Could not refresh the list.', refreshed: 'List refreshed.' };
+      role: "Role saved.",
+      revoke: "Access revoked.",
+      cancel: "Invitation canceled.",
+      conflict: "The record changed. The list was refreshed; check it before trying again.",
+      forbidden: "You do not have permission for this action.",
+      invalid: "The action was not completed. Check the details.",
+      uncertain: "Could not confirm the result. Refresh the list before trying again.",
+      listFailed: "Could not refresh the list. Refresh it before trying again.",
+      refreshed: "List refreshed.",
+      ...document.querySelector('[data-org-team-copy]')?.dataset,
+    };
     let managing = false;
     const enableManagement = () => management?.querySelectorAll('[data-team-management-control]').forEach(control => { control.disabled = managing; });
     const restoreManagementFocus = (bookmark) => {
@@ -399,7 +362,7 @@
       };
       const bookmark = { kind: operation === 'cancel' ? 'invite' : 'grant', id: operation === 'cancel' ? payload.invitation_id : payload.grant_id, control: operation };
       managing = true; management.setAttribute('aria-busy', 'true'); enableManagement();
-      managementStatus.textContent = managementCopy.busy;
+      managementStatus.textContent = copy.saving;
       let refreshed = false;
       try {
         const response = await fetch(form.action, { method: 'POST', credentials: 'same-origin',
@@ -420,7 +383,7 @@
     managementRefresh?.addEventListener('click', async () => {
       if (managing || sending) return;
       managing = true; management.setAttribute('aria-busy', 'true'); enableManagement();
-      managementStatus.textContent = managementCopy.busy;
+      managementStatus.textContent = copy.saving;
       try { managementStatus.textContent = await refreshInvitations() ? managementCopy.refreshed : managementCopy.listFailed; }
       finally { managing = false; management.setAttribute('aria-busy', 'false'); enableManagement(); managementRefresh.focus(); }
     });
@@ -546,7 +509,8 @@
         } else {
           const from = startIndex + 1;
           const to = Math.min(endIndex, total);
-          countLabel.textContent = `${copy.showing} ${from}–${to} ${copy.from} ${total}`;
+          countLabel.textContent = copy.branchCount
+            .replace('{start}', from).replace('{end}', to).replace('{total}', total);
         }
       }
 

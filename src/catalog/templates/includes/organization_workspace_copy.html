@@ -1,0 +1,30 @@
+{% load i18n %}
+<template data-org-workspace-copy
+  data-browser="{% translate "Черновик сохранён в этом браузере" context "organization workspace interaction" %}"
+  data-saving="{% translate "Сохраняем…" context "organization workspace interaction" %}"
+  data-saved="{% translate "Сохранено на сервере" context "organization workspace interaction" %}"
+  data-conflict="{% translate "Конфликт: ваш ввод сохранён. Обновите страницу и сравните версии." context "organization workspace interaction" %}"
+  data-failed="{% translate "Серверное сохранение не удалось; ваш ввод сохранён." context "organization workspace interaction" %}"
+  data-invited="{% translate "Приглашение отправлено" context "organization workspace interaction" %}"
+  data-invite-failed="{% translate "Приглашение не отправлено; проверьте права и поля." context "organization workspace interaction" %}"
+  data-inviting="{% translate "Приглашаем…" context "organization workspace interaction" %}"
+  data-invited-list-failed="{% translate "Приглашение отправлено. Не удалось обновить список; обновите его перед повторной отправкой." context "organization workspace interaction" %}"
+  data-invite-conflict="{% translate "Приглашение уже существует. Проверьте список перед повторной отправкой." context "organization workspace interaction" %}"
+  data-invite-uncertain="{% translate "Не удалось получить ответ сервера. Проверьте список перед повторной отправкой." context "organization workspace interaction" %}"
+  data-list-refreshing="{% translate "Обновляем список приглашений…" context "organization workspace interaction" %}"
+  data-list-updated="{% translate "Список приглашений обновлён." context "organization workspace interaction" %}"
+  data-list-failed="{% translate "Не удалось обновить список приглашений. Попробуйте ещё раз." context "organization workspace interaction" %}"
+  data-no-branches-found="{% translate "Филиалов по вашему запросу не найдено" context "organization workspace interaction" %}"
+  data-branch-count="{% translate "Показано {start}–{end} из {total}" context "organization workspace interaction" %}"></template>
+{% if is_owner %}
+<template data-org-team-copy
+  data-role="{% translate "Роль сохранена." context "organization workspace interaction" %}"
+  data-revoke="{% translate "Доступ отозван." context "organization workspace interaction" %}"
+  data-cancel="{% translate "Приглашение отменено." context "organization workspace interaction" %}"
+  data-conflict="{% translate "Запись изменилась. Список обновлён; проверьте данные перед повторным действием." context "organization workspace interaction" %}"
+  data-forbidden="{% translate "Нет права выполнить действие." context "organization workspace interaction" %}"
+  data-invalid="{% translate "Действие не выполнено. Проверьте данные." context "organization workspace interaction" %}"
+  data-uncertain="{% translate "Не удалось подтвердить результат. Обновите список перед повторным действием." context "organization workspace interaction" %}"
+  data-list-failed="{% translate "Не удалось обновить список. Обновите его перед повторным действием." context "organization workspace interaction" %}"
+  data-refreshed="{% translate "Список обновлён." context "organization workspace interaction" %}"></template>
+{% endif %}
