@@ -2,27 +2,6 @@
 (function () {
   const key = 'kidsmap:mappy:hidden';
 
-  const TIPS = {
-    ru: [
-      "Ищете спорт, творчество или шахматы? Помогу найти занятия рядом.",
-      "На карте есть кружки, парки и развлечения для детей.",
-      "Перед визитом уточните у организатора цены и расписание.",
-      "Выберите метку на карте, чтобы узнать подробности."
-    ],
-    az: [
-      "İdman, yaradıcılıq, yoxsa şahmat? Yaxınlıqda məşğələ tapmağa kömək edərəm.",
-      "Xəritədə uşaqlar üçün dərnəklər, parklar və əyləncə məkanları var.",
-      "Getməzdən əvvəl qiymətləri və cədvəli təşkilatçı ilə dəqiqləşdirin.",
-      "Ətraflı məlumat üçün xəritədəki nişanı seçin."
-    ],
-    en: [
-      "Looking for sports, arts or chess? I’ll help you find activities nearby.",
-      "Find clubs, parks and family activities on the map.",
-      "Check prices and schedules with the organizer before you go.",
-      "Select a pin on the map for more details."
-    ]
-  };
-
   function start() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     document.querySelectorAll('[data-mappy-helper]').forEach(function (helper) {
@@ -68,20 +47,13 @@
       const live = helper.querySelector('[data-mappy-live]');
       const hint = helper.querySelector('[data-mappy-tap-hint]');
       if (textEl) {
-        const docLang = (document.documentElement.lang || 'ru').toLowerCase().slice(0, 2);
-        const tips = [textEl.textContent.trim(), ...(TIPS[docLang] || TIPS.ru)];
-        if (document.querySelector('[data-mappy-specialists]')) {
-          tips.splice(1, 0, ({
-            ru: "На KidsMap есть логопеды, репетиторы и психологи.",
-            az: "KidsMap-də loqoped, repetitor və psixoloq tapa bilərsiniz.",
-            en: "Find speech therapists, tutors and psychologists on KidsMap."
-          })[docLang] || "");
-          if (!tips[1]) tips.splice(1, 1);
-        }
+        const tipTemplate = helper.querySelector('template[data-mappy-tip-copy]');
+        const extraTips = Array.from(tipTemplate?.content.children || [], item => item.textContent);
+        const tips = [textEl.textContent.trim(), ...extraTips];
         let tipIndex = 0;
         let rotationTimer = null;
         let switchTimer = null;
-        let sleeping = false;
+        let sleeping = helper.dataset.mappyState === 'sleeping';
 
         function cancelSwitch() {
           clearTimeout(switchTimer);
@@ -151,7 +123,8 @@
           else startRotation();
         });
 
-        function nextTip() {
+        function nextTip(event) {
+          if (event?.defaultPrevented) return;
           cycleTip(true);
           startRotation();
         }

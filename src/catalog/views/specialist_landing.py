@@ -1,6 +1,6 @@
 """Public landing page that invites teachers and child specialists to KidsMap.
 
-Content lives here in AZ/RU/EN, like the /add-place/ page. Numbers on the
+The interface copy is translated through gettext. Numbers on the
 page come from the database only; nothing is invented. The page follows the
 specialists section switch, because its call to action leads into the
 specialist workspace, which is unavailable while the section is off.
@@ -9,6 +9,7 @@ import json
 
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils.translation import override, pgettext
 
 from ..controllers.specialist_workspace import SPECIALIZATION_GROUPS
 from ..models import Place
@@ -31,200 +32,205 @@ TILES = [
     ("02-art", "drawing_teacher"),
 ]
 
-CONTENT = {
-    "ru": {
-        "seo_title": "Разместить анкету педагога или репетитора в Баку",
-        "meta": "Репетиторы, логопеды, психологи, тренеры и педагоги: создайте бесплатную карточку на KidsMap. Родители Баку находят вас и связываются напрямую.",
-        "crumb": "Для специалистов",
-        "eyebrow": "Для педагогов и специалистов",
-        "title": "Разместите анкету педагога в Баку",
-        "lead": "Репетиторы, логопеды, психологи и тренеры могут бесплатно добавить анкету на KidsMap. После модерации семьи увидят ваш опыт, стоимость занятий и способы связаться с вами.",
-        "badge_free": "Базовая карточка бесплатна",
-        "badge_check": "Проверка модерацией",
-        "cta": "Создать карточку",
-        "cta_example": "Посмотреть анкету специалиста",
-        "cta_more": "Посмотреть каталог",
-        "sample": "Пример карточки",
-        "sample_name": "Ваше имя",
-        "sample_role": "Логопед · 8 лет опыта",
-        "sample_chips": ["Онлайн", "Выезд к семье", "AZ · RU"],
-        "sample_price": "от 25 ₼",
-        "sample_reviews": "Отзывы родителей",
-        "sample_btn": "Написать в WhatsApp",
-        "stat_places": "мест и кружков уже в каталоге",
-        "stat_specialists": "специалистов на сайте",
-        "stat_directions": "направлений для специалистов",
-        "stat_languages": "языка сайта: AZ, RU, EN",
-        "who_title": "Для кого эта страница",
-        "who_lead": "Если вы занимаетесь с детьми — индивидуально или в центре — KidsMap поможет родителям найти вас.",
+def _localized_content():
+    return {
+        "seo_title": pgettext("Specialist landing", "Разместить анкету педагога или репетитора в Баку"),
+        "meta": pgettext(
+            "Specialist landing",
+            "Репетиторы, логопеды, психологи, тренеры и педагоги: создайте бесплатную карточку на KidsMap. "
+            "Родители Баку находят вас и связываются напрямую.",
+        ),
+        "crumb": pgettext("Specialist landing", "Для специалистов"),
+        "eyebrow": pgettext("Specialist landing", "Для педагогов и специалистов"),
+        "title": pgettext("Specialist landing", "Разместите анкету педагога в Баку"),
+        "lead": pgettext(
+            "Specialist landing",
+            "Репетиторы, логопеды, психологи и тренеры могут бесплатно добавить анкету на KidsMap. После "
+            "модерации семьи увидят ваш опыт, стоимость занятий и способы связаться с вами.",
+        ),
+        "badge_free": pgettext("Specialist landing", "Базовая карточка бесплатна"),
+        "badge_check": pgettext("Specialist landing", "Проверка модерацией"),
+        "cta": pgettext("Specialist landing", "Создать карточку"),
+        "cta_example": pgettext("Specialist landing", "Посмотреть анкету специалиста"),
+        "cta_more": pgettext("Specialist landing", "Посмотреть каталог"),
+        "sample": pgettext("Specialist landing", "Пример карточки"),
+        "sample_name": pgettext("Specialist landing", "Ваше имя"),
+        "sample_role": pgettext("Specialist landing", "Логопед · 8 лет опыта"),
+        "sample_chips": [
+            pgettext("Specialist landing", "Онлайн"),
+            pgettext("Specialist landing", "Выезд к семье"),
+            "AZ · RU",
+        ],
+        "sample_price": pgettext("Specialist landing", "от 25 ₼"),
+        "sample_reviews": pgettext("Specialist landing", "Отзывы родителей"),
+        "sample_btn": pgettext("Specialist landing", "Написать в WhatsApp"),
+        "stat_places": pgettext("Specialist landing", "мест и кружков уже в каталоге"),
+        "stat_specialists": pgettext("Specialist landing", "специалистов на сайте"),
+        "stat_directions": pgettext("Specialist landing", "направлений для специалистов"),
+        "stat_languages": pgettext("Specialist landing", "языка сайта: AZ, RU, EN"),
+        "who_title": pgettext("Specialist landing", "Для кого эта страница"),
+        "who_lead": pgettext(
+            "Specialist landing",
+            "Если вы занимаетесь с детьми — индивидуально или в центре — KidsMap поможет родителям найти вас.",
+        ),
         "tiles": [
-            ("Репетиторы", "Математика, языки, подготовка к школе и экзаменам."),
-            ("Логопеды", "Постановка звуков, запуск речи, дефектология."),
-            ("Психологи", "Детские и семейные психологи, раннее развитие."),
-            ("Тренеры", "Спорт, персональные тренировки, ЛФК."),
-            ("Музыка", "Фортепиано, вокал, гитара и другие инструменты."),
-            ("Рисование и творчество", "Рисование, актёрское мастерство, робототехника."),
+            (
+                pgettext("Specialist landing", "Репетиторы"),
+                pgettext("Specialist landing", "Математика, языки, подготовка к школе и экзаменам."),
+            ),
+            (
+                pgettext("Specialist landing", "Логопеды"),
+                pgettext("Specialist landing", "Постановка звуков, запуск речи, дефектология."),
+            ),
+            (
+                pgettext("Specialist landing", "Психологи"),
+                pgettext("Specialist landing", "Детские и семейные психологи, раннее развитие."),
+            ),
+            (
+                pgettext("Specialist landing", "Тренеры"),
+                pgettext("Specialist landing", "Спорт, персональные тренировки, ЛФК."),
+            ),
+            (
+                pgettext("Specialist landing", "Музыка"),
+                pgettext("Specialist landing", "Фортепиано, вокал, гитара и другие инструменты."),
+            ),
+            (
+                pgettext("Specialist landing", "Рисование и творчество"),
+                pgettext("Specialist landing", "Рисование, актёрское мастерство, робототехника."),
+            ),
         ],
-        "tile_link": "Смотреть специалистов",
-        "who_more": "И ещё {n} направлений: от педиатра и физиотерапевта до программирования.",
-        "steps_title": "Как это работает",
+        "tile_link": pgettext("Specialist landing", "Смотреть специалистов"),
+        "who_more": pgettext(
+            "Specialist landing",
+            "И ещё {n} направлений: от педиатра и физиотерапевта до программирования.",
+        ),
+        "steps_title": pgettext("Specialist landing", "Как это работает"),
         "steps": [
-            ("Заполните карточку", "Фото, специальность, опыт, форматы занятий, цены и контакты. Всё — в личном кабинете."),
-            ("Пройдите проверку", "Модерация проверяет, что данные полные и понятные. Можно приложить дипломы и сертификаты."),
-            ("Родители связываются с вами", "Карточка появляется в каталоге. Семьи звонят и пишут вам напрямую — без посредников."),
+            (
+                pgettext("Specialist landing", "Заполните карточку"),
+                pgettext(
+                    "Specialist landing",
+                    "Фото, специальность, опыт, форматы занятий, цены и контакты. Всё — в личном кабинете.",
+                ),
+            ),
+            (
+                pgettext("Specialist landing", "Пройдите проверку"),
+                pgettext(
+                    "Specialist landing",
+                    "Модерация проверяет, что данные полные и понятные. Можно приложить дипломы и сертификаты.",
+                ),
+            ),
+            (
+                pgettext("Specialist landing", "Родители связываются с вами"),
+                pgettext(
+                    "Specialist landing",
+                    "Карточка появляется в каталоге. Семьи звонят и пишут вам напрямую — без посредников.",
+                ),
+            ),
         ],
-        "get_title": "Что будет в вашей карточке",
+        "get_title": pgettext("Specialist landing", "Что будет в вашей карточке"),
         "benefits": [
-            ("07-profile", "Профиль на трёх языках", "Фото, рассказ о себе, образование и опыт — на AZ, RU и EN."),
-            ("07-certificate", "Дипломы и сертификаты", "Загрузите документы — это помогает пройти проверку и повышает доверие родителей."),
-            ("07-reviews", "Отзывы родителей", "Рейтинг и отзывы семей, с которыми вы уже занимались."),
-            ("07-schedule", "Форматы и цены", "Онлайн, у вас или с выездом к семье. Стоимость, длительность и возраст детей."),
-            ("07-direct", "Прямой контакт", "Телефон, WhatsApp и Instagram. Мы не посредники: родители пишут вам напрямую."),
-            ("07-workplace", "Места работы", "Укажите центры и школы, где вы ведёте занятия, — карточки будут связаны."),
+            (
+                "07-profile",
+                pgettext("Specialist landing", "Профиль на трёх языках"),
+                pgettext("Specialist landing", "Фото, рассказ о себе, образование и опыт — на AZ, RU и EN."),
+            ),
+            (
+                "07-certificate",
+                pgettext("Specialist landing", "Дипломы и сертификаты"),
+                pgettext(
+                    "Specialist landing",
+                    "Загрузите документы — это помогает пройти проверку и повышает доверие родителей.",
+                ),
+            ),
+            (
+                "07-reviews",
+                pgettext("Specialist landing", "Отзывы родителей"),
+                pgettext("Specialist landing", "Рейтинг и отзывы семей, с которыми вы уже занимались."),
+            ),
+            (
+                "07-schedule",
+                pgettext("Specialist landing", "Форматы и цены"),
+                pgettext(
+                    "Specialist landing",
+                    "Онлайн, у вас или с выездом к семье. Стоимость, длительность и возраст детей.",
+                ),
+            ),
+            (
+                "07-direct",
+                pgettext("Specialist landing", "Прямой контакт"),
+                pgettext(
+                    "Specialist landing",
+                    "Телефон, WhatsApp и Instagram. Мы не посредники: родители пишут вам напрямую.",
+                ),
+            ),
+            (
+                "07-workplace",
+                pgettext("Specialist landing", "Места работы"),
+                pgettext(
+                    "Specialist landing",
+                    "Укажите центры и школы, где вы ведёте занятия, — карточки будут связаны.",
+                ),
+            ),
         ],
-        "faq_title": "Частые вопросы",
+        "faq_title": pgettext("Specialist landing", "Частые вопросы"),
         "faq": [
-            ("Сколько стоит размещение?", "Создание карточки и размещение основной информации в каталоге бесплатны."),
-            ("Когда карточка появится на сайте?", "После проверки модерацией. Мы смотрим, что обязательные данные заполнены, информация понятна и соответствует правилам KidsMap."),
-            ("Обязательно ли загружать дипломы и сертификаты?", "Не обязательно, но документы помогают пройти проверку и показывают родителям вашу квалификацию."),
-            ("Я работаю в нескольких центрах. Как это показать?", "В карточке можно указать несколько мест работы, а также занятия онлайн и с выездом к семье."),
-            ("Можно ли потом изменить данные?", "Да. Откройте карточку в личном кабинете, измените нужные поля и отправьте на проверку. Изменения могут повторно пройти модерацию."),
-            ("На каких языках будет карточка?", "Сайт работает на азербайджанском, русском и английском. Рассказ о себе можно заполнить на каждом из них."),
+            (
+                pgettext("Specialist landing", "Сколько стоит размещение?"),
+                pgettext(
+                    "Specialist landing",
+                    "Создание карточки и размещение основной информации в каталоге бесплатны.",
+                ),
+            ),
+            (
+                pgettext("Specialist landing", "Когда карточка появится на сайте?"),
+                pgettext(
+                    "Specialist landing",
+                    "После проверки модерацией. Мы смотрим, что обязательные данные заполнены, информация "
+                    "понятна и соответствует правилам KidsMap.",
+                ),
+            ),
+            (
+                pgettext("Specialist landing", "Обязательно ли загружать дипломы и сертификаты?"),
+                pgettext(
+                    "Specialist landing",
+                    "Не обязательно, но документы помогают пройти проверку и показывают родителям вашу "
+                    "квалификацию.",
+                ),
+            ),
+            (
+                pgettext("Specialist landing", "Я работаю в нескольких центрах. Как это показать?"),
+                pgettext(
+                    "Specialist landing",
+                    "В карточке можно указать несколько мест работы, а также занятия онлайн и с выездом к "
+                    "семье.",
+                ),
+            ),
+            (
+                pgettext("Specialist landing", "Можно ли потом изменить данные?"),
+                pgettext(
+                    "Specialist landing",
+                    "Да. Откройте карточку в личном кабинете, измените нужные поля и отправьте на проверку. "
+                    "Изменения могут повторно пройти модерацию.",
+                ),
+            ),
+            (
+                pgettext("Specialist landing", "На каких языках будет карточка?"),
+                pgettext(
+                    "Specialist landing",
+                    "Сайт работает на азербайджанском, русском и английском. Рассказ о себе можно заполнить на "
+                    "каждом из них.",
+                ),
+            ),
         ],
-        "final_title": "Создайте анкету специалиста",
-        "final_lead": "Карточку можно заполнить за один вечер, а изменить в любой момент.",
-        "final_note": "Нужен аккаунт KidsMap — вход или короткая регистрация.",
-        "rules": "Правила размещения",
-    },
-    "az": {
-        "seo_title": "Bakıda müəllim və repetitor anketi yerləşdirmək",
-        "meta": "Repetitorlar, loqopedlər, psixoloqlar, məşqçilər və müəllimlər: KidsMap-də pulsuz kart yaradın. Bakı valideynləri sizi tapır və birbaşa əlaqə saxlayır.",
-        "crumb": "Mütəxəssislər üçün",
-        "eyebrow": "Müəllim və mütəxəssislər üçün",
-        "title": "Bakıda müəllim və mütəxəssis anketi yaradın",
-        "lead": "KidsMap-də kart yaradın — repetitor, loqoped və ya məşqçi seçən ailələr məhz sizi görəcək. Foto, təcrübə, qiymətlər və rəylərlə.",
-        "badge_free": "Əsas kart pulsuzdur",
-        "badge_check": "Moderasiya yoxlaması",
-        "cta": "Kart yarat",
-        "cta_example": "Mütəxəssis anketinə baxın",
-        "cta_more": "Kataloqa baxın",
-        "sample": "Kart nümunəsi",
-        "sample_name": "Adınız",
-        "sample_role": "Loqoped · 8 il təcrübə",
-        "sample_chips": ["Onlayn", "Evə gəliş", "AZ · RU"],
-        "sample_price": "25 ₼-dan",
-        "sample_reviews": "Valideyn rəyləri",
-        "sample_btn": "WhatsApp-a yaz",
-        "stat_places": "məkan və dərnək artıq kataloqdadır",
-        "stat_specialists": "mütəxəssis saytdadır",
-        "stat_directions": "mütəxəssis istiqaməti",
-        "stat_languages": "dildə sayt: AZ, RU, EN",
-        "who_title": "Bu səhifə kimin üçündür",
-        "who_lead": "Uşaqlarla fərdi və ya mərkəzdə məşğul olursunuzsa, KidsMap valideynlərin sizi tapmasına kömək edəcək.",
-        "tiles": [
-            ("Repetitorlar", "Riyaziyyat, dillər, məktəbə və imtahanlara hazırlıq."),
-            ("Loqopedlər", "Səslərin qoyuluşu, nitqin inkişafı, defektologiya."),
-            ("Psixoloqlar", "Uşaq və ailə psixoloqları, erkən inkişaf."),
-            ("Məşqçilər", "İdman, fərdi məşqlər, müalicəvi bədən tərbiyəsi."),
-            ("Musiqi", "Fortepiano, vokal, gitara və digər alətlər."),
-            ("Rəsm və yaradıcılıq", "Rəsm, aktyorluq, robototexnika."),
-        ],
-        "tile_link": "Mütəxəssislərə bax",
-        "who_more": "Və daha {n} istiqamət: pediatr və fizioterapevtdən proqramlaşdırmaya qədər.",
-        "steps_title": "Necə işləyir",
-        "steps": [
-            ("Kartı doldurun", "Foto, ixtisas, təcrübə, məşğələ formatları, qiymətlər və əlaqə. Hamısı şəxsi kabinetdə."),
-            ("Yoxlamadan keçin", "Moderasiya məlumatların tam və aydın olduğunu yoxlayır. Diplom və sertifikatlar əlavə edə bilərsiniz."),
-            ("Valideynlər sizinlə əlaqə saxlayır", "Kart kataloqda görünür. Ailələr sizə birbaşa zəng edir və yazır — vasitəçisiz."),
-        ],
-        "get_title": "Kartınızda nələr olacaq",
-        "benefits": [
-            ("07-profile", "Üç dildə profil", "Foto, özünüz haqqında, təhsil və təcrübə — AZ, RU və EN dillərində."),
-            ("07-certificate", "Diplom və sertifikatlar", "Sənədləri yükləyin — bu, yoxlamadan keçməyə kömək edir və valideynlərin etibarını artırır."),
-            ("07-reviews", "Valideyn rəyləri", "Artıq məşğul olduğunuz ailələrin reytinqi və rəyləri."),
-            ("07-schedule", "Formatlar və qiymətlər", "Onlayn, sizdə və ya ailəyə gəlişlə. Qiymət, müddət və uşaqların yaşı."),
-            ("07-direct", "Birbaşa əlaqə", "Telefon, WhatsApp və Instagram. Biz vasitəçi deyilik: valideynlər sizə birbaşa yazır."),
-            ("07-workplace", "İş yerləri", "Dərs keçdiyiniz mərkəz və məktəbləri göstərin — kartlar əlaqələndiriləcək."),
-        ],
-        "faq_title": "Tez-tez verilən suallar",
-        "faq": [
-            ("Yerləşdirmə nə qədərdir?", "Kartın yaradılması və əsas məlumatın kataloqda yerləşdirilməsi pulsuzdur."),
-            ("Kart saytda nə vaxt görünəcək?", "Moderasiya yoxlamasından sonra. Vacib məlumatların doldurulduğunu, aydın olduğunu və KidsMap qaydalarına uyğun olduğunu yoxlayırıq."),
-            ("Diplom və sertifikat yükləmək mütləqdirmi?", "Mütləq deyil, amma sənədlər yoxlamadan keçməyə kömək edir və valideynlərə ixtisasınızı göstərir."),
-            ("Bir neçə mərkəzdə işləyirəm. Bunu necə göstərim?", "Kartda bir neçə iş yeri, həmçinin onlayn və evə gəlişlə məşğələlər göstərə bilərsiniz."),
-            ("Məlumatları sonra dəyişmək olarmı?", "Bəli. Kartı şəxsi kabinetdə açın, lazımi sahələri dəyişin və yoxlamaya göndərin. Dəyişikliklər yenidən moderasiyadan keçə bilər."),
-            ("Kart hansı dillərdə olacaq?", "Sayt Azərbaycan, rus və ingilis dillərində işləyir. Özünüz haqqında mətni hər birində doldura bilərsiniz."),
-        ],
-        "final_title": "Bu gün başlayın — valideynlər artıq axtarır",
-        "final_lead": "Kartı bir axşamda doldurmaq, istənilən vaxt dəyişmək olar.",
-        "final_note": "KidsMap hesabı lazımdır — giriş və ya qısa qeydiyyat.",
-        "rules": "Yerləşdirmə qaydaları",
-    },
-    "en": {
-        "seo_title": "List your tutoring or specialist services in Baku",
-        "meta": "Tutors, speech therapists, psychologists, coaches and teachers: create a free profile on KidsMap. Parents in Baku find you and contact you directly.",
-        "crumb": "For specialists",
-        "eyebrow": "For teachers and specialists",
-        "title": "Create a teacher or specialist profile in Baku",
-        "lead": "Create a profile on KidsMap and families choosing a tutor, speech therapist or coach will see you — with your photo, experience, prices and reviews.",
-        "badge_free": "Basic profile is free",
-        "badge_check": "Checked by moderation",
-        "cta": "Create a profile",
-        "cta_example": "See a specialist profile",
-        "cta_more": "Browse the directory",
-        "sample": "Example profile",
-        "sample_name": "Your name",
-        "sample_role": "Speech therapist · 8 years",
-        "sample_chips": ["Online", "Home visits", "AZ · RU"],
-        "sample_price": "from 25 ₼",
-        "sample_reviews": "Parent reviews",
-        "sample_btn": "Message on WhatsApp",
-        "stat_places": "places and clubs already listed",
-        "stat_specialists": "specialists on the site",
-        "stat_directions": "specialist fields",
-        "stat_languages": "site languages: AZ, RU, EN",
-        "who_title": "Who this is for",
-        "who_lead": "If you work with children — on your own or at a centre — KidsMap helps parents find you.",
-        "tiles": [
-            ("Tutors", "Maths, languages, school and exam preparation."),
-            ("Speech therapists", "Sound correction, speech development, defectology."),
-            ("Psychologists", "Child and family psychologists, early development."),
-            ("Coaches", "Sports, personal training, physical therapy."),
-            ("Music", "Piano, voice, guitar and other instruments."),
-            ("Art and creativity", "Drawing, acting, robotics."),
-        ],
-        "tile_link": "See specialists",
-        "who_more": "And {n} more fields, from paediatrics and physiotherapy to programming.",
-        "steps_title": "How it works",
-        "steps": [
-            ("Fill in your profile", "Photo, speciality, experience, session formats, prices and contacts — all in your account."),
-            ("Pass the check", "Moderation checks that the information is complete and clear. You can attach diplomas and certificates."),
-            ("Parents contact you", "Your profile appears in the catalog. Families call and message you directly — no middlemen."),
-        ],
-        "get_title": "What your profile includes",
-        "benefits": [
-            ("07-profile", "A profile in three languages", "Photo, about you, education and experience — in AZ, RU and EN."),
-            ("07-certificate", "Diplomas and certificates", "Upload documents — it helps you pass the check and builds parents’ trust."),
-            ("07-reviews", "Parent reviews", "Ratings and reviews from families you have worked with."),
-            ("07-schedule", "Formats and prices", "Online, at your place or home visits. Price, duration and children’s ages."),
-            ("07-direct", "Direct contact", "Phone, WhatsApp and Instagram. We are not a middleman: parents contact you directly."),
-            ("07-workplace", "Where you work", "Add the centres and schools where you teach, and the profiles are linked."),
-        ],
-        "faq_title": "Frequently asked questions",
-        "faq": [
-            ("How much does it cost?", "Creating a profile and publishing its essential information in the catalog is free."),
-            ("When will my profile appear?", "After moderation. We check that the required information is provided, clear and follows the KidsMap rules."),
-            ("Do I have to upload diplomas and certificates?", "No, but documents help you pass the check and show parents your qualifications."),
-            ("I work at several centres. How do I show that?", "You can add several places of work, as well as online sessions and home visits."),
-            ("Can I change my details later?", "Yes. Open the profile in your account, edit the fields and send it for review. Changes may be moderated again."),
-            ("Which languages will my profile be in?", "The site works in Azerbaijani, Russian and English. You can write about yourself in each of them."),
-        ],
-        "final_title": "Start today — parents are already searching",
-        "final_lead": "You can fill in your profile in one evening and change it at any time.",
-        "final_note": "You need a KidsMap account — sign in or a short registration.",
-        "rules": "Listing rules",
-    },
-}
+        "final_title": pgettext("Specialist landing", "Создайте анкету специалиста"),
+        "final_lead": pgettext(
+            "Specialist landing",
+            "Карточку можно заполнить за один вечер, а изменить в любой момент.",
+        ),
+        "final_note": pgettext("Specialist landing", "Нужен аккаунт KidsMap — вход или короткая регистрация."),
+        "rules": pgettext("Specialist landing", "Правила размещения"),
+    }
 
 
 def _directions_count():
@@ -260,8 +266,9 @@ def _webpage_schema(request, content, language):
 
 def specialist_landing(request):
     require_specialists_section_enabled()
-    language = request.LANGUAGE_CODE if request.LANGUAGE_CODE in CONTENT else "az"
-    content = CONTENT[language]
+    language = request.LANGUAGE_CODE if request.LANGUAGE_CODE in ("az", "ru", "en") else "az"
+    with override(language):
+        content = _localized_content()
     directions = _directions_count()
     profiles = public_specialists()
     specialists_count = profiles.count()

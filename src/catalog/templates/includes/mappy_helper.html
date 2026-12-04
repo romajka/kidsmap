@@ -1,5 +1,15 @@
 {% load i18n static %}
-<div class="mappy-helper" data-mappy-helper{% if home_specialists and home_specialists.mode != "soon" %} data-mappy-specialists{% endif %}>
+<div class="mappy-helper" data-mappy-helper
+     data-mappy-sleep-text="{% translate "Маппи спит. Разбудим его?" context "Mappy sleep" %}"
+     data-mappy-wake-label="{% translate "Разбудить Маппи" context "Mappy sleep" %}"
+     data-mappy-wake-text="{% translate "Я проснулся! Поиграем?" context "Mappy sleep" %}">
+  <template data-mappy-tip-copy>
+    {% if home_specialists and home_specialists.mode != "soon" %}<span>{% translate "На KidsMap есть логопеды, репетиторы и психологи." context "Mappy rotating tips" %}</span>{% endif %}
+    <span>{% translate "Ищете спорт, творчество или шахматы? Помогу найти занятия рядом." context "Mappy rotating tips" %}</span>
+    <span>{% translate "На карте есть кружки, парки и развлечения для детей." context "Mappy rotating tips" %}</span>
+    <span>{% translate "Перед визитом уточните у организатора цены и расписание." context "Mappy rotating tips" %}</span>
+    <span>{% translate "Выберите метку на карте, чтобы узнать подробности." context "Mappy rotating tips" %}</span>
+  </template>
   <div class="mappy-content" data-mappy-content>
     <button type="button" class="mappy-portrait" data-mappy3d="welcome" data-bleed="0.25 0.2 0.18 0.2" aria-describedby="mappy-tip-text" aria-label="{% translate "Поиграть с Маппи" context "Mappy helper options" %}">
       <span class="mappy-sleep-sign" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></span><img data-mappy-fallback src="{% static '3d/mappy-idle-small.webp' %}" srcset="{% static '3d/mappy-idle-small.webp' %} 240w, {% static '3d/mappy-idle.webp' %} 420w" sizes="128px" width="420" height="464" alt="" decoding="async">

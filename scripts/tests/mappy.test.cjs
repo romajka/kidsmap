@@ -3,8 +3,14 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require('../../.tmp/phone-dom/node_modules/jsdom');
 const file=require('node:path').join(__dirname,'../../static/js/mappy.js');
+const tipTemplate = `<template data-mappy-tip-copy>
+  <span>Ищете спорт, творчество или шахматы? Помогу найти занятия рядом.</span>
+  <span>На карте есть кружки, парки и развлечения для детей.</span>
+  <span>Перед визитом уточните у организатора цены и расписание.</span>
+  <span>Выберите метку на карте, чтобы узнать подробности.</span>
+</template>`;
 function setup({dismissed=false,reduced=false,storageBlocked=false,withBubble=false}={}) {
-  const dom=new JSDOM(`<section data-mappy-helper><div data-mappy-content><img alt=""><p>Choose an area</p><button data-mappy-dismiss>Hide</button></div><button data-mappy-restore hidden>Show helper</button></section>`,{url:'https://kidsmap.example/',runScripts:'outside-only',pretendToBeVisual:withBubble});
+  const dom=new JSDOM(`<section data-mappy-helper>${tipTemplate}<div data-mappy-content><img alt=""><p>Choose an area</p><button data-mappy-dismiss>Hide</button></div><button data-mappy-restore hidden>Show helper</button></section>`,{url:'https://kidsmap.example/',runScripts:'outside-only',pretendToBeVisual:withBubble});
   const w=dom.window;w.matchMedia=()=>({matches:reduced,addEventListener(){}});
   if(withBubble)w.document.querySelector('[data-mappy-content]').insertAdjacentHTML('beforeend','<button type="button" data-mappy3d="welcome"></button><button class="mappy-bubble" type="button">Next tip</button>');
   if(dismissed)w.sessionStorage.setItem('kidsmap:mappy:hidden','1');
@@ -129,4 +135,26 @@ test('visibility changes do not resume automatic tips while asleep',()=>{
   helper.dispatchEvent(new w.Event('mappy:wake'));
   assert.equal(starts,1);
  } finally {w.close();}
+});
+
+test('a click consumed by waking Mappy does not advance the tip', () => {
+  const dom = setup({ withBubble: true, reduced: true });
+  const { window: w } = dom;
+  try {
+    const helper = w.document.querySelector('[data-mappy-helper]');
+    const text = helper.querySelector('p');
+    const bubble = helper.querySelector('.mappy-bubble');
+    helper.dispatchEvent(new w.Event('mappy:sleep'));
+    bubble.addEventListener('click', event => {
+      event.preventDefault();
+      helper.dispatchEvent(new w.Event('mappy:wake'));
+      text.textContent = 'Я проснулся! Поиграем?';
+    }, { capture: true, once: true });
+    bubble.click();
+    assert.equal(text.textContent, 'Я проснулся! Поиграем?');
+    bubble.click();
+    assert.notEqual(text.textContent, 'Я проснулся! Поиграем?');
+  } finally {
+    w.close();
+  }
 });

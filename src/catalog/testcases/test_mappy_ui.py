@@ -3,7 +3,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from django.contrib.messages import get_messages
 from django.contrib.messages.storage.fallback import FallbackStorage
-from django.test import RequestFactory, TestCase
+from django.template.loader import render_to_string
+from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.utils.translation import override
 from catalog import views
 
@@ -71,3 +72,17 @@ class MappySubmissionTests(TestCase):
                 })
                 self.assertIn(f'<h2>{title}</h2>', html)
                 self.assertIn(f'href="#owner-places-list">{places}<span', html)
+
+
+class MappyHelperCopyTests(SimpleTestCase):
+    def test_helper_exposes_localized_sleep_and_wake_messages(self):
+        for language, sleep, wake_label, wake in (
+            ('az', 'Mappy yatır. Onu oyadaq?', 'Mappini oyat', 'Oyandım! Oynayaq?'),
+            ('ru', 'Маппи спит. Разбудим его?', 'Разбудить Маппи', 'Я проснулся! Поиграем?'),
+            ('en', 'Mappy is asleep. Shall we wake him?', 'Wake Mappy', 'I’m awake! Shall we play?'),
+        ):
+            with self.subTest(language=language), override(language):
+                html = render_to_string('includes/mappy_helper.html')
+                self.assertIn(f'data-mappy-sleep-text="{sleep}"', html)
+                self.assertIn(f'data-mappy-wake-label="{wake_label}"', html)
+                self.assertIn(f'data-mappy-wake-text="{wake}"', html)
