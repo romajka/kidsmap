@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""Build local Material Symbols subsets with the original ligatures and variable axes.
+"""Build local Material Symbols subsets with their ligatures and used weight range.
 
-Run with FontTools and Brotli installed after changing icon names. The default
-build scans the homepage. Use --public for the shared subset on public routes.
+Run in the project environment with FontTools and Brotli installed after changing
+icon names. The default build scans the homepage. Use --public for the shared
+subset on public routes.
 """
 
 import argparse
-import ast
 import re
+import sys
 from pathlib import Path
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT / "static/fonts"
 SOURCE = FONTS / "MaterialSymbolsRounded.woff2"
 TARGET = FONTS / "MaterialSymbolsRounded-Home.woff2"
 PUBLIC_TARGET = FONTS / "MaterialSymbolsRounded-Public.woff2"
+LEGACY_PUBLIC_ICONS = {"browse", "diamond", "dictionary", "glyphs", "living", "orbit", "radar", "recommend"}
+LEGACY_PUBLIC_CODEPOINTS = {0xE9D2, 0xEAD5, 0xEB13, 0xF02B, 0xF04E, 0xF426, 0xF539, 0xF8A3}
 TOKEN = re.compile(r"\b[a-z][a-z0-9_]{1,80}\b")
 PUBLIC_TOKEN = re.compile(r"\b[a-z0-9][a-z0-9_]{1,80}\b")
 PRIVATE_USE = re.compile(
@@ -46,26 +50,29 @@ def home_templates():
         yield content
 
 
+def home_assets(templates):
+    sys.path.insert(0, str(ROOT / "src"))
+    try:
+        from config.public_scripts import BUNDLES
+        from config.static_styles import PublicStyleFinder
+    finally:
+        sys.path.pop(0)
+
+    bundles_by_type = {"js": BUNDLES, "css": PublicStyleFinder.bundles}
+    for asset in {asset for content in templates for asset in STATIC_REFERENCE.findall(content)}:
+        kind, name = asset.split("/", 1)
+        for source in bundles_by_type[kind].get(asset, (name,)):
+            yield ROOT / "static" / kind / source
+
+
 def used_tokens():
     templates = list(home_templates())
-    assets = {asset for content in templates for asset in STATIC_REFERENCE.findall(content)}
-    bundle_module = ast.parse((ROOT / "src/config/public_scripts.py").read_text(encoding="utf-8"))
-    bundles = next(
-        ast.literal_eval(statement.value)
-        for statement in bundle_module.body
-        if isinstance(statement, ast.Assign) and statement.targets[0].id == "BUNDLES"
-    )
-    for asset, sources in bundles.items():
-        if asset in assets:
-            assets.remove(asset)
-            assets.update(f"js/{source}" for source in sources)
     tokens = {
         token for content in templates
         for label in MATERIAL_LABEL.findall(content)
         for token in TOKEN.findall(label)
     }
-    for asset in assets:
-        path = ROOT / "static" / asset
+    for path in home_assets(templates):
         source = path.read_text(encoding="utf-8")
         if path.suffix == ".css":
             tokens.update(CSS_LABEL.findall(source))
@@ -75,8 +82,9 @@ def used_tokens():
 
 def public_symbols():
     """Use source tokens so labels chosen by Python or JavaScript are included."""
-    tokens = set()
-    codepoints = set(range(32, 127))
+    # Preserve icons from the earlier public font for data that predates the current templates.
+    tokens = set(LEGACY_PUBLIC_ICONS)
+    codepoints = set(range(32, 127)) | LEGACY_PUBLIC_CODEPOINTS
     public_sources = {
         "src/catalog": {".html", ".py"}, "templates": {".html"},
         "static/css": {".css"}, "static/js": {".js"},
@@ -93,6 +101,25 @@ def public_symbols():
                 for js, css, html, char in PRIVATE_USE.findall(content)
             )
     return tokens, codepoints
+
+
+def restrict_weights(font):
+    weight = next(axis for axis in font["fvar"].axes if axis.axisTag == "wght")
+    if (weight.defaultValue, weight.maxValue) != (400, 700):
+        raise ValueError("The rounded icon font must default to weight 400 and end at 700.")
+
+    # Update the axis metadata separately so instancing cannot round the existing outline deltas.
+    gvar = font["gvar"]
+    del font["gvar"]
+    instantiateVariableFont(font, {"wght": (400, 700)}, inplace=True)
+    for glyph, variations in gvar.variations.items():
+        kept = []
+        for variation in variations:
+            _, peak, end = variation.axes.get("wght", (0, 0, 0))
+            if peak >= 0 or end > 0:
+                kept.append(variation)
+        gvar.variations[glyph] = kept
+    font["gvar"] = gvar
 
 
 def build(tokens, codepoints, target):
@@ -119,6 +146,7 @@ def build(tokens, codepoints, target):
     operation = subset.Subsetter(options=options)
     operation.populate(unicodes=codepoints, glyphs=glyphs)
     operation.subset(font)
+    restrict_weights(font)
     font.save(target)
     print(f"{len(glyphs)} icon glyphs, {target.stat().st_size} bytes in {target.name}")
 

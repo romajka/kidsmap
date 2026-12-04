@@ -8,15 +8,17 @@ const { collect, writeCoverage } = require('./css_coverage.cjs');
 const { recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
 const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
-const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 400_000 };
+const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 300_000 };
 const iconFontBudgets = {
-  home: { filename: 'MaterialSymbolsRounded-Home.woff2', maxBytes: 100_000 },
+  home: { filename: 'MaterialSymbolsRounded-Home.woff2', maxBytes: 75_000 },
   catalog: publicIconFont,
   'catalog-filtered': publicIconFont,
   'catalog-empty': publicIconFont,
   place: publicIconFont,
   events: publicIconFont,
+  'event-detail': publicIconFont,
   specialists: publicIconFont,
+  'specialist-detail': publicIconFont,
 };
 
 async function recordInteractiveStyles(page, name, width) {
