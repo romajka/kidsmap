@@ -64,6 +64,11 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/public_theme_home.css": (*PUBLIC_THEME_STYLES, "icon_font_home.css"),
         "css/public_theme_subset.css": (*PUBLIC_THEME_STYLES, "icon_font_subset.css"),
         "css/public_base.css": ("core.css", "site.css"),
+        "css/pages/legacy_owner.css": ("pages/legacy_owner_pages.css", "components/owner_map_picker.css"),
+        "css/pages/owner_place_form.css": (
+            "components/kidsmap_schedule_editor.css", "pages/permanent_place_wizard.css",
+            "pages/owner_place_continuous.css", "components/kidsmap_pricing_editor.css",
+        ),
         "css/public_shell.css": (
             "pages/doodle_background.css", "motion.css", "components/motion_budget.css",
             "components/header.css",

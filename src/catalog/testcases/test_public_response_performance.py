@@ -562,9 +562,12 @@ class PublicResponsePerformanceTests(TestCase):
         owner = get_user_model().objects.create_user(username="owner-styles")
         self.client.force_login(owner)
         self.assertNotContains(self.client.get("/ru/catalog/"), stylesheet.decode())
+        self.assertContains(self.client.get(reverse("account_dashboard")), stylesheet.decode())
         response = self.client.get("/ru/account/places/create/?type=permanent&fresh=1")
-        self.assertContains(response, stylesheet.decode())
-        self.assertLess(response.content.index(b"/static/css/public_base.css"), response.content.index(stylesheet))
+        map_styles = b"/static/css/components/owner_map_picker.css"
+        self.assertNotContains(response, stylesheet.decode())
+        self.assertContains(response, map_styles.decode(), count=1)
+        self.assertLess(response.content.index(b"/static/css/public_base.css"), response.content.index(map_styles))
 
     def test_review_styles_are_scoped_to_their_templates(self):
         stylesheet = b"/static/css/pages/legacy_reviews.css"

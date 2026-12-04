@@ -1743,6 +1743,7 @@ class TestPublicPagesSmoke(TestCase):
                 Place.objects.filter(pk=place.pk).update(lat=None, lng=None)
                 cache.clear()
                 self.assert_place_detail_css_budgets(manifest_root)
+                self.assert_owner_place_css_budgets(manifest_root)
                 for language in ("az", "ru", "en"):
                     with override(language):
                         newest = reverse("place_new")
@@ -1794,6 +1795,7 @@ class TestPublicPagesSmoke(TestCase):
                 "css/components/km_controls.css", "css/components/km_native_fields.css",
                 "css/components/km_controls_ranges_bundle.css", "css/components/km_controls_catalog_bundle.css",
                 "css/pages/afisha-collections.css", "css/pages/afisha-calendar-bundle.css",
+                "css/pages/owner_place_form.css", "css/components/owner_map_picker.css",
                 "js/home_hero_bundle.js", "js/home_map_bundle.js", "js/place_detail_bundle.js",
                 "js/place_detail_map_bundle.js",
             ):
@@ -1814,6 +1816,29 @@ class TestPublicPagesSmoke(TestCase):
             self.assertIn("admin/css/kidsmap_taxonomy.css", paths)
             self.assertIn("admin/js/kidsmap_place_changelist.js", paths)
             self.assertIn("admin/js/kidsmap_place_form.js", paths)
+
+    def assert_owner_place_css_budgets(self, manifest_root):
+        owner = User.objects.create_user(username="owner-css-budget")
+        place = create_ready_place(name="QA owner editor CSS", owner=owner)
+        client = Client()
+        client.force_login(owner)
+        for language in ("az", "ru", "en"):
+            with override(language):
+                urls = (
+                    reverse("owner_place_create") + "?type=permanent&fresh=1",
+                    reverse("owner_place_edit", args=[place.pk]),
+                )
+            for url in urls:
+                with self.subTest(language=language, editor=url):
+                    response = client.get(url)
+                    self.assertContains(response, 'data-place-mode="continuous"')
+                    raw, gzip, brotli = initial_stylesheet_sizes(
+                        response.content.decode(response.charset), manifest_root,
+                    )
+                    self.assertGreater(raw, 0)
+                    self.assertLessEqual(raw, 300_000)
+                    self.assertLessEqual(gzip, 60_000)
+                    self.assertLessEqual(brotli, 60_000)
 
     def assert_place_detail_css_budgets(self, manifest_root):
         place = create_ready_place(name="QA place detail CSS", lat=40.4, lng=49.8)
