@@ -96,7 +96,13 @@
       <link rel="stylesheet" href="{% static 'css/components/header_popovers.css' %}">
       <script src="{% static 'js/header_language_motion.js' %}"></script>
     </template>
-    <template data-mobile-drawer-styles><link rel="stylesheet" href="{% static 'css/components/header_drawer.css' %}"></template>
+    <template data-mobile-drawer-styles>
+      {% if request.user.is_authenticated %}
+        <link rel="stylesheet" href="{% static 'css/components/header_drawer_account.css' %}">
+      {% else %}
+        <link rel="stylesheet" href="{% static 'css/components/header_drawer_guest.css' %}">
+      {% endif %}
+    </template>
     <link rel="stylesheet" href="{% static 'css/components/foundation.css' %}">
     {% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_native_fields.css' %}">{% endblock %}{% block entry_form_styles %}{% endblock %}
     {% block catalog_search_styles %}{% endblock %}

@@ -1,0 +1,42 @@
+.km-drawer-guest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.km-drawer-guest-text strong {
+  display: block;
+  font-size: 15px;
+  color: #111827;
+  margin-bottom: 2px;
+}
+
+.km-drawer-guest-text p {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.km-drawer-login-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md, 12px);
+  background: var(--km-brand-emerald-light);
+  color: #0d6b35;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(13, 107, 53, 0.16);
+  transition: all 0.18s ease;
+}
+
+.km-drawer-login-cta:hover {
+  background: #e8f3e5;
+  transform: translateY(-1px);
+}
+
+/* Mobile CTA Add Place */

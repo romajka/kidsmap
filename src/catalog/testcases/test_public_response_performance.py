@@ -218,6 +218,30 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertIn(f"{selector} {{", map_css)
         self.assertNotIn(".custom-map-pin {", map_css)
 
+    def test_mobile_drawer_defers_the_styles_for_the_rendered_account_panel(self):
+        route = reverse("place_list")
+        user = get_user_model().objects.create_user(username="mobile-drawer")
+        for variant, unused_variant, card, unused_card in (
+            ("guest", "account", "km-drawer-guest-card", "km-drawer-user-card"),
+            ("account", "guest", "km-drawer-user-card", "km-drawer-guest-card"),
+        ):
+            with self.subTest(variant=variant):
+                if variant == "account":
+                    self.client.force_login(user)
+                response = self.client.get(route)
+                href = f"/static/css/components/header_drawer_{variant}.css"
+                self.assertContains(
+                    response,
+                    f'<template data-mobile-drawer-styles><link rel="stylesheet" href="{href}"></template>',
+                    count=1,
+                    html=True,
+                )
+                self.assertNotContains(response, f"/static/css/components/header_drawer_{unused_variant}.css")
+                self.assertContains(response, f'class="{card}"', count=1)
+                styles = Path(finders.find(href.removeprefix("/static/"))).read_text(encoding="utf-8")
+                self.assertIn(f".{card} {{", styles)
+                self.assertNotIn(f".{unused_card} {{", styles)
+
     def test_catalog_filter_sheet_styles_are_loaded_on_intent(self):
         stylesheet = "/static/css/pages/catalog_filter_sheet.css"
         link = f'<link rel="stylesheet" href="{stylesheet}">'
