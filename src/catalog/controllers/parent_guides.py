@@ -124,7 +124,7 @@ def parent_guide_index(request):
     from catalog import parent_guide_hub as hub
 
     language = (get_language() or 'az').split('-', 1)[0]
-    copy = hub.HUB_COPY.get(language, hub.HUB_COPY['az'])
+    copy = hub.hub_copy(language)
     cards = hub.all_cards(language)
     if not cards:
         raise Http404
@@ -357,7 +357,7 @@ def parent_guide(request, slug):
     if definition.get('published'):
         article['datePublished'] = date.fromisoformat(definition['published']).isoformat()
     from catalog import parent_guide_hub as hub
-    hub_copy = hub.HUB_COPY.get(language, hub.HUB_COPY['az'])
+    hub_copy = hub.hub_copy(language)
     guide_afisha = hub.afisha_card(slug, language)
     breadcrumbs = {
         '@context': 'https://schema.org', '@type': 'BreadcrumbList',
