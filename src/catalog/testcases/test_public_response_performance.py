@@ -78,17 +78,28 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertContains(response, "/static/css/components/mappy.css", count=1)
         self.assertNotContains(self.client.get(path), stylesheet)
 
-    def test_catalog_pending_owner_confirmation_keeps_the_mappy_styles(self):
-        path = reverse("place_list")
-        storage = CookieStorage(RequestFactory().get(path))
+    def test_pending_owner_confirmation_uses_mappy_only_in_the_owner_workspace(self):
+        catalog_path = reverse("place_list")
+        storage = CookieStorage(RequestFactory().get(catalog_path))
         storage.add(SUCCESS, "Sent for review", extra_tags="mappy-submitted")
         cookie_response = HttpResponse()
         storage.update(cookie_response)
+
         self.client.cookies.update(cookie_response.cookies)
-        response = self.client.get(path)
-        self.assertContains(response, "/static/css/components/mappy.css", count=1)
-        self.assertNotContains(response, "data-catalog-empty-styles")
-        self.assertContains(response, "flash-success mappy-submission")
+        catalog = self.client.get(catalog_path)
+        self.assertContains(catalog, "Sent for review", count=1)
+        self.assertContains(catalog, 'class="flash-message flash-success"')
+        self.assertNotContains(catalog, "mappy-submission")
+        self.assertContains(catalog, "data-catalog-empty-styles", count=1)
+
+        self.client.force_login(get_user_model().objects.create_user(username="moderation-message-owner"))
+        self.client.cookies.update(cookie_response.cookies)
+        dashboard = self.client.get(reverse("owner_places_dashboard"))
+        self.assertContains(dashboard, "/static/css/components/mappy.css", count=1)
+        self.assertContains(dashboard, "flash-success mappy-submission")
+        self.assertContains(dashboard, "Sent for review", count=1)
+        self.assertContains(dashboard, 'href="#owner-places-list"')
+        self.assertContains(dashboard, 'id="owner-places-list"')
 
     def test_favorite_feedback_uses_the_request_language(self):
         self.client.force_login(get_user_model().objects.create_user(username="synthetic-favorite-owner"))

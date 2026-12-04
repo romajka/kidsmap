@@ -12,11 +12,6 @@ def supported_language(value, fallback="ru"):
     return value if value in ("az", "ru", "en") else fallback
 
 
-@register.filter
-def has_message_tag(messages, tag):
-    return any(tag in message.tags.split() for message in (messages or ()))
-
-
 @register.simple_tag
 def place_editor_interaction_config(default_language="az"):
     """Serialize the messages used by the shared place editors."""

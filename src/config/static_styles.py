@@ -39,6 +39,7 @@ CATALOG_CARD_PRESENTATION = (
     "pages/catalog_list_card_summary.css", CATALOG_CARD_LAYOUT, "pages/catalog_list_place_cards.css",
 )
 HOME_LAYOUT_STYLES = ("pages/home_redesign.css", "pages/home_search.css", "pages/home_layout.css")
+HOME_HERO_STYLES = ("pages/home_hero_stage.css", "pages/home_hero_stack.css")
 SPECIALIST_BASE = "pages/specialists_base.css"
 SPECIALIST_DISCOVERY = "pages/specialist_discovery.css"
 SPECIALIST_TOKENS = "components/specialist_visual_tokens.css"
@@ -122,7 +123,8 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/home_layout_bundle.css": HOME_LAYOUT_STYLES,
         "css/pages/home_layout_map_bundle.css": (*HOME_LAYOUT_STYLES, "pages/home_map_explorer.css"),
         "css/pages/home_presentation.css": ("components/mappy_home.css", "pages/home_refresh.css"),
-        "css/pages/home_hero.css": ("pages/home_hero_stage.css", "pages/home_hero_stack.css"),
+        "css/pages/home_hero.css": HOME_HERO_STYLES,
+        "css/pages/home_hero_gallery.css": ("components/photo_stack.css", *HOME_HERO_STYLES),
         "css/pages/home_scene_layout.css": ("pages/home_how_it_works.css", "pages/home_join.css"),
         "css/pages/home_sections_with_afisha.css": ("pages/home_afisha_rail.css", "pages/home_sections.css"),
         "css/pages/account_profile.css": (

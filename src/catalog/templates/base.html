@@ -125,7 +125,7 @@
         <section class="flash-stack" aria-live="polite">
           {% for message in messages %}
             {% if 'review-submission' not in message.tags %}
-            {% if 'mappy-submitted' in message.tags %}
+            {% if request.resolver_match.url_name == 'owner_places_dashboard' and 'mappy-submitted' in message.tags %}
             <section class="flash-message flash-success mappy-submission" role="status">
               {% include "includes/mappy_context.html" with mappy_mood="success" %}
               <div class="mappy-success-copy">
@@ -137,8 +137,8 @@
               <button type="button" class="flash-message__close" aria-label="{% trans 'Закрыть' %}" onclick="this.closest('.flash-message').remove()"><span aria-hidden="true">×</span></button>
             </section>
             {% else %}
-            <p class="flash-message {% if message.tags %}flash-{{ message.tags }}{% else %}flash-info{% endif %}" role="status">
-              {% if 'success' in message.tags %}<span class="material-symbols-rounded flash-message__icon" aria-hidden="true">check_circle</span>{% endif %}
+            <p class="flash-message flash-{{ message.level_tag|default:'info' }}" role="status">
+              {% if message.level_tag == 'success' %}<span class="material-symbols-rounded flash-message__icon" aria-hidden="true">check_circle</span>{% endif %}
               <span class="flash-message__text">{{ message }}</span>
               <button type="button" class="flash-message__close" aria-label="{% trans 'Закрыть' %}" onclick="this.closest('.flash-message').remove()">
                 <span class="material-symbols-rounded" aria-hidden="true">close</span>

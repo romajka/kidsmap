@@ -73,6 +73,10 @@ class PublicStaticStylesTests(SimpleTestCase):
                 ("css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css"),
             ),
             (
+                "css/pages/home_hero_gallery.css",
+                ("css/components/photo_stack.css", "css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css"),
+            ),
+            (
                 "css/pages/catalog_filled.css",
                 ("css/pages/catalog_shared_base.css", "css/pages/catalog_list_base.css",
                  "css/pages/catalog_shared_cards.css", "css/pages/catalog_list_cards.css",

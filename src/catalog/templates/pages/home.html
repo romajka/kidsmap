@@ -79,9 +79,12 @@
 <template id="home-scene-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></noscript>
 <template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}"></script></template>
-{% if hero_gallery_photos %}<link rel="stylesheet" href="{% static 'css/components/photo_stack.css' %}" />{% endif %}
+{% if hero_gallery_photos %}
+<link rel="stylesheet" href="{% static 'css/pages/home_hero_gallery.css' %}" />
+<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>
+{% else %}
 <link rel="stylesheet" href="{% static 'css/pages/home_hero.css' %}" />
-{% if hero_gallery_photos %}<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>{% endif %}
+{% endif %}
 {% if map_business_count %}
   {% static 'css/components/event_visuals.css' as home_event_visual_css %}
   <template id="home-event-visual-styles" data-section-optional><link rel="stylesheet" href="{{ home_event_visual_css }}"></template>

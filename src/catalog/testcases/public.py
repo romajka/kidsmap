@@ -1069,6 +1069,8 @@ class TestPublicPagesSmoke(TestCase):
             response = self.client.get("/")
 
         self.assertNotContains(response, "data-km-pstack-card")
+        self.assertContains(response, "css/pages/home_hero.css", count=1)
+        self.assertNotContains(response, "css/pages/home_hero_gallery.css")
         self.assertNotContains(response, "css/components/photo_stack.css")
         self.assertNotContains(response, "css/pages/place_poster.css")
         self.assertNotContains(response, "js/home_hero_bundle.js")
@@ -1094,7 +1096,8 @@ class TestPublicPagesSmoke(TestCase):
 
                 self.assertContains(response, "home-hero-stack")
                 self.assertContains(response, "data-km-pstack-card", count=count)
-                self.assertContains(response, "css/components/photo_stack.css", count=1)
+                self.assertContains(response, "css/pages/home_hero_gallery.css", count=1)
+                self.assertNotContains(response, "css/components/photo_stack.css")
                 self.assertContains(response, "js/home_hero_bundle.js", count=1)
                 self.assertNotContains(response, "css/pages/place_poster.css")
                 self.assertNotContains(response, "data-home-hero-slider-track")
@@ -1773,7 +1776,7 @@ class TestPublicPagesSmoke(TestCase):
                 "css/components/mappy.css", "css/components/mappy_home.css",
                 "css/pages/home_presentation.css",
                 "css/pages/faq.css", "img/icon/public-card-symbols.svg",
-                "css/components/photo_stack.css", "css/pages/place_poster.css",
+                "css/components/photo_stack.css", "css/pages/place_poster.css", "css/pages/home_hero_gallery.css",
                 "css/components/km_card_refine.css",
                 "css/components/public_detail_shared.css", "css/pages/public_entities.css",
                 "css/components/km_controls.css", "css/components/km_native_fields.css",

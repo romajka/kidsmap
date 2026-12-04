@@ -151,17 +151,15 @@ class HomeMapPreviewTests(TestCase):
         self.assertNotContains(response, 'css/pages/home_map_results.css')
         self.assertNotContains(response, 'data-home-filter-styles')
 
-    def test_home_widgets_keep_shared_photo_stack_and_group_hero_styles(self):
+    def test_home_gallery_loads_the_hero_and_photo_stack_together(self):
         response = self.client.get("/ru/")
-        self.assertContains(response, "css/components/photo_stack.css", count=1)
-        self.assertContains(response, "css/pages/home_hero.css", count=1)
-        self.assertNotContains(response, "css/pages/home_hero_stage.css")
-        self.assertNotContains(response, "css/pages/home_hero_stack.css")
+        gallery_css = "/static/css/pages/home_hero_gallery.css"
+        self.assertContains(response, gallery_css, count=1)
+        for path in ("css/components/photo_stack.css", "css/pages/home_hero.css",
+                     "css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css"):
+            self.assertNotContains(response, path)
         html = response.content.decode()
-        self.assertLess(
-            html.index("/static/css/components/photo_stack.css"), html.index("/static/css/pages/home_hero.css"),
-        )
-        self.assertLess(html.index("/static/css/pages/home_hero.css"), html.index("/static/css/public_shell.css"))
+        self.assertLess(html.index(gallery_css), html.index("/static/css/public_shell.css"))
 
     def test_catalog_sdk_configuration_is_inert_until_the_map_opens(self):
         response = self.client.get("/ru/catalog/")

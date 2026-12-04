@@ -55,7 +55,7 @@
 {% endblock %}
 
 {% block extra_head %}
-  {% if messages|has_message_tag:"mappy-submitted" or not places and not events and not site_settings.empty_results_image %}
+  {% if not places and not events and not site_settings.empty_results_image %}
     <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
   {% elif not is_new_page %}
     <template data-catalog-empty-styles><link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" /></template>
