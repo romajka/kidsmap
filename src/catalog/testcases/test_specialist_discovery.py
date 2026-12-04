@@ -73,6 +73,19 @@ class SpecialistDiscoveryTests(TestCase):
         profile.specializations.set(SpecialistSpecialization.objects.filter(code__in=codes))
         return profile
 
+    def test_catalog_supplies_localized_select_controls(self):
+        for path, search, empty, clear, close in (
+            ('/specialists/', 'Axtar…', 'Heç nə tapılmadı', 'Seçimi təmizlə', 'Bağla'),
+            ('/ru/specialists/', 'Поиск…', 'Ничего не найдено', 'Сбросить выбор', 'Закрыть'),
+            ('/en/specialists/', 'Search…', 'Nothing found', 'Clear selection', 'Close'),
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertContains(response, f'data-km-select-search="{search}"')
+                self.assertContains(response, f'data-km-select-empty="{empty}"')
+                self.assertContains(response, f'data-km-select-clear-label="{clear}"')
+                self.assertContains(response, f'data-km-select-close="{close}"')
+
     def test_empty_catalog_keeps_filters_but_has_no_quick_navigation(self):
         Specialist.objects.update(status='draft')
         for path in ('/specialists/', '/ru/specialists/', '/en/specialists/'):

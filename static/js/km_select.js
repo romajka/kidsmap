@@ -54,6 +54,8 @@
 
   function enhance(select) {
     if (select.dataset.kmSelectReady) return;
+    var labels = select.closest('[data-km-select-copy]')?.dataset;
+    if (!labels?.kmSelectSearch || !labels.kmSelectEmpty || !labels.kmSelectClearLabel || !labels.kmSelectClose) return;
     select.dataset.kmSelectReady = '1';
     var id = 'km-select-' + (++uid);
     var labelEl = labelFor(select);
@@ -65,13 +67,6 @@
       copy.querySelectorAll('.material-symbols-rounded, [aria-hidden="true"]').forEach(function (icon) { icon.remove(); });
       labelText = text(copy);
     }
-    var lang = (document.documentElement.lang || 'az').slice(0, 2);
-    var words = {
-      az: {search: 'Axtar…', empty: 'Heç nə tapılmadı', clear: 'Seçimi təmizlə', close: 'Bağla'},
-      ru: {search: 'Поиск…', empty: 'Ничего не найдено', clear: 'Сбросить выбор', close: 'Закрыть'},
-      en: {search: 'Search…', empty: 'Nothing found', clear: 'Clear selection', close: 'Close'}
-    }[lang] || {search: 'Search…', empty: 'Nothing found', clear: 'Clear', close: 'Close'};
-
     var root = document.createElement('div');
     root.className = 'km-select';
     if (select.dataset.kmSelectAlign === 'end') root.classList.add('km-select--end');
@@ -100,7 +95,7 @@
       clear = document.createElement('button');
       clear.type = 'button';
       clear.className = 'km-select__clear';
-      clear.setAttribute('aria-label', words.clear + (labelText ? ': ' + labelText : ''));
+      clear.setAttribute('aria-label', labels.kmSelectClearLabel + (labelText ? ': ' + labelText : ''));
       clear.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">close</span>';
       root.appendChild(clear);
     }
@@ -110,18 +105,23 @@
     panel.id = id + '-panel';
     panel.hidden = true;
     panel.innerHTML =
-      '<div class="km-select__sheet-head"><strong>' + labelText.replace(/[<>&]/g, '') + '</strong>' +
-      '<button type="button" class="km-select__sheet-close" aria-label="' + words.close + '">' +
+      '<div class="km-select__sheet-head"><strong></strong>' +
+      '<button type="button" class="km-select__sheet-close">' +
       '<span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>' +
       '<div class="km-select__search" hidden><span class="material-symbols-rounded" aria-hidden="true">search</span>' +
-      '<input type="search" autocomplete="off" spellcheck="false" placeholder="' + words.search + '" aria-label="' + words.search + '"></div>' +
+      '<input type="search" autocomplete="off" spellcheck="false"></div>' +
       '<ul class="km-select__list" role="listbox" tabindex="-1" id="' + id + '-list"></ul>' +
-      '<p class="km-select__empty" hidden>' + words.empty + '</p>';
+      '<p class="km-select__empty" hidden></p>';
+    panel.querySelector('.km-select__sheet-head strong').textContent = labelText;
+    panel.querySelector('.km-select__sheet-close').setAttribute('aria-label', labels.kmSelectClose);
     root.appendChild(panel);
     var list = panel.querySelector('.km-select__list');
     var search = panel.querySelector('.km-select__search');
     var searchInput = search.querySelector('input');
     var emptyNote = panel.querySelector('.km-select__empty');
+    searchInput.placeholder = labels.kmSelectSearch;
+    searchInput.setAttribute('aria-label', labels.kmSelectSearch);
+    emptyNote.textContent = labels.kmSelectEmpty;
     if (labelEl) list.setAttribute('aria-labelledby', labelEl.id);
 
     var items = [];

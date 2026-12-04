@@ -17,7 +17,12 @@
 {% endblock %}
 
 {% block content %}
-<div class="km-specialists-page km-specialists-catalog{% if not page_obj.paginator.count %} is-empty{% endif %}">
+<div class="km-specialists-page km-specialists-catalog{% if not page_obj.paginator.count %} is-empty{% endif %}"
+     data-km-select-copy
+     data-km-select-search="{% translate 'Поиск…' context 'specialist editor widget' %}"
+     data-km-select-empty="{% translate 'Ничего не найдено' context 'specialist editor widget' %}"
+     data-km-select-clear-label="{% translate 'Сбросить выбор' context 'Specialist list' %}"
+     data-km-select-close="{% translate 'Закрыть' context 'Specialist list' %}">
   {% if collection or selected.specialization %}
     <div class="sp-desktop-breadcrumbs">{% include "catalog/includes/breadcrumbs.html" with items=specialist_breadcrumb_items %}</div>
     <nav class="sp-directory-back" aria-label="{% trans 'Хлебные крошки' %}"><a href="{% url 'specialist_list' %}"><span aria-hidden="true">←</span> {% translate "Все специалисты" context "Specialist list" %}</a></nav>
