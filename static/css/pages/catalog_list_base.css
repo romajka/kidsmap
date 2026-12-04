@@ -902,13 +902,6 @@
     margin-top: 7px;
   }
 
-  .page-place_list .catalog-layout .filters-catalog :is(.filter-autocomplete-option, .filter-autocomplete-empty) {
-    min-height: 42px;
-    padding: 10px 11px;
-    border-radius: var(--radius-md, 12px);
-    font-size: 13px;
-  }
-
   .page-place_list .catalog-layout .filters-catalog .filter-popular-options {
     gap: 6px;
   }

@@ -148,6 +148,24 @@ test('menu styles load once on intent and a failed request leaves the quick menu
 const districtField = '<select class="filter-select" name="district">'
   + '<option value="baku">Baku</option><option value="absheron">Absheron</option></select>';
 
+test('selecting a district preserves the native options and their translated labels', t => {
+  const { window, drawer } = setup(t, `
+    <select name="district">
+      <option value="">All</option>
+      <option value="baku" data-label-current="Bakı" data-label-en="Baku">Bakı (3)</option>
+    </select>
+    <button type="button" data-select-target="district" data-select-value="baku">Bakı</button>`);
+  const select = drawer.elements.district;
+  const original = select.options[1];
+  const changes = [];
+  select.addEventListener('change', () => changes.push(new window.FormData(drawer).get('district')));
+  drawer.querySelector('[data-select-target="district"]').click();
+  assert.deepEqual(changes, ['baku']);
+  assert.equal(select.options[1].dataset.labelCurrent, 'Bakı');
+  assert.equal(select.options[1].dataset.labelEn, 'Baku');
+  assert.equal(select.options[1], original);
+});
+
 for (const [state, initial] of [['initial', true], ['inserted', false]]) {
   test(`a change to the ${state} desktop select submits once`, async t => {
     const { window, media, drawer } = setup(t, initial ? districtField : '');

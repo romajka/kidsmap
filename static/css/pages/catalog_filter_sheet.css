@@ -10,20 +10,8 @@
     display: grid;
     gap: 8px;
   }
-
-  .page-place_list .mobile-filters-head h2 {
-    margin: 0;
-    font-size: 22px;
-    line-height: 1.1;
-  }
 }
 @media (max-width: 520px) {
-
-  .page-place_list .catalog-layout .filters-catalog .icon-search.icon-only-btn {
-    width: 46px;
-    min-width: 46px;
-    min-height: 46px;
-  }
 
   .page-place_list .catalog-layout .filters-catalog .icon-search.icon-only-btn::before {
     width: 20px;
@@ -34,11 +22,7 @@
 @media (max-width: 760px) {
 
   .page-place_list .catalog-layout .filters-catalog .icon-search.icon-only-btn {
-    width: 100%;
-    min-width: 0;
-    min-height: 48px;
     gap: 8px;
-    border-radius: var(--radius-lg, 16px);
     padding: 0 18px;
   }
 
