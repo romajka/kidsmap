@@ -172,7 +172,6 @@
 .orgv-popup img { width: 100%; height: 104px; object-fit: cover; border-radius: 10px; margin-bottom: 4px; }
 .orgv-popup strong { font: 800 15px/1.2 Nunito, sans-serif; }
 .orgv-popup span { font-size: 12.5px; color: #5b6d64; }
-.leaflet-popup-content-wrapper { border-radius: 16px !important; }
 
 /* Cards: lift, zoom, and highlight when the matching pin is hovered. */
 .public-branch-card { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.35s; }

@@ -121,18 +121,26 @@ class PublicExperienceTests(OrganizationV2Base):
     def test_map_points_only_for_branches_with_coordinates_and_are_escaped(self):
         place = self.linked_place(name='Filial <b>1</b>')
         Place.objects.filter(pk=place.pk).update(lat=40.4093, lng=49.8671, status='published')
-        page = self.client.get(f'/ru/organizations/{self.org.slug}/')
+        with self.settings(GOOGLE_MAPS_API_KEY='test-organization-key'):
+            page = self.client.get(f'/ru/organizations/{self.org.slug}/')
         points = page.context['org_map_points']
         self.assertEqual(len(points), 1)
         self.assertEqual(points[0]['lat'], 40.4093)
         self.assertNotIn(b'Filial <b>1</b>', page.content.split(b'orgv-map-points')[1][:400])
         self.assertContains(page, 'id="orgv-map-points"')
-        self.assertContains(page, 'organization_public_v3_map.css')
+        self.assertContains(page, 'data-google-src="https://maps.googleapis.com/maps/api/js?key=test-organization-key')
+        self.assertContains(page, 'callback=kidsMapInitOrganizationMap')
+        self.assertContains(page, 'google_maps_markers.js')
+        with self.settings(GOOGLE_MAPS_API_KEY=''):
+            without_key = self.client.get(f'/ru/organizations/{self.org.slug}/')
+        self.assertContains(without_key, 'data-orgv-map-fallback')
+        self.assertNotContains(without_key, 'data-google-src=')
         Place.objects.filter(pk=place.pk).update(lat=None, lng=None)
-        page = self.client.get(f'/ru/organizations/{self.org.slug}/')
+        with self.settings(GOOGLE_MAPS_API_KEY='test-organization-key'):
+            page = self.client.get(f'/ru/organizations/{self.org.slug}/')
         self.assertEqual(page.context['org_map_points'], [])
-        self.assertNotContains(page, 'data-orgv-map ')
-        self.assertNotContains(page, 'organization_public_v3_map.css')
+        self.assertNotContains(page, 'data-orgv-map-canvas')
+        self.assertNotContains(page, 'google_maps_markers.js')
 
     def test_rating_is_zero_safe_without_reviews(self):
         page = self.client.get(f'/ru/organizations/{self.org.slug}/')
