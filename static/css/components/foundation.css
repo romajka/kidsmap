@@ -24,6 +24,24 @@
   outline-offset: 2px;
 }
 
+.km-dialog-close:focus-visible {
+  outline: var(--km-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  /* Expand the transparent tap area around positioned close buttons. */
+  .km-dialog-close::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--km-touch-size));
+    height: max(100%, var(--km-touch-size));
+    transform: translate(-50%, -50%);
+    content: "";
+  }
+}
+
 /* Header, content and footer share one outer gutter. */
 body[class] > .site-shell {
   box-sizing: border-box;
