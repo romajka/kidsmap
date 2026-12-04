@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 from django import template
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
-from django.utils.translation import gettext as _, override
+from django.utils.translation import gettext as _, npgettext, override
 
 register = template.Library()
 validate_web_url = URLValidator(schemes=['https', 'http'])
@@ -179,22 +179,29 @@ def event_card_facts(event):
     return card_facts(event)
 
 
+def _countdown_unit(unit, count):
+    plural_count = abs(count)
+    if unit == 'd':
+        text = npgettext('Event countdown duration', '%(count)s день', '%(count)s дней', plural_count)
+    elif unit == 'h':
+        text = npgettext('Event countdown duration', '%(count)s час', '%(count)s часов', plural_count)
+    elif unit == 'm':
+        text = npgettext('Event countdown duration', '%(count)s минута', '%(count)s минут', plural_count)
+    else:
+        text = npgettext('Event countdown duration', '%(count)s секунда', '%(count)s секунд', plural_count)
+    return text % {'count': count}
+
+
 @register.simple_tag
 def russian_timer_duration(remaining):
-    from catalog.services.event_afisha import ru_plural
-
-    units = (
-        ('d', 'день', 'дня', 'дней'),
-        ('h', 'час', 'часа', 'часов'),
-        ('m', 'минута', 'минуты', 'минут'),
-        ('s', 'секунда', 'секунды', 'секунд'),
-    )
-    first = next((index for index, (unit, *_) in enumerate(units) if remaining[unit]), 3)
-    return ' '.join(
-        f'{remaining[unit]} {ru_plural(remaining[unit], one, few, many)}'
-        for unit, one, few, many in units[first:first + 2]
-        if remaining[unit] or unit == 's' and first == 3
-    )
+    units = ('d', 'h', 'm', 's')
+    first = next((index for index, unit in enumerate(units) if remaining[unit]), len(units) - 1)
+    with override('ru'):
+        return ' '.join(
+            _countdown_unit(unit, remaining[unit])
+            for unit in units[first:first + 2]
+            if remaining[unit] or unit == 's' and first == len(units) - 1
+        )
 
 
 @register.simple_tag
@@ -237,12 +244,12 @@ def event_duration(event, language):
 def sessions_label(count, language):
     """'3 seans' / '3 сеанса' / '3 sessions'."""
     count = int(count or 0)
-    if language == 'en':
-        return f'{count} session' + ('' if count == 1 else 's')
-    if language == 'ru':
-        from catalog.services.event_afisha import ru_plural
-        return f'{count} ' + ru_plural(count, 'сеанс', 'сеанса', 'сеансов')
-    return f'{count} seans'
+    language = language if language in ('en', 'ru') else 'az'
+    with override(language):
+        return npgettext(
+            'Event session count', '%(count)s сеанс', '%(count)s сеансов',
+            abs(count) if language == 'ru' else count,
+        ) % {'count': count}
 
 
 @register.simple_tag

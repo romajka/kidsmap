@@ -11,12 +11,14 @@ from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.translation import trans_real
 
 from catalog.models import Category, Event, SiteSettings
 from catalog.services.event_afisha import (
     build_event_quick_stats, card_facts, is_long_event, ru_events_label, upcoming_events_for_home,
 )
 from catalog.services.event_calendar import build_event_calendar
+from catalog.templatetags.event_editorial import sessions_label
 from catalog.testcases.utils import create_quality_place
 
 BAKU = ZoneInfo('Asia/Baku')
@@ -37,6 +39,44 @@ class AfishaPresentationTests(SimpleTestCase):
         self.assertEqual(ru_events_label(11), '11 мероприятий')
         self.assertEqual(ru_events_label(21), '21 мероприятие')
         self.assertEqual(ru_events_label(43), '43 мероприятия')
+
+    def test_russian_countdown_reads_translated_labels_and_duration(self):
+        event = self.ev(50)
+        facts = card_facts(event, now=self.now)
+        catalog = trans_real.translation('ru')
+        gettext, ngettext = catalog.gettext, catalog.ngettext
+
+        def label(message):
+            if message == 'Event timing labels\x04До начала:':
+                return 'Test start label:'
+            return gettext(message)
+
+        def units(singular, plural, count):
+            if singular == 'Event countdown duration\x04%(count)s день':
+                return '%(count)s test days'
+            return ngettext(singular, plural, count)
+
+        with patch.object(catalog, 'gettext', side_effect=label), patch.object(catalog, 'ngettext', side_effect=units):
+            html = render_to_string('catalog/includes/event_timer.html', {
+                'event': event, 'language': 'ru', 'facts': facts,
+            })
+
+        self.assertIn('data-l-upcoming="Test start label:"', html)
+        self.assertIn('data-km-timer-label>Test start label:</span>', html)
+        self.assertIn('data-km-timer-duration>2 test days 2 часа</span>', html)
+
+    def test_session_count_uses_the_catalog_for_the_explicit_language(self):
+        catalog = trans_real.translation('en')
+        ngettext = catalog.ngettext
+
+        def sessions(singular, plural, count):
+            if singular == 'Event session count\x04%(count)s сеанс':
+                return '%(count)s test performances'
+            return ngettext(singular, plural, count)
+
+        with translation.override('ru'), patch.object(catalog, 'ngettext', side_effect=sessions):
+            self.assertEqual(sessions_label(3, 'en'), '3 test performances')
+            self.assertEqual(sessions_label(3, 'ru'), '3 сеанса')
 
     def test_event_language_labels_follow_the_requested_locale(self):
         from catalog.services.event_languages import choices, present

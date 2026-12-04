@@ -44307,3 +44307,10 @@ msgstr "How do I sign up or buy a ticket?"
 msgctxt "Afisha collection FAQ"
 msgid "Откройте карточку мероприятия: там указан способ записи — сайт организатора, WhatsApp или звонок. KidsMap не продаёт билеты и не берёт комиссию; цену и условия уточняйте у организатора."
 msgstr "Open the event card: it shows how to register — the organizer’s website, WhatsApp or a phone call. KidsMap does not sell tickets or charge fees; confirm the price and conditions with the organizer."
+
+#, python-format
+msgctxt "Event session count"
+msgid "%(count)s сеанс"
+msgid_plural "%(count)s сеансов"
+msgstr[0] "%(count)s session"
+msgstr[1] "%(count)s sessions"

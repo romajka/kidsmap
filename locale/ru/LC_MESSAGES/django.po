@@ -42752,3 +42752,51 @@ msgstr "Как записаться или купить билет?"
 msgctxt "Afisha collection FAQ"
 msgid "Откройте карточку мероприятия: там указан способ записи — сайт организатора, WhatsApp или звонок. KidsMap не продаёт билеты и не берёт комиссию; цену и условия уточняйте у организатора."
 msgstr "Откройте карточку мероприятия: там указан способ записи — сайт организатора, WhatsApp или звонок. KidsMap не продаёт билеты и не берёт комиссию; цену и условия уточняйте у организатора."
+
+msgctxt "Event timing labels"
+msgid "До начала:"
+msgstr "До начала:"
+
+msgctxt "Event timing labels"
+msgid "До конца:"
+msgstr "До конца:"
+
+#, python-format
+msgctxt "Event countdown duration"
+msgid "%(count)s день"
+msgid_plural "%(count)s дней"
+msgstr[0] "%(count)s день"
+msgstr[1] "%(count)s дня"
+msgstr[2] "%(count)s дней"
+
+#, python-format
+msgctxt "Event countdown duration"
+msgid "%(count)s час"
+msgid_plural "%(count)s часов"
+msgstr[0] "%(count)s час"
+msgstr[1] "%(count)s часа"
+msgstr[2] "%(count)s часов"
+
+#, python-format
+msgctxt "Event countdown duration"
+msgid "%(count)s минута"
+msgid_plural "%(count)s минут"
+msgstr[0] "%(count)s минута"
+msgstr[1] "%(count)s минуты"
+msgstr[2] "%(count)s минут"
+
+#, python-format
+msgctxt "Event countdown duration"
+msgid "%(count)s секунда"
+msgid_plural "%(count)s секунд"
+msgstr[0] "%(count)s секунда"
+msgstr[1] "%(count)s секунды"
+msgstr[2] "%(count)s секунд"
+
+#, python-format
+msgctxt "Event session count"
+msgid "%(count)s сеанс"
+msgid_plural "%(count)s сеансов"
+msgstr[0] "%(count)s сеанс"
+msgstr[1] "%(count)s сеанса"
+msgstr[2] "%(count)s сеансов"
