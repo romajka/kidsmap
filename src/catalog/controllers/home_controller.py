@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from django.db.models import Q
 from django.templatetags.static import static
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import npgettext, override, pgettext, pgettext_lazy
 
@@ -59,14 +60,19 @@ class HomeController:
         if is_events_section_enabled():
             # Same public reader as /events/, so home counters match the afisha.
             from catalog.services import event_collections
-            from catalog.services.event_afisha import build_event_quick_stats, upcoming_events_for_home
-            from catalog.services.event_afisha import event_map_points
+            from catalog.services.event_afisha import (
+                HOME_MAP_EVENT_LIMIT, build_event_quick_stats, event_map_points, upcoming_events_for_home,
+            )
+            from catalog.services.event_queries import query_public_events
             from catalog.services.event_sessions import group_sessions
-            nearest = upcoming_events_for_home(limit=24)
+
+            now = timezone.now()
+            candidates = list(query_public_events(now=now)[:HOME_MAP_EVENT_LIMIT])
+            nearest = upcoming_events_for_home(limit=24, now=now, candidates=candidates)
             upcoming_events = nearest[:8]
             # One card per show and day; its showtimes are listed on the card.
-            upcoming_event_groups = group_sessions(nearest)[:8]
-            events_quick_stats = build_event_quick_stats()
+            upcoming_event_groups = group_sessions(nearest, now=now)[:8]
+            events_quick_stats = build_event_quick_stats(now=now)
             # Time-only collections are indexable once the date filter reaches the minimum.
             afisha_url = event_collections.landing_path(language_code)
             for period in ('today', 'tomorrow', 'weekend'):
@@ -74,7 +80,7 @@ class HomeController:
                     home_event_date_urls[period] = event_collections.Collection(time=period).path(language_code)
                 else:
                     home_event_date_urls[period] = f'{afisha_url}?date_filter={period}'
-            home_map_events = event_map_points(language_code=language_code)
+            home_map_events = event_map_points(language_code=language_code, now=now, candidates=candidates)
 
         from catalog.services.filtering import PlaceListFilters
         from catalog.services.public_map_page import PAGE_SIZE, build_map_page, coordinate_queryset, page_metadata
@@ -149,8 +155,12 @@ class HomeController:
             selected_district=selected_district,
         )
         public_filter_options = cached(
-            'filter_options', home_filter_args,
-            lambda: build_public_place_filter_options(**home_filter_args, public_rows=public_rows.values() if public_rows else None),
+            'home_filter_options', home_filter_args,
+            lambda: build_public_place_filter_options(
+                **home_filter_args,
+                public_rows=public_rows.values() if public_rows else None,
+                include_catalog_filters=False,
+            ),
         )
         home_districts = public_filter_options.districts
 
@@ -167,7 +177,6 @@ class HomeController:
             "home_categories": public_filter_options.categories,
             "active_category_codes": {item["value"] for item in public_filter_options.categories},
             "home_districts": home_districts,
-            "home_metro_options": public_filter_options.metro,
             "home_age_options": [0, 6, 9, 12, 16],
             "selected_age": self._selected_age(request),
             "selected_district_label": find_localized_label(home_districts, selected_district, language_code),
@@ -228,11 +237,6 @@ class HomeController:
         total = published.count()
         if not total:
             return {"mode": "soon", "total": 0, "people": [], "chips": [], "fillers": ["person", "book", "heart"]}
-        with_photo = list(
-            published.exclude(photo="").exclude(photo__isnull=True)
-            .prefetch_related("specializations", "practice_locations")
-            .order_by("-rating_count", "-rating_avg", "-pk")[:HOME_SPECIALISTS_RAIL_SIZE]
-        )
         specialties = (
             SpecialistSpecialization.objects
             .annotate(published_count=Count(
@@ -266,6 +270,11 @@ class HomeController:
                 "people": people, "tabs": tabs if len(tabs) > 1 else [],
                 "specialty_total": len(counts),
             }
+        with_photo = list(
+            published.exclude(photo="").exclude(photo__isnull=True)
+            .prefetch_related("specializations", "practice_locations")
+            .order_by("-rating_count", "-rating_avg", "-pk")[:HOME_SPECIALISTS_RAIL_SIZE]
+        )
         mode = "rail" if len(with_photo) >= HOME_SPECIALISTS_RAIL_MIN else "teaser"
         people = []
         for person in with_photo if mode == "rail" else with_photo[:4]:

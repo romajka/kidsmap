@@ -91,6 +91,7 @@ def build_public_place_filter_options(
     selected_district: str = "",
     selected_metro: str = "",
     public_rows=None,
+    include_catalog_filters: bool = True,
 ) -> PublicPlaceFilterOptions:
     public_qs = aggregate_places()
 
@@ -140,15 +141,6 @@ def build_public_place_filter_options(
 
     districts = _move_baku_first(build_localized_options(raw_districts, language_code))
 
-    metro_counts = {
-        str(item["metro"]).strip(): int(item["total"])
-        for item in public_qs.order_by()
-        .exclude(metro="")
-        .exclude(metro__isnull=True)
-        .values("metro")
-        .annotate(total=Count("id", distinct=True))
-    }
-
     categories = [
         _build_category_option(category, language_code=language_code, count=category_counts.get(category.code))
         for category in Category.active.order_by("order", "name_ru", "name")
@@ -159,33 +151,8 @@ def build_public_place_filter_options(
         key=lambda item: (-int(item.get("count") or 0), str(item["label"]).casefold()),
     )
 
-    subcategories = [
-        _build_subcategory_option(subcategory, language_code=language_code, count=subcategory_counts.get(str(subcategory.pk)))
-        for subcategory in (
-            Subcategory.active.select_related("category")
-            .order_by("category__order", "order", "name_ru", "name")
-        )
-    ]
-    subcategories = [sub for sub in subcategories if sub.get("count", 0) > 0]
-    subcategories = sorted(
-        subcategories,
-        key=lambda item: (str(item.get("category") or ""), str(item["label"]).casefold()),
-    )
-
-    metro = build_localized_options(
-        [{"value": value, "count": count} for value, count in metro_counts.items()],
-        language_code,
-    )
-
     normalized_selected_category = str(selected_category or "").strip()
-    normalized_selected_subcategory = str(selected_subcategory or "").strip()
     selected_category_obj = Category.objects.filter(code=normalized_selected_category).first() if normalized_selected_category else None
-    selected_subcategory_obj = (
-        Subcategory.objects.select_related("category").filter(pk=normalized_selected_subcategory).first()
-        if normalized_selected_subcategory.isdigit()
-        else None
-    )
-
     categories = _with_selected_option(
         categories,
         selected_value=normalized_selected_category,
@@ -193,23 +160,65 @@ def build_public_place_filter_options(
         if selected_category_obj
         else None,
     )
-    subcategories = _with_selected_option(
-        subcategories,
-        selected_value=normalized_selected_subcategory,
-        fallback_option=_build_subcategory_option(selected_subcategory_obj, language_code=language_code, count=None)
-        if selected_subcategory_obj
-        else None,
-    )
     districts = _with_selected_option(
         districts,
         selected_value=selected_district,
         fallback_option=build_localized_option({"value": selected_district}, language_code) if str(selected_district or "").strip() else None,
     )
-    metro = _with_selected_option(
-        metro,
-        selected_value=selected_metro,
-        fallback_option=build_localized_option({"value": selected_metro}, language_code) if str(selected_metro or "").strip() else None,
-    )
+    subcategories = []
+    metro = []
+    if include_catalog_filters:
+        metro_counts = {
+            str(item["metro"]).strip(): int(item["total"])
+            for item in public_qs.order_by()
+            .exclude(metro="")
+            .exclude(metro__isnull=True)
+            .values("metro")
+            .annotate(total=Count("id", distinct=True))
+        }
+
+        subcategories = [
+            _build_subcategory_option(
+                subcategory, language_code=language_code, count=subcategory_counts.get(str(subcategory.pk)),
+            )
+            for subcategory in (
+                Subcategory.active.select_related("category")
+                .order_by("category__order", "order", "name_ru", "name")
+            )
+        ]
+        subcategories = [sub for sub in subcategories if sub.get("count", 0) > 0]
+        subcategories = sorted(
+            subcategories,
+            key=lambda item: (str(item.get("category") or ""), str(item["label"]).casefold()),
+        )
+
+        metro = build_localized_options(
+            [{"value": value, "count": count} for value, count in metro_counts.items()],
+            language_code,
+        )
+
+        normalized_selected_subcategory = str(selected_subcategory or "").strip()
+        selected_subcategory_obj = (
+            Subcategory.objects.select_related("category").filter(pk=normalized_selected_subcategory).first()
+            if normalized_selected_subcategory.isdigit()
+            else None
+        )
+
+        subcategories = _with_selected_option(
+            subcategories,
+            selected_value=normalized_selected_subcategory,
+            fallback_option=_build_subcategory_option(selected_subcategory_obj, language_code=language_code, count=None)
+            if selected_subcategory_obj
+            else None,
+        )
+        metro = _with_selected_option(
+            metro,
+            selected_value=selected_metro,
+            fallback_option=(
+                build_localized_option({"value": selected_metro}, language_code)
+                if str(selected_metro or "").strip() else None
+            ),
+        )
 
     return PublicPlaceFilterOptions(
         categories=categories,
