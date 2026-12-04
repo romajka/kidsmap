@@ -1,5 +1,60 @@
 /* Timeline card details */
 
+.card a.cta-btn,
+.card a.cta-call,
+.card a.cta-whatsapp,
+.card a.cta-instagram {
+  color: #fff;
+}
+
+.cta-btn {
+  text-decoration: none;
+  border-radius: var(--radius-pill, 999px);
+  padding: 8px 14px;
+  font-weight: 800;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 118px;
+  border: 1px solid transparent;
+  box-shadow: 0 7px 14px rgba(27, 62, 44, 0.18);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.cta-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.cta-btn:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.cta-call,
+.cta-whatsapp {
+  background: linear-gradient(180deg, #4caf50, #136f38);
+  color: #fcfcfc;
+  border-color: #136f38;
+}
+
+.cta-instagram {
+  background: linear-gradient(135deg, #c94a4a, #4caf50 72%, #136f38);
+  border-color: #136f38;
+}
+
+@media (max-width: 520px) {
+  .cta-btn {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+    padding: 9px 12px;
+  }
+}
+
 .card-trust-badges {
   display: flex;
   flex-wrap: wrap;

@@ -166,7 +166,8 @@ class PublicStaticStylesTests(SimpleTestCase):
     def test_legacy_card_and_countdown_styles_are_scoped_to_their_views(self):
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
         for asset, selectors in (
-            ("pages/catalog_newest_site.css", (".card-trust-badges", ".rating-row", ".card-cta-row")),
+            ("pages/catalog_newest_site.css", (".card-trust-badges", ".rating-row", ".card-cta-row", ".cta-btn")),
+            ("pages/detail.css", (".detail-like-form",)),
             ("components/temporary_event_badge.css", (".temporary-event-badge", ".temporary-event-badge__icon")),
             ("components/review_stars.css", (".rating-stars",)),
             ("pages/event_public.css", (".event-detail-gallery",)),
