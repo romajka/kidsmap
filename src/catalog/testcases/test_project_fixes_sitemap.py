@@ -1,10 +1,11 @@
 """Localized sitemap readers must batch fresh visibility/language enrichment."""
 from types import SimpleNamespace
 from django.db import connection
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from catalog.models import Activity, Place, Program, Organization
-from catalog.sitemaps import ActivitySitemap
+from django.utils.translation import get_language
+from catalog.sitemaps import ActivitySitemap, LocalizedSitemap
 from catalog.testcases.utils import create_ready_place
 
 
@@ -72,3 +73,39 @@ class ActivityLanguageBatchContractTests(TestCase):
         self.assertEqual(self.assert_matches_canonical_reader(),['az'])
         Organization.objects.filter(pk=self.org.pk).update(status='draft')
         self.assertEqual(self.assert_matches_canonical_reader(),['az'])
+
+
+class SitemapLocationTests(SimpleTestCase):
+    @override_settings(
+        PUBLIC_BASE_URL="",
+        LANGUAGE_CODE="az",
+        LANGUAGES=[("az", "Azerbaijani"), ("ru", "Russian"), ("en", "English")],
+    )
+    def test_location_is_resolved_once_per_locale_for_each_generation(self):
+        class CountingSitemap(LocalizedSitemap):
+            def items(self):
+                return [record]
+
+            def location(self, item):
+                language = get_language()
+                resolved.append(language)
+                return f"/{language}/fixture/{item.slug}/"
+
+        record = SimpleNamespace(slug="original")
+        resolved = []
+        sitemap = CountingSitemap()
+        site = SimpleNamespace(domain="testserver")
+
+        for slug in ("original", "renamed"):
+            with self.subTest(slug=slug):
+                record.slug = slug
+                resolved.clear()
+                entries = sitemap.get_urls(site=site, protocol="http")
+                urls = {f"http://testserver/{language}/fixture/{slug}/" for language in ("az", "ru", "en")}
+                self.assertEqual({entry["location"] for entry in entries}, urls)
+                for entry in entries:
+                    alternates = {item["lang_code"]: item["location"] for item in entry["alternates"]}
+                    self.assertEqual(set(alternates), {"az", "ru", "en", "x-default"})
+                    self.assertEqual(set(alternates.values()) - {alternates["x-default"]}, urls)
+                    self.assertEqual(alternates["x-default"], f"http://testserver/fixture/{slug}/")
+                self.assertCountEqual(resolved, ["az", "ru", "en"])

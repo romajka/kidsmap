@@ -1381,6 +1381,14 @@ class TestPublicPagesSmoke(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("application/xml", response["Content-Type"])
+        self.assertNotIn("X-Robots-Tag", response.headers)
+        self.assertEqual(
+            response.content.splitlines()[:2],
+            [
+                b'<?xml version="1.0" encoding="utf-8"?>',
+                b'<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>',
+            ],
+        )
 
         import xml.etree.ElementTree as ET
         try:
