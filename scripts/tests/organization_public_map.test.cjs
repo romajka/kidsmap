@@ -2,9 +2,65 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
+const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
 
 const code = readFileSync(path.join(__dirname, '../../static/js/organization_public.js'), 'utf8');
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+function tileFixture(fetch) {
+  const start = code.indexOf('  function loadOrganizationMapTile(');
+  const end = code.indexOf('  const start = async', start);
+  assert.ok(start >= 0 && end > start, 'Organization tiles must validate the HTTP response');
+  const created = [];
+  const revoked = [];
+  const context = vm.createContext({
+    fetch, AbortController, setTimeout, clearTimeout,
+    URL: {
+      createObjectURL(blob) { created.push(blob); return 'blob:organization-tile'; },
+      revokeObjectURL(url) { revoked.push(url); },
+    },
+  });
+  vm.runInContext(code.slice(start, end), context);
+  return { load: context.loadOrganizationMapTile, created, revoked };
+}
+
+test('organization tiles identify the site origin without sending credentials', async () => {
+  let options;
+  const blob = {};
+  const fixture = tileFixture(async (_url, init) => {
+    options = init;
+    return { ok: true, blob: async () => blob };
+  });
+  const tile = {};
+  const completed = [];
+  const cancel = fixture.load(tile, 'https://tile.openstreetmap.org/11/1307/772.png', error => completed.push(error));
+  await flush();
+  assert.equal(options.referrerPolicy, 'strict-origin-when-cross-origin');
+  assert.equal(options.credentials, 'omit');
+  assert.equal(options.cache, undefined);
+  assert.equal(tile.src, 'blob:organization-tile');
+  assert.deepEqual(fixture.created, [blob]);
+  tile.onload();
+  assert.deepEqual(completed, [null]);
+  assert.deepEqual(fixture.revoked, ['blob:organization-tile']);
+  cancel();
+});
+
+test('a decodable HTTP 403 body is rejected before an organization tile is displayed', async () => {
+  let readBody = false;
+  const fixture = tileFixture(async () => ({ ok: false, status: 403, blob: async () => { readBody = true; } }));
+  const tile = {};
+  const errors = [];
+  const cancel = fixture.load(tile, 'https://tile.openstreetmap.org/11/1307/772.png', error => errors.push(error));
+  await flush();
+  assert.equal(readBody, false);
+  assert.equal(tile.src, undefined);
+  assert.equal(fixture.created.length, 0);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0].message, /403/);
+  cancel();
+});
 
 function fixture() {
   return new JSDOM(`
@@ -36,24 +92,28 @@ test('an unavailable map switches to the intact branch list and announces the fa
   dom.window.close();
 });
 
-test('a map whose initial tiles all fail switches to the branch list', async () => {
+test('an HTTP 403 tile switches the map to the branch list after Leaflet finishes loading', async () => {
   const dom = fixture();
   const listeners = {};
   let mapIsAttached = true;
   let finishedLoadWhileAttached;
+  let failure;
   let finishRemoval;
   const removed = new Promise(resolve => { finishRemoval = resolve; });
   const tiles = {
+    getTileUrl() { return 'https://tile.openstreetmap.org/11/1307/772.png'; },
     on(event, callback) { listeners[event] = callback; return this; },
     once(event, callback) { listeners[event] = callback; return this; },
     addTo() {
-      queueMicrotask(() => {
+      this.createTile({}, error => {
+        failure = error;
         listeners.load?.();
         finishedLoadWhileAttached = mapIsAttached; // Leaflet still reads the map after firing "load".
       });
       return this;
     },
   };
+  dom.window.fetch = async () => ({ ok: false, status: 403 });
   dom.window.L = {
     map() {
       return {
@@ -61,12 +121,13 @@ test('a map whose initial tiles all fail switches to the branch list', async () 
         remove() { mapIsAttached = false; finishRemoval(); },
       };
     },
-    tileLayer() { return tiles; },
+    TileLayer: { extend: methods => function () { return Object.assign(tiles, methods); } },
     divIcon() {},
     marker() { return {addTo() { return this; }, bindPopup() {}, on() {}, getLatLng() { return [40.4, 49.8]; }}; },
   };
   dom.window.eval(code);
   await removed;
+  assert.match(failure?.message, /403/);
   assert.equal(finishedLoadWhileAttached, true);
   assertVisibleList(dom.window.document);
   dom.window.close();
@@ -83,8 +144,10 @@ test('opening a branch popup keeps the map in view and highlights its card until
     card.scrollIntoView = () => { scrolls++; };
     dom.window.L = {
       map: () => ({ setView() {}, invalidateSize() {}, hasLayer: () => true, flyTo() {} }),
-      tileLayer: () => ({ once(event, callback) { if (event === 'tileload') this.loaded = callback; },
-        addTo() { queueMicrotask(this.loaded); } }),
+      TileLayer: { extend: () => function () {
+        return { on() {}, once(event, callback) { if (event === 'tileload') this.loaded = callback; },
+          addTo() { queueMicrotask(this.loaded); } };
+      } },
       divIcon() {},
       marker: () => ({
         addTo() { return this; }, bindPopup() {},

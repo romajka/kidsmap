@@ -141,6 +141,52 @@
     }
   };
 
+  function loadOrganizationMapTile(tile, url, done) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    let objectUrl;
+    let cancelled = false;
+    let completed = false;
+
+    function release() {
+      clearTimeout(timeout);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = null;
+    }
+
+    function finish(error) {
+      if (cancelled || completed) return;
+      completed = true;
+      release();
+      done(error, tile);
+    }
+
+    tile.onload = () => finish(null);
+    tile.onerror = () => finish(new Error('Map tile image unavailable'));
+    // Follow the same origin-only referrer policy as the home map. Checking
+    // the HTTP status prevents an error image from being drawn as a tile.
+    fetch(url, {
+      credentials: 'omit',
+      referrerPolicy: 'strict-origin-when-cross-origin',
+      signal: controller.signal,
+    }).then(response => {
+      if (!response.ok) throw new Error(`Map tile HTTP ${response.status}`);
+      return response.blob();
+    }).then(blob => {
+      if (cancelled) return;
+      objectUrl = URL.createObjectURL(blob);
+      tile.src = objectUrl;
+    }).catch(finish);
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+      tile.onload = null;
+      tile.onerror = null;
+      release();
+    };
+  }
+
   const start = async () => {
     if (!window.L) {
       await Promise.all([
@@ -151,9 +197,19 @@
     const L = window.L;
     const canvas = mapBox.querySelector('[data-orgv-map-canvas]');
     map = L.map(canvas, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
-    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    const CheckedTileLayer = L.TileLayer.extend({
+      createTile(coords, done) {
+        const tile = doc.createElement('img');
+        tile.alt = '';
+        tile.setAttribute('role', 'presentation');
+        tile.cancelOrganizationMapTile = loadOrganizationMapTile(tile, this.getTileUrl(coords), done);
+        return tile;
+      },
     });
+    const tiles = new CheckedTileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    });
+    tiles.on('tileunload', ({tile}) => tile.cancelOrganizationMapTile());
     let loadedTile = false;
     tiles.once('tileload', () => {
       loadedTile = true;
