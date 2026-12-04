@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static catalog_i18n %}
 {% block place_card_refinements %}<link rel="stylesheet" href="{% static 'css/components/km_card_refine.css' %}" />{% endblock %}
 {% block phone_reveal_styles %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal.css' %}">{% endblock %}
-{% block phone_reveal_script %}<script defer src="{% static 'js/place_phone_reveal.js' %}"></script>{% endblock %}
+{% block phone_reveal_script %}{% phone_reveal_copy_config %}<script defer src="{% static 'js/place_phone_reveal.js' %}"></script>{% endblock %}
 {% block place_card_styles %}<link rel="stylesheet" href="{% static 'css/components/km_card.css' %}">{% endblock %}

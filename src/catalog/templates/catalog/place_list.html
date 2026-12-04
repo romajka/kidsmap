@@ -716,7 +716,7 @@
     <template id="catalog-event-timer"><script src="{% static 'js/temporary_event_timer.js' %}"></script></template>
     <template data-scripts-near="[data-temporary-event-timer]" data-section-script="#catalog-event-timer"></template>
   {% endif %}
-  <script defer src="{% static 'js/catalog_search.js' %}"></script>
+  {% catalog_search_copy_config %}<script defer src="{% static 'js/catalog_search.js' %}"></script>
   {% if not is_new_page %}
     <script async src="{% static 'js/catalog_category_strip.js' %}"></script>
   {% endif %}

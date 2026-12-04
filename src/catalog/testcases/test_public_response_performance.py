@@ -1,4 +1,5 @@
 """Performance contracts for initial public page rendering."""
+import json
 import re
 from datetime import time, timedelta
 from pathlib import Path
@@ -1085,6 +1086,23 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertIn(".home-join-card__stage {", layout)
         self.assertIn(".home-join-card__cta {", layout)
         self.assertNotIn(".home-join-stage__mini-card {", layout)
+
+    def test_catalog_and_phone_scripts_receive_copy_in_the_response_language(self):
+        for prefix, call, loading in (
+            ("", "Zəng et", "Nəticələr yüklənir…"),
+            ("/ru", "Позвонить", "Загружаем результаты…"),
+            ("/en", "Call", "Loading results…"),
+        ):
+            with self.subTest(prefix=prefix):
+                catalog = self.client.get(f"{prefix}/catalog/")
+                for script_id, key, expected in (
+                    ("km-phone-reveal-copy", "call", call),
+                    ("km-catalog-search-copy", "loading", loading),
+                ):
+                    pattern = rf'<script id="{script_id}" type="application/json">([^<]+)</script>'.encode()
+                    payloads = re.findall(pattern, catalog.content)
+                    self.assertEqual(len(payloads), 1)
+                    self.assertEqual(json.loads(payloads[0])[key], expected)
 
     def test_phone_reveal_assets_are_scoped_to_contact_controls(self):
         stylesheet = b"/static/css/components/phone_reveal.css"

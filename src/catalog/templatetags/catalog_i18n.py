@@ -82,6 +82,38 @@ def place_photo_editor_copy_config():
 
 
 @register.simple_tag
+def phone_reveal_copy_config():
+    return json_script(
+        {
+            "show": pgettext("Public phone reveal", "Показать номер"),
+            "loading": pgettext("Public phone reveal", "Загрузка…"),
+            "error": pgettext("Public phone reveal", "Не удалось показать номер. Нажмите, чтобы повторить."),
+            "limit": pgettext("Public phone reveal", "Слишком много запросов. Попробуйте через минуту."),
+            "call": pgettext("Public phone reveal", "Позвонить"),
+            "copy": pgettext("Public phone reveal", "Скопировать"),
+            "copied": pgettext("Public phone reveal", "Скопировано!"),
+        },
+        "km-phone-reveal-copy",
+    )
+
+
+@register.simple_tag
+def catalog_search_copy_config():
+    return json_script(
+        {
+            "all": pgettext("Catalog search interface", "Все результаты"),
+            "empty": pgettext("Catalog search interface", "Ничего не нашли"),
+            "emptyHint": pgettext("Catalog search interface", "Попробуйте другое слово или сбросьте фильтры"),
+            "error": pgettext("Catalog search interface", "Не удалось загрузить. Попробуйте ещё раз."),
+            "retry": pgettext("Catalog search interface", "Повторить"),
+            "label": pgettext("Catalog search interface", "Результаты поиска"),
+            "loading": pgettext("Catalog search interface", "Загружаем результаты…"),
+        },
+        "km-catalog-search-copy",
+    )
+
+
+@register.simple_tag
 def public_map_copy_config(chooser, events=False):
     from catalog.services.public_map_copy import public_map_copy
 
