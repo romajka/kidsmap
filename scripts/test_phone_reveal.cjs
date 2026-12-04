@@ -4,6 +4,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const phoneRevealCopy = require('./tests/helpers/phone_reveal_copy.cjs');
 const {JSDOM} = require('../.tmp/phone-dom/node_modules/jsdom');
 const script = fs.readFileSync(path.join(__dirname, '../static/js/place_phone_reveal.js'), 'utf8');
 const contacts = {phones: [{number: '+994501234567', href: 'tel:+994501234567', display: '+994 50 123 45 67'}], whatsapp: 'https://wa.me/994501234567'};
@@ -13,6 +14,7 @@ function setup(fetch) {
     <div data-phone-status role="status"></div>
     <button data-phone-reveal="7">Показать номер</button>
     <button data-phone-reveal="7" data-phone-whatsapp="1">WhatsApp</button>
+    ${phoneRevealCopy}
     </body></html>`, {url: 'https://kidsmap.example/', runScripts: 'outside-only'});
   dom.window.fetch = fetch;
   dom.window.eval(script);
