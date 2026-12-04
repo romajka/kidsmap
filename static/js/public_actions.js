@@ -302,8 +302,8 @@
     if (authRequiredTrigger) {
       event.preventDefault();
       showAuthRequiredNotice(
-        authRequiredTrigger.getAttribute("data-auth-required-message"),
-        authRequiredTrigger.getAttribute("data-auth-required-url"),
+        authRequiredTrigger.closest("[data-auth-required-message]")?.getAttribute("data-auth-required-message"),
+        authRequiredTrigger.closest("[data-auth-required-url]")?.getAttribute("data-auth-required-url"),
         authRequiredTrigger.closest("form")
       );
       return;

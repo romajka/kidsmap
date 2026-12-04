@@ -681,9 +681,11 @@
       {% endfor %}
     </section>
   {% elif places %}
-    <section class="grid">
+    <section class="grid"{% if not request.user.is_authenticated %}
+      data-auth-required-message="{% trans 'Чтобы ставить лайки и оставлять отзывы, войдите или зарегистрируйтесь.' %}"
+      data-auth-required-url="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}"{% endif %}>
       {% for place in places %}
-      {% if forloop.counter <= 3 %}{% include "catalog/includes/place_card.html" with place=place card_priority=True %}{% else %}{% include "catalog/includes/place_card.html" with place=place %}{% endif %}
+      {% if forloop.counter <= 3 %}{% include "catalog/includes/place_card.html" with place=place card_priority=True shared_favorite_notice=True %}{% else %}{% include "catalog/includes/place_card.html" with place=place shared_favorite_notice=True %}{% endif %}
       {% endfor %}
       {% for _ in ""|ljust:catalog_grid_placeholders %}
         <article class="card card-placeholder" aria-hidden="true"></article>

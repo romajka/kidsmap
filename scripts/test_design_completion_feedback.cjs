@@ -57,3 +57,29 @@ test('failed favorite request keeps retryable state and never announces success'
   assert.equal(button.getAttribute('aria-pressed'),'false'); assert.equal(button.disabled,false);
   assert.equal(d.querySelector('.toast-message').textContent,'Unavailable'); dom.window.close();
 });
+
+test('guest favorites inherit matching sign-in copy and return URL from the current catalog grid', () => {
+  const dom = setup();
+  try {
+    const document = dom.window.document;
+    const grid = document.createElement('section');
+    grid.innerHTML = '<button type="button" data-auth-required-trigger><span>Heart</span></button>';
+    document.body.appendChild(grid);
+    const trigger = grid.querySelector('button');
+    const message = 'Sign in to keep this place.';
+    const loginUrl = '/ru/login/?next=%2Fru%2Fcatalog%2F%3Fcategory%3DSPRT';
+    grid.setAttribute('data-auth-required-message', message);
+    grid.setAttribute('data-auth-required-url', loginUrl);
+    trigger.querySelector('span').click();
+    assert.equal(document.querySelector('.toast-message').textContent, message);
+    assert.equal(document.querySelector('.toast-link').getAttribute('href'), loginUrl);
+
+    trigger.setAttribute('data-auth-required-message', 'Custom review message');
+    trigger.setAttribute('data-auth-required-url', '/review-login/');
+    trigger.click();
+    assert.equal([...document.querySelectorAll('.toast-message')].at(-1).textContent, 'Custom review message');
+    assert.equal([...document.querySelectorAll('.toast-link')].at(-1).getAttribute('href'), '/review-login/');
+  } finally {
+    dom.window.close();
+  }
+});

@@ -57,6 +57,14 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(response, 'class="results-count-text"', count=1)
                 self.assertNotContains(response, 'class="catalog-hero-stats"')
 
+    def test_filtered_catalog_shares_sign_in_notice_for_guest_favorites(self):
+        create_ready_place(name_ru="Детский парк 2", name_az="İkinci uşaq parkı")
+        response = self.client.get("/ru/catalog/", {"q": "Детский парк"})
+        self.assertContains(response, "data-auth-required-trigger", count=2)
+        self.assertContains(response, '<section class="grid" data-auth-required-message=')
+        self.assertContains(response, "data-auth-required-message=", count=1)
+        self.assertContains(response, "data-auth-required-url=", count=1)
+
     def test_server_feedback_styles_load_with_the_message(self):
         path = reverse("place_list")
         stylesheet = '/static/css/components/flash_messages.css'
