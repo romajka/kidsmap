@@ -15,7 +15,13 @@
   data-list-updated="{% translate "Список приглашений обновлён." context "organization workspace interaction" %}"
   data-list-failed="{% translate "Не удалось обновить список приглашений. Попробуйте ещё раз." context "organization workspace interaction" %}"
   data-no-branches-found="{% translate "Филиалов по вашему запросу не найдено" context "organization workspace interaction" %}"
-  data-branch-count="{% translate "Показано {start}–{end} из {total}" context "organization workspace interaction" %}"></template>
+  data-branch-count="{% translate "Показано {start}–{end} из {total}" context "organization workspace interaction" %}"
+  data-image-big="{% translate 'Файл больше {mb} МБ.' context 'organization image feedback' %}"
+  data-image-type="{% translate 'Загрузите JPG, PNG или WebP.' context 'organization image feedback' %}"
+  data-image-small="{% translate 'Нужно от {w}×{h} px, у файла {fw}×{fh}.' context 'organization image feedback' %}"
+  data-image-ok="{% translate 'Готово к отправке: {name}' context 'organization image feedback' %}"
+  data-image-removed="{% translate 'Изображение будет удалено после проверки.' context 'organization image feedback' %}"
+  data-image-read="{% translate 'Не удалось прочитать изображение.' context 'organization image feedback' %}"></template>
 {% if is_owner %}
 <template data-org-team-copy
   data-role="{% translate "Роль сохранена." context "organization workspace interaction" %}"

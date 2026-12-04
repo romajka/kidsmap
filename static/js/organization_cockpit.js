@@ -4,12 +4,7 @@
 (() => {
   'use strict';
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const lang = (document.documentElement.lang || 'ru').slice(0, 2);
-  const T = {
-    ru: { big: 'Файл больше {mb} МБ.', type: 'Загрузите JPG, PNG или WebP.', small: 'Нужно от {w}×{h} px, у файла {fw}×{fh}.', ok: 'Готово к отправке: {name}', removed: 'Изображение будет удалено после проверки.', read: 'Не удалось прочитать изображение.' },
-    az: { big: 'Fayl {mb} MB-dan böyükdür.', type: 'JPG, PNG və ya WebP yükləyin.', small: 'Ən azı {w}×{h} px lazımdır, faylda {fw}×{fh}.', ok: 'Göndərməyə hazırdır: {name}', removed: 'Şəkil yoxlamadan sonra silinəcək.', read: 'Şəkli oxumaq alınmadı.' },
-    en: { big: 'File is larger than {mb} MB.', type: 'Upload a JPG, PNG or WebP.', small: 'Needs {w}×{h} px or more, file is {fw}×{fh}.', ok: 'Ready to submit: {name}', removed: 'The image will be removed after review.', read: 'Could not read the image.' },
-  }[lang] || {};
+  const T = document.querySelector('[data-org-workspace-copy]')?.dataset || {};
   const fmt = (s, v) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ''));
 
   // Count-up numbers in the overview cards.
@@ -51,22 +46,22 @@
     };
     const check = file => new Promise(resolve => {
       const maxMb = Number(input.dataset.maxMb) || 5;
-      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return resolve(T.type);
-      if (file.size > maxMb * 1024 * 1024) return resolve(fmt(T.big, { mb: maxMb }));
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return resolve(T.imageType);
+      if (file.size > maxMb * 1024 * 1024) return resolve(fmt(T.imageBig, { mb: maxMb }));
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
         const w = Number(input.dataset.minW) || 0, h = Number(input.dataset.minH) || 0;
         if (img.naturalWidth < w || img.naturalHeight < h) {
           URL.revokeObjectURL(url);
-          return resolve(fmt(T.small, { w, h, fw: img.naturalWidth, fh: img.naturalHeight }));
+          return resolve(fmt(T.imageSmall, { w, h, fw: img.naturalWidth, fh: img.naturalHeight }));
         }
         preview.innerHTML = '';
         img.alt = '';
         preview.appendChild(img);
         resolve('');
       };
-      img.onerror = () => { URL.revokeObjectURL(url); resolve(T.read); };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(T.imageRead); };
       img.src = url;
     });
     input.addEventListener('change', async () => {
@@ -76,7 +71,7 @@
       if (problem) return reject(problem);
       if (clear) clear.checked = false;
       zone.classList.add('has-file');
-      say(fmt(T.ok, { name: file.name }), 'is-ok');
+      say(fmt(T.imageOk, { name: file.name }), 'is-ok');
     });
     ['dragenter', 'dragover'].forEach(type => zone.addEventListener(type, e => { e.preventDefault(); zone.classList.add('is-dragover'); }));
     ['dragleave', 'drop'].forEach(type => zone.addEventListener(type, () => zone.classList.remove('is-dragover')));
@@ -91,7 +86,7 @@
       if (clear.checked) {
         input.value = '';
         preview.style.opacity = '0.35';
-        say(T.removed, 'is-error');
+        say(T.imageRemoved, 'is-error');
       } else {
         preview.style.opacity = '';
         say('');

@@ -68,6 +68,20 @@ class SpecialistSelfOnboardingTests(TestCase):
         self.assertContains(response, '<input type="hidden" name="profile_subject" value="self">', html=True)
         self.assertNotContains(response, 'type="radio" name="profile_subject"')
 
+    def test_editor_widgets_receive_localized_labels_from_the_page(self):
+        expected = {
+            '': ('Seçin', 'Axtar…', 'Bağla', 'Faylları bura sürükləyin', 'Qəbul yeri'),
+            '/ru': ('Выберите вариант', 'Поиск…', 'Закрыть', 'Перетащите файлы сюда', 'Место приёма'),
+            '/en': ('Select an option', 'Search…', 'Close', 'Drag files here', 'Practice location'),
+        }
+        attributes = ('select', 'search', 'close', 'drop', 'recovery-location')
+        for prefix, messages in expected.items():
+            with self.subTest(prefix=prefix):
+                response = self.client.get(f'{prefix}/account/places/specialists/create/', follow=True)
+                self.assertContains(response, '<template data-specialist-editor-copy')
+                for name, message in zip(attributes, messages, strict=True):
+                    self.assertContains(response, f'data-{name}="{message}"')
+
     def set_account_details(self, phone='(050) 123-45-67'):
         self.actor.first_name = 'Synthetic'
         self.actor.last_name = 'Applicant'

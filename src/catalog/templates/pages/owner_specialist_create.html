@@ -47,6 +47,7 @@
 {% endblock %}
 
 {% block content %}
+{% include "includes/specialist_editor_copy.html" %}
 {{ clear_specialist_recovery|json_script:'specialist-clear-recovery' }}
 {{ specialist_readiness_rules|json_script:'specialist-readiness-rules' }}
 <div id="specialist-recovery-identity" data-actor="{{ recovery_actor }}" hidden></div>

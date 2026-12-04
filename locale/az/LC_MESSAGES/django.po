@@ -43762,3 +43762,83 @@ msgstr "Siyahını yeniləmək mümkün olmadı. Təkrar əməliyyatdan əvvəl 
 msgctxt "organization workspace interaction"
 msgid "Список обновлён."
 msgstr "Siyahı yeniləndi."
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "Выберите вариант"
+msgstr "Seçin"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "Поиск…"
+msgstr "Axtar…"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "Ничего не найдено"
+msgstr "Heç nə tapılmadı"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "Закрыть"
+msgstr "Bağla"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "Перетащите файлы сюда"
+msgstr "Faylları bura sürükləyin"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "или"
+msgstr "və ya"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "выберите на устройстве"
+msgstr "kompüterdən seçin"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "PDF, JPG, PNG · до 10 МБ"
+msgstr "PDF, JPG, PNG · 10 MB-a qədər"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist draft recovery"
+msgid "Поле анкеты"
+msgstr "Anket sahəsi"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist draft recovery"
+msgid "Место приёма"
+msgstr "Qəbul yeri"
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Файл больше {mb} МБ."
+msgstr "Fayl {mb} MB-dan böyükdür."
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Загрузите JPG, PNG или WebP."
+msgstr "JPG, PNG və ya WebP yükləyin."
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Нужно от {w}×{h} px, у файла {fw}×{fh}."
+msgstr "Ən azı {w}×{h} px lazımdır, faylda {fw}×{fh}."
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Готово к отправке: {name}"
+msgstr "Göndərməyə hazırdır: {name}"
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Изображение будет удалено после проверки."
+msgstr "Şəkil yoxlamadan sonra silinəcək."
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Не удалось прочитать изображение."
+msgstr "Şəkli oxumaq alınmadı."

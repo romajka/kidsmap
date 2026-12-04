@@ -156,11 +156,13 @@ test('package rows compare their lesson price with the single lesson and label t
 });
 test('browser recovery preserves distinct repeated tariff rows and removes obsolete server rows', async () => {
   const t = await setup({row:tariffEditor+'<section data-specialist-recovery hidden><p data-recovery-description data-same="Saved"></p><ul data-recovery-diff></ul><button type="button" data-recovery-restore>Restore</button><button type="button" data-recovery-discard>Discard</button></section>'});
+  t.form.insertAdjacentHTML('beforebegin', '<template data-specialist-editor-copy data-recovery-field="Profile field"></template>');
   Object.assign(t.form.dataset,{recoveryActor:'10',recoveryEntity:'new',recoveryVersion:'0',recoveryServerVersion:'0'});
   const key='specialist-entry-v1:10:new:0';
   const saved={lesson_type:['individual'],lesson_price:['19.50'],package_period:['month','package'],package_amount:['90','45'],package_sessions:['6','2']};
   t.w.sessionStorage.setItem(key,JSON.stringify({version:'0',values:saved}));
   t.w.eval(fs.readFileSync(path.join(__dirname,'../../static/js/specialist_recovery.js'),'utf8'));
+  assert.ok([...t.form.querySelectorAll('[data-recovery-diff] li')].some(row => row.textContent.startsWith('Profile field:')));
   t.form.querySelector('[data-recovery-restore]').click();
   const values=new t.w.FormData(t.form);
   for (const [name, expected] of Object.entries(saved)) assert.deepEqual(values.getAll(name),expected);
