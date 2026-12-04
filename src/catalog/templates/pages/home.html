@@ -2,6 +2,7 @@
 {% load i18n static catalog_i18n %}
 
 {% block site_form_styles %}{% endblock %}
+{% block navigation_button_styles %}<link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}">{% endblock %}
 
 {% block phone_reveal_styles %}{% if map_business_count or home_rail_places %}
   <template id="home-phone-styles">{{ block.super }}</template>

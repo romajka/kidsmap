@@ -108,7 +108,7 @@
     {% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_native_fields.css' %}">{% endblock %}{% block entry_form_styles %}{% endblock %}
     {% block catalog_search_styles %}{% endblock %}
     {% block place_card_styles %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}">
+    {% block navigation_button_styles %}{% endblock %}
   </head>
   <body id="top" class="{% if site_preview %}{{ site_preview_page_class|default:'page-place_detail' }}{% elif request.resolver_match %}page-{{ request.resolver_match.url_name }}{% endif %}"
     {% if site_preview %}data-site-preview="true"{% endif %}

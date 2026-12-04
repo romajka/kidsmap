@@ -227,6 +227,15 @@ class PublicStaticStylesTests(SimpleTestCase):
                 for selector in catalog_selectors:
                     self.assertNotIn(selector, source)
 
+    def test_catalog_range_inputs_use_the_shared_slider_layout(self):
+        catalog = Path(finders.find("css/pages/catalog_filled.css")).read_text(encoding="utf-8")
+        controls = Path(finders.find("css/components/km_controls_catalog_bundle.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".page-place_list .range-filter-track {", catalog)
+        self.assertNotIn(".page-place_list .range-slider:focus {", catalog)
+        self.assertNotIn(".page-place_list .range-slider:active {", catalog)
+        self.assertIn(".kmr-host:not(#kmc-a):not(#kmc-b) > input", controls)
+        self.assertIn(".kmr__thumb.is-focus {", controls)
+
     def test_catalog_map_button_uses_the_shared_view_switcher(self):
         for asset in ("catalog_filled.css", "catalog_places.css", "catalog_places_base.css", "catalog_newest.css"):
             with self.subTest(asset=asset):

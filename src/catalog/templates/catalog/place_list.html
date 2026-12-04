@@ -22,6 +22,10 @@
   {% else %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal_compact.css' %}">{% endif %}
 {% endblock %}
 {% block state_styles %}{% endblock %}
+{% block navigation_button_styles %}{% if not is_new_page %}
+  <template data-catalog-strip-nav-styles><link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}"></template>
+  <noscript><link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}"></noscript>
+{% endif %}{% endblock %}
 {% block filter_control_styles %}
   {% if is_new_page %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% else %}
     <template data-catalog-filter-menu-styles><link rel="stylesheet" href="{% static 'css/components/km_filter_menus.css' %}"></template>

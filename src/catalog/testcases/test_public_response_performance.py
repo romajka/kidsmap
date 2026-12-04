@@ -493,7 +493,7 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertContains(response, entry_css, count=1)
         html = response.content.decode(response.charset)
         self.assertLess(html.index(shared_css), html.index(entry_css))
-        self.assertLess(html.index(entry_css), html.index("/static/css/components/km_nav.css"))
+        self.assertNotContains(response, "/static/css/components/km_nav.css")
 
     def test_specialist_styles_follow_the_directory_profile_and_editor(self):
         SiteSettings.objects.filter(pk=self.cfg.pk).update(specialists_section_enabled=True)
@@ -984,6 +984,22 @@ class PublicResponsePerformanceTests(TestCase):
                         )
                         self.assertLess(html.index(catalog_asset), html.index(stylesheet))
                         self.assertLess(html.index(stylesheet), html.index("/static/css/public_motion.css"))
+
+    def test_catalog_navigation_buttons_only_request_styles_when_visible(self):
+        asset = "/static/css/components/km_nav.css"
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, asset, count=1)
+
+        catalog = self.client.get(reverse("place_list"))
+        self.assertContains(
+            catalog, f'<template data-catalog-strip-nav-styles><link rel="stylesheet" href="{asset}"></template>',
+            count=1,
+        )
+        self.assertContains(catalog, f'<noscript><link rel="stylesheet" href="{asset}"></noscript>', count=1)
+        self.assertContains(catalog, asset, count=2)
+        for name in ("place_new", "faq_page", "account_login"):
+            with self.subTest(route=name):
+                self.assertNotContains(self.client.get(reverse(name)), asset)
 
     def test_catalog_expansion_banner_follows_the_page_language(self):
         titles = (
