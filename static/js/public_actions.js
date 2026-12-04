@@ -22,13 +22,6 @@
   const toastCloseLabel = labels.close;
   const genericActionErrorMessage = labels.failure;
 
-  const favoriteFeedbackMessages = {
-    ru: { added: "Добавлено в избранное", removed: "Удалено из избранного" },
-    az: { added: "Seçilmişlərə əlavə edildi", removed: "Seçilmişlərdən silindi" },
-    en: { added: "Added to favorites", removed: "Removed from favorites" },
-  };
-  const favoriteFeedback = favoriteFeedbackMessages[(document.documentElement.lang || "az").split("-")[0]] || favoriteFeedbackMessages.az;
-
   function showToast(message, options) {
     if (!toastStack || !message) return;
     const config = options || {};
@@ -194,7 +187,7 @@
     if (countEl && typeof payload.likes_count === "number") {
       countEl.textContent = payload.likes_count;
     }
-    showToast(payload.liked ? favoriteFeedback.added : favoriteFeedback.removed);
+    showToast(payload.message);
     if (payload.analytics_event && typeof window.kidsMapEmitAnalyticsEvent === "function") {
       window.kidsMapEmitAnalyticsEvent(payload.analytics_event);
     }

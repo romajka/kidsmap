@@ -26,6 +26,7 @@ INTERACTIVE_MAP_STYLES = (
 GOOGLE_POPUP_STYLES = "components/google_info_window.css"
 LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
 SUGGESTION_MOTION = "components/search_suggestion_motion.css"
+FLASH_MESSAGE_STYLES = "components/flash_messages.css"
 CATALOG_BASE_STYLES = ("pages/catalog_shared_base.css", "pages/catalog_list_base.css")
 CATALOG_NEWEST_BASE = (
     "pages/catalog_shared_base.css", "pages/catalog_newest_layout.css", "pages/catalog_shared_empty.css",
@@ -138,14 +139,16 @@ class PublicStyleFinder(PublicBundleFinder):
             "components/km_card_refinement.css", "components/km_card_fx.css",
         ),
         "css/pages/place_poster.css": ("components/photo_stack.css", "pages/place_poster_content.css"),
+        "css/pages/detail.css": (FLASH_MESSAGE_STYLES, "pages/place_detail_content.css"),
+        "css/pages/site_reviews.css": (FLASH_MESSAGE_STYLES, "pages/site_reviews_layout.css"),
         "css/pages/public_entities.css": ("components/public_detail_shared.css", "pages/public_entity_layout.css"),
         "css/pages/specialists.css": (
             SPECIALIST_BASE, SPECIALIST_DISCOVERY, "pages/specialist_directory.css", SPECIALIST_TOKENS,
             "pages/specialists_refresh.css", SPECIALIST_MOTION, "pages/specialists_portrait.css",
         ),
-        "css/pages/specialist_profile_visuals.css": SPECIALIST_PROFILE_STYLES,
+        "css/pages/specialist_profile_visuals.css": (FLASH_MESSAGE_STYLES, *SPECIALIST_PROFILE_STYLES),
         "css/pages/specialist_profile_visuals_map.css": (
-            GOOGLE_POPUP_STYLES, *SPECIALIST_PROFILE_STYLES,
+            FLASH_MESSAGE_STYLES, GOOGLE_POPUP_STYLES, *SPECIALIST_PROFILE_STYLES,
         ),
         "css/pages/specialists_owner.css": (
             SPECIALIST_BASE, "pages/specialist_editor_layout.css", SPECIALIST_DISCOVERY,

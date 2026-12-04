@@ -66,7 +66,9 @@
     {% block owner_tariff_styles %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/core.css' %}" />
     {% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" />{% block site_form_styles %}<link rel="stylesheet" href="{% static 'css/site_form_styles.css' %}" />{% endblock %}{% endblock %}
-    {% if request.resolver_match.url_name != 'owner_place_create' and request.resolver_match.url_name != 'owner_place_edit' and request.resolver_match.url_name != 'owner_event_create' and request.resolver_match.url_name != 'owner_event_edit' %}
+    {% block flash_styles %}{% if messages and request.resolver_match and request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'place_detail' %}
+    <link rel="stylesheet" href="{% static 'css/components/flash_messages.css' %}">
+    {% endif %}{% endblock %}{% if request.resolver_match.url_name != 'owner_place_create' and request.resolver_match.url_name != 'owner_place_edit' and request.resolver_match.url_name != 'owner_event_create' and request.resolver_match.url_name != 'owner_event_edit' %}
     <template id="site-footer-styles"><link rel="stylesheet" href="{% static 'css/components/site_footer.css' %}"></template>
     <noscript><link rel="stylesheet" href="{% static 'css/components/site_footer.css' %}"></noscript>
     {% endif %}{% if request.user.is_authenticated and '/account/' in request.path %}

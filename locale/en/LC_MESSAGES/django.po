@@ -43671,3 +43671,11 @@ msgstr "The image will be removed after review."
 msgctxt "organization image feedback"
 msgid "Не удалось прочитать изображение."
 msgstr "Could not read the image."
+
+#: ../src/catalog/views/public.py
+msgid "Добавлено в избранное"
+msgstr "Added to favorites"
+
+#: ../src/catalog/views/public.py
+msgid "Удалено из избранного"
+msgstr "Removed from favorites"

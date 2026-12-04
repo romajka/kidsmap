@@ -22,6 +22,16 @@ class PublicStaticStylesTests(SimpleTestCase):
         ]
         self.assertEqual(offenders, [])
 
+    def test_review_feedback_reuses_the_stylesheet_already_loaded_on_each_page(self):
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".flash-message {", shared)
+        fragment = Path(finders.find("css/components/flash_messages.css")).read_bytes()
+        for asset in ("detail.css", "site_reviews.css", "specialist_profile_visuals.css",
+                      "specialist_profile_visuals_map.css"):
+            with self.subTest(asset=asset):
+                bundle = Path(finders.find(f"css/pages/{asset}")).read_bytes()
+                self.assertTrue(bundle.startswith(fragment))
+
     def test_admin_css_imports_rely_on_manifest_versioning(self):
         source = settings.BASE_DIR / "static/admin/css/kidsmap_admin.css"
         self.assertNotIn("?v=", source.read_text(encoding="utf-8"))

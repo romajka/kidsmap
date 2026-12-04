@@ -368,6 +368,7 @@ def toggle_place_like(request, pk):
             {
                 "ok": True,
                 "liked": result.liked,
+                "message": _("Добавлено в избранное") if result.liked else _("Удалено из избранного"),
                 "likes_count": result.likes_count,
                 "analytics_event": analytics_event,
             }

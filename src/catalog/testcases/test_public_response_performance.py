@@ -5,10 +5,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.messages import WARNING
+from django.contrib.messages.storage.cookie import CookieStorage
 from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.db import connection
-from django.test import TestCase
+from django.http import HttpResponse
+from django.test import RequestFactory, TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -52,6 +55,37 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(f"{prefix}/catalog/")
                 self.assertContains(response, 'class="results-count-text"', count=1)
                 self.assertNotContains(response, 'class="catalog-hero-stats"')
+
+    def test_server_feedback_styles_load_with_the_message(self):
+        path = reverse("place_list")
+        stylesheet = '/static/css/components/flash_messages.css'
+        self.assertNotContains(self.client.get(path), stylesheet)
+        storage = CookieStorage(RequestFactory().get(path))
+        storage.add(WARNING, "Synthetic feedback")
+        cookie_response = HttpResponse()
+        storage.update(cookie_response)
+        self.client.cookies.update(cookie_response.cookies)
+        response = self.client.get(path)
+        self.assertContains(response, stylesheet, count=1)
+        self.assertContains(response, "Synthetic feedback", count=1)
+        self.assertContains(response, "flash-message flash-warning")
+        self.assertNotContains(self.client.get(path), stylesheet)
+
+    def test_favorite_feedback_uses_the_request_language(self):
+        self.client.force_login(get_user_model().objects.create_user(username="synthetic-favorite-owner"))
+        expected = {
+            "az": ("Seçilmişlərə əlavə edildi", "Seçilmişlərdən silindi"),
+            "ru": ("Добавлено в избранное", "Удалено из избранного"),
+            "en": ("Added to favorites", "Removed from favorites"),
+        }
+        for language, messages in expected.items():
+            with self.subTest(language=language), override(language):
+                path = reverse("toggle_place_like", args=[self.place.pk])
+                for liked, message in zip((True, False), messages, strict=True):
+                    response = self.client.post(path, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.json()["liked"], liked)
+                    self.assertEqual(response.json()["message"], message)
 
     def test_catalog_renders_the_localized_open_price_pattern(self):
         for language, pattern in (

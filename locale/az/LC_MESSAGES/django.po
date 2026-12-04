@@ -43842,3 +43842,11 @@ msgstr "Şəkil yoxlamadan sonra silinəcək."
 msgctxt "organization image feedback"
 msgid "Не удалось прочитать изображение."
 msgstr "Şəkli oxumaq alınmadı."
+
+#: ../src/catalog/views/public.py
+msgid "Добавлено в избранное"
+msgstr "Seçilmişlərə əlavə edildi"
+
+#: ../src/catalog/views/public.py
+msgid "Удалено из избранного"
+msgstr "Seçilmişlərdən silindi"
