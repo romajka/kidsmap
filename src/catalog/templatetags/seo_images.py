@@ -87,18 +87,8 @@ def public_share_image(context, page_image):
     """Section covers describe the link independently of its result cards."""
     if context.get('suppress_share_image'):
         return {}
+    if explicit_image := context.get('social_share_image'):
+        return explicit_image
     request = context.get('request')
     match = getattr(request, 'resolver_match', None)
-    image = (
-        context.get('social_share_image')
-        or build_editorial_share_image(request, match, context.get('guide_image'))
-        or page_image
-    )
-    if not image:
-        return {}
-    og_images = [image]
-    if jpeg_url := image.get('jpeg_url'):
-        og_images.append({**image, 'url': jpeg_url, 'type': 'image/jpeg'})
-        if getattr(match, 'url_name', '') == 'organization_list' and share_language(request) == 'ru':
-            og_images.reverse()
-    return {**image, 'og_images': og_images}
+    return build_editorial_share_image(request, match, context.get('guide_image')) or page_image

@@ -151,9 +151,8 @@ class SearchPreviewTests(TestCase):
         )
         for route, topic, context in cases:
             with self.subTest(route=route):
-                jpeg_first = route == 'organization_list'
-                self.assert_social_cover(self.base(route, **context), f'img/share/{topic}.webp', jpeg_first=jpeg_first)
-                self.assert_social_cover(self.base(route), f'img/share/{topic}.webp', jpeg_first=jpeg_first)
+                self.assert_social_cover(self.base(route, **context), f'img/share/{topic}.webp')
+                self.assert_social_cover(self.base(route), f'img/share/{topic}.webp')
 
     def test_public_sections_and_specialist_collections_have_covers_in_each_language(self):
         site = SiteSettings.get_solo()
