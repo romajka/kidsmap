@@ -13,7 +13,18 @@
 {% block extra_head %}{% if organization_preview %}
 <link rel="stylesheet" href="{% static 'css/pages/place_site_preview.css' %}">
 <script src="{% static 'js/organization_site_preview.js' %}" defer></script>
-{% endif %}<link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}">{% if presentation.kind == "organization" %}<link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}"><link rel="stylesheet" href="{% if org_map_points %}{% static 'css/pages/organization_public_v3_map.css' %}{% else %}{% static 'css/pages/organization_public_v3.css' %}{% endif %}"><script src="{% static 'js/organization_public.js' %}" defer></script>{% endif %}{% endblock %}
+{% endif %}
+<link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}">
+{% if presentation.kind == "organization" %}
+<link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}">
+{% if org_map_points and organization_google_maps_key %}
+<link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}">
+<script src="{% static 'js/google_maps_markers.js' %}" defer></script>
+{% endif %}
+<script src="{% static 'js/organization_public.js' %}" defer></script>
+{% endif %}
+{% endblock %}
 {% block content %}
 {% get_current_language as language %}
 {% if presentation.kind == "organization" %}
@@ -392,7 +403,10 @@
        role="status" tabindex="-1" hidden></p>
     {{ org_map_points|json_script:"orgv-map-points" }}
     <div class="orgv-branches" data-orgv-branches data-view="split">
-    <div class="orgv-map" data-orgv-map aria-label="{% translate "Карта филиалов" context "Organization and activity details" %}" role="region">
+    <div class="orgv-map" data-orgv-map
+      {% if organization_google_maps_key %}data-google-src="https://maps.googleapis.com/maps/api/js?key={{ organization_google_maps_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ language|urlencode }}&amp;region=AZ&amp;callback=kidsMapInitOrganizationMap&amp;auth_referrer_policy=origin"
+      data-google-map-id="{{ google_maps_map_id }}"{% endif %}
+      aria-label="{% translate "Карта филиалов" context "Organization and activity details" %}" role="region">
       <div class="orgv-map__canvas" data-orgv-map-canvas></div>
       <div class="orgv-map__placeholder" data-orgv-map-placeholder><span class="material-symbols-rounded" aria-hidden="true">map</span>{% translate "Загружаем карту…" context "Organization and activity details" %}</div>
     </div>
