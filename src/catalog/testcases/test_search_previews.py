@@ -70,12 +70,14 @@ class SearchPreviewTests(TestCase):
                 parsed = ImageMarkup(response.content.decode())
                 self.assert_preview(parsed, 'http://testserver' + responsive_image(place.photo)['src'])
 
-    def assert_social_cover(self, markup, asset, origin='http://testserver'):
+    def assert_social_cover(self, markup, asset, origin='http://testserver', *, jpeg_first=False):
         url = origin + '/static/' + asset
         jpeg_url = url.removesuffix('.webp') + '.jpg'
-        self.assertEqual(markup.meta_values.get('og:image'), [url, jpeg_url])
+        image_urls = [jpeg_url, url] if jpeg_first else [url, jpeg_url]
+        image_types = ['image/jpeg', 'image/webp'] if jpeg_first else ['image/webp', 'image/jpeg']
+        self.assertEqual(markup.meta_values.get('og:image'), image_urls)
         self.assertEqual(markup.meta_values.get('twitter:image'), [url])
-        self.assertEqual(markup.meta_values.get('og:image:type'), ['image/webp', 'image/jpeg'])
+        self.assertEqual(markup.meta_values.get('og:image:type'), image_types)
         self.assertEqual(markup.meta_values.get('og:image:width'), ['1200', '1200'])
         self.assertEqual(markup.meta_values.get('og:image:height'), ['630', '630'])
         self.assertEqual(markup.meta.get('twitter:card'), 'summary_large_image')
@@ -149,8 +151,9 @@ class SearchPreviewTests(TestCase):
         )
         for route, topic, context in cases:
             with self.subTest(route=route):
-                self.assert_social_cover(self.base(route, **context), f'img/share/{topic}.webp')
-                self.assert_social_cover(self.base(route), f'img/share/{topic}.webp')
+                jpeg_first = route == 'organization_list'
+                self.assert_social_cover(self.base(route, **context), f'img/share/{topic}.webp', jpeg_first=jpeg_first)
+                self.assert_social_cover(self.base(route), f'img/share/{topic}.webp', jpeg_first=jpeg_first)
 
     def test_public_sections_and_specialist_collections_have_covers_in_each_language(self):
         site = SiteSettings.get_solo()
@@ -183,7 +186,10 @@ class SearchPreviewTests(TestCase):
                 with self.subTest(prefix=prefix, path=path):
                     response = self.client.get(f'{prefix}/{path}')
                     self.assertEqual(response.status_code, 200)
-                    self.assert_social_cover(ImageMarkup(response.content.decode()), asset)
+                    self.assert_social_cover(
+                        ImageMarkup(response.content.decode()), asset,
+                        jpeg_first=(prefix, path) == ('/ru', 'organizations/'),
+                    )
 
     @override_settings(DEBUG=False)
     def test_a_missing_collection_has_no_share_cover(self):
