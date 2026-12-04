@@ -155,7 +155,8 @@ class TestPublicPagesSmoke(TestCase):
         self.assertNotContains(response, "total_place_reviews_count")
         self.assertNotContains(response, "data-count-target")
         self.assertNotContains(response, "css/pages/home_map_fx.css")
-        self.assertContains(response, "css/components/photo_stack.css")
+        self.assertContains(response, "css/pages/home_hero_gallery.css", count=1)
+        self.assertNotContains(response, "css/components/photo_stack.css")
         self.assertNotContains(response, "css/pages/place_poster.css")
         self.assertContains(response, "js/home_hero_bundle.js")
 

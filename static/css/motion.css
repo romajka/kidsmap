@@ -163,8 +163,10 @@
 /* 5a. Cross-document view transitions.
    This is a server-rendered MPA, so the whole page morphs on navigation.
    Browsers without support simply navigate as before. */
-@view-transition {
-  navigation: auto;
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 ::view-transition-old(root) {

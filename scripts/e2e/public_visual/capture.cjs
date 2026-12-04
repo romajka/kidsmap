@@ -43,8 +43,6 @@ async function recordInteractiveStyles(page, name, width) {
     assert.notEqual(await accordion.getAttribute('open'), null);
   } else if (name.startsWith('password-reset-') && width === (name.endsWith('-ru') ? 1366 : 390)) {
     // Submit once per locale to stay within the empty identity's three-attempt budget.
-    // This sample needs the server's form errors, without a cross-document animation.
-    await page.addStyleTag({ content: '@view-transition { navigation: none; }' });
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'load' }),
       page.locator('form.register-form').evaluate(form => form.requestSubmit()),
@@ -255,6 +253,16 @@ async function checkNewestFilters(browser, fixture, origin) {
   try {
     const page = await browserContext.newPage();
     const newest = new URL(fixture.newest_url, origin);
+    await page.addInitScript(() => {
+      window.addEventListener('pagereveal', event => {
+        window.newestNavigationAnimated = Boolean(event.viewTransition);
+      }, { once: true });
+    });
+    const assertReducedNavigation = async () => {
+      await page.waitForFunction(() => typeof window.newestNavigationAnimated === 'boolean');
+      assert.equal(await page.evaluate(() => window.newestNavigationAnimated), false,
+        'Reduced-motion navigation must not create a view transition');
+    };
     const filterRequests = [];
     page.on('request', request => {
       if (new URL(request.url()).pathname === newest.pathname && request.url().includes('?')) {
@@ -271,6 +279,7 @@ async function checkNewestFilters(browser, fixture, origin) {
       category.click(),
     ]);
     assert.equal(await form.locator('select[name="category"]').inputValue(), 'ART');
+    await assertReducedNavigation();
     assert(await page.locator('.new-timeline-grid .card').first().isVisible());
 
     const district = form.locator('select[name="district"]');
@@ -281,6 +290,7 @@ async function checkNewestFilters(browser, fixture, origin) {
       district.selectOption(districtValue),
     ]);
     assert.equal(await district.inputValue(), districtValue);
+    await assertReducedNavigation();
     assert.deepEqual(filterRequests, [true, true], 'Each Newest filter should make one navigation request');
     console.log('Checked New Places filters on desktop');
   } finally {
