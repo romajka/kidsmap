@@ -860,15 +860,6 @@
     display: none;
   }
 
-  .page-place_list .results-toolbar-sort-select {
-    width: 100%;
-    min-width: 0;
-    height: 48px;
-    min-height: 48px;
-    border-radius: var(--radius-lg, 16px);
-    box-sizing: border-box;
-  }
-
   .page-place_list .grid {
     grid-template-columns: 1fr;
   }
@@ -1237,7 +1228,6 @@
   align-items: center !important;
   justify-content: space-between !important;
   gap: 8px !important;
-  transition: all 0.18s ease !important;
 }
 .page-place_list .km-sort-trigger:hover,
 .page-place_list .results-toolbar-sort.is-open .km-sort-trigger {
@@ -1265,30 +1255,17 @@
   color: #1f8a4c !important;
 }
 .page-place_list .km-sort-menu {
-  position: absolute !important;
-  top: calc(100% + 6px) !important;
-  right: 0 !important;
   min-width: 215px !important;
   background: var(--km-color-surface) !important;
   border: 1px solid #e0e9e3 !important;
   border-radius: var(--radius-lg, 16px) !important;
   box-shadow: 0 10px 25px -5px rgba(31, 41, 51, 0.1), 0 8px 10px -6px rgba(31, 41, 51, 0.05) !important;
-  padding: 6px !important;
   z-index: 100 !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
   transform: translateY(-4px) scale(0.98) !important;
-  pointer-events: none !important;
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 2px !important;
-}
-.page-place_list .results-toolbar-sort.is-open .km-sort-menu {
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: translateY(0) scale(1) !important;
-  pointer-events: auto !important;
 }
 .page-place_list .km-sort-option {
   display: flex !important;
@@ -1347,16 +1324,6 @@
   .page-place_list .results-toolbar-sort {
     flex: 1 1 230px !important;
     flex-wrap: wrap !important;
-  }
-
-  .page-place_list .results-toolbar-sort-select {
-    width: 100% !important;
-  }
-
-  .page-place_list .results-toolbar-sort-select {
-    min-width: 0 !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
   }
 }
 @media (max-width: 760px) {
@@ -1494,18 +1461,9 @@
     height: 40px !important;
     padding: 0 10px !important;
     font-size: 13px !important;
-    border-radius: var(--radius-md, 12px) !important;
-    background-color: #f8faf9 !important;
-    border: 1px solid #cad7ce !important;
-    color: #1e2b23 !important;
-    font-weight: 600 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
   }
 
   .page-place_list .km-sort-menu {
-    right: 0 !important;
     left: auto !important;
     width: 100% !important;
     min-width: 190px !important;

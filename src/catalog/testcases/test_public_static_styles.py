@@ -221,6 +221,15 @@ class PublicStaticStylesTests(SimpleTestCase):
         self.assertIn(".results-view-btn", controls)
         self.assertIn(".results-map-count", controls)
 
+    def test_catalog_sort_select_only_has_hidden_field_layout(self):
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".results-toolbar-sort-select", shared)
+        for asset in ("catalog_filled.css", "catalog_places.css", "catalog_places_base.css"):
+            with self.subTest(asset=asset):
+                styles = Path(finders.find(f"css/pages/{asset}")).read_text(encoding="utf-8")
+                self.assertNotIn(".results-toolbar-sort-select {", styles)
+                self.assertIn(".results-toolbar-sort-select.visually-hidden", styles)
+
     def test_registration_fields_are_in_the_auth_form_bundle(self):
         selector = ".register-field-input::placeholder"
         site = Path(finders.find("css/site.css")).read_text(encoding="utf-8")

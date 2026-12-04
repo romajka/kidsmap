@@ -808,14 +808,6 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   flex-wrap: wrap;
 }
 
-.results-toolbar-sort-select {
-  min-width: 240px;
-  min-height: 46px;
-  border-radius: var(--radius-lg, 16px);
-  background: linear-gradient(180deg, #ffffff, #f8fcf9);
-  box-shadow: 0 8px 18px rgba(13, 73, 36, 0.06);
-}
-
 .chip-link {
   text-decoration: none;
   font-weight: 700;
