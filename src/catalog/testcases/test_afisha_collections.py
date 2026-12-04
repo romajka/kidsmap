@@ -2,13 +2,14 @@
 import json
 import re
 from datetime import timedelta
+from unittest.mock import patch
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from django.core.cache import cache
 from django.test import TestCase
 from django.utils import timezone
-from django.utils.translation import override
+from django.utils.translation import override, trans_real
 
 from catalog.models import Category, Event, SiteSettings
 from catalog.services import event_collections as ec
@@ -48,6 +49,26 @@ class AfishaCollectionTests(TestCase):
         self.event('Концерт', category=self.music)
         return [self.event(f'Спектакль {index}', age_from=3, age_to=6, price_mode='free')
                 for index in range(count)]
+
+    def test_hub_uses_the_gettext_catalog_for_answers_and_faq(self):
+        self.event('Test performance', price_mode='fixed', price_amount=10)
+        catalog = trans_real.translation('en')
+        lookup = catalog.gettext
+        translations = {
+            'Afisha schedule answer\x04В расписании %(count)s.': 'Test schedule has %(count)s.',
+            'Afisha collection FAQ\x04Сколько детских мероприятий сейчас в афише Баку?': 'Test schedule question?',
+        }
+
+        def translated(message):
+            return translations[message] if message in translations else lookup(message)
+
+        with patch.object(catalog, 'gettext', side_effect=translated):
+            response = self.client.get('/en/events/')
+
+        self.assertContains(response, 'Test schedule has 1 listing.')
+        self.assertContains(response, 'Test schedule question?')
+        faq = next(item for item in _schemas(response) if item['@type'] == 'FAQPage')
+        self.assertEqual(faq['mainEntity'][0]['name'], 'Test schedule question?')
 
     # ─── localized afisha URLs ───────────────────────────────────────────
     def test_each_language_has_its_own_afisha_path(self):

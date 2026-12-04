@@ -44415,3 +44415,66 @@ msgstr "Tamaşalar, ustad dərsləri və bayramlar — yaxın günlərdə Bakıd
 msgctxt "Parent guide hub"
 msgid "Афиша"
 msgstr "Afişa"
+
+#, python-format
+msgctxt "Afisha schedule answer"
+msgid "В подборке «%(title)s» сейчас нет мероприятий."
+msgstr "«%(title)s» seçimində hazırda tədbir yoxdur."
+
+#, python-format
+msgctxt "Afisha schedule answer"
+msgid "В расписании %(count)s, все бесплатные."
+msgstr "Afişada %(count)s var, hamısı pulsuzdur."
+
+#, python-format
+msgctxt "Afisha schedule answer"
+msgid "В расписании %(count)s, из них бесплатных — %(free)s."
+msgstr "Afişada %(count)s var, pulsuz girişlə: %(free)s."
+
+#, python-format
+msgctxt "Afisha schedule answer"
+msgid "В расписании %(count)s."
+msgstr "Afişada %(count)s var."
+
+msgctxt "Afisha collection FAQ"
+msgid "Сколько детских мероприятий сейчас в афише Баку?"
+msgstr "Hazırda Bakıda uşaqlar üçün neçə tədbir var?"
+
+#, python-format
+msgctxt "Afisha collection FAQ"
+msgid "Сколько мероприятий в подборке «%(title)s»?"
+msgstr "«%(title)s» seçimində neçə tədbir var?"
+
+#, python-format
+msgctxt "Afisha collection FAQ"
+msgid "В расписании %(count)s. Каждый сеанс одной программы учитывается отдельно."
+msgstr "Afişada %(count)s var. Eyni proqramın hər seansı ayrıca sayılır."
+
+msgctxt "Afisha collection FAQ"
+msgid "Есть ли бесплатные мероприятия?"
+msgstr "Pulsuz tədbirlər varmı?"
+
+#, python-format
+msgctxt "Afisha collection FAQ"
+msgid "Да, бесплатных — %(free)s. Все бесплатные события афиши собраны в отдельной подборке."
+msgstr "Bəli, %(free)s pulsuz tədbir var. Bütün pulsuz tədbirlər ayrıca seçimdə toplanıb."
+
+msgctxt "Afisha collection FAQ"
+msgid "В этой подборке сейчас нет событий с подтверждённым бесплатным входом."
+msgstr "Bu seçimdə hazırda pulsuz giriş göstərilən tədbir yoxdur."
+
+msgctxt "Afisha collection FAQ"
+msgid "Для какого возраста эти мероприятия?"
+msgstr "Tədbirlər hansı yaş üçündür?"
+
+msgctxt "Afisha collection FAQ"
+msgid "Возраст зависит от программы. В карточке указаны рекомендации по возрасту, если их предоставил организатор."
+msgstr "Yaş həddi proqramdan asılıdır. Təşkilatçının bildirdiyi yaş həddi tədbirin səhifəsində göstərilir."
+
+msgctxt "Afisha collection FAQ"
+msgid "Как записаться или купить билет?"
+msgstr "Necə qeydiyyatdan keçmək və ya bilet almaq olar?"
+
+msgctxt "Afisha collection FAQ"
+msgid "Откройте карточку мероприятия: там указан способ записи — сайт организатора, WhatsApp или звонок. KidsMap не продаёт билеты и не берёт комиссию; цену и условия уточняйте у организатора."
+msgstr "Tədbirin kartını açın: qeydiyyat üsulu orada göstərilib — təşkilatçının saytı, WhatsApp və ya zəng. KidsMap bilet satmır və komissiya almır; qiyməti və şərtləri təşkilatçıdan dəqiqləşdirin."

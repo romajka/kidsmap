@@ -655,66 +655,72 @@ def answer_text(title, facts, language) -> str:
     """Count schedule entries, including separate performances of the same show."""
     language = afisha_language(language)
     total, free = facts['total'], facts['free']
-    if not total:
-        return {
-            'az': f'«{title}» seçimində hazırda tədbir yoxdur.',
-            'ru': f'В подборке «{title}» сейчас нет мероприятий.',
-            'en': f'There are no events in “{title}” right now.',
-        }[language]
-    count = listings_word(total, language)
-    if language == 'ru':
-        extra = ', все бесплатные' if free == total else (f', из них бесплатных — {free}' if free else '')
-        return f'В расписании {count}{extra}.'
-    if language == 'en':
-        extra = ', all free' if free == total else (f', including {free} free' if free else '')
-        return f'{count} on the schedule{extra}.'
-    extra = ', hamısı pulsuzdur' if free == total else (f', pulsuz girişlə: {free}' if free else '')
-    return f'Afişada {count} var{extra}.'
+    with override(language):
+        if not total:
+            return pgettext(
+                'Afisha schedule answer', 'В подборке «%(title)s» сейчас нет мероприятий.',
+            ) % {'title': title}
+        count = listings_word(total, language)
+        if free == total:
+            return pgettext(
+                'Afisha schedule answer', 'В расписании %(count)s, все бесплатные.',
+            ) % {'count': count}
+        if free:
+            return pgettext(
+                'Afisha schedule answer', 'В расписании %(count)s, из них бесплатных — %(free)s.',
+            ) % {'count': count, 'free': free}
+        return pgettext('Afisha schedule answer', 'В расписании %(count)s.') % {'count': count}
 
 
 def faq_items(collection, title, facts, language) -> list:
     """Questions parents ask, answered only from the collection's own data."""
     language = afisha_language(language)
     total, free = facts['total'], facts['free']
-    ask_free = not (collection is not None and collection.free)
-    hub = collection is None
-    items = []
-    if language == 'ru':
-        items.append({'q': 'Сколько детских мероприятий сейчас в афише Баку?' if hub else f'Сколько мероприятий в подборке «{title}»?',
-                      'a': f'В расписании {listings_word(total, "ru")}. Каждый сеанс одной программы учитывается отдельно.'})
-        if ask_free:
-            items.append({'q': 'Есть ли бесплатные мероприятия?',
-                          'a': (f'Да, бесплатных — {free}. Все бесплатные события афиши собраны в отдельной подборке.' if free
-                                else 'В этой подборке сейчас нет событий с подтверждённым бесплатным входом.')})
+    with override(language):
+        if collection is None:
+            question = pgettext('Afisha collection FAQ', 'Сколько детских мероприятий сейчас в афише Баку?')
+        else:
+            question = pgettext(
+                'Afisha collection FAQ', 'Сколько мероприятий в подборке «%(title)s»?',
+            ) % {'title': title}
+        items = [{
+            'q': question,
+            'a': pgettext(
+                'Afisha collection FAQ',
+                'В расписании %(count)s. Каждый сеанс одной программы учитывается отдельно.',
+            ) % {'count': listings_word(total, language)},
+        }]
+        if collection is None or not collection.free:
+            if free:
+                free_answer = pgettext(
+                    'Afisha collection FAQ',
+                    'Да, бесплатных — %(free)s. Все бесплатные события афиши собраны в отдельной подборке.',
+                ) % {'free': free}
+            else:
+                free_answer = pgettext(
+                    'Afisha collection FAQ',
+                    'В этой подборке сейчас нет событий с подтверждённым бесплатным входом.',
+                )
+            items.append({'q': pgettext('Afisha collection FAQ', 'Есть ли бесплатные мероприятия?'),
+                          'a': free_answer})
         if facts['ages_listed']:
-            items.append({'q': 'Для какого возраста эти мероприятия?',
-                          'a': 'Возраст зависит от программы. В карточке указаны рекомендации по возрасту, если их предоставил организатор.'})
-        items.append({'q': 'Как записаться или купить билет?',
-                      'a': 'Откройте карточку мероприятия: там указан способ записи — сайт организатора, WhatsApp или звонок. KidsMap не продаёт билеты и не берёт комиссию; цену и условия уточняйте у организатора.'})
-    elif language == 'en':
-        items.append({'q': 'How many kids’ events are on in Baku right now?' if hub else f'How many events are in “{title}”?',
-                      'a': f'The schedule includes {listings_word(total, "en")}. Each performance of a show is counted separately.'})
-        if ask_free:
-            items.append({'q': 'Are there free events?',
-                          'a': (f'Yes — {free} free. All free events are also collected on a separate page.' if free
-                                else 'No event in this selection currently lists confirmed free admission.')})
-        if facts['ages_listed']:
-            items.append({'q': 'What ages are these events for?',
-                          'a': 'Age guidance varies by event. Open a listing to see the ages provided by its organizer.'})
-        items.append({'q': 'How do I sign up or buy a ticket?',
-                      'a': 'Open the event card: it shows how to register — the organizer’s website, WhatsApp or a phone call. KidsMap does not sell tickets or charge fees; confirm the price and conditions with the organizer.'})
-    else:
-        items.append({'q': 'Hazırda Bakıda uşaqlar üçün neçə tədbir var?' if hub else f'«{title}» seçimində neçə tədbir var?',
-                      'a': f'Afişada {listings_word(total, "az")} var. Eyni proqramın hər seansı ayrıca sayılır.'})
-        if ask_free:
-            items.append({'q': 'Pulsuz tədbirlər varmı?',
-                          'a': (f'Bəli, {free} pulsuz tədbir var. Bütün pulsuz tədbirlər ayrıca seçimdə toplanıb.' if free
-                                else 'Bu seçimdə hazırda pulsuz giriş göstərilən tədbir yoxdur.')})
-        if facts['ages_listed']:
-            items.append({'q': 'Tədbirlər hansı yaş üçündür?',
-                          'a': 'Yaş həddi proqramdan asılıdır. Təşkilatçının bildirdiyi yaş həddi tədbirin səhifəsində göstərilir.'})
-        items.append({'q': 'Necə qeydiyyatdan keçmək və ya bilet almaq olar?',
-                      'a': 'Tədbirin kartını açın: qeydiyyat üsulu orada göstərilib — təşkilatçının saytı, WhatsApp və ya zəng. KidsMap bilet satmır və komissiya almır; qiyməti və şərtləri təşkilatçıdan dəqiqləşdirin.'})
+            items.append({
+                'q': pgettext('Afisha collection FAQ', 'Для какого возраста эти мероприятия?'),
+                'a': pgettext(
+                    'Afisha collection FAQ',
+                    'Возраст зависит от программы. В карточке указаны рекомендации по возрасту, '
+                    'если их предоставил организатор.',
+                ),
+            })
+        items.append({
+            'q': pgettext('Afisha collection FAQ', 'Как записаться или купить билет?'),
+            'a': pgettext(
+                'Afisha collection FAQ',
+                'Откройте карточку мероприятия: там указан способ записи — сайт организатора, '
+                'WhatsApp или звонок. KidsMap не продаёт билеты и не берёт комиссию; '
+                'цену и условия уточняйте у организатора.',
+            ),
+        })
     return items
 
 
