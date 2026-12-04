@@ -1,9 +1,8 @@
-{% load i18n %}
-
+{% load i18n l10n %}
 
 <section
   class="owner-map-picker"
-  data-owner-map-picker
+  data-owner-map-picker{% if permanent_map %} data-permanent-map{% endif %}
   {% include "pages/includes/owner_map_picker_copy.html" %}
   {% if event_optional_map %}data-event-optional-map{% endif %}
   data-map-provider="{% if google_maps_api_key %}google{% else %}unavailable{% endif %}"
@@ -11,20 +10,38 @@
   data-default-lng="49.867092"
   data-selected-prefix="{% translate "Выбрана точка:" %}"
   data-empty-label="{% translate "Точка на карте не выбрана." context "Owner map picker" %}"
-  data-locate-error="{% translate "Не удалось определить геопозицию. Выберите точку вручную на карте." context "Owner map picker" %}"
-  data-locate-unsupported="{% translate "Ваш браузер не поддерживает геолокацию. Выберите точку вручную на карте." context "Owner map picker" %}"
+  {% if permanent_map %}
+    data-locate-error="{{ ui.map_locate_error }}"
+    data-locating="{{ ui.map_locating }}"
+    data-locate-unsupported="{{ ui.map_locate_unsupported }}"
+    data-search-unsupported="{{ ui.map_unavailable }}"
+  {% else %}
+    data-locate-error="{% translate "Не удалось определить геопозицию. Выберите точку вручную на карте." context "Owner map picker" %}"
+    data-locate-unsupported="{% translate "Ваш браузер не поддерживает геолокацию. Выберите точку вручную на карте." context "Owner map picker" %}"
+    data-search-unsupported="{% translate "Поиск на карте доступен, когда подключен Google Maps API." context "Owner map picker" %}"
+  {% endif %}
   data-search-error="{% translate "Не удалось найти место по этому запросу. Уточните название или адрес." context "Owner map picker" %}"
   data-search-empty="{% translate "Введите название места или адрес для поиска на карте." context "Owner map picker" %}"
-  data-search-unsupported="{% translate "Поиск на карте доступен, когда подключен Google Maps API." context "Owner map picker" %}"
 >
-  {{ form.lat }}
-  {{ form.lng }}
+  {% if permanent_map %}
+    <details class="pw-details"><summary>{{ ui.manual }}</summary><div class="pw-fields">
+      {% include "pages/includes/permanent_place_field.html" with field=form.lat %}
+      {% include "pages/includes/permanent_place_field.html" with field=form.lng %}
+    </div></details>
+  {% else %}
+    {{ form.lat }}
+    {{ form.lng }}
+  {% endif %}
 
   <div class="owner-map-picker-head">
     <div class="owner-map-picker-copy">
       <p class="owner-map-picker-title">{% translate "Уточните точку на карте" context "Owner map picker" %}</p>
       <p class="meta">
-        {% translate "Карта помогает уточнить точку, но не обязательна для отправки карточки." context "Owner map picker" %}
+        {% if permanent_map %}
+          {{ ui.map_hint }}
+        {% else %}
+          {% translate "Карта помогает уточнить точку, но не обязательна для отправки карточки." context "Owner map picker" %}
+        {% endif %}
       </p>
     </div>
     <div class="owner-map-picker-actions">
@@ -33,6 +50,7 @@
           type="text"
           class="field"
           data-map-search-input
+          aria-label="{% if event_optional_map %}{% translate "Поиск площадки мероприятия по названию или адресу" %}{% else %}{% translate "Поиск по названию или адресу" %}{% endif %}"
           placeholder="{% translate "Поиск по названию или адресу" context "Owner map picker" %}"
           value="{{ form.address.value|default:'' }}"
           autocomplete="off"
@@ -48,9 +66,13 @@
 
   <div class="owner-map-picker-toolbar">
     <div class="owner-map-picker-status-wrap">
-      <span class="owner-map-picker-status" data-map-status>
+      <span class="owner-map-picker-status" data-map-status role="status" aria-live="polite" aria-atomic="true">
         {% if form.lat.value and form.lng.value %}
-          {% blocktranslate with lat=form.lat.value lng=form.lng.value %}Выбрана точка: {{ lat }}, {{ lng }}{% endblocktranslate %}
+          {% if permanent_map %}
+            {% blocktranslate with lat=form.lat.value|unlocalize lng=form.lng.value|unlocalize %}Выбрана точка: {{ lat }}, {{ lng }}{% endblocktranslate %}
+          {% else %}
+            {% blocktranslate with lat=form.lat.value lng=form.lng.value %}Выбрана точка: {{ lat }}, {{ lng }}{% endblocktranslate %}
+          {% endif %}
         {% else %}
           {% translate "Точка на карте не выбрана." context "Owner map picker" %}
         {% endif %}
