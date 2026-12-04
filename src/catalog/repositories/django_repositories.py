@@ -6,7 +6,7 @@ from datetime import datetime
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Q, QuerySet
+from django.db.models import Case, Exists, F, Q, QuerySet, When
 from django.utils import timezone
 
 from catalog.interfaces.repositories import (
@@ -70,9 +70,14 @@ class DjangoPlaceRepository(IPlaceRepository):
             return [public_rows[pk] for pk in ranked]
         active_places = self.active_queryset().filter(is_temporary=False)
         recommended_places = active_places.filter(is_home_recommended=True)
-        if recommended_places.exists():
-            return recommended_places.order_by("home_recommended_order", "-updated_at", "-likes_count", "-id")[:limit]
-        return active_places.order_by("-likes_count", "-updated_at", "-id")[:limit]
+        # Select the editorial list and its fallback in one database round trip.
+        return active_places.filter(
+            Q(is_home_recommended=True) | ~Exists(recommended_places),
+        ).order_by(
+            Case(When(is_home_recommended=True, then=F("home_recommended_order"))),
+            Case(When(is_home_recommended=True, then=F("updated_at"))).desc(),
+            "-likes_count", "-updated_at", "-id",
+        )[:limit]
 
     def map_ready_queryset(self, queryset: QuerySet | None = None) -> QuerySet:
         base_queryset = queryset if queryset is not None else self.active_queryset()

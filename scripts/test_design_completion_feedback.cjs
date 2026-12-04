@@ -31,7 +31,14 @@ test('failed card image keeps actual category placeholder, navigation and price'
 });
 for (const [language, added, removed] of [['ru','Добавлено в избранное','Удалено из избранного'],['az','Seçilmişlərə əlavə edildi','Seçilmişlərdən silindi'],['en','Added to favorites','Removed from favorites']]) {
   test(`favorite confirms committed state in ${language} without removing the card`, async () => {
-    let liked=false; const dom=setup(language, async()=>({ok:true,json:async()=>({ok:true,liked:liked=!liked,likes_count:liked?1:0})}));
+    let liked = false;
+    const dom = setup(language, async () => {
+      liked = !liked;
+      return {
+        ok: true,
+        json: async () => ({ok: true, liked, likes_count: liked ? 1 : 0, message: liked ? added : removed}),
+      };
+    });
     const d=dom.window.document, form=d.querySelector('form'), button=d.querySelector('.like-btn');
     const submit=()=>form.dispatchEvent(new dom.window.SubmitEvent('submit',{bubbles:true,cancelable:true,submitter:button}));
     button.focus(); submit(); assert.equal(button.disabled,true); await settle();
