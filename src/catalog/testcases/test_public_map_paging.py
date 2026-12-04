@@ -1,10 +1,12 @@
 """Bounded map transport keeps every public business reachable without huge HTML."""
 
+from unittest.mock import patch
+
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import override
+from django.utils.translation import override, trans_real
 
 from catalog.models import Location, Place
 from catalog.testcases.utils import create_ready_place
@@ -127,6 +129,38 @@ class PublicMapPagingTests(TestCase):
                 if isinstance(row.get('category_icon_svg'), int):
                     row['category_icon_svg'] = icons[row['category_icon_svg']]
         self.assertEqual(packed, compact)
+
+    def test_compact_point_count_reads_copy_from_the_requested_language_catalog(self):
+        english = trans_real.translation("en")
+        original_ngettext = english.ngettext
+
+        def translate(singular, plural, number):
+            if singular == "catalog map response\x04%(total)s точка на карте":
+                return "%(total)s translated map points"
+            return original_ngettext(singular, plural, number)
+
+        with override("az"), patch.object(english, "ngettext", side_effect=translate):
+            payload = self.points(lang="en", compact="1", q="Paging104")
+        self.assertEqual(len(payload["points"]), 1)
+        self.assertEqual(payload["points_label"], "1 translated map points")
+
+    def test_compact_point_count_keeps_existing_localized_copy(self):
+        cases = (
+            ("az", "", 100, "100 xəritə nöqtəsi"),
+            ("az", "Paging104", 1, "1 xəritə nöqtəsi"),
+            ("en", "", 100, "100 map points"),
+            ("en", "Paging104", 1, "1 map points"),
+            ("en", "No results for compact map count", 0, "0 map points"),
+            ("ru", "", 100, "100 точек на карте"),
+            ("ru", "Paging104", 1, "1 точка на карте"),
+            ("ru", "Paging10", 6, "6 точек на карте"),
+            ("ru", "No results for compact map count", 0, "0 точек на карте"),
+        )
+        for language, query, count, expected in cases:
+            with self.subTest(language=language, count=count):
+                page = self.points(lang=language, q=query, compact="icons")
+                self.assertEqual(len(page["points"]), count)
+                self.assertEqual(page["points_label"], expected)
 
     def test_initial_html_is_bounded_and_counts_do_not_call_unloaded_places_missing(self):
         for url in ['/en/','/en/catalog/']:

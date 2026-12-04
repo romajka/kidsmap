@@ -2,7 +2,7 @@
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 from django.utils import translation
-from django.utils.translation import ngettext
+from django.utils.translation import npgettext
 from django.utils.cache import patch_cache_control
 from catalog.services.public_cache import cached
 
@@ -36,8 +36,12 @@ def public_map(request):
         from catalog.services.map_payload import compact_map_point, pack_map_points
         total = len(page["points"])
         with translation.override(language):
-            label = (f"{total} xəritə nöqtəsi" if language == "az" else f"{total} map points" if language == "en"
-                     else ngettext("%(total)s точка на карте", "%(total)s точки на карте", total) % {"total": total})
+            label = npgettext(
+                "catalog map response",
+                "%(total)s точка на карте",
+                "%(total)s точки на карте",
+                total,
+            ) % {"total": total}
         page = {**page, "points_label": label}
         if compact == "icons":
             page["points"], page["icons"] = pack_map_points(page["points"])

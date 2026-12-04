@@ -15875,6 +15875,14 @@ msgid_plural "%(total)s точки на карте"
 msgstr[0] "%(total)s point on the map"
 msgstr[1] "%(total)s points on the map"
 
+#: src/catalog/controllers/public_map_api.py:39
+#, python-format
+msgctxt "catalog map response"
+msgid "%(total)s точка на карте"
+msgid_plural "%(total)s точки на карте"
+msgstr[0] "%(total)s map points"
+msgstr[1] "%(total)s map points"
+
 #: src/catalog/templates/catalog/place_list.html:687
 #, python-format
 msgid "Еще %(total)s карточка не показана: нет координат."
