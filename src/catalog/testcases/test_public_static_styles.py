@@ -212,6 +212,15 @@ class PublicStaticStylesTests(SimpleTestCase):
                 for selector in catalog_selectors:
                     self.assertNotIn(selector, source)
 
+    def test_catalog_map_button_uses_the_shared_view_switcher(self):
+        for asset in ("catalog_filled.css", "catalog_places.css", "catalog_places_base.css", "catalog_newest.css"):
+            with self.subTest(asset=asset):
+                path = finders.find(f"css/pages/{asset}")
+                self.assertNotIn(".results-map-toggle", Path(path).read_text(encoding="utf-8"))
+        controls = Path(finders.find("css/components/km_controls_catalog_bundle.css")).read_text(encoding="utf-8")
+        self.assertIn(".results-view-btn", controls)
+        self.assertIn(".results-map-count", controls)
+
     def test_registration_fields_are_in_the_auth_form_bundle(self):
         selector = ".register-field-input::placeholder"
         site = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
