@@ -1605,6 +1605,8 @@ class TestPublicPagesSmoke(TestCase):
         self.assertIn("ChironGoRoundTC-PublicSubset.woff2", css)
         self.assertIn("Chiron GoRound TC Public", css)
         self.assertNotIn("ChironGoRoundTC-VariableFont_wght.ttf", css)
+        font = css_path.parent.parent / "fonts" / "chiron" / "ChironGoRoundTC-PublicSubset.woff2"
+        self.assertLessEqual(font.stat().st_size, 75_000)
 
     def test_collectstatic_builds_manifest_for_public_assets_in_production_mode(self):
         with TemporaryDirectory() as tmp_dir:
