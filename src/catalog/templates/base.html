@@ -32,13 +32,20 @@
     <meta property="og:url" content="{{ canonical_url }}" />
     {% with social_image=link_image %}
     {% block og_image %}
-    {% for image in social_image.og_images %}
-    <meta property="og:image" content="{{ image.url }}" />
-    {% if image.type %}<meta property="og:image:type" content="{{ image.type }}" />{% endif %}
-    {% if image.width %}<meta property="og:image:width" content="{{ image.width }}" />{% endif %}
-    {% if image.height %}<meta property="og:image:height" content="{{ image.height }}" />{% endif %}
-    <meta property="og:image:alt" content="{{ image.alt }}" />
-    {% endfor %}
+    {% if social_image %}{% with primary=social_image.og_images.0 secondary=social_image.og_images.1 %}
+    <meta property="og:image" content="{{ primary.url }}" />
+    {% if primary.type %}<meta property="og:image:type" content="{{ primary.type }}" />{% endif %}
+    {% if primary.width %}<meta property="og:image:width" content="{{ primary.width }}" />{% endif %}
+    {% if primary.height %}<meta property="og:image:height" content="{{ primary.height }}" />{% endif %}
+    <meta property="og:image:alt" content="{{ primary.alt }}" />
+    {% if secondary %}
+    <meta property="og:image" content="{{ secondary.url }}" />
+    <meta property="og:image:type" content="{{ secondary.type }}" />
+    <meta property="og:image:width" content="{{ secondary.width }}" />
+    <meta property="og:image:height" content="{{ secondary.height }}" />
+    <meta property="og:image:alt" content="{{ secondary.alt }}" />
+    {% endif %}
+    {% endwith %}{% endif %}
     {% endblock %}
     <meta name="twitter:card" content="{% if social_image %}summary_large_image{% else %}summary{% endif %}" />
     <meta name="twitter:title" content="{% block twitter_title %}{% block title_plain_twitter %}{{ seo_title|default:"KidsMap" }}{% endblock %}{% endblock %}" />
