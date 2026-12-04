@@ -52,8 +52,11 @@ class PublicStaticStylesTests(SimpleTestCase):
             ),
             ("css/public_base.css", ("css/core.css", "css/site.css")),
             (
-                "css/public_motion.css",
-                ("css/pages/doodle_background.css", "css/motion.css", "css/components/motion_budget.css"),
+                "css/public_shell.css",
+                (
+                    "css/pages/doodle_background.css", "css/motion.css", "css/components/motion_budget.css",
+                    "css/components/header.css",
+                ),
             ),
             (
                 "css/pages/home_layout_bundle.css",
@@ -119,7 +122,9 @@ class PublicStaticStylesTests(SimpleTestCase):
         ):
             with self.subTest(bundle=bundle):
                 expected = b"".join(Path(finders.find(name)).read_bytes() + b"\n" for name in styles)
-                self.assertEqual(Path(finders.find(bundle)).read_bytes(), expected)
+                path = finders.find(bundle)
+                self.assertIsNotNone(path)
+                self.assertEqual(Path(path).read_bytes(), expected)
 
     def test_icon_font_bundles_use_their_own_font_and_suppress_fallback_text(self):
         for bundle, font in (
@@ -148,6 +153,8 @@ class PublicStaticStylesTests(SimpleTestCase):
         self.assertNotIn(".catalog-map-card-shell {", catalog)
         self.assertNotIn(".km-phone-group {", catalog)
         self.assertIn(".catalog-map-card-shell {", cards)
+        for removed in (".catalog-map-card-handle", ".catalog-map-card-action.is-icon"):
+            self.assertNotIn(removed, cards)
         self.assertIn(".km-phone-group {", phone)
 
     def test_hidden_mobile_filter_details_are_in_the_filter_sheet(self):

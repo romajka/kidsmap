@@ -725,7 +725,7 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(detail_with_nearby, stylesheet, count=2)
         detail_html = detail_with_nearby.content.decode(detail_with_nearby.charset)
         self.assertNotContains(detail_with_nearby, "/static/css/components/km_card_fx.css")
-        self.assertLess(detail_html.index(card_styles[0]), detail_html.index("/static/css/public_motion.css"))
+        self.assertLess(detail_html.index(card_styles[0]), detail_html.index("/static/css/public_shell.css"))
         self.assertLess(detail_html.index(NATIVE_FIELD_STYLES), detail_html.index(card_styles[1]))
         home = self.client.get(reverse("home"))
         self.assertContains(home, "data-places-rail")
@@ -737,7 +737,7 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(home, stylesheet, count=2)
                 self.assertIn(f'<template id="{anchor}"><link rel="stylesheet" href="{stylesheet}"', home_html)
                 self.assertIn(f'<noscript><link rel="stylesheet" href="{stylesheet}"', home_html)
-        self.assertLess(home_html.index(card_styles[0]), home_html.index("/static/css/public_motion.css"))
+        self.assertLess(home_html.index(card_styles[0]), home_html.index("/static/css/public_shell.css"))
         self.assertLess(home_html.index(NATIVE_FIELD_STYLES), home_html.index(card_styles[1]))
         self.assertNotContains(home, "/static/css/components/km_card_fx.css")
 
@@ -764,7 +764,7 @@ class PublicResponsePerformanceTests(TestCase):
                 else:
                     self.assertNotContains(response, "data-catalog-card-styles")
                 self.assertNotContains(response, "/static/css/components/km_card_fx.css")
-                self.assertLess(html.index(card_styles[0]), html.index("/static/css/public_motion.css"))
+                self.assertLess(html.index(card_styles[0]), html.index("/static/css/public_shell.css"))
                 self.assertLess(html.index(styles), html.index(card_styles[1]))
 
         empty = self.client.get(reverse("place_list"), {"q": "empty-place-card-fixture"})
@@ -886,7 +886,7 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotContains(events, 'data-catalog-card-styles="event"')
         self.assertNotContains(self.client.get(reverse("place_new")), asset)
 
-        for name in ("css/site.css", "css/public_motion.css", "css/pages/catalog_filled.css"):
+        for name in ("css/site.css", "css/public_shell.css", "css/pages/catalog_filled.css"):
             with self.subTest(name=name):
                 source = Path(finders.find(name)).read_text(encoding="utf-8")
                 self.assertNotIn(".card-price-pill", source)
@@ -983,7 +983,7 @@ class PublicResponsePerformanceTests(TestCase):
                             FILLED_CATALOG_STYLES if route == "place_list" else "/static/css/pages/catalog_newest.css"
                         )
                         self.assertLess(html.index(catalog_asset), html.index(stylesheet))
-                        self.assertLess(html.index(stylesheet), html.index("/static/css/public_motion.css"))
+                        self.assertLess(html.index(stylesheet), html.index("/static/css/public_shell.css"))
 
     def test_catalog_navigation_buttons_only_request_styles_when_visible(self):
         asset = "/static/css/components/km_nav.css"
@@ -1105,8 +1105,14 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(url)
                 self.assertContains(response, expected.decode(), count=1)
                 self.assertContains(response, script, count=1)
-                self.assertLess(response.content.index(b"/static/css/public_motion.css"), response.content.index(expected))
-                self.assertLess(response.content.index(expected), response.content.index(b"/static/css/components/header.css"))
+                self.assertLess(
+                    response.content.index(b"/static/css/public_shell.css"),
+                    response.content.index(expected),
+                )
+                self.assertLess(
+                    response.content.index(expected),
+                    response.content.index(b"<template data-header-popover-styles>"),
+                )
 
         for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
             with self.subTest(name=name):
@@ -1145,7 +1151,7 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertNotContains(response, shared)
                 self.assertLess(
                     response.content.index(editor.encode()),
-                    response.content.index(b"/static/css/public_motion.css"),
+                    response.content.index(b"/static/css/public_shell.css"),
                 )
 
         for asset, has_editor_styles in ((shared, False), (editor, True)):

@@ -67,14 +67,6 @@
   box-shadow: 0 -12px 32px rgba(31, 41, 51, 0.12);
 }
 
-.catalog-map-card-handle {
-  width: 46px;
-  height: 5px;
-  margin: -2px auto 0;
-  border-radius: var(--radius-pill, 999px);
-  background: rgba(145, 167, 152, 0.55);
-}
-
 .catalog-map-card-close {
   position: absolute;
   top: 12px;
@@ -216,16 +208,9 @@
   color: #fff;
 }
 
-.catalog-map-card-action.is-secondary,
-.catalog-map-card-action.is-icon {
+.catalog-map-card-action.is-secondary {
   background: #fff;
   color: #136f38;
-}
-
-.catalog-map-card-action.is-icon-only {
-  width: 46px;
-  min-width: 46px;
-  padding: 0;
 }
 
 .catalog-map-card-action.is-disabled {

@@ -185,10 +185,6 @@
 
   function renderActionButton(options) {
     const classes = ["catalog-map-card-action", options.kind ? "is-" + options.kind : ""];
-    if (options.iconOnly) {
-      classes.push("is-icon-only");
-    }
-
     const attrs = [];
     if (options.href) {
       attrs.push('href="' + escapeHtml(options.href) + '"');
@@ -198,9 +194,6 @@
     }
     if (options.disabled) {
       attrs.push('aria-disabled="true" tabindex="-1"');
-    }
-    if (options.ariaLabel) {
-      attrs.push('aria-label="' + escapeHtml(options.ariaLabel) + '"');
     }
 
     const tagName = options.href && !options.disabled ? "a" : "span";
@@ -213,7 +206,6 @@
       '" ' +
       attrs.join(" ") +
       ">" +
-      (options.icon || "") +
       (options.label ? '<span class="catalog-map-card-action-label">' + escapeHtml(options.label) + "</span>" : "") +
       "</" +
       tagName +
@@ -221,14 +213,14 @@
     );
   }
 
-  function renderMapCard(point, labels, isMobile) {
+  function renderMapCard(point, labels) {
     const members = point.members || [point];
     const close = '<button type="button" class="catalog-map-card-close" data-map-card-close aria-label="' + escapeHtml(labels.closeLabel) + '">×</button>';
     return '<div class="catalog-map-venue" role="region" aria-label="' + escapeHtml(members.map(member => member.name).join(', ')) + '">' + close +
-      '<ul class="catalog-map-members">' + members.map(member => '<li>' + renderMemberCard(member, labels, false) + '</li>').join('') + '</ul></div>';
+      '<ul class="catalog-map-members">' + members.map(member => '<li>' + renderMemberCard(member, labels) + '</li>').join('') + '</ul></div>';
   }
 
-  function renderMemberCard(place, labels, isMobile) {
+  function renderMemberCard(place, labels) {
     const rating = formatRating(place, labels.noRatingLabel);
     const address = getAddressText(place, labels.noAddressLabel);
     const routeUrl = getRouteUrl(place);
@@ -260,7 +252,6 @@
 
     return (
       '<div class="catalog-map-card-shell">' +
-      (isMobile ? '<div class="catalog-map-card-handle" aria-hidden="true"></div>' : "") +
 
       '<div class="catalog-map-card-main">' +
       '<div class="catalog-map-card-media">' +
@@ -511,8 +502,8 @@
     if (!place) { closeActiveCard(state); return; }
     const mobile = isMobileViewport();
     const card = mobile ? state.mobileSheetEl : state.desktopCardEl;
-    const html = renderMapCard(place, state, mobile);
-    if (html !== renderMapCard(previous, state, mobile)) {
+    const html = renderMapCard(place, state);
+    if (html !== renderMapCard(previous, state)) {
       const hadFocus = card.contains(document.activeElement);
       card.innerHTML = html;
       if (hadFocus) card.querySelector('[data-map-card-close]')?.focus({preventScroll: true});
@@ -568,7 +559,7 @@
     if (isMobileViewport()) {
       state.desktopCardEl.hidden = true;
       state.desktopCardEl.innerHTML = "";
-      state.mobileSheetEl.innerHTML = renderMapCard(place, labels, true);
+      state.mobileSheetEl.innerHTML = renderMapCard(place, labels);
       state.mobileSheetEl.hidden = false;
       state.mobileSheetEl.classList.add("is-open");
       state.mobileSheetEl.querySelector('[data-map-card-close]')?.focus({preventScroll: true});
@@ -588,7 +579,7 @@
     state.mobileSheetEl.hidden = true;
     state.mobileSheetEl.innerHTML = "";
     state.mobileSheetEl.classList.remove("is-open");
-    state.desktopCardEl.innerHTML = renderMapCard(place, labels, false);
+    state.desktopCardEl.innerHTML = renderMapCard(place, labels);
     state.desktopCardEl.hidden = false;
     positionDesktopCard(state);
     state.desktopCardEl.querySelector('[data-map-card-close]')?.focus({preventScroll: true});

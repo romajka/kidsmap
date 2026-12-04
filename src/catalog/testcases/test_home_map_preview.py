@@ -161,7 +161,7 @@ class HomeMapPreviewTests(TestCase):
         self.assertLess(
             html.index("/static/css/components/photo_stack.css"), html.index("/static/css/pages/home_hero.css"),
         )
-        self.assertLess(html.index("/static/css/pages/home_hero.css"), html.index("/static/css/public_motion.css"))
+        self.assertLess(html.index("/static/css/pages/home_hero.css"), html.index("/static/css/public_shell.css"))
 
     def test_catalog_sdk_configuration_is_inert_until_the_map_opens(self):
         response = self.client.get("/ru/catalog/")

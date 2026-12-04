@@ -1046,7 +1046,8 @@ class TestPublicPagesSmoke(TestCase):
         response = self.client.get("/", follow=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "css/components/header.css", html=False)
+        self.assertContains(response, "css/public_shell.css", html=False)
+        self.assertNotContains(response, "css/components/header.css", html=False)
         self.assertContains(response, 'src="/static/js/place_phone_reveal.js"', html=False)
 
     @override_settings(
@@ -1768,7 +1769,7 @@ class TestPublicPagesSmoke(TestCase):
             paths = manifest.get("paths", {})
 
             for asset in (
-                "css/site.css", "css/core.css", "css/public_base.css", "css/tokens.css", "css/components/header.css",
+                "css/site.css", "css/core.css", "css/public_base.css", "css/tokens.css", "css/public_shell.css",
                 "css/components/mappy.css", "css/components/mappy_home.css",
                 "css/pages/home_presentation.css",
                 "css/pages/faq.css", "img/icon/public-card-symbols.svg",

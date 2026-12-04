@@ -86,13 +86,12 @@
     {% block place_card_refinements %}{% endblock %}
     {% block extra_head %}{% endblock %}
     {% comment %}
-      Keep the shared motion styles after extra_head so page-level CSS
-      such as catalog_places.css does not outrank them.
+      Keep the shell styles after page CSS. The navigation_motion block
+      can still opt out of the default view transition.
     {% endcomment %}
-    <link rel="stylesheet" href="{% static 'css/public_motion.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/public_shell.css' %}" />
     {% block navigation_motion %}{% endblock %}
     {% block phone_reveal_styles %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
     <template data-header-popover-styles>
       <link rel="stylesheet" href="{% static 'css/components/header_popovers.css' %}">
       <script src="{% static 'js/header_language_motion.js' %}"></script>
