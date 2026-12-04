@@ -3,7 +3,7 @@ const { readFileSync } = require('node:fs');
 const test = require('node:test');
 const { JSDOM } = require(process.env.KIDSMAP_JSDOM || 'jsdom');
 
-function setup(t, extraFields = "") {
+function setup(t, extraFields = "", beforeBundle) {
   const dom = new JSDOM(`
     <template data-catalog-filter-sheet-styles><link rel="stylesheet" href="/sheet.css"></template>
     <template data-catalog-filter-menu-styles><link rel="stylesheet" href="/menus.css"></template>
@@ -22,6 +22,7 @@ function setup(t, extraFields = "") {
   window.matchMedia = () => media;
   window.requestAnimationFrame = callback => callback();
   window.eval(readFileSync('static/js/lazy_sections.js', 'utf8'));
+  beforeBundle?.(window, document);
   window.eval(readFileSync('static/js/catalog_filters.js', 'utf8'));
   t.after(() => window.close());
   return {
@@ -32,6 +33,36 @@ function setup(t, extraFields = "") {
 }
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
+
+function tapBeforeFilters(window, document) {
+  document.body.classList.add('page-place_list');
+  Object.defineProperty(document, 'currentScript', {value: {dataset: {}}});
+  window.eval(readFileSync('static/js/public_head.js', 'utf8'));
+  document.querySelector('[data-filters-open]').click();
+}
+
+test('a mobile tap before the catalog bundle opens the filter sheet when it is ready', async t => {
+  const {window, button, drawer, stylesheet} = setup(t, '', tapBeforeFilters);
+  assert.equal(button.getAttribute('aria-busy'), 'true');
+  const link = stylesheet();
+  assert.ok(link);
+  assert.equal(drawer.inert, true);
+  link.dispatchEvent(new window.Event('load'));
+  await settle();
+  assert.equal(button.hasAttribute('aria-busy'), false);
+  assert.equal(button.getAttribute('aria-expanded'), 'true');
+  assert.equal(drawer.getAttribute('role'), 'dialog');
+});
+
+test('Escape dismisses a filter tap queued before the catalog bundle arrives', t => {
+  const {button, drawer, stylesheet} = setup(t, '', (window, document) => {
+    tapBeforeFilters(window, document);
+    document.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Escape', cancelable: true}));
+  });
+  assert.equal(button.hasAttribute('aria-busy'), false);
+  assert.equal(drawer.inert, true);
+  assert.equal(stylesheet(), null);
+});
 
 for (const [pattern, expected] of [
   ['Qiymət: {price}-dən', 'Qiymət: 25 ₼-dən'],

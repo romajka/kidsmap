@@ -546,6 +546,23 @@
       } else {
         drawer.setAttribute("aria-hidden", "false");
       }
+
+      const earlyTrigger = window.kidsMapTakeEarlyFilterClick?.();
+      if (earlyTrigger && mobileMedia.matches && earlyTrigger.isConnected) {
+        if (!window.KidsMapLoadDeferredStyle && document.readyState !== "complete") {
+          // The public shell installs the deferred style loader before DOMContentLoaded.
+          const request = {trigger: earlyTrigger};
+          pendingOpen = request;
+          earlyTrigger.setAttribute("aria-busy", "true");
+          document.addEventListener("DOMContentLoaded", function () {
+            if (pendingOpen !== request) return;
+            cancelPendingOpen();
+            earlyTrigger.click();
+          }, {once: true});
+        } else {
+          earlyTrigger.click();
+        }
+      }
     })();
 
     (function () {
