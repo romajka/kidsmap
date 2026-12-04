@@ -95,7 +95,7 @@
   if (!wrap || !mapBox || !dataEl) return;
 
   let points;
-  try { points = JSON.parse(dataEl.textContent); } catch (_) { points = []; }
+  try { points = JSON.parse(dataEl.textContent); } catch { points = []; }
   const canvas = mapBox.querySelector('[data-orgv-map-canvas]');
   const cards = new Map([...wrap.querySelectorAll('[data-branch-id]')].map(card => [card.dataset.branchId, card]));
   const markers = new Map();
@@ -145,7 +145,7 @@
       map.setCenter(positions[0]);
       map.setZoom(15);
     } else if (positions.length > 1) {
-      const bounds = new google.maps.LatLngBounds();
+      const bounds = new window.google.maps.LatLngBounds();
       positions.forEach(position => bounds.extend(position));
       map.fitBounds(bounds, 46);
     }
@@ -194,10 +194,10 @@
         gestureHandling: 'cooperative',
       };
       if (mapId) options.mapId = mapId;
-      const googleMap = new google.maps.Map(canvas, options);
+      const googleMap = new window.google.maps.Map(canvas, options);
       if (failed) return;
       map = googleMap;
-      popup = new google.maps.InfoWindow({ maxWidth: 250 });
+      popup = new window.google.maps.InfoWindow({ maxWidth: 250 });
       popup.addListener('close', () => {
         const previous = selectedBranchId;
         selectedBranchId = null;
@@ -217,7 +217,7 @@
         const marker = window.kidsMapCreateGoogleMarker({
           position, mapId, ownerMap: map, title: point.name,
           publicVisual: true, visual, skipEntrance: true,
-          icon: { scaledSize: new google.maps.Size(44, 44), anchor: new google.maps.Point(22, 44) },
+          icon: { scaledSize: new window.google.maps.Size(44, 44), anchor: new window.google.maps.Point(22, 44) },
         });
         visual.addEventListener('mouseenter', () => highlight(id, true));
         visual.addEventListener('mouseleave', () => highlight(id, false));
@@ -233,7 +233,7 @@
       });
       syncFilter();
       watchTiles();
-    } catch (_) {
+    } catch {
       showListOnError();
     }
   }
