@@ -65,7 +65,7 @@ class PublicStaticStylesTests(SimpleTestCase):
             (
                 "css/pages/home_layout_map_bundle.css",
                 ("css/pages/home_redesign.css", "css/pages/home_search.css", "css/pages/home_layout.css",
-                 "css/pages/home_map_explorer.css"),
+                 "css/pages/home_map_explorer.css", "css/pages/home_map_fx.css"),
             ),
             ("css/pages/home_presentation.css", ("css/components/mappy_home.css", "css/pages/home_refresh.css")),
             (

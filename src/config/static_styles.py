@@ -121,7 +121,9 @@ class PublicStyleFinder(PublicBundleFinder):
             FILTER_MENU_STYLES, "components/km_filter_widgets.css", "pages/home_map_age.css",
         ),
         "css/pages/home_layout_bundle.css": HOME_LAYOUT_STYLES,
-        "css/pages/home_layout_map_bundle.css": (*HOME_LAYOUT_STYLES, "pages/home_map_explorer.css"),
+        "css/pages/home_layout_map_bundle.css": (
+            *HOME_LAYOUT_STYLES, "pages/home_map_explorer.css", "pages/home_map_fx.css",
+        ),
         "css/pages/home_presentation.css": ("components/mappy_home.css", "pages/home_refresh.css"),
         "css/pages/home_hero.css": HOME_HERO_STYLES,
         "css/pages/home_hero_gallery.css": ("components/photo_stack.css", *HOME_HERO_STYLES),

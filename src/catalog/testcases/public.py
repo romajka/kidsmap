@@ -876,7 +876,8 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, "leaflet@1.9.4/dist/leaflet.css")
         self.assertContains(response, "leaflet@1.9.4/dist/leaflet.js")
         self.assertContains(response, "home-map-data")
-        self.assertContains(response, "css/pages/home_map_fx.css")
+        self.assertContains(response, "css/pages/home_layout_map_bundle.css")
+        self.assertNotContains(response, "css/pages/home_map_fx.css")
 
     def test_home_page_limits_recommended_places_to_four_cards(self):
         for idx in range(4):

@@ -55,7 +55,8 @@ class HomeMapPreviewTests(TestCase):
                 )
                 self.assertIn('href="/static/css/pages/home_map_results.css" data-section-optional', map_template)
                 self.assertEqual(html.count("css/pages/home_map_results.css"), 1)
-                self.assertContains(response, 'id="home-map-base-styles"')
+                self.assertContains(response, '<template id="home-map-base-styles"></template>', html=True)
+                self.assertNotContains(response, "css/pages/home_map_fx.css")
                 self.assertIn('data-home-map-overlay-css="/static/css/pages/home_map_overlays.css"', map_template)
                 self.assertEqual(html.count("css/pages/home_map_overlays.css"), 1)
                 self.assertIn(
