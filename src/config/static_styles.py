@@ -1,5 +1,9 @@
+from gzip import decompress
+from pathlib import Path
+
 from django.core.files.base import ContentFile
 from rcssmin import cssmin
+from whitenoise.compress import Compressor
 from whitenoise.storage import CompressedManifestStaticFilesStorage
 
 from config.public_scripts import PublicBundleFinder
@@ -157,7 +161,26 @@ class _MinifiedCSS:
         return ContentFile(self.content, name=name)
 
 
+class _PublicAssetCompressor(Compressor):
+    def __init__(self, public_css_root, **kwargs):
+        from zopfli.gzip import compress as zopfli_gzip
+
+        super().__init__(**kwargs)
+        self.public_css_root = Path(public_css_root)
+        self.compress_css_gzip = zopfli_gzip
+
+    def write_data(self, path, data, suffix, stat_result):
+        if suffix == ".gz" and path.endswith(".css") and Path(path).is_relative_to(self.public_css_root):
+            # Reuse the exact stylesheet WhiteNoise has already compressed.
+            tighter = self.compress_css_gzip(decompress(data), numiterations=3)
+            data = min(data, tighter, key=len)
+        return super().write_data(path, data, suffix, stat_result)
+
+
 class PublicStaticFilesStorage(CompressedManifestStaticFilesStorage):
+    def create_compressor(self, **kwargs):
+        return _PublicAssetCompressor(self.path("css"), **kwargs)
+
     def post_process(self, paths, dry_run=False, **options):
         if not dry_run:
             # Feed smaller CSS to Django before URL rewriting and hashing.

@@ -1,5 +1,5 @@
 import re
-from gzip import decompress
+from gzip import compress, decompress
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -250,6 +250,11 @@ class PublicStaticStylesTests(SimpleTestCase):
                     f'.demo-{index} {{\n    width: calc(100% - 2px);\n    background: url("../illustration.svg");\n}}\n'
                     for index in range(24)
                 )
+                + "".join(
+                    f"#results .place-card:nth-child({index}) .schedule {{ "
+                    f"margin: 0 {2 + index % 7}px; display: grid; grid-template-columns: 1em auto; gap: 4px; }}\n"
+                    for index in range(90)
+                )
             )
             public.write_bytes(styles.encode())
             admin_tokens.write_bytes(b':root { --accent: green; }\n')
@@ -278,7 +283,9 @@ class PublicStaticStylesTests(SimpleTestCase):
                 self.assertIn(b"calc(100% - 2px)", collected)
                 self.assertIn(selector.replace(", ", ",").encode(), collected)
                 self.assertIn(f'url("../{svg_path}")'.encode(), collected)
-                self.assertEqual(decompress(style_path.with_suffix(".css.gz").read_bytes()), collected)
+                gzip_bytes = style_path.with_suffix(".css.gz").read_bytes()
+                self.assertEqual(decompress(gzip_bytes), collected)
+                self.assertLess(len(gzip_bytes), len(compress(collected, compresslevel=9, mtime=0)))
                 self.assertEqual(public.read_bytes(), styles.encode())
                 self.assertNotEqual(token_url, "tokens.css")
                 self.assertEqual(
