@@ -1768,7 +1768,7 @@ class TestPublicPagesSmoke(TestCase):
             paths = manifest.get("paths", {})
 
             for asset in (
-                "css/site.css", "css/core.css", "css/tokens.css", "css/components/header.css",
+                "css/site.css", "css/core.css", "css/public_base.css", "css/tokens.css", "css/components/header.css",
                 "css/components/mappy.css", "css/components/mappy_home.css",
                 "css/pages/home_presentation.css",
                 "css/pages/faq.css", "img/icon/public-card-symbols.svg",

@@ -64,8 +64,8 @@
     <link rel="stylesheet" href="{% static 'css/components/auth_navigation.css' %}" />
     <link rel="preload" href="{% static 'fonts/chiron/ChironGoRoundTC-PublicSubset.woff2' %}" as="font" type="font/woff2" crossorigin>
     {% block owner_tariff_styles %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/core.css' %}" />
-    {% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" />{% block site_form_styles %}<link rel="stylesheet" href="{% static 'css/site_form_styles.css' %}" />{% endblock %}{% endblock %}
+    {% block base_styles %}<link rel="stylesheet" href="{% static 'css/public_base.css' %}" />{% endblock %}
+    {% block site_styles %}{% block site_form_styles %}<link rel="stylesheet" href="{% static 'css/site_form_styles.css' %}" />{% endblock %}{% endblock %}
     {% block flash_styles %}{% if messages and request.resolver_match and request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'place_detail' %}
     <link rel="stylesheet" href="{% static 'css/components/flash_messages.css' %}">
     {% endif %}{% endblock %}{% if request.resolver_match.url_name != 'owner_place_create' and request.resolver_match.url_name != 'owner_place_edit' and request.resolver_match.url_name != 'owner_event_create' and request.resolver_match.url_name != 'owner_event_edit' %}
@@ -85,7 +85,6 @@
     {% block structured_data %}{% endblock %}
     {% block place_card_refinements %}{% endblock %}
     {% block extra_head %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/pages/doodle_background.css' %}" />
     {% comment %}
       Keep the shared motion styles after extra_head so page-level CSS
       such as catalog_places.css does not outrank them.

@@ -62,7 +62,10 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/public_theme.css": (*PUBLIC_THEME_STYLES, "icon_font.css"),
         "css/public_theme_home.css": (*PUBLIC_THEME_STYLES, "icon_font_home.css"),
         "css/public_theme_subset.css": (*PUBLIC_THEME_STYLES, "icon_font_subset.css"),
-        "css/public_motion.css": ("motion.css", "components/motion_budget.css"),
+        "css/public_base.css": ("core.css", "site.css"),
+        "css/public_motion.css": (
+            "pages/doodle_background.css", "motion.css", "components/motion_budget.css",
+        ),
         "css/components/header_drawer_guest.css": (
             "components/header_drawer.css", "components/header_drawer_guest_card.css",
         ),

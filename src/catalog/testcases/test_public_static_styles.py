@@ -50,7 +50,11 @@ class PublicStaticStylesTests(SimpleTestCase):
                 "css/public_theme_subset.css",
                 ("css/tokens.css", "css/components/icons.css", "css/icon_font_subset.css"),
             ),
-            ("css/public_motion.css", ("css/motion.css", "css/components/motion_budget.css")),
+            ("css/public_base.css", ("css/core.css", "css/site.css")),
+            (
+                "css/public_motion.css",
+                ("css/pages/doodle_background.css", "css/motion.css", "css/components/motion_budget.css"),
+            ),
             (
                 "css/pages/home_layout_bundle.css",
                 ("css/pages/home_redesign.css", "css/pages/home_search.css", "css/pages/home_layout.css"),

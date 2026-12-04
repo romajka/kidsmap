@@ -6,7 +6,11 @@
 {% block title_plain %}{% translate "Новое мероприятие" context "owner event form" %} | KidsMap{% endblock %}
 {% block title_plain_twitter %}{% translate "Новое мероприятие" context "owner event form" %} | KidsMap{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
-{% block site_styles %}<link rel="stylesheet" href="{% static 'css/components/owner_event_datetime.css' %}" />{{ block.super }}{% endblock %}
+{% block base_styles %}
+<link rel="stylesheet" href="{% static 'css/core.css' %}" />
+<link rel="stylesheet" href="{% static 'css/components/owner_event_datetime.css' %}" />
+<link rel="stylesheet" href="{% static 'css/site.css' %}" />
+{% endblock %}
 {% block state_styles %}<link rel="stylesheet" href="{% static 'css/components/states_editor_bundle.css' %}" />{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
