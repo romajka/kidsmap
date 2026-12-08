@@ -9,8 +9,9 @@ from whitenoise.storage import CompressedManifestStaticFilesStorage
 from config.public_scripts import PublicBundleFinder
 
 
-AFISHA_CARD_STYLES = "pages/afisha_shared.css"
-AFISHA_BASE_STYLES = ("components/event_visuals.css", "components/event_controls.css", AFISHA_CARD_STYLES)
+LISTING_CARD_TOKENS = "components/listing_card_tokens.css"
+AFISHA_CARD_STYLES = (LISTING_CARD_TOKENS, "pages/afisha_shared.css")
+AFISHA_BASE_STYLES = ("components/event_visuals.css", "components/event_controls.css", *AFISHA_CARD_STYLES)
 AFISHA_CARD_VARIANTS = "pages/afisha_card_variants.css"
 FILTER_MENU_STYLES = "components/km_filter_menus.css"
 FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
@@ -141,7 +142,7 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/account_favorites.css": (ACCOUNT_PAGE_FRAME, ACCOUNT_PROFILE_COMMON, ACCOUNT_PROFILE_DETAILS),
         "css/pages/public_review_lists.css": ("pages/legacy_reviews.css", "pages/review_list_layout.css"),
         "css/pages/afisha_home.css": (*AFISHA_BASE_STYLES, AFISHA_CARD_VARIANTS),
-        "css/pages/home_afisha_cards.css": (AFISHA_CARD_STYLES, AFISHA_CARD_VARIANTS),
+        "css/pages/home_afisha_cards.css": (*AFISHA_CARD_STYLES, AFISHA_CARD_VARIANTS),
         "css/pages/afisha.css": (
             *AFISHA_BASE_STYLES, "pages/event_suggest.css", AFISHA_CARD_VARIANTS, "pages/afisha_routes.css",
         ),
@@ -157,7 +158,8 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/public_entities.css": ("components/public_detail_shared.css", "pages/public_entity_layout.css"),
         "css/pages/specialists.css": (
             SPECIALIST_BASE, SPECIALIST_DISCOVERY, "pages/specialist_directory.css", SPECIALIST_TOKENS,
-            "pages/specialists_refresh.css", SPECIALIST_MOTION, "pages/specialists_portrait.css",
+            "pages/specialists_refresh.css", SPECIALIST_MOTION,
+            "pages/specialists_portrait.css", LISTING_CARD_TOKENS, "components/specialist_directory_card.css",
         ),
         "css/pages/specialist_profile_visuals.css": (*REVIEW_FEEDBACK_STYLES, *SPECIALIST_PROFILE_STYLES),
         "css/pages/specialist_profile_visuals_map.css": (

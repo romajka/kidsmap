@@ -75,7 +75,7 @@
 /* same frame as the place cards in the catalog: 16:10, card corners 22px */
 .km-ev-card__media,
 .km-ev-card--compact .km-ev-card__media { aspect-ratio: 16 / 10; }
-.km-ev-card { border-radius: 22px; }
+.km-ev-card { border-radius: var(--km-radius-card); }
 .km-ev-card__media::after { display: none; }   /* the light sweep would fight the zoom */
 .km-ev-card__media .km-fit__img { transition: transform 0.6s var(--ev-poster-ease); }
 @media (hover: hover) {
@@ -97,10 +97,10 @@
 }
 .km-ev-time .event-slot-specs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; font-weight: 650; }
 .km-ev-time:hover { background: var(--ev-green); color: var(--km-color-surface); }
-.km-ev-time:focus-visible { outline: 3px solid var(--ev-leaf); outline-offset: 2px; }
+.km-ev-time:focus-visible { outline: var(--km-focus-ring); outline-offset: 2px; }
 .km-ev-time.is-ended { opacity: 0.5; text-decoration: line-through; }
 .km-ev-time[aria-current="true"] { background: var(--ev-green); color: var(--km-color-surface); border-color: var(--ev-green); }
-@media (pointer: coarse) { .km-ev-time { min-height: 44px; min-width: 60px; } }
+@media (pointer: coarse) { .km-ev-time { min-height: var(--km-touch-size); min-width: 60px; } }
 
 .km-ev-time-control,
 .km-ev-time-toggle .material-symbols-rounded,

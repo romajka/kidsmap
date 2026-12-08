@@ -163,7 +163,7 @@
 .km-ev-card__title a { color: inherit; text-decoration: none; }
 .km-ev-card__title a::after { content: ""; position: absolute; inset: 0; z-index: 0; }
 .km-ev-card__title a:focus-visible { outline: none; }
-.km-ev-card:has(.km-ev-card__title a:focus-visible) { outline: 3px solid var(--ev-leaf); outline-offset: 2px; }
+.km-ev-card:has(.km-ev-card__title a:focus-visible) { outline: var(--km-focus-ring); outline-offset: 2px; }
 .km-ev-card__meta, .km-ev-card__place {
   display: flex;
   flex-wrap: wrap;

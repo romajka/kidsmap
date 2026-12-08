@@ -1,0 +1,43 @@
+.km-specialists-catalog .km-specialist-card.sp-directory-card {
+  --km-color-card-border-hover: #b9dcc6;
+  --km-radius-card-compact: 20px;
+  --km-shadow-card: 0 1px 2px rgba(17, 54, 33, 0.04);
+  --km-shadow-card-hover: 0 14px 30px -22px rgba(17, 54, 33, 0.45);
+
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr) auto;
+  grid-template-areas: "avatar info action";
+  align-items: start;
+  gap: var(--km-space-1) 22px;
+  margin: 0;
+  padding: 18px 22px 18px 18px;
+  border: 1px solid var(--ksp-line);
+  border-radius: var(--km-radius-card);
+  background: var(--km-color-surface);
+  box-shadow: var(--km-shadow-card);
+  color: inherit;
+  text-decoration: none;
+  transform: none;
+  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.km-specialists-catalog .km-specialist-card.sp-directory-card:hover {
+  border-color: var(--km-color-card-border-hover);
+  box-shadow: var(--km-shadow-card-hover);
+}
+
+.km-specialists-catalog .km-specialist-card.sp-directory-card:focus-visible {
+  outline: var(--km-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .km-specialists-catalog .km-specialist-card.sp-directory-card {
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-areas: none;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 6px 14px;
+    padding: 14px;
+    border-radius: var(--km-radius-card-compact);
+  }
+}

@@ -35,6 +35,22 @@ async function checkSkipLink(page) {
     'Enter on the skip link must move focus to main content');
 }
 
+async function checkSpecialistCardFocus(page) {
+  await page.emulateMedia({ forcedColors: 'active' });
+  try {
+    await page.keyboard.press('Tab');
+    const card = page.locator('main .sp-directory-card').first();
+    await card.focus();
+    assert(await card.evaluate(anchor => {
+      const style = getComputedStyle(anchor);
+      return anchor.matches(':focus-visible') && style.outlineStyle === 'solid'
+        && parseFloat(style.outlineWidth) > 0;
+    }), 'The specialist card must have a visible keyboard focus outline in forced colors');
+  } finally {
+    await page.emulateMedia({ forcedColors: 'none' });
+  }
+}
+
 async function proveImageAltGate(page) {
   await page.evaluate(() => {
     const image = document.querySelector('main img[alt]:not([aria-hidden]):not([role]):not([title])');
@@ -53,4 +69,4 @@ function gatedFindings(runs) {
   );
 }
 
-module.exports = { ROUTES, scan, checkSkipLink, proveImageAltGate, gatedFindings };
+module.exports = { ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, proveImageAltGate, gatedFindings };
