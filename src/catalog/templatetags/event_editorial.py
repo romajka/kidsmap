@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 from django import template
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
-from django.utils.translation import gettext as _, npgettext, override
+from django.utils.translation import gettext as _, npgettext, override, pgettext
 
 register = template.Library()
 validate_web_url = URLValidator(schemes=['https', 'http'])
@@ -238,6 +238,14 @@ def event_duration(event, language):
             return _("%(minutes)s мин") % {"minutes": minutes}
         return _("%(hours)s ч") % {"hours": hours}
 
+
+
+@register.simple_tag
+def event_listing_age(label, language):
+    if not label:
+        return ""
+    with override(language if language in ("az", "ru", "en") else "ru"):
+        return pgettext("Event listing age format", "{age}").format(age=label)
 
 
 @register.simple_tag

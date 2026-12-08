@@ -27791,6 +27791,12 @@ msgctxt "Event listing card"
 msgid "лет"
 msgstr "y.o."
 
+#: src/catalog/templatetags/event_editorial.py
+#, python-brace-format
+msgctxt "Event listing age format"
+msgid "{age}"
+msgstr "{age} y.o."
+
 msgctxt "Event listing card"
 msgid "Онлайн"
 msgstr "Online"

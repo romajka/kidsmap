@@ -26197,6 +26197,44 @@ msgctxt "Event listing card"
 msgid "лет"
 msgstr "лет"
 
+#: src/catalog/templatetags/event_editorial.py
+#, python-brace-format
+msgctxt "Event listing age format"
+msgid "{age}"
+msgstr "{age}"
+
+#: src/catalog/services/event_presentation.py
+msgctxt "Event age"
+msgid "С рождения"
+msgstr "С рождения"
+
+#: src/catalog/services/event_presentation.py
+#, python-format
+msgctxt "Event age interval"
+msgid "%(age)s год"
+msgid_plural "%(age)s лет"
+msgstr[0] "%(age)s год"
+msgstr[1] "%(age)s года"
+msgstr[2] "%(age)s лет"
+
+#: src/catalog/services/event_presentation.py
+#, python-format
+msgctxt "Event minimum age"
+msgid "От %(age)s года"
+msgid_plural "От %(age)s лет"
+msgstr[0] "От %(age)s года"
+msgstr[1] "От %(age)s лет"
+msgstr[2] "От %(age)s лет"
+
+#: src/catalog/services/event_presentation.py
+#, python-format
+msgctxt "Event maximum age"
+msgid "До %(age)s года"
+msgid_plural "До %(age)s лет"
+msgstr[0] "До %(age)s года"
+msgstr[1] "До %(age)s лет"
+msgstr[2] "До %(age)s лет"
+
 msgctxt "Event listing card"
 msgid "Онлайн"
 msgstr "Онлайн"
