@@ -62,7 +62,7 @@
   </header>
   {% if specialist.photo %}
   <dialog class="sp-photo-dialog" data-sp-photo-dialog aria-label="{{ specialist_display_name }}">
-    <form method="dialog"><button class="sp-photo-dialog__close" aria-label="{% translate "Закрыть" context "Specialist profile" %}"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></form>
+    <form method="dialog"><button class="sp-photo-dialog__close km-photo-viewer-control" aria-label="{% translate "Закрыть" context "Specialist profile" %}"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></form>
     <figure style="margin:0"><img data-src="{{ portrait.src }}"{% if portrait.srcset %} data-srcset="{{ portrait.srcset }}" data-sizes="(max-width: 760px) 92vw, 720px"{% endif %} alt="{{ specialist_display_name }}"><figcaption>{{ specialist_display_name }}</figcaption></figure>
   </dialog>
   {% endif %}

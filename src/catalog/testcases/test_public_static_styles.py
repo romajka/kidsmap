@@ -74,7 +74,17 @@ class PublicStaticStylesTests(SimpleTestCase):
             ),
             (
                 "css/pages/home_hero_gallery.css",
-                ("css/components/photo_stack.css", "css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css"),
+                (
+                    "css/components/photo_stack.css", "css/components/photo_viewer_controls.css",
+                    "css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css",
+                ),
+            ),
+            (
+                "css/pages/place_poster.css",
+                (
+                    "css/components/photo_stack.css", "css/components/photo_viewer_controls.css",
+                    "css/pages/place_poster_content.css",
+                ),
             ),
             (
                 "css/pages/catalog_filled.css",

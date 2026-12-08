@@ -74,8 +74,8 @@ html.km-pview-open { overflow: hidden; }
 @keyframes km-pview-r { from { opacity: 0; transform: translateX(40px) scale(.98); } }
 @keyframes km-pview-l { from { opacity: 0; transform: translateX(-40px) scale(.98); } }
 .km-pview__close, .km-pview__nav {
-  position: absolute; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%;
-  background: rgb(255 255 255 / 12%); color: #fff; cursor: pointer; transition: background .2s;
+  position: absolute; z-index: 2; display: grid; place-items: center; width: var(--km-space-12); height: var(--km-space-12); border: 0; border-radius: 50%;
+  background: rgb(255 255 255 / 12%); color: var(--km-color-surface); cursor: pointer; transition: background .2s;
 }
 .km-pview__close:hover, .km-pview__nav:hover { background: rgb(255 255 255 / 24%); }
 .km-pview__close { top: 14px; right: 14px; }
@@ -96,6 +96,7 @@ html.km-pview-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .km-pstack__card { transition: none !important; }
+  .km-pview[open] { animation: none; }
 }
 .km-pstack:not(.is-ready) .km-pstack__card:nth-child(1) { z-index: 4; }
 .km-pstack:not(.is-ready) .km-pstack__card:nth-child(2) { z-index: 3; transform: translate3d(16px, 9px, 0) rotate(4.1deg) scale(.95); }

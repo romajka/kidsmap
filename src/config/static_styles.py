@@ -42,13 +42,15 @@ CATALOG_CARD_PRESENTATION = (
 )
 HOME_LAYOUT_STYLES = ("pages/home_redesign.css", "pages/home_search.css", "pages/home_layout.css")
 HOME_HERO_STYLES = ("pages/home_hero_stage.css", "pages/home_hero_stack.css")
+PHOTO_VIEWER_CONTROLS = "components/photo_viewer_controls.css"
+PHOTO_STACK_STYLES = ("components/photo_stack.css", PHOTO_VIEWER_CONTROLS)
 SPECIALIST_BASE = "pages/specialists_base.css"
 SPECIALIST_DISCOVERY = "pages/specialist_discovery.css"
 SPECIALIST_TOKENS = "components/specialist_visual_tokens.css"
 SPECIALIST_MOTION = "components/specialist_motion.css"
 SPECIALIST_PROFILE_STYLES = (
     SPECIALIST_TOKENS, "pages/specialist_profile_refresh.css", SPECIALIST_MOTION,
-    "pages/specialist_profile_portrait.css",
+    "pages/specialist_profile_portrait.css", PHOTO_VIEWER_CONTROLS,
 )
 
 
@@ -133,7 +135,7 @@ class PublicStyleFinder(PublicBundleFinder):
         ),
         "css/pages/home_presentation.css": ("components/mappy_home.css", "pages/home_refresh.css"),
         "css/pages/home_hero.css": HOME_HERO_STYLES,
-        "css/pages/home_hero_gallery.css": ("components/photo_stack.css", *HOME_HERO_STYLES),
+        "css/pages/home_hero_gallery.css": (*PHOTO_STACK_STYLES, *HOME_HERO_STYLES),
         "css/pages/home_scene_layout.css": ("pages/home_how_it_works.css", "pages/home_join.css"),
         "css/pages/home_sections_with_afisha.css": ("pages/home_afisha_rail.css", "pages/home_sections.css"),
         "css/pages/account_profile.css": (
@@ -153,7 +155,7 @@ class PublicStyleFinder(PublicBundleFinder):
             "components/place_card_grid.css", "components/place_card_layout.css",
             "components/km_card_refinement.css", "components/km_card_fx.css",
         ),
-        "css/pages/place_poster.css": ("components/photo_stack.css", "pages/place_poster_content.css"),
+        "css/pages/place_poster.css": (*PHOTO_STACK_STYLES, "pages/place_poster_content.css"),
         "css/pages/detail.css": (*REVIEW_FEEDBACK_STYLES, "pages/place_detail_content.css"),
         "css/pages/site_reviews.css": (*REVIEW_FEEDBACK_STYLES, "pages/site_reviews_layout.css"),
         "css/pages/public_entities.css": ("components/public_detail_shared.css", "pages/public_entity_layout.css"),

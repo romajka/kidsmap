@@ -190,9 +190,9 @@
       dlg.className = "km-pview";
       dlg.setAttribute("aria-label", root.getAttribute("aria-label") || "");
       dlg.innerHTML =
-        '<button type="button" class="km-pview__close" aria-label="' + (root.dataset.lClose || "Close") + '"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>' +
-        (urls.length > 1 ? '<button type="button" class="km-pview__nav km-pview__nav--prev" aria-label="' + (root.dataset.lPrev || "") + '"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span></button>' +
-        '<button type="button" class="km-pview__nav km-pview__nav--next" aria-label="' + (root.dataset.lNext || "") + '"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>' : "") +
+        '<button type="button" class="km-pview__close km-photo-viewer-control" aria-label="' + (root.dataset.lClose || "Close") + '"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>' +
+        (urls.length > 1 ? '<button type="button" class="km-pview__nav km-pview__nav--prev km-photo-viewer-control" aria-label="' + (root.dataset.lPrev || "") + '"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span></button>' +
+        '<button type="button" class="km-pview__nav km-pview__nav--next km-photo-viewer-control" aria-label="' + (root.dataset.lNext || "") + '"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>' : "") +
         '<figure class="km-pview__stage"><img class="km-pview__img" alt="" draggable="false"></figure>' +
         (urls.length > 1 ? '<span class="km-pview__count" aria-live="polite"></span>' : "");
       document.body.appendChild(dlg);

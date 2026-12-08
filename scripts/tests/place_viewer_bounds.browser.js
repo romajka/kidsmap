@@ -5,10 +5,23 @@ async page => {
   await page.reload({ waitUntil: 'domcontentloaded' });
 
   const stack = page.locator('[data-km-pstack].is-ready').first();
-  await stack.locator('.km-pstack__card.is-top').click();
+  await stack.focus();
+  await page.keyboard.press('Enter');
   const viewer = page.locator('.km-pview[open]');
   const image = viewer.locator('.km-pview__img');
   await image.evaluate(img => img.decode());
+  const focus = await viewer.evaluate(dialog => {
+    const close = dialog.querySelector('.km-pview__close');
+    const style = getComputedStyle(close);
+    return {
+      focused: close === document.activeElement,
+      outline: [style.outlineStyle, style.outlineWidth, style.outlineColor].join(' '),
+      animation: getComputedStyle(dialog).animationName,
+    };
+  });
+  if (!focus.focused || focus.outline !== 'solid 3px rgb(255, 255, 255)' || focus.animation !== 'none') {
+    throw new Error(`The photo viewer needs a visible close-button focus ring and reduced motion: ${JSON.stringify(focus)}`);
+  }
 
   for (const [width, height] of [[1440, 600], [390, 760], [844, 390]]) {
     await page.setViewportSize({ width, height });
