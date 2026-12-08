@@ -34,6 +34,31 @@ function setup(t, extraFields = "", beforeBundle) {
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
+test('slider bubbles use the labels supplied by the server for each age', async t => {
+  const { window, document } = setup(t, `
+    <div data-range data-kmr-age-labels='["zero years","one year","two years"]'>
+      <div class="range-filter-track">
+        <input type="range" data-range-from-range min="0" max="2" value="1">
+        <input type="range" data-range-to-range min="0" max="2" value="2">
+      </div>
+    </div>`, window => {
+    window.requestAnimationFrame = callback => {
+      if (window.document) callback();
+    };
+    window.eval(readFileSync('static/js/km_controls.js', 'utf8'));
+  });
+  window.kidsMapEnhanceControls(document);
+  const track = document.querySelector('.range-filter-track');
+  await settle();
+  assert.equal(track.querySelector('.kmr__thumb--from .kmr__bubble').textContent, 'one year');
+
+  const lower = track.querySelector('[data-range-from-range]');
+  lower.value = '0';
+  lower.dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert.equal(track.querySelector('.kmr__thumb--from .kmr__bubble').textContent, 'zero years');
+  await settle();
+});
+
 function tapBeforeFilters(window, document) {
   document.body.classList.add('page-place_list');
   Object.defineProperty(document, 'currentScript', {value: {dataset: {}}});

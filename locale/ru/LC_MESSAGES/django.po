@@ -36069,6 +36069,15 @@ msgctxt "Catalog age range value"
 msgid "%(value)s лет"
 msgstr "%(value)s лет"
 
+#, python-brace-format
+#: src/catalog/templatetags/catalog_i18n.py
+msgctxt "Catalog age slider"
+msgid "{age} год"
+msgid_plural "{age} лет"
+msgstr[0] "{age} год"
+msgstr[1] "{age} года"
+msgstr[2] "{age} лет"
+
 #: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
 msgctxt "Owner place progress summary"
 msgid "Все 4 обязательных шага выполнены"

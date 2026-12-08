@@ -155,7 +155,7 @@
         </div>
 
         <!-- Age of Child (Range Slider matching catalog places) -->
-        <div class="km-filter-group range-filter filter-age-range" data-range data-min="0" data-max="18">
+        {% catalog_age_slider_labels 18 as age_slider_labels %}<div class="km-filter-group range-filter filter-age-range" data-kmr-age-labels="{{ age_slider_labels }}" data-range data-min="0" data-max="18">
           <div class="range-filter-head">
             <label><span class="material-symbols-rounded" aria-hidden="true">child_care</span> {% translate "Возраст ребёнка" context "Specialist list" %}</label>
             <strong class="range-filter-current" data-range-caption></strong>

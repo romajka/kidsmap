@@ -1,6 +1,8 @@
+import json
+
 from django import template
 from django.utils.html import json_script
-from django.utils.translation import get_language, override, pgettext
+from django.utils.translation import get_language, npgettext, override, pgettext
 
 from catalog.services.place_editorial import photo_credit_lines, split_public_text
 
@@ -111,6 +113,15 @@ def catalog_search_copy_config():
         },
         "km-catalog-search-copy",
     )
+
+
+@register.simple_tag
+def catalog_age_slider_labels(maximum):
+    labels = [
+        npgettext("Catalog age slider", "{age} год", "{age} лет", age).format(age=age)
+        for age in range(maximum + 1)
+    ]
+    return json.dumps(labels, ensure_ascii=False, separators=(",", ":"))
 
 
 @register.simple_tag
