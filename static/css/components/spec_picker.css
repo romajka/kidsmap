@@ -291,6 +291,7 @@
   }
   .km-spec-sheet-head strong { color: #1f2933; font-size: 17px; font-weight: 800; }
   .km-spec-sheet-close {
+    position: relative;
     display: grid;
     place-items: center;
     width: 40px;
