@@ -7,6 +7,7 @@ from django.views.decorators.http import require_GET
 from django.utils.translation import gettext as _
 
 from catalog.services.district_geometry import resolve_location
+from catalog.services.location_assignment import OUTSIDE_COUNTRY_MESSAGE
 from catalog.services.locations import AZERBAIJAN_REGIONS_MAP, BAKU_DISTRICTS_MAP
 from django.utils.translation import get_language, override
 
@@ -25,7 +26,8 @@ def location_resolve(request):
     data['lat'], data['lng'] = request.GET.get('lat'), request.GET.get('lng')
     with override(lang):
         data['message'] = {
-            'resolved': _('Город и район определены по точке на карте.'),
+            'resolved': _('Город и район определены по точке на карте.') if result.district_key else _('Регион определён по точке на карте.'),
+            'outside_country': str(OUTSIDE_COUNTRY_MESSAGE),
             'ambiguous': _('Точка находится у границы районов. Уточните её или отправьте на проверку.'),
             'outside_coverage': _('Для этой территории пока нет проверенных границ. Сохраните черновик для проверки.'),
             'invalid_coordinates': _('Поставьте точку на карте, чтобы определить город и район.'),

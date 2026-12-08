@@ -61,6 +61,9 @@ class AdminSavedDraftPreviewTests(TestCase):
         self.assertEqual(response.context['place'].pricing_plans[0]['price'], '47.00')
 
     def test_preview_remains_read_only_and_private_with_saved_candidate(self):
+        from catalog.models import SiteSettings
+
+        SiteSettings.objects.all().delete()
         revision = self.propose(extra_conditions_ru='Сохранённые условия')
         before = (PlaceChangeAudit.objects.count(), revision.version,
                   self.place.content_version, self.place.status, self.place.is_active)
@@ -73,6 +76,7 @@ class AdminSavedDraftPreviewTests(TestCase):
         self.assertIn('no-store', response['Cache-Control'])
         self.assertIn('noindex', response['X-Robots-Tag'])
         self.assertFalse(response.context['request'].user.is_authenticated)
+        self.assertFalse(SiteSettings.objects.exists())
         self.place.refresh_from_db(); revision.refresh_from_db()
         self.assertEqual(before, (PlaceChangeAudit.objects.count(), revision.version,
                                  self.place.content_version, self.place.status, self.place.is_active))

@@ -7,9 +7,22 @@ const paging=fs.readFileSync('static/js/map_paging.js','utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function member(id,name='Place '+id){return{id,name,url:'/ru/places/'+id+'/',image_url:'',price:'от 80 ₼ / месяц',age:'6–12 лет',category:'Sport',location:'Baku / Metro',content_language:'ru'};}
 function point(id,members=[member(id)]){return{...members[0],key:'place:'+id,lat:40.4+id/10000,lng:49.8,members};}
-function setup(points=[point(1)],{mobile=false,more=false}={}){
- const dom=new JSDOM(`<html lang="ru"><body><form data-home-map-filter-form><input name="q"><select name="category"><option value="">All</option><option value="ART">Art</option><option value="SPORT">Sport</option></select></form>
+function setup(points=[point(1)],{mobile=false,more=false,toolbar=false}={}){
+ const dom=new JSDOM(`<html lang="ru"><body>
  <section id="home-map-section" data-home-map-explorer data-select-label="Показать на карте: {name}" data-details-label="Подробнее" data-list-label="Места" data-loading-label="Загрузка мест…" data-error-label="Не удалось обновить места" data-empty-label="Мест пока нет" data-guide-label="Выберите место в списке или на карте" data-selected-label="Выбрано: {name}">
+ ${toolbar ? `<fieldset><input type="radio" name="mode" data-km-mode value="all" checked><input type="radio" name="mode" data-km-mode value="places"><input type="radio" name="mode" data-km-mode value="events"></fieldset>` : ''}
+ <form data-home-map-filter-form data-home-map-controls>
+ <input data-home-map-query type="search" name="q"><select name="category"><option value="">All</option><option value="ART">Art</option><option value="SPORT">Sport</option></select>
+ ${toolbar ? `<div data-home-map-category-widget hidden><details data-home-map-categories>
+ <summary><span data-home-map-category-icon></span><span data-home-map-category-label>Category</span></summary>
+ <button type="button" data-home-map-category="" aria-pressed="true"><span data-category-icon></span><span data-category-label>All categories</span></button>
+ <button type="button" data-home-map-category="ART" aria-pressed="false"><span data-category-icon>icon</span><span data-category-label>Art</span></button>
+ <button type="button" data-home-map-category="SPORT" aria-pressed="false"><span data-category-icon></span><span data-category-label>Sport</span></button>
+ </details><button data-home-map-category-clear type="button" hidden>Clear category</button></div>
+ <button type="button" data-home-filter-toggle aria-expanded="false"><span data-home-filter-badge hidden></span></button>
+ <div id="home-map-extra-filters" hidden><select name="district"><option value="">All</option><option value="baku_yasamal">Yasamal</option></select>
+ <input name="age_from" type="number" min="0" max="18"><input name="age_to" type="number" min="0" max="18">
+ <button type="button" data-home-search-reset>Reset</button></div>` : ''}</form>
  <div role="tablist"><button data-home-explorer-tab="map" id="map-tab" role="tab" aria-selected="true">Карта</button><button data-home-explorer-tab="list" id="list-tab" role="tab" aria-selected="false">Список</button></div>
  <p data-home-explorer-status role="status"></p><div data-home-explorer-list><ol data-home-map-list></ol><div data-home-explorer-empty hidden><img src="/static/img/mappy/mappy-empty.webp" alt=""><p>Мест пока нет</p></div></div>
  <div data-home-explorer-map><div id="home-map" data-map-endpoint="/api/map/points/" data-details-label="Подробнее" data-empty-label="Мест пока нет"></div><p id="home-map-note" hidden></p></div>
@@ -24,6 +37,90 @@ function setup(points=[point(1)],{mobile=false,more=false}={}){
  w.eval(paging);w.eval(source);
  return{dom,w,d:w.document,requests,close(){w.close();}};
 }
+test('advanced filters stay open while editing and dismiss without clearing selections', () => {
+ const t=setup(undefined,{toolbar:true});
+ try {
+  const toggle=t.d.querySelector('[data-home-filter-toggle]');
+  const panel=t.d.querySelector('#home-map-extra-filters');
+  const age=panel.querySelector('[name="age_from"]');
+  const map=t.d.querySelector('#home-map');
+  toggle.click();
+  assert.equal(toggle.getAttribute('aria-expanded'),'true');
+  age.dispatchEvent(new t.w.MouseEvent('pointerdown',{bubbles:true}));
+  age.value='6';
+  age.dispatchEvent(new t.w.Event('change'));
+  assert.equal(panel.hidden,false);
+
+  map.dispatchEvent(new t.w.MouseEvent('pointerdown',{bubbles:true}));
+  assert.equal(panel.hidden,true);
+  assert.equal(toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(age.value,'6');
+  assert.equal(t.requests.length,1);
+
+  toggle.focus();
+  toggle.click();
+  toggle.dispatchEvent(new t.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+  assert.equal(panel.hidden,true);
+  assert.equal(t.d.activeElement,toggle);
+
+  toggle.click();
+  age.focus();
+  t.d.querySelector('[data-home-map-query]').focus();
+  assert.equal(panel.hidden,true);
+ } finally { t.close(); }
+});
+test('the single map form submits a combined query, category, district and age in place', () => {
+ const t=setup(undefined,{toolbar:true});
+ try {
+  const form=t.d.querySelector('[data-home-map-filter-form]');
+  assert.equal(t.d.querySelectorAll('#home-map-section input[type="search"]').length,1);
+  form.elements.q.value='Drawing';
+  form.elements.category.value='ART';
+  form.elements.district.value='baku_yasamal';
+  form.elements.age_from.value='0';
+  form.elements.age_to.value='12';
+  form.dispatchEvent(new t.w.Event('submit',{cancelable:true}));
+  assert.equal(t.requests.length,1);
+  const params=new URL(t.requests[0].url,'https://kidsmap.example').searchParams;
+  assert.equal(params.get('q'),'Drawing');
+  assert.equal(params.get('category'),'ART');
+  assert.equal(params.get('district'),'baku_yasamal');
+  assert.equal(params.get('age_from'),'0');
+  assert.equal(params.get('age_to'),'12');
+  assert.equal(t.d.querySelector('[data-home-map-category-label]').textContent,'Art');
+  assert.equal(t.d.querySelector('[data-home-filter-badge]').textContent,'2');
+  assert.equal(t.d.querySelector('#home-map-section').dataset.scrolled,undefined);
+  assert.equal(t.d.querySelector('[data-km-mode]:checked').value,'places');
+  t.d.querySelector('[data-home-search-reset]').click();
+  const cleared=new URL(t.requests[1].url,'https://kidsmap.example').searchParams;
+  for (const name of ['q','category','district','age_from','age_to']) assert.equal(cleared.get(name),'');
+  assert.equal(t.d.querySelector('[data-home-filter-badge]').hidden,true);
+ } finally { t.close(); }
+});
+test('map category uses the current query and survives the events mode', () => {
+ const t=setup(undefined,{toolbar:true});
+ try {
+  const form=t.d.querySelector('[data-home-map-filter-form]');
+  form.elements.q.value='Drawing';
+  t.d.querySelector('[data-home-map-category="ART"]').click();
+  assert.equal(t.requests.length,1);
+  const params=new URL(t.requests[0].url,'https://kidsmap.example').searchParams;
+  assert.equal(params.get('category'),'ART');
+  assert.equal(params.get('q'),'Drawing');
+  assert.equal(form.elements.category.value,'ART');
+  assert.equal(t.d.querySelector('[data-home-map-category-label]').textContent,'Art');
+  assert.equal(t.d.querySelector('#home-map-section').dataset.scrolled,undefined);
+  t.d.querySelector('[data-km-mode][value="events"]').click();
+  assert.equal(t.d.querySelector('[data-home-map-controls]').hidden,true);
+  t.d.querySelector('[data-km-mode][value="places"]').click();
+  assert.equal(t.d.querySelector('[data-home-map-controls]').hidden,false);
+  assert.equal(t.d.querySelector('[data-home-map-category-label]').textContent,'Art');
+  t.d.querySelector('[data-home-map-category-clear]').click();
+  assert.equal(form.elements.category.value,'');
+  assert.equal(t.requests.length,2);
+  assert.equal(t.requests[0].options.signal.aborted,true);
+ } finally { t.close(); }
+});
 test('list uses every actual member once, including shared-venue members and backend labels',()=>{
  const t=setup([point(1,[member(1),member(2)]),point(3)]);
  assert.equal(t.d.querySelectorAll('[data-home-map-list] li').length,3);
@@ -134,7 +231,7 @@ function leafletLifecycle(initial=[point(1)],size={width:340,height:430}){
  const map=events({popup:null,addLayer(){},removeLayer(){},invalidateSize(){this.invalidations=(this.invalidations||0)+1;},setView(){},fitBounds(){},getBounds:()=>({getSouthWest:()=>({lat:40,lng:49}),getNorthEast:()=>({lat:41,lng:50})}),closePopup(){const previous=this.popup;this.popup=null;if(previous)previous.fire('popupclose');}});maps.push(map);
  const group=events({layers:[],clearLayers(){map.closePopup();this.layers=[];},addLayers(items){this.layers.push(...items);items.forEach(marker=>marker.fire('add'));},addLayer(marker){this.addLayers([marker]);},hasLayer(marker){return this.layers.includes(marker);},refreshClusters(){},zoomToShowLayer(_marker,done){done();}});
  const L={map:()=>map,markerClusterGroup:()=>group,divIcon:value=>value,marker(_position,options){const element=d.createElement('div');element.tabIndex=0;const marker=events({options,getElement:()=>element,bindPopup(content,options){this.content=content;this.popup={options:{autoPan:true,...options}};return this;},getPopup(){return this.popup;},isPopupOpen(){return map.popup===this;},openPopup(){this.autoPanDuringOpen=this.popup.options.autoPan;map.closePopup();map.popup=this;this.fire('popupopen');return this;}});markers.push(marker);return marker;},latLngBounds:()=>({extend(){},isValid:()=>true})};
- const ctx={window:{L,matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>frames.push(fn),setTimeout:()=>1},L,document:d,DEFAULT_CENTER:{lat:40.4,lng:49.8},DEFAULT_ZOOM:12,SCRIPT_CONFIG:{},createHomeBasemapLayer:()=>events({addTo(){}}),hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildDynamicMarkerSvg:()=>'',renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),hasActiveFilters:()=>false,businessCount:points=>points.reduce((sum,p)=>sum+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){if(!(p.members||[p]).some(m=>m.id===selected))selected=(p.members||[p])[0].id;},getSelectedMemberId:()=>selected,selectMember(id){selected=id;},clearSelection(){selected=null;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
+ const ctx={window:{L,matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>frames.push(fn),setTimeout:()=>1,clearTimeout(){}},L,document:d,DEFAULT_CENTER:{lat:40.4,lng:49.8},DEFAULT_ZOOM:12,SCRIPT_CONFIG:{},createHomeBasemapLayer:()=>events({addTo(){}}),hasValidCoordinates:p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng),buildDynamicMarkerSvg:()=>'',renderPopupContent:p=>p.name,pointMembers:p=>p.members||[p],getFilterState:()=>({}),hasActiveFilters:()=>false,businessCount:points=>points.reduce((sum,p)=>sum+p.members.length,0),updateLiveCount(){},setMapNote(){},bindFilterListeners(){},serverFilterUpdater:()=>()=>{},scrollToMap(){},homePaging:{viewport:bounds=>viewports.push(bounds)},homeExplorer:{selectPoint(p){if(!(p.members||[p]).some(m=>m.id===selected))selected=(p.members||[p])[0].id;},getSelectedMemberId:()=>selected,selectMember(id){selected=id;},clearSelection(){selected=null;}},homeSelectionGeneration:0,pendingFocusPlaceId:null,activeMapFocusHandler:null};
  ctx.CustomEvent = dom.window.CustomEvent;
  vm.createContext(ctx);
  vm.runInContext(source.slice(source.indexOf('  function announceHomeMap('), source.indexOf('  function mountGoogleMap(')), ctx);
@@ -294,4 +391,74 @@ test('newest list order is global across shared venues and appended pages',async
  assert.deepEqual(ids(),['10','8','7','2','1']);
  assert.equal(t.d.querySelectorAll('[data-home-map-member-id="2"]').length,1);
  t.close();
+});
+
+const fxSource=fs.readFileSync('static/js/home_map_fx.js','utf8');
+function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
+ const dom=new JSDOM(`<html lang="${lang}"><body class="page-home">
+  <section id="home-map-section" class="home-map-explorer" data-home-map-explorer>
+   <div class="home-explorer-workspace">
+    <div data-home-explorer-map>
+     <div class="home-map-container" data-home-map-preview>
+      <div class="home-map-preview">
+       <img src="/static/img/baku-map-preview.webp" width="720" height="900" alt="Map">
+       <span class="km-load-status home-map-loading" role="status" data-home-map-loading="Loading…"></span>
+       <div class="home-map-preview-status" hidden><p role="status">Unavailable</p></div>
+      </div>
+      <div id="home-map" inert></div>
+     </div>
+    </div>
+   </div>
+   <script type="application/json" id="home-map-page">${JSON.stringify({count})}</script>
+  </section></body></html>`,{url:'https://kidsmap.example/'+lang+'/',runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window;
+ w.matchMedia=q=>({matches:q.includes('reduce')?reduced:false,addEventListener(){},removeEventListener(){}});
+ w.IntersectionObserver=class{observe(){}disconnect(){}};
+ w.eval(fxSource);
+ return {w,d:w.document,preview:w.document.querySelector('[data-home-map-preview]'),mapEl:w.document.getElementById('home-map'),close(){w.close();}};
+}
+
+test('map preview loader renders official icons, trilingual phrases, live route progress and shuts down cleanly',async()=>{
+ for (const [lang,startPhrase,pinPhrase,donePhrase] of [
+  ['az','Mappy Azərbaycan xəritəsini açır…','601 məkanı bölgələr üzrə düzürük…','Budur! Ən maraqlı yerlər hazırdır'],
+  ['ru','Mappy разворачивает карту Азербайджана…','Расставляем 601 место по стране…','Готово! Выбирайте, куда пойти сегодня'],
+  ['en','Mappy is unfolding the Azerbaijan map…','Pinning 601 places across Azerbaijan…','All set! Pick your next family spot'],
+ ]) {
+  const t=setupPreviewLoader({lang,count:601,reduced:true});
+  try {
+   const loader=t.d.querySelector('.kmfx-loader');
+   assert.ok(loader,'loader mounts inside preview surface');
+   assert.equal(t.preview.classList.contains('kmfx-loader-ready'),true);
+   assert.equal(t.d.querySelectorAll('[data-kmfx-station]').length,4);
+   assert.equal(t.d.querySelectorAll('[data-kmfx-pin]').length,8);
+   assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,startPhrase);
+
+   t.preview.dataset.kmLoadStage='sdk';
+   t.preview.dispatchEvent(new t.w.CustomEvent('kidsmap:map-load-stage',{detail:{stage:'sdk'}}));
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'24%');
+
+   t.preview.dataset.kmLoadStage='cluster';
+   t.preview.dispatchEvent(new t.w.CustomEvent('kidsmap:map-load-stage',{detail:{stage:'cluster'}}));
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'56%');
+
+   t.mapEl.dispatchEvent(new t.w.CustomEvent('kidsmap:map-mounted',{detail:{engine:'google'}}));
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'84%');
+   assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,pinPhrase);
+
+   t.preview.querySelector('[data-home-map-loading]').textContent='';
+   t.preview.classList.add('is-live');
+   await tick();
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'100%');
+   assert.equal(t.d.querySelector('[data-kmfx-count]').textContent,'601');
+   assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,donePhrase);
+   assert.equal(t.preview.querySelector('[data-home-map-loading]').textContent,'','cleared sr status stays empty once live');
+  } finally { t.close(); }
+ }
+
+ const err=setupPreviewLoader({lang:'az',count:601,reduced:true});
+ try {
+  err.preview.dataset.mapUnavailable='1';
+  await tick();
+  assert.equal(err.d.querySelector('.kmfx-loader').hidden,true,'unavailable map hides loader immediately');
+ } finally { err.close(); }
 });

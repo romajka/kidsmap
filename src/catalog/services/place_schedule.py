@@ -220,6 +220,20 @@ def is_meaningful_schedule(days: list[dict[str, object]]) -> bool:
     return False
 
 
+def is_complete_week(days: list[dict[str, object]]) -> bool:
+    return {day["weekday"] for day in days} == set(WEEKDAY_ORDER)
+
+
+def schedule_editor_display_days(days, errors=None):
+    known_days = {day["weekday"]: day for day in days}
+    return [
+        {**known_days.get(day["weekday"], day),
+         "is_unknown": day["weekday"] not in known_days,
+         "errors": (errors or {}).get(day["weekday"], [])}
+        for day in build_default_schedule_payload()
+    ]
+
+
 def weekday_full_label(weekday: str, language=None) -> str:
     lang = _schedule_lang(language)
     return FULL_DAY_LABELS_I18N.get(lang, FULL_DAY_LABELS_I18N["ru"]).get(weekday, weekday)
@@ -316,7 +330,7 @@ def validate_schedule_payload(raw_value) -> ScheduleValidationResult:
         if any(isinstance(day.get(flag), (dict, list)) for flag in ('is_closed', 'is_24_hours')):
             invalid = True
     if invalid:
-        return ScheduleValidationResult(days=build_default_schedule_payload(),
+        return ScheduleValidationResult(days=[],
             errors={'__all__': [_("Проверьте расписание работы.")]})
     if not raw_days:
         return ScheduleValidationResult(days=[], errors={})
@@ -332,8 +346,14 @@ def validate_schedule_payload(raw_value) -> ScheduleValidationResult:
     errors: dict[str, list[str]] = {}
 
     for weekday in WEEKDAY_ORDER:
-        day_payload = indexed_raw.get(weekday, {})
-        is_closed = _coerce_bool(day_payload.get("is_closed", True))
+        day_payload = indexed_raw.get(weekday)
+        if day_payload is None:
+            continue
+        if day_payload.get("is_closed") is None and not (
+            _coerce_bool(day_payload.get("is_24_hours")) or day_payload.get("intervals")
+        ):
+            continue
+        is_closed = _coerce_bool(day_payload.get("is_closed", False))
         is_24_hours = _coerce_bool(day_payload.get("is_24_hours", False))
         raw_intervals = day_payload.get("intervals") or []
         normalized_intervals: list[dict[str, str]] = []
@@ -430,10 +450,7 @@ def serialize_place_schedule(place) -> list[dict[str, object]]:
             "intervals": intervals,
         }
 
-    if not days_by_weekday:
-        return []
-
-    return [days_by_weekday.get(weekday, build_default_schedule_payload()[index]) for index, weekday in enumerate(WEEKDAY_ORDER)]
+    return [days_by_weekday[weekday] for weekday in WEEKDAY_ORDER if weekday in days_by_weekday]
 
 
 @transaction.atomic
@@ -521,7 +538,10 @@ def build_schedule_rows(days: list[dict[str, object]], language=None) -> list[di
 
     for day in days:
         signature = schedule_signature(day)
-        if current_signature is None or signature == current_signature:
+        if current_signature is None or (
+            signature == current_signature and
+            WEEKDAY_ORDER.index(day["weekday"]) == WEEKDAY_ORDER.index(current_group[-1]["weekday"]) + 1
+        ):
             current_group.append(day)
             current_signature = signature
             continue
@@ -609,18 +629,26 @@ def _day_display_lines(day: dict[str, object], language=None) -> list[str]:
     if day["is_closed"]:
         return [_localized_closed_label(lang)]
     if day["is_24_hours"]:
-        return [_localized_around_clock_label(lang)]
+        with override(lang):
+            return [_("24 часа")]
     return [f"{item['start']}–{item['end']}" for item in day.get("intervals") or []]
 
 
 def build_public_schedule_week(place, language=None) -> list[dict[str, object]]:
-    """Seven per-day cells for the detail card grid; empty when there is no weekly schedule.
+    """Known weekdays for the detail card; expand round-the-clock hours to all seven days.
 
     Reads the same prefetched ``schedule_days__intervals`` as the grouped rows,
     so it costs no extra query on the place detail page.
     """
     mode = getattr(place, "schedule_mode", "regular") or "regular"
-    if mode != "regular" or not getattr(place, "has_structured_schedule", False):
+    if mode == "always_open":
+        days = [
+            {"weekday": weekday, "is_closed": False, "is_24_hours": True}
+            for weekday in WEEKDAY_ORDER
+        ]
+    elif mode == "regular" and getattr(place, "has_structured_schedule", False):
+        days = serialize_place_schedule(place)
+    else:
         return []
 
     lang = _schedule_lang(language)
@@ -628,7 +656,7 @@ def build_public_schedule_week(place, language=None) -> list[dict[str, object]]:
         labels = {day: _(label) for day, label in SHORT_DAY_LABELS.items()}
     today = _today_weekday_key()
     cells = []
-    for day in serialize_place_schedule(place):
+    for day in days:
         weekday = day["weekday"]
         cells.append(
             {
@@ -653,8 +681,8 @@ def build_open_status(place, language=None) -> dict[str, object]:
     mode = getattr(place, "schedule_mode", "regular") or "regular"
     if mode == "always_open":
         lang = _schedule_lang(language)
-        time_text = _localized_around_clock_label(lang)
-        return {"is_open": True, "label": OPEN_STATUS_COPY[lang]["open"], "time": time_text}
+        with override(lang):
+            return {"is_open": True, "label": OPEN_STATUS_COPY[lang]["open"], "time": _("24 часа")}
     if mode != "regular" or not getattr(place, "has_structured_schedule", False):
         return {}
 

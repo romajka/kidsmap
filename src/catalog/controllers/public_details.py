@@ -1,4 +1,5 @@
 """Public approved Organization and concrete Place Activity pages."""
+from django.conf import settings
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_safe
@@ -195,7 +196,7 @@ def organization_detail_context(entity, lang, *, preview_media=None):
                 'start_datetime': ev.start_datetime,
                 'end_datetime': ev.end_datetime,
                 'price': ev.price_display,
-                'age': ev.age_display,
+                'age': ev.age_public_label,
                 'venue_name': venue_name,
                 'photo': ev.photo.url if ev.photo else None,
             })
@@ -213,6 +214,7 @@ def organization_detail_context(entity, lang, *, preview_media=None):
         'org_cover_url': media['cover_photo'],
         'org_social': social_links(entity),
         'org_address': entity.address,
+        'organization_google_maps_key': settings.GOOGLE_MAPS_API_KEY.strip(),
         'org_map_points': [{'id': b['pk'], 'name': b['name'], 'url': b['url'], 'address': b.get('address') or '',
                             'lat': b['lat'], 'lng': b['lng'], 'image': b.get('image_url') or ''}
                            for b in branches if b.get('lat') is not None and b.get('lng') is not None],

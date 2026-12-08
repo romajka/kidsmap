@@ -191,7 +191,7 @@ def event_map_points(*, language_code='az', now=None, limit=200):
                 'price': event.price_display or '',
                 'free': bool(event.is_free),
                 'category': event.get_category_display() or '',
-                'age': event.age_display or '',
+                'age': event.age_public_label,
                 'languages': [item['short'] for item in event.language_list],
                 'language_names': [item['name'] for item in event.language_list],
                 'venue': venue.get('label') or '',

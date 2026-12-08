@@ -105,6 +105,26 @@ html body.page-place_list [hidden]:not(#kmc-a):not(#kmc-b) {
   body.page-place_list .filters-catalog > [data-cat-custom-select-wrap]:not(#kmc-a):not(#kmc-b) {
     display: none !important;
   }
+
+  /* Keep Apply + Reset visible and pinned at the bottom of the scrollable desktop sidebar. */
+  body.page-place_list .filters-catalog .filter-submit-label:not(#kmc-a) {
+    display: inline !important;
+    line-height: 1 !important;
+  }
+
+  body.page-place_list .filters-catalog .km-filter-actions:not(#kmc-a):not(#kmc-b) {
+    position: sticky !important;
+    bottom: -16px !important;
+    z-index: 5 !important;
+    justify-self: stretch !important;
+    width: auto !important;
+    margin: 12px -16px -16px !important;
+    padding: 12px 16px 14px !important;
+    border-top: 1px solid var(--tint-line-200, #dce8df) !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
 }
 
 @media (max-width: 820px) {
@@ -420,7 +440,7 @@ html body .filters .catalog-filter-title h2:not(#kmc-a) {
     margin-bottom: 0 !important;
   }
 
-  body.page-place_list .filters-catalog :is(label, legend, .km-cat-list__title):not(#kmc-a):not(#kmc-b) {
+  body.page-place_list .filters-catalog :is(label, legend, .km-cat-list__title):where(:not(.event-type-option)):not(#kmc-a):not(#kmc-b) {
     display: flex !important;
     align-items: center !important;
     gap: 7px !important;
@@ -431,7 +451,7 @@ html body .filters .catalog-filter-title h2:not(#kmc-a) {
     line-height: 1.2 !important;
   }
 
-  body.page-place_list .filters-catalog :is(label, legend) :is(svg, .km-icon, .material-symbols-rounded):not(#kmc-a):not(#kmc-b) {
+  body.page-place_list .filters-catalog :is(label, legend):where(:not(.event-type-option)) :is(svg, .km-icon, .material-symbols-rounded):not(#kmc-a):not(#kmc-b) {
     flex: 0 0 18px !important;
     width: 18px !important;
     height: 18px !important;
@@ -468,8 +488,12 @@ html body .filters .catalog-filter-title h2:not(#kmc-a) {
     border-radius: 14px !important;
   }
 
-  body.page-place_list .filters-catalog .event-type-filter:not(#kmc-a):not(#kmc-b) > * {
-    min-height: 38px !important;
+  body.page-place_list .filters-catalog .event-type-filter {
+    --place-type-label-size: 0.875rem;
+  }
+
+  body.page-place_list .filters-catalog .event-type-filter:not(#kmc-a):not(#kmc-b) > .event-type-option {
+    min-height: 44px !important;
   }
 
   body.page-place_list .filters-catalog .rating-filter-pill:not(#kmc-a):not(#kmc-b) {

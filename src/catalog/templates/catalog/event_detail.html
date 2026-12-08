@@ -6,7 +6,7 @@
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block structured_data %}<script type="application/ld+json">{{ event_schema_json|safe }}</script>{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/event_public.css' %}?v=20261127_photos"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261127_actions">{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/event_public.css' %}?v=20261130_cta"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261201_ru_copy">{% endblock %}
 
 {% block content %}
 <article class="event-detail-page">
@@ -16,7 +16,7 @@
       <div class="event-poster-meta">
         {% if event.get_category_display %}<span class="event-category"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>{{ event.get_category_display }}</span>{% endif %}
         {% if event.language_list %}<span class="event-langs" title="{% for item in event.language_list %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}"><span class="material-symbols-rounded" aria-hidden="true">translate</span>{% for item in event.language_list %}<span>{{ item.flag }} {{ item.name }}</span>{% endfor %}</span>{% endif %}
-        {% if event.age_display %}<span class="event-age"><span class="visually-hidden">{% if language == 'az' %}Yaş{% elif language == 'en' %}Age{% else %}Возраст{% endif %} </span>{{ event.age_display }}</span>{% endif %}
+        {% if event.age_public_label %}<span class="event-age"><span class="visually-hidden">{% if language == 'az' %}Yaş{% elif language == 'en' %}Age{% else %}Возраст{% endif %} </span>{{ event.age_public_label }}</span>{% endif %}
       </div>
       <h1>{{ event.name_i18n }}</h1>
       {% include 'catalog/includes/event_state.html' %}
@@ -123,4 +123,4 @@
 </article>
 {% include 'catalog/includes/event_suggest_dialog.html' %}
 {% endblock %}
-{% block extra_body %}<script src="{% static 'js/event_detail_registration.js' %}?v=20261123_posters" defer></script><script src="{% static 'js/event_media.js' %}?v=20261127_photos" defer></script><script src="{% static 'js/event_timer.js' %}?v=20261123_budget" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script>{% endblock %}
+{% block extra_body %}<script src="{% static 'js/event_detail_registration.js' %}?v=20261123_posters" defer></script><script src="{% static 'js/event_media.js' %}?v=20261127_photos" defer></script><script src="{% static 'js/event_timer.js' %}?v=20261201_ru_copy" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script>{% endblock %}

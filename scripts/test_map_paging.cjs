@@ -3,6 +3,39 @@ const {JSDOM}=require(process.env.KIDSMAP_JSDOM||'jsdom');
 function setup(fetch){const dom=new JSDOM('<div data-map-endpoint="/api/catalog/map/" data-shown-label="Shown {shown} of {total}" data-error-label="Retry failed map" data-more-label="More"><p data-map-status></p><button data-map-more>More</button></div>',{url:'http://localhost/',runScripts:'outside-only'}),w=dom.window;w.AbortController=AbortController;w.fetch=fetch;if(fs.existsSync('static/js/map_paging.js'))w.eval(fs.readFileSync('static/js/map_paging.js','utf8'));assert.equal(typeof w.KidsMapPaging?.create,'function','Map transport must support bounded, recoverable pages');return{dom,w,control:w.document.querySelector('div')};}
 const point=(id)=>({key:'venue:1',lat:40,lng:50,members:[{id,name:'Business'+id}]});
 function controller(s,extra={}){return s.w.KidsMapPaging.create({control:s.control,initial:{points:[point(1)],count:3,next_cursor:1,has_more:true},getParams:()=>new s.w.URLSearchParams({q:'art'}),onChange(){},...extra});}
+test('home map uses the footer only for loading more places or retrying', async () => {
+  const complete = {ok:true, json:async () => ({points:[point(2)], count:2, next_cursor:null, has_more:false})};
+  const responses = [complete, {ok:false}, complete];
+  const s = setup(async () => responses.shift());
+  s.control.dataset.mapPagination = 'home';
+  const status = s.control.querySelector('[data-map-status]');
+  const button = s.control.querySelector('[data-map-more]');
+
+  try {
+    const c = controller(s);
+    assert.equal(s.control.hidden, false);
+    assert.equal(button.hidden, false);
+    assert.equal(status.textContent, '');
+    assert.equal(status.hidden, true);
+
+    await c.more();
+    assert.equal(s.control.hidden, true);
+
+    await c.replace();
+    assert.equal(s.control.hidden, false);
+    assert.equal(status.hidden, false);
+    assert.equal(status.textContent, 'Retry failed map');
+    assert.equal(button.textContent, 'Retry');
+
+    await c.more();
+    assert.equal(s.control.hidden, true);
+    assert.equal(status.textContent, '');
+    c.destroy();
+  } finally {
+    s.dom.window.close();
+  }
+});
+
 test('home map automatically loads remaining places and applies filters to every page',async()=>{
   const requests=[],updates=[];
   const s=setup(async url=>{requests.push(url);return {ok:true,json:async()=>({points:[point(2)],count:2,next_cursor:null,has_more:false})};});

@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% load i18n static tz %}
+{% load i18n static tz catalog_pagination %}
 {% block navigation_motion %}<style>@view-transition{navigation:none}</style>{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block structured_data %}{% if events_breadcrumbs_json %}<script type="application/ld+json">{{ events_breadcrumbs_json|safe }}</script>{% endif %}{% for schema in afisha_schemas %}<script type="application/ld+json">{{ schema|safe }}</script>{% endfor %}{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/events_landing.css' %}?v=20261124_compact_hub3"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261127_actions"><link rel="stylesheet" href="{% static 'css/pages/afisha-collections.css' %}?v=20261125_collections">{% include "pages/includes/editorial_styles.html" %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/events_landing.css' %}?v=20261130_filter_layout"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261201_ru_copy"><link rel="stylesheet" href="{% static 'css/pages/afisha-collections.css' %}?v=20261125_collections">{% include "pages/includes/editorial_styles.html" %}
+  {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 {% block content %}
 <div class="events-page-wrap">
@@ -91,11 +92,11 @@
       </div>
 
       <nav class="events-mode" id="events-mode" aria-label="{% if language == 'az' %}Görünüş{% elif language == 'en' %}View{% else %}Вид{% endif %}">
-        <a class="events-mode-btn events-card-btn{% if events_mode == 'list' %} events-card-btn--primary events-mode-btn--active{% endif %}" data-events-mode="list" href="{{ events_mode_urls.list }}" title="{% if language == 'az' %}Siyahı{% elif language == 'en' %}List{% else %}Список{% endif %}" {% if events_mode == 'list' %}aria-current="page"{% endif %}>
+        <a class="events-mode-btn{% if events_mode == 'list' %} events-mode-btn--active{% endif %}" data-events-mode="list" href="{{ events_mode_urls.list }}" title="{% if language == 'az' %}Siyahı{% elif language == 'en' %}List{% else %}Список{% endif %}" {% if events_mode == 'list' %}aria-current="page"{% endif %}>
           <span class="material-symbols-rounded" aria-hidden="true">view_list</span>
           <span>{% if language == 'az' %}Siyahı{% elif language == 'en' %}List{% else %}Список{% endif %}</span>
         </a>
-        <a class="events-mode-btn events-card-btn{% if events_mode == 'calendar' %} events-card-btn--primary events-mode-btn--active{% endif %}" data-events-mode="calendar" href="{{ events_mode_urls.calendar }}" title="{% if language == 'az' %}Təqvim{% elif language == 'en' %}Calendar{% else %}Календарь{% endif %}" {% if events_mode == 'calendar' %}aria-current="page"{% endif %}>
+        <a class="events-mode-btn{% if events_mode == 'calendar' %} events-mode-btn--active{% endif %}" data-events-mode="calendar" href="{{ events_mode_urls.calendar }}" title="{% if language == 'az' %}Təqvim{% elif language == 'en' %}Calendar{% else %}Календарь{% endif %}" {% if events_mode == 'calendar' %}aria-current="page"{% endif %}>
           <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
           <span>{% if language == 'az' %}Təqvim{% elif language == 'en' %}Calendar{% else %}Календарь{% endif %}</span>
         </a>
@@ -171,11 +172,11 @@
 <label><span>{% if language == 'az' %}Son tarix{% elif language == 'en' %}To date{% else %}По дату{% endif %}</span><input class="events-filter-input" type="date" name="date_to" value="{{ selected.date_to }}"></label></div>
         </details>
         <div class="events-filters__actions-row">
-          <button class="events-card-btn events-card-btn--primary events-btn-submit" type="submit">
+          <button class="events-btn-submit" type="submit">
             <span class="material-symbols-rounded" aria-hidden="true">check</span>
-            <span>{% if language == 'az' %}Tədbirləri göstər{% elif language == 'en' %}Show events{% else %}Показать события{% endif %}</span>
+            <span>{% if language == 'az' %}Tətbiq et{% elif language == 'en' %}Apply{% else %}Применить{% endif %}</span>
           </button>
-          <a class="events-card-btn events-btn-reset" href="{% url 'events_landing' %}">
+          <a class="events-btn-reset" href="{% url 'events_landing' %}">
             <span>{% if language == 'az' %}Sıfırla{% elif language == 'en' %}Reset{% else %}Сбросить{% endif %}</span>
           </a>
         </div>
@@ -250,27 +251,7 @@
     </section>
 
     {% include 'catalog/includes/event_suggest_cta.html' with variant='banner' %}
-    {% if page_obj.has_other_pages %}
-      <nav class="km-afisha-pages{% if page_obj.paginator.num_pages > 3 %} km-afisha-pages--wide{% endif %}" aria-label="{% translate 'Пагинация' %}">
-        {% if page_obj.has_previous %}
-          <a class="km-afisha-pages__prev" rel="prev" href="{% if not query_without_page and page_obj.previous_page_number == 1 %}{{ request.path }}{% else %}?{% if query_without_page %}{{ query_without_page }}&amp;{% endif %}page={{ page_obj.previous_page_number }}{% endif %}#events-feed" aria-label="{% translate 'Предыдущая страница' %}"><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></a>
-        {% endif %}
-        <div class="km-afisha-pages__numbers">
-          {% for number in event_page_numbers %}
-            {% if number == page_obj.paginator.ELLIPSIS %}
-              <span class="km-afisha-pages__gap" aria-hidden="true">{{ number }}</span>
-            {% elif number == page_obj.number %}
-              <span aria-current="page" aria-label="{% translate 'Страница' %} {{ number }}">{{ number }}</span>
-            {% else %}
-              <a href="{% if not query_without_page and number == 1 %}{{ request.path }}{% else %}?{% if query_without_page %}{{ query_without_page }}&amp;{% endif %}page={{ number }}{% endif %}#events-feed" aria-label="{% translate 'Страница' %} {{ number }}">{{ number }}</a>
-            {% endif %}
-          {% endfor %}
-        </div>
-        {% if page_obj.has_next %}
-          <a class="km-afisha-pages__next" rel="next" href="?{% if query_without_page %}{{ query_without_page }}&amp;{% endif %}page={{ page_obj.next_page_number }}#events-feed" aria-label="{% translate 'Следующая страница' %}"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></a>
-        {% endif %}
-      </nav>
-    {% endif %}
+    {% catalog_pagination page_obj query=query_without_page anchor="events-feed" first_page="unfiltered" %}
   {% endif %}
 
   {% if collection_fallback %}
@@ -302,4 +283,4 @@
 </div>
 {% include 'catalog/includes/event_suggest_dialog.html' %}
 {% endblock %}
-{% block extra_body %}<script src="{% static 'js/events_filters.js' %}?v=20261026" defer></script><script src="{% static 'js/event_timer.js' %}?v=20261123_budget" defer></script><script src="{% static 'js/events_calendar.js' %}?v=20261120" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script>{% endblock %}
+{% block extra_body %}<script src="{% static 'js/events_filters.js' %}?v=20261026" defer></script><script src="{% static 'js/event_timer.js' %}?v=20261201_ru_copy" defer></script><script src="{% static 'js/events_calendar.js' %}?v=20261130_loading" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script>{% endblock %}

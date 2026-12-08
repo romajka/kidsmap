@@ -104,7 +104,7 @@ body.page-place_detail .detail-card__aside:not(#kd-a):not(#kd-b) {
 body.page-place_detail .detail-prose:not(#kd-a) {
   max-width: 68ch !important;
   color: #33463a !important;
-  font-size: 15.5px !important;
+  font-size: 1rem !important;
   line-height: 1.7 !important;
 }
 
@@ -119,7 +119,7 @@ body.page-place_detail .detail-decision:not(#kd-a):not(#kd-b) {
 }
 
 body.page-place_detail .detail-decision__price-value:not(#kd-a):not(#kd-b) {
-  font-size: clamp(26px, 2.2vw, 32px) !important;
+  font-size: clamp(1.625rem, 2.2vw, 2rem) !important;
   font-weight: 900 !important;
   letter-spacing: -0.02em !important;
   line-height: 1.1 !important;
@@ -199,9 +199,6 @@ body.page-place_detail .detail-cta:not(#kd-a):not(#kd-b):focus-visible {
 }
 
 body.page-place_detail .detail-decision__cta-row:not(#kd-a):not(#kd-b) {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 8px !important;
   margin-top: 8px !important;
 }
 
@@ -360,33 +357,8 @@ body.page-place_detail .detail-mobile-bar.is-tucked:not(#kd-a):not(#kd-b) {
   }
 
   body.page-place_detail .detail-prose:not(#kd-a) {
-    font-size: 15px !important;
+    font-size: 1rem !important;
     line-height: 1.6 !important;
-  }
-
-  /* Week: one swipeable row instead of a tall 2-column grid */
-  body.page-place_detail .detail-week:not(#kd-a):not(#kd-b) {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    gap: 8px !important;
-    margin: 0 -16px !important;
-    padding: 2px 16px 6px !important;
-    overflow-x: auto !important;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  body.page-place_detail .detail-week::-webkit-scrollbar {
-    display: none;
-  }
-
-  body.page-place_detail .detail-week__day:not(#kd-a):not(#kd-b) {
-    flex: 0 0 auto !important;
-    min-width: 92px !important;
-    min-height: 0 !important;
-    padding: 10px 12px !important;
-    scroll-snap-align: start;
   }
 
   /* Facts: compact two-column list */
@@ -474,11 +446,6 @@ body.page-place_detail :is(.detail-body, .detail-main, .detail-side, .detail-mai
     width: 100% !important;
   }
 
-  body.page-place_detail .detail-week:not(#kd-a):not(#kd-b) {
-    min-width: 0 !important;
-    width: auto !important;
-    max-width: none !important;
-  }
 }
 
 /* ============ Compact rhythm: one 12px step inside blocks, no stray blank lines ============ */
@@ -544,8 +511,9 @@ body.page-place_detail :is(.detail-pricing-note, .detail-note, .detail-schedule_
   margin: 0 !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
-  font-size: 12.5px !important;
-  color: var(--kd-muted) !important;
+  font-size: .9375rem !important;
+  color: #41564a !important;
+  line-height: 1.55;
 }
 
 body.page-place_detail .detail-pricing-note:not(#kd-a):not(#kd-b) {
@@ -635,7 +603,7 @@ body.page-place_detail .detail-share > *:not(#kd-a):not(#kd-b) {
 }
 
 body.page-place_detail .detail-share .detail-card__title:not(#kd-a):not(#kd-b) {
-  font-size: 16px !important;
+  font-size: 1.125rem !important;
 }
 
 /* No-photo placeholder: smaller on desktop too */
@@ -1103,22 +1071,22 @@ body.page-place_detail :is(.detail-label, .detail-facts__label, .detail-decision
 }
 
 body.page-place_detail :is(.detail-facts__value, .detail-decision__cell-body strong, .detail-week__time):not(#kd-a):not(#kd-b) {
-  font-size: 15px !important;
+  font-size: 1.0625rem !important;
   font-weight: 800 !important;
   color: var(--kd-ink) !important;
 }
 
 body.page-place_detail :is(.detail-plans__details, .detail-plans__options, .detail-decision__schedule-summary, .detail-section-subtitle, .detail-week__label):not(#kd-a):not(#kd-b) {
-  font-size: 13.5px !important;
+  font-size: .9375rem !important;
   line-height: 1.45 !important;
 }
 
 body.page-place_detail :is(.detail-plans__name):not(#kd-a):not(#kd-b) {
-  font-size: 16px !important;
+  font-size: 1.125rem !important;
 }
 
 body.page-place_detail :is(.detail-plans__price):not(#kd-a):not(#kd-b) {
-  font-size: 17px !important;
+  font-size: 1.25rem !important;
   color: var(--kd-green-deep) !important;
 }
 
@@ -1137,7 +1105,7 @@ body.page-place_detail .reviews-list .review-item:not(#kd-a):not(#kd-b) {
 
 body.page-place_detail .review-text:not(#kd-a):not(#kd-b) {
   margin: 8px 0 !important;
-  font-size: 14.5px !important;
+  font-size: 1rem !important;
   line-height: 1.55 !important;
   color: #2c3d32 !important;
 }
@@ -1147,8 +1115,8 @@ body.page-place_detail .review-author:not(#kd-a):not(#kd-b) {
 }
 
 body.page-place_detail .review-date:not(#kd-a):not(#kd-b) {
-  font-size: 12.5px !important;
-  color: var(--kd-muted) !important;
+  font-size: .875rem !important;
+  color: #41564a !important;
 }
 
 body.page-place_detail .detail-reviews__listhead:not(#kd-a):not(#kd-b) {
@@ -1205,9 +1173,6 @@ body.page-place_detail .detail-side > .detail-card:not(#kd-a):not(#kd-b) {
     border-radius: 20px !important;
   }
 
-  body.page-place_detail .detail-week:not(#kd-a):not(#kd-b) {
-    margin: 0 -16px !important;
-  }
 
   /* Phone bar: contents never overflow its edges */
   body.page-place_detail .detail-mobile-bar:not(#kd-a):not(#kd-b) {
@@ -1225,20 +1190,6 @@ body.page-place_detail .detail-side > .detail-card:not(#kd-a):not(#kd-b) {
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
-}
-
-body.page-place_detail .detail-week__time:not(#kd-a):not(#kd-b) {
-  font-size: 13.5px !important;
-}
-
-@media (max-width: 760px) {
-  body.page-place_detail .detail-week__time:not(#kd-a):not(#kd-b) {
-    white-space: nowrap;
-  }
-}
-
-body.page-place_detail .detail-week__label:not(#kd-a):not(#kd-b) {
-  white-space: nowrap !important;
 }
 
 body.page-place_detail .detail-map__location-info:not(#kd-a):not(#kd-b) {
@@ -1267,12 +1218,6 @@ body.page-place_detail .detail-map__location-info:not(#kd-a):not(#kd-b) {
     margin: 0 !important;
   }
 
-  /* Week row scrolls inside the card, aligned with its padding */
-  body.page-place_detail .detail-week:not(#kd-a):not(#kd-b) {
-    margin: 0 -16px !important;
-    padding: 2px 16px 6px !important;
-    scroll-padding-left: 16px;
-  }
 }
 
 @media (max-width: 760px) {
@@ -1291,12 +1236,12 @@ body.page-place_detail :is(.detail-plans__group, .detail-label, .detail-facts__l
 }
 
 body.page-place_detail :is(.detail-label, .detail-facts__label):not(#kd-a):not(#kd-b) {
-  font-size: 12.5px !important;
+  font-size: .9375rem !important;
   font-weight: 650 !important;
 }
 
 body.page-place_detail :is(.detail-plans__group, .detail-disclaimer__title):not(#kd-a):not(#kd-b) {
-  font-size: 13px !important;
+  font-size: .9375rem !important;
   font-weight: 800 !important;
 }
 

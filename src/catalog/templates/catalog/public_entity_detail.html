@@ -5,12 +5,22 @@
 {% block title_plain_twitter %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block robots_meta %}{% if organization_preview %}noindex,nofollow{% else %}{{ block.super }}{% endif %}{% endblock %}
-{% block googlebot_meta %}{% if organization_preview %}noindex,nofollow{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block structured_data %}{% if not organization_preview %}<script type="application/ld+json">{{ entity_schema_json|safe }}</script>{% endif %}{% endblock %}
 {% block extra_head %}{% if organization_preview %}
 <link rel="stylesheet" href="{% static 'css/pages/place_site_preview.css' %}?v=1">
 <script src="{% static 'js/organization_site_preview.js' %}?v=1" defer></script>
-{% endif %}<link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}?v=20261120_audit">{% if presentation.kind == "organization" %}<link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}?v=20261123_org_editor"><link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}?v=20261129_org_map"><script src="{% static 'js/organization_public.js' %}?v=20261129_org_map" defer></script>{% endif %}{% endblock %}
+{% endif %}
+<link rel="stylesheet" href="{% static 'css/pages/public_entities.css' %}?v=20261120_audit">
+{% if presentation.kind == "organization" %}
+<link rel="stylesheet" href="{% static 'css/pages/organization_public_v2.css' %}?v=20261123_org_editor">
+<link rel="stylesheet" href="{% static 'css/pages/organization_public_v3.css' %}?v=20261204_org_google">
+{% if org_map_points and organization_google_maps_key %}
+<link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}?v=20261105_all_r1">
+<script src="{% static 'js/google_maps_markers.js' %}?v=20261105_pins_r2" defer></script>
+{% endif %}
+<script src="{% static 'js/organization_public.js' %}?v=20261204_org_google" defer></script>
+{% endif %}
+{% endblock %}
 {% block content %}
 {% get_current_language as language %}
 {% if presentation.kind == "organization" %}
@@ -389,7 +399,10 @@
        role="status" tabindex="-1" hidden></p>
     {{ org_map_points|json_script:"orgv-map-points" }}
     <div class="orgv-branches" data-orgv-branches data-view="split">
-    <div class="orgv-map" data-orgv-map aria-label="{% if language == 'ru' %}Карта филиалов{% elif language == 'en' %}Branch map{% else %}Filialların xəritəsi{% endif %}" role="region">
+    <div class="orgv-map" data-orgv-map
+      {% if organization_google_maps_key %}data-google-src="https://maps.googleapis.com/maps/api/js?key={{ organization_google_maps_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ language|urlencode }}&amp;region=AZ&amp;callback=kidsMapInitOrganizationMap&amp;auth_referrer_policy=origin"
+      data-google-map-id="{{ google_maps_map_id }}"{% endif %}
+      aria-label="{% if language == 'ru' %}Карта филиалов{% elif language == 'en' %}Branch map{% else %}Filialların xəritəsi{% endif %}" role="region">
       <div class="orgv-map__canvas" data-orgv-map-canvas></div>
       <div class="orgv-map__placeholder" data-orgv-map-placeholder><span class="material-symbols-rounded" aria-hidden="true">map</span>{% if language == 'ru' %}Загружаем карту…{% elif language == 'en' %}Loading map…{% else %}Xəritə yüklənir…{% endif %}</div>
     </div>

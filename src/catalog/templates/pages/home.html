@@ -22,38 +22,33 @@
 <link rel="preload" as="image" media="(max-width: 767px)" fetchpriority="high" href="{% static '3d/mappy-idle.webp' %}" />
 {% if map_places %}
 <link rel="preload" as="image" href="{% static 'img/baku-map-preview.webp' %}" media="(max-width: 767px)" fetchpriority="high" />
-{% if google_maps_api_key %}
-<link rel="preconnect" href="https://maps.googleapis.com" />
-<link rel="preconnect" href="https://maps.gstatic.com" crossorigin />
-<link id="home-map-sdk" rel="preload" as="script" fetchpriority="low"
-  href="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded" />
-{% endif %}
 {% endif %}
 {% endblock %}
 {% block extra_head %}
 <template data-scripts-near="[data-guide-slider]"><script defer src="{% static 'js/home_guide_slider.js' %}?v=20261119_manual"></script></template>
 <link rel="stylesheet" href="{% static 'css/pages/home_redesign.css' %}?v=20261127_rail" />
-<link rel="stylesheet" href="{% static 'css/pages/home_search.css' %}?v=20261103_mobile_compact" />
+<link rel="stylesheet" href="{% static 'css/pages/home_search.css' %}?v=20261130_map_age_menu" />
 <link rel="stylesheet" href="{% static 'css/pages/home_layout.css' %}?v=20261117_desktop_search_cards" />
-<link rel="stylesheet" href="{% static 'css/pages/home_map_explorer.css' %}?v=20261127_map_preview" />
-<link rel="stylesheet" href="{% static 'css/pages/home_map_fx.css' %}?v=20261127_map_preview" />
-<link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261117_mobile_intro" />
+<link rel="stylesheet" href="{% static 'css/pages/home_map_explorer.css' %}?v=20261130_loading" />
+<link rel="stylesheet" href="{% static 'css/pages/home_map_fx.css' %}?v=20261208_az_loader" />
+<link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261130_mappy_copy" />
 <link rel="stylesheet" href="{% static 'css/pages/home_specialists.css' %}?v=20261124_spx3" />
 <link rel="stylesheet" href="{% static 'css/pages/home_refresh.css' %}?v=20261119_stage1" />
-<link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}?v=20261127_first_paint" />
-<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}?v=20261119_specialists"></script></template>
+<link rel="stylesheet" href="{% static 'css/pages/home_hero_stage.css' %}?v=20261130_mappy_speech" />
+<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}?v=20261130_mappy_copy"></script></template>
 <link rel="stylesheet" href="{% static 'css/pages/place_poster.css' %}?v=20261127_bar" />
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_stack.css' %}?v=20261127_stack" />
 <script defer src="{% static 'js/place_stack.js' %}?v=20261126_poster"></script>
 <script defer src="{% static 'js/home_hero_stack.js' %}?v=20261127_stack"></script>
-{% if upcoming_events or home_map_events or map_places %}<link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261127_actions" />{% endif %}
+{% if upcoming_events or home_map_events or map_places %}<link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}?v=20261201_ru_copy" />{% endif %}
 {% include "pages/includes/editorial_styles.html" %}
 <link rel="stylesheet" href="{% static 'css/pages/home_how_it_works.css' %}?v=20261125_hiw" />
 <link rel="stylesheet" href="{% static 'css/pages/home_sections.css' %}?v=20261125_compact">
 {% if map_places %}
 <link rel="stylesheet" href="{% static 'css/components/google_maps.css' %}?v=20261120_popup_anchor" />
-<script defer src="{% static 'js/map_tools.js' %}"></script>
-<script defer src="{% static 'js/home_map.js' %}?v=20261127_map_preview"
+<script defer src="{% static 'js/map_tools.js' %}?v=20261203_home_map_footer"></script>
+<script defer src="{% static 'js/home_map.js' %}?v=20261208_az_loader"
+  {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded"{% endif %}
   data-home-map-google-map-id="{{ google_maps_map_id|default:''|escape }}"
   data-home-map-route-label="{% trans 'Маршрут' %}"
   data-home-map-unavailable-label="{% trans 'Карта временно недоступна.' %}"
@@ -63,7 +58,7 @@
   data-home-map-leaflet-js="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   data-home-map-leaflet-js-integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"
   referrerpolicy="no-referrer"></script>
-<script src="{% static 'js/home_map_fx.js' %}?v=20261127_map_preview" defer></script>
+<script src="{% static 'js/home_map_fx.js' %}?v=20261208_az_loader" defer></script>
 {% endif %}
 <link rel="stylesheet" href="{% static 'css/pages/home_join.css' %}?v=20261126_join" />
 {% endblock %}
@@ -95,8 +90,15 @@
       <div class="home-redesign-eyebrow"><span aria-hidden="true"></span>{% if request.LANGUAGE_CODE == 'az' %}Azərbaycanın uşaq məkanları xəritəsi{% elif request.LANGUAGE_CODE == 'en' %}Azerbaijan’s map of places for kids{% else %}Карта детских мест Азербайджана{% endif %}</div>
       <h1><span class="home-hero-desktop-copy">{{ hero_title }}</span><span class="home-hero-mobile-copy">{% if home_specialists %}{% if request.LANGUAGE_CODE == 'az' %}Uşaqlar üçün dərnəklər, bölmələr və mütəxəssislər{% elif request.LANGUAGE_CODE == 'en' %}Clubs, classes and specialists for kids{% else %}Кружки, секции и специалисты для детей{% endif %}{% else %}{% if request.LANGUAGE_CODE == 'az' %}Uşaqlar üçün dərnəklər və bölmələr{% elif request.LANGUAGE_CODE == 'en' %}Clubs and classes for kids{% else %}Кружки и секции для детей{% endif %}{% endif %}</span></h1>
       {% if hero_topics %}{% include "pages/includes/home_hero_rotator.html" %}{% endif %}
-      <p{% if hero_topics %} class="home-hero-sub--rot"{% endif %}><span class="home-hero-desktop-copy">{{ hero_subtitle }}</span><span class="home-hero-mobile-copy">{% if request.LANGUAGE_CODE == 'az' %}Qiymətlər, yaş və valideyn rəyləri bir xəritədə.{% elif request.LANGUAGE_CODE == 'en' %}Prices, ages and parent reviews on one map.{% else %}Цены, возраст и отзывы родителей на одной карте.{% endif %}</span></p>
-      {% include "pages/includes/home_map_search.html" %}
+      <p{% if hero_topics %} class="home-hero-sub--rot"{% endif %}><span class="home-hero-desktop-copy">{{ hero_subtitle }}</span> <span class="home-hero-mobile-copy">{% if request.LANGUAGE_CODE == 'az' %}Qiymətlər, yaş və valideyn rəyləri bir xəritədə.{% elif request.LANGUAGE_CODE == 'en' %}Prices, ages and parent reviews on one map.{% else %}Цены, возраст и отзывы родителей на одной карте.{% endif %}</span></p>
+      <a class="home-hero-map-link" href="{% if map_places %}#home-map-section{% else %}{% url 'place_list' %}{% endif %}">
+        {% if map_places %}
+          <span class="material-symbols-rounded" aria-hidden="true">map</span>
+          <span>{% if request.LANGUAGE_CODE == 'az' %}Xəritəyə keç{% elif request.LANGUAGE_CODE == 'en' %}Go to map{% else %}Перейти к карте{% endif %}</span>
+        {% else %}
+          <span>{% trans "Открыть весь каталог" %}</span>
+        {% endif %}
+      </a>
       {% include "includes/mappy_helper.html" %}
     </div>
 
@@ -323,7 +325,7 @@
         <span class="home-join__stat-lbl">{% trans "Размещение" %}</span>
       </li>
       <li class="home-join__stat">
-        <strong class="home-join__stat-val">~5 min</strong>
+        <strong class="home-join__stat-val">~{% blocktrans with minutes=5 %}{{ minutes }} мин{% endblocktrans %}</strong>
         <span class="home-join__stat-lbl">{% trans "Публикация" %}</span>
       </li>
       <li class="home-join__stat">
@@ -641,7 +643,6 @@
     </p>
   </div>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"{% filter escapejs %}{% trans "Как быстро найти кружок для ребёнка?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% trans "Выберите категорию, регион, метро или возраст в поиске на главной. Карта и список кружков помогут быстро сравнить варианты и открыть подходящую карточку." %}{% endfilter %}"}},{"@type":"Question","name":"{% filter escapejs %}{% trans "Есть ли фильтры по возрасту, району и цене?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% if request.LANGUAGE_CODE == 'az' %}Bəli. Uşağın yaşı, region, metro, kateqoriya və qiymət filtrləri birlikdə işləyir. Seçilmiş yaş məkanın yaş aralığında olmalıdır. Yaş məlumatı olmayan məkanlar yaş filtri seçildikdə göstərilmir. Axtarış linkini paylaşa bilərsiniz.{% elif request.LANGUAGE_CODE == 'en' %}Yes. Child age, region, metro, category and price filters work together. The selected age must fall within the place’s age range. Places without age information are hidden when an age filter is selected. You can share the search link.{% else %}Да. Фильтры по возрасту ребёнка, региону, метро, категории и цене работают одновременно. Выбранный возраст должен входить в возрастной диапазон места. При выборе возраста места без возрастных данных не показываются. Ссылкой на поиск можно делиться.{% endif %}{% endfilter %}"}},{"@type":"Question","name":"{% filter escapejs %}{% trans "Нужно ли регистрироваться, чтобы смотреть каталог?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% trans "Нет, смотреть каталог, карту и карточки кружков можно без регистрации. Аккаунт нужен, если вы хотите ставить лайки, оставлять отзывы или управлять своими кружками." %}{% endfilter %}"}},{"@type":"Question","name":"{% filter escapejs %}{% trans "Как оставить отзыв или поставить лайк?" %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% trans "Откройте карточку кружка или страницу отзывов, войдите в аккаунт и оставьте оценку, текстовый отзыв или реакцию. Это помогает другим родителям быстрее выбирать." %}{% endfilter %}"}}{% if home_specialists %},{"@type":"Question","name":"{% filter escapejs %}{% if request.LANGUAGE_CODE == 'az' %}Mütəxəssis anketi necə yerləşdirilir?{% elif request.LANGUAGE_CODE == 'en' %}How do specialists add a profile?{% else %}Как специалисту разместить анкету?{% endif %}{% endfilter %}","acceptedAnswer":{"@type":"Answer","text":"{% filter escapejs %}{% if request.LANGUAGE_CODE == 'az' %}«Mütəxəssis anketi yaradın» düyməsini basın, anketi doldurun və yoxlamaya göndərin. Anket pulsuzdur və KidsMap yoxladıqdan sonra kataloqda görünür.{% elif request.LANGUAGE_CODE == 'en' %}Press “Create a specialist profile”, fill in the form and send it for review. The profile is free and appears in the catalog after KidsMap reviews it.{% else %}Нажмите «Создать анкету специалиста», заполните анкету и отправьте её на проверку. Анкета бесплатна и появится в каталоге после проверки KidsMap.{% endif %}{% endfilter %}"}}{% endif %}]}</script>
 
 <script>
   (function initHomeFaqAccordion() {
@@ -731,14 +732,14 @@
   })();
 </script>
 
-<script defer src="{% static 'js/home_sections.js' %}?v=20261125_hiw"></script>
+<script defer src="{% static 'js/home_sections.js' %}?v=20261130_filter_popover"></script>
 {% endblock %}
 
 {% block extra_body %}
 {% if hero_topics %}<template data-scripts-near="[data-km-rot]"><script src="{% static 'js/home_hero_rotator.js' %}?v=20261119_stage2" defer></script></template>{% endif %}
 {% if home_specialists.mode == 'featured' %}<template data-scripts-near="[data-spx]"><script src="{% static 'js/home_specialists.js' %}?v=20261124_spx3" defer></script></template>{% endif %}
 {% if home_rail_places %}<template data-scripts-near="[data-places-rail]"><script src="{% static 'js/home_places_rail.js' %}?v=20261127_overflow" defer></script></template>{% endif %}
-{% if upcoming_events or home_map_events %}<template data-scripts-near="[data-km-timer], [data-km-home-afisha]"><script src="{% static 'js/event_timer.js' %}?v=20261123_budget" defer></script></template>{% endif %}
+{% if upcoming_events or home_map_events %}<template data-scripts-near="[data-km-timer], [data-km-home-afisha]"><script src="{% static 'js/event_timer.js' %}?v=20261201_ru_copy" defer></script></template>{% endif %}
 {% if upcoming_events %}<template data-scripts-near="[data-km-home-afisha], [data-event-suggest-form]"><script src="{% static 'js/home_afisha.js' %}?v=20261120_r3" defer></script><script src="{% static 'js/event_suggest.js' %}?v=20261120" defer></script></template>{% endif %}
 
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static catalog_i18n l10n kidsmap_map %}
+{% load i18n static catalog_i18n l10n kidsmap_map catalog_pagination %}
 
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
@@ -12,9 +12,10 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}?v=20261117_sleep" />
-  <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}?v=20261123_sort_layout" />
+  <link rel="stylesheet" href="{% static 'css/pages/catalog_places.css' %}?v=20261130_map_viewer" />
   {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_polish.css' %}?v=20261106_card_height" />{% endif %}
-  {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_layout.css' %}?v=20261120_mobile_cards" />{% endif %}
+  {% if not is_new_page %}<link rel="stylesheet" href="{% static 'css/pages/catalog_layout.css' %}?v=20261130_place_type" />{% endif %}
+  {% include "catalog/includes/pagination_styles.html" %}
 {% endblock %}
 
 {% block content %}{% filter compact_catalog_layout %}
@@ -648,6 +649,7 @@
           <span class="results-count-dot" aria-hidden="true"></span>
           <span class="results-count-text">{{ results_count_label }}</span>
         </p>
+        <span class="km-load-status catalog-results-status" role="status" data-catalog-loading="{% if language == 'az' %}Məkanlar yenilənir…{% elif language == 'en' %}Updating places…{% else %}Обновляем места…{% endif %}"></span>
       </div>
       {% if is_new_page %}
         <p class="results-order-label">{% if language == "az" %}Əvvəlcə yenilər{% elif language == "en" %}Newest first{% else %}{% trans "Сначала новые" %}{% endif %}</p>
@@ -795,7 +797,8 @@
         data-no-image-label="{% if language == 'az' %}Şəkil yoxdur{% elif language == 'en' %}No image{% else %}Нет фото{% endif %}"
         data-marker-label="{% if language == 'az' %}Xəritədə məkanı aç: {name}{% elif language == 'en' %}Open place on map: {name}{% else %}Открыть место на карте: {name}{% endif %}"
         data-empty-message="{% if language == 'az' %}Cari filtrlərə uyğun koordinatlı məkan tapılmadı.{% elif language == 'en' %}No places with coordinates match the current filters yet.{% else %}По текущим фильтрам пока нет карточек с координатами.{% endif %}"
-        data-fallback-message="{% if language == 'az' %}Google Maps qoşulduqdan sonra interaktiv xəritə açılacaq.{% elif language == 'en' %}The interactive map will be available after Google Maps is configured.{% else %}Интерактивная карта станет доступна после настройки Google Maps.{% endif %}"
+        data-fallback-message="{% if language == 'az' %}İnteraktiv xəritə hazırda əlçatan deyil. Məkanların siyahısı açıqdır.{% elif language == 'en' %}The interactive map is temporarily unavailable. The list of places is still available.{% else %}Интерактивная карта временно недоступна. Можно пользоваться списком мест.{% endif %}"
+        data-tiles-message="{% if language == 'az' %}Xəritənin fonu gecikir.{% elif language == 'en' %}The map background is taking longer to load.{% else %}Фон карты загружается дольше обычного.{% endif %}"
         data-loading-message="{% if language == 'az' %}Xəritə yüklənir…{% elif language == 'en' %}Loading map…{% else %}Загружаем карту…{% endif %}"
         data-error-message="{% if language == 'az' %}Xəritəni yükləmək mümkün olmadı. Məkanların siyahısından istifadə edə bilərsiniz.{% elif language == 'en' %}Could not load the map. You can still use the list of places.{% else %}Не удалось загрузить карту. Список мест остаётся доступен.{% endif %}"
         data-retry-label="{% if language == 'az' %}Yenidən cəhd et{% elif language == 'en' %}Try again{% else %}Попробовать снова{% endif %}"
@@ -806,7 +809,14 @@
             <h2>{% if language == "az" %}Xəritədə nəticələr{% elif language == "en" %}Results on the map{% else %}Результаты на карте{% endif %}</h2>
             <p class="meta">{% if language == "az" %}Yalnız cari filtrlərə uyğun məkanlar göstərilir.{% elif language == "en" %}Only places matching the current filters are shown.{% else %}Показаны только кружки, которые соответствуют текущим фильтрам.{% endif %}</p>
           </div>
-          <button type="button" class="catalog-map-close" data-catalog-map-close aria-label="{% if language == 'az' %}Xəritəni bağla{% elif language == 'en' %}Close map{% else %}{% trans 'Закрыть карту' %}{% endif %}">×</button>
+          <div class="catalog-map-actions">
+            <button type="button" class="catalog-map-expand" data-catalog-map-expand aria-haspopup="dialog" aria-controls="catalog-map-fullscreen" hidden
+              aria-label="{% if language == 'az' %}Xəritəni tam ekranda aç{% elif language == 'en' %}Open full-screen map{% else %}Открыть карту на весь экран{% endif %}">
+              <span class="material-symbols-rounded" aria-hidden="true">fullscreen</span>
+              <span class="catalog-map-expand-label">{% if language == 'az' %}Tam ekran{% elif language == 'en' %}Full screen{% else %}На весь экран{% endif %}</span>
+            </button>
+            <button type="button" class="catalog-map-close" data-catalog-map-close aria-label="{% if language == 'az' %}Xəritəni bağla{% elif language == 'en' %}Close map{% else %}{% trans 'Закрыть карту' %}{% endif %}">×</button>
+          </div>
         </div>
 
         <div class="catalog-map-meta">
@@ -823,12 +833,31 @@
           {% endif %}
         </div>
 
-        <div
-          id="catalog-results-map"
-          class="home-map catalog-results-map"
-          data-catalog-map
-        ></div>
-        {% include "catalog/includes/map_pagination.html" with map_kind="catalog" %}
+        <div class="catalog-map-inline" data-catalog-map-inline>
+          <div class="catalog-map-content" data-catalog-map-content>
+            <div class="catalog-map-frame">
+              <div id="catalog-results-map" class="home-map catalog-results-map" data-catalog-map></div>
+              <div class="catalog-map-feedback" data-catalog-map-feedback hidden>
+                <div class="catalog-map-progress-card">
+                  <span class="material-symbols-rounded catalog-map-progress-icon" aria-hidden="true">map</span>
+                  <p class="km-load-status" data-catalog-map-progress role="status"></p>
+                </div>
+              </div>
+            </div>
+            {% include "catalog/includes/map_pagination.html" with map_kind="catalog" %}
+          </div>
+        </div>
+        <dialog class="catalog-map-fullscreen" id="catalog-map-fullscreen" data-catalog-map-fullscreen aria-labelledby="catalog-map-fullscreen-title">
+          <header class="catalog-map-fullscreen-head">
+            <h2 id="catalog-map-fullscreen-title">{% if language == 'az' %}Xəritədə nəticələr{% elif language == 'en' %}Results on the map{% else %}Результаты на карте{% endif %}</h2>
+            <button type="button" class="catalog-map-expand" data-catalog-map-exit autofocus
+              aria-label="{% if language == 'az' %}Tam ekrandan çıx{% elif language == 'en' %}Exit full screen{% else %}Выйти из полноэкранного режима{% endif %}">
+              <span class="material-symbols-rounded" aria-hidden="true">fullscreen_exit</span>
+              <span class="catalog-map-expand-label">{% if language == 'az' %}Tam ekrandan çıx{% elif language == 'en' %}Exit full screen{% else %}Свернуть карту{% endif %}</span>
+            </button>
+          </header>
+          <div class="catalog-map-fullscreen-body" data-catalog-map-fullscreen-body></div>
+        </dialog>
       </section>
   {% endif %}
 
@@ -1063,49 +1092,7 @@
     </section>
   {% endif %}
 
-  {% if page_obj.paginator.num_pages > 1 %}
-    <nav class="catalog-pagination-wrap" aria-label="{% trans 'Пагинация' %}">
-      <div class="catalog-pagination-bar">
-        {% if page_obj.has_previous %}
-          <a class="catalog-pag-btn catalog-pag-nav" href="{% if page_obj.previous_page_number == 1 %}{{ request.path }}{% if query_without_page %}?{{ query_without_page }}{% endif %}{% else %}?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ page_obj.previous_page_number }}{% endif %}" aria-label="{% if language == 'az' %}Əvvəlki səhifə{% elif language == 'en' %}Previous page{% else %}Предыдущая страница{% endif %}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            <span class="catalog-pag-nav-text">{% if language == 'az' %}Geri{% elif language == 'en' %}Back{% else %}Назад{% endif %}</span>
-          </a>
-        {% else %}
-          <span class="catalog-pag-btn catalog-pag-nav is-disabled" aria-disabled="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            <span class="catalog-pag-nav-text">{% if language == 'az' %}Geri{% elif language == 'en' %}Back{% else %}Назад{% endif %}</span>
-          </span>
-        {% endif %}
-
-        <div class="catalog-pag-numbers">
-          {% for num in page_obj.paginator.page_range %}
-            {% if num == page_obj.number %}
-              <span class="catalog-pag-num is-active" aria-current="page">{{ num }}</span>
-            {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
-              <a class="catalog-pag-num" href="{% if num == 1 %}{{ request.path }}{% if query_without_page %}?{{ query_without_page }}{% endif %}{% else %}?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ num }}{% endif %}">{{ num }}</a>
-            {% elif num == 1 or num == page_obj.paginator.num_pages %}
-              <a class="catalog-pag-num" href="{% if num == 1 %}{{ request.path }}{% if query_without_page %}?{{ query_without_page }}{% endif %}{% else %}?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ num }}{% endif %}">{{ num }}</a>
-            {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
-              <span class="catalog-pag-dots" aria-hidden="true">…</span>
-            {% endif %}
-          {% endfor %}
-        </div>
-
-        {% if page_obj.has_next %}
-          <a class="catalog-pag-btn catalog-pag-nav" href="?{% if query_without_page %}{{ query_without_page }}&{% endif %}page={{ page_obj.next_page_number }}" aria-label="{% if language == 'az' %}Növbəti səhifə{% elif language == 'en' %}Next page{% else %}Следующая страница{% endif %}">
-            <span class="catalog-pag-nav-text">{% if language == 'az' %}İrəli{% elif language == 'en' %}Next{% else %}Вперед{% endif %}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        {% else %}
-          <span class="catalog-pag-btn catalog-pag-nav is-disabled" aria-disabled="true">
-            <span class="catalog-pag-nav-text">{% if language == 'az' %}İrəli{% elif language == 'en' %}Next{% else %}Вперед{% endif %}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </span>
-        {% endif %}
-      </div>
-    </nav>
-  {% endif %}
+  {% catalog_pagination page_obj query=query_without_page first_page="clean" %}
 
   {% include "catalog/includes/catalog_expansion_banner.html" with language=language %}
 
@@ -1285,7 +1272,7 @@
     <script src="{% static 'js/google_maps_motion.js' %}?v=20261105_pins_r2"></script>
     <script src="{% static 'js/google_maps_markers.js' %}?v=20261105_pins_r2"></script>
     <script src="{% static 'js/map_paging.js' %}?v=20261019_r15"></script>
-    <script src="{% static 'js/catalog_map.js' %}?v=20261120_catalog_view"></script>
+    <script src="{% static 'js/catalog_map.js' %}?v=20261130_map_viewer"></script>
     {% if google_maps_api_key %}
       <script
         data-catalog-google-sdk
@@ -1298,8 +1285,8 @@
   {% if is_events_section_enabled %}
     <script src="{% static 'js/temporary_event_timer.js' %}"></script>
   {% endif %}
-  <script defer src="{% static 'js/catalog_search.js' %}?v=20261118_search_r1"></script>
+  <script defer src="{% static 'js/catalog_search.js' %}?v=20261130_loading"></script>
   <script src="{% static 'js/catalog_category_strip.js' %}?v=20261118_category_filter"></script>
 {% endfilter %}
-  <script defer src="{% static 'js/catalog_filters.js' %}"></script>
+  <script defer src="{% static 'js/catalog_filters.js' %}?v=20261130_map_viewer"></script>
 {% endblock %}

@@ -685,7 +685,7 @@ ADD_PLACE_CONTENT = {
         "subtitle": "Foto, ünvan, əlaqə məlumatları, iş qrafiki və qiyməti olan kart yaradın. Kart moderasiyadan sonra kataloqda dərc olunur.",
         "moderation_note": "Dərc edilməzdən əvvəl məlumatların dolğunluğunu və qaydalara uyğunluğunu yoxlayırıq.",
         "primary_cta": "Məkan əlavə et",
-        "secondary_cta": "Mövcud kartı tap",
+        "secondary_cta": "Kartı tap",
         "steps_title": "Kartı necə dərc etmək olar",
         "steps": [
             ("Hesab yaradın", "Daxil olun və ya qısa qeydiyyatdan keçin."),
@@ -709,7 +709,7 @@ ADD_PLACE_CONTENT = {
         "subtitle": "Создайте карточку с фото, адресом, контактами, расписанием и ценой. После модерации она появится в каталоге.",
         "moderation_note": "Перед публикацией мы проверяем полноту данных и соответствие правилам площадки.",
         "primary_cta": "Добавить место",
-        "secondary_cta": "Найти существующую карточку",
+        "secondary_cta": "Найти карточку",
         "steps_title": "Как опубликовать карточку",
         "steps": [
             ("Создайте аккаунт", "Войдите или пройдите короткую регистрацию."),
@@ -733,7 +733,7 @@ ADD_PLACE_CONTENT = {
         "subtitle": "Create a listing with photos, address, contacts, schedule and price. It will appear in the catalog after moderation.",
         "moderation_note": "Before publishing, we check that the information is complete and follows the platform rules.",
         "primary_cta": "Add a place",
-        "secondary_cta": "Find an existing listing",
+        "secondary_cta": "Find a listing",
         "steps_title": "How to publish your listing",
         "steps": [
             ("Create an account", "Sign in or complete a short registration."),

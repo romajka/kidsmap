@@ -363,7 +363,7 @@ class TestEmailVerificationFlow(TestCase):
         self.assertIn("Подтверждение email", html_content)
         self.assertIn("789012", html_content)
         self.assertIn("10 минут", html_content)
-        self.assertIn("https://kidsmap.az/static/img/logo.png", html_content)
+        self.assertIn("https://kidsmap.az/static/img/kidsmap-email-logo.png", html_content)
         self.assertIn("https://kidsmap.az", html_content)
         self.assertIn("info@kidsmap.az", html_content)
 

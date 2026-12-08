@@ -10,11 +10,11 @@ register = template.Library()
 
 @register.filter
 def uniform_week(week):
-    """'10:00–22:30' when all seven days are open with the same hours, else ''."""
+    """Collapse repeated timed hours. Display all-day hours per weekday."""
     days = list(week or [])
-    if len(days) != 7 or any(getattr(d, 'is_closed', None) or (isinstance(d, dict) and d.get('is_closed')) for d in days):
+    if len(days) != 7 or any(_get(day, 'is_closed') or _get(day, 'is_24_hours') for day in days):
         return ''
-    lines = [tuple((d.get('lines') if isinstance(d, dict) else getattr(d, 'lines', None)) or ()) for d in days]
+    lines = [tuple(_get(day, 'lines') or ()) for day in days]
     if not lines[0] or any(item != lines[0] for item in lines):
         return ''
     return ', '.join(lines[0])
@@ -30,16 +30,6 @@ def money(value):
 
 def _get(item, key):
     return item.get(key) if isinstance(item, dict) else getattr(item, key, None)
-
-
-@register.filter
-def first_open_row(rows):
-    """'Bazar ertəsi–Şənbə 09:00–20:00' — the first open line of the schedule, never a closed one."""
-    for row in rows or []:
-        if not _get(row, 'is_closed') and _get(row, 'time'):
-            days = _get(row, 'days') or ''
-            return f"{days} {_get(row, 'time')}".strip()
-    return ''
 
 
 @register.filter

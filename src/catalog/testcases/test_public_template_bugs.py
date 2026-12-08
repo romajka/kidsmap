@@ -53,13 +53,12 @@ class PublicTemplateBugTests(TestCase):
                     self.assertContains(response, '60 min')
                     self.assertNotContains(response, '60 мин')
 
-    def test_weekday_abbreviation_has_a_localized_screen_reader_name(self):
+    def test_weekday_name_is_visible_in_full_in_each_language(self):
         place = create_quality_place(with_schedule_days=True)
-        for lang, short, full in (('ru', 'Сб', 'Суббота'), ('az', 'Şən', 'Şənbə'), ('en', 'Sat', 'Saturday')):
+        for lang, full in (('ru', 'Суббота'), ('az', 'Şənbə'), ('en', 'Saturday')):
             with self.subTest(lang=lang), override(lang):
                 response = self.client.get(place.get_absolute_url())
-                self.assertContains(response, f'<abbr title="{full}"><span aria-hidden="true">{short}</span>'
-                                    f'<span class="visually-hidden">{full}</span></abbr>', html=True, count=1)
+                self.assertContains(response, f'<span>{full}</span>', html=True, count=1)
                 self.assertContains(response, '10:00–16:00')
 
     def test_english_detail_duration_does_not_fall_back_to_russian(self):

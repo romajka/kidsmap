@@ -324,7 +324,7 @@
   }
 
 
-  /* ---------- Place page: sticky column, phone bar, today in the week ---------- */
+  /* ---------- Place page: sticky column and phone bar ---------- */
   function initPlaceDetail() {
     if (!document.body || !document.body.classList.contains("page-place_detail")) return;
     if (document.body.dataset.kdInit === "1") return;
@@ -349,13 +349,6 @@
       new IntersectionObserver(function (entries) {
         bar.classList.toggle("is-tucked", entries[0].isIntersecting);
       }, { threshold: 0.2 }).observe(cta);
-    }
-
-    // Week row on phones starts at today.
-    var week = document.querySelector(".detail-week");
-    var today = week && week.querySelector(".detail-week__day--today");
-    if (week && today && week.scrollWidth > week.clientWidth) {
-      week.scrollLeft = Math.max(0, today.offsetLeft - week.offsetLeft - 16);
     }
   }
 

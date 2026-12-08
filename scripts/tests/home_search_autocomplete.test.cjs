@@ -9,6 +9,7 @@ function setup(earlyQuery){
  const w=dom.window,requests=[];let scheduled;
  w.setTimeout=fn=>{scheduled=fn;return 1;};w.clearTimeout=()=>{scheduled=null;};
  w.parsePlaces=()=>[];w.pointMembers=p=>[p];w.normalizeSearch=s=>s.trim().toLowerCase();
+ w.readHomeMapForm=form=>new w.URLSearchParams(new w.FormData(form));
  w.fetchFilteredPoints=signal=>new Promise((resolve,reject)=>requests.push({signal,resolve,reject}));
  w.escapeHtml=s=>String(s).replaceAll('<','&lt;');w.highlightMatch=w.escapeHtml;w.formatAgeBadge=()=>'';
  w.eval(source.slice(source.indexOf('  function safeHomeMapUrl('),source.indexOf('  const CATEGORY_THEMES')));
@@ -18,7 +19,7 @@ function setup(earlyQuery){
    field.focus();
    field.value = earlyQuery;
  }
- w.eval(source.slice(source.indexOf('  function initHomeSearchAutocomplete('),source.indexOf('  function bindFilterListeners('))+'\ninitHomeSearchAutocomplete(()=>{});');
+ w.eval(source.slice(source.indexOf('  function initHomeSearchAutocomplete('),source.indexOf('  function bindHomeMapCategory('))+'\ninitHomeSearchAutocomplete(()=>{});');
  const input=w.document.querySelector('input'),panel=w.document.querySelector('#home-search-autocomplete');
  return {w,requests,input,panel,type(value){input.value=value;input.dispatchEvent(new w.Event('input'));},flush(){const fn=scheduled;scheduled=null;fn?.();},close(){w.close();}};
 }

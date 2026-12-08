@@ -332,8 +332,10 @@
       "</div>" +
       "</div>" +
       "</div>" +
-      '<p class="catalog-map-card-price">' + escapeHtml(place.price || '') + '</p>' +
-      '<ul class="catalog-map-offers">' + (place.matched_offers || []).map(offer => '<li><a href="' + escapeHtml(offer.url) + '">' + escapeHtml(offer.name) + '</a><ul>' + offer.groups.map(group => '<li>' + escapeHtml(group.name) + (group.age ? ' · ' + escapeHtml(group.age) : '') + '</li>').join('') + '</ul></li>').join('') + '</ul>' +
+      (place.price ? '<p class="catalog-map-card-price">' + escapeHtml(place.price) + "</p>" : "") +
+      ((place.matched_offers && place.matched_offers.length)
+        ? '<ul class="catalog-map-offers">' + place.matched_offers.map(offer => '<li><a href="' + escapeHtml(offer.url) + '">' + escapeHtml(offer.name) + '</a><ul>' + offer.groups.map(group => '<li>' + escapeHtml(group.name) + (group.age ? ' · ' + escapeHtml(group.age) : '') + '</li>').join('') + '</ul></li>').join('') + '</ul>'
+        : "") +
       '<div class="catalog-map-card-actions">' +
       detailsButton +
       routeButton +
@@ -343,20 +345,23 @@
     );
   }
 
-  function renderCatalogMapState(mapEl, message, className) {
-    if (!mapEl) return;
-    const body =
-      className === "catalog-map-loading"
-        ? '<div class="catalog-map-loading-content"><span class="ui-loader ui-loader-dark" aria-hidden="true"></span><p>' +
-          escapeHtml(message) +
-          "</p></div>"
-        : "<p>" + escapeHtml(message) + "</p>";
-    mapEl.innerHTML =
-      '<div class="' +
-      className +
-      '">' +
-      body +
-      "</div>";
+  function setCatalogMapFeedback(state, mode) {
+    if (mode === "loading") state.mapEl.setAttribute("aria-busy", "true");
+    else state.mapEl.removeAttribute("aria-busy");
+    state.mapEl.toggleAttribute("inert", mode === "loading");
+    const feedback = state.feedback;
+    if (!feedback) return;
+    feedback.hidden = !mode;
+    feedback.classList.toggle("is-delayed", mode === "delayed");
+    const text = mode === "loading" ? state.loadingMessage : mode === "delayed" ? state.tilesMessage : "";
+    if (state.feedbackText.textContent !== text) state.feedbackText.textContent = text;
+  }
+
+  function renderCatalogMapState(state, message, className) {
+    setCatalogMapFeedback(state);
+    state.desktopCardEl = null;
+    state.mobileSheetEl = null;
+    state.mapEl.innerHTML = '<div class="' + className + '" role="status"><p>' + escapeHtml(message) + "</p></div>";
   }
 
   function ensureCatalogMapState() {
@@ -373,6 +378,9 @@
       mapEl: mapEl,
       openBtn: openBtn,
       closeBtn: closeBtn,
+      feedback: panel.querySelector("[data-catalog-map-feedback]"),
+      feedbackText: panel.querySelector("[data-catalog-map-progress]"),
+      fullscreen: panel.querySelector("[data-catalog-map-fullscreen]"),
       places: [],
       requested: false,
       loaded: false,
@@ -388,6 +396,8 @@
       emptyMessage: panel.dataset.emptyMessage || "",
       fallbackMessage: panel.dataset.fallbackMessage || "",
       loadingMessage: panel.dataset.loadingMessage || "",
+      tilesMessage: panel.dataset.tilesMessage || "",
+      tileWaitTimer: null,
       errorMessage: panel.dataset.errorMessage || "",
       retryLabel: panel.dataset.retryLabel || "",
       sdkFailed: false,
@@ -422,6 +432,7 @@
     if (!state.googleMap && !state.leafletMap) state.initialized = false;
     state.paging=window.KidsMapPaging.create({
       control, initial: {count: Number(control.dataset.count), points: []},
+      autoLoad: true,
       getParams: () => {
         const params = new URLSearchParams(window.location.search);
         params.set("lang", control.dataset.language);
@@ -448,38 +459,49 @@
         if (!state.initialized && !state.panel.hidden) ensureCatalogMapInitialized();
         if (state.googleMap) {
           state.syncGooglePlaces();
-          if (page.append && !page.bounds) revealCatalogResults(state);
+          if (!page.bounds) revealCatalogResults(state);
         }
-        if (state.leafletMap) state.syncLeafletPlaces();
+        if (state.leafletMap) {
+          state.syncLeafletPlaces();
+          if (!page.bounds && state.followLoadedBounds) fitCatalogLeafletBounds(state);
+        }
+        updateFitButtonState(state);
       },
     });
   }
 
-  function requestCatalogViewport(state) {
-    if (!state.paging || state.panel.hidden) return;
-    const map=state.googleMap || state.leafletMap,b=map?.getBounds();
-    if (!b) return;
-    const sw=b.getSouthWest(),ne=b.getNorthEast();
-    state.paging.viewport(state.googleMap
-      ? {south:sw.lat(),west:sw.lng(),north:ne.lat(),east:ne.lng()}
-      : {south:sw.lat,west:sw.lng,north:ne.lat,east:ne.lng});
+  function updateFitButtonState(state) {
+    if (!state || !state.fitBtn) return;
+    state.fitBtn.hidden = !state.places || state.places.length < 2;
   }
 
   function fitCatalogMapBounds(state) {
-    if (!state || !state.googleMap || !state.bounds) return;
+    if (!state || !state.googleMap || !state.bounds || !state.places.length) return;
     if (state.places.length === 1) {
       state.googleMap.setCenter(state.bounds.getCenter());
       state.googleMap.setZoom(15);
       return;
     }
-    state.googleMap.fitBounds(state.bounds);
+    state.googleMap.fitBounds(state.bounds, { top: 44, right: 44, bottom: 44, left: 44 });
+    google.maps.event.addListenerOnce(state.googleMap, "idle", function () {
+      if (state.googleMap && state.googleMap.getZoom() > 16) {
+        state.googleMap.setZoom(16);
+      }
+    });
   }
 
   function revealCatalogResults(state) {
-    if (!state.followLoadedBounds || state.panel.hidden || !state.places.length) return;
+    if (!state || !state.googleMap || state.panel.hidden || !state.places.length) return;
+    if (state.followLoadedBounds) {
+      fitCatalogMapBounds(state);
+      return;
+    }
     const viewport = state.googleMap.getBounds();
-    if (!viewport || !viewport.contains(state.bounds.getSouthWest()) ||
-        !viewport.contains(state.bounds.getNorthEast())) {
+    if (!viewport) return;
+    const anyVisible = state.places.some(function (place) {
+      return viewport.contains({ lat: place.lat, lng: place.lng });
+    });
+    if (!anyVisible) {
       fitCatalogMapBounds(state);
     }
   }
@@ -706,12 +728,12 @@
   }
 
   function renderCatalogSdkError(state) {
-    if (!state || state.initialized || (window.google && window.google.maps)) return;
+    if (!state || state.initialized || (typeof window.google?.maps?.Map === "function" && window.google.maps.ControlPosition)) return;
     clearTimeout(state.sdkWaitTimer);
     state.sdkWaitTimer = null;
     state.sdkFailed = true;
     if (state.panel.hidden) return;
-    renderCatalogMapState(state.mapEl, state.errorMessage, "catalog-map-empty catalog-map-error");
+    renderCatalogMapState(state, state.errorMessage, "catalog-map-empty catalog-map-error");
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn";
@@ -727,7 +749,9 @@
       script.addEventListener("error", function () { window.kidsMapCatalogSdkError(script); });
       state.sdkFailed = false;
       previous.replaceWith(script);
-      state.closeBtn.focus({ preventScroll: true });
+      const closeControl = state.fullscreen?.open
+        ? state.fullscreen.querySelector("[data-catalog-map-exit]") : state.closeBtn;
+      closeControl.focus({ preventScroll: true });
       initCatalogGoogleMap();
     });
     state.mapEl.querySelector(".catalog-map-error").appendChild(button);
@@ -740,7 +764,7 @@
     if (!state.places.length) {
       clearTimeout(state.sdkWaitTimer);
       state.sdkWaitTimer = null;
-      renderCatalogMapState(state.mapEl, state.emptyMessage, "catalog-map-empty");
+      renderCatalogMapState(state, state.emptyMessage, "catalog-map-empty");
       state.initialized = true;
       return;
     }
@@ -752,7 +776,7 @@
         renderCatalogSdkError(state);
         return;
       }
-      renderCatalogMapState(state.mapEl, state.loadingMessage, "catalog-map-loading");
+      setCatalogMapFeedback(state, "loading");
       if (!state.sdkWaitTimer) {
         state.sdkWaitTimer = setTimeout(function () { renderCatalogSdkError(state); }, 12000);
       }
@@ -763,7 +787,7 @@
     state.sdkFailed = false;
 
     if (!window.markerClusterer) {
-      renderCatalogMapState(state.mapEl, state.loadingMessage, "catalog-map-loading");
+      setCatalogMapFeedback(state, "loading");
       loadScript("https://unpkg.com/@googlemaps/markerclusterer/dist/index.min.js")
         .catch(function () {
           window.markerClusterer = { dummy: true };
@@ -772,6 +796,7 @@
       return;
     }
 
+    setCatalogMapFeedback(state, "loading");
     const mapOptions = {
       center: { lat: state.places[0].lat, lng: state.places[0].lng },
       zoom: state.places.length === 1 ? 15 : 11,
@@ -788,6 +813,12 @@
     if (state.mapId) mapOptions.mapId = state.mapId;
     if (window.KidsMapPins) window.KidsMapPins.applyMapDefaults(mapOptions, state.mapId);
     state.googleMap = new google.maps.Map(state.mapEl, mapOptions);
+    state.tileWaitTimer = setTimeout(() => setCatalogMapFeedback(state, "delayed"), 12000);
+    const tileListener = state.googleMap.addListener("tilesloaded", () => {
+      clearTimeout(state.tileWaitTimer);
+      tileListener.remove();
+      setCatalogMapFeedback(state);
+    });
     state.motion = window.KidsMapGoogleMotion.create(state.googleMap);
     state.choice = window.KidsMapGoogleMotion.chooser(state.mapEl, (place, marker) => openActiveCard(state, place, marker));
     state.googleMap.addListener('zoom_changed', () => { closeActiveCard(state); state.choice.close(false); });
@@ -898,16 +929,12 @@
     );
     function markViewportGesture() {
       state.followLoadedBounds = false;
-      state.viewportGesture = true;
     }
     state.googleMap.addListener("dragstart", markViewportGesture);
-    state.mapEl.addEventListener("pointerdown", () => { state.followLoadedBounds = false; }, {passive:true});
     state.mapEl.addEventListener("wheel", markViewportGesture, {passive:true});
-    state.mapEl.addEventListener("keydown", markViewportGesture);
     state.activeListeners.push(
       state.googleMap.addListener("idle", function () {
         positionDesktopCard(state);
-        if (state.viewportGesture) { state.viewportGesture=false; requestCatalogViewport(state); }
       })
     );
 
@@ -926,13 +953,13 @@
     const state = ensureCatalogMapState();
     if (!state || state.initialized) return;
     if (!state.places.length) {
-      renderCatalogMapState(state.mapEl, state.emptyMessage, "catalog-map-empty");
+      renderCatalogMapState(state, state.emptyMessage, "catalog-map-empty");
       state.initialized = true;
       return;
     }
 
     if (!window.L || !window.L.markerClusterGroup) {
-      renderCatalogMapState(state.mapEl, state.loadingMessage, "catalog-map-loading");
+      setCatalogMapFeedback(state, "loading");
       const leafletReady = window.L
         ? Promise.resolve()
         : loadStylesheet(LEAFLET_DEFAULTS.cssHref, LEAFLET_DEFAULTS.cssIntegrity).then(function () {
@@ -952,7 +979,7 @@
           initCatalogFallbackState();
         })
         .catch(function () {
-          renderCatalogMapState(state.mapEl, state.fallbackMessage, "catalog-map-empty");
+          renderCatalogMapState(state, state.fallbackMessage, "catalog-map-empty");
           state.initialized = true;
         });
       return;
@@ -1087,7 +1114,7 @@
     }
     };
     state.syncLeafletPlaces();
-    state.leafletMap.on('moveend zoomend',()=>requestCatalogViewport(state));
+    state.leafletMap.on("dragstart", function () { state.followLoadedBounds = false; });
 
     state.leafletMap.on("click", function () {
       closeActiveCard(state);
@@ -1123,13 +1150,18 @@
     if (!state.loaded && state.paging) {
       if (!state.requested) {
         state.requested = true;
-        renderCatalogMapState(state.mapEl, state.loadingMessage, "catalog-map-empty");
-        state.paging.replace();
+        const paging = state.paging;
+        if (!state.googleMap && !state.leafletMap) setCatalogMapFeedback(state, "loading");
+        paging.replace().then(() => {
+          if (state.paging === paging && !state.loaded && !state.googleMap && !state.leafletMap) {
+            renderCatalogMapState(state, state.errorMessage, "catalog-map-empty");
+          }
+        });
       }
       return;
     }
     if (state.provider !== "google") {
-      renderCatalogMapState(state.mapEl, state.fallbackMessage, "catalog-map-empty");
+      renderCatalogMapState(state, state.fallbackMessage, "catalog-map-empty");
       state.initialized = true;
       return;
     }
@@ -1173,6 +1205,7 @@
     const state = ensureCatalogMapState();
     if (!state) return;
 
+    if (!isOpen && state.fullscreen?.open) state.fullscreen.close();
     state.panel.hidden = !isOpen;
     syncCatalogViewControls(state);
     if (!isOpen && location.hash === "#" + state.panel.id) {
@@ -1191,10 +1224,71 @@
     closeActiveCard(state);
   }
 
+  function bindCatalogFullscreen(state) {
+    const dialog = state.fullscreen;
+    if (typeof dialog?.showModal !== "function") return;
+    const expand = state.panel.querySelector("[data-catalog-map-expand]");
+    const inline = state.panel.querySelector("[data-catalog-map-inline]");
+    const content = inline.querySelector("[data-catalog-map-content]");
+    const body = dialog.querySelector("[data-catalog-map-fullscreen-body]");
+    const exit = dialog.querySelector("[data-catalog-map-exit]");
+
+    function moveMap(target) {
+      const center = state.googleMap?.getCenter();
+      target.appendChild(content);
+      requestAnimationFrame(() => {
+        if (state.googleMap) {
+          google.maps.event.trigger(state.googleMap, "resize");
+          if (center) state.googleMap.setCenter(center);
+        }
+        state.leafletMap?.invalidateSize({pan: false});
+        positionDesktopCard(state);
+      });
+    }
+
+    expand.hidden = false;
+    expand.addEventListener("click", () => {
+      dialog.showModal();
+      moveMap(body);
+    });
+    exit.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => {
+      moveMap(inline);
+      if (!state.panel.hidden) expand.focus({preventScroll: true});
+    });
+  }
+
+  function ensureCatalogFitButton(state) {
+    const actions = state.panel.querySelector(".catalog-map-actions");
+    if (!actions || actions.querySelector("[data-catalog-map-fit]")) return;
+    const lang = (document.documentElement.lang || "az").slice(0, 2);
+    const label = lang === "az" ? "Bütün nöqtələr" : lang === "en" ? "Show all pins" : "Показать все";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "catalog-map-fit";
+    btn.setAttribute("data-catalog-map-fit", "");
+    btn.setAttribute("aria-label", label);
+    btn.hidden = !state.places || state.places.length < 2;
+    btn.innerHTML =
+      '<span class="material-symbols-rounded" aria-hidden="true">fit_screen</span>' +
+      '<span class="catalog-map-fit-label">' + escapeHtml(label) + "</span>";
+    btn.addEventListener("click", function () {
+      state.followLoadedBounds = true;
+      closeActiveCard(state);
+      if (state.choice) state.choice.close(false);
+      if (state.googleMap) fitCatalogMapBounds(state);
+      else if (state.leafletMap) fitCatalogLeafletBounds(state);
+    });
+    actions.prepend(btn);
+    state.fitBtn = btn;
+  }
+
   function initCatalogMapUi() {
     const state = ensureCatalogMapState();
     if (!state || state.bound) return;
     state.bound = true;
+    ensureCatalogFitButton(state);
+    bindCatalogFullscreen(state);
     if (window.ResizeObserver) {
       state.resizeObserver = new ResizeObserver(function () { positionDesktopCard(state); });
       state.resizeObserver.observe(state.mapEl);
@@ -1226,6 +1320,7 @@
       event.preventDefault();
       event.stopPropagation();
       if (state.activePlace) closeActiveCard(state, true);
+      else if (state.fullscreen?.open) state.fullscreen.close();
       else {
         setCatalogMapOpen(false);
         state.openBtn.focus();
@@ -1244,7 +1339,7 @@
       document.addEventListener("keydown", function (event) {
         if (event.key !== "Escape") return;
         const currentState = ensureCatalogMapState();
-        if (!currentState) return;
+        if (!currentState || currentState.fullscreen?.open) return;
         if (currentState.activePlace) {
           closeActiveCard(currentState, true);
           return;
@@ -1292,7 +1387,6 @@
     if (state && state.panel === document.querySelector('[data-catalog-map-panel]')) {
       window.kidsMapCancelCatalogMapTransition();
       closeActiveCard(state);
-      state.places = [];
       resetCatalogPaging(state);
       const openBtn = document.querySelector('[data-catalog-map-open]');
       if (openBtn && state.openBtn !== openBtn) {
@@ -1305,21 +1399,17 @@
         listBtn.addEventListener("click", () => setCatalogMapOpen(false));
       }
       syncCatalogViewControls(state);
-      if (!state.panel.hidden) ensureCatalogMapInitialized();
-      if (state.googleMap) {
-        state.syncGooglePlaces();
-        google.maps.event.trigger(state.googleMap, 'resize');
-        revealCatalogResults(state);
-      } else if (state.leafletMap) {
-        state.syncLeafletPlaces();
-      } else if (!state.panel.hidden) {
-        state.initialized = false;
+      if (!state.panel.hidden) {
         ensureCatalogMapInitialized();
+        if (state.googleMap) {
+          google.maps.event.trigger(state.googleMap, 'resize');
+        }
       }
       return;
     }
     catalogMapState?.paging?.destroy();
     clearTimeout(catalogMapState?.sdkWaitTimer);
+    clearTimeout(catalogMapState?.tileWaitTimer);
     catalogMapState?.resizeObserver?.disconnect();
     catalogMapState = null;
     initCatalogMapUi();

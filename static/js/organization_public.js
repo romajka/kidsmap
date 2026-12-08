@@ -93,151 +93,219 @@
   const fallback = doc.querySelector('[data-orgv-map-fallback]');
   const dataEl = doc.getElementById('orgv-map-points');
   if (!wrap || !mapBox || !dataEl) return;
-  let points = [];
-  try { points = JSON.parse(dataEl.textContent) || []; } catch (_) { points = []; }
-  if (!points.length) return;
 
-  doc.querySelectorAll('[data-orgv-view]').forEach(btn => btn.addEventListener('click', () => {
-    doc.querySelectorAll('[data-orgv-view]').forEach(b => { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-selected', String(b === btn)); });
-    wrap.dataset.view = btn.dataset.orgvView;
-    if (map) setTimeout(() => map?.invalidateSize(), 320);
-  }));
-
-  const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-  const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  const load = (tag, attrs) => new Promise((resolve, reject) => {
-    const el = doc.createElement(tag);
-    Object.assign(el, attrs);
-    el.crossOrigin = 'anonymous';
-    const failed = () => {
-      clearTimeout(timeout);
-      el.remove();
-      reject(new Error('Map asset unavailable'));
-    };
-    const timeout = setTimeout(failed, 8000);
-    el.onload = () => { clearTimeout(timeout); resolve(); };
-    el.onerror = failed;
-    doc.head.appendChild(el);
-  });
-  let map = null;
-  let tileTimeout;
+  let points;
+  try { points = JSON.parse(dataEl.textContent); } catch (_) { points = []; }
+  const canvas = mapBox.querySelector('[data-orgv-map-canvas]');
+  const cards = new Map([...wrap.querySelectorAll('[data-branch-id]')].map(card => [card.dataset.branchId, card]));
   const markers = new Map();
+  let map, popup, selectedMarker, tileListener, loadTimeout;
+  let failed = false;
+  let started = false;
 
-  const showListOnError = () => {
-    clearTimeout(tileTimeout);
-    if (map) {
-      map.remove();
-      map = null;
-      markers.clear();
-    }
+  function showListOnError() {
+    if (failed) return;
+    failed = true;
+    const hadFocus = viewSwitch?.contains(doc.activeElement) || mapBox.contains(doc.activeElement);
+    clearTimeout(loadTimeout);
+    tileListener?.remove();
+    popup?.close();
+    markers.forEach(({marker}) => marker.setMap(null));
+    markers.clear();
+    map = null;
+    canvas.replaceChildren();
+    mapBox.hidden = true;
     wrap.dataset.view = 'list';
-    const hadFocus = viewSwitch?.contains(doc.activeElement);
     if (viewSwitch) viewSwitch.hidden = true;
     if (fallback) {
       fallback.hidden = false;
       fallback.textContent = fallback.dataset.message;
       if (hadFocus) fallback.focus({ preventScroll: true });
     }
-  };
+  }
 
-  const start = async () => {
-    if (!window.L) {
-      await Promise.all([
-        load('link', { rel: 'stylesheet', href: LEAFLET_CSS, integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' }),
-        load('script', { src: LEAFLET_JS, integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' }),
-      ]);
+  function highlight(id, active) {
+    cards.get(id)?.classList.toggle('is-hot', active);
+    markers.get(id)?.visual.classList.toggle('is-hot', active);
+  }
+
+  function syncFilter() {
+    if (!map) return;
+    const positions = [];
+    markers.forEach(({marker, position}, id) => {
+      const visible = !cards.get(id)?.hidden;
+      if (visible) positions.push(position);
+      else if (marker === selectedMarker) {
+        popup.close();
+        selectedMarker = null;
+      }
+      const targetMap = visible ? map : null;
+      if (marker.getMap() !== targetMap) marker.setMap(targetMap);
+    });
+    if (wrap.dataset.view !== 'split') return;
+    if (positions.length === 1) {
+      map.setCenter(positions[0]);
+      map.setZoom(15);
+    } else if (positions.length > 1) {
+      const bounds = new google.maps.LatLngBounds();
+      positions.forEach(position => bounds.extend(position));
+      map.fitBounds(bounds, 46);
     }
-    const L = window.L;
-    const canvas = mapBox.querySelector('[data-orgv-map-canvas]');
-    map = L.map(canvas, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
-    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    });
-    let loadedTile = false;
-    tiles.once('tileload', () => {
-      loadedTile = true;
-      clearTimeout(tileTimeout);
-    });
-    tiles.once('load', () => {
-      // Leaflet still uses the map after dispatching this event.
-      if (!loadedTile) queueMicrotask(showListOnError);
-    });
-    tileTimeout = setTimeout(showListOnError, 8000);
-    tiles.addTo(map);
-    const bounds = [];
-    points.forEach((p, index) => {
-      const icon = L.divIcon({
-        className: 'orgv-pin',
-        html: `<span class="orgv-pin__dot" style="--d:${index * 80}ms"><span class="orgv-pin__shape"><b>${index + 1}</b></span></span>`,
-        iconSize: [40, 48], iconAnchor: [20, 46], popupAnchor: [0, -42],
+  }
+
+  function watchTiles() {
+    if (!mapBox.classList.contains('is-ready')) {
+      clearTimeout(loadTimeout);
+      loadTimeout = setTimeout(showListOnError, 8000);
+    }
+  }
+
+  function createPopup(point) {
+    const link = doc.createElement('a');
+    link.className = 'orgv-popup';
+    link.href = point.url;
+    if (point.image) {
+      const photo = doc.createElement('img');
+      photo.src = point.image;
+      photo.alt = '';
+      link.append(photo);
+    }
+    const name = doc.createElement('strong');
+    name.textContent = point.name;
+    const address = doc.createElement('span');
+    address.textContent = point.address;
+    link.append(name, address);
+    return link;
+  }
+
+  function initGoogleMap() {
+    clearTimeout(loadTimeout);
+    if (failed || map || wrap.dataset.view !== 'split') return;
+    try {
+      const mapId = mapBox.dataset.googleMapId;
+      const options = {
+        center: { lat: points[0].lat, lng: points[0].lng },
+        zoom: 15,
+        maxZoom: 18,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false,
+        cameraControl: false,
+        zoomControl: true,
+        clickableIcons: false,
+        gestureHandling: 'cooperative',
+      };
+      if (mapId) options.mapId = mapId;
+      const googleMap = new google.maps.Map(canvas, options);
+      if (failed) return;
+      map = googleMap;
+      popup = new google.maps.InfoWindow({ maxWidth: 250 });
+      tileListener = map.addListener('tilesloaded', () => {
+        clearTimeout(loadTimeout);
+        tileListener.remove();
+        mapBox.classList.add('is-ready');
       });
-      const marker = L.marker([p.lat, p.lng], { icon, title: p.name, riseOnHover: true }).addTo(map);
-      const safe = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      marker.bindPopup(`<a class="orgv-popup" href="${safe(p.url)}">${p.image ? `<img src="${safe(p.image)}" alt="">` : ''}<strong>${safe(p.name)}</strong><span>${safe(p.address)}</span></a>`);
-      marker.on('mouseover', () => highlight(p.id, true));
-      marker.on('mouseout', () => highlight(p.id, false));
-      marker.on('click', () => {
-        const card = doc.querySelector(`.public-branch-item[data-branch-id="${p.id}"]`);
-        if (card && wrap.dataset.view !== 'map') card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      points.forEach((point, index) => {
+        const id = String(point.id);
+        const visual = doc.createElement('span');
+        visual.className = 'orgv-pin';
+        visual.innerHTML = `<span class="orgv-pin__dot"><span class="orgv-pin__shape"><b>${index + 1}</b></span></span>`;
+        const position = { lat: point.lat, lng: point.lng };
+        const marker = window.kidsMapCreateGoogleMarker({
+          position, mapId, ownerMap: map, title: point.name,
+          publicVisual: true, visual, skipEntrance: true,
+          icon: { scaledSize: new google.maps.Size(44, 44), anchor: new google.maps.Point(22, 44) },
+        });
+        visual.addEventListener('mouseenter', () => highlight(id, true));
+        visual.addEventListener('mouseleave', () => highlight(id, false));
+        marker.addListener('click', event => {
+          selectedMarker = marker;
+          cards.get(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+          popup.setContent(createPopup(point));
+          popup.open({ map, anchor: marker, shouldFocus: event?.domEvent?.detail === 0 });
+        });
+        markers.set(id, { marker, position, visual });
       });
-      markers.set(String(p.id), marker);
-      bounds.push([p.lat, p.lng]);
-    });
-    const fit = () => {
-      if (!map) return;
-      if (bounds.length === 1) map.setView(bounds[0], 15);
-      else map.fitBounds(bounds, { padding: [90, 90], maxZoom: 15 });
+      syncFilter();
+      watchTiles();
+    } catch (_) {
+      showListOnError();
+    }
+  }
+
+  function startGoogle() {
+    if (failed || started || wrap.dataset.view !== 'split') return;
+    started = true;
+    const previousAuthFailure = window.gm_authFailure;
+    window.gm_authFailure = function () {
+      showListOnError();
+      previousAuthFailure?.();
     };
-    fit();
-    // The container may still be settling (sticky layout, fonts); refit once it has its final size.
-    setTimeout(() => { map?.invalidateSize(); fit(); }, 250);
-    if ('ResizeObserver' in window) new ResizeObserver(() => map?.invalidateSize()).observe(mapBox);
-    mapBox.classList.add('is-ready');
-    syncFilter();
-  };
+    if (window.google?.maps?.Map) {
+      initGoogleMap();
+      return;
+    }
+    window.kidsMapInitOrganizationMap = initGoogleMap;
+    const script = doc.createElement('script');
+    script.src = mapBox.dataset.googleSrc;
+    script.async = true;
+    script.referrerPolicy = 'strict-origin';
+    script.onerror = showListOnError;
+    loadTimeout = setTimeout(showListOnError, 8000);
+    doc.head.appendChild(script);
+  }
 
-  const startOrShowList = () => start().catch(showListOnError);
+  if (!points?.length || !mapBox.dataset.googleSrc) {
+    showListOnError();
+    return;
+  }
 
-  const highlight = (id, on) => {
-    const card = doc.querySelector(`.public-branch-item[data-branch-id="${id}"]`);
-    if (card) card.classList.toggle('is-hot', on);
-    const marker = markers.get(String(id));
-    const el = marker && marker.getElement();
-    if (el) el.classList.toggle('is-hot', on);
-  };
-  doc.querySelectorAll('.public-branch-item[data-branch-id]').forEach(card => {
-    card.addEventListener('mouseenter', () => highlight(card.dataset.branchId, true));
-    card.addEventListener('mouseleave', () => highlight(card.dataset.branchId, false));
-    card.addEventListener('focusin', () => highlight(card.dataset.branchId, true));
-    card.addEventListener('focusout', () => highlight(card.dataset.branchId, false));
+  const viewButtons = [...doc.querySelectorAll('[data-orgv-view]')];
+  viewButtons.forEach(btn => btn.addEventListener('click', () => {
+    viewButtons.forEach(b => {
+      b.classList.toggle('is-active', b === btn);
+      b.setAttribute('aria-selected', String(b === btn));
+    });
+    wrap.dataset.view = btn.dataset.orgvView;
+    if (wrap.dataset.view === 'list') {
+      if (map) clearTimeout(loadTimeout);
+      popup?.close();
+      selectedMarker = null;
+    } else if (map) {
+      requestAnimationFrame(syncFilter);
+      watchTiles();
+    } else if (started && window.google?.maps?.Map) {
+      initGoogleMap();
+    } else {
+      startGoogle();
+    }
+  }));
+
+  cards.forEach((card, id) => {
+    card.addEventListener('mouseenter', () => highlight(id, true));
+    card.addEventListener('mouseleave', () => highlight(id, false));
+    card.addEventListener('focusin', () => highlight(id, true));
+    card.addEventListener('focusout', () => highlight(id, false));
   });
 
-  // Filtered-out branches disappear from the map as well.
-  const syncFilter = () => {
-    if (!map) return;
-    const shown = [];
-    doc.querySelectorAll('.public-branch-item[data-branch-id]').forEach(card => {
-      const marker = markers.get(card.dataset.branchId);
-      if (!marker) return;
-      if (card.hidden) { if (map.hasLayer(marker)) map.removeLayer(marker); }
-      else { if (!map.hasLayer(marker)) marker.addTo(map); shown.push(marker.getLatLng()); }
-    });
-    if (shown.length > 1) map.flyToBounds(shown, { padding: [90, 90], maxZoom: 15, duration: reduce ? 0 : 0.6 });
-    else if (shown.length === 1) map.flyTo(shown[0], 15, { duration: reduce ? 0 : 0.6 });
-  };
   const list = doc.getElementById('public-branches-list');
   if (list && 'MutationObserver' in window) {
     let pending = 0;
-    new MutationObserver(() => { cancelAnimationFrame(pending); pending = requestAnimationFrame(syncFilter); })
-      .observe(list, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
+    new MutationObserver(() => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(syncFilter);
+    }).observe(list, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
   }
 
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) { io.disconnect(); startOrShowList(); }
+      if (entries.some(e => e.isIntersecting)) {
+        io.disconnect();
+        startGoogle();
+      }
     }, { rootMargin: '300px' });
     io.observe(mapBox);
   } else {
-    startOrShowList();
+    startGoogle();
   }
 })();

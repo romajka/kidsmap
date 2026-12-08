@@ -17,6 +17,7 @@ from catalog.repositories.django_repositories import (
 )
 from catalog.services.options import find_localized_label
 from catalog.services.public_filter_options import build_public_place_filter_options
+from catalog.services.public_urls import HOME_CAMPAIGN_QUERY_PARAMS
 from catalog.services.reactions import liked_place_ids, mark_liked_flags
 from catalog.services.seo import build_home_seo_payload
 from catalog.services.features import is_events_section_enabled
@@ -83,7 +84,11 @@ class HomeController:
         def build_map():
             # Only share a complete membership snapshot when the map has no filters.
             from catalog.services.catalog_aggregate_scope import can_share_home_rows, remember_public_rows
-            if request.GET or type(self.place_repository) is not DjangoPlaceRepository or not can_share_home_rows():
+            if (
+                request.GET.keys() - HOME_CAMPAIGN_QUERY_PARAMS
+                or type(self.place_repository) is not DjangoPlaceRepository
+                or not can_share_home_rows()
+            ):
                 return build_map_page(map_queryset, language_code, filters, newest_first=True)
             from django.db.models.functions import Coalesce
             from catalog.services.map_payload import prepared_map_points
@@ -142,6 +147,14 @@ class HomeController:
         home_districts = public_filter_options.districts
 
         selected_filters = filters.selected()
+        default_search_action = _("Начать поиск")
+        search_action = site_settings.home_cta_text_i18n(language_code) or default_search_action
+        if map_places and search_action == default_search_action:
+            search_action = {
+                "az": "Xəritədə göstər",
+                "en": "Show on map",
+                "ru": "Показать на карте",
+            }.get(language_code, default_search_action)
         home_specialists = self._specialists_block(language_code)
         return {
             "home_age_from": selected_filters["age_from"],
@@ -176,7 +189,7 @@ class HomeController:
             "hero_search_placeholder": self._hero_search_placeholder(
                 site_settings.home_search_placeholder_i18n(language_code)
             ),
-            "hero_cta_text": site_settings.home_cta_text_i18n(language_code) or _("Начать поиск"),
+            "hero_cta_text": search_action,
             "hero_show_decor": bool(site_settings.home_hero_show_decor),
             "hero_gallery_slides": hero_gallery_slides,
             "hero_gallery_photos": self._flatten_hero_photos(hero_gallery_slides),
