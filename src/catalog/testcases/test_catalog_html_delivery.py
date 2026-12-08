@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase
 
@@ -34,3 +37,25 @@ class CategoryVisualIconDeliveryTests(SimpleTestCase):
         self.assertEqual(html.count(url), 1)
         self.assertIn('class="category-visual-icon category-visual-icon--mask"', html)
         self.assertNotIn("<img", html)
+
+
+class ReviewNoticeStylesTests(SimpleTestCase):
+    def test_review_only_rules_are_scoped_to_bundles_for_review_pages(self):
+        notice_selectors = (
+            ".flash-message [data-review-title]:not([hidden])",
+            ".flash-message [data-review-message]",
+        )
+        shared = Path(finders.find("css/components/flash_messages.css")).read_text()
+        for selector in notice_selectors:
+            self.assertNotIn(selector, shared)
+
+        for asset in (
+            "css/pages/detail.css",
+            "css/pages/site_reviews.css",
+            "css/pages/specialist_profile_visuals.css",
+            "css/pages/specialist_profile_visuals_map.css",
+        ):
+            with self.subTest(asset=asset):
+                styles = Path(finders.find(asset)).read_text()
+                for selector in notice_selectors:
+                    self.assertEqual(styles.count(selector), 1)

@@ -1,11 +1,15 @@
 """/parents/ hub, guide-to-guide links and unique guide metadata (2026-11)."""
 import json
 import re
+from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
+from django.contrib.staticfiles import finders
 from django.test import TestCase
-from django.utils.translation import override
+from django.utils.translation import override, trans_real
+from PIL import Image
 
 from catalog import parent_guide_hub as hub
 from catalog.models import SiteSettings
@@ -18,12 +22,34 @@ def schemas(response):
 
 
 class ParentGuideHubTests(TestCase):
+    def test_hub_renders_the_heading_from_gettext(self):
+        catalog = trans_real.translation('en')
+        lookup = catalog.gettext
+
+        def translated(message):
+            if message == 'Parent guide hub\x04Гиды для родителей в Баку':
+                self.assertEqual(trans_real.get_language(), 'en')
+                return 'Test translated heading'
+            return lookup(message)
+
+        with patch.object(catalog, 'gettext', side_effect=translated):
+            response = self.client.get('/en/parents/')
+
+        self.assertContains(response, '<h1 id="hub-title">Test translated heading</h1>')
+        collection = next(item for item in schemas(response) if item['@type'] == 'CollectionPage')
+        self.assertEqual(collection['name'], 'Test translated heading')
+
     def test_hub_lists_every_guide_by_rubric_in_three_languages(self):
-        for prefix, language in (('', 'az'), ('/ru', 'ru'), ('/en', 'en')):
+        cases = (
+            ('', 'az', 'Bakıda valideynlər üçün bələdçilər'),
+            ('/ru', 'ru', 'Гиды для родителей в Баку'),
+            ('/en', 'en', 'Guides for parents in Baku'),
+        )
+        for prefix, language, title in cases:
             with self.subTest(language=language):
                 response = self.client.get(prefix + '/parents/')
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(response, f'<h1 id="hub-title">{hub.HUB_COPY[language]["title"]}</h1>', html=False)
+                self.assertContains(response, f'<h1 id="hub-title">{title}</h1>', html=False)
                 for slug in GUIDE_PAGES:
                     self.assertContains(response, f'href="{prefix}/parents/{slug}/"')
                 shown = [rubric['key'] for rubric in response.context['hub_rubrics']]
@@ -75,6 +101,23 @@ class ParentGuideHubTests(TestCase):
         self.assertEqual(afisha['url'], '/ru/afisha/vyhodnye/')
         self.assertContains(self.client.get('/ru/parents/'), 'href="/ru/afisha/vyhodnye/"')
 
+    def test_footer_guide_images_have_thumbnail_dimensions_and_payload(self):
+        page = self.client.get('/ru/parents/')
+        self.assertEqual(page.status_code, 200)
+        sources = re.findall(r'<img src="/static/([^"]+)"[^>]*class="footer-guide-img"', page.content.decode())
+        self.assertEqual(len(set(sources)), 5)
+        thumbnails = []
+        for source in sources:
+            path = finders.find(source)
+            self.assertIsNotNone(path, source)
+            thumbnails.append(Path(path))
+        self.assertLessEqual(sum(path.stat().st_size for path in thumbnails), 45_000)
+        for thumbnail in thumbnails:
+            with Image.open(thumbnail) as image:
+                self.assertEqual(image.format, 'WEBP')
+                self.assertGreaterEqual(min(image.size), 144)
+                self.assertLessEqual(max(image.size), 192)
+
     def test_footer_marks_the_open_guide(self):
         for language, prefix in (('az', ''), ('ru', '/ru'), ('en', '/en')):
             with self.subTest(language=language):
@@ -92,7 +135,8 @@ class ParentGuideHubTests(TestCase):
 
     def test_guide_titles_and_descriptions_are_unique_per_language(self):
         # Two guides competing for one query split their ranking: keep metadata distinct.
-        pages = [('__hub__', hub.HUB_COPY)] + [(slug, guide['translations']) for slug, guide in GUIDE_PAGES.items()]
+        pages = [('__hub__', {lang: hub.hub_copy(lang) for lang in ('az', 'ru', 'en')})]
+        pages.extend((slug, guide['translations']) for slug, guide in GUIDE_PAGES.items())
         for language in ('az', 'ru', 'en'):
             titles, descriptions = {}, {}
             for slug, translations in pages:

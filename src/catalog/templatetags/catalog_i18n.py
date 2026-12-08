@@ -1,6 +1,8 @@
+import json
+
 from django import template
 from django.utils.html import json_script
-from django.utils.translation import get_language, override, pgettext
+from django.utils.translation import get_language, npgettext, override, pgettext
 
 from catalog.services.place_editorial import photo_credit_lines, split_public_text
 
@@ -10,6 +12,26 @@ register = template.Library()
 @register.filter
 def supported_language(value, fallback="ru"):
     return value if value in ("az", "ru", "en") else fallback
+
+
+@register.simple_tag
+def mappy_dialogue():
+    language = (get_language() or "az").split("-", 1)[0]
+    with override(supported_language(language, "az")):
+        return json.dumps({
+            "hello": pgettext("Mappy dialogue", "Привет! Я Маппи!"),
+            "hooray": pgettext("Mappy dialogue", "Ура!"),
+            "hop": pgettext("Mappy dialogue", "Опа!"),
+            "play": pgettext("Mappy dialogue", "Давай поиграем!"),
+            "oops": pgettext("Mappy dialogue", "Ой!"),
+            "hug": pgettext("Mappy dialogue", "Обнимашки!"),
+            "map": pgettext("Mappy dialogue", "Загляни на карту!"),
+            "tickle": pgettext("Mappy dialogue", "Щекотно!"),
+            "zzz": "Zzz…",
+            "like": pgettext("Mappy dialogue", "Мне нравится!"),
+            "nose": pgettext("Mappy dialogue", "Мой нос!"),
+            "five": pgettext("Mappy dialogue", "Дай пять!"),
+        }, ensure_ascii=False, separators=(",", ":"))
 
 
 @register.simple_tag
@@ -79,6 +101,47 @@ def place_photo_editor_copy_config():
     from catalog.services.place_photo_editor_copy import photo_editor_copy
 
     return json_script(photo_editor_copy(), "pw-photo-copy")
+
+
+@register.simple_tag
+def phone_reveal_copy_config():
+    return json_script(
+        {
+            "show": pgettext("Public phone reveal", "Показать номер"),
+            "loading": pgettext("Public phone reveal", "Загрузка…"),
+            "error": pgettext("Public phone reveal", "Не удалось показать номер. Нажмите, чтобы повторить."),
+            "limit": pgettext("Public phone reveal", "Слишком много запросов. Попробуйте через минуту."),
+            "call": pgettext("Public phone reveal", "Позвонить"),
+            "copy": pgettext("Public phone reveal", "Скопировать"),
+            "copied": pgettext("Public phone reveal", "Скопировано!"),
+        },
+        "km-phone-reveal-copy",
+    )
+
+
+@register.simple_tag
+def catalog_search_copy_config():
+    return json_script(
+        {
+            "all": pgettext("Catalog search interface", "Все результаты"),
+            "empty": pgettext("Catalog search interface", "Ничего не нашли"),
+            "emptyHint": pgettext("Catalog search interface", "Попробуйте другое слово или сбросьте фильтры"),
+            "error": pgettext("Catalog search interface", "Не удалось загрузить. Попробуйте ещё раз."),
+            "retry": pgettext("Catalog search interface", "Повторить"),
+            "label": pgettext("Catalog search interface", "Результаты поиска"),
+            "loading": pgettext("Catalog search interface", "Загружаем результаты…"),
+        },
+        "km-catalog-search-copy",
+    )
+
+
+@register.simple_tag
+def catalog_age_slider_labels(maximum):
+    labels = [
+        npgettext("Catalog age slider", "{age} год", "{age} лет", age).format(age=age)
+        for age in range(maximum + 1)
+    ]
+    return json.dumps(labels, ensure_ascii=False, separators=(",", ":"))
 
 
 @register.simple_tag

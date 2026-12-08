@@ -13,7 +13,7 @@
     });
     return [...points.values()];
   }
-  function create({control, initial, getParams, onChange, autoLoad = false}) {
+  function create({control, initial, getParams, onChange, getPoints = payload => payload.points, autoLoad = false}) {
     const status = control.querySelector('[data-map-status]'), button = control.querySelector('[data-map-more]');
     const showCount = control.dataset.mapPagination !== 'home';
     let points = merge([], initial.points || []), count = initial.count || 0;
@@ -60,7 +60,7 @@
         if (!Array.isArray(payload.points) || !Number.isFinite(payload.count)) throw new Error('Invalid map response');
         if (payload.has_more && (payload.next_cursor == null || (append && String(payload.next_cursor) === String(cursor)))) throw new Error('Invalid map cursor');
         if (current !== generation || destroyed) return;
-        points = merge(append ? points : [], payload.points); count = payload.count;
+        points = merge(append ? points : [], getPoints(payload)); count = payload.count;
         cursor = payload.next_cursor; more = !!payload.has_more; bounds = windowBounds;
         onChange(points, {count, append, bounds, hasMore: more, pointsLabel: payload.points_label});
       } catch (error) {

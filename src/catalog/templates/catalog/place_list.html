@@ -22,6 +22,10 @@
   {% else %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal_compact.css' %}">{% endif %}
 {% endblock %}
 {% block state_styles %}{% endblock %}
+{% block navigation_button_styles %}{% if not is_new_page %}
+  <template data-catalog-strip-nav-styles><link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}"></template>
+  <noscript><link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}"></noscript>
+{% endif %}{% endblock %}
 {% block filter_control_styles %}
   {% if is_new_page %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% else %}
     <template data-catalog-filter-menu-styles><link rel="stylesheet" href="{% static 'css/components/km_filter_menus.css' %}"></template>
@@ -40,7 +44,6 @@
 {% endblock %}
 
 {% block site_styles %}
-  <link rel="stylesheet" href="{% static 'css/site.css' %}" />
   {% if is_new_page %}<link rel="stylesheet" href="{% static 'css/components/review_stars.css' %}" /><link rel="stylesheet" href="{% static 'css/pages/catalog_newest_site.css' %}" />{% else %}{% include "includes/location_tree_options_styles.html" %}{% endif %}
   {% if is_new_page and timeline_places %}
     <link rel="stylesheet" href="{% static 'css/components/temporary_event_badge.css' %}">
@@ -52,7 +55,7 @@
 {% endblock %}
 
 {% block extra_head %}
-  {% if messages or not places and not events and not site_settings.empty_results_image %}
+  {% if not places and not events and not site_settings.empty_results_image %}
     <link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" />
   {% elif not is_new_page %}
     <template data-catalog-empty-styles><link rel="stylesheet" href="{% static 'css/components/mappy.css' %}" /></template>
@@ -678,9 +681,11 @@
       {% endfor %}
     </section>
   {% elif places %}
-    <section class="grid">
+    <section class="grid"{% if not request.user.is_authenticated %}
+      data-auth-required-message="{% trans 'Чтобы ставить лайки и оставлять отзывы, войдите или зарегистрируйтесь.' %}"
+      data-auth-required-url="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}"{% endif %}>
       {% for place in places %}
-      {% if forloop.counter <= 3 %}{% include "catalog/includes/place_card.html" with place=place card_priority=True %}{% else %}{% include "catalog/includes/place_card.html" with place=place %}{% endif %}
+      {% if forloop.counter <= 3 %}{% include "catalog/includes/place_card.html" with place=place card_priority=True shared_favorite_notice=True %}{% else %}{% include "catalog/includes/place_card.html" with place=place shared_favorite_notice=True %}{% endif %}
       {% endfor %}
       {% for _ in ""|ljust:catalog_grid_placeholders %}
         <article class="card card-placeholder" aria-hidden="true"></article>
@@ -713,7 +718,7 @@
     <template id="catalog-event-timer"><script src="{% static 'js/temporary_event_timer.js' %}"></script></template>
     <template data-scripts-near="[data-temporary-event-timer]" data-section-script="#catalog-event-timer"></template>
   {% endif %}
-  <script defer src="{% static 'js/catalog_search.js' %}"></script>
+  {% catalog_search_copy_config %}<script defer src="{% static 'js/catalog_search.js' %}"></script>
   {% if not is_new_page %}
     <script async src="{% static 'js/catalog_category_strip.js' %}"></script>
   {% endif %}

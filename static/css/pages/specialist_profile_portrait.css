@@ -80,19 +80,19 @@ html body .sp-detail .sp-identity-text h1:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
 }
 .sp-photo-dialog__close {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: var(--km-space-3);
+  right: var(--km-space-3);
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--km-touch-size);
+  height: var(--km-touch-size);
   border: 0;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.92);
   color: var(--ksp-ink);
   cursor: pointer;
 }
-.sp-photo-dialog__close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.sp-photo-dialog__close:hover { background: var(--km-color-surface); }
 .sp-photo-dialog[open] { animation: ksp-photo-in 0.35s var(--ksp-out) both; }
 /* Scale only: the photo stays visible even if the animation never runs. */
 @keyframes ksp-photo-in { from { transform: scale(0.96); } }

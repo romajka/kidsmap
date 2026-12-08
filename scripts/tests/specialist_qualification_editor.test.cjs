@@ -63,6 +63,9 @@ test('document type uses the same keyboard picker on initial and appended rows',
   try {
     const form = w.document.querySelector('form');
     form.className = 'km-specialist-owner-form';
+    form.insertAdjacentHTML('beforebegin', `<template data-specialist-editor-copy
+      data-select="Select an option" data-search="Search…" data-none="Nothing found"
+      data-close="Close"></template>`);
     w.matchMedia = () => ({matches: false});
     w.eval(fs.readFileSync('static/js/specialist_form_fx.js', 'utf8'));
     select(file('first.pdf'), file('next.pdf'));
@@ -71,6 +74,7 @@ test('document type uses the same keyboard picker on initial and appended rows',
       const native = field('qual-' + index + '-type');
       const picker = native.closest('.kmfx-select');
       const trigger = picker.querySelector('[aria-haspopup=listbox]');
+      assert.equal(picker.querySelector('.kmfx-select__close').getAttribute('aria-label'), 'Close');
       trigger.click();
       const list = picker.querySelector('[role=listbox]');
       assert.equal(w.document.activeElement, list);

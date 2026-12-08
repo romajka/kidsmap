@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.utils import timezone
+from django.utils.translation import npgettext, override
 
 from catalog.services.locations import localize_address_text, normalize_to_key
 from catalog.services.phone_numbers import normalize_phone, normalize_whatsapp
@@ -116,18 +117,23 @@ def localize_event_address(value, language):
 
 
 def russian_event_age_label(low, high):
-    from catalog.services.event_afisha import ru_plural
-
-    if low is not None and high is not None:
-        bounds = str(low) if low == high else f'{low}–{high}'
-        return f"{bounds} {ru_plural(high, 'год', 'года', 'лет')}"
-    if low == 0:
-        return 'С рождения'
-    if low is not None:
-        return f"От {low} {ru_plural(low, 'года', 'лет', 'лет')}"
-    if high is not None:
-        return f"До {high} {ru_plural(high, 'года', 'лет', 'лет')}"
-    return ''
+    if low is None and high is None:
+        return ""
+    with override("ru"):
+        if low is not None and high is not None:
+            bounds = str(low) if low == high else f"{low}–{high}"
+            return npgettext(
+                "Event age interval", "%(age)s год", "%(age)s лет", abs(int(high)),
+            ) % {"age": bounds}
+        if low == 0:
+            return pgettext("Event age", "С рождения")
+        if low is not None:
+            return npgettext(
+                "Event minimum age", "От %(age)s года", "От %(age)s лет", abs(int(low)),
+            ) % {"age": low}
+        return npgettext(
+            "Event maximum age", "До %(age)s года", "До %(age)s лет", abs(int(high)),
+        ) % {"age": high}
 
 
 def public_detail_venue(event, language):

@@ -1,5 +1,5 @@
 import re
-from gzip import decompress
+from gzip import compress, decompress
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -22,6 +22,16 @@ class PublicStaticStylesTests(SimpleTestCase):
         ]
         self.assertEqual(offenders, [])
 
+    def test_review_feedback_reuses_the_stylesheet_already_loaded_on_each_page(self):
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".flash-message {", shared)
+        fragment = Path(finders.find("css/components/flash_messages.css")).read_bytes()
+        for asset in ("detail.css", "site_reviews.css", "specialist_profile_visuals.css",
+                      "specialist_profile_visuals_map.css"):
+            with self.subTest(asset=asset):
+                bundle = Path(finders.find(f"css/pages/{asset}")).read_bytes()
+                self.assertTrue(bundle.startswith(fragment))
+
     def test_admin_css_imports_rely_on_manifest_versioning(self):
         source = settings.BASE_DIR / "static/admin/css/kidsmap_admin.css"
         self.assertNotIn("?v=", source.read_text(encoding="utf-8"))
@@ -40,7 +50,14 @@ class PublicStaticStylesTests(SimpleTestCase):
                 "css/public_theme_subset.css",
                 ("css/tokens.css", "css/components/icons.css", "css/icon_font_subset.css"),
             ),
-            ("css/public_motion.css", ("css/motion.css", "css/components/motion_budget.css")),
+            ("css/public_base.css", ("css/core.css", "css/site.css")),
+            (
+                "css/public_shell.css",
+                (
+                    "css/pages/doodle_background.css", "css/motion.css", "css/components/motion_budget.css",
+                    "css/components/header.css",
+                ),
+            ),
             (
                 "css/pages/home_layout_bundle.css",
                 ("css/pages/home_redesign.css", "css/pages/home_search.css", "css/pages/home_layout.css"),
@@ -48,12 +65,26 @@ class PublicStaticStylesTests(SimpleTestCase):
             (
                 "css/pages/home_layout_map_bundle.css",
                 ("css/pages/home_redesign.css", "css/pages/home_search.css", "css/pages/home_layout.css",
-                 "css/pages/home_map_explorer.css"),
+                 "css/pages/home_map_explorer.css", "css/pages/home_map_fx.css"),
             ),
             ("css/pages/home_presentation.css", ("css/components/mappy_home.css", "css/pages/home_refresh.css")),
             (
                 "css/pages/home_hero.css",
                 ("css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css"),
+            ),
+            (
+                "css/pages/home_hero_gallery.css",
+                (
+                    "css/components/photo_stack.css", "css/components/photo_viewer_controls.css",
+                    "css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css",
+                ),
+            ),
+            (
+                "css/pages/place_poster.css",
+                (
+                    "css/components/photo_stack.css", "css/components/photo_viewer_controls.css",
+                    "css/pages/place_poster_content.css",
+                ),
             ),
             (
                 "css/pages/catalog_filled.css",
@@ -105,7 +136,9 @@ class PublicStaticStylesTests(SimpleTestCase):
         ):
             with self.subTest(bundle=bundle):
                 expected = b"".join(Path(finders.find(name)).read_bytes() + b"\n" for name in styles)
-                self.assertEqual(Path(finders.find(bundle)).read_bytes(), expected)
+                path = finders.find(bundle)
+                self.assertIsNotNone(path)
+                self.assertEqual(Path(path).read_bytes(), expected)
 
     def test_icon_font_bundles_use_their_own_font_and_suppress_fallback_text(self):
         for bundle, font in (
@@ -134,6 +167,8 @@ class PublicStaticStylesTests(SimpleTestCase):
         self.assertNotIn(".catalog-map-card-shell {", catalog)
         self.assertNotIn(".km-phone-group {", catalog)
         self.assertIn(".catalog-map-card-shell {", cards)
+        for removed in (".catalog-map-card-handle", ".catalog-map-card-action.is-icon"):
+            self.assertNotIn(removed, cards)
         self.assertIn(".km-phone-group {", phone)
 
     def test_hidden_mobile_filter_details_are_in_the_filter_sheet(self):
@@ -166,7 +201,8 @@ class PublicStaticStylesTests(SimpleTestCase):
     def test_legacy_card_and_countdown_styles_are_scoped_to_their_views(self):
         shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
         for asset, selectors in (
-            ("pages/catalog_newest_site.css", (".card-trust-badges", ".rating-row", ".card-cta-row")),
+            ("pages/catalog_newest_site.css", (".card-trust-badges", ".rating-row", ".card-cta-row", ".cta-btn")),
+            ("pages/detail.css", (".detail-like-form",)),
             ("components/temporary_event_badge.css", (".temporary-event-badge", ".temporary-event-badge__icon")),
             ("components/review_stars.css", (".rating-stars",)),
             ("pages/event_public.css", (".event-detail-gallery",)),
@@ -212,6 +248,33 @@ class PublicStaticStylesTests(SimpleTestCase):
                 for selector in catalog_selectors:
                     self.assertNotIn(selector, source)
 
+    def test_catalog_range_inputs_use_the_shared_slider_layout(self):
+        catalog = Path(finders.find("css/pages/catalog_filled.css")).read_text(encoding="utf-8")
+        controls = Path(finders.find("css/components/km_controls_catalog_bundle.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".page-place_list .range-filter-track {", catalog)
+        self.assertNotIn(".page-place_list .range-slider:focus {", catalog)
+        self.assertNotIn(".page-place_list .range-slider:active {", catalog)
+        self.assertIn(".kmr-host:not(#kmc-a):not(#kmc-b) > input", controls)
+        self.assertIn(".kmr__thumb.is-focus {", controls)
+
+    def test_catalog_map_button_uses_the_shared_view_switcher(self):
+        for asset in ("catalog_filled.css", "catalog_places.css", "catalog_places_base.css", "catalog_newest.css"):
+            with self.subTest(asset=asset):
+                path = finders.find(f"css/pages/{asset}")
+                self.assertNotIn(".results-map-toggle", Path(path).read_text(encoding="utf-8"))
+        controls = Path(finders.find("css/components/km_controls_catalog_bundle.css")).read_text(encoding="utf-8")
+        self.assertIn(".results-view-btn", controls)
+        self.assertIn(".results-map-count", controls)
+
+    def test_catalog_sort_select_only_has_hidden_field_layout(self):
+        shared = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".results-toolbar-sort-select", shared)
+        for asset in ("catalog_filled.css", "catalog_places.css", "catalog_places_base.css"):
+            with self.subTest(asset=asset):
+                styles = Path(finders.find(f"css/pages/{asset}")).read_text(encoding="utf-8")
+                self.assertNotIn(".results-toolbar-sort-select {", styles)
+                self.assertIn(".results-toolbar-sort-select.visually-hidden", styles)
+
     def test_registration_fields_are_in_the_auth_form_bundle(self):
         selector = ".register-field-input::placeholder"
         site = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
@@ -241,6 +304,11 @@ class PublicStaticStylesTests(SimpleTestCase):
                     f'.demo-{index} {{\n    width: calc(100% - 2px);\n    background: url("../illustration.svg");\n}}\n'
                     for index in range(24)
                 )
+                + "".join(
+                    f"#results .place-card:nth-child({index}) .schedule {{ "
+                    f"margin: 0 {2 + index % 7}px; display: grid; grid-template-columns: 1em auto; gap: 4px; }}\n"
+                    for index in range(90)
+                )
             )
             public.write_bytes(styles.encode())
             admin_tokens.write_bytes(b':root { --accent: green; }\n')
@@ -269,7 +337,9 @@ class PublicStaticStylesTests(SimpleTestCase):
                 self.assertIn(b"calc(100% - 2px)", collected)
                 self.assertIn(selector.replace(", ", ",").encode(), collected)
                 self.assertIn(f'url("../{svg_path}")'.encode(), collected)
-                self.assertEqual(decompress(style_path.with_suffix(".css.gz").read_bytes()), collected)
+                gzip_bytes = style_path.with_suffix(".css.gz").read_bytes()
+                self.assertEqual(decompress(gzip_bytes), collected)
+                self.assertLess(len(gzip_bytes), len(compress(collected, compresslevel=9, mtime=0)))
                 self.assertEqual(public.read_bytes(), styles.encode())
                 self.assertNotEqual(token_url, "tokens.css")
                 self.assertEqual(

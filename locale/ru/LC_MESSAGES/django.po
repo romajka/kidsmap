@@ -5486,6 +5486,15 @@ msgstr[0] "%(total)s точка на карте"
 msgstr[1] "%(total)s точки на карте"
 msgstr[2] "%(total)s точек на карте"
 
+#: src/catalog/controllers/public_map_api.py:39
+#, python-format
+msgctxt "catalog map response"
+msgid "%(total)s точка на карте"
+msgid_plural "%(total)s точки на карте"
+msgstr[0] "%(total)s точка на карте"
+msgstr[1] "%(total)s точки на карте"
+msgstr[2] "%(total)s точек на карте"
+
 #: src/catalog/templates/catalog/place_list.html:457
 #, python-format
 msgid "Еще %(total)s карточка не показана: нет координат."
@@ -26188,6 +26197,44 @@ msgctxt "Event listing card"
 msgid "лет"
 msgstr "лет"
 
+#: src/catalog/templatetags/event_editorial.py
+#, python-brace-format
+msgctxt "Event listing age format"
+msgid "{age}"
+msgstr "{age}"
+
+#: src/catalog/services/event_presentation.py
+msgctxt "Event age"
+msgid "С рождения"
+msgstr "С рождения"
+
+#: src/catalog/services/event_presentation.py
+#, python-format
+msgctxt "Event age interval"
+msgid "%(age)s год"
+msgid_plural "%(age)s лет"
+msgstr[0] "%(age)s год"
+msgstr[1] "%(age)s года"
+msgstr[2] "%(age)s лет"
+
+#: src/catalog/services/event_presentation.py
+#, python-format
+msgctxt "Event minimum age"
+msgid "От %(age)s года"
+msgid_plural "От %(age)s лет"
+msgstr[0] "От %(age)s года"
+msgstr[1] "От %(age)s лет"
+msgstr[2] "От %(age)s лет"
+
+#: src/catalog/services/event_presentation.py
+#, python-format
+msgctxt "Event maximum age"
+msgid "До %(age)s года"
+msgid_plural "До %(age)s лет"
+msgstr[0] "До %(age)s года"
+msgstr[1] "До %(age)s лет"
+msgstr[2] "До %(age)s лет"
+
 msgctxt "Event listing card"
 msgid "Онлайн"
 msgstr "Онлайн"
@@ -36022,6 +36069,15 @@ msgctxt "Catalog age range value"
 msgid "%(value)s лет"
 msgstr "%(value)s лет"
 
+#, python-brace-format
+#: src/catalog/templatetags/catalog_i18n.py
+msgctxt "Catalog age slider"
+msgid "{age} год"
+msgid_plural "{age} лет"
+msgstr[0] "{age} год"
+msgstr[1] "{age} года"
+msgstr[2] "{age} лет"
+
 #: src/catalog/templates/pages/includes/owner_place_readiness_progress.html
 msgctxt "Owner place progress summary"
 msgid "Все 4 обязательных шага выполнены"
@@ -41911,3 +41967,1469 @@ msgstr "Черновик изменился. Обновите страницу �
 msgctxt "Saved place draft"
 msgid "Не удалось удалить черновик. Он сохранён — попробуйте ещё раз."
 msgstr "Не удалось удалить черновик. Он сохранён — попробуйте ещё раз."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:3
+msgctxt "organization workspace interaction"
+msgid "Черновик сохранён в этом браузере"
+msgstr "Черновик сохранён в этом браузере"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:4
+msgctxt "organization workspace interaction"
+msgid "Сохраняем…"
+msgstr "Сохраняем…"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:5
+msgctxt "organization workspace interaction"
+msgid "Сохранено на сервере"
+msgstr "Сохранено на сервере"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:6
+msgctxt "organization workspace interaction"
+msgid "Конфликт: ваш ввод сохранён. Обновите страницу и сравните версии."
+msgstr "Конфликт: ваш ввод сохранён. Обновите страницу и сравните версии."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:7
+msgctxt "organization workspace interaction"
+msgid "Серверное сохранение не удалось; ваш ввод сохранён."
+msgstr "Серверное сохранение не удалось; ваш ввод сохранён."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:8
+msgctxt "organization workspace interaction"
+msgid "Приглашение отправлено"
+msgstr "Приглашение отправлено"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:9
+msgctxt "organization workspace interaction"
+msgid "Приглашение не отправлено; проверьте права и поля."
+msgstr "Приглашение не отправлено; проверьте права и поля."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:10
+msgctxt "organization workspace interaction"
+msgid "Приглашаем…"
+msgstr "Приглашаем…"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:11
+msgctxt "organization workspace interaction"
+msgid "Приглашение отправлено. Не удалось обновить список; обновите его перед повторной отправкой."
+msgstr "Приглашение отправлено. Не удалось обновить список; обновите его перед повторной отправкой."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:12
+msgctxt "organization workspace interaction"
+msgid "Приглашение уже существует. Проверьте список перед повторной отправкой."
+msgstr "Приглашение уже существует. Проверьте список перед повторной отправкой."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:13
+msgctxt "organization workspace interaction"
+msgid "Не удалось получить ответ сервера. Проверьте список перед повторной отправкой."
+msgstr "Не удалось получить ответ сервера. Проверьте список перед повторной отправкой."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:14
+msgctxt "organization workspace interaction"
+msgid "Обновляем список приглашений…"
+msgstr "Обновляем список приглашений…"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:15
+msgctxt "organization workspace interaction"
+msgid "Список приглашений обновлён."
+msgstr "Список приглашений обновлён."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:16
+msgctxt "organization workspace interaction"
+msgid "Не удалось обновить список приглашений. Попробуйте ещё раз."
+msgstr "Не удалось обновить список приглашений. Попробуйте ещё раз."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:17
+msgctxt "organization workspace interaction"
+msgid "Филиалов по вашему запросу не найдено"
+msgstr "Филиалов по вашему запросу не найдено"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:18
+msgctxt "organization workspace interaction"
+msgid "Показано {start}–{end} из {total}"
+msgstr "Показано {start}–{end} из {total}"
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:21
+msgctxt "organization workspace interaction"
+msgid "Роль сохранена."
+msgstr "Роль сохранена."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:22
+msgctxt "organization workspace interaction"
+msgid "Доступ отозван."
+msgstr "Доступ отозван."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:23
+msgctxt "organization workspace interaction"
+msgid "Приглашение отменено."
+msgstr "Приглашение отменено."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:24
+msgctxt "organization workspace interaction"
+msgid "Запись изменилась. Список обновлён; проверьте данные перед повторным действием."
+msgstr "Запись изменилась. Список обновлён; проверьте данные перед повторным действием."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:25
+msgctxt "organization workspace interaction"
+msgid "Нет права выполнить действие."
+msgstr "Нет права выполнить действие."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:26
+msgctxt "organization workspace interaction"
+msgid "Действие не выполнено. Проверьте данные."
+msgstr "Действие не выполнено. Проверьте данные."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:27
+msgctxt "organization workspace interaction"
+msgid "Не удалось подтвердить результат. Обновите список перед повторным действием."
+msgstr "Не удалось подтвердить результат. Обновите список перед повторным действием."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:28
+msgctxt "organization workspace interaction"
+msgid "Не удалось обновить список. Обновите его перед повторным действием."
+msgstr "Не удалось обновить список. Обновите его перед повторным действием."
+
+#: src/catalog/templates/includes/organization_workspace_copy.html:29
+msgctxt "organization workspace interaction"
+msgid "Список обновлён."
+msgstr "Список обновлён."
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "Выберите вариант"
+msgstr "Выберите вариант"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "Поиск…"
+msgstr "Поиск…"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "Ничего не найдено"
+msgstr "Ничего не найдено"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "Закрыть"
+msgstr "Закрыть"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "Перетащите файлы сюда"
+msgstr "Перетащите файлы сюда"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "или"
+msgstr "или"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "выберите на устройстве"
+msgstr "выберите на устройстве"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist editor widget"
+msgid "PDF, JPG, PNG · до 10 МБ"
+msgstr "PDF, JPG, PNG · до 10 МБ"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist draft recovery"
+msgid "Поле анкеты"
+msgstr "Поле анкеты"
+
+#: ../src/catalog/templates/includes/specialist_editor_copy.html
+msgctxt "specialist draft recovery"
+msgid "Место приёма"
+msgstr "Место приёма"
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Файл больше {mb} МБ."
+msgstr "Файл больше {mb} МБ."
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Загрузите JPG, PNG или WebP."
+msgstr "Загрузите JPG, PNG или WebP."
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Нужно от {w}×{h} px, у файла {fw}×{fh}."
+msgstr "Нужно от {w}×{h} px, у файла {fw}×{fh}."
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Готово к отправке: {name}"
+msgstr "Готово к отправке: {name}"
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Изображение будет удалено после проверки."
+msgstr "Изображение будет удалено после проверки."
+
+#: ../src/catalog/templates/includes/organization_workspace_copy.html
+msgctxt "organization image feedback"
+msgid "Не удалось прочитать изображение."
+msgstr "Не удалось прочитать изображение."
+
+#: ../src/catalog/views/public.py
+msgid "Добавлено в избранное"
+msgstr "Добавлено в избранное"
+
+#: ../src/catalog/views/public.py
+msgid "Удалено из избранного"
+msgstr "Удалено из избранного"
+
+msgctxt "Public phone reveal"
+msgid "Показать номер"
+msgstr "Показать номер"
+
+msgctxt "Public phone reveal"
+msgid "Загрузка…"
+msgstr "Загрузка…"
+
+msgctxt "Public phone reveal"
+msgid "Не удалось показать номер. Нажмите, чтобы повторить."
+msgstr "Не удалось показать номер. Нажмите, чтобы повторить."
+
+msgctxt "Public phone reveal"
+msgid "Слишком много запросов. Попробуйте через минуту."
+msgstr "Слишком много запросов. Попробуйте через минуту."
+
+msgctxt "Public phone reveal"
+msgid "Позвонить"
+msgstr "Позвонить"
+
+msgctxt "Public phone reveal"
+msgid "Скопировать"
+msgstr "Скопировать"
+
+msgctxt "Public phone reveal"
+msgid "Скопировано!"
+msgstr "Скопировано!"
+
+msgctxt "Catalog search interface"
+msgid "Все результаты"
+msgstr "Все результаты"
+
+msgctxt "Catalog search interface"
+msgid "Ничего не нашли"
+msgstr "Ничего не нашли"
+
+msgctxt "Catalog search interface"
+msgid "Попробуйте другое слово или сбросьте фильтры"
+msgstr "Попробуйте другое слово или сбросьте фильтры"
+
+msgctxt "Catalog search interface"
+msgid "Не удалось загрузить. Попробуйте ещё раз."
+msgstr "Не удалось загрузить. Попробуйте ещё раз."
+
+msgctxt "Catalog search interface"
+msgid "Повторить"
+msgstr "Повторить"
+
+msgctxt "Catalog search interface"
+msgid "Результаты поиска"
+msgstr "Результаты поиска"
+
+msgctxt "Catalog search interface"
+msgid "Загружаем результаты…"
+msgstr "Загружаем результаты…"
+
+#: src/catalog/templates/catalog/specialist_list.html
+msgctxt "Specialist list"
+msgid "Сбросить выбор"
+msgstr "Сбросить выбор"
+
+#: src/catalog/views/specialist_landing.py:37
+msgctxt "Specialist landing"
+msgid "Разместить анкету педагога или репетитора в Баку"
+msgstr "Разместить анкету педагога или репетитора в Баку"
+
+#: src/catalog/views/specialist_landing.py:38
+msgctxt "Specialist landing"
+msgid "Репетиторы, логопеды, психологи, тренеры и педагоги: создайте бесплатную карточку на KidsMap. Родители Баку находят вас и связываются напрямую."
+msgstr "Репетиторы, логопеды, психологи, тренеры и педагоги: создайте бесплатную карточку на KidsMap. Родители Баку находят вас и связываются напрямую."
+
+#: src/catalog/views/specialist_landing.py:43
+msgctxt "Specialist landing"
+msgid "Для специалистов"
+msgstr "Для специалистов"
+
+#: src/catalog/views/specialist_landing.py:44
+msgctxt "Specialist landing"
+msgid "Для педагогов и специалистов"
+msgstr "Для педагогов и специалистов"
+
+#: src/catalog/views/specialist_landing.py:45
+msgctxt "Specialist landing"
+msgid "Разместите анкету педагога в Баку"
+msgstr "Разместите анкету педагога в Баку"
+
+#: src/catalog/views/specialist_landing.py:46
+msgctxt "Specialist landing"
+msgid "Репетиторы, логопеды, психологи и тренеры могут бесплатно добавить анкету на KidsMap. После модерации семьи увидят ваш опыт, стоимость занятий и способы связаться с вами."
+msgstr "Репетиторы, логопеды, психологи и тренеры могут бесплатно добавить анкету на KidsMap. После модерации семьи увидят ваш опыт, стоимость занятий и способы связаться с вами."
+
+#: src/catalog/views/specialist_landing.py:51
+msgctxt "Specialist landing"
+msgid "Базовая карточка бесплатна"
+msgstr "Базовая карточка бесплатна"
+
+#: src/catalog/views/specialist_landing.py:52
+msgctxt "Specialist landing"
+msgid "Проверка модерацией"
+msgstr "Проверка модерацией"
+
+#: src/catalog/views/specialist_landing.py:53
+msgctxt "Specialist landing"
+msgid "Создать карточку"
+msgstr "Создать карточку"
+
+#: src/catalog/views/specialist_landing.py:54
+msgctxt "Specialist landing"
+msgid "Посмотреть анкету специалиста"
+msgstr "Посмотреть анкету специалиста"
+
+#: src/catalog/views/specialist_landing.py:55
+msgctxt "Specialist landing"
+msgid "Посмотреть каталог"
+msgstr "Посмотреть каталог"
+
+#: src/catalog/views/specialist_landing.py:56
+msgctxt "Specialist landing"
+msgid "Пример карточки"
+msgstr "Пример карточки"
+
+#: src/catalog/views/specialist_landing.py:57
+msgctxt "Specialist landing"
+msgid "Ваше имя"
+msgstr "Ваше имя"
+
+#: src/catalog/views/specialist_landing.py:58
+msgctxt "Specialist landing"
+msgid "Логопед · 8 лет опыта"
+msgstr "Логопед · 8 лет опыта"
+
+#: src/catalog/views/specialist_landing.py:60
+msgctxt "Specialist landing"
+msgid "Онлайн"
+msgstr "Онлайн"
+
+#: src/catalog/views/specialist_landing.py:61
+msgctxt "Specialist landing"
+msgid "Выезд к семье"
+msgstr "Выезд к семье"
+
+#: src/catalog/views/specialist_landing.py:64
+msgctxt "Specialist landing"
+msgid "от 25 ₼"
+msgstr "от 25 ₼"
+
+#: src/catalog/views/specialist_landing.py:65
+msgctxt "Specialist landing"
+msgid "Отзывы родителей"
+msgstr "Отзывы родителей"
+
+#: src/catalog/views/specialist_landing.py:66
+msgctxt "Specialist landing"
+msgid "Написать в WhatsApp"
+msgstr "Написать в WhatsApp"
+
+#: src/catalog/views/specialist_landing.py:67
+msgctxt "Specialist landing"
+msgid "мест и кружков уже в каталоге"
+msgstr "мест и кружков уже в каталоге"
+
+#: src/catalog/views/specialist_landing.py:68
+msgctxt "Specialist landing"
+msgid "специалистов на сайте"
+msgstr "специалистов на сайте"
+
+#: src/catalog/views/specialist_landing.py:69
+msgctxt "Specialist landing"
+msgid "направлений для специалистов"
+msgstr "направлений для специалистов"
+
+#: src/catalog/views/specialist_landing.py:70
+msgctxt "Specialist landing"
+msgid "языка сайта: AZ, RU, EN"
+msgstr "языка сайта: AZ, RU, EN"
+
+#: src/catalog/views/specialist_landing.py:71
+msgctxt "Specialist landing"
+msgid "Для кого эта страница"
+msgstr "Для кого эта страница"
+
+#: src/catalog/views/specialist_landing.py:72
+msgctxt "Specialist landing"
+msgid "Если вы занимаетесь с детьми — индивидуально или в центре — KidsMap поможет родителям найти вас."
+msgstr "Если вы занимаетесь с детьми — индивидуально или в центре — KidsMap поможет родителям найти вас."
+
+#: src/catalog/views/specialist_landing.py:78
+msgctxt "Specialist landing"
+msgid "Репетиторы"
+msgstr "Репетиторы"
+
+#: src/catalog/views/specialist_landing.py:79
+msgctxt "Specialist landing"
+msgid "Математика, языки, подготовка к школе и экзаменам."
+msgstr "Математика, языки, подготовка к школе и экзаменам."
+
+#: src/catalog/views/specialist_landing.py:82
+msgctxt "Specialist landing"
+msgid "Логопеды"
+msgstr "Логопеды"
+
+#: src/catalog/views/specialist_landing.py:83
+msgctxt "Specialist landing"
+msgid "Постановка звуков, запуск речи, дефектология."
+msgstr "Постановка звуков, запуск речи, дефектология."
+
+#: src/catalog/views/specialist_landing.py:86
+msgctxt "Specialist landing"
+msgid "Психологи"
+msgstr "Психологи"
+
+#: src/catalog/views/specialist_landing.py:87
+msgctxt "Specialist landing"
+msgid "Детские и семейные психологи, раннее развитие."
+msgstr "Детские и семейные психологи, раннее развитие."
+
+#: src/catalog/views/specialist_landing.py:90
+msgctxt "Specialist landing"
+msgid "Тренеры"
+msgstr "Тренеры"
+
+#: src/catalog/views/specialist_landing.py:91
+msgctxt "Specialist landing"
+msgid "Спорт, персональные тренировки, ЛФК."
+msgstr "Спорт, персональные тренировки, ЛФК."
+
+#: src/catalog/views/specialist_landing.py:94
+msgctxt "Specialist landing"
+msgid "Музыка"
+msgstr "Музыка"
+
+#: src/catalog/views/specialist_landing.py:95
+msgctxt "Specialist landing"
+msgid "Фортепиано, вокал, гитара и другие инструменты."
+msgstr "Фортепиано, вокал, гитара и другие инструменты."
+
+#: src/catalog/views/specialist_landing.py:98
+msgctxt "Specialist landing"
+msgid "Рисование и творчество"
+msgstr "Рисование и творчество"
+
+#: src/catalog/views/specialist_landing.py:99
+msgctxt "Specialist landing"
+msgid "Рисование, актёрское мастерство, робототехника."
+msgstr "Рисование, актёрское мастерство, робототехника."
+
+#: src/catalog/views/specialist_landing.py:102
+msgctxt "Specialist landing"
+msgid "Смотреть специалистов"
+msgstr "Смотреть специалистов"
+
+#: src/catalog/views/specialist_landing.py:103
+#, python-brace-format
+msgctxt "Specialist landing"
+msgid "И ещё {n} направлений: от педиатра и физиотерапевта до программирования."
+msgstr "И ещё {n} направлений: от педиатра и физиотерапевта до программирования."
+
+#: src/catalog/views/specialist_landing.py:107
+msgctxt "Specialist landing"
+msgid "Как это работает"
+msgstr "Как это работает"
+
+#: src/catalog/views/specialist_landing.py:110
+msgctxt "Specialist landing"
+msgid "Заполните карточку"
+msgstr "Заполните карточку"
+
+#: src/catalog/views/specialist_landing.py:111
+msgctxt "Specialist landing"
+msgid "Фото, специальность, опыт, форматы занятий, цены и контакты. Всё — в личном кабинете."
+msgstr "Фото, специальность, опыт, форматы занятий, цены и контакты. Всё — в личном кабинете."
+
+#: src/catalog/views/specialist_landing.py:117
+msgctxt "Specialist landing"
+msgid "Пройдите проверку"
+msgstr "Пройдите проверку"
+
+#: src/catalog/views/specialist_landing.py:118
+msgctxt "Specialist landing"
+msgid "Модерация проверяет, что данные полные и понятные. Можно приложить дипломы и сертификаты."
+msgstr "Модерация проверяет, что данные полные и понятные. Можно приложить дипломы и сертификаты."
+
+#: src/catalog/views/specialist_landing.py:124
+msgctxt "Specialist landing"
+msgid "Родители связываются с вами"
+msgstr "Родители связываются с вами"
+
+#: src/catalog/views/specialist_landing.py:125
+msgctxt "Specialist landing"
+msgid "Карточка появляется в каталоге. Семьи звонят и пишут вам напрямую — без посредников."
+msgstr "Карточка появляется в каталоге. Семьи звонят и пишут вам напрямую — без посредников."
+
+#: src/catalog/views/specialist_landing.py:131
+msgctxt "Specialist landing"
+msgid "Что будет в вашей карточке"
+msgstr "Что будет в вашей карточке"
+
+#: src/catalog/views/specialist_landing.py:135
+msgctxt "Specialist landing"
+msgid "Профиль на трёх языках"
+msgstr "Профиль на трёх языках"
+
+#: src/catalog/views/specialist_landing.py:136
+msgctxt "Specialist landing"
+msgid "Фото, рассказ о себе, образование и опыт — на AZ, RU и EN."
+msgstr "Фото, рассказ о себе, образование и опыт — на AZ, RU и EN."
+
+#: src/catalog/views/specialist_landing.py:140
+msgctxt "Specialist landing"
+msgid "Дипломы и сертификаты"
+msgstr "Дипломы и сертификаты"
+
+#: src/catalog/views/specialist_landing.py:141
+msgctxt "Specialist landing"
+msgid "Загрузите документы — это помогает пройти проверку и повышает доверие родителей."
+msgstr "Загрузите документы — это помогает пройти проверку и повышает доверие родителей."
+
+#: src/catalog/views/specialist_landing.py:149
+msgctxt "Specialist landing"
+msgid "Рейтинг и отзывы семей, с которыми вы уже занимались."
+msgstr "Рейтинг и отзывы семей, с которыми вы уже занимались."
+
+#: src/catalog/views/specialist_landing.py:153
+msgctxt "Specialist landing"
+msgid "Форматы и цены"
+msgstr "Форматы и цены"
+
+#: src/catalog/views/specialist_landing.py:154
+msgctxt "Specialist landing"
+msgid "Онлайн, у вас или с выездом к семье. Стоимость, длительность и возраст детей."
+msgstr "Онлайн, у вас или с выездом к семье. Стоимость, длительность и возраст детей."
+
+#: src/catalog/views/specialist_landing.py:161
+msgctxt "Specialist landing"
+msgid "Прямой контакт"
+msgstr "Прямой контакт"
+
+#: src/catalog/views/specialist_landing.py:162
+msgctxt "Specialist landing"
+msgid "Телефон, WhatsApp и Instagram. Мы не посредники: родители пишут вам напрямую."
+msgstr "Телефон, WhatsApp и Instagram. Мы не посредники: родители пишут вам напрямую."
+
+#: src/catalog/views/specialist_landing.py:169
+msgctxt "Specialist landing"
+msgid "Места работы"
+msgstr "Места работы"
+
+#: src/catalog/views/specialist_landing.py:170
+msgctxt "Specialist landing"
+msgid "Укажите центры и школы, где вы ведёте занятия, — карточки будут связаны."
+msgstr "Укажите центры и школы, где вы ведёте занятия, — карточки будут связаны."
+
+#: src/catalog/views/specialist_landing.py:176
+msgctxt "Specialist landing"
+msgid "Частые вопросы"
+msgstr "Частые вопросы"
+
+#: src/catalog/views/specialist_landing.py:179
+msgctxt "Specialist landing"
+msgid "Сколько стоит размещение?"
+msgstr "Сколько стоит размещение?"
+
+#: src/catalog/views/specialist_landing.py:180
+msgctxt "Specialist landing"
+msgid "Создание карточки и размещение основной информации в каталоге бесплатны."
+msgstr "Создание карточки и размещение основной информации в каталоге бесплатны."
+
+#: src/catalog/views/specialist_landing.py:186
+msgctxt "Specialist landing"
+msgid "Когда карточка появится на сайте?"
+msgstr "Когда карточка появится на сайте?"
+
+#: src/catalog/views/specialist_landing.py:187
+msgctxt "Specialist landing"
+msgid "После проверки модерацией. Мы смотрим, что обязательные данные заполнены, информация понятна и соответствует правилам KidsMap."
+msgstr "После проверки модерацией. Мы смотрим, что обязательные данные заполнены, информация понятна и соответствует правилам KidsMap."
+
+#: src/catalog/views/specialist_landing.py:194
+msgctxt "Specialist landing"
+msgid "Обязательно ли загружать дипломы и сертификаты?"
+msgstr "Обязательно ли загружать дипломы и сертификаты?"
+
+#: src/catalog/views/specialist_landing.py:195
+msgctxt "Specialist landing"
+msgid "Не обязательно, но документы помогают пройти проверку и показывают родителям вашу квалификацию."
+msgstr "Не обязательно, но документы помогают пройти проверку и показывают родителям вашу квалификацию."
+
+#: src/catalog/views/specialist_landing.py:202
+msgctxt "Specialist landing"
+msgid "Я работаю в нескольких центрах. Как это показать?"
+msgstr "Я работаю в нескольких центрах. Как это показать?"
+
+#: src/catalog/views/specialist_landing.py:203
+msgctxt "Specialist landing"
+msgid "В карточке можно указать несколько мест работы, а также занятия онлайн и с выездом к семье."
+msgstr "В карточке можно указать несколько мест работы, а также занятия онлайн и с выездом к семье."
+
+#: src/catalog/views/specialist_landing.py:210
+msgctxt "Specialist landing"
+msgid "Можно ли потом изменить данные?"
+msgstr "Можно ли потом изменить данные?"
+
+#: src/catalog/views/specialist_landing.py:211
+msgctxt "Specialist landing"
+msgid "Да. Откройте карточку в личном кабинете, измените нужные поля и отправьте на проверку. Изменения могут повторно пройти модерацию."
+msgstr "Да. Откройте карточку в личном кабинете, измените нужные поля и отправьте на проверку. Изменения могут повторно пройти модерацию."
+
+#: src/catalog/views/specialist_landing.py:218
+msgctxt "Specialist landing"
+msgid "На каких языках будет карточка?"
+msgstr "На каких языках будет карточка?"
+
+#: src/catalog/views/specialist_landing.py:219
+msgctxt "Specialist landing"
+msgid "Сайт работает на азербайджанском, русском и английском. Рассказ о себе можно заполнить на каждом из них."
+msgstr "Сайт работает на азербайджанском, русском и английском. Рассказ о себе можно заполнить на каждом из них."
+
+#: src/catalog/views/specialist_landing.py:226
+msgctxt "Specialist landing"
+msgid "Создайте анкету специалиста"
+msgstr "Создайте анкету специалиста"
+
+#: src/catalog/views/specialist_landing.py:227
+msgctxt "Specialist landing"
+msgid "Карточку можно заполнить за один вечер, а изменить в любой момент."
+msgstr "Карточку можно заполнить за один вечер, а изменить в любой момент."
+
+#: src/catalog/views/specialist_landing.py:231
+msgctxt "Specialist landing"
+msgid "Нужен аккаунт KidsMap — вход или короткая регистрация."
+msgstr "Нужен аккаунт KidsMap — вход или короткая регистрация."
+
+#: src/catalog/views/specialist_landing.py:232
+msgctxt "Specialist landing"
+msgid "Правила размещения"
+msgstr "Правила размещения"
+
+#: src/catalog/templates/includes/mappy_helper.html:3
+msgctxt "Mappy sleep"
+msgid "Маппи спит. Разбудим его?"
+msgstr "Маппи спит. Разбудим его?"
+
+#: src/catalog/templates/includes/mappy_helper.html:4
+msgctxt "Mappy sleep"
+msgid "Разбудить Маппи"
+msgstr "Разбудить Маппи"
+
+#: src/catalog/templates/includes/mappy_helper.html:5
+msgctxt "Mappy sleep"
+msgid "Я проснулся! Поиграем?"
+msgstr "Я проснулся! Поиграем?"
+
+#: src/catalog/templates/includes/mappy_helper.html:7
+msgctxt "Mappy rotating tips"
+msgid "На KidsMap есть логопеды, репетиторы и психологи."
+msgstr "На KidsMap есть логопеды, репетиторы и психологи."
+
+#: src/catalog/templates/includes/mappy_helper.html:8
+msgctxt "Mappy rotating tips"
+msgid "Ищете спорт, творчество или шахматы? Помогу найти занятия рядом."
+msgstr "Ищете спорт, творчество или шахматы? Помогу найти занятия рядом."
+
+#: src/catalog/templates/includes/mappy_helper.html:9
+msgctxt "Mappy rotating tips"
+msgid "На карте есть кружки, парки и развлечения для детей."
+msgstr "На карте есть кружки, парки и развлечения для детей."
+
+#: src/catalog/templates/includes/mappy_helper.html:10
+msgctxt "Mappy rotating tips"
+msgid "Перед визитом уточните у организатора цены и расписание."
+msgstr "Перед визитом уточните у организатора цены и расписание."
+
+#: src/catalog/templates/includes/mappy_helper.html:11
+msgctxt "Mappy rotating tips"
+msgid "Выберите метку на карте, чтобы узнать подробности."
+msgstr "Выберите метку на карте, чтобы узнать подробности."
+
+msgctxt "Parent guide rubric"
+msgid "Куда пойти"
+msgstr "Куда пойти"
+
+msgctxt "Parent guide rubric"
+msgid "Идеи для семейного дня: прогулки, игры и новые впечатления."
+msgstr "Идеи для семейного дня: прогулки, игры и новые впечатления."
+
+msgctxt "Parent guide rubric"
+msgid "Спорт и секции"
+msgstr "Спорт и секции"
+
+msgctxt "Parent guide rubric"
+msgid "Как выбрать вид спорта и первую тренировку для ребёнка."
+msgstr "Как выбрать вид спорта и первую тренировку для ребёнка."
+
+msgctxt "Parent guide rubric"
+msgid "По возрасту"
+msgstr "По возрасту"
+
+msgctxt "Parent guide rubric"
+msgid "Советы под возраст ребёнка."
+msgstr "Советы под возраст ребёнка."
+
+msgctxt "Parent guide rubric"
+msgid "Музеи и парки"
+msgstr "Музеи и парки"
+
+msgctxt "Parent guide rubric"
+msgid "Прогулки на свежем воздухе и музеи, интересные детям."
+msgstr "Прогулки на свежем воздухе и музеи, интересные детям."
+
+msgctxt "Parent guide hub"
+msgid "Родителям"
+msgstr "Родителям"
+
+msgctxt "Parent guide hub"
+msgid "Гиды для родителей в Баку"
+msgstr "Гиды для родителей в Баку"
+
+msgctxt "Parent guide hub"
+msgid "Гиды для родителей: куда пойти с ребёнком в Баку"
+msgstr "Гиды для родителей: куда пойти с ребёнком в Баку"
+
+msgctxt "Parent guide hub"
+msgid "Гиды KidsMap для родителей в Баку: куда сходить с ребёнком, парки, музеи, игровые центры и спортивные секции. Практичные советы и места."
+msgstr "Гиды KidsMap для родителей в Баку: куда сходить с ребёнком, парки, музеи, игровые центры и спортивные секции. Практичные советы и места."
+
+msgctxt "Parent guide hub"
+msgid "Короткие практичные гиды: куда пойти с ребёнком, как выбрать секцию, где погулять и что посмотреть. Каждый гид ведёт к местам в каталоге."
+msgstr "Короткие практичные гиды: куда пойти с ребёнком, как выбрать секцию, где погулять и что посмотреть. Каждый гид ведёт к местам в каталоге."
+
+msgctxt "Parent guide hub"
+msgid "Темы"
+msgstr "Темы"
+
+msgctxt "Parent guide hub"
+msgid "Обновлено"
+msgstr "Обновлено"
+
+msgctxt "Parent guide hub"
+msgid "Читать"
+msgstr "Читать"
+
+msgctxt "Parent guide hub"
+msgid "Ещё гиды по теме"
+msgstr "Ещё гиды по теме"
+
+msgctxt "Parent guide hub"
+msgid "Все гиды"
+msgstr "Все гиды"
+
+msgctxt "Parent guide hub"
+msgid "Все места в каталоге"
+msgstr "Все места в каталоге"
+
+msgctxt "Parent guide hub"
+msgid "Кружки, секции, парки и центры — с фильтрами по району и возрасту."
+msgstr "Кружки, секции, парки и центры — с фильтрами по району и возрасту."
+
+msgctxt "Parent guide hub"
+msgid "Спектакли, мастер-классы и праздники — что идёт в Баку в ближайшие дни."
+msgstr "Спектакли, мастер-классы и праздники — что идёт в Баку в ближайшие дни."
+
+msgctxt "Parent guide hub"
+msgid "Афиша"
+msgstr "Афиша"
+
+#, python-format
+msgctxt "Afisha schedule answer"
+msgid "В подборке «%(title)s» сейчас нет мероприятий."
+msgstr "В подборке «%(title)s» сейчас нет мероприятий."
+
+#, python-format
+msgctxt "Afisha schedule answer"
+msgid "В расписании %(count)s, все бесплатные."
+msgstr "В расписании %(count)s, все бесплатные."
+
+#, python-format
+msgctxt "Afisha schedule answer"
+msgid "В расписании %(count)s, из них бесплатных — %(free)s."
+msgstr "В расписании %(count)s, из них бесплатных — %(free)s."
+
+#, python-format
+msgctxt "Afisha schedule answer"
+msgid "В расписании %(count)s."
+msgstr "В расписании %(count)s."
+
+msgctxt "Afisha collection FAQ"
+msgid "Сколько детских мероприятий сейчас в афише Баку?"
+msgstr "Сколько детских мероприятий сейчас в афише Баку?"
+
+#, python-format
+msgctxt "Afisha collection FAQ"
+msgid "Сколько мероприятий в подборке «%(title)s»?"
+msgstr "Сколько мероприятий в подборке «%(title)s»?"
+
+#, python-format
+msgctxt "Afisha collection FAQ"
+msgid "В расписании %(count)s. Каждый сеанс одной программы учитывается отдельно."
+msgstr "В расписании %(count)s. Каждый сеанс одной программы учитывается отдельно."
+
+msgctxt "Afisha collection FAQ"
+msgid "Есть ли бесплатные мероприятия?"
+msgstr "Есть ли бесплатные мероприятия?"
+
+#, python-format
+msgctxt "Afisha collection FAQ"
+msgid "Да, бесплатных — %(free)s. Все бесплатные события афиши собраны в отдельной подборке."
+msgstr "Да, бесплатных — %(free)s. Все бесплатные события афиши собраны в отдельной подборке."
+
+msgctxt "Afisha collection FAQ"
+msgid "В этой подборке сейчас нет событий с подтверждённым бесплатным входом."
+msgstr "В этой подборке сейчас нет событий с подтверждённым бесплатным входом."
+
+msgctxt "Afisha collection FAQ"
+msgid "Для какого возраста эти мероприятия?"
+msgstr "Для какого возраста эти мероприятия?"
+
+msgctxt "Afisha collection FAQ"
+msgid "Возраст зависит от программы. В карточке указаны рекомендации по возрасту, если их предоставил организатор."
+msgstr "Возраст зависит от программы. В карточке указаны рекомендации по возрасту, если их предоставил организатор."
+
+msgctxt "Afisha collection FAQ"
+msgid "Как записаться или купить билет?"
+msgstr "Как записаться или купить билет?"
+
+msgctxt "Afisha collection FAQ"
+msgid "Откройте карточку мероприятия: там указан способ записи — сайт организатора, WhatsApp или звонок. KidsMap не продаёт билеты и не берёт комиссию; цену и условия уточняйте у организатора."
+msgstr "Откройте карточку мероприятия: там указан способ записи — сайт организатора, WhatsApp или звонок. KidsMap не продаёт билеты и не берёт комиссию; цену и условия уточняйте у организатора."
+
+msgctxt "Event timing labels"
+msgid "До начала:"
+msgstr "До начала:"
+
+msgctxt "Event timing labels"
+msgid "До конца:"
+msgstr "До конца:"
+
+#, python-format
+msgctxt "Event countdown duration"
+msgid "%(count)s день"
+msgid_plural "%(count)s дней"
+msgstr[0] "%(count)s день"
+msgstr[1] "%(count)s дня"
+msgstr[2] "%(count)s дней"
+
+#, python-format
+msgctxt "Event countdown duration"
+msgid "%(count)s час"
+msgid_plural "%(count)s часов"
+msgstr[0] "%(count)s час"
+msgstr[1] "%(count)s часа"
+msgstr[2] "%(count)s часов"
+
+#, python-format
+msgctxt "Event countdown duration"
+msgid "%(count)s минута"
+msgid_plural "%(count)s минут"
+msgstr[0] "%(count)s минута"
+msgstr[1] "%(count)s минуты"
+msgstr[2] "%(count)s минут"
+
+#, python-format
+msgctxt "Event countdown duration"
+msgid "%(count)s секунда"
+msgid_plural "%(count)s секунд"
+msgstr[0] "%(count)s секунда"
+msgstr[1] "%(count)s секунды"
+msgstr[2] "%(count)s секунд"
+
+#, python-format
+msgctxt "Event session count"
+msgid "%(count)s сеанс"
+msgid_plural "%(count)s сеансов"
+msgstr[0] "%(count)s сеанс"
+msgstr[1] "%(count)s сеанса"
+msgstr[2] "%(count)s сеансов"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s место"
+msgid_plural "%(count)s мест"
+msgstr[0] "%(count)s место"
+msgstr[1] "%(count)s места"
+msgstr[2] "%(count)s мест"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s мероприятие"
+msgid_plural "%(count)s мероприятий"
+msgstr[0] "%(count)s мероприятие"
+msgstr[1] "%(count)s мероприятия"
+msgstr[2] "%(count)s мероприятий"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s отзыв"
+msgid_plural "%(count)s отзывов"
+msgstr[0] "%(count)s отзыв"
+msgstr[1] "%(count)s отзыва"
+msgstr[2] "%(count)s отзывов"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s пользователь"
+msgid_plural "%(count)s пользователей"
+msgstr[0] "%(count)s пользователь"
+msgstr[1] "%(count)s пользователя"
+msgstr[2] "%(count)s пользователей"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s группа"
+msgid_plural "%(count)s групп"
+msgstr[0] "%(count)s группа"
+msgstr[1] "%(count)s группы"
+msgstr[2] "%(count)s групп"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s запрос"
+msgid_plural "%(count)s запросов"
+msgstr[0] "%(count)s запрос"
+msgstr[1] "%(count)s запроса"
+msgstr[2] "%(count)s запросов"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s действие"
+msgid_plural "%(count)s действий"
+msgstr[0] "%(count)s действие"
+msgstr[1] "%(count)s действия"
+msgstr[2] "%(count)s действий"
+
+msgctxt "Mappy dialogue"
+msgid "Привет! Я Маппи!"
+msgstr "Привет! Я Маппи!"
+
+msgctxt "Mappy dialogue"
+msgid "Ура!"
+msgstr "Ура!"
+
+msgctxt "Mappy dialogue"
+msgid "Опа!"
+msgstr "Опа!"
+
+msgctxt "Mappy dialogue"
+msgid "Давай поиграем!"
+msgstr "Давай поиграем!"
+
+msgctxt "Mappy dialogue"
+msgid "Ой!"
+msgstr "Ой!"
+
+msgctxt "Mappy dialogue"
+msgid "Обнимашки!"
+msgstr "Обнимашки!"
+
+msgctxt "Mappy dialogue"
+msgid "Загляни на карту!"
+msgstr "Загляни на карту!"
+
+msgctxt "Mappy dialogue"
+msgid "Щекотно!"
+msgstr "Щекотно!"
+
+msgctxt "Mappy dialogue"
+msgid "Мне нравится!"
+msgstr "Мне нравится!"
+
+msgctxt "Mappy dialogue"
+msgid "Мой нос!"
+msgstr "Мой нос!"
+
+msgctxt "Mappy dialogue"
+msgid "Дай пять!"
+msgstr "Дай пять!"
+
+#, python-format
+msgctxt "Catalog SEO card count"
+msgid "%(count)s карточка"
+msgid_plural "%(count)s карточки"
+msgstr[0] "%(count)s карточка"
+msgstr[1] "%(count)s карточки"
+msgstr[2] "%(count)s карточек"
+
+#, python-format
+msgctxt "Catalog SEO search results"
+msgid "Найдена %(count)s карточка"
+msgid_plural "Найдено %(count)s карточки"
+msgstr[0] "Найдена %(count)s карточка"
+msgstr[1] "Найдено %(count)s карточки"
+msgstr[2] "Найдено %(count)s карточек"
+
+#, python-format
+msgctxt "Filtered catalog SEO description"
+msgid "%(title)s. %(filters)s. Сейчас в подборке %(cards)s на KidsMap."
+msgstr "%(title)s. %(filters)s. Сейчас в подборке %(cards)s на KidsMap."
+
+#, python-format
+msgctxt "Catalog SEO description"
+msgid "%(title)s. Фильтры по категории, региону, метро и возрасту на KidsMap."
+msgstr "%(title)s. Фильтры по категории, региону, метро и возрасту на KidsMap."
+
+#, python-format
+msgctxt "Catalog search results introduction"
+msgid "%(title)s. %(cards_found)s в каталоге KidsMap."
+msgstr "%(title)s. %(cards_found)s в каталоге KidsMap."
+
+#: src/catalog/domain_admin/specialist.py:985
+msgid "Отклонить анкету"
+msgstr "Отклонить анкету"
+
+#: src/catalog/domain_admin/specialist.py:987
+msgid "Напишите причину. Автор увидит её в кабинете и в уведомлении и сможет исправить анкету."
+msgstr "Напишите причину. Автор увидит её в кабинете и в уведомлении и сможет исправить анкету."
+
+#: src/catalog/domain_admin/specialist.py:989
+msgctxt "specialist moderation dialog"
+msgid "Отклонить"
+msgstr "Отклонить"
+
+#: src/catalog/domain_admin/specialist.py:990
+msgctxt "specialist moderation dialog"
+msgid "Вернуть на доработку"
+msgstr "Вернуть на доработку"
+
+#: src/catalog/domain_admin/specialist.py:992
+msgid "Напишите, что нужно исправить. Автор получит уведомление, анкета снова станет черновиком."
+msgstr "Напишите, что нужно исправить. Автор получит уведомление, анкета снова станет черновиком."
+
+#: src/catalog/domain_admin/specialist.py:994
+msgid "Вернуть автору"
+msgstr "Вернуть автору"
+
+#: src/catalog/domain_admin/specialist.py:995
+msgid "Комментарий для автора"
+msgstr "Комментарий для автора"
+
+#: src/catalog/domain_admin/specialist.py:996
+msgid "Напишите комментарий — без него автор не поймёт, что исправлять."
+msgstr "Напишите комментарий — без него автор не поймёт, что исправлять."
+
+#: src/catalog/domain_admin/specialist.py:998
+msgid "Снять этого специалиста с публикации и перевести в черновик?"
+msgstr "Снять этого специалиста с публикации и перевести в черновик?"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:5
+msgctxt "Admin place media"
+msgid "Главное фото загружено"
+msgstr "Главное фото загружено"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:7
+msgctxt "Admin place media"
+msgid "Удалить главное фото?"
+msgstr "Удалить главное фото?"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:8
+msgctxt "Admin place media"
+msgid "Фотография будет удалена после сохранения. Без главного фото карточка не готова к публикации."
+msgstr "Фотография будет удалена после сохранения. Без главного фото карточка не готова к публикации."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:10
+msgctxt "Admin place media"
+msgid "Удалить фото"
+msgstr "Удалить фото"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:11
+msgctxt "Admin place media"
+msgid "Главное фото удалено"
+msgstr "Главное фото удалено"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:13
+msgctxt "Admin place media"
+msgid "Фотография удалена из галереи"
+msgstr "Фотография удалена из галереи"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:14
+msgctxt "Admin place media"
+msgid "Максимальное количество фотографий — 10."
+msgstr "Максимальное количество фотографий — 10."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:15
+msgctxt "Admin place media"
+msgid "Лимит галереи заполнен. Удалите одно фото, чтобы добавить новое."
+msgstr "Лимит галереи заполнен. Удалите одно фото, чтобы добавить новое."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:16
+msgctxt "Admin place media"
+msgid "Новые фото добавятся в галерею после сохранения карточки. Можно изменить порядок перетаскиванием."
+msgstr "Новые фото добавятся в галерею после сохранения карточки. Можно изменить порядок перетаскиванием."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:15
+msgctxt "Admin place media"
+msgid "Лимит галереи заполнен"
+msgstr "Лимит галереи заполнен"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:18
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Можно добавить не больше {maxFiles} фото"
+msgstr "Можно добавить не больше {maxFiles} фото"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:19
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Максимум {maxFiles} фото"
+msgstr "Максимум {maxFiles} фото"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:20
+msgctxt "Admin place media"
+msgid "нажмите для отмены"
+msgstr "нажмите для отмены"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:21
+msgctxt "Admin place media"
+msgid "нажмите для повтора"
+msgstr "нажмите для повтора"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:7
+msgctxt "Admin place media"
+msgid "Удалить"
+msgstr "Удалить"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:24
+msgctxt "Admin place media"
+msgid "Повторить"
+msgstr "Повторить"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:25
+msgctxt "Admin place media"
+msgid "Загрузить"
+msgstr "Загрузить"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:30
+msgctxt "Admin place media"
+msgid "Перетащите фото сюда или <span class=\"filepond--label-action\">выберите файлы</span>"
+msgstr "Перетащите фото сюда или <span class=\"filepond--label-action\">выберите файлы</span>"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:26
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Сейчас загружено {count} из 10 фото"
+msgstr "Сейчас загружено {count} из 10 фото"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:27
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Превышен лимит в 10 фотографий. Добавлено только {count} шт."
+msgstr "Превышен лимит в 10 фотографий. Добавлено только {count} шт."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:28
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Будет добавлено новых фото: {count} из {maxFiles}. Сохраните карточку, чтобы применить."
+msgstr "Будет добавлено новых фото: {count} из {maxFiles}. Сохраните карточку, чтобы применить."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:29
+msgctxt "Admin place media"
+msgid "Порядок фото: стрелками переместите фото"
+msgstr "Порядок фото: стрелками переместите фото"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:7
+msgctxt "Place JSON import"
+msgid "Не удалось найти JSON. Проверьте блок ```json, кавычки, запятые и скобки."
+msgstr "Не удалось найти JSON. Проверьте блок ```json, кавычки, запятые и скобки."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:8
+msgctxt "Place JSON import"
+msgid "Нужен один объект JSON с данными места."
+msgstr "Нужен один объект JSON с данными места."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:9
+msgctxt "Place JSON import"
+msgid "JSON предназначен для другой карточки. Проверьте place_id."
+msgstr "JSON предназначен для другой карточки. Проверьте place_id."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:10
+msgctxt "Place JSON import"
+msgid "Не удалось проверить тарифы."
+msgstr "Не удалось проверить тарифы."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:11
+msgctxt "Place JSON import"
+msgid "Не удалось проверить тарифы на сервере."
+msgstr "Не удалось проверить тарифы на сервере."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:12
+msgctxt "Place JSON import"
+msgid "Поля не найдены. Используйте ключи из подсказки под полем JSON."
+msgstr "Поля не найдены. Используйте ключи из подсказки под полем JSON."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:13
+msgctxt "Place JSON import"
+msgid "Данные импортированы"
+msgstr "Данные импортированы"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:14
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Заполнено полей: {count}. Главное фото загрузите вручную."
+msgstr "Заполнено полей: {count}. Главное фото загрузите вручную."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:15
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "В editor_review найдено ссылок на медиа: {count}."
+msgstr "В editor_review найдено ссылок на медиа: {count}."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:16
+msgctxt "Place JSON import"
+msgid "URL карточки формируются автоматически; переданные URL-поля не применены."
+msgstr "URL карточки формируются автоматически; переданные URL-поля не применены."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:17
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Пропущены неизвестные ключи: {items}."
+msgstr "Пропущены неизвестные ключи: {items}."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:18
+msgctxt "Place JSON import"
+msgid "Импорт заменит данные формы"
+msgstr "Импорт заменит данные формы"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:19
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Будут применены поля: {items}."
+msgstr "Будут применены поля: {items}."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:20
+msgctxt "Place JSON import"
+msgid "Пустой pricing_plans очистит сохранённые прямые тарифы после сохранения карточки."
+msgstr "Пустой pricing_plans очистит сохранённые прямые тарифы после сохранения карточки."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:21
+msgctxt "Place JSON import"
+msgid "Остальные сведения должны сохраниться. Проверьте изменения перед сохранением."
+msgstr "Остальные сведения должны сохраниться. Проверьте изменения перед сохранением."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:22
+msgctxt "Place JSON import"
+msgid "Продолжить импорт"
+msgstr "Продолжить импорт"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:23
+msgctxt "Place JSON import"
+msgid "AI-проверка карточки."
+msgstr "AI-проверка карточки."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:24
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Переводы ИИ: {items}"
+msgstr "Переводы ИИ: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:25
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Не найдено: {items}"
+msgstr "Не найдено: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:26
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Проверить: {items}"
+msgstr "Проверить: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:27
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Расхождения: {items}"
+msgstr "Расхождения: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:28
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Карта: {items}"
+msgstr "Карта: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:29
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Загрузить вручную: {items}"
+msgstr "Загрузить вручную: {items}"
+
+#: src/catalog/domain_admin/place_admin/operations.py:521
+msgid "Версия формата JSON не поддерживается. Скачайте свежий экспорт."
+msgstr "Версия формата JSON не поддерживается. Скачайте свежий экспорт."
+
+#: src/catalog/domain_admin/place_admin/operations.py:540
+msgid "Карточка изменилась после экспорта. Скачайте свежий экспорт."
+msgstr "Карточка изменилась после экспорта. Скачайте свежий экспорт."
+
+#: src/catalog/domain_admin/place_admin/operations.py:528
+msgid "place_id должен быть положительным целым числом."
+msgstr "place_id должен быть положительным целым числом."
+
+#: src/catalog/domain_admin/place_admin/operations.py:548
+msgid "Рабочая версия карточки изменилась. Получите свежий экспорт."
+msgstr "Рабочая версия карточки изменилась. Получите свежий экспорт."
+
+#: src/catalog/domain_admin/place_admin/operations.py:574
+msgid "Проверьте настройку WhatsApp."
+msgstr "Проверьте настройку WhatsApp."
+
+#: src/catalog/domain_admin/place_admin/operations.py:584
+msgid "Старые JSON-тарифы требуют ручной сверки. Используйте свежий экспорт той же карточки."
+msgstr "Старые JSON-тарифы требуют ручной сверки. Используйте свежий экспорт той же карточки."
+
+#: src/catalog/domain_admin/place_admin/operations.py:585
+msgid "Старые JSON-тарифы сохранены без преобразования. Тип, единицу и период уточните вручную."
+msgstr "Старые JSON-тарифы сохранены без преобразования. Тип, единицу и период уточните вручную."
+
+#: src/catalog/domain_admin/place_admin/operations.py:593
+msgid "Проверьте старые поля цены."
+msgstr "Проверьте старые поля цены."
+
+#: src/catalog/domain_admin/place_admin/operations.py:595
+msgid "Старые поля цены в полном экспорте доступны для сверки. Изменяйте цену через тарифы."
+msgstr "Старые поля цены в полном экспорте доступны для сверки. Изменяйте цену через тарифы."
+
+#: src/catalog/domain_admin/place_admin/operations.py:625
+msgid "Вложенные тарифы требуют существующую карточку."
+msgstr "Вложенные тарифы требуют существующую карточку."
+
+#: src/catalog/services/pricing_plans.py:627
+msgid "Возраст группы указан неверно."
+msgstr "Возраст группы указан неверно."
+
+#: src/catalog/services/pricing_plans.py:640
+msgid "Возраст тарифа не пересекается с возрастом группы."
+msgstr "Возраст тарифа не пересекается с возрастом группы."
+
+#: src/catalog/services/pricing_plans.py:615
+msgid "Группа тарифов не принадлежит карточке или повторяется."
+msgstr "Группа тарифов не принадлежит карточке или повторяется."
+
+#: src/catalog/services/pricing_plans.py:618
+msgid "Группа тарифов не принадлежит карточке."
+msgstr "Группа тарифов не принадлежит карточке."
+
+#: src/catalog/services/pricing_plans.py:570
+msgid "Занятие не принадлежит карточке или повторяется."
+msgstr "Занятие не принадлежит карточке или повторяется."
+
+#: src/catalog/services/pricing_plans.py:573
+msgid "Занятие не принадлежит карточке."
+msgstr "Занятие не принадлежит карточке."
+
+#: src/catalog/services/pricing_plans.py:560
+msgid "Неверная версия или размер списка занятий."
+msgstr "Неверная версия или размер списка занятий."
+
+#: src/catalog/services/pricing_plans.py:612
+msgid "Неверная структура группы тарифов."
+msgstr "Неверная структура группы тарифов."
+
+#: src/catalog/services/pricing_plans.py:567
+msgid "Неверная структура занятия."
+msgstr "Неверная структура занятия."
+
+#: src/catalog/services/pricing_plans.py:635
+msgid "Новый тариф не может ссылаться на чужой ID."
+msgstr "Новый тариф не может ссылаться на чужой ID."
+
+#: src/catalog/services/pricing_plans.py:582
+msgid "Общая программа недоступна этому филиалу."
+msgstr "Общая программа недоступна этому филиалу."
+
+#: src/catalog/services/pricing_plans.py:598
+msgid "Одобренная программа недоступна. Обновите страницу."
+msgstr "Одобренная программа недоступна. Обновите страницу."
+
+#: src/catalog/services/pricing_plans.py:528
+msgid "Тариф не принадлежит выбранной цели или ID повторяется."
+msgstr "Тариф не принадлежит выбранной цели или ID повторяется."
+
+#: src/catalog/services/pricing_plans.py:623
+msgid "Укажите название группы на AZ."
+msgstr "Укажите название группы на AZ."
+
+#: src/catalog/services/pricing_plans.py:606
+msgid "Укажите название занятия на AZ."
+msgstr "Укажите название занятия на AZ."
+
+#, python-brace-format
+msgctxt "Afisha collection district"
+msgid "{name} район"
+msgstr "{name} район"
+
+msgctxt "Afisha collection age"
+msgid "от 12 лет"
+msgstr "от 12 лет"
+
+msgctxt "Afisha collection age"
+msgid "до 3 лет"
+msgstr "до 3 лет"
+
+#, python-brace-format
+msgctxt "Afisha collection age"
+msgid "{low}–{high} лет"
+msgstr "{low}–{high} лет"
+
+#, python-brace-format
+msgctxt "Afisha collection month"
+msgid "в {month} {year}"
+msgstr "в {month} {year}"
+
+#, python-brace-format
+msgctxt "Afisha collection heading"
+msgid "Детская афиша Баку {time}"
+msgstr "Детская афиша Баку {time}"
+
+#, python-brace-format
+msgctxt "Afisha collection heading"
+msgid "{category} для детей {age}"
+msgstr "{category} для детей {age}"
+
+#, python-brace-format
+msgctxt "Afisha collection heading"
+msgid "{category} для детей"
+msgstr "{category} для детей"
+
+msgctxt "Afisha collection heading"
+msgid "Бесплатные детские мероприятия"
+msgstr "Бесплатные детские мероприятия"
+
+#, python-brace-format
+msgctxt "Afisha collection heading"
+msgid "Мероприятия для детей {age}"
+msgstr "Мероприятия для детей {age}"
+
+msgctxt "Afisha collection heading"
+msgid "Детские мероприятия"
+msgstr "Детские мероприятия"
+
+msgctxt "Afisha collection heading"
+msgid "в Баку"
+msgstr "в Баку"
+
+#, python-brace-format
+msgctxt "Afisha schedule example"
+msgid "идёт до {end}"
+msgstr "идёт до {end}"
+
+msgctxt "Afisha schedule example"
+msgid "Онлайн"
+msgstr "Онлайн"
+
+msgctxt "Catalog map interface"
+msgid "Показать все точки"
+msgstr "Показать все точки"

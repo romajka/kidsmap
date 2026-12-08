@@ -88,6 +88,30 @@ test('a missing optional section stylesheet does not block its script', async ()
   } finally { window.close(); }
 });
 
+test('sections share an optional stylesheet and continue if it cannot load', async () => {
+  const dom = new JSDOM('<head>' +
+    '<template id="event-visuals" data-section-optional><link rel="stylesheet" href="/events.css"></template>' +
+    '<link rel="stylesheet" href="/later.css"></head><body>' +
+    '<section id="map"></section><section id="afisha"></section>' +
+    '<template data-scripts-near="#map" data-section-styles="#event-visuals"><script src="/map.js"></script></template>' +
+    '<template data-scripts-near="#afisha" data-section-styles="#event-visuals"><script src="/timer.js"></script></template>' +
+    '</body>', {runScripts: 'outside-only'});
+  const {window} = dom;
+  try {
+    window.eval(fs.readFileSync('static/js/lazy_sections.js', 'utf8'));
+    const head = window.document.head;
+    const shared = head.querySelectorAll('link[href="/events.css"]');
+    assert.equal(shared.length, 1);
+    assert.equal(shared[0].nextElementSibling.getAttribute('href'), '/later.css');
+    assert.equal(head.querySelector('script'), null);
+
+    shared[0].dispatchEvent(new window.Event('error'));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(head.querySelector('link[href="/events.css"]'), null);
+    assert.deepEqual([...head.querySelectorAll('script')].map(script => script.getAttribute('src')), ['/map.js', '/timer.js']);
+  } finally { window.close(); }
+});
+
 test('a section waits for its styles at their original cascade positions and can retry one failure', async () => {
   const dom = new JSDOM('<head>' +
     '<template id="first"><link rel="stylesheet" href="/refinements.css"></template>' +

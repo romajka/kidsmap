@@ -47,6 +47,7 @@
 {% endblock %}
 
 {% block content %}
+{% include "includes/specialist_editor_copy.html" %}
 {{ clear_specialist_recovery|json_script:'specialist-clear-recovery' }}
 {{ specialist_readiness_rules|json_script:'specialist-readiness-rules' }}
 <div id="specialist-recovery-identity" data-actor="{{ recovery_actor }}" hidden></div>
@@ -307,7 +308,7 @@
               <div class="km-owner-spec-dropdown-panel" data-owner-spec-dropdown-panel hidden>
                 <div class="km-spec-sheet-head">
                   <strong>{% translate "Направления деятельности" context "owner specialist form" %}</strong>
-                  <button type="button" class="km-spec-sheet-close" data-spec-close aria-label="{% translate "Закрыть" context "owner specialist form" %}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                  <button type="button" class="km-spec-sheet-close km-dialog-close" data-spec-close aria-label="{% translate "Закрыть" context "owner specialist form" %}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                 </div>
                 <!-- Quick Search -->
                 <div class="owner-specialist-search-box">

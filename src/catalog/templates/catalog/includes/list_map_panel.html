@@ -28,6 +28,11 @@
             <p class="meta">{% language language|default:"ru" %}{% translate "Показаны только кружки, которые соответствуют текущим фильтрам." context "Catalog map interface" %}{% endlanguage %}</p>
           </div>
           <div class="catalog-map-actions">
+            <button type="button" class="catalog-map-expand catalog-map-fit" data-catalog-map-fit hidden
+              aria-label="{% translate 'Показать все точки' context 'Catalog map interface' %}">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 9V5h4m6 0h4v4m0 6v4h-4m-6 0H5v-4"/></svg>
+              <span class="catalog-map-expand-label">{% translate 'Показать все точки' context 'Catalog map interface' %}</span>
+            </button>
             <button type="button" class="catalog-map-expand" data-catalog-map-expand aria-haspopup="dialog" aria-controls="catalog-map-fullscreen" hidden
               aria-label="{% language language|default:"ru" %}{% translate "Открыть карту на весь экран" context "Catalog map interface" %}{% endlanguage %}">
               <span class="material-symbols-rounded" aria-hidden="true">fullscreen</span>

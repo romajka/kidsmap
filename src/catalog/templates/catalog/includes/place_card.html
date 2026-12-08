@@ -51,7 +51,7 @@
         aria-label="{% if place.is_liked %}{% trans 'Убрать из избранного' %}{% else %}{% trans 'Добавить в избранное' %}{% endif %}"
         data-favorite-add-label="{% trans 'Добавить в избранное' %}"
         data-favorite-remove-label="{% trans 'Убрать из избранного' %}">
-        <svg class="like-svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="{% if place.is_liked %}#ef4444{% else %}none{% endif %}" stroke="{% if place.is_liked %}#ef4444{% else %}currentColor{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="like-svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="{% if place.is_liked %}#ef4444{% else %}none{% endif %}" stroke="{% if place.is_liked %}#ef4444{% else %}currentColor{% endif %}">
           <use href="{% static 'img/icon/public-card-symbols.svg' %}#heart"/>
         </svg>
         <span class="like-count visually-hidden">{{ place.likes_count }}</span>
@@ -61,10 +61,10 @@
     <div class="like-form">
       <button type="button" class="like-btn" aria-pressed="false"
         aria-label="{% trans 'Добавить в избранное' %}"
-        data-auth-required-trigger
+        data-auth-required-trigger{% if not shared_favorite_notice %}
         data-auth-required-message="{% trans 'Чтобы ставить лайки и оставлять отзывы, войдите или зарегистрируйтесь.' %}"
-        data-auth-required-url="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}">
-        <svg class="like-svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        data-auth-required-url="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}"{% endif %}>
+        <svg class="like-svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor">
           <use href="{% static 'img/icon/public-card-symbols.svg' %}#heart"/>
         </svg>
         <span class="like-count visually-hidden">{{ place.likes_count }}</span>
@@ -107,7 +107,7 @@
     <p class="meta card-location{% if not place.district and not place.metro and not place.address %} is-empty{% endif %}">
       {% if place.district %}
         <span class="km-loc-badge km-loc-badge--district" title="{% trans 'Район' %}">
-          <svg class="km-loc-badge__icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="{% static 'img/icon/public-card-symbols.svg' %}#pin"/></svg>
+          <svg class="km-loc-badge__icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" aria-hidden="true"><use href="{% static 'img/icon/public-card-symbols.svg' %}#pin"/></svg>
           <span class="km-loc-badge__text">{{ place.district_i18n }}</span>
         </span>
       {% endif %}
@@ -119,7 +119,7 @@
       {% endif %}
       {% if not place.district and not place.metro and place.address %}
         <span class="km-loc-badge km-loc-badge--address">
-          <svg class="km-loc-badge__icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="{% static 'img/icon/public-card-symbols.svg' %}#pin"/></svg>
+          <svg class="km-loc-badge__icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" aria-hidden="true"><use href="{% static 'img/icon/public-card-symbols.svg' %}#pin"/></svg>
           <span class="km-loc-badge__text">{{ place.address_i18n|truncatechars:48 }}</span>
         </span>
       {% endif %}

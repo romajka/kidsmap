@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_changelist.css' %}">
+  {{ km_specialist_moderation_copy|json_script:"km-specialist-moderation-copy" }}
   <script src="{% static 'admin/js/kidsmap_place_changelist.js' %}" defer></script>
 {% endblock %}
 

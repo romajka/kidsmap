@@ -14,6 +14,7 @@ from catalog.services.event_queries import BAKU, EventPeriod, query_public_event
 # running period, not as a time slot repeated on every calendar day.
 LONG_EVENT_THRESHOLD = timedelta(hours=24)
 QUICK_PERIODS = ('today', 'tomorrow', 'weekend', 'this_week')
+HOME_MAP_EVENT_LIMIT = 200
 
 
 def is_long_event(event) -> bool:
@@ -83,10 +84,12 @@ def build_event_quick_stats(*, now=None):
     return query_public_events({}, period=EventPeriod(None, None), now=now).aggregate(**counts)
 
 
-def upcoming_events_for_home(*, limit=4, now=None):
+def upcoming_events_for_home(*, limit=4, now=None, candidates=None):
     """Nearest attendable events: starting soonest first, running exhibitions after."""
     now = now or timezone.now()
-    events = list(query_public_events({}, now=now)[:60])
+    if candidates is None:
+        candidates = query_public_events({}, now=now)
+    events = list(candidates[:60])
     upcoming = [event for event in events if event.start_datetime > now]
     running = [event for event in events if event.start_datetime <= now]
     upcoming.sort(key=lambda event: (event.start_datetime, event.pk))
@@ -151,7 +154,7 @@ def _coordinate(value, low, high):
     return round(number, 6)
 
 
-def event_map_points(*, language_code='az', now=None, limit=200):
+def event_map_points(*, language_code='az', now=None, limit=HOME_MAP_EVENT_LIMIT, candidates=None):
     """Pins for the map: attendable physical events with an approved venue location.
 
     Coordinates come only from the approved venue snapshot, the same source the
@@ -161,9 +164,12 @@ def event_map_points(*, language_code='az', now=None, limit=200):
     from django.utils import translation
     now = now or timezone.now()
     language = (language_code or 'az').split('-')[0]
+    if candidates is None:
+        candidates = query_public_events({}, now=now)
     points = []
+    previews = {}
     with translation.override(language):
-        for event in query_public_events({}, now=now)[:limit]:
+        for event in candidates[:limit]:
             if event.event_format == 'online':
                 continue
             venue = event.public_venue(language)
@@ -174,6 +180,13 @@ def event_map_points(*, language_code='az', now=None, limit=200):
             facts = card_facts(event, now=now)
             start = event.start_datetime.astimezone(BAKU)
             end = event.end_datetime.astimezone(BAKU)
+            photo = event.photo
+            preview = ''
+            if photo:
+                key = (id(photo.storage), photo.name)
+                if key not in previews:
+                    previews[key] = responsive_image(photo)['preview']
+                preview = previews[key]
             points.append({
                 'id': event.pk,
                 'name': event.name_i18n(language),
@@ -185,7 +198,7 @@ def event_map_points(*, language_code='az', now=None, limit=200):
                 'end_day': end.day, 'end_month': date_format(end, 'b').rstrip('.'),
                 'weekday': date_format(start, 'D'),
                 'time': f"{start:%H:%M}–{end:%H:%M}",
-                'image': responsive_image(event.photo)['preview'],
+                'image': preview,
                 'image_orientation': event.photo_orientation or '',
                 'image_focus': [event.photo_focus_x, event.photo_focus_y],
                 'image_color': event.photo_dominant_color or '',

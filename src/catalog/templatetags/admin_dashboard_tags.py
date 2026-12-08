@@ -11,6 +11,7 @@ from catalog.services.moderation_queue import actionable_place_filter
 from django.contrib.admin.models import LogEntry, ADDITION, CHANGE, DELETION
 from catalog.models.seo import SEOIssue
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import get_language, npgettext_lazy, override
 from django.utils import timezone
 from django.utils.text import capfirst
 
@@ -113,86 +114,45 @@ def get_dashboard_stats():
     }
 
 
-PLURAL_MAP = {
-    'place': {
-        'ru': ('место', 'места', 'мест'),
-        'az': ('məkan', 'məkan', 'məkan'),
-        'en': ('place', 'places', 'places'),
-    },
-    'event': {
-        'ru': ('мероприятие', 'мероприятия', 'мероприятий'),
-        'az': ('tədbir', 'tədbir', 'tədbir'),
-        'en': ('event', 'events', 'events'),
-    },
-    'placereview': {
-        'ru': ('отзыв', 'отзыва', 'отзывов'),
-        'az': ('rəy', 'rəy', 'rəy'),
-        'en': ('review', 'reviews', 'reviews'),
-    },
-    'sitereview': {
-        'ru': ('отзыв', 'отзыва', 'отзывов'),
-        'az': ('rəy', 'rəy', 'rəy'),
-        'en': ('review', 'reviews', 'reviews'),
-    },
-    'user': {
-        'ru': ('пользователь', 'пользователя', 'пользователей'),
-        'az': ('istifadəçi', 'istifadəçi', 'istifadəçi'),
-        'en': ('user', 'users', 'users'),
-    },
-    'group': {
-        'ru': ('группа', 'группы', 'групп'),
-        'az': ('qrup', 'qrup', 'qrup'),
-        'en': ('group', 'groups', 'groups'),
-    },
-    'placeownershiprequest': {
-        'ru': ('запрос', 'запроса', 'запросов'),
-        'az': ('sorğu', 'sorğu', 'sorğu'),
-        'en': ('request', 'requests', 'requests'),
-    },
-    'placechangeaudit': {
-        'ru': ('действие', 'действия', 'действий'),
-        'az': ('əməliyyat', 'əməliyyat', 'əməliyyat'),
-        'en': ('action', 'actions', 'actions'),
-    }
+REVIEW_COUNT_LABEL = npgettext_lazy(
+    'Admin pagination count', '%(count)s отзыв', '%(count)s отзывов', number='count',
+)
+
+PAGINATION_COUNT_LABELS = {
+    'place': npgettext_lazy(
+        'Admin pagination count', '%(count)s место', '%(count)s мест', number='count',
+    ),
+    'event': npgettext_lazy(
+        'Admin pagination count', '%(count)s мероприятие', '%(count)s мероприятий', number='count',
+    ),
+    'placereview': REVIEW_COUNT_LABEL,
+    'sitereview': REVIEW_COUNT_LABEL,
+    'user': npgettext_lazy(
+        'Admin pagination count', '%(count)s пользователь', '%(count)s пользователей', number='count',
+    ),
+    'group': npgettext_lazy(
+        'Admin pagination count', '%(count)s группа', '%(count)s групп', number='count',
+    ),
+    'placeownershiprequest': npgettext_lazy(
+        'Admin pagination count', '%(count)s запрос', '%(count)s запросов', number='count',
+    ),
+    'placechangeaudit': npgettext_lazy(
+        'Admin pagination count', '%(count)s действие', '%(count)s действий', number='count',
+    ),
 }
-
-
-def get_plural_form(count, forms, lang='ru'):
-    if lang == 'az':
-        return forms[0]
-    if lang == 'en':
-        return forms[0] if count == 1 else forms[1]
-
-    # Russian plural rules
-    n = abs(count) % 100
-    n1 = n % 10
-    if 10 < n < 20:
-        return forms[2]
-    if 1 < n1 < 5:
-        return forms[1]
-    if n1 == 1:
-        return forms[0]
-    return forms[2]
 
 
 @register.simple_tag
 def paginator_count_label(cl):
-    from django.utils import translation
     count = cl.result_count
-    model_name = cl.opts.model_name.lower()
-    lang = translation.get_language() or 'ru'
-    lang = lang[:2].lower()
+    label = PAGINATION_COUNT_LABELS.get(cl.opts.model_name.lower())
+    if label is not None:
+        language = (get_language() or 'ru')[:2].lower()
+        with override(language if language in ('az', 'ru', 'en') else 'en'):
+            return label % {'count': count}
 
-    if model_name in PLURAL_MAP:
-        forms = PLURAL_MAP[model_name].get(lang, PLURAL_MAP[model_name]['en'])
-        word = get_plural_form(count, forms, lang)
-        return f"{count} {word}"
-
-    # Fallback to model's verbose name
-    if count == 1:
-        return f"{count} {cl.opts.verbose_name}"
-    else:
-        return f"{count} {cl.opts.verbose_name_plural}"
+    verbose_name = cl.opts.verbose_name if count == 1 else cl.opts.verbose_name_plural
+    return f"{count} {verbose_name}"
 
 
 @register.simple_tag

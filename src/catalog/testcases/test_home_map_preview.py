@@ -1,6 +1,7 @@
 import json
 import re
 from datetime import timedelta
+from html import unescape
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
@@ -17,6 +18,25 @@ class HomeMapPreviewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.place = create_quality_place(name_az="Baku Place", lat=40.4, lng=49.8)
+
+    def test_mappy_dialogue_uses_the_visible_page_language(self):
+        cases = (
+            ("", "Salam! Mən Mappy!", "Qıdığım gəlir!"),
+            ("/ru", "Привет! Я Маппи!", "Щекотно!"),
+            ("/en", "Hi! I’m Mappy!", "That tickles!"),
+        )
+        for prefix, greeting, tickle in cases:
+            with self.subTest(prefix=prefix):
+                response = self.client.get(f"{prefix}/")
+                self.assertEqual(response.status_code, 200)
+                html = response.content.decode(response.charset)
+                payloads = re.findall(r'data-mappy-dialogue="([^"]+)"', html)
+                self.assertEqual(len(payloads), 1)
+                lines = json.loads(unescape(payloads[0]))
+                self.assertEqual(len(lines), 12)
+                self.assertEqual(lines["hello"], greeting)
+                self.assertEqual(lines["tickle"], tickle)
+                self.assertEqual(lines["zzz"], "Zzz…")
 
     def test_local_preview_is_reserved_before_the_rail_without_requesting_google_maps(self):
         for prefix, preview in (
@@ -41,7 +61,9 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotIn('offline-server', html)
                 self.assertLess(html.index('id="home-map-section"'), html.index("data-places-rail"))
                 self.assertLess(html.index("js/home_map_bundle.js"), html.index("</head>"))
-                _, _, map_template = html.partition('<template data-scripts-near=".home-map-toolbar">')
+                map_trigger = ('<template data-scripts-near=".home-map-toolbar" '
+                               'data-section-styles="#home-event-visual-styles">')
+                _, _, map_template = html.partition(map_trigger)
                 map_template = map_template.partition("</template>")[0]
                 self.assertIn("js/map_tools.js", map_template)
                 self.assertIn("js/home_map_bundle.js", map_template)
@@ -49,11 +71,12 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotContains(response, "css/pages/home_redesign.css")
                 self.assertLess(
                     html.index("/static/css/pages/home_layout_map_bundle.css"),
-                    html.index('<template data-scripts-near=".home-map-toolbar">'),
+                    html.index(map_trigger),
                 )
                 self.assertIn('href="/static/css/pages/home_map_results.css" data-section-optional', map_template)
                 self.assertEqual(html.count("css/pages/home_map_results.css"), 1)
-                self.assertContains(response, 'id="home-map-base-styles"')
+                self.assertContains(response, '<template id="home-map-base-styles"></template>', html=True)
+                self.assertNotContains(response, "css/pages/home_map_fx.css")
                 self.assertIn('data-home-map-overlay-css="/static/css/pages/home_map_overlays.css"', map_template)
                 self.assertEqual(html.count("css/pages/home_map_overlays.css"), 1)
                 self.assertIn(
@@ -76,6 +99,13 @@ class HomeMapPreviewTests(TestCase):
         for name in ("home_layout_bundle.css", "home_layout_map_bundle.css"):
             main_layout = Path(finders.find(f"css/pages/{name}")).read_text()
             self.assertNotIn(".km-age-dropdown", main_layout)
+
+    def test_home_map_reset_highlight_is_in_the_deferred_results_styles(self):
+        highlight = ".home-search-reset-btn:hover svg"
+        results = Path(finders.find("css/pages/home_map_results.css")).read_text()
+        initial = Path(finders.find("css/pages/home_layout_map_bundle.css")).read_text()
+        self.assertIn(highlight, results)
+        self.assertNotIn(highlight, initial)
 
     def test_public_map_selection_copy_uses_each_pages_language(self):
         for language, prefix, location, places, groups in (
@@ -149,17 +179,15 @@ class HomeMapPreviewTests(TestCase):
         self.assertNotContains(response, 'css/pages/home_map_results.css')
         self.assertNotContains(response, 'data-home-filter-styles')
 
-    def test_home_widgets_keep_shared_photo_stack_and_group_hero_styles(self):
+    def test_home_gallery_loads_the_hero_and_photo_stack_together(self):
         response = self.client.get("/ru/")
-        self.assertContains(response, "css/components/photo_stack.css", count=1)
-        self.assertContains(response, "css/pages/home_hero.css", count=1)
-        self.assertNotContains(response, "css/pages/home_hero_stage.css")
-        self.assertNotContains(response, "css/pages/home_hero_stack.css")
+        gallery_css = "/static/css/pages/home_hero_gallery.css"
+        self.assertContains(response, gallery_css, count=1)
+        for path in ("css/components/photo_stack.css", "css/pages/home_hero.css",
+                     "css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css"):
+            self.assertNotContains(response, path)
         html = response.content.decode()
-        self.assertLess(
-            html.index("/static/css/components/photo_stack.css"), html.index("/static/css/pages/home_hero.css"),
-        )
-        self.assertLess(html.index("/static/css/pages/home_hero.css"), html.index("/static/css/public_motion.css"))
+        self.assertLess(html.index(gallery_css), html.index("/static/css/public_shell.css"))
 
     def test_catalog_sdk_configuration_is_inert_until_the_map_opens(self):
         response = self.client.get("/ru/catalog/")

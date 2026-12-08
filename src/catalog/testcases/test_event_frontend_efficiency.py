@@ -2,9 +2,12 @@
 from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
+
 from django.template import Context, Engine
 from django.test import SimpleTestCase
 from django.utils import timezone
+from django.utils.translation import override, trans_real
 
 
 class EventFrontendEfficiencyTests(SimpleTestCase):
@@ -63,3 +66,23 @@ class EventFrontendEfficiencyTests(SimpleTestCase):
         self.assertEqual(html.count('name="date_from"'), 1)
         self.assertEqual(html.count('name="date_to"'), 1)
         self.assertIn('name="age"', html)
+
+    def test_event_card_and_agenda_accept_a_complete_translated_age_phrase(self):
+        self.event.age_public_label = "6-12"
+        groups = [SimpleNamespace(event=self.event)]
+        days = [SimpleNamespace(day=self.event.start_datetime.date(), groups=groups)]
+        english = trans_real.translation("en")
+        original_gettext = english.gettext
+
+        def translate(message):
+            if message == "Event listing age format\x04{age}":
+                return "Ages {age}"
+            return original_gettext(message)
+
+        with override("en"), patch.object(english, "gettext", side_effect=translate):
+            for template in ("event_listing_card.html", "event_day_agenda.html"):
+                with self.subTest(template=template):
+                    html = self.engine.get_template("catalog/includes/" + template).render(
+                        Context({"event": self.event, "event_days": days, "language": "en"})
+                    )
+                    self.assertIn("Ages 6-12", html)

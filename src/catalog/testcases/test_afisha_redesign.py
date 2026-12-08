@@ -11,12 +11,14 @@ from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.translation import trans_real
 
 from catalog.models import Category, Event, SiteSettings
 from catalog.services.event_afisha import (
     build_event_quick_stats, card_facts, is_long_event, ru_events_label, upcoming_events_for_home,
 )
 from catalog.services.event_calendar import build_event_calendar
+from catalog.templatetags.event_editorial import sessions_label
 from catalog.testcases.utils import create_quality_place
 
 BAKU = ZoneInfo('Asia/Baku')
@@ -37,6 +39,44 @@ class AfishaPresentationTests(SimpleTestCase):
         self.assertEqual(ru_events_label(11), '11 мероприятий')
         self.assertEqual(ru_events_label(21), '21 мероприятие')
         self.assertEqual(ru_events_label(43), '43 мероприятия')
+
+    def test_russian_countdown_reads_translated_labels_and_duration(self):
+        event = self.ev(50)
+        facts = card_facts(event, now=self.now)
+        catalog = trans_real.translation('ru')
+        gettext, ngettext = catalog.gettext, catalog.ngettext
+
+        def label(message):
+            if message == 'Event timing labels\x04До начала:':
+                return 'Test start label:'
+            return gettext(message)
+
+        def units(singular, plural, count):
+            if singular == 'Event countdown duration\x04%(count)s день':
+                return '%(count)s test days'
+            return ngettext(singular, plural, count)
+
+        with patch.object(catalog, 'gettext', side_effect=label), patch.object(catalog, 'ngettext', side_effect=units):
+            html = render_to_string('catalog/includes/event_timer.html', {
+                'event': event, 'language': 'ru', 'facts': facts,
+            })
+
+        self.assertIn('data-l-upcoming="Test start label:"', html)
+        self.assertIn('data-km-timer-label>Test start label:</span>', html)
+        self.assertIn('data-km-timer-duration>2 test days 2 часа</span>', html)
+
+    def test_session_count_uses_the_catalog_for_the_explicit_language(self):
+        catalog = trans_real.translation('en')
+        ngettext = catalog.ngettext
+
+        def sessions(singular, plural, count):
+            if singular == 'Event session count\x04%(count)s сеанс':
+                return '%(count)s test performances'
+            return ngettext(singular, plural, count)
+
+        with translation.override('ru'), patch.object(catalog, 'ngettext', side_effect=sessions):
+            self.assertEqual(sessions_label(3, 'en'), '3 test performances')
+            self.assertEqual(sessions_label(3, 'ru'), '3 сеанса')
 
     def test_event_language_labels_follow_the_requested_locale(self):
         from catalog.services.event_languages import choices, present
@@ -155,7 +195,9 @@ class AfishaDataTests(TestCase):
         self.assertNotContains(home, '/static/css/pages/home_sections.css')
         self.assertNotContains(home, '/static/css/pages/afisha.css')
         html = home.content.decode(home.charset)
-        _, group, modal = html.partition('<template data-scripts-near="[data-event-suggest]">')
+        _, group, modal = html.partition(
+            '<template data-scripts-near="[data-event-suggest]" data-section-styles="#home-event-visual-styles">',
+        )
         self.assertTrue(group)
         modal = modal.partition("</template>")[0]
         stylesheet = "/static/css/pages/event_suggest.css"
@@ -215,7 +257,10 @@ class AfishaDataTests(TestCase):
         controls_link = f'<link rel="stylesheet" href="{controls}">'
         card_styles = "/static/css/pages/home_afisha_cards.css"
         card_link = f'<link rel="stylesheet" href="{card_styles}">'
-        self.assertContains(home, visuals, count=1)
+        visuals_link = f'<link rel="stylesheet" href="{visuals}">'
+        self.assertContains(home, f'<template id="home-event-visual-styles" data-section-optional>{visuals_link}</template>')
+        self.assertContains(home, f"<noscript>{visuals_link}</noscript>")
+        self.assertContains(home, visuals, count=2)
         self.assertContains(home, f'<template id="home-event-controls-styles">{controls_link}</template>')
         self.assertContains(home, f"<noscript>{controls_link}</noscript>")
         self.assertContains(home, controls, count=2)
@@ -229,7 +274,8 @@ class AfishaDataTests(TestCase):
         self.assertContains(
             home,
             'data-scripts-near="[data-km-home-afisha]" '
-            'data-section-styles="#home-event-controls-styles, #home-afisha-card-styles, #home-section-styles"',
+            'data-section-styles="#home-event-visual-styles, #home-event-controls-styles, '
+            '#home-afisha-card-styles, #home-section-styles"',
         )
         self.assertLess(html.index(visuals), html.index(controls))
         self.assertLess(html.index(controls), html.index(card_styles))
@@ -249,6 +295,8 @@ class AfishaDataTests(TestCase):
         self.assertContains(home, 'id="home-map-events"')
         self.assertNotContains(home, 'id="home-afisha"')
         controls = "/static/css/components/event_controls.css"
+        self.assertContains(home, '<template id="home-event-visual-styles" data-section-optional>'
+                            '<link rel="stylesheet" href="/static/css/components/event_visuals.css"></template>')
         self.assertContains(home, "/static/css/components/event_visuals.css", count=1)
         self.assertContains(home, controls, count=1)
         self.assertContains(
@@ -261,13 +309,15 @@ class AfishaDataTests(TestCase):
         self.assertNotContains(home, "/static/css/pages/home_afisha_cards.css")
         self.assertNotContains(home, "/static/css/pages/afisha_home.css")
 
-    def test_home_map_without_events_loads_only_the_shared_visuals(self):
+    def test_home_map_without_events_keeps_event_visuals_deferred(self):
         create_quality_place(name_az='Afisha map style QA', lat=40.4, lng=49.8)
 
         home = self.client.get('/ru/')
 
         self.assertContains(home, 'id="home-map-section"')
-        self.assertContains(home, '/static/css/components/event_visuals.css')
+        self.assertContains(home, '<template id="home-event-visual-styles" data-section-optional>'
+                            '<link rel="stylesheet" href="/static/css/components/event_visuals.css"></template>')
+        self.assertContains(home, "/static/css/components/event_visuals.css", count=1)
         self.assertContains(home, '<template id="home-map-provider-styles"></template>')
         self.assertContains(
             home, '<template id="home-section-styles">'
@@ -412,6 +462,30 @@ class AfishaMapLayerTests(TestCase):
         self.assertEqual([p['id'] for p in points], [pinned.pk])
         self.assertEqual((points[0]['lat'], points[0]['lng'], points[0]['phase']), (40.4093, 49.8671, 'soon'))
         self.assertTrue(points[0]['url'].startswith('/ru/event/'))
+
+    def test_map_resolves_a_shared_event_photo_once_per_build(self):
+        from catalog.services.event_afisha import event_map_points
+
+        venue = {'lat': '40.4093', 'lng': '49.8671'}
+        photos = ['events/shared.jpg', 'events/shared.jpg', '', 'events/other.jpg']
+        events = [
+            self.event(self.now + timedelta(hours=index + 1), venue=venue, photo=photo)
+            for index, photo in enumerate(photos)
+        ]
+        version = 1
+
+        def preview(photo):
+            return {'preview': f'/media/v{version}/{photo.name}' if photo else ''}
+
+        with patch('catalog.services.event_afisha.responsive_image', side_effect=preview) as resolve:
+            for version in (1, 2):
+                points = event_map_points(language_code='ru', now=self.now)
+                self.assertEqual([point['id'] for point in points], [event.pk for event in events])
+                self.assertEqual([point['image'] for point in points],
+                                 [f'/media/v{version}/{name}' if name else '' for name in photos])
+                self.assertEqual([call.args[0].name for call in resolve.call_args_list],
+                                 ['events/shared.jpg', 'events/other.jpg'])
+                resolve.reset_mock()
 
     def test_home_map_gets_layer_toggles_and_afisha_sits_before_the_parent_guide(self):
         self.event(self.now + timedelta(hours=30), venue={'lat': '40.4093', 'lng': '49.8671'})

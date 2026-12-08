@@ -84,24 +84,6 @@ html body .km-location-tree .km-tree-trigger[aria-expanded="true"]::after {
   color: var(--kmc-green);
 }
 
-/* ============ Rating pills ============ */
-
-html body .rating-filter-pill {
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.25s var(--kmc-spring), box-shadow 0.2s ease !important;
-}
-
-html body .rating-filter-pill:hover {
-  transform: translateY(-1px) !important;
-}
-
-html body .rating-filter-pill:active {
-  transform: scale(0.94) !important;
-}
-
-html body .rating-filter-pill.is-active {
-  animation: kmc-pill-pop 0.38s var(--kmc-spring);
-}
-
 @keyframes kmc-pill-pop {
   0% { transform: scale(0.9); }
   100% { transform: none; }
@@ -112,56 +94,6 @@ html body .rating-filter-pill.is-active {
  * page files' !important chains; it matches every element.
  */
 
-/* --- Rating pills --- */
-html body .rating-filter-pills:not(#kmc-a) {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-}
-
-html body .rating-filter-pill:not(#kmc-a):not(#kmc-b) {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 4px !important;
-  min-height: 38px !important;
-  height: auto !important;
-  padding: 0 8px !important;
-  border: 1.5px solid var(--kmc-line) !important;
-  border-radius: var(--km-radius-md) !important;
-  background: var(--km-color-surface) !important;
-  box-shadow: none !important;
-  color: #3d5045 !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer !important;
-}
-
-html body .rating-filter-pill:not(#kmc-a):not(#kmc-b):hover {
-  border-color: #a9d4b8 !important;
-  background: #f7fbf8 !important;
-  transform: translateY(-1px) !important;
-}
-
-html body .rating-filter-pill:not(#kmc-a):not(#kmc-b).is-active {
-  border-color: var(--kmc-green) !important;
-  background: var(--kmc-green-soft) !important;
-  color: var(--kmc-green-deep) !important;
-  box-shadow: 0 0 0 3px rgba(22, 122, 63, 0.1) !important;
-}
-
-html body .rating-filter-pill:not(#kmc-a) :is(.rating-filter-pill-star, .material-symbols-rounded, svg) {
-  color: #f2a50c !important;
-  transition: transform 0.35s var(--kmc-spring) !important;
-}
-
-html body .rating-filter-pill:not(#kmc-a):hover :is(.rating-filter-pill-star, .material-symbols-rounded, svg),
-html body .rating-filter-pill.is-active:not(#kmc-a) :is(.rating-filter-pill-star, .material-symbols-rounded, svg) {
-  transform: rotate(-14deg) scale(1.15) !important;
-}
-
-/* --- Apply / Reset --- */
 html body .km-filter-actions:not(#kmc-a):not(#kmc-b) {
   display: flex !important;
   gap: 8px !important;
@@ -339,12 +271,6 @@ html body :is(.mobile-filters-close, .km-filter-close):not(#kmc-a):not(#kmc-b):a
   transform: scale(0.9) rotate(90deg) !important;
 }
 
-/* Desktop applies filters live: keep Apply hidden there. */
-@media (min-width: 761px) {
-  html body .filters-catalog.is-live-filters .km-filter-actions:not(#kmc-a):not(#kmc-b) > .km-btn-apply {
-    display: none !important;
-  }
-}
 
 html body .km-ico-reset:not(#kmc-a):not(#kmc-b) {
   display: inline-block !important;
@@ -379,7 +305,7 @@ html body .icon-reset:not(#kmc-a):not(:has(.km-ico-reset))::before {
   mask-repeat: no-repeat !important;
 }
 
-html body :is(.filters, .km-filters-panel, .km-specialist-filters):not(#kmc-a) :is(legend, label):has(> .material-symbols-rounded) {
+html body :is(.filters, .km-filters-panel, .km-specialist-filters):not(#kmc-a) :is(legend, label:where(:not(.km-format-chip))):has(> .material-symbols-rounded) {
   display: flex !important;
   align-items: center !important;
   gap: 0 !important;
@@ -390,14 +316,6 @@ html body :is(.filters, .km-filters-panel, .km-specialist-filters):not(#kmc-a) :
 html body :is(.filters, .km-filters-panel):not(#kmc-a) legend:has(> .material-symbols-rounded) {
   padding: 0 !important;
   margin: 0 0 8px !important;
-}
-
-/* Rating stars: same size in every pill, active one just tilts. */
-html body .rating-filter-pill:not(#kmc-a):not(#kmc-b) .rating-star-icon {
-  width: 16px !important;
-  height: 16px !important;
-  flex: 0 0 16px !important;
-  overflow: visible !important;
 }
 
 /* ============ Reduced motion ============ */

@@ -3,7 +3,7 @@ const { readFileSync } = require('node:fs');
 const test = require('node:test');
 const { JSDOM } = require(process.env.KIDSMAP_JSDOM || 'jsdom');
 
-function setup(t, extraFields = "") {
+function setup(t, extraFields = "", beforeBundle) {
   const dom = new JSDOM(`
     <template data-catalog-filter-sheet-styles><link rel="stylesheet" href="/sheet.css"></template>
     <template data-catalog-filter-menu-styles><link rel="stylesheet" href="/menus.css"></template>
@@ -22,6 +22,7 @@ function setup(t, extraFields = "") {
   window.matchMedia = () => media;
   window.requestAnimationFrame = callback => callback();
   window.eval(readFileSync('static/js/lazy_sections.js', 'utf8'));
+  beforeBundle?.(window, document);
   window.eval(readFileSync('static/js/catalog_filters.js', 'utf8'));
   t.after(() => window.close());
   return {
@@ -32,6 +33,61 @@ function setup(t, extraFields = "") {
 }
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
+
+test('slider bubbles use the labels supplied by the server for each age', async t => {
+  const { window, document } = setup(t, `
+    <div data-range data-kmr-age-labels='["zero years","one year","two years"]'>
+      <div class="range-filter-track">
+        <input type="range" data-range-from-range min="0" max="2" value="1">
+        <input type="range" data-range-to-range min="0" max="2" value="2">
+      </div>
+    </div>`, window => {
+    window.requestAnimationFrame = callback => {
+      if (window.document) callback();
+    };
+    window.eval(readFileSync('static/js/km_controls.js', 'utf8'));
+  });
+  window.kidsMapEnhanceControls(document);
+  const track = document.querySelector('.range-filter-track');
+  await settle();
+  assert.equal(track.querySelector('.kmr__thumb--from .kmr__bubble').textContent, 'one year');
+
+  const lower = track.querySelector('[data-range-from-range]');
+  lower.value = '0';
+  lower.dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert.equal(track.querySelector('.kmr__thumb--from .kmr__bubble').textContent, 'zero years');
+  await settle();
+});
+
+function tapBeforeFilters(window, document) {
+  document.body.classList.add('page-place_list');
+  Object.defineProperty(document, 'currentScript', {value: {dataset: {}}});
+  window.eval(readFileSync('static/js/public_head.js', 'utf8'));
+  document.querySelector('[data-filters-open]').click();
+}
+
+test('a mobile tap before the catalog bundle opens the filter sheet when it is ready', async t => {
+  const {window, button, drawer, stylesheet} = setup(t, '', tapBeforeFilters);
+  assert.equal(button.getAttribute('aria-busy'), 'true');
+  const link = stylesheet();
+  assert.ok(link);
+  assert.equal(drawer.inert, true);
+  link.dispatchEvent(new window.Event('load'));
+  await settle();
+  assert.equal(button.hasAttribute('aria-busy'), false);
+  assert.equal(button.getAttribute('aria-expanded'), 'true');
+  assert.equal(drawer.getAttribute('role'), 'dialog');
+});
+
+test('Escape dismisses a filter tap queued before the catalog bundle arrives', t => {
+  const {button, drawer, stylesheet} = setup(t, '', (window, document) => {
+    tapBeforeFilters(window, document);
+    document.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Escape', cancelable: true}));
+  });
+  assert.equal(button.hasAttribute('aria-busy'), false);
+  assert.equal(drawer.inert, true);
+  assert.equal(stylesheet(), null);
+});
 
 for (const [pattern, expected] of [
   ['Qiymət: {price}-dən', 'Qiymət: 25 ₼-dən'],
@@ -147,6 +203,24 @@ test('menu styles load once on intent and a failed request leaves the quick menu
 
 const districtField = '<select class="filter-select" name="district">'
   + '<option value="baku">Baku</option><option value="absheron">Absheron</option></select>';
+
+test('selecting a district preserves the native options and their translated labels', t => {
+  const { window, drawer } = setup(t, `
+    <select name="district">
+      <option value="">All</option>
+      <option value="baku" data-label-current="Bakı" data-label-en="Baku">Bakı (3)</option>
+    </select>
+    <button type="button" data-select-target="district" data-select-value="baku">Bakı</button>`);
+  const select = drawer.elements.district;
+  const original = select.options[1];
+  const changes = [];
+  select.addEventListener('change', () => changes.push(new window.FormData(drawer).get('district')));
+  drawer.querySelector('[data-select-target="district"]').click();
+  assert.deepEqual(changes, ['baku']);
+  assert.equal(select.options[1].dataset.labelCurrent, 'Bakı');
+  assert.equal(select.options[1].dataset.labelEn, 'Baku');
+  assert.equal(select.options[1], original);
+});
 
 for (const [state, initial] of [['initial', true], ['inserted', false]]) {
   test(`a change to the ${state} desktop select submits once`, async t => {

@@ -64,13 +64,15 @@
     <link rel="stylesheet" href="{% static 'css/components/auth_navigation.css' %}" />
     <link rel="preload" href="{% static 'fonts/chiron/ChironGoRoundTC-PublicSubset.woff2' %}" as="font" type="font/woff2" crossorigin>
     {% block owner_tariff_styles %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/core.css' %}" />
-    {% block site_styles %}<link rel="stylesheet" href="{% static 'css/site.css' %}" />{% block site_form_styles %}<link rel="stylesheet" href="{% static 'css/site_form_styles.css' %}" />{% endblock %}{% endblock %}
-    {% if request.resolver_match.url_name != 'owner_place_create' and request.resolver_match.url_name != 'owner_place_edit' and request.resolver_match.url_name != 'owner_event_create' and request.resolver_match.url_name != 'owner_event_edit' %}
+    {% block base_styles %}<link rel="stylesheet" href="{% static 'css/public_base.css' %}" />{% endblock %}
+    {% block site_styles %}{% block site_form_styles %}<link rel="stylesheet" href="{% static 'css/site_form_styles.css' %}" />{% endblock %}{% endblock %}
+    {% block flash_styles %}{% if messages and request.resolver_match and request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'place_detail' %}
+    <link rel="stylesheet" href="{% static 'css/components/flash_messages.css' %}">
+    {% endif %}{% endblock %}{% if request.resolver_match.url_name != 'owner_place_create' and request.resolver_match.url_name != 'owner_place_edit' and request.resolver_match.url_name != 'owner_event_create' and request.resolver_match.url_name != 'owner_event_edit' %}
     <template id="site-footer-styles"><link rel="stylesheet" href="{% static 'css/components/site_footer.css' %}"></template>
     <noscript><link rel="stylesheet" href="{% static 'css/components/site_footer.css' %}"></noscript>
-    {% endif %}{% if request.user.is_authenticated and '/account/' in request.path %}
-    <link rel="stylesheet" href="{% static 'css/pages/legacy_owner.css' %}" />{% endif %}
+    {% endif %}{% block legacy_owner_styles %}{% if request.user.is_authenticated and '/account/' in request.path %}
+    <link rel="stylesheet" href="{% static 'css/pages/legacy_owner.css' %}" />{% endif %}{% endblock %}
     {% block state_styles %}<link rel="stylesheet" href="{% static 'css/components/states.css' %}" />{% endblock %}
     <link rel="stylesheet" href="{% static 'css/bg_admin_background.css' %}" />
     {% if organization_schema_json %}
@@ -83,25 +85,29 @@
     {% block structured_data %}{% endblock %}
     {% block place_card_refinements %}{% endblock %}
     {% block extra_head %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/pages/doodle_background.css' %}" />
     {% comment %}
-      Keep the shared motion styles after extra_head so page-level CSS
-      such as catalog_places.css does not outrank them.
+      Keep the shell styles after page CSS. The navigation_motion block
+      can still opt out of the default view transition.
     {% endcomment %}
-    <link rel="stylesheet" href="{% static 'css/public_motion.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/public_shell.css' %}" />
     {% block navigation_motion %}{% endblock %}
     {% block phone_reveal_styles %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/components/header.css' %}">
     <template data-header-popover-styles>
       <link rel="stylesheet" href="{% static 'css/components/header_popovers.css' %}">
       <script src="{% static 'js/header_language_motion.js' %}"></script>
     </template>
-    <template data-mobile-drawer-styles><link rel="stylesheet" href="{% static 'css/components/header_drawer.css' %}"></template>
+    <template data-mobile-drawer-styles>
+      {% if request.user.is_authenticated %}
+        <link rel="stylesheet" href="{% static 'css/components/header_drawer_account.css' %}">
+      {% else %}
+        <link rel="stylesheet" href="{% static 'css/components/header_drawer_guest.css' %}">
+      {% endif %}
+    </template>
     <link rel="stylesheet" href="{% static 'css/components/foundation.css' %}">
     {% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_native_fields.css' %}">{% endblock %}{% block entry_form_styles %}{% endblock %}
     {% block catalog_search_styles %}{% endblock %}
     {% block place_card_styles %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}">
+    {% block navigation_button_styles %}{% endblock %}
   </head>
   <body id="top" class="{% if site_preview %}{{ site_preview_page_class|default:'page-place_detail' }}{% elif request.resolver_match %}page-{{ request.resolver_match.url_name }}{% endif %}"
     {% if site_preview %}data-site-preview="true"{% endif %}
@@ -119,7 +125,7 @@
         <section class="flash-stack" aria-live="polite">
           {% for message in messages %}
             {% if 'review-submission' not in message.tags %}
-            {% if 'mappy-submitted' in message.tags %}
+            {% if request.resolver_match.url_name == 'owner_places_dashboard' and 'mappy-submitted' in message.tags %}
             <section class="flash-message flash-success mappy-submission" role="status">
               {% include "includes/mappy_context.html" with mappy_mood="success" %}
               <div class="mappy-success-copy">
@@ -131,8 +137,8 @@
               <button type="button" class="flash-message__close" aria-label="{% trans 'Закрыть' %}" onclick="this.closest('.flash-message').remove()"><span aria-hidden="true">×</span></button>
             </section>
             {% else %}
-            <p class="flash-message {% if message.tags %}flash-{{ message.tags }}{% else %}flash-info{% endif %}" role="status">
-              {% if 'success' in message.tags %}<span class="material-symbols-rounded flash-message__icon" aria-hidden="true">check_circle</span>{% endif %}
+            <p class="flash-message flash-{{ message.level_tag|default:'info' }}" role="status">
+              {% if message.level_tag == 'success' %}<span class="material-symbols-rounded flash-message__icon" aria-hidden="true">check_circle</span>{% endif %}
               <span class="flash-message__text">{{ message }}</span>
               <button type="button" class="flash-message__close" aria-label="{% trans 'Закрыть' %}" onclick="this.closest('.flash-message').remove()">
                 <span class="material-symbols-rounded" aria-hidden="true">close</span>

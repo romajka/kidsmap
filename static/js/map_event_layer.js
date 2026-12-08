@@ -136,7 +136,9 @@
     this.bindToggles();
     this.mapEl.addEventListener('kidsmap:map-mounted', function (event) { self.mount(event.detail); });
     if (this.mapEl.__kidsMapMounted) this.mount(this.mapEl.__kidsMapMounted);
-    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') self.close(); });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') self.close(false, self.card.contains(document.activeElement));
+    });
     setInterval(function () { self.refreshBadges(); }, 20000);
   };
 
@@ -256,8 +258,10 @@
         if (!row) return;
         var item = self.items[+row.dataset.kmEvlist];
         if (!item) return;
+        var returnRow = self.mapEl.closest('[data-home-explorer-map]')?.hidden ? row : null;
+        returnRow?.focus({preventScroll: true});
         self.select(item.marker.__kmPin);
-        self.open(item.point);
+        self.open(item.point, null, returnRow);
       });
     }
     this.list.innerHTML = this.items.map(function (item, index) {
@@ -392,6 +396,8 @@
 
   Layer.prototype.show = function (kind, html, prepare) {
     var self = this;
+    this.pendingEventOpen = null;
+    this.eventListRow = null;
     if (kind !== 'place') this.loadEventControls();
     this.kind = kind;
     this.card.classList.toggle('km-evcard--place', kind === 'place');
@@ -399,7 +405,7 @@
     if (kind !== 'venue') this.card.classList.remove('km-evcard--host');
     this.card.innerHTML = '<button type="button" class="km-evcard__close" data-km-evcard-close aria-label="' + esc(this.L.close || 'Закрыть') +
       '"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>' + html;
-    this.card.querySelector('[data-km-evcard-close]').addEventListener('click', function () { self.close(); });
+    this.card.querySelector('[data-km-evcard-close]').addEventListener('click', function () { self.close(false, true); });
     if (prepare) prepare(this.card);
     this.card.hidden = false;
     this.card.classList.remove('is-open');
@@ -550,7 +556,7 @@
     this.pan(first);
   };
 
-  Layer.prototype.open = function (p, back) {
+  Layer.prototype.open = function (p, back, returnRow) {
     var L = this.L, self = this;
     if (!window.KidsMapTimers && window.KidsMapLoadDeferredScript) {
       window.KidsMapLoadDeferredScript(document.getElementById('home-event-timer-script'));
@@ -584,15 +590,26 @@
         '</div>' +
       '</div>';
     var reveal = function () {
+      if (self.pendingEventOpen !== reveal) return;
+      self.pendingEventOpen = null;
+      if (returnRow) {
+        if (document.activeElement !== returnRow) return;
+        self.section.querySelector('[data-home-explorer-tab="map"]')?.click();
+      }
       self.show('event', html, function (card) {
         // Fill the countdown before the card becomes visible: no "00:00" flash.
         if (window.KidsMapTimers) window.KidsMapTimers.scan(card);
         var backButton = card.querySelector('[data-km-evcard-back]');
         if (backButton && back) backButton.addEventListener('click', back);
       });
+      if (returnRow) {
+        self.eventListRow = returnRow;
+        self.card.querySelector('[data-km-evcard-close]').focus();
+      }
       self.pan(p);
     };
     // Wait briefly for the photo so the card never opens with an empty frame.
+    this.pendingEventOpen = reveal;
     if (!p.image) { reveal(); return; }
     var image = new Image(), done = false;
     var go = function () { if (done) return; done = true; reveal(); };
@@ -617,15 +634,22 @@
     }
   };
 
-  Layer.prototype.close = function (fromEngine) {
+  Layer.prototype.close = function (fromEngine, restoreListFocus) {
+    this.pendingEventOpen = null;
     if (!this.card || this.card.hidden) return;
     if (this.kind === 'place' && !fromEngine) this.closeEnginePopup();
     if (this.selected) this.selected.classList.remove('is-selected', 'is-hop');
     this.selected = null;
     var card = this.card, container = this.container;
+    var row = this.eventListRow;
+    this.eventListRow = null;
     card.classList.remove('is-open');
     container.classList.remove('has-evcard');
     setTimeout(function () { if (!card.classList.contains('is-open')) card.hidden = true; }, reduce ? 0 : 220);
+    if (restoreListFocus && row?.isConnected) {
+      this.section.querySelector('[data-home-explorer-tab="list"]')?.click();
+      row.focus();
+    }
   };
 
   function boot() {

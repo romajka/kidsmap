@@ -37,6 +37,25 @@ class AdminJsonInstructionFieldsTests(CandidateMediaFixture, TestCase):
         response = self.client.post(reverse('admin:catalog_place_pricing_import_validate'), json.dumps({'place_id': self.place.pk, 'schema_version': 1, 'base_content_version': self.place.content_version, 'pricing_plans': [plan]}), content_type='application/json')
         self.assertEqual(response.status_code, 200, response.content)
 
+    def test_import_version_conflicts_follow_the_editor_language(self):
+        url = reverse('admin:catalog_place_pricing_import_validate')
+        cases = (
+            ('az', 'JSON formatının versiyası dəstəklənmir.', 'Kart ixracdan sonra dəyişib.'),
+            ('ru', 'Версия формата JSON не поддерживается.', 'Карточка изменилась после экспорта.'),
+            ('en', 'This JSON format version is unsupported.', 'The place has changed since it was exported.'),
+        )
+        for language, schema_message, source_message in cases:
+            self.client.cookies['django_language'] = language
+            payloads = (
+                ({'schema_version': 0}, schema_message),
+                ({'place_id': self.place.pk, 'base_content_version': self.place.content_version + 1}, source_message),
+            )
+            for payload, expected in payloads:
+                with self.subTest(language=language, payload=payload):
+                    response = self.client.post(url, json.dumps(payload), content_type='application/json')
+                    self.assertEqual(response.status_code, 409)
+                    self.assertIn(expected, response.json()['error'])
+
     def test_unknown_tariff_errors_follow_the_editor_language(self):
         for language, words in [('ru', 'Неизвестные поля'), ('az', 'Naməlum tarif sahələri'), ('en', 'Unknown tariff fields')]:
             with self.subTest(language=language):

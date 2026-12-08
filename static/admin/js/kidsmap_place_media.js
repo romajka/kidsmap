@@ -10,6 +10,10 @@
 (function () {
   "use strict";
 
+  var copyTemplate = document.querySelector("[data-place-media-copy]");
+  if (!copyTemplate) return;
+  var copy = copyTemplate.dataset;
+
   function ready(fn) {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", fn, { once: true });
@@ -24,11 +28,6 @@
       ? node
       : node.querySelector("use");
     if (use) use.setAttribute("href", "#kmi-" + name);
-  }
-
-  function mediaText(ru, az, en) {
-    if (!document.getElementById('place_form')) return ru;
-    return ({ru:ru, az:az, en:en})[document.documentElement.lang.split('-')[0]] || ru;
   }
 
   function notifyMediaChange() {
@@ -106,7 +105,7 @@
         mainState.classList.toggle("is-filled", hasPhoto);
         setIcon(mainState.querySelector("svg"), hasPhoto ? "check_circle" : "radio_button_unchecked");
         var stateText = mainState.querySelector("span");
-        if (stateText) stateText.textContent = hasPhoto ? mediaText('Главное фото загружено','Əsas şəkil yüklənib','Main photo uploaded') : mediaText('Нет главного фото','Əsas şəkil yoxdur','No main photo');
+        if (stateText) stateText.textContent = hasPhoto ? copy.coverFilled : copy.coverEmpty;
       }
 
       if (showSelected) {
@@ -193,16 +192,16 @@
           window.kmModal.show({
             icon: "delete",
             iconTone: "danger",
-            title: mediaText('Удалить главное фото?','Əsas şəkil silinsin?','Remove main photo?'),
-            message: document.getElementById('place_form') ? mediaText('Фотография будет удалена после сохранения. Без главного фото карточка не готова к публикации.', 'Şəkil saxlandıqdan sonra silinəcək. Əsas şəkil olmadan kart dərcə hazır deyil.', 'The photo will be removed after saving. A main photo is required for publication.') : 'Без главного фото карточка перестанет соответствовать требованиям публикации.',
+            title: copy.coverTitle,
+            message: copy.coverMessage,
             actions: [
-              { label: mediaText('Отмена','Ləğv et','Cancel'), tone: "quiet" },
+              { label: copy.cancel, tone: "quiet" },
               {
-                label: mediaText('Удалить фото','Şəkli sil','Remove photo'),
+                label: copy.coverAction,
                 tone: "danger-filled",
                 onClick: function () {
                   clearMainPhoto();
-                  if (window.kmToast) window.kmToast.info(mediaText('Главное фото удалено','Əsas şəkil silinmək üçün işarələndi','Main photo marked for removal'));
+                  if (window.kmToast) window.kmToast.info(copy.coverRemoved);
                 }
               }
             ]
@@ -312,7 +311,7 @@
         galleryCountValue.textContent = activeCount + " / 10";
       }
       if (galleryEmptyCount) {
-        galleryEmptyCount.textContent = mediaText('Сейчас загружено ','Yüklənib: ','Uploaded: ') + activeCount + mediaText(' из 10 фото',' / 10 şəkil',' of 10 photos');
+        galleryEmptyCount.textContent = copy.galleryCount.replace("{count}", activeCount);
       }
     }
 
@@ -380,7 +379,7 @@
             placeholder.hidden = false;
           }
           if (fileMeta) {
-            fileMeta.textContent = mediaText('Файл не выбран','Fayl seçilməyib','No file selected');
+            fileMeta.textContent = copy.emptyFile;
           }
         }
       }
@@ -437,7 +436,7 @@
         keyboardHandle.tabIndex = 0;
         keyboardHandle.setAttribute("role", "button");
         keyboardHandle.setAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight ArrowUp ArrowDown");
-        var orderHelp = {ru: 'Порядок фото: стрелками переместите фото', az: 'Şəkil sırası: oxlarla yerini dəyişin', en: 'Photo order: use arrow keys to move'}[(document.documentElement.lang || 'ru').split('-')[0]] || 'Photo order: use arrow keys to move';
+        var orderHelp = copy.orderHelp;
         keyboardHandle.setAttribute("aria-label", orderHelp);
         keyboardHandle.title = orderHelp;
         keyboardHandle.addEventListener("keydown", function (event) {
@@ -498,7 +497,7 @@
             placeholder.hidden = false;
           }
           if (card.querySelector("[data-gallery-file-meta]")) {
-            card.querySelector("[data-gallery-file-meta]").textContent = mediaText('Файл не выбран','Fayl seçilməyib','No file selected');
+            card.querySelector("[data-gallery-file-meta]").textContent = copy.emptyFile;
           }
           setCardHiddenState(card, !persisted);
         }
@@ -565,7 +564,7 @@
           updateGalleryEmptyState();
           updateAddCardVisibility();
           if (window.kmToast) {
-            window.kmToast.info(mediaText('Фотография удалена из галереи','Şəkil qalereyadan silinmək üçün işarələndi','Gallery photo marked for removal'));
+            window.kmToast.info(copy.galleryRemoved);
           }
         });
       }
@@ -627,9 +626,9 @@
       var allowedToAdd = 10 - activeCount;
       if (allowedToAdd <= 0) {
         if (window.kmToast) {
-          window.kmToast.warning(mediaText('Максимальное количество фотографий — 10.','Ən çox 10 şəkil.','Up to 10 photos.'));
+          window.kmToast.warning(copy.galleryMax);
         } else {
-          alert(mediaText('Максимальное количество фотографий — 10.','Ən çox 10 şəkil.','Up to 10 photos.'));
+          alert(copy.galleryMax);
         }
         return;
       }
@@ -654,9 +653,9 @@
 
       if (list.length > allowedToAdd) {
         if (window.kmToast) {
-          window.kmToast.warning(mediaText('Превышен лимит в 10 фотографий. Добавлено только ','10 şəkil həddi aşılıb. Əlavə edildi: ','The 10 photo limit was exceeded. Added: ') + allowedToAdd + mediaText(' шт.',' ədəd.',' photos.'));
+          window.kmToast.warning(copy.galleryTrimmed.replace("{count}", allowedToAdd));
         } else {
-          alert(mediaText('Превышен лимит в 10 фотографий. Добавлено только ','10 şəkil həddi aşılıb. Əlavə edildi: ','The 10 photo limit was exceeded. Added: ') + allowedToAdd + mediaText(' шт.',' ədəd.',' photos.'));
+          alert(copy.galleryTrimmed.replace("{count}", allowedToAdd));
         }
       }
 
@@ -850,12 +849,12 @@
         return;
       }
       if (maxFiles <= 0) {
-        meta.textContent = mediaText('Лимит галереи заполнен. Удалите одно фото, чтобы добавить новое.','Qalereya doludur. Yeni şəkil üçün birini silin.','Gallery is full. Remove a photo to add another.');
+        meta.textContent = copy.filepondFullHint;
         return;
       }
       meta.textContent = count
-        ? mediaText('Будет добавлено новых фото: ','Yeni şəkillər əlavə ediləcək: ','New photos to add: ') + count + mediaText(' из ',' / ',' of ') + maxFiles + mediaText('. Сохраните карточку, чтобы применить.','. Tətbiq etmək üçün kartı saxlayın.','. Save the listing to apply.')
-        : mediaText('Новые фото добавятся в галерею после сохранения карточки. Можно изменить порядок перетаскиванием.','Yeni şəkillər kart saxlandıqdan sonra əlavə ediləcək. Ardıcıllığı sürükləməklə dəyişə bilərsiniz.','New photos are added after saving. Drag to change their order.');
+        ? copy.filepondCount.replace("{count}", count).replace("{maxFiles}", maxFiles)
+        : copy.filepondHint;
     }
 
     var maxFiles = Math.max(10 - getExistingGalleryCount(), 0);
@@ -885,20 +884,20 @@
       maxFiles: maxFiles || 1,
       storeAsFile: true,
       labelIdle: maxFiles > 0
-        ? mediaText('Перетащите фото сюда или <span class="filepond--label-action">выберите файлы</span>', 'Şəkilləri buraya sürükləyin və ya <span class="filepond--label-action">faylları seçin</span>', 'Drag photos here or <span class="filepond--label-action">choose files</span>')
-        : mediaText('Лимит галереи заполнен','Qalereya doludur','Gallery is full'),
-      labelMaxFileCountExceeded: mediaText('Можно добавить не больше {maxFiles} фото','Ən çox {maxFiles} şəkil əlavə edə bilərsiniz','Add up to {maxFiles} photos'),
-      labelMaxFileCount: mediaText('Максимум {maxFiles} фото','Ən çox {maxFiles} şəkil','Up to {maxFiles} photos'),
-      labelTapToCancel: mediaText('нажмите для отмены','ləğv etmək üçün basın','press to cancel'),
-      labelTapToRetry: mediaText('нажмите для повтора','təkrar üçün basın','press to retry'),
-      labelTapToUndo: mediaText('нажмите для отмены','ləğv etmək üçün basın','press to cancel'),
-      labelButtonRemoveItem: mediaText('Удалить','Sil','Remove'),
-      labelButtonAbortItemLoad: mediaText('Отменить','Ləğv et','Cancel'),
-      labelButtonRetryItemLoad: mediaText('Повторить','Təkrar et','Retry'),
-      labelButtonAbortItemProcessing: mediaText('Отменить','Ləğv et','Cancel'),
-      labelButtonUndoItemProcessing: mediaText('Отменить','Ləğv et','Cancel'),
-      labelButtonRetryItemProcessing: mediaText('Повторить','Təkrar et','Retry'),
-      labelButtonProcessItem: mediaText('Загрузить','Yüklə','Upload')
+        ? copyTemplate.innerHTML.trim()
+        : copy.filepondFull,
+      labelMaxFileCountExceeded: copy.filepondMaxExceeded,
+      labelMaxFileCount: copy.filepondMax,
+      labelTapToCancel: copy.tapCancel,
+      labelTapToRetry: copy.tapRetry,
+      labelTapToUndo: copy.tapCancel,
+      labelButtonRemoveItem: copy.remove,
+      labelButtonAbortItemLoad: copy.abort,
+      labelButtonRetryItemLoad: copy.retry,
+      labelButtonAbortItemProcessing: copy.abort,
+      labelButtonUndoItemProcessing: copy.abort,
+      labelButtonRetryItemProcessing: copy.retry,
+      labelButtonProcessItem: copy.upload
     });
 
     if (maxFiles <= 0) {

@@ -49,7 +49,7 @@ html body :is(select.filter-select, select.km-filter-select, select.events-filte
 }
 
 /* Filter labels: every icon the same size, weight and centre line. */
-html body :is(.filters, .km-filters-panel, .km-specialist-filters, .events-filters, .org-directory-search) :is(label, legend, .range-filter-head > label, .filter-rating-head > *, .km-filter-title > *):not(#kmc-a) > .material-symbols-rounded {
+html body :is(.filters, .km-filters-panel, .km-specialist-filters, .events-filters, .org-directory-search) :is(label:where(:not(.km-format-chip)), legend, .range-filter-head > label, .filter-rating-head > *, .km-filter-title > *):not(#kmc-a) > .material-symbols-rounded {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;

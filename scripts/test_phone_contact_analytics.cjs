@@ -4,6 +4,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const phoneRevealCopy = require('./tests/helpers/phone_reveal_copy.cjs');
 const {JSDOM, VirtualConsole} = require('../.tmp/phone-dom/node_modules/jsdom');
 const loadPublicActions = require('./tests/helpers/public_actions.cjs');
 const phone = fs.readFileSync(path.join(__dirname, '../static/js/place_phone_reveal.js'), 'utf8');
@@ -22,6 +23,7 @@ function setup(t, {compact = true, beacon = false, withBridge = true, preview = 
     <button data-phone-reveal="7" ${compact ? 'class="card-contact-toggle"' : ''}>Reveal</button>
     <button data-phone-reveal="7" data-phone-whatsapp="1">WhatsApp</button>
     <script id="site-preview-phones" type="application/json">${JSON.stringify({...contacts, place_id: 7})}</script>
+    ${phoneRevealCopy}
     </body></html>`, {url: 'https://kidsmap.example/ru/place/mock/', runScripts: 'dangerously', virtualConsole: console});
   t.after(() => dom.window.close());
   const w = dom.window;

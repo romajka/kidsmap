@@ -632,6 +632,10 @@ class TestOwnerPlaceManagementAndPermissions(TestCase):
         self.assertContains(response, 'name="lng"', html=False)
         self.assertContains(response, "data-permanent-place-form")
         self.assertContains(response, "data-map-search-input")
+        self.assertRegex(
+            response.content.decode(),
+            r'<input\b[^>]*data-map-search-input[^>]*aria-label="Ad və ya ünvanla axtarış"',
+        )
         self.assertContains(response, "data-map-search")
         self.assertContains(response, "data-pc-errors")
         self.assertContains(response, "owner_place_map_picker.js")

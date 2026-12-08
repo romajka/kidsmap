@@ -351,17 +351,25 @@
             }
           }
           var actionName = submitBtn.dataset.bulkSubmit;
-          var actionSelect = form.querySelector('select[name="action"]');
-          if (actionSelect) {
-            actionSelect.value = actionName;
+          var submitBulk = function (comment) {
+            var actionSelect = form.querySelector('select[name="action"]');
+            if (actionSelect) {
+              actionSelect.value = actionName;
+            } else {
+              var hidden = document.createElement('input');
+              hidden.type = 'hidden';
+              hidden.name = 'action';
+              hidden.value = actionName;
+              form.appendChild(hidden);
+            }
+            if (comment) setModerationComment(form, comment);
+            form.submit();
+          };
+          if (moderationCopyNode && MODERATION_COMMENT_ACTIONS[actionName]) {
+            askModerationComment(actionName, submitBtn, submitBulk);
           } else {
-            var hidden = document.createElement('input');
-            hidden.type = 'hidden';
-            hidden.name = 'action';
-            hidden.value = actionName;
-            form.appendChild(hidden);
+            submitBulk();
           }
-          form.submit();
         }
       });
 
@@ -425,7 +433,7 @@
        -------------------------------------------------------------------------- */
     document.addEventListener('click', function (e) {
       var specActionBtn = e.target.closest('[data-specialist-action]');
-      if (!specActionBtn) return;
+      if (!specActionBtn || !moderationCopyNode) return;
 
       var action = specActionBtn.getAttribute('data-specialist-action');
       var specId = specActionBtn.getAttribute('data-specialist-id');
@@ -465,7 +473,7 @@
         if (MODERATION_COMMENT_ACTIONS[action]) {
           askModerationComment(action, specActionBtn, submitRow);
         } else if (action === 'mark_draft') {
-          if (window.confirm('Снять этого специалиста с публикации и перевести в черновик?')) submitRow('');
+          if (window.confirm(moderationCopy.unpublish)) submitRow('');
         } else {
           submitRow('');
         }
@@ -477,42 +485,8 @@
        The author reads this text in the account and in the notification, so
        the dialog asks for it on row buttons and on bulk actions alike.
        -------------------------------------------------------------------------- */
-    var MODERATION_COPY = {
-      ru: {
-        rejectTitle: 'Отклонить анкету',
-        rejectHint: 'Напишите причину. Автор увидит её в кабинете и в уведомлении и сможет исправить анкету.',
-        rejectConfirm: 'Отклонить',
-        returnTitle: 'Вернуть на доработку',
-        returnHint: 'Напишите, что нужно исправить. Автор получит уведомление, анкета снова станет черновиком.',
-        returnConfirm: 'Вернуть автору',
-        label: 'Комментарий для автора',
-        required: 'Напишите комментарий — без него автор не поймёт, что исправлять.',
-        cancel: 'Отмена'
-      },
-      az: {
-        rejectTitle: 'Anketi rədd et',
-        rejectHint: 'Səbəbi yazın. Müəllif onu kabinetdə və bildirişdə görəcək və anketi düzəldə biləcək.',
-        rejectConfirm: 'Rədd et',
-        returnTitle: 'Düzəliş üçün qaytar',
-        returnHint: 'Nəyin düzəldilməli olduğunu yazın. Müəllif bildiriş alacaq, anket yenidən qaralamaya çevriləcək.',
-        returnConfirm: 'Müəllifə qaytar',
-        label: 'Müəllif üçün şərh',
-        required: 'Şərh yazın — onsuz müəllif nəyi düzəltməli olduğunu anlamayacaq.',
-        cancel: 'Ləğv et'
-      },
-      en: {
-        rejectTitle: 'Reject the profile',
-        rejectHint: 'Write the reason. The author will see it in their account and in the notification and can fix the profile.',
-        rejectConfirm: 'Reject',
-        returnTitle: 'Return for changes',
-        returnHint: 'Write what needs fixing. The author is notified and the profile becomes a draft again.',
-        returnConfirm: 'Return to author',
-        label: 'Comment for the author',
-        required: 'Write a comment — without it the author will not know what to fix.',
-        cancel: 'Cancel'
-      }
-    };
-    var moderationCopy = MODERATION_COPY[(document.documentElement.lang || 'ru').slice(0, 2).toLowerCase()] || MODERATION_COPY.ru;
+    var moderationCopyNode = document.getElementById('km-specialist-moderation-copy');
+    var moderationCopy = moderationCopyNode ? JSON.parse(moderationCopyNode.textContent) : {};
     var MODERATION_COMMENT_ACTIONS = {
       mark_rejected: {
         title: moderationCopy.rejectTitle,
@@ -601,8 +575,7 @@
       if (!form || form.id !== 'changelist-form') return;
       var select = form.querySelector('select[name="action"]');
       var action = select ? select.value : '';
-      if (!MODERATION_COMMENT_ACTIONS[action]) return;
-      if (!document.body.classList.contains('km-specialist-changelist') && !/moderationspecialist/.test(window.location.pathname)) return;
+      if (!moderationCopyNode || !MODERATION_COMMENT_ACTIONS[action]) return;
       var existing = form.querySelector('input[name="moderation_comment"]');
       if (existing && existing.value) return;
       e.preventDefault();

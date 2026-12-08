@@ -69,11 +69,7 @@ function locationHasContent(values, prefix) {
 
 function recoveryDifferences(before, after) {
   var fields = Array.from(form.elements);
-  var fallback = {
-    ru: ['Поле анкеты', 'Место приёма'],
-    az: ['Anket sahəsi', 'Qəbul yeri'],
-    en: ['Profile field', 'Practice location']
-  }[document.documentElement.lang.slice(0,2)] || ['Поле анкеты', 'Место приёма'];
+  const fallback = document.querySelector('[data-specialist-editor-copy]')?.dataset || {};
   return Object.keys(after).flatMap(function(name) {
     var location = /^(locations-\d{1,2}-)(.+)$/.exec(name);
     if (!publicFields.has(name)) {
@@ -85,7 +81,7 @@ function recoveryDifferences(before, after) {
     if (JSON.stringify(current) === JSON.stringify(local)) return [];
     var field = fields.find(function(input){return input.name === name;});
     var label = field?.labels?.[0]?.textContent.trim() || field?.getAttribute('aria-label');
-    if (!label) label = fallback[location ? 1 : 0];
+    if (!label) label = location ? fallback.recoveryLocation : fallback.recoveryField;
     return [{label:label, current:current, local:local}];
   });
 }
@@ -99,7 +95,8 @@ if (copy && box && copy.values) {
     var list = box.querySelector('[data-recovery-diff]');
     differences.forEach(function(diff){
       var li = document.createElement('li');
-      li.textContent = diff.label + ': ' + diff.current.join(', ') + ' → ' + diff.local.join(', ');
+      const values = diff.current.join(', ') + ' → ' + diff.local.join(', ');
+      li.textContent = diff.label ? diff.label + ': ' + values : values;
       list.appendChild(li);
     });
     box.hidden = false;

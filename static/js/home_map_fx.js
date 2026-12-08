@@ -196,7 +196,6 @@
   closeBtn.innerHTML = icon.close + '<span></span>';
   closeBtn.querySelector("span").textContent = closeLabel;
   closeBtn.setAttribute("aria-label", closeLabel);
-  closeBtn.autofocus = true;
   workspace.prepend(bar);
 
   const barCount = bar.querySelector(".kmfx-bar-count");
@@ -230,6 +229,7 @@
     if (dialog.open) return;
     placeholder.style.height = workspace.offsetHeight + "px";
     workspace.replaceWith(placeholder);
+    closeBtn.autofocus = true;
     dialog.append(workspace);
     root.classList.add("kmfx-expanded");
     document.documentElement.classList.add("kmfx-lock");
@@ -254,6 +254,7 @@
     }
     returning = false;
     dialog.close();
+    closeBtn.autofocus = false;
     placeholder.replaceWith(workspace);
     root.classList.remove("kmfx-expanded");
     document.documentElement.classList.remove("kmfx-lock");

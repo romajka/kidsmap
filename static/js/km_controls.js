@@ -13,17 +13,7 @@
 (function () {
   "use strict";
 
-  var LANG = (document.documentElement.lang || "az").slice(0, 2);
-  var AGE_SUFFIX = { az: " yaş", ru: "", en: "" };
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function plural(n) {
-    if (LANG !== "ru") return "";
-    var m10 = n % 10, m100 = n % 100;
-    if (m10 === 1 && m100 !== 11) return " год";
-    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return " года";
-    return " лет";
-  }
 
   function el(tag, cls, parent) {
     var node = document.createElement(tag);
@@ -46,6 +36,7 @@
     var unit = (root && root.dataset.unit) || "";
     var isPrice = !!(root && root.hasAttribute("data-price-range")) || unit === "₼";
     var isAge = !isPrice && max <= 21;
+    var ageLabels = JSON.parse((root && root.dataset.kmrAgeLabels) || "[]");
 
     track.classList.add("kmr-host");
     if (root) root.classList.add("kmr-root");
@@ -80,7 +71,7 @@
 
     function format(v) {
       if (isPrice) return v + " " + (unit || "₼");
-      if (isAge) return v + (LANG === "ru" ? plural(v) : (AGE_SUFFIX[LANG] || ""));
+      if (isAge) return ageLabels[v] || String(v);
       return String(v) + (unit ? " " + unit : "");
     }
 

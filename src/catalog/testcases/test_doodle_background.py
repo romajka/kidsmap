@@ -26,7 +26,8 @@ class DoodleBackgroundTests(SimpleTestCase):
                 html = self.render(name)
                 self.assertEqual(html.count('data-doodles'), 1)
                 self.assertEqual(html.count('js/doodle_background.js'), 1)
-                self.assertEqual(html.count('css/pages/doodle_background.css'), 1)
+                self.assertEqual(html.count('css/public_shell.css'), 1)
+                self.assertNotIn('css/pages/doodle_background.css', html)
 
     def test_old_living_map_is_gone(self):
         html = self.render('home')

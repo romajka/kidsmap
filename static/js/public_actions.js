@@ -22,13 +22,6 @@
   const toastCloseLabel = labels.close;
   const genericActionErrorMessage = labels.failure;
 
-  const favoriteFeedbackMessages = {
-    ru: { added: "Добавлено в избранное", removed: "Удалено из избранного" },
-    az: { added: "Seçilmişlərə əlavə edildi", removed: "Seçilmişlərdən silindi" },
-    en: { added: "Added to favorites", removed: "Removed from favorites" },
-  };
-  const favoriteFeedback = favoriteFeedbackMessages[(document.documentElement.lang || "az").split("-")[0]] || favoriteFeedbackMessages.az;
-
   function showToast(message, options) {
     if (!toastStack || !message) return;
     const config = options || {};
@@ -194,7 +187,7 @@
     if (countEl && typeof payload.likes_count === "number") {
       countEl.textContent = payload.likes_count;
     }
-    showToast(payload.liked ? favoriteFeedback.added : favoriteFeedback.removed);
+    showToast(payload.message);
     if (payload.analytics_event && typeof window.kidsMapEmitAnalyticsEvent === "function") {
       window.kidsMapEmitAnalyticsEvent(payload.analytics_event);
     }
@@ -309,8 +302,8 @@
     if (authRequiredTrigger) {
       event.preventDefault();
       showAuthRequiredNotice(
-        authRequiredTrigger.getAttribute("data-auth-required-message"),
-        authRequiredTrigger.getAttribute("data-auth-required-url"),
+        authRequiredTrigger.closest("[data-auth-required-message]")?.getAttribute("data-auth-required-message"),
+        authRequiredTrigger.closest("[data-auth-required-url]")?.getAttribute("data-auth-required-url"),
         authRequiredTrigger.closest("form")
       );
       return;
@@ -353,49 +346,6 @@
       setReviewReactionPending(form, false);
     }
   });
-
-  (function () {
-    const headerMenus = Array.from(document.querySelectorAll(".header-menu"));
-    if (!headerMenus.length) return;
-
-    headerMenus.forEach(function (menu) {
-      const summary = menu.querySelector("summary");
-      if (summary) {
-        summary.setAttribute("aria-expanded", menu.hasAttribute("open") ? "true" : "false");
-      }
-      menu.addEventListener("toggle", function () {
-        if (summary) {
-          summary.setAttribute("aria-expanded", menu.hasAttribute("open") ? "true" : "false");
-        }
-        if (!menu.hasAttribute("open")) return;
-        headerMenus.forEach(function (other) {
-          if (other === menu) return;
-          other.removeAttribute("open");
-        });
-      });
-
-      menu.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", function () {
-          menu.removeAttribute("open");
-        });
-      });
-    });
-
-    document.addEventListener("click", function (event) {
-      headerMenus.forEach(function (menu) {
-        if (!menu.hasAttribute("open")) return;
-        if (menu.contains(event.target)) return;
-        menu.removeAttribute("open");
-      });
-    });
-
-    document.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape") return;
-      headerMenus.forEach(function (menu) {
-        menu.removeAttribute("open");
-      });
-    });
-  })();
 
   (function () {
     if (typeof window.IntersectionObserver !== "function") return;

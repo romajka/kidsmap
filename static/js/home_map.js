@@ -10,6 +10,7 @@
       googleMapsMapId: (scriptEl.dataset.homeMapGoogleMapId || "").trim(),
       overlayCss: (scriptEl.dataset.homeMapOverlayCss || "").trim(),
       providerCss: (scriptEl.dataset.homeMapProviderCss || "").trim(),
+      loaderSrc: (scriptEl.dataset.homeMapLoaderSrc || "").trim(),
       leafletCss: (scriptEl.dataset.homeMapLeafletCss || "").trim(),
       leafletCssIntegrity: (scriptEl.dataset.homeMapLeafletCssIntegrity || "").trim(),
       leafletJs: (scriptEl.dataset.homeMapLeafletJs || "").trim(),
@@ -75,22 +76,25 @@
     try {
       const points = JSON.parse(dataEl.textContent || "[]");
       const iconData = document.getElementById("home-map-data-icons");
-      if (!iconData) return points;
-
-      const icons = JSON.parse(iconData.textContent);
-      function restoreIcon(row) {
-        if (Number.isInteger(row.category_icon_svg)) {
-          row.category_icon_svg = icons[row.category_icon_svg] ?? "";
-        }
-      }
-      for (const point of points) {
-        restoreIcon(point);
-        if (Array.isArray(point.members)) point.members.forEach(restoreIcon);
-      }
-      return points;
+      return iconData ? restorePlaceIcons(points, JSON.parse(iconData.textContent)) : points;
     } catch (_error) {
       return [];
     }
+  }
+
+  function restorePlaceIcons(points, icons) {
+    if (!Array.isArray(icons)) return points;
+
+    function restoreIcon(row) {
+      if (Number.isInteger(row.category_icon_svg)) {
+        row.category_icon_svg = icons[row.category_icon_svg] ?? "";
+      }
+    }
+    for (const point of points) {
+      restoreIcon(point);
+      if (Array.isArray(point.members)) point.members.forEach(restoreIcon);
+    }
+    return points;
   }
 
   function getFilterState() {
@@ -524,6 +528,7 @@
 
     return {
       places: validPlaces,
+      awaitingPlaces: mapEl.hasAttribute("data-home-map-deferred"),
       detailsLabel: mapEl.dataset.detailsLabel || "Details",
       ageLabels: {
         range: mapEl.dataset.ageRangeLabel || "{from}–{to}",
@@ -581,7 +586,7 @@
     const generation = ++homeSelectionGeneration;
     homeExplorer?.showMap();
     if (scroll) scrollToMap();
-    if (typeof activeMapFocusHandler === "function") {
+    if (typeof activeMapFocusHandler === "function" && !homeExplorer?.awaitingPlaces) {
       activeMapFocusHandler(placeId, generation);
     } else {
       pendingFocusPlaceId = placeId;
@@ -1384,7 +1389,7 @@
         next.forEach(marker => { if (!visibleMarkers.has(marker)) marker.setMap(map); });
       }
       visibleMarkers = next;
-      setMapNote(mapNoteEl, mapEl.dataset.emptyLabel || '', placesHidden || activeMarkers.length > 0);
+      setMapNote(mapNoteEl, mapEl.dataset.emptyLabel || '', sharedState.awaitingPlaces || placesHidden || activeMarkers.length > 0);
       updateLiveCount(businessCount(markerItems.map(item => item.place)));
     }
     function syncVisibleMarkersFromFilter() {
@@ -1437,7 +1442,7 @@
     }
 
     activeMapFocusHandler = focusGooglePlace;
-    if (pendingFocusPlaceId) {
+    if (pendingFocusPlaceId && !sharedState.awaitingPlaces) {
       const targetId = pendingFocusPlaceId;
       const generation = homeSelectionGeneration;
       pendingFocusPlaceId = null;
@@ -1825,7 +1830,7 @@
       }
       if (!visibleItems.length) {
         if (!userInteracted && !preserveCamera) fitCountryView();
-        setMapNote(mapNoteEl, mapEl.dataset.emptyLabel || "", false);
+        setMapNote(mapNoteEl, mapEl.dataset.emptyLabel || "", sharedState.awaitingPlaces);
         return;
       }
 
@@ -1917,7 +1922,7 @@
     }
 
     activeMapFocusHandler = focusLeafletPlace;
-    if (pendingFocusPlaceId) {
+    if (pendingFocusPlaceId && !sharedState.awaitingPlaces) {
       const targetId = pendingFocusPlaceId;
       const generation = homeSelectionGeneration;
       pendingFocusPlaceId = null;
@@ -2058,7 +2063,7 @@
     const resultStatus = root.querySelector("#home-map-result-status");
     const tabs = Array.from(root.querySelectorAll("[data-home-explorer-tab]"));
     const mobile = window.matchMedia("(max-width: 767px)");
-    let view = "map", selected = null, records = [], currentStatus = "ready";
+    let view = "map", selected = null, records = [], currentStatus = sharedState.awaitingPlaces ? "loading" : "ready";
     let visibleLimit = 10, currentPoints = [], allMembers = [];
     // Visible map area after the visitor pans or zooms: its places go first
     // in the list (nothing is hidden; paging and filters stay server-side).
@@ -2223,8 +2228,8 @@
         if (String(member.id) === String(selectedId)) selected = record;
       });
       list.scrollTop = scrollTop;
-      updateSelection(); setStatus("ready");
-      if (resultStatus) {
+      updateSelection(); setStatus(currentStatus);
+      if (resultStatus && !sharedState.awaitingPlaces) {
         const count = businessCount(points);
         const areaCount = viewArea ? new Set(allMembers.filter(inArea).map(item => String(item.member.id))).size : null;
         const tmpl = areaCount !== null && resultStatus.dataset.areaTemplate
@@ -2256,6 +2261,7 @@
     return {setPoints, selectPoint, selectMember, setStatus, setViewArea,
       showMore:() => { if (visibleLimit < allMembers.length) { visibleLimit += 10; setPoints(currentPoints); } },
       getSelectedMemberId:() => selected?.member.id ?? null,
+      get awaitingPlaces() { return sharedState.awaitingPlaces; },
       clearSelection:() => { selected = null; updateSelection(); },
       showMap:() => setView("map", false, true)};
   }
@@ -2271,6 +2277,7 @@
 
     const sharedState = buildSharedState(mapEl, mapNoteEl);
     if (!sharedState) return;
+    const deferred = sharedState.awaitingPlaces;
     homeExplorer = createHomeMapExplorer(sharedState, placeId => requestFocusPlace(placeId, {scroll:false}), loadAndMount);
     // Search, filters and explicit pagination own the homepage result set.
     // Camera movement (including card reveal and popup auto-pan) never filters it.
@@ -2279,8 +2286,26 @@
       const metadata = JSON.parse(document.getElementById('home-map-page')?.textContent || '{}');
       homePaging = window.KidsMapPaging.create({
         control:pagingControl, initial:{...metadata,points:sharedState.places},
-        getParams:currentHomeMapParams,
-        onChange:(points,meta)=>{ sharedState.places=points; homeExplorer?.setPoints(points, !meta.append); sharedState.applyPage?.(points,meta); updateLiveCount(meta.count); if (pendingFocusPlaceId && points.length && activeMapFocusHandler) { const target=pendingFocusPlaceId; pendingFocusPlaceId=null; activeMapFocusHandler(target); } },
+        getParams: () => {
+          if (!deferred) return currentHomeMapParams();
+          const params = new URLSearchParams(currentHomeMapParams());
+          params.set("map_order", "newest");
+          params.set("compact", "icons");
+          return params;
+        },
+        getPoints: payload => restorePlaceIcons(payload.points, payload.icons),
+        onChange: (points, meta) => {
+          sharedState.awaitingPlaces = false;
+          sharedState.places = points;
+          homeExplorer?.setPoints(points, !meta.append);
+          sharedState.applyPage?.(points, meta);
+          updateLiveCount(meta.count);
+          if (pendingFocusPlaceId && points.length && activeMapFocusHandler) {
+            const target = pendingFocusPlaceId;
+            pendingFocusPlaceId = null;
+            activeMapFocusHandler(target);
+          }
+        },
       });
       const list = document.querySelector('[data-home-map-list]');
       list?.addEventListener('scroll', () => {
@@ -2315,6 +2340,15 @@
       return false;
     }
 
+    const preview = mapEl.closest("[data-home-map-preview]");
+    const loading = preview?.querySelector("[data-home-map-loading]");
+
+    function setPreviewLoadStage(stage) {
+      if (!preview || preview.classList.contains("is-live") || preview.dataset.mapUnavailable) return;
+      preview.dataset.kmLoadStage = stage;
+      preview.dispatchEvent(new CustomEvent("kidsmap:map-load-stage", {detail: {stage: stage}}));
+    }
+
     function loadLeafletProvider() {
       const leafletCss = SCRIPT_CONFIG.leafletCss || mapEl.dataset.homeMapLeafletCss;
       const leafletCssIntegrity = SCRIPT_CONFIG.leafletCssIntegrity || mapEl.dataset.homeMapLeafletCssIntegrity;
@@ -2335,6 +2369,7 @@
           return loadScript(leafletJs, { integrity: leafletJsIntegrity });
         })
         .then(function () {
+          setPreviewLoadStage("cluster");
           return loadScript(clusterJs);
         })
         .then(tryMount);
@@ -2351,6 +2386,7 @@
       };
 
       window.kidsMapHomeMapGoogleLoaded = function () {
+        setPreviewLoadStage("cluster");
         const clusterReady = window.markerClusterer ? Promise.resolve() : loadScript(clusterJsHref);
         return clusterReady.then(tryMount, tryMount).catch(function () {
           clearFallbackTimer();
@@ -2367,8 +2403,6 @@
     let loadStarted = false;
     let mapObserver = null;
     let fallbackTimer = null;
-    const preview = mapEl.closest("[data-home-map-preview]");
-    const loading = preview?.querySelector("[data-home-map-loading]");
 
     function clearFallbackTimer() {
       if (!fallbackTimer) return;
@@ -2380,6 +2414,8 @@
       if (mapEl.dataset.mapInitialized === "1" || loadStarted) return;
       loadStarted = true;
       mapObserver?.disconnect();
+      setPreviewLoadStage("sdk");
+      if (SCRIPT_CONFIG.loaderSrc && preview) loadScript(SCRIPT_CONFIG.loaderSrc).catch(() => {});
 
       loadHomeMapPhoneStyles();
       const {providerCss} = SCRIPT_CONFIG;
@@ -2416,6 +2452,7 @@
     }
 
     loadMapProvider = loadAndMount;
+    if (deferred) homePaging?.replace();
     // Watch the map frame, since the section heading can already be visible
     // beneath the hero. The mobile map tab can explicitly reveal a hidden frame.
     mapEl.addEventListener("kidsmap:home-map-visible", loadAndMount);

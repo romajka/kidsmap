@@ -19,35 +19,6 @@ html body .km-specialists-grid:not(#ksp-a):not(#ksp-b) {
   gap: 12px !important;
 }
 
-html body .km-specialist-card.sp-directory-card:not(#ksp-a):not(#ksp-b) {
-  display: grid !important;
-  grid-template-columns: 92px minmax(0, 1fr) auto !important;
-  grid-template-areas: "avatar info action" !important;
-  align-items: start !important;
-  gap: 4px 20px !important;
-  margin: 0 !important;
-  padding: 20px 22px !important;
-  border: 1px solid var(--ksp-line) !important;
-  border-radius: 22px !important;
-  background: #fff !important;
-  box-shadow: 0 1px 2px rgba(17, 54, 33, 0.04) !important;
-  color: inherit !important;
-  text-decoration: none !important;
-  transform: none !important;
-  transition: border-color 0.2s ease, box-shadow 0.25s ease !important;
-}
-
-html body .km-specialist-card.sp-directory-card:not(#ksp-a):not(#ksp-b):hover {
-  border-color: #b9dcc6 !important;
-  box-shadow: 0 14px 30px -22px rgba(17, 54, 33, 0.45) !important;
-  transform: none !important;
-}
-
-html body .km-specialist-card.sp-directory-card:not(#ksp-a):not(#ksp-b):focus-visible {
-  outline: none !important;
-  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ksp-green) !important;
-}
-
 /* Portrait: squircle with initials underneath the photo */
 html body .sp-directory-card .sp-card-avatar:not(#ksp-a):not(#ksp-b) {
   grid-area: avatar !important;
@@ -255,14 +226,6 @@ html body .sp-toolbar-count:not(#ksp-a):not(#ksp-b) {
 
 /* ---------- Phones: card ---------- */
 @media (max-width: 760px) {
-  html body .km-specialist-card.sp-directory-card:not(#ksp-a):not(#ksp-b) {
-    grid-template-columns: 60px minmax(0, 1fr) !important;
-    grid-template-areas: none !important;
-    gap: 12px 14px !important;
-    padding: 16px !important;
-    border-radius: 20px !important;
-  }
-
   html body .sp-directory-card .sp-card-avatar:not(#ksp-a):not(#ksp-b) {
     width: 60px !important;
     height: 60px !important;

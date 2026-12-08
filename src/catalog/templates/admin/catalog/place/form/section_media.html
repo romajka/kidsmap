@@ -1,6 +1,34 @@
 {% load i18n %}
 {% with form=adminform.form obj=adminform.form.instance %}
   <div class="km-pf-media" data-place-media-section>
+    <template data-place-media-copy
+      data-cover-filled="{% translate 'Главное фото загружено' context "Admin place media" %}"
+      data-cover-empty="{% translate 'Нет главного фото' %}"
+      data-cover-title="{% translate 'Удалить главное фото?' context "Admin place media" %}"
+      data-cover-message="{% translate 'Фотография будет удалена после сохранения. Без главного фото карточка не готова к публикации.' context "Admin place media" %}"
+      data-cancel="{% translate 'Отмена' %}"
+      data-cover-action="{% translate 'Удалить фото' context "Admin place media" %}"
+      data-cover-removed="{% translate 'Главное фото удалено' context "Admin place media" %}"
+      data-empty-file="{% translate 'Файл не выбран' %}"
+      data-gallery-removed="{% translate 'Фотография удалена из галереи' context "Admin place media" %}"
+      data-gallery-max="{% translate 'Максимальное количество фотографий — 10.' context "Admin place media" %}"
+      data-filepond-full-hint="{% translate 'Лимит галереи заполнен. Удалите одно фото, чтобы добавить новое.' context "Admin place media" %}"
+      data-filepond-hint="{% translate 'Новые фото добавятся в галерею после сохранения карточки. Можно изменить порядок перетаскиванием.' context "Admin place media" %}"
+      data-filepond-full="{% translate 'Лимит галереи заполнен' context "Admin place media" %}"
+      data-filepond-max-exceeded="{% translate 'Можно добавить не больше {maxFiles} фото' context "Admin place media" %}"
+      data-filepond-max="{% translate 'Максимум {maxFiles} фото' context "Admin place media" %}"
+      data-tap-cancel="{% translate 'нажмите для отмены' context "Admin place media" %}"
+      data-tap-retry="{% translate 'нажмите для повтора' context "Admin place media" %}"
+      data-remove="{% translate 'Удалить' context "Admin place media" %}"
+      data-abort="{% translate 'Отменить' %}"
+      data-retry="{% translate 'Повторить' context "Admin place media" %}"
+      data-upload="{% translate 'Загрузить' context "Admin place media" %}"
+      data-gallery-count="{% translate 'Сейчас загружено {count} из 10 фото' context "Admin place media" %}"
+      data-gallery-trimmed="{% translate 'Превышен лимит в 10 фотографий. Добавлено только {count} шт.' context "Admin place media" %}"
+      data-filepond-count="{% translate 'Будет добавлено новых фото: {count} из {maxFiles}. Сохраните карточку, чтобы применить.' context "Admin place media" %}"
+      data-order-help="{% translate 'Порядок фото: стрелками переместите фото' context "Admin place media" %}">
+      {% blocktranslate trimmed context "Admin place media" %}Перетащите фото сюда или <span class="filepond--label-action">выберите файлы</span>{% endblocktranslate %}
+    </template>
     {% include 'catalog/includes/place_photo_picker.html' %}
     <div class="km-pf-group" data-pf-group="main-photo">
       <div class="km-pf-group__head">

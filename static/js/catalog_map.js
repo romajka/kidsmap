@@ -185,10 +185,6 @@
 
   function renderActionButton(options) {
     const classes = ["catalog-map-card-action", options.kind ? "is-" + options.kind : ""];
-    if (options.iconOnly) {
-      classes.push("is-icon-only");
-    }
-
     const attrs = [];
     if (options.href) {
       attrs.push('href="' + escapeHtml(options.href) + '"');
@@ -198,9 +194,6 @@
     }
     if (options.disabled) {
       attrs.push('aria-disabled="true" tabindex="-1"');
-    }
-    if (options.ariaLabel) {
-      attrs.push('aria-label="' + escapeHtml(options.ariaLabel) + '"');
     }
 
     const tagName = options.href && !options.disabled ? "a" : "span";
@@ -213,7 +206,6 @@
       '" ' +
       attrs.join(" ") +
       ">" +
-      (options.icon || "") +
       (options.label ? '<span class="catalog-map-card-action-label">' + escapeHtml(options.label) + "</span>" : "") +
       "</" +
       tagName +
@@ -221,14 +213,14 @@
     );
   }
 
-  function renderMapCard(point, labels, isMobile) {
+  function renderMapCard(point, labels) {
     const members = point.members || [point];
     const close = '<button type="button" class="catalog-map-card-close" data-map-card-close aria-label="' + escapeHtml(labels.closeLabel) + '">×</button>';
     return '<div class="catalog-map-venue" role="region" aria-label="' + escapeHtml(members.map(member => member.name).join(', ')) + '">' + close +
-      '<ul class="catalog-map-members">' + members.map(member => '<li>' + renderMemberCard(member, labels, false) + '</li>').join('') + '</ul></div>';
+      '<ul class="catalog-map-members">' + members.map(member => '<li>' + renderMemberCard(member, labels) + '</li>').join('') + '</ul></div>';
   }
 
-  function renderMemberCard(place, labels, isMobile) {
+  function renderMemberCard(place, labels) {
     const rating = formatRating(place, labels.noRatingLabel);
     const address = getAddressText(place, labels.noAddressLabel);
     const routeUrl = getRouteUrl(place);
@@ -260,7 +252,6 @@
 
     return (
       '<div class="catalog-map-card-shell">' +
-      (isMobile ? '<div class="catalog-map-card-handle" aria-hidden="true"></div>' : "") +
 
       '<div class="catalog-map-card-main">' +
       '<div class="catalog-map-card-media">' +
@@ -292,9 +283,9 @@
       "</div>" +
       "</div>" +
       "</div>" +
-      '<p class="catalog-map-card-price">' + escapeHtml(place.price || '') +
-      (place.admission_label ? '<small class="card-admission-note">' + escapeHtml(place.admission_label) + '</small>' : '') + '</p>' +
-      '<ul class="catalog-map-offers">' + (place.matched_offers || []).map(offer => '<li><a href="' + escapeHtml(offer.url) + '">' + escapeHtml(offer.name) + '</a><ul>' + offer.groups.map(group => '<li>' + escapeHtml(group.name) + (group.age ? ' · ' + escapeHtml(group.age) : '') + '</li>').join('') + '</ul></li>').join('') + '</ul>' +
+      ((place.price || place.admission_label) ? '<p class="catalog-map-card-price">' + escapeHtml(place.price || '') +
+        (place.admission_label ? '<small class="card-admission-note">' + escapeHtml(place.admission_label) + '</small>' : '') + '</p>' : '') +
+      (place.matched_offers?.length ? '<ul class="catalog-map-offers">' + place.matched_offers.map(offer => '<li><a href="' + escapeHtml(offer.url) + '">' + escapeHtml(offer.name) + '</a><ul>' + offer.groups.map(group => '<li>' + escapeHtml(group.name) + (group.age ? ' · ' + escapeHtml(group.age) : '') + '</li>').join('') + '</ul></li>').join('') + '</ul>' : '') +
       '<div class="catalog-map-card-actions">' +
       detailsButton +
       routeButton +
@@ -318,6 +309,8 @@
 
   function renderCatalogMapState(state, message, className) {
     setCatalogMapFeedback(state);
+    state.desktopCardEl = null;
+    state.mobileSheetEl = null;
     state.mapEl.innerHTML = '<div class="' + className + '" role="status"><p>' + escapeHtml(message) + "</p></div>";
   }
 
@@ -362,6 +355,8 @@
       initialized: false,
       bound: false,
       googleMap: null,
+      followLoadedBounds: false,
+      fitButton: panel.querySelector("[data-catalog-map-fit]"),
       projectionHelper: null,
       markersByUrl: {},
       activePlace: null,
@@ -411,9 +406,28 @@
         if (!state.initialized && !state.panel.hidden) ensureCatalogMapInitialized();
         if (state.googleMap) {
           state.syncGooglePlaces();
+          if (!page.bounds && state.followLoadedBounds) fitCatalogMapBounds(state);
         }
+        updateFitButton(state);
       },
     });
+  }
+
+  function updateFitButton(state) {
+    if (state.fitButton) state.fitButton.hidden = !state.googleMap || state.places.length < 2;
+  }
+
+  function fitCatalogMapBounds(state) {
+    if (!state.googleMap || !state.places.length || state.panel.hidden) return;
+    if (state.places.length === 1) {
+      const place = state.places[0];
+      state.googleMap.setCenter({lat: place.lat, lng: place.lng});
+      state.googleMap.setZoom(15);
+      return;
+    }
+    const bounds = new window.google.maps.LatLngBounds();
+    state.places.forEach(place => bounds.extend({lat: place.lat, lng: place.lng}));
+    state.googleMap.fitBounds(bounds, 44);
   }
 
   function requestCatalogViewport(state) {
@@ -511,8 +525,8 @@
     if (!place) { closeActiveCard(state); return; }
     const mobile = isMobileViewport();
     const card = mobile ? state.mobileSheetEl : state.desktopCardEl;
-    const html = renderMapCard(place, state, mobile);
-    if (html !== renderMapCard(previous, state, mobile)) {
+    const html = renderMapCard(place, state);
+    if (html !== renderMapCard(previous, state)) {
       const hadFocus = card.contains(document.activeElement);
       card.innerHTML = html;
       if (hadFocus) card.querySelector('[data-map-card-close]')?.focus({preventScroll: true});
@@ -568,7 +582,7 @@
     if (isMobileViewport()) {
       state.desktopCardEl.hidden = true;
       state.desktopCardEl.innerHTML = "";
-      state.mobileSheetEl.innerHTML = renderMapCard(place, labels, true);
+      state.mobileSheetEl.innerHTML = renderMapCard(place, labels);
       state.mobileSheetEl.hidden = false;
       state.mobileSheetEl.classList.add("is-open");
       state.mobileSheetEl.querySelector('[data-map-card-close]')?.focus({preventScroll: true});
@@ -588,7 +602,7 @@
     state.mobileSheetEl.hidden = true;
     state.mobileSheetEl.innerHTML = "";
     state.mobileSheetEl.classList.remove("is-open");
-    state.desktopCardEl.innerHTML = renderMapCard(place, labels, false);
+    state.desktopCardEl.innerHTML = renderMapCard(place, labels);
     state.desktopCardEl.hidden = false;
     positionDesktopCard(state);
     state.desktopCardEl.querySelector('[data-map-card-close]')?.focus({preventScroll: true});
@@ -866,6 +880,7 @@
       })
     );
     function markViewportGesture() {
+      state.followLoadedBounds = false;
       state.viewportGesture = true;
     }
     state.googleMap.addListener("dragstart", markViewportGesture);
@@ -892,6 +907,7 @@
     });
 
     state.initialized = true;
+    updateFitButton(state);
   }
 
   function ensureCatalogMapInitialized() {
@@ -1015,6 +1031,12 @@
     const state = ensureCatalogMapState();
     if (!state || state.bound) return;
     state.bound = true;
+    state.fitButton?.addEventListener("click", () => {
+      closeActiveCard(state);
+      state.choice?.close(false);
+      state.followLoadedBounds = true;
+      state.paging?.replace();
+    });
     bindCatalogFullscreen(state);
     if (window.ResizeObserver) {
       state.resizeObserver = new ResizeObserver(function () { positionDesktopCard(state); });
@@ -1109,7 +1131,9 @@
     if (state.panel === document.querySelector('[data-catalog-map-panel]')) {
       window.kidsMapCancelCatalogMapTransition();
       closeActiveCard(state);
+      state.followLoadedBounds = true;
       state.places = [];
+      updateFitButton(state);
       resetCatalogPaging(state);
       const openBtn = document.querySelector('[data-catalog-map-open]');
       if (openBtn && state.openBtn !== openBtn) {

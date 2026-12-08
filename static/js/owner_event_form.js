@@ -214,7 +214,6 @@
   }));
   ['event_date','end_date','start_time_input','end_time_input'].forEach(name=>{const input=field(name),visible=visibleControl(input);if(visible&&visible!==input){visible.setAttribute('aria-label',input.closest('label')?.querySelector('.km-field-label')?.textContent || name);}});
   stepButtons.forEach((button,index)=>{const count=sections[index].querySelectorAll('.auth-field-error').length;button.classList.toggle('has-step-error',count>0);if(count){const badge=document.createElement('span');badge.className='km-step-error-badge';badge.textContent=count;badge.setAttribute('aria-label',copy.errorCount+count);button.append(badge);}});
-  form.querySelector('[data-map-search-input]')?.setAttribute('aria-label',form.dataset.mapSearchLabel);
   const summary=form.querySelector('[data-error-summary]');
   syncOrganizer();syncFormat();syncChoices();syncEndDate();showStep(0);updatePreview();
   if(summary){summary.focus();const first=summary.querySelector('[data-error-field-ref]');if(first){const input=field(first.dataset.errorFieldRef),index=sections.findIndex(section=>section.contains(input));if(index>=0)showStep(index);}}

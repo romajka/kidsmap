@@ -111,6 +111,9 @@
 
         const opener = document.activeElement;
         const styles = prepareDrawerStyles();
+        for (const imageTemplate of drawer.querySelectorAll('template[data-drawer-image]')) {
+          imageTemplate.replaceWith(imageTemplate.content);
+        }
         if (styles) {
           const request = {};
           pendingOpen = request;

@@ -46,6 +46,36 @@ class OrganizationFormCopyTests(TestCase):
                 self.assertEqual(response.context['create_form']['phone'].value(), self.data['phone'])
         self.assertEqual(Organization.objects.count(), count)
 
+    def test_workspace_interaction_copy_uses_language_of_create_and_detail_routes(self):
+        messages = {
+            'az': ('Serverdə saxlanıb', 'Dəvət göndərildi', 'Göstərilir {start}–{end} / {total}'),
+            'ru': ('Сохранено на сервере', 'Приглашение отправлено', 'Показано {start}–{end} из {total}'),
+            'en': ('Saved on server', 'Invitation sent', 'Showing {start}–{end} of {total}'),
+        }
+        for lang, (saved, invited, count) in messages.items():
+            with override(lang):
+                routes = [reverse('organization_workspace_create'),
+                          reverse('organization_workspace_detail', args=[self.org.pk])]
+                for route in routes:
+                    with self.subTest(lang=lang, route=route):
+                        response = self.client.get(route)
+                        self.assertContains(response, 'data-org-workspace-copy')
+                        self.assertContains(response, f'data-saved="{saved}"')
+                        self.assertContains(response, f'data-invited="{invited}"')
+                        self.assertContains(response, f'data-branch-count="{count}"')
+
+    def test_workspace_photo_messages_use_the_page_language(self):
+        messages = {
+            'az': ('JPG, PNG və ya WebP yükləyin.', 'Göndərməyə hazırdır: {name}'),
+            'ru': ('Загрузите JPG, PNG или WebP.', 'Готово к отправке: {name}'),
+            'en': ('Upload a JPG, PNG or WebP.', 'Ready to submit: {name}'),
+        }
+        for lang, (format_message, ready_message) in messages.items():
+            with self.subTest(lang=lang), override(lang):
+                response = self.client.get(reverse('organization_workspace_detail', args=[self.org.pk]))
+                self.assertContains(response, f'data-image-type="{format_message}"')
+                self.assertContains(response, f'data-image-ok="{ready_message}"')
+
     def test_all_visible_and_hidden_form_labels_use_current_language(self):
         expected = {'ru': ('Название организации (RU)', 'Телефон', 'Версия карточки', 'Версия изменений'),
                     'az': ('Təşkilatın adı (RU)', 'Telefon', 'Kartın versiyası', 'Dəyişikliklərin versiyası'),

@@ -247,7 +247,7 @@
       </div>
 
       {% if not is_new_page %}
-        <div class="range-filter filter-age-range km-filter-group kmr-root" data-range data-min="0" data-max="18" data-mobile-filter-section="age">
+        {% catalog_age_slider_labels 18 as age_slider_labels %}<div class="range-filter filter-age-range km-filter-group kmr-root" data-kmr-age-labels="{{ age_slider_labels }}" data-range data-min="0" data-max="18" data-mobile-filter-section="age">
           <div class="range-filter-head">
             <label>{% include "catalog/includes/km_icon.html" with name="baby" %} {% translate "Возраст" context "Place catalog" %}</label>
             <strong class="range-filter-current" data-range-caption>{{ selected.age_from|default:'0' }}–{{ selected.age_to|default:'18' }}</strong>

@@ -50,7 +50,7 @@ test('initial map markers and venue members recover their SVGs', () => {
 
 function member(id,name='Place '+id){return{id,name,url:'/ru/places/'+id+'/',image_url:'',price:'от 80 ₼ / месяц',age:'6–12 лет',category:'Sport',location:'Baku / Metro',content_language:'ru'};}
 function point(id,members=[member(id)]){return{...members[0],key:'place:'+id,lat:40.4+id/10000,lng:49.8,members};}
-function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss=""}={}){
+function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss="",deferredCount=0}={}){
  const dom=new JSDOM(`<html lang="ru"><body>
  <section id="home-map-section" data-home-map-explorer data-select-label="Показать на карте: {name}" data-details-label="Подробнее" data-list-label="Места" data-loading-label="Загрузка мест…" data-error-label="Не удалось обновить места" data-empty-label="Мест пока нет" data-guide-label="Выберите место в списке или на карте" data-selected-label="Выбрано: {name}">
  ${toolbar ? `<fieldset><input type="radio" name="mode" data-km-mode value="all" checked><input type="radio" name="mode" data-km-mode value="places"><input type="radio" name="mode" data-km-mode value="events"></fieldset>` : ''}
@@ -68,10 +68,10 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
  <button type="button" data-home-search-reset>Reset</button></div>` : ''}</form>
  <div class="home-explorer-tabs" role="tablist"><button data-home-explorer-tab="map" id="map-tab" role="tab" aria-selected="true">Карта</button><button data-home-explorer-tab="list" id="list-tab" role="tab" aria-selected="false">Список</button></div>
  <p data-home-explorer-status role="status"></p><div data-home-explorer-list><ol data-home-map-list></ol><div data-home-explorer-empty hidden><img src="/static/img/mappy/mappy-empty.webp" alt=""><p>Мест пока нет</p></div></div>
- <div data-home-explorer-map><div id="home-map" data-map-endpoint="/api/map/points/" data-details-label="Подробнее" data-empty-label="Мест пока нет"></div><p id="home-map-note" hidden></p></div>
+ <div data-home-explorer-map><div id="home-map" data-map-endpoint="/api/map/points/" ${deferredCount?'data-home-map-deferred':''} data-details-label="Подробнее" data-empty-label="Мест пока нет"></div><p id="home-map-note" hidden></p></div>
  <div data-home-map-guide><p data-home-map-guide-text></p></div>
  <div data-map-pagination="home" data-map-endpoint="/api/map/points/" data-shown-label="{shown} / {total}" data-loading-label="Загрузка" data-error-label="Не удалось загрузить места" data-more-label="Ещё" data-retry-label="Повторить"><p data-map-status></p><button data-map-more></button></div></section>
- <script type="application/json" id="home-map-data">${JSON.stringify(points)}</script><script type="application/json" id="home-map-page">${JSON.stringify({count:points.reduce((n,p)=>n+p.members.length,0),has_more:more,next_cursor:more?1:null})}</script></body></html>`,{url:'https://kidsmap.example/ru/',runScripts:'outside-only',pretendToBeVisual:true});
+ ${deferredCount?'':`<script type="application/json" id="home-map-data">${JSON.stringify(points)}</script>`}<script type="application/json" id="home-map-page">${JSON.stringify({count:deferredCount || points.reduce((n,p)=>n+p.members.length,0),has_more:more,next_cursor:more?1:null})}</script></body></html>`,{url:'https://kidsmap.example/ru/',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window, requests=[], observers=[];w.HTMLElement.prototype.scrollIntoView=function(){this.dataset.scrolled='1';};
  w.matchMedia=query=>({matches:query.includes('max-width')?mobile:false,addEventListener(){},removeEventListener(){}});
  w.IntersectionObserver=class{
@@ -97,6 +97,30 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
  w.eval(paging);w.eval(source);
  return{dom,w,d:w.document,requests,observers,close(){w.close();}};
 }
+
+test('a deferred homepage requests the newest map data and can retry before the provider loads', async () => {
+ const t = setup([], {mobile:true, deferredCount:105});
+ try {
+  const explorer = t.d.querySelector('[data-home-map-explorer]');
+  const retry = t.d.querySelector('[data-map-more]');
+  assert.equal(explorer.dataset.explorerStatus, 'loading');
+  assert.equal(t.requests.length, 1);
+  const params = new URL(t.requests[0].url, t.w.location.href).searchParams;
+  assert.equal(params.get('map_order'), 'newest');
+  assert.equal(params.get('compact'), 'icons');
+  t.requests[0].resolve({ok:false});
+  await tick();
+  assert.equal(explorer.dataset.explorerStatus, 'error');
+  assert.equal(retry.hidden, false);
+  retry.click();
+  assert.equal(t.requests.length, 2);
+  t.requests[1].resolve({ok:true,json:async()=>({points:[point(3),point(2)], count:2, has_more:false, next_cursor:null})});
+  await tick();
+  assert.equal(explorer.dataset.explorerStatus, 'ready');
+  assert.deepEqual([...t.d.querySelectorAll('[data-home-map-member-id]')].map(node=>node.dataset.homeMapMemberId), ['3','2']);
+  assert.equal(retry.hidden, true);
+ } finally { t.close(); }
+});
 test('advanced filters wait for their stylesheet and can cancel a pending open', async () => {
  const t = setup(undefined, {toolbar:true});
  try {
@@ -179,6 +203,12 @@ test('the motion controls wait for the overlay stylesheet and stay hidden when i
    css.dispatchEvent(new t.w.Event(loaded ? 'load' : 'error'));
    await tick();
    assert.equal(Boolean(expand()), loaded);
+   if (loaded) {
+    const close = t.d.querySelector('.kmfx-close');
+    assert.equal(close.autofocus, false);
+    expand().click();
+    assert.equal(close.autofocus, true);
+   }
   } finally { t.close(); }
  }
 });
@@ -596,4 +626,76 @@ test('newest list order is global across shared venues and appended pages',async
  assert.deepEqual(ids(),['10','8','7','2','1']);
  assert.equal(t.d.querySelectorAll('[data-home-map-member-id="2"]').length,1);
  t.close();
+});
+
+const loaderSource=fs.readFileSync('static/js/home_map_loader.js','utf8');
+function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
+ const dom=new JSDOM(`<html lang="${lang}"><body class="page-home">
+  <section id="home-map-section" class="home-map-explorer" data-home-map-explorer>
+   <div class="home-explorer-workspace">
+    <div data-home-explorer-map>
+     <div class="home-map-container" data-home-map-preview>
+      <div class="home-map-preview">
+       <img src="/static/img/baku-map-preview.webp" width="720" height="900" alt="Map">
+       <span class="km-load-status home-map-loading" role="status" data-home-map-loading="Loading…"></span>
+       <div class="home-map-preview-status" hidden><p role="status">Unavailable</p></div>
+      </div>
+      <div id="home-map" inert></div>
+     </div>
+    </div>
+   </div>
+   <script type="application/json" id="home-map-page">${JSON.stringify({count})}</script>
+  </section></body></html>`,{url:'https://kidsmap.example/'+lang+'/',runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window;
+ w.matchMedia=q=>({matches:q.includes('reduce')?reduced:false,addEventListener(){},removeEventListener(){}});
+ w.IntersectionObserver=class{observe(){}disconnect(){}};
+ w.eval(loaderSource);
+ return {w,d:w.document,preview:w.document.querySelector('[data-home-map-preview]'),mapEl:w.document.getElementById('home-map'),close(){w.close();}};
+}
+
+test('map preview loader renders official icons, trilingual phrases, live route progress and shuts down cleanly',async()=>{
+ for (const [lang,startPhrase,pinPhrase,donePhrase] of [
+  ['az','Mappy Azərbaycan xəritəsini açır…','601 məkanı bölgələr üzrə düzürük…','Budur! Ən maraqlı yerlər hazırdır'],
+  ['ru','Mappy разворачивает карту Азербайджана…','Расставляем 601 место по стране…','Готово! Выбирайте, куда пойти сегодня'],
+  ['en','Mappy is unfolding the Azerbaijan map…','Pinning 601 places across Azerbaijan…','All set! Pick your next family spot'],
+ ]) {
+  const t=setupPreviewLoader({lang,count:601,reduced:true});
+  try {
+   const loader=t.d.querySelector('.kmfx-loader');
+   assert.ok(loader,'loader mounts inside preview surface');
+   assert.equal(loader.hidden,true,'the preview remains visible until the map actually loads');
+   assert.equal(t.d.querySelectorAll('[data-kmfx-station]').length,4);
+   assert.equal(t.d.querySelectorAll('[data-kmfx-pin]').length,8);
+   assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,startPhrase);
+
+   t.preview.dataset.kmLoadStage='sdk';
+   t.preview.dispatchEvent(new t.w.CustomEvent('kidsmap:map-load-stage',{detail:{stage:'sdk'}}));
+   assert.equal(loader.hidden,false);
+   assert.equal(t.preview.classList.contains('kmfx-loader-ready'),true);
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'24%');
+
+   t.preview.dataset.kmLoadStage='cluster';
+   t.preview.dispatchEvent(new t.w.CustomEvent('kidsmap:map-load-stage',{detail:{stage:'cluster'}}));
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'56%');
+
+   t.mapEl.dispatchEvent(new t.w.CustomEvent('kidsmap:map-mounted',{detail:{engine:'google'}}));
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'84%');
+   assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,pinPhrase);
+
+   t.preview.querySelector('[data-home-map-loading]').textContent='';
+   t.preview.classList.add('is-live');
+   await tick();
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'100%');
+   assert.equal(t.d.querySelector('[data-kmfx-count]').textContent,'601');
+   assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,donePhrase);
+   assert.equal(t.preview.querySelector('[data-home-map-loading]').textContent,'','cleared sr status stays empty once live');
+  } finally { t.close(); }
+ }
+
+ const err=setupPreviewLoader({lang:'az',count:601,reduced:true});
+ try {
+  err.preview.dataset.mapUnavailable='1';
+  await tick();
+  assert.equal(err.d.querySelector('.kmfx-loader').hidden,true,'unavailable map hides loader immediately');
+ } finally { err.close(); }
 });

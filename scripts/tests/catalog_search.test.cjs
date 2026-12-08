@@ -5,7 +5,10 @@ const {JSDOM}=require(process.env.KIDSMAP_JSDOM || '../../.tmp/phone-dom/node_mo
 const source=fs.readFileSync('static/js/catalog_search.js','utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function setup(id='catalog-hero-search-input',panelId='catalog-search-dropdown') {
- const dom=new JSDOM(`<html lang="ru"><form id="filters-form"><input name="category" value="ART"><input name="age" value="5"></form><form action="/ru/catalog/"><input name="q" id="${id}"></form><div id="${panelId}" hidden></div></html>`,{url:'http://localhost/ru/catalog/?district=Baku&page=3',runScripts:'outside-only'});
+ const dom=new JSDOM(`<html lang="ru"><form id="filters-form"><input name="category" value="ART"><input name="age" value="5"></form><form action="/ru/catalog/"><input name="q" id="${id}"></form><div id="${panelId}" hidden></div><script type="application/json" id="km-catalog-search-copy">
+   {"all":"Все результаты","empty":"Ничего не нашли","emptyHint":"Попробуйте другое слово или сбросьте фильтры",
+    "error":"Не удалось загрузить. Попробуйте ещё раз.","retry":"Повторить","label":"Результаты поиска","loading":"Загружаем результаты…"}
+ </script></html>`,{url:'http://localhost/ru/catalog/?district=Baku&page=3',runScripts:'outside-only'});
  const w=dom.window, requests=[];let timer;
  w.setTimeout=fn=>{timer=fn;return 1;};w.clearTimeout=()=>{timer=null;};w.HTMLElement.prototype.scrollIntoView=function(){};
  w.fetch=(url,opts)=>new Promise((resolve,reject)=>requests.push({url,signal:opts.signal,resolve:data=>resolve({ok:true,json:async()=>data}),reject}));

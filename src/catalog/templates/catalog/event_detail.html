@@ -9,6 +9,8 @@
 {% block structured_data %}<script type="application/ld+json">{{ event_schema_json|safe }}</script>{% endblock %}
 {% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/event_public.css' %}"><link rel="stylesheet" href="{% static 'css/pages/afisha.css' %}">{% endblock %}
 
+{% block navigation_button_styles %}{% if event_poster or event_gallery_items %}<link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}">{% endif %}{% endblock %}
+
 {% block content %}
 <article class="event-detail-page">
   <a class="event-back" href="{% url 'events_landing' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>{% language language|default:"ru" %}{% translate "Все мероприятия" context "Event detail interface" %}{% endlanguage %}</a>

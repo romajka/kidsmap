@@ -6,7 +6,14 @@ const {JSDOM} = require(process.env.KIDSMAP_JSDOM || 'jsdom');
 
 const source = fs.readFileSync(path.join(__dirname, '../../static/js/km_select.js'), 'utf8');
 
-function page(width) {
+const filterCopy = {
+  kmSelectSearch: 'Поиск…',
+  kmSelectEmpty: 'Ничего не найдено',
+  kmSelectClearLabel: 'Сбросить выбор',
+  kmSelectClose: 'Закрыть',
+};
+
+function page(width, labels = filterCopy) {
   const dom = new JSDOM(`<!doctype html><html lang="ru"><body><form>
     <div class="km-filter-group"><label for="d"><span class="material-symbols-rounded" aria-hidden="true">pin</span> Район</label>
     <select id="d" name="district" data-km-select>
@@ -18,6 +25,11 @@ function page(width) {
     <select id="s" name="sort" data-km-select data-km-select-clear="false"><option value="new" selected>Новые</option><option value="rating">Рейтинг</option></select>
   </form></body></html>`, {runScripts: 'outside-only', pretendToBeVisual: true});
   const w = dom.window;
+  if (labels) {
+    const form = w.document.querySelector('form');
+    form.dataset.kmSelectCopy = '';
+    Object.assign(form.dataset, labels);
+  }
   w.matchMedia = () => ({matches: width <= 860, addEventListener() {}});
   w.HTMLElement.prototype.scrollIntoView = function () {};
   w.eval(source);
@@ -106,4 +118,37 @@ test('phones get a sheet at the end of body; sorting has no clear button', () =>
   assert.equal(sort.querySelector('.km-select__clear'), null);
   assert.ok(sort.classList.contains('km-select--plain'));
   w.close();
+});
+
+test('enhanced controls use the provided strings as text and accessible labels', () => {
+  const w = page(375, {
+    kmSelectSearch: 'Поиск "района"',
+    kmSelectEmpty: 'Нет совпадений & вариантов',
+    kmSelectClearLabel: 'Снять выбор',
+    kmSelectClose: 'Закрыть "фильтр"',
+  });
+  try {
+    const root = w.document.getElementById('d').closest('.km-select');
+    const panel = root.querySelector('.km-select__panel');
+    const search = panel.querySelector('input[type=search]');
+    assert.equal(search.placeholder, 'Поиск "района"');
+    assert.equal(search.getAttribute('aria-label'), 'Поиск "района"');
+    assert.equal(panel.querySelector('.km-select__empty').textContent, 'Нет совпадений & вариантов');
+    assert.equal(root.querySelector('.km-select__clear').getAttribute('aria-label'), 'Снять выбор: Район');
+    assert.equal(panel.querySelector('.km-select__sheet-close').getAttribute('aria-label'), 'Закрыть "фильтр"');
+  } finally {
+    w.close();
+  }
+});
+
+test('a select without localized labels remains a native field', () => {
+  const w = page(1280, null);
+  try {
+    const select = w.document.getElementById('d');
+    assert.equal(select.closest('.km-select'), null);
+    assert.equal(select.tabIndex, 0);
+    assert.equal(select.getAttribute('aria-hidden'), null);
+  } finally {
+    w.close();
+  }
 });

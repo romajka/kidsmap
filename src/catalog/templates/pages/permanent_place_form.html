@@ -3,14 +3,12 @@
 {% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_controls.css' %}">{% endblock %}
 {% block title %}{{ form.wizard_copy.title }} | KidsMap{% endblock %}
 {% block owner_tariff_styles %}<link rel="stylesheet" href="{% static 'css/pages/legacy_owner_tariffs.css' %}" />{% endblock %}
+{% block legacy_owner_styles %}<link rel="stylesheet" href="{% static 'css/components/owner_map_picker.css' %}" />{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/components/kidsmap_editor_ux.css' %}">
 {% place_editor_interaction_config %}
 <script src="{% static 'js/kidsmap_editor_ux.js' %}" defer></script>
-<link rel="stylesheet" href="{% static 'css/components/kidsmap_schedule_editor.css' %}">
-<link rel="stylesheet" href="{% static 'css/pages/permanent_place_wizard.css' %}">
-<link rel="stylesheet" href="{% static 'css/pages/owner_place_continuous.css' %}">
-<link rel="stylesheet" href="{% static 'css/components/kidsmap_pricing_editor.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/owner_place_form.css' %}">
 <link rel="stylesheet" href="{% static 'admin/css/kidsmap_notifications.css' %}">
 {% endblock %}
 {% block content %}

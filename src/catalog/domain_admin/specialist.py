@@ -981,6 +981,22 @@ class SpecialistAdmin(QueueSortingAdminMixin, admin.ModelAdmin):
         from django.urls import reverse
         extra_context = {
             "specialist_dashboard_stats": self._dashboard_stats(request, counts=counts),
+            "km_specialist_moderation_copy": {
+                "rejectTitle": _("Отклонить анкету"),
+                "rejectHint": _(
+                    "Напишите причину. Автор увидит её в кабинете и в уведомлении и сможет исправить анкету."
+                ),
+                "rejectConfirm": pgettext_lazy("specialist moderation dialog", "Отклонить"),
+                "returnTitle": pgettext_lazy("specialist moderation dialog", "Вернуть на доработку"),
+                "returnHint": _(
+                    "Напишите, что нужно исправить. Автор получит уведомление, анкета снова станет черновиком."
+                ),
+                "returnConfirm": _("Вернуть автору"),
+                "label": _("Комментарий для автора"),
+                "required": _("Напишите комментарий — без него автор не поймёт, что исправлять."),
+                "cancel": _("Отмена"),
+                "unpublish": _("Снять этого специалиста с публикации и перевести в черновик?"),
+            },
             "km_primary_quick_filters": quick_filters[:5],
             "km_secondary_quick_filters": quick_filters[5:],
             "specialist_bulk_actions": self._bulk_actions(request),

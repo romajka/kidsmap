@@ -103,7 +103,11 @@
     return true;
   }
 
-  function showEditorReview(review) {
+  function withValue(template, token, value) {
+    return template.replace("{" + token + "}", function () { return value; });
+  }
+
+  function showEditorReview(review, copy) {
     var notice = document.querySelector("[data-place-json-review]");
     if (!notice) return;
     if (!review || typeof review !== "object") {
@@ -116,18 +120,18 @@
     var verification = Array.isArray(review.needs_verification) ? review.needs_verification.filter(Boolean) : [];
     var conflicts = Array.isArray(review.conflicts) ? review.conflicts.filter(Boolean) : [];
     var translations = Array.isArray(review.generated_translations) ? review.generated_translations.filter(Boolean) : [];
-    if (translations.length) rows.push("Переводы ИИ: " + translations.join(", "));
-    if (missing.length) rows.push("Не найдено: " + missing.join(", "));
-    if (verification.length) rows.push("Проверить: " + verification.join(", "));
-    if (conflicts.length) rows.push("Расхождения: " + conflicts.join(", "));
-    if (review.map_task) rows.push("Карта: " + review.map_task);
-    if (Array.isArray(review.media_to_upload) && review.media_to_upload.length) rows.push("Загрузить вручную: " + review.media_to_upload.join(", "));
+    if (translations.length) rows.push(withValue(copy.reviewTranslations, "items", translations.join(", ")));
+    if (missing.length) rows.push(withValue(copy.reviewMissing, "items", missing.join(", ")));
+    if (verification.length) rows.push(withValue(copy.reviewVerify, "items", verification.join(", ")));
+    if (conflicts.length) rows.push(withValue(copy.reviewConflicts, "items", conflicts.join(", ")));
+    if (review.map_task) rows.push(withValue(copy.reviewMap, "items", review.map_task));
+    if (Array.isArray(review.media_to_upload) && review.media_to_upload.length) rows.push(withValue(copy.reviewUpload, "items", review.media_to_upload.join(", ")));
     if (!rows.length) {
       notice.hidden = true;
       notice.textContent = "";
       return;
     }
-    notice.textContent = "AI-проверка карточки. " + rows.join(". ");
+    notice.textContent = copy.reviewHeading + " " + rows.join(". ");
     notice.hidden = false;
   }
 
@@ -565,6 +569,7 @@
     }
 
     if (!dialog || !openButton || !window.HTMLDialogElement) return;
+    var copy = dialog.dataset;
     var input = dialog.querySelector("[data-place-json-import-input]");
     var message = dialog.querySelector("[data-place-json-import-message]");
     var applyButton = dialog.querySelector("[data-place-json-import-apply]");
@@ -600,27 +605,23 @@
       try {
         data = parsePlaceJson(input.value);
       } catch (error) {
-        showMessage("Не удалось найти JSON. Проверьте блок ```json, кавычки, запятые и скобки.", true);
+        showMessage(copy.parseError, true);
         return;
       }
       if (!data || Array.isArray(data) || typeof data !== "object") {
-        showMessage("Нужен один объект JSON с данными места.", true);
+        showMessage(copy.objectError, true);
         return;
       }
 
       if (data.export_scope === "duplicate_registry" || data.export_scope === "identity_comparison") {
-        var identityLabels = {};
-        try { identityLabels = JSON.parse(document.getElementById("km-identity-copy")?.textContent || "{}"); } catch (_) {}
-        var identityLanguage = (document.documentElement.lang || "ru").split("-")[0];
-        var identityError = {ru:"Это экспорт для сверки дублей. Используйте обычный экспорт карточки для редактирования.",az:"Bu fayl dublikat yoxlaması üçündür. Redaktə üçün kartın adi ixracını istifadə edin.",en:"This file is for duplicate checks. Use the normal place export for editing."};
-        showMessage(identityLabels.not_edit_import || identityError[identityLanguage] || identityError.ru, true);
+        showMessage(copy.identityError, true);
         return;
       }
 
       var activeForm = document.querySelector("[data-km-admin-form], [data-volunteer-admin-form]");
       var activePlaceId = activeForm ? activeForm.dataset.placeId : "";
       if (data.place_id != null && String(data.place_id) !== activePlaceId) {
-        showMessage("JSON предназначен для другой карточки. Проверьте place_id.", true);
+        showMessage(copy.placeError, true);
         return;
       }
       var categoryValue = first(data, ["category", "категория"]);
@@ -632,7 +633,7 @@
       });
       var importErrors = taxonomy.import_errors || {};
       if (categoryValue !== undefined && categoryValue !== "" && !category) {
-        showMessage(importErrors.category || "Выберите категорию места.", true);
+        showMessage(importErrors.category || copy.categoryError, true);
         return;
       }
       var selectedCategory = category ? category.code : document.getElementById("id_category")?.value;
@@ -641,7 +642,7 @@
           [item.id, item.code, item.label].some(function (value) { return normalize(value) === subcategoryKey; });
       });
       if (subcategoryValue !== undefined && subcategoryValue !== "" && !subcategory) {
-        showMessage(importErrors.subcategory || "Подкатегория относится к другой категории — выберите подходящую.", true);
+        showMessage(importErrors.subcategory || copy.subcategoryError, true);
         return;
       }
 
@@ -675,7 +676,7 @@
           var validation = await validationResponse.json();
           if (request.signal.aborted || !dialog.open) return;
           if (!validationResponse.ok || !validation.ok) {
-            showMessage(validation.error || "Не удалось проверить тарифы.", true);
+            showMessage(validation.error || copy.tariffError, true);
             return;
           }
           // Missing/unknown pricing keeps saved tariffs; only an explicit list
@@ -690,7 +691,7 @@
           if (validationWarnings.length) showMessage(validationWarnings.join(" "), false);
         } catch (error) {
           if (!request.signal.aborted && dialog.open) {
-            showMessage("Не удалось проверить тарифы на сервере.", true);
+            showMessage(copy.serverError, true);
           }
           return;
         } finally {
@@ -815,7 +816,9 @@
         if (subcategory && setSelectByValueOrLabel("subcategory", subcategory.id)) filled += 1;
 
         if (!filled) {
-          showMessage("Поля не найдены. Используйте ключи из подсказки под полем JSON.", true);
+          if (!dialog.open) dialog.showModal();
+          showMessage(copy.noFields, true);
+          input.focus();
           return;
         }
 
@@ -853,23 +856,23 @@
           console.warn("[KidsMap Import] Неизвестные ключи в JSON:", unknownKeys);
         }
 
-        showEditorReview(data.editor_review);
+        showEditorReview(data.editor_review, copy);
 
         var ignoredUrls = ["slug", "slug_az", "slug_ru", "slug_en", "url", "place_url", "canonical_url"].some(function (key) { return Object.prototype.hasOwnProperty.call(data, key); });
-        var toastDesc = "Заполнено полей: " + filled + ". Главное фото загрузите вручную.";
+        var toastDesc = withValue(copy.result, "count", filled);
         if (validationWarnings.length) toastDesc += " " + validationWarnings.join(" ");
         if (data.editor_review && Array.isArray(data.editor_review.media_to_upload) && data.editor_review.media_to_upload.length) {
-          toastDesc += " В editor_review найдено ссылок на медиа: " + data.editor_review.media_to_upload.length + ".";
+          toastDesc += " " + withValue(copy.mediaCount, "count", data.editor_review.media_to_upload.length);
         }
-        if (ignoredUrls) toastDesc += " URL карточки формируются автоматически; переданные URL-поля не применены.";
+        if (ignoredUrls) toastDesc += " " + copy.ignoredUrls;
         if (unknownKeys.length) {
-          toastDesc += " Пропущены неизвестные ключи: " + unknownKeys.join(", ") + ".";
+          toastDesc += " " + withValue(copy.unknownKeys, "items", unknownKeys.join(", "));
         }
 
         showMessage(toastDesc, false);
         dialog.close();
         if (window.kmToast) {
-          window.kmToast.success("Данные импортированы", toastDesc);
+          window.kmToast.success(copy.success, toastDesc);
         }
         window.setTimeout(function () { openButton.focus(); }, 0);
       }
@@ -891,22 +894,28 @@
       }
 
       if (hasExistingDataOrChanges() && window.kmModal) {
+        var appliedFields = Object.keys(data).filter(function (key) {
+          return /^[a-z][a-z0-9_]*$/.test(key) &&
+            (document.getElementById("id_" + key) || ["nested_pricing", "pricing_plans", "schedule_days"].includes(key));
+        }).join(", ");
         dialog.close();
         window.kmModal.show({
           icon: "warning",
           iconTone: "warn",
-          title: "Импорт заменит данные формы",
-          message: "Будут применены поля: " + Object.keys(data).filter(function(key) {return /^[a-z][a-z0-9_]*$/.test(key) && (document.getElementById('id_'+key) || ['nested_pricing','pricing_plans','schedule_days'].includes(key));}).join(', ') + ". " + (Array.isArray(data.pricing_plans) && !data.pricing_plans.length ? "Пустой pricing_plans очистит сохранённые прямые тарифы после сохранения карточки. " : "") + "Остальные сведения должны сохраниться. Проверьте изменения перед сохранением.",
+          title: copy.replaceTitle,
+          message: withValue(copy.replaceFields, "items", appliedFields) + " " +
+            (Array.isArray(data.pricing_plans) && !data.pricing_plans.length ? copy.clearPricing + " " : "") +
+            copy.preserveOther,
           actions: [
             {
-              label: "Отмена",
+              label: copy.cancel,
               tone: "quiet",
               onClick: function () {
                 dialog.showModal();
               }
             },
             {
-              label: "Продолжить импорт",
+              label: copy.confirm,
               tone: "primary",
               onClick: function () {
                 applyData();

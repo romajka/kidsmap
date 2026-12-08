@@ -54,7 +54,7 @@ test('latest filter response wins, aborted and stale results cannot overwrite th
 });
 
 test('Leaflet fallback reads asset URLs and integrity from its script tag', async () => {
-  const calls = [];
+  const calls = [], stages = [];
   const providerContext = {
     document: {getElementById: () => null, currentScript: {dataset: {
       homeMapLeafletCss: 'https://example.test/leaflet.css',
@@ -68,6 +68,7 @@ test('Leaflet fallback reads asset URLs and integrity from its script tag', asyn
     loadStylesheet: (url, integrity) => { calls.push({url, integrity}); return Promise.resolve(); },
     loadScript: (url, {integrity} = {}) => { calls.push({url, integrity}); return Promise.resolve(); },
     tryMount: () => true,
+    setPreviewLoadStage: stage => stages.push(stage),
     Promise
   };
   vm.createContext(providerContext);
@@ -75,6 +76,7 @@ test('Leaflet fallback reads asset URLs and integrity from its script tag', asyn
   const loaderSource = source.slice(source.indexOf('    function loadLeafletProvider('), source.indexOf('    function loadGoogleProvider('));
   vm.runInContext(configSource + loaderSource, providerContext);
   await providerContext.loadLeafletProvider();
+  assert.deepEqual(stages, ['cluster']);
   assert.deepEqual(calls.filter(call => call.url.startsWith('https://example.test/')), [
     {url:'https://example.test/leaflet.css', integrity:'css-integrity'},
     {url:'https://example.test/leaflet.js', integrity:'js-integrity'}

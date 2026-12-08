@@ -1,12 +1,15 @@
 """Bounded map transport keeps every public business reachable without huge HTML."""
 
+from unittest.mock import patch
+
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import override
+from django.utils.translation import override, trans_real
 
 from catalog.models import Location, Place
+from catalog.services import catalog_aggregate_scope
 from catalog.testcases.utils import create_ready_place
 
 
@@ -71,6 +74,22 @@ class PublicMapPagingTests(TestCase):
         self.assertEqual(len(all_ids), 105)
         self.assertEqual(set(all_ids), set(self.ids))
 
+    def test_map_points_use_requested_language_for_translation_notice(self):
+        place = create_ready_place(name_az="Yalnız Azərbaycanca")
+        cases = (
+            ("az", ""),
+            ("ru", "Текст на азербайджанском"),
+            ("en", "Text in Azerbaijani"),
+        )
+        for language, label in cases:
+            with self.subTest(language=language), override(language):
+                result = self.points(q=place.name_az)
+                members = [member for point in result["points"] for member in point["members"]]
+                self.assertEqual([member["id"] for member in members], [place.pk])
+                self.assertEqual(members[0]["content_language"], "az")
+                self.assertEqual(members[0]["translation_fallback"], bool(label))
+                self.assertEqual(members[0]["translation_label"], label)
+
     def test_bounded_page_and_cursor_reach_all_public_businesses_once(self):
         first=self.points()
         ids=[m['id'] for p in first['points'] for m in p['members']]
@@ -108,12 +127,57 @@ class PublicMapPagingTests(TestCase):
         ids = [m['id'] for p in data['points'] for m in p['members']]
         self.assertEqual(ids, sorted(ids, reverse=True))
         self.assertIn(self.ids[-1], ids)
+        Place.objects.exclude(pk__in=ids).update(status=Place.STATUS_DRAFT)
         response = self.client.get('/en/')
+        self.assertEqual(response.status_code, 200)
         points = response.context['map_places']
-        ids = [m['id'] for p in points for m in p['members']]
-        self.assertEqual(ids, sorted(self.ids, reverse=True))
+        initial_ids = [m['id'] for p in points for m in p['members']]
+        self.assertEqual(initial_ids, ids)
         self.assertFalse(response.context['home_map_page']['has_more'])
         self.assertContains(response, 'name="map_order" value="newest"')
+
+    def test_home_icon_transport_preserves_points_and_page_metadata(self):
+        compact = self.points(map_order='newest', compact='1', q='Paging10')
+        packed = self.points(map_order='newest', compact='icons', q='Paging10')
+        icons = packed.pop('icons')
+        self.assertTrue(icons)
+        for point in packed['points']:
+            for row in (point, *point.get('members', [])):
+                if isinstance(row.get('category_icon_svg'), int):
+                    row['category_icon_svg'] = icons[row['category_icon_svg']]
+        self.assertEqual(packed, compact)
+
+    def test_compact_point_count_reads_copy_from_the_requested_language_catalog(self):
+        english = trans_real.translation("en")
+        original_ngettext = english.ngettext
+
+        def translate(singular, plural, number):
+            if singular == "catalog map response\x04%(total)s точка на карте":
+                return "%(total)s translated map points"
+            return original_ngettext(singular, plural, number)
+
+        with override("az"), patch.object(english, "ngettext", side_effect=translate):
+            payload = self.points(lang="en", compact="1", q="Paging104")
+        self.assertEqual(len(payload["points"]), 1)
+        self.assertEqual(payload["points_label"], "1 translated map points")
+
+    def test_compact_point_count_keeps_existing_localized_copy(self):
+        cases = (
+            ("az", "", 100, "100 xəritə nöqtəsi"),
+            ("az", "Paging104", 1, "1 xəritə nöqtəsi"),
+            ("en", "", 100, "100 map points"),
+            ("en", "Paging104", 1, "1 map points"),
+            ("en", "No results for compact map count", 0, "0 map points"),
+            ("ru", "", 100, "100 точек на карте"),
+            ("ru", "Paging104", 1, "1 точка на карте"),
+            ("ru", "Paging10", 6, "6 точек на карте"),
+            ("ru", "No results for compact map count", 0, "0 точек на карте"),
+        )
+        for language, query, count, expected in cases:
+            with self.subTest(language=language, count=count):
+                page = self.points(lang=language, q=query, compact="icons")
+                self.assertEqual(len(page["points"]), count)
+                self.assertEqual(page["points_label"], expected)
 
     def test_initial_html_is_bounded_and_counts_do_not_call_unloaded_places_missing(self):
         for url in ['/en/','/en/catalog/']:
@@ -121,10 +185,15 @@ class PublicMapPagingTests(TestCase):
                 response=self.client.get(url)
                 self.assertEqual(response.status_code,200)
                 context=response.context
-                points=context['map_places'] if url=='/en/' else self.points()['points']
-                self.assertEqual(sum(len(p['members']) for p in points),105 if url=='/en/' else 100)
                 self.assertLess(len(response.content),1_000_000)
-                if url=='/en/catalog/':
+                if url=='/en/':
+                    self.assertEqual(context['map_business_count'],105)
+                    self.assertEqual(context['map_places'],[])
+                    self.assertContains(response,'data-home-map-deferred')
+                    self.assertNotContains(response,'id="home-map-data"')
+                    self.assertContains(response,'name="map_order" value="newest"')
+                else:
+                    self.assertEqual(sum(len(p['members']) for p in self.points()['points']),100)
                     self.assertEqual(context['results_total'],105)
                     self.assertEqual(context['catalog_map_places_count'],105)
                     self.assertEqual(context['catalog_map_missing_count'],0)
@@ -140,6 +209,28 @@ class PublicMapPagingTests(TestCase):
         self.assertEqual({m['id'] for m in data['points'][0]['members']},set(self.ids[:2]))
         Location.objects.filter(pk=venue.pk).update(lat=None,lng=None)
         self.assertEqual(self.points(south='40.9',west='49.9',north='41.1',east='50.1')['count'],0)
+
+    def test_deferred_home_counts_public_places_and_pins_from_one_membership(self):
+        now = timezone.now()
+        mapped = Location.objects.create(address="Confirmed coordinates", lat=41, lng=50, confirmed_at=now)
+        address_only = Location.objects.create(address="Address without coordinates", confirmed_at=now)
+        Place.objects.filter(pk=self.ids[0]).update(
+            confirmed_location=mapped, venue_confirmed_at=now, lat=None, lng=None,
+        )
+        Place.objects.filter(pk=self.ids[1]).update(confirmed_location=address_only, venue_confirmed_at=now)
+        Place.objects.filter(pk=self.ids[2]).update(lat=0.0002, lng=-0.0002)
+
+        for cap in (2000, 100):
+            with self.subTest(cap=cap), patch.object(catalog_aggregate_scope, "_MAX_IDS", cap):
+                with patch.object(
+                    catalog_aggregate_scope, "_public_ids", wraps=catalog_aggregate_scope._public_ids,
+                ) as read_ids:
+                    response = self.client.get("/en/?utm_source=map-test")
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.context["home_map_deferred"])
+                self.assertEqual(response.context["map_business_count"], 103)
+                self.assertEqual(response.context["home_categories"][0]["count"], 105)
+                read_ids.assert_not_called()
 
     def test_pagination_preserves_same_shared_point_key_across_member_pages(self):
         venue=Location.objects.create(address='Large shared venue',lat=41,lng=50,confirmed_at=timezone.now())

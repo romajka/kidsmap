@@ -1,5 +1,10 @@
 /* Place gallery, metadata and reviews. */
 
+.detail-like-form {
+  margin-top: 10px;
+  margin-bottom: 12px;
+}
+
 .detail-wrap {
   display: grid;
   gap: 12px;

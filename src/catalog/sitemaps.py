@@ -27,7 +27,19 @@ class LocalizedSitemap(Sitemap):
             parsed = urlsplit(public_base_url)
             site = SimpleNamespace(domain=parsed.netloc)
             protocol = parsed.scheme
-        return super().get_urls(page=page, site=site, protocol=protocol)
+        # Django asks for the same location in each entry and its alternates.
+        self._localized_paths = {}
+        try:
+            return super().get_urls(page=page, site=site, protocol=protocol)
+        finally:
+            del self._localized_paths
+
+    def _location(self, item, force_lang_code=None):
+        record, language = item
+        key = (id(record), force_lang_code or language)
+        if key not in self._localized_paths:
+            self._localized_paths[key] = super()._location(item, force_lang_code)
+        return self._localized_paths[key]
 
 
 class StaticViewSitemap(LocalizedSitemap):

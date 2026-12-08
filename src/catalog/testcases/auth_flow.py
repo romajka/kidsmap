@@ -379,7 +379,7 @@ class TestEmailVerificationFlow(TestCase):
         self.assertIn("Подтверждение email", html_content)
         self.assertIn("789012", html_content)
         self.assertIn("10 минут", html_content)
-        self.assertIn("https://kidsmap.az/static/img/logo.png", html_content)
+        self.assertIn("https://kidsmap.az/static/img/kidsmap-email-logo.png", html_content)
         self.assertIn("https://kidsmap.az", html_content)
         self.assertIn("info@kidsmap.az", html_content)
 
@@ -625,6 +625,31 @@ class TestAccountProfileUpdates(TestCase):
         self.assertEqual(clear_response.status_code, 200)
         self.user.refresh_from_db()
         self.assertFalse(bool(self.user.profile.avatar))
+
+    def test_avatar_size_message_matches_profile_language(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        cases = (
+            ("az", "Şəklin ölçüsü 5 MB-dan çox olmamalıdır."),
+            ("ru", "Размер изображения не должен превышать 5 МБ."),
+            ("en", "Image size must not exceed 5 MB."),
+        )
+        for language, message in cases:
+            with self.subTest(language=language), override(language):
+                page = self.client.get(reverse("account_settings"))
+                self.assertEqual(page.status_code, 200)
+                self.assertContains(page, f'data-avatar-too-large="{message}"')
+                self.assertContains(page, 'data-avatar-max-bytes="5242880"')
+                response = self.client.post(reverse("account_settings"), data={
+                    "form_action": "profile",
+                    "email": self.user.email,
+                    "first_name": self.user.first_name,
+                    "last_name": self.user.last_name,
+                    "avatar": SimpleUploadedFile("large.png", b"x" * 5242881, content_type="image/png"),
+                })
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context["profile_form"].errors["avatar"], [message])
+                self.assertFalse(UserProfile.objects.get(user=self.user).avatar)
 
     def test_account_profile_rejects_invalid_avatar_format(self):
         from django.core.files.uploadedfile import SimpleUploadedFile

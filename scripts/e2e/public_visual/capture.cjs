@@ -3,25 +3,37 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
-const { ROUTES, scan, checkSkipLink, proveImageAltGate, gatedFindings } = require('./accessibility.cjs');
+const {
+  ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips,
+  checkFooterSocialLinks, proveImageAltGate, gatedFindings,
+} = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
+const { recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
 const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
-const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 400_000 };
+const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 300_000 };
 const iconFontBudgets = {
-  home: { filename: 'MaterialSymbolsRounded-Home.woff2', maxBytes: 100_000 },
+  home: { filename: 'MaterialSymbolsRounded-Home.woff2', maxBytes: 75_000 },
   catalog: publicIconFont,
   'catalog-filtered': publicIconFont,
   'catalog-empty': publicIconFont,
   place: publicIconFont,
   events: publicIconFont,
+  'event-detail': publicIconFont,
   specialists: publicIconFont,
+  'specialist-detail': publicIconFont,
 };
 
 async function recordInteractiveStyles(page, name, width) {
+  if (/^catalog-(az|ru|en)$/.test(name)) {
+    await recordCatalogMapStyles(page);
+  }
   if (name.startsWith('catalog-') && width === 390) {
     await page.locator('.mobile-search-filter[data-filters-open]:visible').first().click();
     await page.locator('body.filters-drawer-open').waitFor();
+    const category = page.locator('#custom-select-category .km-custom-select__trigger');
+    await category.click();
+    await page.locator('#custom-select-category [role="listbox"]').waitFor({ state: 'visible' });
   } else if (name.startsWith('home-') && width === 390) {
     const list = page.locator('[data-home-explorer-tab="list"]');
     if (await list.isVisible()) await list.click();
@@ -135,7 +147,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     const sectionStyles = await page.evaluate(() => Promise.all(
       [
         'home-specialist-styles', 'home-event-controls-styles', 'home-afisha-card-styles', 'home-section-styles',
-        'home-phone-styles', 'home-scene-presentation-styles',
+        'home-phone-styles', 'home-guide-styles', 'home-scene-presentation-styles',
         'place-related-styles', 'place-reviews-layout', 'place-reviews-byline',
         'catalog-expansion-styles', 'catalog-seo-styles',
       ]
@@ -213,6 +225,11 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     if (!options.cssCoverage && !menu && (ROUTES.has(name) || name.startsWith('home-'))) {
       await checkSkipLink(page);
       console.log(`Checked skip link for ${name} at ${width}px`);
+      if (name === 'specialists-ru' && width === 390) {
+        await checkSpecialistCardFocus(page);
+        await checkSpecialistFilterChips(page);
+      }
+      if (name === 'home-ru' && width === 390) await checkFooterSocialLinks(page);
     }
     assert.deepEqual([...failures], [], 'Browser console, exceptions and same-origin HTTP errors');
   } catch (error) {
@@ -236,6 +253,15 @@ async function checkHomepageLocales(browser, fixture, origin) {
         await local.close();
       }
     }
+    for (const width of [764, 820]) {
+      const local = await context(browser, origin, width);
+      try {
+        await checkFirstScreen.checkTabletLayout(await local.newPage(), origin + route, width);
+        console.log(`Checked homepage gallery and event rail for ${language} at ${width}px`);
+      } finally {
+        await local.close();
+      }
+    }
   }
 }
 
@@ -244,6 +270,16 @@ async function checkNewestFilters(browser, fixture, origin) {
   try {
     const page = await browserContext.newPage();
     const newest = new URL(fixture.newest_url, origin);
+    await page.addInitScript(() => {
+      window.addEventListener('pagereveal', event => {
+        window.newestNavigationAnimated = Boolean(event.viewTransition);
+      }, { once: true });
+    });
+    const assertReducedNavigation = async () => {
+      await page.waitForFunction(() => typeof window.newestNavigationAnimated === 'boolean');
+      assert.equal(await page.evaluate(() => window.newestNavigationAnimated), false,
+        'Reduced-motion navigation must not create a view transition');
+    };
     const filterRequests = [];
     page.on('request', request => {
       if (new URL(request.url()).pathname === newest.pathname && request.url().includes('?')) {
@@ -260,6 +296,7 @@ async function checkNewestFilters(browser, fixture, origin) {
       category.click(),
     ]);
     assert.equal(await form.locator('select[name="category"]').inputValue(), 'ART');
+    await assertReducedNavigation();
     assert(await page.locator('.new-timeline-grid .card').first().isVisible());
 
     const district = form.locator('select[name="district"]');
@@ -270,6 +307,7 @@ async function checkNewestFilters(browser, fixture, origin) {
       district.selectOption(districtValue),
     ]);
     assert.equal(await district.inputValue(), districtValue);
+    await assertReducedNavigation();
     assert.deepEqual(filterRequests, [true, true], 'Each Newest filter should make one navigation request');
     console.log('Checked New Places filters on desktop');
   } finally {
@@ -314,6 +352,34 @@ async function checkCatalogToolbarOnTablet(browser, fixture, origin) {
   }
 }
 
+async function checkSpecialistFilterTaps(browser, fixture, origin) {
+  const browserContext = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    deviceScaleFactor: 2, reducedMotion: 'reduce',
+  });
+  try {
+    await browserContext.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await browserContext.newPage();
+    const route = new Map(fixture.routes).get('specialists-ru');
+    assert.equal((await page.goto(new URL(route, origin).href)).status(), 200);
+    await page.locator('[data-km-filter-open]').tap();
+    const panel = page.locator('#km-specialists-filters');
+    const format = panel.locator('.km-format-chip:has(input[value="online"])');
+    const rating = panel.locator('.rating-filter-pill[data-select-value="4.5"]');
+    for (const [chip, offset] of [[format, -21.75], [rating, 21.75]]) {
+      await chip.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const { x, y, width, height } = await chip.boundingBox();
+      await page.touchscreen.tap(x + width / 2, y + height / 2 + offset);
+    }
+    assert(await format.locator('input').isChecked(), 'A tap near the top must select the format');
+    assert.equal(await rating.getAttribute('aria-pressed'), 'true', 'A tap near the bottom must select the rating');
+    console.log('Checked touch targets for specialist filters');
+  } finally {
+    await browserContext.close();
+  }
+}
+
 async function main() {
   const [manifest, origin, output, mode] = process.argv.slice(2);
   const fixture = JSON.parse(fs.readFileSync(manifest, 'utf8'));
@@ -339,6 +405,7 @@ async function main() {
       if (!options.cssCoverage) {
         await checkNewestFilters(browser, fixture, origin);
         await checkCatalogToolbarOnTablet(browser, fixture, origin);
+        await checkSpecialistFilterTaps(browser, fixture, origin);
       }
     }
     if (!options.cssCoverage) {

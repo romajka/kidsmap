@@ -142,3 +142,20 @@ class PageQueryBudgetTests(TestCase):
         for page in pages:
             with self.subTest(page=page):
                 self.assertLessEqual(counts[page], self.small[page])
+
+    def test_populated_home_stays_within_sql_budget_with_either_specialist_selection(self):
+        judo = Subcategory.objects.get(code="judo")
+        detail = add_places(judo, 61, 200)
+        pages = {key: page for key, page in fixture_pages(detail).items() if key.startswith("home_")}
+        pages["home_en"] = ("/en/", "home", "Stage1 Judo")
+        specialists = Specialist.objects.filter(status=Specialist.STATUS_PUBLISHED)
+        specialists.update(photo="specialists/home-query-budget.webp")
+        chosen = list(specialists.order_by("pk").values_list("pk", flat=True)[:8])
+
+        for mode in ("automatic", "featured"):
+            if mode == "featured":
+                specialists.filter(pk__in=chosen).update(is_home_featured=True)
+            counts = count_page_queries(pages, 200)
+            for page, count in counts.items():
+                with self.subTest(mode=mode, page=page):
+                    self.assertLessEqual(count, 25)

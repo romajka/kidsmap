@@ -155,7 +155,8 @@ class TestPublicPagesSmoke(TestCase):
         self.assertNotContains(response, "total_place_reviews_count")
         self.assertNotContains(response, "data-count-target")
         self.assertNotContains(response, "css/pages/home_map_fx.css")
-        self.assertContains(response, "css/components/photo_stack.css")
+        self.assertContains(response, "css/pages/home_hero_gallery.css", count=1)
+        self.assertNotContains(response, "css/components/photo_stack.css")
         self.assertNotContains(response, "css/pages/place_poster.css")
         self.assertContains(response, "js/home_hero_bundle.js")
 
@@ -232,7 +233,11 @@ class TestPublicPagesSmoke(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "https://t.me/KidsMap_az")
-        self.assertContains(response, "https://www.youtube.com/@KidsMap_az")
+        youtube_link = re.search(
+            r'class="contacts-social-item youtube"\s+href="([^"]+)"', response.content.decode()
+        )
+        self.assertIsNotNone(youtube_link)
+        self.assertEqual(youtube_link.group(1), "https://www.youtube.com/@KidsMap_az")
         self.assertContains(response, "https://www.tiktok.com/@kidsmap.az?lang=ru-RU")
         self.assertContains(response, "https://www.instagram.com/kidsmap.az/")
         self.assertContains(response, "https://www.facebook.com/people/KidsMap/61583913364027/")
@@ -876,7 +881,8 @@ class TestPublicPagesSmoke(TestCase):
         self.assertContains(response, "leaflet@1.9.4/dist/leaflet.css")
         self.assertContains(response, "leaflet@1.9.4/dist/leaflet.js")
         self.assertContains(response, "home-map-data")
-        self.assertContains(response, "css/pages/home_map_fx.css")
+        self.assertContains(response, "css/pages/home_layout_map_bundle.css")
+        self.assertNotContains(response, "css/pages/home_map_fx.css")
 
     def test_home_page_limits_recommended_places_to_four_cards(self):
         for idx in range(4):
@@ -1046,7 +1052,8 @@ class TestPublicPagesSmoke(TestCase):
         response = self.client.get("/", follow=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "css/components/header.css", html=False)
+        self.assertContains(response, "css/public_shell.css", html=False)
+        self.assertNotContains(response, "css/components/header.css", html=False)
         self.assertContains(response, 'src="/static/js/place_phone_reveal.js"', html=False)
 
     @override_settings(
@@ -1068,6 +1075,8 @@ class TestPublicPagesSmoke(TestCase):
             response = self.client.get("/")
 
         self.assertNotContains(response, "data-km-pstack-card")
+        self.assertContains(response, "css/pages/home_hero.css", count=1)
+        self.assertNotContains(response, "css/pages/home_hero_gallery.css")
         self.assertNotContains(response, "css/components/photo_stack.css")
         self.assertNotContains(response, "css/pages/place_poster.css")
         self.assertNotContains(response, "js/home_hero_bundle.js")
@@ -1093,7 +1102,8 @@ class TestPublicPagesSmoke(TestCase):
 
                 self.assertContains(response, "home-hero-stack")
                 self.assertContains(response, "data-km-pstack-card", count=count)
-                self.assertContains(response, "css/components/photo_stack.css", count=1)
+                self.assertContains(response, "css/pages/home_hero_gallery.css", count=1)
+                self.assertNotContains(response, "css/components/photo_stack.css")
                 self.assertContains(response, "js/home_hero_bundle.js", count=1)
                 self.assertNotContains(response, "css/pages/place_poster.css")
                 self.assertNotContains(response, "data-home-hero-slider-track")
@@ -1375,6 +1385,14 @@ class TestPublicPagesSmoke(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("application/xml", response["Content-Type"])
+        self.assertNotIn("X-Robots-Tag", response.headers)
+        self.assertEqual(
+            response.content.splitlines()[:2],
+            [
+                b'<?xml version="1.0" encoding="utf-8"?>',
+                b'<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>',
+            ],
+        )
 
         import xml.etree.ElementTree as ET
         try:
@@ -1600,6 +1618,8 @@ class TestPublicPagesSmoke(TestCase):
         self.assertIn("ChironGoRoundTC-PublicSubset.woff2", css)
         self.assertIn("Chiron GoRound TC Public", css)
         self.assertNotIn("ChironGoRoundTC-VariableFont_wght.ttf", css)
+        font = css_path.parent.parent / "fonts" / "chiron" / "ChironGoRoundTC-PublicSubset.woff2"
+        self.assertLessEqual(font.stat().st_size, 75_000)
 
     def test_collectstatic_builds_manifest_for_public_assets_in_production_mode(self):
         with TemporaryDirectory() as tmp_dir:
@@ -1727,6 +1747,7 @@ class TestPublicPagesSmoke(TestCase):
                 Place.objects.filter(pk=place.pk).update(lat=None, lng=None)
                 cache.clear()
                 self.assert_place_detail_css_budgets(manifest_root)
+                self.assert_owner_place_css_budgets(manifest_root)
                 for language in ("az", "ru", "en"):
                     with override(language):
                         newest = reverse("place_new")
@@ -1768,16 +1789,17 @@ class TestPublicPagesSmoke(TestCase):
             paths = manifest.get("paths", {})
 
             for asset in (
-                "css/site.css", "css/core.css", "css/tokens.css", "css/components/header.css",
+                "css/site.css", "css/core.css", "css/public_base.css", "css/tokens.css", "css/public_shell.css",
                 "css/components/mappy.css", "css/components/mappy_home.css",
                 "css/pages/home_presentation.css",
                 "css/pages/faq.css", "img/icon/public-card-symbols.svg",
-                "css/components/photo_stack.css", "css/pages/place_poster.css",
+                "css/components/photo_stack.css", "css/pages/place_poster.css", "css/pages/home_hero_gallery.css",
                 "css/components/km_card_refine.css",
                 "css/components/public_detail_shared.css", "css/pages/public_entities.css",
                 "css/components/km_controls.css", "css/components/km_native_fields.css",
                 "css/components/km_controls_ranges_bundle.css", "css/components/km_controls_catalog_bundle.css",
                 "css/pages/afisha-collections.css", "css/pages/afisha-calendar-bundle.css",
+                "css/pages/owner_place_form.css", "css/components/owner_map_picker.css",
                 "js/home_hero_bundle.js", "js/home_map_bundle.js", "js/place_detail_bundle.js",
                 "js/place_detail_map_bundle.js",
             ):
@@ -1798,6 +1820,29 @@ class TestPublicPagesSmoke(TestCase):
             self.assertIn("admin/css/kidsmap_taxonomy.css", paths)
             self.assertIn("admin/js/kidsmap_place_changelist.js", paths)
             self.assertIn("admin/js/kidsmap_place_form.js", paths)
+
+    def assert_owner_place_css_budgets(self, manifest_root):
+        owner = User.objects.create_user(username="owner-css-budget")
+        place = create_ready_place(name="QA owner editor CSS", owner=owner)
+        client = Client()
+        client.force_login(owner)
+        for language in ("az", "ru", "en"):
+            with override(language):
+                urls = (
+                    reverse("owner_place_create") + "?type=permanent&fresh=1",
+                    reverse("owner_place_edit", args=[place.pk]),
+                )
+            for url in urls:
+                with self.subTest(language=language, editor=url):
+                    response = client.get(url)
+                    self.assertContains(response, 'data-place-mode="continuous"')
+                    raw, gzip, brotli = initial_stylesheet_sizes(
+                        response.content.decode(response.charset), manifest_root,
+                    )
+                    self.assertGreater(raw, 0)
+                    self.assertLessEqual(raw, 300_000)
+                    self.assertLessEqual(gzip, 60_000)
+                    self.assertLessEqual(brotli, 60_000)
 
     def assert_place_detail_css_budgets(self, manifest_root):
         place = create_ready_place(name="QA place detail CSS", lat=40.4, lng=49.8)

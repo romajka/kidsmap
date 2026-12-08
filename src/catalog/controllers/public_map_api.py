@@ -2,7 +2,7 @@
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 from django.utils import translation
-from django.utils.translation import ngettext
+from django.utils.translation import npgettext
 from django.utils.cache import patch_cache_control
 from catalog.services.public_cache import cached
 
@@ -31,13 +31,22 @@ def public_map(request):
         # values as well: visually equivalent controls may select different rows.
         parts = (language, sorted(request.GET.lists()), after, bounds, newest)
         page = cached("public_map_page", parts, build, timeout=300)
-    if request.GET.get("compact") == "1":
-        from catalog.services.map_payload import compact_map_point
+    compact = request.GET.get("compact")
+    if compact in {"1", "icons"}:
+        from catalog.services.map_payload import compact_map_point, pack_map_points
         total = len(page["points"])
         with translation.override(language):
-            label = (f"{total} xəritə nöqtəsi" if language == "az" else f"{total} map points" if language == "en"
-                     else ngettext("%(total)s точка на карте", "%(total)s точки на карте", total) % {"total": total})
-        page = {**page, "points_label": label, "points": [compact_map_point(point) for point in page["points"]]}
+            label = npgettext(
+                "catalog map response",
+                "%(total)s точка на карте",
+                "%(total)s точки на карте",
+                total,
+            ) % {"total": total}
+        page = {**page, "points_label": label}
+        if compact == "icons":
+            page["points"], page["icons"] = pack_map_points(page["points"])
+        else:
+            page["points"] = [compact_map_point(point) for point in page["points"]]
     response = JsonResponse(page, json_dumps_params={"ensure_ascii": False, "separators": (",", ":")})
     response.headers["Content-Language"] = language
     patch_cache_control(response, public=True, max_age=300)

@@ -7,12 +7,6 @@
 /* ======================================================================
    Directory card — portrait leads
    ====================================================================== */
-html body .km-specialist-card.sp-directory-card:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
-  grid-template-columns: 136px minmax(0, 1fr) auto !important;
-  gap: 4px 22px !important;
-  padding: 18px 22px 18px 18px !important;
-}
-
 html body .sp-directory-card .sp-card-avatar:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
   width: 136px !important;
   height: 170px !important;
@@ -48,14 +42,6 @@ html body .sp-directory-card .sp-card-action strong:not(#ksp-a):not(#ksp-b):not(
 
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
-  html body .km-specialist-card.sp-directory-card:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
-    grid-template-columns: 104px minmax(0, 1fr) !important;
-    grid-auto-rows: auto !important;
-    align-items: start !important;
-    gap: 6px 14px !important;
-    padding: 14px !important;
-  }
-
   html body .sp-directory-card .sp-card-avatar:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
     grid-column: 1 !important;
     grid-row: 1 / span 4 !important;
@@ -104,10 +90,6 @@ html body .sp-directory-card .sp-card-action strong:not(#ksp-a):not(#ksp-b):not(
 
   html body .sp-directory-card .sp-card-info > .sp-card-facts:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
     margin-top: 6px !important;
-  }
-
-  html body .km-specialist-card.sp-directory-card:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
-    grid-template-rows: auto auto auto 1fr !important;
   }
 
   /* Price and the button share one row; a long price wraps beside the button */

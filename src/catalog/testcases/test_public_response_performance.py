@@ -1,20 +1,26 @@
 """Performance contracts for initial public page rendering."""
+import json
 import re
 from datetime import time, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.messages import SUCCESS, WARNING
+from django.contrib.messages.storage.cookie import CookieStorage
 from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.db import connection
-from django.test import TestCase
+from django.http import HttpResponse
+from django.test import RequestFactory, TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import override
 
-from catalog.models import Event, Place, PlaceReview, PlaceScheduleDay, PlaceScheduleInterval, SiteSettings, Specialist
+from catalog.models import (
+    Event, Place, PlaceLike, PlaceReview, PlaceScheduleDay, PlaceScheduleInterval, SiteSettings, Specialist,
+)
 from catalog.repositories.django_repositories import DjangoPlaceRepository
 from catalog.services.place_schedule import serialize_place_schedule
 from catalog.services.public_presentation import prepare_cards
@@ -46,12 +52,104 @@ class PublicResponsePerformanceTests(TestCase):
         SiteSettings.objects.filter(pk=self.cfg.pk).update(home_title_ru="Новая главная")
         self.assertContains(self.client.get("/ru/"), "Новая главная")
 
+    def test_guest_pages_skip_the_favorites_query_and_keep_account_favorites(self):
+        parent = get_user_model().objects.create_user(username="synthetic-favorites-reader")
+        PlaceLike.objects.create(place=self.place, user=parent)
+        pages = (
+            ("/ru/", lambda context: context["popular_places"][0]),
+            ("/ru/catalog/", lambda context: context["places"][0]),
+            (self.place.get_absolute_url(), lambda context: context["place"]),
+        )
+        for url, place_from in pages:
+            with self.subTest(url=url, authenticated=False):
+                with CaptureQueriesContext(connection) as queries:
+                    response = self.client.get(url, follow=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(place_from(response.context).is_liked)
+                self.assertFalse(any('FROM "catalog_placelike"' in query["sql"] for query in queries))
+
+        self.client.force_login(parent)
+        for url, place_from in pages:
+            with self.subTest(url=url, authenticated=True):
+                response = self.client.get(url, follow=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(place_from(response.context).is_liked)
+
     def test_catalog_renders_only_the_result_count_used_by_the_interface(self):
         for language, prefix in (("az", ""), ("ru", "/ru"), ("en", "/en")):
             with self.subTest(language=language):
                 response = self.client.get(f"{prefix}/catalog/")
                 self.assertContains(response, 'class="results-count-text"', count=1)
                 self.assertNotContains(response, 'class="catalog-hero-stats"')
+
+    def test_filtered_catalog_shares_sign_in_notice_for_guest_favorites(self):
+        create_ready_place(name_ru="Детский парк 2", name_az="İkinci uşaq parkı")
+        response = self.client.get("/ru/catalog/", {"q": "Детский парк"})
+        self.assertContains(response, "data-auth-required-trigger", count=2)
+        self.assertContains(response, '<section class="grid" data-auth-required-message=')
+        self.assertContains(response, "data-auth-required-message=", count=1)
+        self.assertContains(response, "data-auth-required-url=", count=1)
+
+    def test_server_feedback_styles_load_with_the_message(self):
+        path = reverse("place_list")
+        stylesheet = '/static/css/components/flash_messages.css'
+        self.assertNotContains(self.client.get(path), stylesheet)
+        storage = CookieStorage(RequestFactory().get(path))
+        storage.add(WARNING, "Synthetic feedback")
+        cookie_response = HttpResponse()
+        storage.update(cookie_response)
+        self.client.cookies.update(cookie_response.cookies)
+        response = self.client.get(path)
+        self.assertContains(response, stylesheet, count=1)
+        self.assertContains(response, "Synthetic feedback", count=1)
+        self.assertContains(response, "flash-message flash-warning")
+        self.assertContains(
+            response,
+            '<template data-catalog-empty-styles>'
+            '<link rel="stylesheet" href="/static/css/components/mappy.css" /></template>',
+            count=1,
+        )
+        self.assertContains(response, "/static/css/components/mappy.css", count=1)
+        self.assertNotContains(self.client.get(path), stylesheet)
+
+    def test_pending_owner_confirmation_uses_mappy_only_in_the_owner_workspace(self):
+        catalog_path = reverse("place_list")
+        storage = CookieStorage(RequestFactory().get(catalog_path))
+        storage.add(SUCCESS, "Sent for review", extra_tags="mappy-submitted")
+        cookie_response = HttpResponse()
+        storage.update(cookie_response)
+
+        self.client.cookies.update(cookie_response.cookies)
+        catalog = self.client.get(catalog_path)
+        self.assertContains(catalog, "Sent for review", count=1)
+        self.assertContains(catalog, 'class="flash-message flash-success"')
+        self.assertNotContains(catalog, "mappy-submission")
+        self.assertContains(catalog, "data-catalog-empty-styles", count=1)
+
+        self.client.force_login(get_user_model().objects.create_user(username="moderation-message-owner"))
+        self.client.cookies.update(cookie_response.cookies)
+        dashboard = self.client.get(reverse("owner_places_dashboard"))
+        self.assertContains(dashboard, "/static/css/components/mappy.css", count=1)
+        self.assertContains(dashboard, "flash-success mappy-submission")
+        self.assertContains(dashboard, "Sent for review", count=1)
+        self.assertContains(dashboard, 'href="#owner-places-list"')
+        self.assertContains(dashboard, 'id="owner-places-list"')
+
+    def test_favorite_feedback_uses_the_request_language(self):
+        self.client.force_login(get_user_model().objects.create_user(username="synthetic-favorite-owner"))
+        expected = {
+            "az": ("Seçilmişlərə əlavə edildi", "Seçilmişlərdən silindi"),
+            "ru": ("Добавлено в избранное", "Удалено из избранного"),
+            "en": ("Added to favorites", "Removed from favorites"),
+        }
+        for language, messages in expected.items():
+            with self.subTest(language=language), override(language):
+                path = reverse("toggle_place_like", args=[self.place.pk])
+                for liked, message in zip((True, False), messages, strict=True):
+                    response = self.client.post(path, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.json()["liked"], liked)
+                    self.assertEqual(response.json()["message"], message)
 
     def test_catalog_renders_the_localized_open_price_pattern(self):
         for language, pattern in (
@@ -64,7 +162,7 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(response, f'data-open-price-caption="{pattern}"', count=1)
 
     def test_catalog_and_place_use_the_same_shared_stylesheet(self):
-        shared = '/static/css/site.css'
+        shared = "/static/css/public_base.css"
         for name, url, page_styles in (
             ("catalog", reverse("place_list"), None),
             ("newest", reverse("place_new"), '/static/css/pages/catalog_newest_site.css'),
@@ -73,6 +171,8 @@ class PublicResponsePerformanceTests(TestCase):
             with self.subTest(page=name):
                 response = self.client.get(url, follow=True)
                 self.assertContains(response, shared, count=1)
+                self.assertNotContains(response, "/static/css/core.css")
+                self.assertNotContains(response, "/static/css/site.css")
                 if page_styles:
                     self.assertContains(response, page_styles, count=1)
                     shared_position = response.content.index(shared.encode())
@@ -106,7 +206,7 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(response, script, count=1)
                 self.assertContains(response, 'aria-expanded="true" disabled')
                 html = response.content.decode(response.charset)
-                self.assertLess(html.index('/static/css/site.css'), html.index(stylesheet))
+                self.assertLess(html.index('/static/css/public_base.css'), html.index(stylesheet))
                 self.assertLess(html.index(stylesheet), html.index('/static/css/components/foundation.css'))
 
         self.client.force_login(get_user_model().objects.create_user(username="footer-assets"))
@@ -191,7 +291,7 @@ class PublicResponsePerformanceTests(TestCase):
         initial_css = "\n".join(
             Path(finders.find(source)).read_text(encoding="utf-8")
             for source in (
-                "css/site.css", FILLED_CATALOG_STYLES.removeprefix("/static/"),
+                "css/public_base.css", FILLED_CATALOG_STYLES.removeprefix("/static/"),
             )
         )
         bundle = finders.find("css/pages/catalog_map.css")
@@ -217,6 +317,30 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertIn(f"{selector} {{", panel_css)
                 self.assertIn(f"{selector} {{", map_css)
         self.assertNotIn(".custom-map-pin {", map_css)
+
+    def test_mobile_drawer_defers_the_styles_for_the_rendered_account_panel(self):
+        route = reverse("place_list")
+        user = get_user_model().objects.create_user(username="mobile-drawer")
+        for variant, unused_variant, card, unused_card in (
+            ("guest", "account", "km-drawer-guest-card", "km-drawer-user-card"),
+            ("account", "guest", "km-drawer-user-card", "km-drawer-guest-card"),
+        ):
+            with self.subTest(variant=variant):
+                if variant == "account":
+                    self.client.force_login(user)
+                response = self.client.get(route)
+                href = f"/static/css/components/header_drawer_{variant}.css"
+                self.assertContains(
+                    response,
+                    f'<template data-mobile-drawer-styles><link rel="stylesheet" href="{href}"></template>',
+                    count=1,
+                    html=True,
+                )
+                self.assertNotContains(response, f"/static/css/components/header_drawer_{unused_variant}.css")
+                self.assertContains(response, f'class="{card}"', count=1)
+                styles = Path(finders.find(href.removeprefix("/static/"))).read_text(encoding="utf-8")
+                self.assertIn(f".{card} {{", styles)
+                self.assertNotIn(f".{unused_card} {{", styles)
 
     def test_catalog_filter_sheet_styles_are_loaded_on_intent(self):
         stylesheet = "/static/css/pages/catalog_filter_sheet.css"
@@ -279,7 +403,10 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(response, anchor)
                 self.assertContains(response, stylesheet, count=1)
                 self.assertContains(response, f'src="/static/js/{script}"', count=1)
-                self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(anchor.encode()))
+                self.assertLess(
+                    response.content.index(b"/static/css/public_base.css"),
+                    response.content.index(anchor.encode()),
+                )
         self.assertNotContains(self.client.get(reverse("place_new")), stylesheet)
 
         base = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
@@ -411,7 +538,7 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertContains(response, entry_css, count=1)
         html = response.content.decode(response.charset)
         self.assertLess(html.index(shared_css), html.index(entry_css))
-        self.assertLess(html.index(entry_css), html.index("/static/css/components/km_nav.css"))
+        self.assertNotContains(response, "/static/css/components/km_nav.css")
 
     def test_specialist_styles_follow_the_directory_profile_and_editor(self):
         SiteSettings.objects.filter(pk=self.cfg.pk).update(specialists_section_enabled=True)
@@ -453,6 +580,7 @@ class PublicResponsePerformanceTests(TestCase):
         response = self.client.get(reverse("owner_event_create"))
 
         self.assertContains(response, picker_css, count=1)
+        self.assertNotContains(response, "/static/css/public_base.css")
         html = response.content.decode(response.charset)
         self.assertLess(html.index("/static/css/core.css"), html.index(picker_css))
         self.assertLess(html.index(picker_css), html.index("/static/css/site.css"))
@@ -467,9 +595,12 @@ class PublicResponsePerformanceTests(TestCase):
         owner = get_user_model().objects.create_user(username="owner-styles")
         self.client.force_login(owner)
         self.assertNotContains(self.client.get("/ru/catalog/"), stylesheet.decode())
+        self.assertContains(self.client.get(reverse("account_dashboard")), stylesheet.decode())
         response = self.client.get("/ru/account/places/create/?type=permanent&fresh=1")
-        self.assertContains(response, stylesheet.decode())
-        self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(stylesheet))
+        map_styles = b"/static/css/components/owner_map_picker.css"
+        self.assertNotContains(response, stylesheet.decode())
+        self.assertContains(response, map_styles.decode(), count=1)
+        self.assertLess(response.content.index(b"/static/css/public_base.css"), response.content.index(map_styles))
 
     def test_review_styles_are_scoped_to_their_templates(self):
         stylesheet = b"/static/css/pages/legacy_reviews.css"
@@ -488,7 +619,7 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(url)
                 self.assertContains(response, asset.decode())
                 self.assertNotContains(response, unrelated.decode())
-                self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(asset))
+                self.assertLess(response.content.index(b"/static/css/public_base.css"), response.content.index(asset))
         shared = Path(finders.find(stylesheet.decode().removeprefix("/static/"))).read_text(encoding="utf-8")
         review_lists = Path(finders.find(list_styles.decode().removeprefix("/static/"))).read_text(encoding="utf-8")
         self.assertIn(".review-form {", shared)
@@ -642,7 +773,7 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(detail_with_nearby, stylesheet, count=2)
         detail_html = detail_with_nearby.content.decode(detail_with_nearby.charset)
         self.assertNotContains(detail_with_nearby, "/static/css/components/km_card_fx.css")
-        self.assertLess(detail_html.index(card_styles[0]), detail_html.index("/static/css/public_motion.css"))
+        self.assertLess(detail_html.index(card_styles[0]), detail_html.index("/static/css/public_shell.css"))
         self.assertLess(detail_html.index(NATIVE_FIELD_STYLES), detail_html.index(card_styles[1]))
         home = self.client.get(reverse("home"))
         self.assertContains(home, "data-places-rail")
@@ -654,7 +785,7 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(home, stylesheet, count=2)
                 self.assertIn(f'<template id="{anchor}"><link rel="stylesheet" href="{stylesheet}"', home_html)
                 self.assertIn(f'<noscript><link rel="stylesheet" href="{stylesheet}"', home_html)
-        self.assertLess(home_html.index(card_styles[0]), home_html.index("/static/css/public_motion.css"))
+        self.assertLess(home_html.index(card_styles[0]), home_html.index("/static/css/public_shell.css"))
         self.assertLess(home_html.index(NATIVE_FIELD_STYLES), home_html.index(card_styles[1]))
         self.assertNotContains(home, "/static/css/components/km_card_fx.css")
 
@@ -681,7 +812,7 @@ class PublicResponsePerformanceTests(TestCase):
                 else:
                     self.assertNotContains(response, "data-catalog-card-styles")
                 self.assertNotContains(response, "/static/css/components/km_card_fx.css")
-                self.assertLess(html.index(card_styles[0]), html.index("/static/css/public_motion.css"))
+                self.assertLess(html.index(card_styles[0]), html.index("/static/css/public_shell.css"))
                 self.assertLess(html.index(styles), html.index(card_styles[1]))
 
         empty = self.client.get(reverse("place_list"), {"q": "empty-place-card-fixture"})
@@ -803,7 +934,7 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotContains(events, 'data-catalog-card-styles="event"')
         self.assertNotContains(self.client.get(reverse("place_new")), asset)
 
-        for name in ("css/site.css", "css/public_motion.css", "css/pages/catalog_filled.css"):
+        for name in ("css/site.css", "css/public_shell.css", "css/pages/catalog_filled.css"):
             with self.subTest(name=name):
                 source = Path(finders.find(name)).read_text(encoding="utf-8")
                 self.assertNotIn(".card-price-pill", source)
@@ -900,7 +1031,23 @@ class PublicResponsePerformanceTests(TestCase):
                             FILLED_CATALOG_STYLES if route == "place_list" else "/static/css/pages/catalog_newest.css"
                         )
                         self.assertLess(html.index(catalog_asset), html.index(stylesheet))
-                        self.assertLess(html.index(stylesheet), html.index("/static/css/public_motion.css"))
+                        self.assertLess(html.index(stylesheet), html.index("/static/css/public_shell.css"))
+
+    def test_catalog_navigation_buttons_only_request_styles_when_visible(self):
+        asset = "/static/css/components/km_nav.css"
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, asset, count=1)
+
+        catalog = self.client.get(reverse("place_list"))
+        self.assertContains(
+            catalog, f'<template data-catalog-strip-nav-styles><link rel="stylesheet" href="{asset}"></template>',
+            count=1,
+        )
+        self.assertContains(catalog, f'<noscript><link rel="stylesheet" href="{asset}"></noscript>', count=1)
+        self.assertContains(catalog, asset, count=2)
+        for name in ("place_new", "faq_page", "account_login"):
+            with self.subTest(route=name):
+                self.assertNotContains(self.client.get(reverse(name)), asset)
 
     def test_catalog_expansion_banner_follows_the_page_language(self):
         titles = (
@@ -951,6 +1098,26 @@ class PublicResponsePerformanceTests(TestCase):
             self.assertIn("@keyframes kms-pop", css)
             self.assertIn("@keyframes kms-in", css)
 
+    def test_home_guide_presentation_loads_before_the_slider_with_a_no_script_fallback(self):
+        stylesheet = "/static/css/pages/home_guide_presentation.css"
+        link = f'<link rel="stylesheet" href="{stylesheet}">'
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, stylesheet, count=2)
+        self.assertContains(response, f'<template id="home-guide-styles">{link}</template>', html=True)
+        self.assertContains(response, f"<noscript>{link}</noscript>", html=True)
+        self.assertContains(
+            response,
+            '<template data-scripts-near="[data-guide-slider]" data-section-styles="#home-guide-styles">'
+            '<script defer src="/static/js/home_guide_slider.js"></script></template>',
+            html=True,
+        )
+
+        presentation = Path(finders.find(stylesheet.removeprefix("/static/"))).read_text(encoding="utf-8")
+        self.assertIn("@keyframes guide-card-float", presentation)
+        for asset in ("home_layout_bundle.css", "home_layout_map_bundle.css"):
+            initial = Path(finders.find(f"css/pages/{asset}")).read_text(encoding="utf-8")
+            self.assertNotIn("@keyframes guide-card-float", initial)
+
     def test_home_scene_styles_load_on_approach_with_a_no_script_fallback(self):
         stylesheet = "/static/css/pages/home_scene_details.css"
         response = self.client.get(reverse("home"))
@@ -975,6 +1142,23 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertIn(".home-join-card__stage {", layout)
         self.assertIn(".home-join-card__cta {", layout)
         self.assertNotIn(".home-join-stage__mini-card {", layout)
+
+    def test_catalog_and_phone_scripts_receive_copy_in_the_response_language(self):
+        for prefix, call, loading in (
+            ("", "Zəng et", "Nəticələr yüklənir…"),
+            ("/ru", "Позвонить", "Загружаем результаты…"),
+            ("/en", "Call", "Loading results…"),
+        ):
+            with self.subTest(prefix=prefix):
+                catalog = self.client.get(f"{prefix}/catalog/")
+                for script_id, key, expected in (
+                    ("km-phone-reveal-copy", "call", call),
+                    ("km-catalog-search-copy", "loading", loading),
+                ):
+                    pattern = rf'<script id="{script_id}" type="application/json">([^<]+)</script>'.encode()
+                    payloads = re.findall(pattern, catalog.content)
+                    self.assertEqual(len(payloads), 1)
+                    self.assertEqual(json.loads(payloads[0])[key], expected)
 
     def test_phone_reveal_assets_are_scoped_to_contact_controls(self):
         stylesheet = b"/static/css/components/phone_reveal.css"
@@ -1006,8 +1190,14 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(url)
                 self.assertContains(response, expected.decode(), count=1)
                 self.assertContains(response, script, count=1)
-                self.assertLess(response.content.index(b"/static/css/public_motion.css"), response.content.index(expected))
-                self.assertLess(response.content.index(expected), response.content.index(b"/static/css/components/header.css"))
+                self.assertLess(
+                    response.content.index(b"/static/css/public_shell.css"),
+                    response.content.index(expected),
+                )
+                self.assertLess(
+                    response.content.index(expected),
+                    response.content.index(b"<template data-header-popover-styles>"),
+                )
 
         for name in ("faq_page", "events_landing", "specialist_list", "account_dashboard"):
             with self.subTest(name=name):
@@ -1046,7 +1236,7 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertNotContains(response, shared)
                 self.assertLess(
                     response.content.index(editor.encode()),
-                    response.content.index(b"/static/css/pages/doodle_background.css"),
+                    response.content.index(b"/static/css/public_shell.css"),
                 )
 
         for asset, has_editor_styles in ((shared, False), (editor, True)):
@@ -1098,7 +1288,7 @@ class PublicResponsePerformanceTests(TestCase):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertContains(response, stylesheet.decode(), count=1)
-                self.assertLess(response.content.index(stylesheet), response.content.index(b"/static/css/core.css"))
+                self.assertLess(response.content.index(stylesheet), response.content.index(b"/static/css/public_base.css"))
         for name in ("home", "place_list", "account_dashboard", "account_favorites"):
             with self.subTest(name=name):
                 self.assertNotContains(self.client.get(reverse(name)), stylesheet.decode())
@@ -1114,7 +1304,10 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, stylesheet.decode(), count=1)
                 self.assertNotContains(response, "/static/css/pages/auth_layout.css")
-                self.assertLess(response.content.index(b"/static/css/site.css"), response.content.index(stylesheet))
+                self.assertLess(
+                    response.content.index(b"/static/css/public_base.css"),
+                    response.content.index(stylesheet),
+                )
 
         for name in ("home", "place_list", "faq_page"):
             with self.subTest(name=name):
@@ -1130,7 +1323,10 @@ class PublicResponsePerformanceTests(TestCase):
                 catalog = self.client.get(f"{prefix}catalog/")
                 self.assertContains(landing, stylesheet)
                 self.assertNotContains(catalog, stylesheet)
-                self.assertLess(landing.content.index(b"/static/css/site.css"), landing.content.index(stylesheet.encode()))
+                self.assertLess(
+                    landing.content.index(b"/static/css/public_base.css"),
+                    landing.content.index(stylesheet.encode()),
+                )
 
     def test_catalog_presents_each_place_once_for_map_and_list(self):
         from catalog.services.public_presentation import present

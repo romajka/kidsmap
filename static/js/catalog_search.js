@@ -7,13 +7,9 @@
 (function () {
   'use strict';
   const lang = (document.documentElement.lang || 'az').split('-')[0];
-  const L = ({
-    ru: {all: 'Все результаты', categories: 'Категории', orgs: 'Организации', empty: 'Ничего не нашли', emptyHint: 'Попробуйте другое слово или сбросьте фильтры', error: 'Не удалось загрузить. Попробуйте ещё раз.', retry: 'Повторить', free: 'Бесплатно', label: 'Результаты поиска'},
-    az: {all: 'Bütün nəticələr', categories: 'Kateqoriyalar', orgs: 'Təşkilatlar', empty: 'Heç nə tapılmadı', emptyHint: 'Başqa söz yoxlayın və ya filtrləri sıfırlayın', error: 'Yüklənmədi. Yenidən cəhd edin.', retry: 'Yenidən', free: 'Pulsuz', label: 'Axtarış nəticələri'},
-    en: {all: 'All results', categories: 'Categories', orgs: 'Organizations', empty: 'Nothing found', emptyHint: 'Try another word or reset the filters', error: 'Could not load results.', retry: 'Retry', free: 'Free', label: 'Search results'}
-  })[lang] || null;
-  const loadingLabel = {az: 'Nəticələr yüklənir…', ru: 'Загружаем результаты…', en: 'Loading results…'}[lang] || 'Loading results…';
-  const labels = L || {all: 'All results', categories: 'Categories', orgs: 'Organizations', empty: 'Nothing found', emptyHint: 'Try another word or reset the filters', error: 'Could not load results.', retry: 'Retry', free: 'Free', label: 'Search results'};
+  const copyNode = document.getElementById('km-catalog-search-copy');
+  if (!copyNode) return;
+  const labels = JSON.parse(copyNode.textContent);
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const fold = s => String(s || '').toLocaleLowerCase(lang).normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -126,7 +122,7 @@
         status.className = 'km-load-status kms-loading';
         status.setAttribute('role', 'status');
         panel.prepend(status);
-        status.textContent = loadingLabel;
+        status.textContent = labels.loading;
       }
     }
 

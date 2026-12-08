@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require(process.env.KIDSMAP_JSDOM||'jsdom');
 
-async function importPatch(data,withServer=false,formAttributes='data-km-admin-form',cancelDuringValidation=false){
+async function importPatch(data,withServer=false,formAttributes='data-km-admin-form',cancelDuringValidation=false,options={}){
  const dom=new JSDOM(`<!doctype html><form ${formAttributes}>
  <select id="id_category"><option value="EDU" selected>Education</option><option value="ART">Art</option></select>
  <select id="id_subcategory"><option value="1" selected>Club</option><option value="2">Workshop</option></select>
@@ -16,9 +16,24 @@ async function importPatch(data,withServer=false,formAttributes='data-km-admin-f
  <dialog data-place-json-import-dialog><textarea data-place-json-import-input></textarea>
  <p data-place-json-import-message></p><button type="button" data-place-json-import-apply>Apply</button>
  <button type="button" data-place-json-import-close>Close</button></dialog></form>`,{runScripts:'outside-only'});
- const w=dom.window;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+ const w=dom.window;
+ const dialog=w.document.querySelector('[data-place-json-import-dialog]');
+ Object.assign(dialog.dataset,{
+  result:'Fields filled: {count}. Upload the main photo manually.',
+  noFields:'No supported fields.',
+  unknownKeys:'Unknown keys skipped: {items}.',
+  success:'Data imported',
+  replaceTitle:'Import will replace form data',
+  replaceFields:'Fields to apply: {items}.',
+  clearPricing:'An empty pricing_plans list clears saved direct tariffs when the place is saved.',
+  preserveOther:'Review the changes before saving.',
+  cancel:'Cancel',
+  confirm:'Continue import',
+  ...options.copy,
+ });
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};
- w.kmModal={show:options=>options.actions.find(a=>a.tone==='primary').onClick()};
+ let modal;w.kmModal={show:options=>{modal=options;options.actions.find(a=>a.tone==='primary').onClick();}};
  let toast;w.kmToast={success:(title,message)=>toast={title,message}};
  let releaseValidation;
  if(withServer){
@@ -32,14 +47,14 @@ async function importPatch(data,withServer=false,formAttributes='data-km-admin-f
  const ready=new Promise(resolve=>w.document.addEventListener('DOMContentLoaded',resolve,{once:true}));
  w.eval(fs.readFileSync('static/admin/js/kidsmap_place_json_import.js','utf8'));await ready;
  w.document.querySelector('[data-place-json-import-open]').click();
- w.document.querySelector('textarea').value=JSON.stringify(data);
+ w.document.querySelector('textarea').value=options.raw ?? JSON.stringify(data);
  w.document.querySelector('[data-place-json-import-apply]').click();
  if(cancelDuringValidation){
   w.document.querySelector('[data-place-json-import-close]').click();
   releaseValidation();
  }
  for(let i=0;i<8;i++)await Promise.resolve();
- return {checked:id=>w.document.getElementById('id_'+id).checked,value:id=>w.document.getElementById('id_'+id).value,toast:()=>toast,close:()=>w.close()};
+ return {checked:id=>w.document.getElementById('id_'+id).checked,value:id=>w.document.getElementById('id_'+id).value,toast:()=>toast,modal:()=>modal,open:()=>dialog.open,message:()=>dialog.querySelector('[data-place-json-import-message]').textContent,close:()=>w.close()};
 }
 
 test('explicit empty optional text clears while omitted and unknown-null values preserve data',async()=>{
@@ -91,4 +106,27 @@ test('unknown or cross-category taxonomy stops the import before applying other 
 test('category and subcategory can still update together using a subcategory ID', async()=>{
  const m=await importPatch({category:'ART',subcategory:2},true);
  try{assert.equal(m.value('category'),'ART');assert.equal(m.value('subcategory'),'2');}finally{m.close();}
+});
+
+test('the dialog uses its localized copy for errors, confirmation and dynamic result text', async()=>{
+ const copy={
+  parseError:'Check the JSON.',
+  replaceTitle:'Use this English confirmation',
+  result:'Imported fields: {count}.',
+  unknownKeys:'Ignored: {items}.',
+ };
+ const invalid=await importPatch(null,false,'data-km-admin-form',false,{copy,raw:'malformed'});
+ try{assert.equal(invalid.message(),'Check the JSON.');}finally{invalid.close();}
+ const unsupported=await importPatch({unknown:true},false,'data-km-admin-form',false,{copy});
+ try{
+  assert.equal(unsupported.open(),true);
+  assert.equal(unsupported.message(),'No supported fields.');
+  assert.equal(unsupported.value('name_az'),'Existing');
+ }finally{unsupported.close();}
+ const valid=await importPatch({website:'https://example.com/new','example-$&':1},false,'data-km-admin-form',false,{copy});
+ try{
+  assert.equal(valid.modal().title,'Use this English confirmation');
+  assert.equal(valid.toast().title,'Data imported');
+  assert.equal(valid.toast().message,'Imported fields: 1. Ignored: example-$&.');
+ }finally{valid.close();}
 });

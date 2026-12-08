@@ -17,12 +17,6 @@
       return false;
     }
   }
-  const lang = (document.documentElement.lang || 'az').slice(0, 2);
-  const sleepCopy = {
-    ru: ['Маппи спит. Разбудим его?', 'Разбудить Маппи', 'Я проснулся! Поиграем?'],
-    az: ['Mappy yatır. Onu oyadaq?', 'Mappini oyat', 'Oyandım! Oynayaq?'],
-    en: ['Mappy is asleep. Shall we wake him?', 'Wake Mappy', 'I’m awake! Shall we play?'],
-  }[lang] || ['Mappy is asleep. Shall we wake him?', 'Wake Mappy', 'I’m awake! Shall we play?'];
   const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
   const bleedOf = (v) => { const n = (v || '').trim().split(/\s+/).map(Number); return n.length === 4 && n.every(Number.isFinite) ? { top: n[0], right: n[1], bottom: n[2], left: n[3] } : undefined; };
   let lib = null;
@@ -38,8 +32,9 @@
       const helper = el.closest('[data-mappy-helper]');
       const context = el.closest('[data-mappy-context]');
       const awakeLabel = el.dataset.label || el.getAttribute('aria-label') || 'Mappy';
+      const dialogue = JSON.parse(el.dataset.mappyDialogue || '{}');
       const mappy = mountMappy(el, {
-        src: MODEL, lang, mood: el.dataset.mappy3d || 'idle', bleed: bleedOf(el.dataset.bleed),
+        src: MODEL, dialogue, mood: el.dataset.mappy3d || 'idle', bleed: bleedOf(el.dataset.bleed),
         label: awakeLabel, sleepAfter: context ? Infinity : (Number(el.dataset.sleep) || 45), bubble: !helper && !context,
       });
       el.mappy = mappy;
@@ -51,19 +46,20 @@
         const bubble = helper.querySelector('.mappy-bubble');
         const live = helper.querySelector('[data-mappy-live]');
         const tipLabel = bubble?.getAttribute('aria-label');
+        const { mappySleepText, mappyWakeLabel, mappyWakeText } = helper.dataset;
         mappy.on('sleep', () => {
           helper.dataset.mappyState = 'sleeping';
           helper.dispatchEvent(new Event('mappy:sleep'));
-          if (text) text.textContent = sleepCopy[0];
+          if (text) text.textContent = mappySleepText;
           if (live) live.textContent = '';
-          el.setAttribute('aria-label', sleepCopy[1]);
-          bubble?.setAttribute('aria-label', sleepCopy[1]);
+          el.setAttribute('aria-label', mappyWakeLabel);
+          bubble?.setAttribute('aria-label', mappyWakeLabel);
         });
         mappy.on('wake', () => {
           delete helper.dataset.mappyState;
           helper.dispatchEvent(new Event('mappy:wake'));
-          if (text) text.textContent = sleepCopy[2];
-          if (live) live.textContent = sleepCopy[2];
+          if (text) text.textContent = mappyWakeText;
+          if (live) live.textContent = mappyWakeText;
           el.setAttribute('aria-label', awakeLabel);
           if (tipLabel) bubble?.setAttribute('aria-label', tipLabel);
         });
@@ -80,10 +76,15 @@
           });
           if (content) { content.classList.remove('mappy-react'); void content.offsetWidth; content.classList.add('mappy-react'); }
         });
-        bubble?.addEventListener('click', () => {
+        bubble?.addEventListener('click', event => {
           if (!mappy.ready) return;
-          if (helper.dataset.mappyState === 'sleeping') mappy.touch('belly');
-          else { mappy.play('earflick', 0.15); mappy.express('happy', 1.2); }
+          if (helper.dataset.mappyState === 'sleeping') {
+            event.preventDefault();
+            mappy.touch('belly');
+          } else {
+            mappy.play('earflick', 0.15);
+            mappy.express('happy', 1.2);
+          }
         });
       }
     }).catch(() => { el.dataset.mappy3dState = 'error'; });

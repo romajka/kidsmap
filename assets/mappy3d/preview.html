@@ -63,6 +63,7 @@ button[aria-pressed=true]{background:var(--turf);color:#fff;border-color:var(--t
   </section>
 </div>
 <script type="module">
+import { demoDialogue } from "./demo-dialogue.mjs";
 {
   const R = [['голова', 'head'], ['нос', 'nose'], ['живот', 'belly'], ['лапа', 'hand'], ['нога', 'foot'], ['ухо', 'ear'], ['бабочка', 'bow'], ['рюкзак', 'pack']];
   const X = [['спокойный', 'neutral'], ['радость', 'happy'], ['смех', 'laugh'], ['удивление', 'surprised'], ['грусть', 'sad'], ['сонный', 'sleepy'], ['сердится', 'grumpy'], ['смущение', 'shy'], ['подмигивает', 'wink'], ['любопытство', 'curious']];
@@ -78,7 +79,7 @@ button[aria-pressed=true]{background:var(--turf);color:#fff;border-color:var(--t
     if (m) m.destroy();
     $('mappy').innerHTML = '';
     if (!glb) { const b64 = (await import('./mappy_glb.js')).default; const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); glb = u.buffer; }
-    m = mountMappy($('mappy'), { buffer: glb.slice(0), lang, sleepAfter: 60 });
+    m = mountMappy($('mappy'), { buffer: glb.slice(0), dialogue: demoDialogue(lang), sleepAfter: 60 });
     m.on('ready', () => { $('load').hidden = true; });
     m.on('error', () => { $('load').textContent = 'Не удалось загрузить 3D-модель'; });
   };

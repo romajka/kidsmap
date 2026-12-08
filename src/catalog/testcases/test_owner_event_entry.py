@@ -45,6 +45,23 @@ class OwnerEventEntryTests(TestCase):
                 self.assertEqual(copy['weekdays']['longhand'][1], monday)
                 self.assertEqual(copy['hourAriaLabel'], hour)
 
+    def test_map_search_and_status_are_accessible_in_server_markup(self):
+        for language, label in (
+            ('az', 'Tədbir məkanını adına və ya ünvanına görə axtarın'),
+            ('ru', 'Поиск площадки мероприятия по названию или адресу'),
+            ('en', 'Search event venue by name or address'),
+        ):
+            with self.subTest(language=language), override(language):
+                response = self.client.get(reverse('owner_event_create'))
+                self.assertEqual(response.status_code, 200)
+                html = response.content.decode()
+                search = re.search(r'<input\b[^>]*data-map-search-input[^>]*>', html)
+                status = re.search(r'<span\b[^>]*data-map-status[^>]*>', html)
+                self.assertIsNotNone(search)
+                self.assertIsNotNone(status)
+                self.assertIn(f'aria-label="{label}"', search.group())
+                self.assertIn('role="status"', status.group())
+
     def test_draft_without_category_is_addressable_form_error(self):
         form=OwnerEventForm(user=self.user,data=self.data(category=''),draft_save_only=True)
         self.assertFalse(form.is_valid())

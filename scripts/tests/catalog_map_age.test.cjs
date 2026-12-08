@@ -8,7 +8,7 @@ const context={window:{},document:{},console,setTimeout,clearTimeout};
 vm.createContext(context);
 vm.runInContext(source.replace(/\}\)\(\);\s*$/, '  globalThis.renderMapCard = renderMapCard;\n})();'),context);
 const labels={noRatingLabel:'No reviews',noAddressLabel:'No address',noImageLabel:'No photo',detailsLabel:'Details',routeLabel:'Route',closeLabel:'Close'};
-function card(members){return new JSDOM(context.renderMapCard({members},labels,false));}
+function card(members){return new JSDOM(context.renderMapCard({members},labels));}
 test('catalogue map shows approximate ages and escapes the programme clarification',()=>{
  const dom=card([{id:1,name:'Theatre',url:'/place/1/',age:'Approximately 3–12 years',age_note:'Age depends on programme <img src=x onerror=alert(1)>'}]);
  try{

@@ -514,49 +514,6 @@ body.km-filter-lock {
   margin-bottom: 4px;
 }
 
-.km-specialists-page .rating-filter-pills {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-}
-
-.km-specialists-page .rating-filter-pill {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 6px 4px;
-  border-radius: var(--radius-sm, 8px);
-  border: 1px solid #e0e9e3;
-  background: #f8faf9;
-  color: #47584d;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  outline: none;
-}
-
-.km-specialists-page .rating-filter-pill:hover {
-  background: #f0f5f2;
-  border-color: #cad7ce;
-}
-
-.km-specialists-page .rating-filter-pill.is-active {
-  background: #fefce8 !important;
-  border-color: #facc15 !important;
-  color: #854d0e !important;
-  box-shadow: 0 1px 4px rgba(234, 179, 8, 0.2) !important;
-}
-
-.km-specialists-page .rating-filter-pill .rating-star-icon {
-  width: 13px;
-  height: 13px;
-  color: #eab308;
-}
-
 .km-filter-select {
   border-radius: var(--km-radius-sm);
   border-color: var(--km-line);

@@ -4,7 +4,7 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.http import urlencode
 from django.utils.text import Truncator
-from django.utils.translation import get_language, gettext as _, override
+from django.utils.translation import get_language, gettext as _, npgettext, override, pgettext
 
 from catalog.models import Place
 from catalog.services.public_urls import build_public_absolute_uri
@@ -35,34 +35,19 @@ def _truncate_text(value: str, limit: int = 160) -> str:
 
 def _catalog_cards_count(total: int) -> str:
     total = int(total)
-    language_code = (get_language() or "az").split("-", 1)[0]
-    if language_code == "az":
-        return f"{total} kart"
-    if language_code == "en":
-        return f"{total} card" if total == 1 else f"{total} cards"
-
-    mod_10 = total % 10
-    mod_100 = total % 100
-    if mod_10 == 1 and mod_100 != 11:
-        noun = "карточка"
-    elif mod_10 in {2, 3, 4} and mod_100 not in {12, 13, 14}:
-        noun = "карточки"
-    else:
-        noun = "карточек"
-    return f"{total} {noun}"
+    return npgettext("Catalog SEO card count", "%(count)s карточка", "%(count)s карточки", total) % {
+        "count": total,
+    }
 
 
 def _catalog_cards_found(total: int) -> str:
     total = int(total)
-    language_code = (get_language() or "az").split("-", 1)[0]
-    cards_count = _catalog_cards_count(total)
-    if language_code == "az":
-        return f"{cards_count} tapıldı"
-    if language_code == "en":
-        return f"{cards_count} found"
-    if total % 10 == 1 and total % 100 != 11:
-        return f"Найдена {cards_count}"
-    return f"Найдено {cards_count}"
+    return npgettext(
+        "Catalog SEO search results",
+        "Найдена %(count)s карточка",
+        "Найдено %(count)s карточки",
+        total,
+    ) % {"count": total}
 
 
 def build_branded_seo_title(title: str, *, brand: str = "KidsMap", limit: int = 65) -> str:
@@ -302,36 +287,29 @@ def build_catalog_seo_payload(*, request, selected: dict, places, total_count: i
         title_with_page = _("%(title)s — страница %(page)s") % {"title": title_base, "page": int(page_number)}
 
     filter_summary = _catalog_filter_summary(selected, is_new_page=is_new_page)
-    cards_count = _catalog_cards_count(total_count)
     cards_found = _catalog_cards_found(total_count)
     if filter_summary:
-        filters_text = "; ".join(filter_summary)
-        if language_code == "az":
-            description = f"{title_base}. {filters_text}. KidsMap seçməsində hazırda {cards_count} var."
-        elif language_code == "en":
-            description = f"{title_base}. {filters_text}. There are currently {cards_count} in this KidsMap selection."
-        else:
-            description = f"{title_base}. {filters_text}. Сейчас в подборке {cards_count} на KidsMap."
+        description = pgettext(
+            "Filtered catalog SEO description",
+            "%(title)s. %(filters)s. Сейчас в подборке %(cards)s на KidsMap.",
+        ) % {"title": title_base, "filters": "; ".join(filter_summary), "cards": _catalog_cards_count(total_count)}
     elif is_new_page:
         description = _("%(title)s. Смотрите свежие карточки, фильтруйте по рейтингу, фото и проверке на KidsMap.") % {
             "title": title_base
         }
     else:
-        suffix = {
-            "az": "KidsMap-də kateqoriya, region, metro və yaş üzrə filtrlər.",
-            "en": "Filters by category, region, metro and age on KidsMap.",
-            "ru": "Фильтры по категории, региону, метро и возрасту на KidsMap.",
-        }.get(language_code, "Filters by category, region, metro and age on KidsMap.")
-        description = f"{title_base}. {suffix}"
+        description = pgettext(
+            "Catalog SEO description",
+            "%(title)s. Фильтры по категории, региону, метро и возрасту на KidsMap.",
+        ) % {"title": title_base}
 
     if filter_summary:
         intro = f"{title_base}. {cards_found}. {'; '.join(filter_summary)}."
-    elif language_code == "az":
-        intro = f"{title_base}. KidsMap kataloqunda {cards_found}."
-    elif language_code == "en":
-        intro = f"{title_base}. {cards_found} in the KidsMap catalog."
     else:
-        intro = f"{title_base}. {cards_found} в каталоге KidsMap."
+        intro = pgettext(
+            "Catalog search results introduction",
+            "%(title)s. %(cards_found)s в каталоге KidsMap.",
+        ) % {"title": title_base, "cards_found": cards_found}
 
     breadcrumb_name = _("Новое в каталоге") if is_new_page else _("Каталог")
     breadcrumb_items = [

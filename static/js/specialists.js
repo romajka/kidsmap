@@ -361,7 +361,9 @@
           ratingHiddenInput.value = targetVal;
           ratingPills.forEach(function (p) {
             var val = p.getAttribute("data-select-value") || "";
-            p.classList.toggle("is-active", val === targetVal);
+            var active = val === targetVal;
+            p.classList.toggle("is-active", active);
+            p.setAttribute("aria-pressed", String(active));
           });
         });
       });

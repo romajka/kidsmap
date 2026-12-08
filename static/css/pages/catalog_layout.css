@@ -98,6 +98,26 @@ html body.page-place_list [hidden]:not(#kmc-a):not(#kmc-b) {
   body.page-place_list .filters-catalog > [data-cat-custom-select-wrap]:not(#kmc-a):not(#kmc-b) {
     display: none !important;
   }
+
+  /* Keep Apply + Reset visible and pinned at the bottom of the scrollable desktop sidebar. */
+  body.page-place_list .filters-catalog .filter-submit-label:not(#kmc-a) {
+    display: inline !important;
+    line-height: 1 !important;
+  }
+
+  body.page-place_list .filters-catalog .km-filter-actions:not(#kmc-a):not(#kmc-b) {
+    position: sticky !important;
+    bottom: -16px !important;
+    z-index: 5 !important;
+    justify-self: stretch !important;
+    width: auto !important;
+    margin: 12px -16px -16px !important;
+    padding: 12px 16px 14px !important;
+    border-top: 1px solid var(--tint-line-200, #dce8df) !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
 }
 
 @media (max-width: 820px) {

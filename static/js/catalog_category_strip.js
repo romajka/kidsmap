@@ -24,6 +24,9 @@
 
     var prevBtn = wrap.querySelector('[data-strip-prev]');
     var nextBtn = wrap.querySelector('[data-strip-next]');
+    const navStyles = document.querySelector('template[data-catalog-strip-nav-styles]');
+    // catalog_polish.css hides the arrows at this breakpoint.
+    const compactViewport = window.matchMedia('(max-width: 768px)');
 
     function updateOverflowState() {
       var sl = Math.ceil(strip.scrollLeft);
@@ -39,6 +42,10 @@
       }
       if (nextBtn) {
         nextBtn.hidden = !hasRight;
+      }
+
+      if (navStyles && !compactViewport.matches && ((prevBtn && hasLeft) || (nextBtn && hasRight))) {
+        window.KidsMapLoadDeferredStyle?.(navStyles);
       }
     }
 

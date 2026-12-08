@@ -9,15 +9,9 @@
   "use strict";
 
   var form = document.querySelector(".km-specialist-owner-form");
-  if (!form) return;
-
-  var LANG = (document.documentElement.lang || "az").slice(0, 2);
-  var messages = {
-    az: {select: "Seçin", search: "Axtar…", none: "Heç nə tapılmadı", drop: "Faylları bura sürükləyin", or: "və ya", pick: "kompüterdən seçin", hint: "PDF, JPG, PNG · 10 MB-a qədər", close: "Bağla"},
-    ru: {select: "Выберите вариант", search: "Поиск…", none: "Ничего не найдено", drop: "Перетащите файлы сюда", or: "или", pick: "выберите на устройстве", hint: "PDF, JPG, PNG · до 10 МБ", close: "Закрыть"},
-    en: {select: "Select an option", search: "Search…", none: "Nothing found", drop: "Drag files here", or: "or", pick: "choose from device", hint: "PDF, JPG, PNG · up to 10 MB", close: "Close"},
-  };
-  var T = messages[LANG] || messages.az;
+  var copy = document.querySelector("[data-specialist-editor-copy]");
+  if (!form || !copy) return;
+  var T = copy.dataset;
 
   var phone = window.matchMedia("(max-width: 640px)");
   var uid = 0;
