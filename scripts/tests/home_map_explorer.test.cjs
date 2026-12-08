@@ -628,7 +628,7 @@ test('newest list order is global across shared venues and appended pages',async
  t.close();
 });
 
-const fxSource=fs.readFileSync('static/js/home_map_fx.js','utf8');
+const loaderSource=fs.readFileSync('static/js/home_map_loader.js','utf8');
 function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
  const dom=new JSDOM(`<html lang="${lang}"><body class="page-home">
   <section id="home-map-section" class="home-map-explorer" data-home-map-explorer>
@@ -649,7 +649,7 @@ function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
  const w=dom.window;
  w.matchMedia=q=>({matches:q.includes('reduce')?reduced:false,addEventListener(){},removeEventListener(){}});
  w.IntersectionObserver=class{observe(){}disconnect(){}};
- w.eval(fxSource);
+ w.eval(loaderSource);
  return {w,d:w.document,preview:w.document.querySelector('[data-home-map-preview]'),mapEl:w.document.getElementById('home-map'),close(){w.close();}};
 }
 
