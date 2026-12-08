@@ -43432,3 +43432,19 @@ msgstr "идёт до {end}"
 msgctxt "Afisha schedule example"
 msgid "Онлайн"
 msgstr "Онлайн"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:16
+msgctxt "Admin event media"
+msgid "Лимит фотографий"
+msgstr "Лимит фотографий"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:18
+msgctxt "Admin event media"
+msgid "Превышен лимит"
+msgstr "Превышен лимит"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:19
+#, python-brace-format
+msgctxt "Admin event media"
+msgid "Добавлено только {count} из {total} фото (максимум 10)."
+msgstr "Добавлено только {count} из {total} фото (максимум 10)."

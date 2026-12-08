@@ -45073,3 +45073,20 @@ msgstr "Bitmə vaxtı · {end}"
 msgctxt "Afisha schedule example"
 msgid "Онлайн"
 msgstr "Onlayn"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:16
+msgctxt "Admin event media"
+msgid "Лимит фотографий"
+msgstr "Foto limiti"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:18
+msgctxt "Admin event media"
+msgid "Превышен лимит"
+msgstr "Limit aşıldı"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:19
+#, python-brace-format
+msgctxt "Admin event media"
+msgid "Добавлено только {count} из {total} фото (максимум 10)."
+msgstr ""
+"Seçilən {total} fotodan yalnız {count} dənəsi əlavə edildi (maksimum 10)."

@@ -13,6 +13,8 @@
    ========================================================================== */
 
 (function () {
+  var mediaCopy = document.getElementById("km-event-media-copy");
+
   function ready(fn) {
     if (document.readyState !== "loading") {
       fn();
@@ -1130,7 +1132,7 @@
 
   ready(function () {
     var mediaSection = document.querySelector("[data-place-media-section]");
-    if (!mediaSection) {
+    if (!mediaSection || !mediaCopy) {
       return;
     }
 
@@ -1231,7 +1233,7 @@
             mainPlaceholder.hidden = false;
           }
           if (mainFileName) {
-            mainFileName.textContent = "Файл не выбран";
+            mainFileName.textContent = mediaCopy.dataset.fileEmpty;
           }
           if (mainFileSize) {
             mainFileSize.textContent = "";
@@ -1306,10 +1308,11 @@
 
   ready(function () {
     var galleryRoot = document.querySelector("[data-gallery-root]");
-    if (!galleryRoot) {
+    if (!galleryRoot || !mediaCopy) {
       return;
     }
     var mediaSection = galleryRoot.closest("[data-place-media-section]") || galleryRoot.closest(".km-gallery-section") || galleryRoot.parentElement;
+    var copy = mediaCopy.dataset;
 
     var grid = galleryRoot.querySelector("[data-gallery-grid]");
     var emptyState = mediaSection ? mediaSection.querySelector("[data-gallery-empty-state]") : null;
@@ -1370,7 +1373,7 @@
         galleryCountValue.textContent = activeCount + " / 10";
       }
       if (galleryEmptyCount) {
-        galleryEmptyCount.textContent = "Сейчас загружено " + activeCount + " из 10 фото";
+        galleryEmptyCount.textContent = copy.galleryCountMessage.replace("{count}", activeCount);
       }
     }
 
@@ -1442,7 +1445,7 @@
             placeholder.hidden = false;
           }
           if (fileMeta) {
-            fileMeta.textContent = "Файл не выбран";
+            fileMeta.textContent = copy.fileEmpty;
           }
         }
       }
@@ -1499,7 +1502,7 @@
         keyboardHandle.tabIndex = 0;
         keyboardHandle.setAttribute("role", "button");
         keyboardHandle.setAttribute("aria-keyshortcuts", "ArrowLeft ArrowRight ArrowUp ArrowDown");
-        var orderHelp = {ru: 'Порядок фото: стрелками переместите фото', az: 'Şəkil sırası: oxlarla yerini dəyişin', en: 'Photo order: use arrow keys to move'}[(document.documentElement.lang || 'ru').split('-')[0]] || 'Photo order: use arrow keys to move';
+        var orderHelp = copy.galleryOrderHelp;
         keyboardHandle.setAttribute("aria-label", orderHelp);
         keyboardHandle.title = orderHelp;
         keyboardHandle.addEventListener("keydown", function (event) {
@@ -1560,7 +1563,7 @@
             placeholder.hidden = false;
           }
           if (card.querySelector("[data-gallery-file-meta]")) {
-            card.querySelector("[data-gallery-file-meta]").textContent = "Файл не выбран";
+            card.querySelector("[data-gallery-file-meta]").textContent = copy.fileEmpty;
           }
           setCardHiddenState(card, !persisted);
         }
@@ -1686,9 +1689,9 @@
       var allowedToAdd = 10 - activeCount;
       if (allowedToAdd <= 0) {
         if (window.kmToast) {
-          window.kmToast.warning("Лимит фотографий", "Максимальное количество фотографий — 10.");
+          window.kmToast.warning(copy.galleryLimitTitle, copy.galleryLimitMessage);
         } else {
-          alert("Максимальное количество фотографий — 10.");
+          alert(copy.galleryLimitMessage);
         }
         return;
       }
@@ -1713,9 +1716,10 @@
 
       if (list.length > allowedToAdd) {
         if (window.kmToast) {
-          window.kmToast.warning("Превышен лимит", "Добавлено только " + allowedToAdd + " из " + list.length + " фото (максимум 10).");
+          var message = copy.galleryTrimmedToast.replace("{count}", allowedToAdd).replace("{total}", list.length);
+          window.kmToast.warning(copy.galleryTrimmedTitle, message);
         } else {
-          alert("Превышен лимит в 10 фотографий. Добавлено только " + allowedToAdd + " шт.");
+          alert(copy.galleryTrimmedAlert.replace("{count}", allowedToAdd));
         }
       }
 

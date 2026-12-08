@@ -573,6 +573,18 @@ class TestAdminEventInputs(TestCase):
                 self.assertEqual(copy['weekdays']['longhand'][1], monday)
                 self.assertEqual(copy['hourAriaLabel'], hour)
 
+    def test_event_gallery_receives_localized_dynamic_count(self):
+        for language, text in (
+            ("az", "Yüklənib: {count} / 10 şəkil"),
+            ("ru", "Сейчас загружено {count} из 10 фото"),
+            ("en", "Uploaded: {count} of 10 photos"),
+        ):
+            with self.subTest(language=language):
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                response = self.client.get(reverse("admin:catalog_event_change", args=[self.event.pk]))
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(f'data-gallery-count-message="{text}"', response.content.decode())
+
     def test_event_change_page_renders_flatpickr_datetime_inputs(self):
         response = self.client.get(reverse("admin:catalog_event_change", args=[self.event.pk]))
 
