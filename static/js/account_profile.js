@@ -59,12 +59,14 @@
   const headerAvatar = document.querySelector(".account-user-card .account-user-avatar");
 
   if (avatarInput) {
+    const maxAvatarBytes = Number(avatarInput.dataset.avatarMaxBytes);
+    const avatarSizeError = avatarInput.dataset.avatarTooLarge;
     avatarInput.addEventListener("change", function () {
       const file = this.files && this.files[0];
       if (!file) return;
 
-      if (file.size > 5 * 1024 * 1024) {
-        alert("Faylın ölçüsü 5 MB-dan çox olmamalıdır.");
+      if (file.size > maxAvatarBytes) {
+        alert(avatarSizeError);
         this.value = "";
         return;
       }

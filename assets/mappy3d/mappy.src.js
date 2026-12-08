@@ -1,5 +1,5 @@
 // Mappy 3D companion for kidsmap.az
-// mountMappy(element, { src, lang }) -> controller
+// mountMappy(element, { src, dialogue }) -> controller
 // The element may already hold a fallback <img>; it is hidden only once the 3D bear is ready.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, AnimationMixer, LoopRepeat, LoopOnce,
@@ -24,21 +24,6 @@ const EXPRESSIONS = {
   shy: { happy: 0.7, grin: 0.6, blush: 1 },
   wink: { 'blink.R': 1, grin: 1, blush: 0.6, 'up.L': 0.5 },
   curious: { wide: 0.35, 'up.L': 0.8, o: 0.25 },
-};
-
-const SAY = {
-  hello: { az: 'Salam! Mən Mappy!', ru: 'Привет! Я Маппи!', en: 'Hi! I’m Mappy!' },
-  hooray: { az: 'Yaşasın!', ru: 'Ура!', en: 'Hooray!' },
-  hop: { az: 'Hoppa!', ru: 'Опа!', en: 'Whee!' },
-  play: { az: 'Gəl oynayaq!', ru: 'Давай поиграем!', en: 'Let’s play!' },
-  oops: { az: 'Oy!', ru: 'Ой!', en: 'Oh!' },
-  hug: { az: 'Qucaqlaşaq!', ru: 'Обнимашки!', en: 'Hugs!' },
-  map: { az: 'Xəritəyə bax!', ru: 'Загляни на карту!', en: 'Check the map!' },
-  tickle: { az: 'Qıdığım gəlir!', ru: 'Щекотно!', en: 'That tickles!' },
-  zzz: { az: 'Zzz…', ru: 'Zzz…', en: 'Zzz…' },
-  like: { az: 'Xoşuma gəlir!', ru: 'Мне нравится!', en: 'I like that!' },
-  nose: { az: 'Burnum!', ru: 'Мой нос!', en: 'My nose!' },
-  five: { az: 'Beş ver!', ru: 'Дай пять!', en: 'High five!' },
 };
 
 const REACTIONS = [
@@ -72,7 +57,6 @@ function blobShadow() {
 }
 
 export function mountMappy(el, opts = {}) {
-  const lang = opts.lang || document.documentElement.lang?.slice(0, 2) || 'az';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const manual = !!opts.manual;            // demo/capture mode: caller drives update(dt)
   const listeners = {};
@@ -229,6 +213,7 @@ export function mountMappy(el, opts = {}) {
     });
   }
   function say(text, holdS = 2.4) {
+    if (!text) return;
     emit('say', text);
     if (opts.bubble === false) return;
     ensureCloud();
@@ -262,7 +247,7 @@ export function mountMappy(el, opts = {}) {
     cloudBody.style.setProperty('--tx', `${Math.max(18, Math.min(cloudW - 18, ax - left))}px`);
     cloud.style.transform = `translate3d(${left.toFixed(1)}px,${top.toFixed(1)}px,0)`;
   }
-  const t = (k) => (SAY[k] ? SAY[k][lang] || SAY[k].az : k);
+  const t = (key) => opts.dialogue?.[key];
 
   // the mood a page gives him when he appears
   function intro() {
@@ -313,7 +298,7 @@ export function mountMappy(el, opts = {}) {
     const a = actions[name]; if (!a) return;
     mixer.stopAllAction(); a.reset(); a.play(); a.paused = true; a.time = tSec; current = a; mixer.update(0); update(0);
   }
-  function sleep() { sleeping = true; play('sleep', 0.8); express('asleep'); say(t('zzz'), 1e9); emit('sleep'); }
+  function sleep() { sleeping = true; play('sleep', 0.8); express('asleep'); say(t('zzz') || 'Zzz…', 1e9); emit('sleep'); }
   function wake() { sleeping = false; hideBubble(); play('surprised', 0.2); express('surprised', 1.0); lastInput = time; emit('wake'); }
 
   // ------------------------------------------------------------ input

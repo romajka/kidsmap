@@ -17,7 +17,6 @@
       return false;
     }
   }
-  const lang = (document.documentElement.lang || 'az').slice(0, 2);
   const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
   const bleedOf = (v) => { const n = (v || '').trim().split(/\s+/).map(Number); return n.length === 4 && n.every(Number.isFinite) ? { top: n[0], right: n[1], bottom: n[2], left: n[3] } : undefined; };
   let lib = null;
@@ -33,8 +32,9 @@
       const helper = el.closest('[data-mappy-helper]');
       const context = el.closest('[data-mappy-context]');
       const awakeLabel = el.dataset.label || el.getAttribute('aria-label') || 'Mappy';
+      const dialogue = JSON.parse(el.dataset.mappyDialogue || '{}');
       const mappy = mountMappy(el, {
-        src: MODEL, lang, mood: el.dataset.mappy3d || 'idle', bleed: bleedOf(el.dataset.bleed),
+        src: MODEL, dialogue, mood: el.dataset.mappy3d || 'idle', bleed: bleedOf(el.dataset.bleed),
         label: awakeLabel, sleepAfter: context ? Infinity : (Number(el.dataset.sleep) || 45), bubble: !helper && !context,
       });
       el.mappy = mappy;

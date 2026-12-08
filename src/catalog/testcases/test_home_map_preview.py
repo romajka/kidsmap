@@ -1,6 +1,7 @@
 import json
 import re
 from datetime import timedelta
+from html import unescape
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
@@ -17,6 +18,25 @@ class HomeMapPreviewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.place = create_quality_place(name_az="Baku Place", lat=40.4, lng=49.8)
+
+    def test_mappy_dialogue_uses_the_visible_page_language(self):
+        cases = (
+            ("", "Salam! Mən Mappy!", "Qıdığım gəlir!"),
+            ("/ru", "Привет! Я Маппи!", "Щекотно!"),
+            ("/en", "Hi! I’m Mappy!", "That tickles!"),
+        )
+        for prefix, greeting, tickle in cases:
+            with self.subTest(prefix=prefix):
+                response = self.client.get(f"{prefix}/")
+                self.assertEqual(response.status_code, 200)
+                html = response.content.decode(response.charset)
+                payloads = re.findall(r'data-mappy-dialogue="([^"]+)"', html)
+                self.assertEqual(len(payloads), 1)
+                lines = json.loads(unescape(payloads[0]))
+                self.assertEqual(len(lines), 12)
+                self.assertEqual(lines["hello"], greeting)
+                self.assertEqual(lines["tickle"], tickle)
+                self.assertEqual(lines["zzz"], "Zzz…")
 
     def test_local_preview_is_reserved_before_the_rail_without_requesting_google_maps(self):
         for prefix, preview in (

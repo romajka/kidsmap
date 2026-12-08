@@ -638,6 +638,9 @@ class EmailVerificationResendForm(forms.Form):
 
 
 class UserProfileEditForm(forms.Form):
+    MAX_AVATAR_BYTES = 5 * 1024 * 1024
+    AVATAR_SIZE_ERROR = _("Размер изображения не должен превышать 5 МБ.")
+
     email = forms.EmailField(
         label=_("Email"),
         required=True,
@@ -673,6 +676,8 @@ class UserProfileEditForm(forms.Form):
                 "class": "account-avatar-file-input",
                 "accept": "image/jpeg,image/png,image/webp",
                 "id": "id_avatar",
+                "data-avatar-max-bytes": MAX_AVATAR_BYTES,
+                "data-avatar-too-large": AVATAR_SIZE_ERROR,
             }
         ),
     )
@@ -710,9 +715,8 @@ class UserProfileEditForm(forms.Form):
         avatar = self.cleaned_data.get("avatar")
         if not avatar:
             return avatar
-        max_bytes = 5 * 1024 * 1024
-        if avatar.size > max_bytes:
-            raise ValidationError(_("Размер изображения не должен превышать 5 МБ."))
+        if avatar.size > self.MAX_AVATAR_BYTES:
+            raise ValidationError(self.AVATAR_SIZE_ERROR)
         ext = (avatar.name.rsplit(".", 1)[-1] if "." in avatar.name else "").lower()
         if ext not in ["jpg", "jpeg", "png", "webp"]:
             raise ValidationError(_("Разрешены только форматы JPG, PNG и WebP."))

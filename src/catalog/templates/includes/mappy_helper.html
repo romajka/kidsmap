@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static catalog_i18n %}
 <div class="mappy-helper" data-mappy-helper
      data-mappy-sleep-text="{% translate "Маппи спит. Разбудим его?" context "Mappy sleep" %}"
      data-mappy-wake-label="{% translate "Разбудить Маппи" context "Mappy sleep" %}"
@@ -11,7 +11,7 @@
     <span>{% translate "Выберите метку на карте, чтобы узнать подробности." context "Mappy rotating tips" %}</span>
   </template>
   <div class="mappy-content" data-mappy-content>
-    <button type="button" class="mappy-portrait" data-mappy3d="welcome" data-bleed="0.25 0.2 0.18 0.2" aria-describedby="mappy-tip-text" aria-label="{% translate "Поиграть с Маппи" context "Mappy helper options" %}">
+    <button type="button" class="mappy-portrait" data-mappy3d="welcome" data-mappy-dialogue="{% mappy_dialogue %}" data-bleed="0.25 0.2 0.18 0.2" aria-describedby="mappy-tip-text" aria-label="{% translate "Поиграть с Маппи" context "Mappy helper options" %}">
       <span class="mappy-sleep-sign" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></span><img data-mappy-fallback src="{% static '3d/mappy-idle-small.webp' %}" srcset="{% static '3d/mappy-idle-small.webp' %} 240w, {% static '3d/mappy-idle.webp' %} 420w" sizes="128px" width="420" height="464" alt="" decoding="async">
       <span class="mappy-tap-hint" data-mappy-tap-hint aria-hidden="true">
         <span class="mappy-tap-hand"></span>

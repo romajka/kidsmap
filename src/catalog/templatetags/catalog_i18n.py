@@ -15,6 +15,26 @@ def supported_language(value, fallback="ru"):
 
 
 @register.simple_tag
+def mappy_dialogue():
+    language = (get_language() or "az").split("-", 1)[0]
+    with override(supported_language(language, "az")):
+        return json.dumps({
+            "hello": pgettext("Mappy dialogue", "Привет! Я Маппи!"),
+            "hooray": pgettext("Mappy dialogue", "Ура!"),
+            "hop": pgettext("Mappy dialogue", "Опа!"),
+            "play": pgettext("Mappy dialogue", "Давай поиграем!"),
+            "oops": pgettext("Mappy dialogue", "Ой!"),
+            "hug": pgettext("Mappy dialogue", "Обнимашки!"),
+            "map": pgettext("Mappy dialogue", "Загляни на карту!"),
+            "tickle": pgettext("Mappy dialogue", "Щекотно!"),
+            "zzz": "Zzz…",
+            "like": pgettext("Mappy dialogue", "Мне нравится!"),
+            "nose": pgettext("Mappy dialogue", "Мой нос!"),
+            "five": pgettext("Mappy dialogue", "Дай пять!"),
+        }, ensure_ascii=False, separators=(",", ":"))
+
+
+@register.simple_tag
 def place_editor_interaction_config(default_language="az"):
     """Serialize the messages used by the shared place editors."""
     language = (get_language() or default_language).split("-", 1)[0]
