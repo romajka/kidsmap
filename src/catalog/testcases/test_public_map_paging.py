@@ -73,6 +73,22 @@ class PublicMapPagingTests(TestCase):
         self.assertEqual(len(all_ids), 105)
         self.assertEqual(set(all_ids), set(self.ids))
 
+    def test_map_points_use_requested_language_for_translation_notice(self):
+        place = create_ready_place(name_az="Yalnız Azərbaycanca")
+        cases = (
+            ("az", ""),
+            ("ru", "Текст на азербайджанском"),
+            ("en", "Text in Azerbaijani"),
+        )
+        for language, label in cases:
+            with self.subTest(language=language), override(language):
+                result = self.points(q=place.name_az)
+                members = [member for point in result["points"] for member in point["members"]]
+                self.assertEqual([member["id"] for member in members], [place.pk])
+                self.assertEqual(members[0]["content_language"], "az")
+                self.assertEqual(members[0]["translation_fallback"], bool(label))
+                self.assertEqual(members[0]["translation_label"], label)
+
     def test_bounded_page_and_cursor_reach_all_public_businesses_once(self):
         first=self.points()
         ids=[m['id'] for p in first['points'] for m in p['members']]

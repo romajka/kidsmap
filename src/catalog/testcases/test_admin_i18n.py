@@ -1,7 +1,37 @@
-from django.contrib.auth import get_user_model
-from django.test import TestCase, Client
-from django.urls import reverse
+from types import SimpleNamespace
+
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.template.loader import render_to_string
+from django.test import Client, SimpleTestCase, TestCase
+from django.urls import reverse
+from django.utils.translation import override
+
+
+class AdminPaginationI18nTests(SimpleTestCase):
+    def test_count_label_uses_supported_plural_forms(self):
+        cases = (
+            ("az", "place", 0, "0 məkan"),
+            ("az", "place", 2, "2 məkan"),
+            ("en", "event", 1, "1 event"),
+            ("en", "event", 21, "21 events"),
+            ("ru", "place", 1, "1 место"),
+            ("ru", "place", 2, "2 места"),
+            ("ru", "place", 5, "5 мест"),
+            ("ru", "place", 11, "11 мест"),
+            ("ru", "place", 21, "21 место"),
+            ("ru", "placereview", 22, "22 отзыва"),
+            ("ru", "sitereview", 112, "112 отзывов"),
+            ("az", "user", 2, "2 istifadəçi"),
+            ("en", "group", 2, "2 groups"),
+            ("az", "placeownershiprequest", 2, "2 sorğu"),
+            ("ru", "placechangeaudit", 5, "5 действий"),
+        )
+        for language, model, count, label in cases:
+            with self.subTest(language=language, model=model, count=count), override(language):
+                changelist = SimpleNamespace(result_count=count, opts=SimpleNamespace(model_name=model))
+                html = render_to_string("admin/pagination.html", {"cl": changelist})
+                self.assertIn(f'<span class="km-changelist-pagination__count">{label}</span>', html)
 
 
 class AdminI18nTests(TestCase):

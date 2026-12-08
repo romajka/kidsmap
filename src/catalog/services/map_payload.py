@@ -1,6 +1,7 @@
 """Public map points: verified physical identity, never inferred business identity."""
 import math
 from django.utils.translation import gettext as _
+from django.utils.translation import override, pgettext
 from catalog.services.public_presentation import prepare_cards
 
 
@@ -33,7 +34,6 @@ def map_identity(place):
 
 
 def serialize_map_places(qs, language_code, filters=None, *, ordering=None, already_filtered=False):
-    from django.utils.translation import override
     with override(language_code):
         if filters is not None and not already_filtered:
             qs = filters.apply(qs)
@@ -43,6 +43,10 @@ def serialize_map_places(qs, language_code, filters=None, *, ordering=None, alre
 
 
 def prepared_map_points(cards, language_code):
+    label_language = language_code if language_code in ('az', 'ru', 'en') else 'az'
+    with override(label_language):
+        fallback_label = pgettext('Place card labels', 'Текст на азербайджанском')
+
     points = {}
     seen = set()
     addresses = {}
@@ -97,7 +101,7 @@ def prepared_map_points(cards, language_code):
             'schedule': place.schedule_summary or '',
             'matched_offers': data['matched_offers'],
             'translation_fallback': data['translation_fallback'], 'content_language': data['content_language'],
-            'translation_label': {'az':'Mətn azərbaycancadır', 'ru':'Текст на азербайджанском', 'en':'Text in Azerbaijani'}.get(language_code, 'Mətn azərbaycancadır') if data['translation_fallback'] else '',
+            'translation_label': fallback_label if data['translation_fallback'] else '',
         }
         if data['prices'].get('admission_label'):
             member['admission_label'] = data['prices']['admission_label']

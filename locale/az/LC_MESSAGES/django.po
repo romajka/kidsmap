@@ -44507,3 +44507,52 @@ msgid "%(count)s сеанс"
 msgid_plural "%(count)s сеансов"
 msgstr[0] "%(count)s seans"
 msgstr[1] "%(count)s seans"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s место"
+msgid_plural "%(count)s мест"
+msgstr[0] "%(count)s məkan"
+msgstr[1] "%(count)s məkan"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s мероприятие"
+msgid_plural "%(count)s мероприятий"
+msgstr[0] "%(count)s tədbir"
+msgstr[1] "%(count)s tədbir"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s отзыв"
+msgid_plural "%(count)s отзывов"
+msgstr[0] "%(count)s rəy"
+msgstr[1] "%(count)s rəy"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s пользователь"
+msgid_plural "%(count)s пользователей"
+msgstr[0] "%(count)s istifadəçi"
+msgstr[1] "%(count)s istifadəçi"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s группа"
+msgid_plural "%(count)s групп"
+msgstr[0] "%(count)s qrup"
+msgstr[1] "%(count)s qrup"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s запрос"
+msgid_plural "%(count)s запросов"
+msgstr[0] "%(count)s sorğu"
+msgstr[1] "%(count)s sorğu"
+
+#, python-format
+msgctxt "Admin pagination count"
+msgid "%(count)s действие"
+msgid_plural "%(count)s действий"
+msgstr[0] "%(count)s əməliyyat"
+msgstr[1] "%(count)s əməliyyat"
