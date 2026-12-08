@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.translation import override, trans_real
 
 from catalog.models import Location, Place
+from catalog.services import catalog_aggregate_scope
 from catalog.testcases.utils import create_ready_place
 
 
@@ -208,6 +209,28 @@ class PublicMapPagingTests(TestCase):
         self.assertEqual({m['id'] for m in data['points'][0]['members']},set(self.ids[:2]))
         Location.objects.filter(pk=venue.pk).update(lat=None,lng=None)
         self.assertEqual(self.points(south='40.9',west='49.9',north='41.1',east='50.1')['count'],0)
+
+    def test_deferred_home_counts_public_places_and_pins_from_one_membership(self):
+        now = timezone.now()
+        mapped = Location.objects.create(address="Confirmed coordinates", lat=41, lng=50, confirmed_at=now)
+        address_only = Location.objects.create(address="Address without coordinates", confirmed_at=now)
+        Place.objects.filter(pk=self.ids[0]).update(
+            confirmed_location=mapped, venue_confirmed_at=now, lat=None, lng=None,
+        )
+        Place.objects.filter(pk=self.ids[1]).update(confirmed_location=address_only, venue_confirmed_at=now)
+        Place.objects.filter(pk=self.ids[2]).update(lat=0.0002, lng=-0.0002)
+
+        for cap in (2000, 100):
+            with self.subTest(cap=cap), patch.object(catalog_aggregate_scope, "_MAX_IDS", cap):
+                with patch.object(
+                    catalog_aggregate_scope, "_public_ids", wraps=catalog_aggregate_scope._public_ids,
+                ) as read_ids:
+                    response = self.client.get("/en/?utm_source=map-test")
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.context["home_map_deferred"])
+                self.assertEqual(response.context["map_business_count"], 103)
+                self.assertEqual(response.context["home_categories"][0]["count"], 105)
+                read_ids.assert_not_called()
 
     def test_pagination_preserves_same_shared_point_key_across_member_pages(self):
         venue=Location.objects.create(address='Large shared venue',lat=41,lng=50,confirmed_at=timezone.now())

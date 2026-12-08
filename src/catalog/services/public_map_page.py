@@ -1,7 +1,7 @@
 """Bounded public map pages; the catalog owns visibility and offer matching."""
 import math
 from django.core.exceptions import ValidationError
-from django.db.models import Case, F, FloatField, Q, When
+from django.db.models import Case, F, FloatField, Q, Value, When
 from django.db.models.functions import Coalesce
 from catalog.services.map_payload import serialize_map_places
 
@@ -28,15 +28,32 @@ def request_window(params):
     return cursor,bounds
 
 
-def coordinate_queryset(queryset, bounds=None):
-    """Match map_identity: authoritative address-only venues have no map pin."""
+_USABLE_PIN_COORDINATES = (
+    Q(km_map_lat__gte=-90, km_map_lat__lte=90, km_map_lng__gte=-180, km_map_lng__lte=180)
+    & ~Q(km_map_lat__gt=-.001, km_map_lat__lt=.001, km_map_lng__gt=-.001, km_map_lng__lt=.001)
+)
+
+
+def _with_map_coordinates(queryset):
+    # Match map_identity: use confirmed venue coordinates even if they are missing.
     confirmed=Q(confirmed_location__isnull=False,venue_confirmed_at__isnull=False,
         confirmed_location__confirmed_at__isnull=False,confirmed_location__archived_at__isnull=True)
-    qs=queryset.alias(
+    return queryset.alias(
         km_map_lat=Case(When(confirmed,then=F('confirmed_location__lat')),default=F('lat'),output_field=FloatField()),
         km_map_lng=Case(When(confirmed,then=F('confirmed_location__lng')),default=F('lng'),output_field=FloatField()),
-    ).filter(km_map_lat__gte=-90,km_map_lat__lte=90,km_map_lng__gte=-180,km_map_lng__lte=180)
-    qs=qs.exclude(km_map_lat__gt=-.001,km_map_lat__lt=.001,km_map_lng__gt=-.001,km_map_lng__lt=.001)
+    )
+
+
+def map_pin_membership(queryset):
+    """Project every selected ID with its pin eligibility."""
+    return _with_map_coordinates(queryset).annotate(
+        km_has_map_pin=Case(When(_USABLE_PIN_COORDINATES, then=Value(True)), default=Value(False)),
+    ).order_by().values_list("pk", "km_has_map_pin")
+
+
+def coordinate_queryset(queryset, bounds=None):
+    """Match map_identity: authoritative address-only venues have no map pin."""
+    qs = _with_map_coordinates(queryset).filter(_USABLE_PIN_COORDINATES)
     if bounds:
         qs=qs.filter(km_map_lat__gte=bounds['south'],km_map_lat__lte=bounds['north'])
         if bounds['west']<=bounds['east']:

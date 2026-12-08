@@ -82,8 +82,9 @@ class HomeController:
                     home_event_date_urls[period] = f'{afisha_url}?date_filter={period}'
             home_map_events = event_map_points(language_code=language_code, now=now, candidates=candidates)
 
+        from catalog.services.catalog_aggregate_scope import home_map_pin_count
         from catalog.services.filtering import PlaceListFilters
-        from catalog.services.public_map_page import PAGE_SIZE, build_map_page, coordinate_queryset, page_metadata
+        from catalog.services.public_map_page import PAGE_SIZE, build_map_page, page_metadata
         filters = PlaceListFilters.from_request(request)
         map_queryset = filters.apply(self.place_repository.active_queryset())
         unfiltered_home = (
@@ -91,7 +92,7 @@ class HomeController:
             and not (request.GET.keys() - HOME_CAMPAIGN_QUERY_PARAMS)
         )
         pinned_count = (
-            cached("home_map_pin_count", (), lambda: coordinate_queryset(map_queryset).order_by().values("pk").count())
+            cached("home_map_pin_count", (), lambda: home_map_pin_count(map_queryset))
             if unfiltered_home else 0
         )
         defer_map = pinned_count > PAGE_SIZE

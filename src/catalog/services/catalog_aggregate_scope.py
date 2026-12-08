@@ -58,3 +58,17 @@ def public_place_count():
     if ids is not None:
         return len(ids)
     return aggregate_places().order_by().values("pk").count()
+
+
+def home_map_pin_count(queryset):
+    """Count pins for the unfiltered home and retain all public IDs for its filters."""
+    from catalog.services.public_map_page import coordinate_queryset, map_pin_membership
+
+    if _membership.get() is not None:
+        rows = list(map_pin_membership(queryset)[:_MAX_IDS + 1])
+        if len(rows) <= _MAX_IDS:
+            remember_public_rows(tuple(pk for pk, _ in rows))
+            return sum(has_pin for _, has_pin in rows)
+        # The preceding scan already proved that membership exceeds the limit.
+        _membership.set(lambda: None)
+    return coordinate_queryset(queryset).order_by().values("pk").count()
