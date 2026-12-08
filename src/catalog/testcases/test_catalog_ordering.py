@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from django.test import TestCase
 
 from catalog.models import Place
+from catalog.repositories.django_repositories import DjangoPlaceRepository
 from catalog.testcases.utils import create_ready_place
 
 
@@ -70,3 +71,22 @@ class CatalogOrderingTests(TestCase):
             with self.subTest(prefix=prefix):
                 response = self.client.get(prefix)
                 self.assertEqual([p.pk for p in response.context["home_rail_places"]], [716, 715, 714, 713])
+
+    def test_home_recommendations_limit_public_ids_before_loading_cards(self):
+        Place.objects.filter(pk=701).update(is_home_recommended=True, home_recommended_order=1, address="")
+        Place.objects.filter(pk=702).update(is_home_recommended=True, home_recommended_order=2, is_temporary=True)
+        Place.objects.filter(pk=703).update(is_home_recommended=True, home_recommended_order=3)
+        Place.objects.filter(pk=704).update(likes_count=20)
+        Place.objects.filter(pk=705).update(likes_count=10)
+
+        repository = DjangoPlaceRepository()
+        editorial = repository.top_popular(2)
+        sql, _ = editorial.query.sql_with_params()
+        self.assertIn('WHERE "catalog_place"."id" IN (SELECT', sql)
+        with self.assertNumQueries(1):
+            self.assertEqual([place.pk for place in editorial], [703])
+
+        Place.objects.filter(pk=703).update(is_home_recommended=False)
+        automatic = repository.top_popular(2)
+        with self.assertNumQueries(1):
+            self.assertEqual([place.pk for place in automatic], [704, 705])
