@@ -116,7 +116,10 @@ jobs:
       - name: Public visual, accessibility and mobile performance checks
         run: python scripts/e2e/public_visual/run.py --output .tmp/public-visual-ci
 
-      - name: Accessibility and Lighthouse evidence
+      - name: Homepage map event list checks
+        run: python scripts/e2e/public_visual/run.py --home-map-events --output .tmp/public-home-map-events
+
+      - name: Public browser quality evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -124,6 +127,7 @@ jobs:
           path: |
             .tmp/public-visual-ci/accessibility.json
             .tmp/public-visual-ci/lighthouse/medians.json
+            .tmp/public-home-map-events/home-map-events.json
           if-no-files-found: ignore
 
       - name: Public visual regression evidence

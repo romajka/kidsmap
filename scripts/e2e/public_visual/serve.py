@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 NOW = datetime.fromisoformat('2026-11-18T12:00:00+04:00')
 
 
-def seed(output, *, hero_gallery=False, catalog_map_coverage=False):
+def seed(output, *, hero_gallery=False, catalog_map_coverage=False, home_map_events=False):
     from django.conf import settings
     from django.contrib.auth import get_user_model
     from django.core.files.base import ContentFile
@@ -61,6 +61,20 @@ def seed(output, *, hero_gallery=False, catalog_map_coverage=False):
         start_datetime=NOW + timedelta(days=2), end_datetime=NOW + timedelta(days=2, hours=2),
         photo=photo('events/family-afisha-small.webp'),
     )
+    if home_map_events:
+        Event.objects.bulk_create([
+            Event(
+                name=f'Visual map session {index}', name_az=f'Xəritə tədbiri {index}',
+                name_ru=f'Событие на карте {index}', name_en=f'Map event {index}',
+                slug=f'visual-map-session-{index}',
+                status=Event.STATUS_PUBLISHED, category_id=place.category_id,
+                start_datetime=NOW + timedelta(hours=index + 1),
+                end_datetime=NOW + timedelta(hours=index + 3),
+                venue_snapshot={'lat': 40.41 + index / 1000, 'lng': 49.87, 'label': 'Visual QA venue'},
+                photo=event.photo.name,
+            )
+            for index in range(16)
+        ])
     if hero_gallery:
         Event.objects.create(
             name='KidsMap Visual Workshop', name_az='Uşaq emalatxanası', name_ru='Детская мастерская',
@@ -153,6 +167,7 @@ def main():
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--hero-gallery', action='store_true')
     parser.add_argument('--catalog-map-coverage', action='store_true')
+    parser.add_argument('--home-map-events', action='store_true')
     parser.add_argument('--prepare-home-gallery', action='store_true')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
@@ -169,7 +184,10 @@ def main():
             raise RuntimeError('A local disposable SQLite database is required.')
         database = Path(connection.settings_dict['NAME'])
         # The visual server and the Lighthouse preparation process share only this fixture's media.
-        coverage_settings = {'GOOGLE_MAPS_API_KEY': 'local-coverage-map'} if args.catalog_map_coverage else {}
+        coverage_settings = (
+            {'GOOGLE_MAPS_API_KEY': 'local-coverage-map'}
+            if args.catalog_map_coverage or args.home_map_events else {}
+        )
         with override_settings(MEDIA_ROOT=database.parent / 'visual-media', **coverage_settings):
             if args.prepare_home_gallery:
                 if not database.is_file() or not args.manifest.is_file():
@@ -179,7 +197,8 @@ def main():
             if database.exists():
                 raise RuntimeError('A fresh local disposable SQLite database is required.')
             call_command('migrate', interactive=False, verbosity=0)
-            seed(args.manifest, hero_gallery=args.hero_gallery, catalog_map_coverage=args.catalog_map_coverage)
+            seed(args.manifest, hero_gallery=args.hero_gallery, catalog_map_coverage=args.catalog_map_coverage,
+                 home_map_events=args.home_map_events)
             call_command('runserver', f'127.0.0.1:{args.port}', use_reloader=False, insecure_serving=True)
 
 

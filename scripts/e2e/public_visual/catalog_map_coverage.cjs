@@ -83,16 +83,22 @@ function installGoogleMapsFixture() {
     ControlPosition: { RIGHT_TOP: 1 },
     event: { trigger: (target, name) => target.emit(name) },
   } };
-  window.kidsMapInitCatalogResultsMap();
+}
+
+function mockGoogleMaps(page, callback) {
+  return page.route(
+    url => url.origin === 'https://maps.googleapis.com' && url.pathname === '/maps/api/js' &&
+      url.searchParams.get('callback') === callback,
+    route => route.fulfill({
+      contentType: 'application/javascript',
+      body: `(${installGoogleMapsFixture})(); window[${JSON.stringify(callback)}]();`,
+    }),
+  );
 }
 
 async function recordCatalogMapStyles(page) {
   await page.clock.resume();
-  await page.route(
-    url => url.origin === 'https://maps.googleapis.com' && url.pathname === '/maps/api/js' &&
-      url.searchParams.get('callback') === 'kidsMapInitCatalogResultsMap',
-    route => route.fulfill({ contentType: 'application/javascript', body: `(${installGoogleMapsFixture})();` }),
-  );
+  await mockGoogleMaps(page, 'kidsMapInitCatalogResultsMap');
   const panel = page.locator('#catalog-map-panel');
   await page.locator('[data-catalog-map-open]').click();
   await panel.waitFor({ state: 'visible' });
@@ -146,4 +152,4 @@ async function recordCatalogMapStyles(page) {
   await panel.waitFor({ state: 'hidden' });
 }
 
-module.exports = { recordCatalogMapStyles };
+module.exports = { mockGoogleMaps, recordCatalogMapStyles };

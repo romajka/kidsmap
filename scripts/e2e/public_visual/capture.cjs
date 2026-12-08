@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
 const {
@@ -8,7 +9,7 @@ const {
   checkFooterSocialLinks, proveImageAltGate, gatedFindings,
 } = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
-const { recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
+const { mockGoogleMaps, recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
 const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
 const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 300_000 };
@@ -265,6 +266,40 @@ async function checkHomepageLocales(browser, fixture, origin) {
   }
 }
 
+async function checkHomeMapEvents(browser, fixture, origin, output) {
+  const scenario = path.resolve(__dirname, '../../tests/home_map_event_list.browser.js');
+  const check = vm.runInThisContext(fs.readFileSync(scenario, 'utf8'), { filename: scenario });
+  const routes = new Map([...fixture.routes, ...fixture.coverage_routes]);
+  const results = [];
+  for (const language of ['az', 'ru', 'en']) {
+    const route = routes.get(`home-${language}`);
+    assert(route, `Missing homepage fixture for ${language}`);
+    for (const width of [390, 767, 768, 1366]) {
+      const local = await context(browser, origin, width);
+      try {
+        const page = await local.newPage();
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        await page.clock.setFixedTime(new Date(fixture.now));
+        await mockGoogleMaps(page, 'kidsMapHomeMapGoogleLoaded');
+        const response = await page.goto(new URL(route, origin).href, { waitUntil: 'domcontentloaded' });
+        assert.equal(response?.status(), 200);
+        assert.equal(await page.locator('html').getAttribute('lang'), language);
+        const [result] = await check(page, [width]);
+        assert.equal(result.engine, 'google', 'Expected the local Google Maps fixture');
+        assert.deepEqual(errors, [], 'Homepage map exceptions');
+        results.push({ language, ...result });
+        console.log(`Checked homepage map events for ${language} at ${width}px`);
+      } catch (error) {
+        throw new Error(`Homepage map events for ${language} at ${width}px: ${error.message}`, { cause: error });
+      } finally {
+        await local.close();
+      }
+    }
+  }
+  fs.writeFileSync(path.join(output, '..', 'home-map-events.json'), JSON.stringify(results, null, 2) + '\n');
+}
+
 async function checkNewestFilters(browser, fixture, origin) {
   const browserContext = await context(browser, origin, 1366);
   try {
@@ -393,6 +428,10 @@ async function main() {
       await checkHomepageLocales(browser, fixture, origin);
       return;
     }
+    if (mode === 'home-map-events') {
+      await checkHomeMapEvents(browser, fixture, origin, output);
+      return;
+    }
     const routes = options.cssCoverage ? [...fixture.routes, ...fixture.coverage_routes] : fixture.routes;
     for (const [name, route] of routes) {
       if (options.axeOnly && !ROUTES.has(name)) continue;
@@ -415,7 +454,7 @@ async function main() {
     await browser.close();
     if (options.cssCoverage) {
       writeCoverage(output, options.cssCoverage);
-    } else if (mode !== 'home-first-screen') {
+    } else if (!['home-first-screen', 'home-map-events'].includes(mode)) {
       fs.writeFileSync(path.join(output, '..', 'accessibility.json'), JSON.stringify(options.accessibility, null, 2) + '\n');
     }
   }
