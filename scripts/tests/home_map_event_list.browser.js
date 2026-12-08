@@ -8,7 +8,7 @@ async page => {
   const results = [];
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [1440, 1024, 768, 390]) {
+  for (const width of [1440, 1024, 768, 767, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await map.scrollIntoViewIfNeeded();
@@ -43,6 +43,39 @@ async page => {
       return item.top >= scrollport.top - 1 && item.bottom <= scrollport.bottom + 1;
     });
     if (!lastRowVisible) throw new Error(`Keyboard focus could not reach the last event at ${width}px`);
+
+    const chosenName = await rows.last().locator('.km-venue__name').textContent();
+    const card = section.locator('.km-evcard.is-open');
+    await rows.last().press('Enter');
+    await card.waitFor();
+    if (await card.locator('.km-evcard__title').textContent() !== chosenName) {
+      throw new Error(`Opening the event list row selected a different event at ${width}px`);
+    }
+    if (width < 768) {
+      const mapTab = section.locator('[data-home-explorer-tab="map"]');
+      const listTab = section.locator('[data-home-explorer-tab="list"]');
+      const close = card.locator('[data-km-evcard-close]');
+      const focusedInView = await close.evaluate(node => {
+        const box = node.getBoundingClientRect();
+        return node === document.activeElement && box.top >= 0 && box.bottom <= innerHeight;
+      });
+      if (await mapTab.getAttribute('aria-selected') !== 'true' || !focusedInView) {
+        throw new Error(`Opening the event did not reveal and focus its card at ${width}px`);
+      }
+      await close.press('Escape');
+      await card.waitFor({ state: 'hidden' });
+      if (await listTab.getAttribute('aria-selected') !== 'true' || !await rows.last().evaluate(node => node === document.activeElement)) {
+        throw new Error(`Escape did not return to the selected event row at ${width}px`);
+      }
+      await rows.last().click();
+      await close.click();
+      await card.waitFor({ state: 'hidden' });
+      if (await listTab.getAttribute('aria-selected') !== 'true' || !await rows.last().evaluate(node => node === document.activeElement)) {
+        throw new Error(`Closing the card did not return to the selected event row at ${width}px`);
+      }
+    } else {
+      await card.locator('[data-km-evcard-close]').click();
+    }
 
     await section.locator('.km-mode--places').click();
     await list.waitFor({ state: 'hidden' });
