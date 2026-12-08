@@ -5,7 +5,7 @@ module.exports = async (page, url, width) => {
 
   let releaseHero;
   const heroGate = new Promise(resolve => { releaseHero = resolve; });
-  const heroBundle = '**/home_hero_bundle.js*';
+  const heroBundle = /\/home_hero_bundle(?:\.[a-f0-9]+)?\.js(?:\?|$)/;
   await page.route(heroBundle, async route => {
     await heroGate;
     await route.continue();
@@ -49,6 +49,22 @@ module.exports = async (page, url, width) => {
         && preload?.fetchPriority === 'high';
     });
     if (!firstPaint) throw new Error('The first hero photo must be visible and preloaded before JavaScript');
+    const sourceWidths = await photo.evaluate(img => {
+      if (!matchMedia('(max-width: 760px)').matches || !img.srcset) return null;
+      const choices = img.srcset.split(',').map(source => {
+        const [url, width] = source.trim().split(/\s+/);
+        return { url: new URL(url, location.href).href, width: Number.parseInt(width, 10) };
+      }).sort((left, right) => left.width - right.width);
+      const slotWidth = img.getBoundingClientRect().width * devicePixelRatio;
+      return {
+        requested: choices.find(choice => choice.url === img.currentSrc)?.width,
+        expected: (choices.find(choice => choice.width >= slotWidth) || choices.at(-1)).width,
+      };
+    });
+    if (sourceWidths && sourceWidths.requested !== sourceWidths.expected) {
+      throw new Error(`Hero downloaded ${sourceWidths.requested}px for a ${sourceWidths.expected}px responsive variant`);
+    }
+
 
     releaseHero();
     await page.waitForLoadState('load');

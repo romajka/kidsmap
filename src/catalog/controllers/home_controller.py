@@ -208,7 +208,11 @@ class HomeController:
             "hero_show_decor": bool(site_settings.home_hero_show_decor),
             "hero_gallery_slides": hero_gallery_slides,
             "hero_gallery_photos": self._flatten_hero_photos(hero_gallery_slides),
-            "hero_main_sizes": "(max-width: 760px) 86vw, 460px",
+            # Match the mobile stack padding and its 330px cap, minus the card border.
+            "hero_main_sizes": (
+                "(max-width: 414px) calc(100vw - 96px), "
+                "(max-width: 420px) 318px, (max-width: 760px) 314px, 460px"
+            ),
             "home_specialists": home_specialists,
             "hero_topics": self._hero_topics(language_code, home_specialists),
         }
