@@ -44667,3 +44667,118 @@ msgstr "Şərh yazın — onsuz müəllif nəyi düzəltməli olduğunu anlamaya
 #: src/catalog/domain_admin/specialist.py:998
 msgid "Снять этого специалиста с публикации и перевести в черновик?"
 msgstr "Bu mütəxəssisi dərcdən çıxarıb qaralamaya keçirmək istəyirsiniz?"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:5
+msgctxt "Admin place media"
+msgid "Главное фото загружено"
+msgstr "Əsas şəkil yüklənib"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:7
+msgctxt "Admin place media"
+msgid "Удалить главное фото?"
+msgstr "Əsas şəkil silinsin?"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:8
+msgctxt "Admin place media"
+msgid "Фотография будет удалена после сохранения. Без главного фото карточка не готова к публикации."
+msgstr "Şəkil saxlandıqdan sonra silinəcək. Əsas şəkil olmadan kart dərcə hazır deyil."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:10
+msgctxt "Admin place media"
+msgid "Удалить фото"
+msgstr "Şəkli sil"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:11
+msgctxt "Admin place media"
+msgid "Главное фото удалено"
+msgstr "Əsas şəkil silinmək üçün işarələndi"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:13
+msgctxt "Admin place media"
+msgid "Фотография удалена из галереи"
+msgstr "Şəkil qalereyadan silinmək üçün işarələndi"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:14
+msgctxt "Admin place media"
+msgid "Максимальное количество фотографий — 10."
+msgstr "Ən çox 10 şəkil."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:15
+msgctxt "Admin place media"
+msgid "Лимит галереи заполнен. Удалите одно фото, чтобы добавить новое."
+msgstr "Qalereya doludur. Yeni şəkil üçün birini silin."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:16
+msgctxt "Admin place media"
+msgid "Новые фото добавятся в галерею после сохранения карточки. Можно изменить порядок перетаскиванием."
+msgstr "Yeni şəkillər kart saxlandıqdan sonra əlavə ediləcək. Ardıcıllığı sürükləməklə dəyişə bilərsiniz."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:15
+msgctxt "Admin place media"
+msgid "Лимит галереи заполнен"
+msgstr "Qalereya doludur"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:18
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Можно добавить не больше {maxFiles} фото"
+msgstr "Ən çox {maxFiles} şəkil əlavə edə bilərsiniz"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:19
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Максимум {maxFiles} фото"
+msgstr "Ən çox {maxFiles} şəkil"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:20
+msgctxt "Admin place media"
+msgid "нажмите для отмены"
+msgstr "ləğv etmək üçün basın"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:21
+msgctxt "Admin place media"
+msgid "нажмите для повтора"
+msgstr "təkrar üçün basın"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:7
+msgctxt "Admin place media"
+msgid "Удалить"
+msgstr "Sil"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:24
+msgctxt "Admin place media"
+msgid "Повторить"
+msgstr "Təkrar et"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:25
+msgctxt "Admin place media"
+msgid "Загрузить"
+msgstr "Yüklə"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:30
+msgctxt "Admin place media"
+msgid "Перетащите фото сюда или <span class=\"filepond--label-action\">выберите файлы</span>"
+msgstr "Şəkilləri buraya sürükləyin və ya <span class=\"filepond--label-action\">faylları seçin</span>"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:26
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Сейчас загружено {count} из 10 фото"
+msgstr "Yüklənib: {count} / 10 şəkil"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:27
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Превышен лимит в 10 фотографий. Добавлено только {count} шт."
+msgstr "10 şəkil həddi aşılıb. Əlavə edildi: {count} ədəd."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:28
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Будет добавлено новых фото: {count} из {maxFiles}. Сохраните карточку, чтобы применить."
+msgstr "Yeni şəkillər əlavə ediləcək: {count} / {maxFiles}. Tətbiq etmək üçün kartı saxlayın."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:29
+msgctxt "Admin place media"
+msgid "Порядок фото: стрелками переместите фото"
+msgstr "Şəkil sırası: oxlarla yerini dəyişin"

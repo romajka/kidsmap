@@ -1,6 +1,7 @@
 """Saved admin draft media must survive a POST without a new file."""
 import json
 from unittest.mock import patch
+from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.test import TestCase
@@ -30,6 +31,21 @@ class AdminCandidateCoverTests(CandidateMediaFixture, TestCase):
             self.assertFalse(response.context['adminform'].form.errors)
         self.assertEqual(response.status_code, 302)
         return response
+
+    def test_admin_media_interaction_copy_follows_the_page_language(self):
+        cases = (
+            ('az', 'Əsas şəkil silinsin?', 'Yüklənib: {count} / 10 şəkil', 'faylları seçin'),
+            ('ru', 'Удалить главное фото?', 'Сейчас загружено {count} из 10 фото', 'выберите файлы'),
+            ('en', 'Remove main photo?', 'Uploaded: {count} of 10 photos', 'choose files'),
+        )
+        for language, title, count, choose in cases:
+            with self.subTest(language=language):
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                response = self.client.get(self.url)
+                self.assertContains(response, 'data-place-media-copy', count=1)
+                self.assertContains(response, f'data-cover-title="{title}"')
+                self.assertContains(response, f'data-gallery-count="{count}"')
+                self.assertContains(response, f'<span class="filepond--label-action">{choose}</span>')
 
     def test_saved_draft_cover_and_fallback_survive_post_publish_and_public_card(self):
         main, fallback = self.stored('admin-main'), self.stored('admin-fallback')

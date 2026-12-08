@@ -43025,3 +43025,118 @@ msgstr "Напишите комментарий — без него автор �
 #: src/catalog/domain_admin/specialist.py:998
 msgid "Снять этого специалиста с публикации и перевести в черновик?"
 msgstr "Снять этого специалиста с публикации и перевести в черновик?"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:5
+msgctxt "Admin place media"
+msgid "Главное фото загружено"
+msgstr "Главное фото загружено"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:7
+msgctxt "Admin place media"
+msgid "Удалить главное фото?"
+msgstr "Удалить главное фото?"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:8
+msgctxt "Admin place media"
+msgid "Фотография будет удалена после сохранения. Без главного фото карточка не готова к публикации."
+msgstr "Фотография будет удалена после сохранения. Без главного фото карточка не готова к публикации."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:10
+msgctxt "Admin place media"
+msgid "Удалить фото"
+msgstr "Удалить фото"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:11
+msgctxt "Admin place media"
+msgid "Главное фото удалено"
+msgstr "Главное фото удалено"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:13
+msgctxt "Admin place media"
+msgid "Фотография удалена из галереи"
+msgstr "Фотография удалена из галереи"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:14
+msgctxt "Admin place media"
+msgid "Максимальное количество фотографий — 10."
+msgstr "Максимальное количество фотографий — 10."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:15
+msgctxt "Admin place media"
+msgid "Лимит галереи заполнен. Удалите одно фото, чтобы добавить новое."
+msgstr "Лимит галереи заполнен. Удалите одно фото, чтобы добавить новое."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:16
+msgctxt "Admin place media"
+msgid "Новые фото добавятся в галерею после сохранения карточки. Можно изменить порядок перетаскиванием."
+msgstr "Новые фото добавятся в галерею после сохранения карточки. Можно изменить порядок перетаскиванием."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:15
+msgctxt "Admin place media"
+msgid "Лимит галереи заполнен"
+msgstr "Лимит галереи заполнен"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:18
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Можно добавить не больше {maxFiles} фото"
+msgstr "Можно добавить не больше {maxFiles} фото"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:19
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Максимум {maxFiles} фото"
+msgstr "Максимум {maxFiles} фото"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:20
+msgctxt "Admin place media"
+msgid "нажмите для отмены"
+msgstr "нажмите для отмены"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:21
+msgctxt "Admin place media"
+msgid "нажмите для повтора"
+msgstr "нажмите для повтора"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:7
+msgctxt "Admin place media"
+msgid "Удалить"
+msgstr "Удалить"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:24
+msgctxt "Admin place media"
+msgid "Повторить"
+msgstr "Повторить"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:25
+msgctxt "Admin place media"
+msgid "Загрузить"
+msgstr "Загрузить"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:30
+msgctxt "Admin place media"
+msgid "Перетащите фото сюда или <span class=\"filepond--label-action\">выберите файлы</span>"
+msgstr "Перетащите фото сюда или <span class=\"filepond--label-action\">выберите файлы</span>"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:26
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Сейчас загружено {count} из 10 фото"
+msgstr "Сейчас загружено {count} из 10 фото"
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:27
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Превышен лимит в 10 фотографий. Добавлено только {count} шт."
+msgstr "Превышен лимит в 10 фотографий. Добавлено только {count} шт."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:28
+#, python-brace-format
+msgctxt "Admin place media"
+msgid "Будет добавлено новых фото: {count} из {maxFiles}. Сохраните карточку, чтобы применить."
+msgstr "Будет добавлено новых фото: {count} из {maxFiles}. Сохраните карточку, чтобы применить."
+
+#: src/catalog/templates/admin/catalog/place/form/section_media.html:29
+msgctxt "Admin place media"
+msgid "Порядок фото: стрелками переместите фото"
+msgstr "Порядок фото: стрелками переместите фото"
