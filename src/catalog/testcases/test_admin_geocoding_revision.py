@@ -116,6 +116,34 @@ class PlaceAdminGeocodingRevisionTests(TestCase):
         place.refresh_from_db()
         self.assertEqual((place.lat, place.lng), self.old_point)
 
+    @override_settings(GOOGLE_MAPS_API_KEY="", GOOGLE_MAPS_GEOCODING_API_KEY="server-fixture")
+    def test_editor_distinguishes_missing_browser_key_from_server_geocoding(self):
+        url = reverse("admin:catalog_place_change", args=[self.place().pk])
+
+        response = self.client.get(url, HTTP_ACCEPT_LANGUAGE="ru")
+
+        self.assertContains(response, "Для карты в редакторе укажите GOOGLE_MAPS_API_KEY.")
+        self.assertNotContains(response, "server-fixture")
+
+    @override_settings(GOOGLE_MAPS_API_KEY="", GOOGLE_MAPS_GEOCODING_API_KEY="")
+    def test_address_refresh_recommends_server_key_when_geocoding_is_unconfigured(self):
+        url = reverse("admin:catalog_place_change", args=[self.place().pk])
+        data = self.form_data(url, _refresh_coordinates_from_address="1")
+
+        response = self.client.post(url, data, follow=True)
+
+        self.assertContains(response, "Укажите GOOGLE_MAPS_GEOCODING_API_KEY.")
+
+    @override_settings(GOOGLE_MAPS_API_KEY="", GOOGLE_MAPS_GEOCODING_API_KEY="")
+    def test_bulk_address_refresh_recommends_server_key_when_geocoding_is_unconfigured(self):
+        response = self.client.post(
+            reverse("admin:catalog_place_changelist"),
+            {"action": "refresh_coordinates", "_selected_action": [self.place().pk], "index": 0},
+            follow=True,
+        )
+
+        self.assertContains(response, "Укажите GOOGLE_MAPS_GEOCODING_API_KEY.")
+
     def test_changed_address_discards_stale_pin_without_javascript(self):
         place = self.place()
         url = reverse("admin:catalog_place_change", args=[place.pk])

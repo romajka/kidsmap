@@ -3869,14 +3869,9 @@ msgstr "The listing has not yet been published on the site."
 msgid "Карта пока не активна"
 msgstr "Map currently unavailable"
 
-#: src/catalog/domain_admin/place.py:2374
-#| msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgid ""
-"Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY, чтобы "
-"рассчитывать координаты прямо из формы."
-msgstr ""
-"Geocoding is not configured. Set GOOGLE_MAPS_API_KEY to calculate "
-"coordinates in this form."
+#: src/catalog/domain_admin/place_admin/layout.py:780
+msgid "Для карты в редакторе укажите GOOGLE_MAPS_API_KEY."
+msgstr "Set GOOGLE_MAPS_API_KEY to display the map in the editor."
 
 #: src/catalog/domain_admin/place.py:2380
 #| msgid ""
@@ -4512,11 +4507,14 @@ msgstr "%(prefix)s Coordinates updated: %(lat).6f, %(lng).6f."
 msgid "%(prefix)s Координаты уже актуальны."
 msgstr "%(prefix)s The coordinates are already up to date."
 
-#: src/catalog/domain_admin/place.py:3972
+#: src/catalog/domain_admin/place_admin/operations.py:217
 #, python-format
-#| msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgid "%(prefix)s Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgstr "%(prefix)s Geocoding is not configured. Set GOOGLE_MAPS_API_KEY."
+msgid ""
+"%(prefix)s Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
+msgstr ""
+"%(prefix)s Server-side geocoding is not configured. Set "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
 
 #: src/catalog/domain_admin/place.py:3978
 #, python-format
@@ -4905,9 +4903,12 @@ msgstr[1] "%(count)d listings were restored from the trash. They are still inact
 msgid "Повторно геокодировать выбранные карточки"
 msgstr "Re-geocode selected places"
 
-#: src/catalog/domain_admin/place.py:5003
-msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgstr "Geocoding is not configured. Set GOOGLE_MAPS_API_KEY."
+#: src/catalog/domain_admin/place_admin/operations.py:1382
+msgid ""
+"Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
+msgstr ""
+"Server-side geocoding is not configured. Set GOOGLE_MAPS_GEOCODING_API_KEY."
 
 #: src/catalog/domain_admin/place.py:5031
 #, python-format

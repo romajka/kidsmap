@@ -590,11 +590,14 @@ msgstr "%(prefix)s Координаты обновлены: %(lat).6f, %(lng).6f
 msgid "%(prefix)s Координаты уже актуальны."
 msgstr "%(prefix)s Координаты уже актуальны."
 
-#: src/catalog/admin.py:1128
+#: src/catalog/domain_admin/place_admin/operations.py:217
 #, python-format
-msgid "%(prefix)s Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
+msgid ""
+"%(prefix)s Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
 msgstr ""
-"%(prefix)s Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
+"%(prefix)s Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
 
 #: src/catalog/admin.py:1134
 #, python-format
@@ -775,9 +778,13 @@ msgstr[2] ""
 msgid "Повторно геокодировать выбранные карточки"
 msgstr "Повторно геокодировать выбранные карточки"
 
-#: src/catalog/admin.py:1352
-msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgstr "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
+#: src/catalog/domain_admin/place_admin/operations.py:1382
+msgid ""
+"Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
+msgstr ""
+"Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
 
 #: src/catalog/admin.py:1380
 #, python-format
@@ -9947,13 +9954,9 @@ msgstr "Карточка пока не опубликована на сайте.
 msgid "Карта пока не активна"
 msgstr "Карта пока не активна"
 
-#: src/catalog/domain_admin/place.py:2374
-msgid ""
-"Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY, чтобы "
-"рассчитывать координаты прямо из формы."
-msgstr ""
-"Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY, чтобы "
-"рассчитывать координаты прямо из формы."
+#: src/catalog/domain_admin/place_admin/layout.py:780
+msgid "Для карты в редакторе укажите GOOGLE_MAPS_API_KEY."
+msgstr "Для карты в редакторе укажите GOOGLE_MAPS_API_KEY."
 
 #: src/catalog/domain_admin/place.py:2380
 msgid ""
