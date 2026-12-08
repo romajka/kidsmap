@@ -1,6 +1,9 @@
 """Moderation permissions and an author's returned application lifecycle."""
+import json
+import re
 from uuid import uuid4
 
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
@@ -58,6 +61,34 @@ class SpecialistModerationRecoveryTests(TestCase):
         self.assertEqual(response.status_code, 302)
         draft.refresh_from_db()
         return draft
+
+    def test_specialist_lists_send_moderation_copy_in_the_admin_language(self):
+        self.client.force_login(self.reviewer)
+        languages = {
+            'az': ('Rədd et', 'Düzəliş üçün qaytar',
+                   'Bu mütəxəssisi dərcdən çıxarıb qaralamaya keçirmək istəyirsiniz?'),
+            'ru': ('Отклонить', 'Вернуть на доработку',
+                   'Снять этого специалиста с публикации и перевести в черновик?'),
+            'en': ('Reject', 'Return for changes',
+                   "Unpublish this specialist's profile and move it to drafts?"),
+        }
+        routes = (
+            'admin:catalog_specialist_changelist',
+            'admin:catalog_moderation_moderationspecialist_changelist',
+        )
+        for language, expected in languages.items():
+            self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+            for route in routes:
+                with self.subTest(language=language, route=route):
+                    response = self.client.get(reverse(route))
+                    self.assertContains(response, 'id="km-specialist-moderation-copy"', count=1)
+                    payload = re.search(
+                        r'<script id="km-specialist-moderation-copy" type="application/json">(.*?)</script>',
+                        response.content.decode(),
+                        re.DOTALL,
+                    )
+                    copy = json.loads(payload.group(1))
+                    self.assertEqual((copy['rejectConfirm'], copy['returnTitle'], copy['unpublish']), expected)
 
     def test_view_only_staff_cannot_mutate_either_queue(self):
         for route, actions in (

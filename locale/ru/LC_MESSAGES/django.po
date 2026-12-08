@@ -42987,3 +42987,41 @@ msgstr "%(title)s. Фильтры по категории, региону, ме�
 msgctxt "Catalog search results introduction"
 msgid "%(title)s. %(cards_found)s в каталоге KidsMap."
 msgstr "%(title)s. %(cards_found)s в каталоге KidsMap."
+
+#: src/catalog/domain_admin/specialist.py:985
+msgid "Отклонить анкету"
+msgstr "Отклонить анкету"
+
+#: src/catalog/domain_admin/specialist.py:987
+msgid "Напишите причину. Автор увидит её в кабинете и в уведомлении и сможет исправить анкету."
+msgstr "Напишите причину. Автор увидит её в кабинете и в уведомлении и сможет исправить анкету."
+
+#: src/catalog/domain_admin/specialist.py:989
+msgctxt "specialist moderation dialog"
+msgid "Отклонить"
+msgstr "Отклонить"
+
+#: src/catalog/domain_admin/specialist.py:990
+msgctxt "specialist moderation dialog"
+msgid "Вернуть на доработку"
+msgstr "Вернуть на доработку"
+
+#: src/catalog/domain_admin/specialist.py:992
+msgid "Напишите, что нужно исправить. Автор получит уведомление, анкета снова станет черновиком."
+msgstr "Напишите, что нужно исправить. Автор получит уведомление, анкета снова станет черновиком."
+
+#: src/catalog/domain_admin/specialist.py:994
+msgid "Вернуть автору"
+msgstr "Вернуть автору"
+
+#: src/catalog/domain_admin/specialist.py:995
+msgid "Комментарий для автора"
+msgstr "Комментарий для автора"
+
+#: src/catalog/domain_admin/specialist.py:996
+msgid "Напишите комментарий — без него автор не поймёт, что исправлять."
+msgstr "Напишите комментарий — без него автор не поймёт, что исправлять."
+
+#: src/catalog/domain_admin/specialist.py:998
+msgid "Снять этого специалиста с публикации и перевести в черновик?"
+msgstr "Снять этого специалиста с публикации и перевести в черновик?"

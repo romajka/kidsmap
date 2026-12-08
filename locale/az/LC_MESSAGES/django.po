@@ -44629,3 +44629,41 @@ msgstr "%(title)s. KidsMap-də kateqoriya, region, metro və yaş üzrə filtrl�
 msgctxt "Catalog search results introduction"
 msgid "%(title)s. %(cards_found)s в каталоге KidsMap."
 msgstr "%(title)s. KidsMap kataloqunda %(cards_found)s."
+
+#: src/catalog/domain_admin/specialist.py:985
+msgid "Отклонить анкету"
+msgstr "Anketi rədd et"
+
+#: src/catalog/domain_admin/specialist.py:987
+msgid "Напишите причину. Автор увидит её в кабинете и в уведомлении и сможет исправить анкету."
+msgstr "Səbəbi yazın. Müəllif onu kabinetdə və bildirişdə görəcək və anketi düzəldə biləcək."
+
+#: src/catalog/domain_admin/specialist.py:989
+msgctxt "specialist moderation dialog"
+msgid "Отклонить"
+msgstr "Rədd et"
+
+#: src/catalog/domain_admin/specialist.py:990
+msgctxt "specialist moderation dialog"
+msgid "Вернуть на доработку"
+msgstr "Düzəliş üçün qaytar"
+
+#: src/catalog/domain_admin/specialist.py:992
+msgid "Напишите, что нужно исправить. Автор получит уведомление, анкета снова станет черновиком."
+msgstr "Nəyin düzəldilməli olduğunu yazın. Müəllif bildiriş alacaq, anket yenidən qaralamaya çevriləcək."
+
+#: src/catalog/domain_admin/specialist.py:994
+msgid "Вернуть автору"
+msgstr "Müəllifə qaytar"
+
+#: src/catalog/domain_admin/specialist.py:995
+msgid "Комментарий для автора"
+msgstr "Müəllif üçün şərh"
+
+#: src/catalog/domain_admin/specialist.py:996
+msgid "Напишите комментарий — без него автор не поймёт, что исправлять."
+msgstr "Şərh yazın — onsuz müəllif nəyi düzəltməli olduğunu anlamayacaq."
+
+#: src/catalog/domain_admin/specialist.py:998
+msgid "Снять этого специалиста с публикации и перевести в черновик?"
+msgstr "Bu mütəxəssisi dərcdən çıxarıb qaralamaya keçirmək istəyirsiniz?"

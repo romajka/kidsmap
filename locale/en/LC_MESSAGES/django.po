@@ -44458,3 +44458,41 @@ msgstr "%(title)s. Filters by category, region, metro and age on KidsMap."
 msgctxt "Catalog search results introduction"
 msgid "%(title)s. %(cards_found)s в каталоге KidsMap."
 msgstr "%(title)s. %(cards_found)s in the KidsMap catalog."
+
+#: src/catalog/domain_admin/specialist.py:985
+msgid "Отклонить анкету"
+msgstr "Reject the profile"
+
+#: src/catalog/domain_admin/specialist.py:987
+msgid "Напишите причину. Автор увидит её в кабинете и в уведомлении и сможет исправить анкету."
+msgstr "Write the reason. The author will see it in their account and in the notification and can fix the profile."
+
+#: src/catalog/domain_admin/specialist.py:989
+msgctxt "specialist moderation dialog"
+msgid "Отклонить"
+msgstr "Reject"
+
+#: src/catalog/domain_admin/specialist.py:990
+msgctxt "specialist moderation dialog"
+msgid "Вернуть на доработку"
+msgstr "Return for changes"
+
+#: src/catalog/domain_admin/specialist.py:992
+msgid "Напишите, что нужно исправить. Автор получит уведомление, анкета снова станет черновиком."
+msgstr "Write what needs fixing. The author is notified and the profile becomes a draft again."
+
+#: src/catalog/domain_admin/specialist.py:994
+msgid "Вернуть автору"
+msgstr "Return to author"
+
+#: src/catalog/domain_admin/specialist.py:995
+msgid "Комментарий для автора"
+msgstr "Comment for the author"
+
+#: src/catalog/domain_admin/specialist.py:996
+msgid "Напишите комментарий — без него автор не поймёт, что исправлять."
+msgstr "Write a comment — without it the author will not know what to fix."
+
+#: src/catalog/domain_admin/specialist.py:998
+msgid "Снять этого специалиста с публикации и перевести в черновик?"
+msgstr "Unpublish this specialist's profile and move it to drafts?"

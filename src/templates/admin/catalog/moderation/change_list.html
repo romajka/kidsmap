@@ -11,6 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_changelist.css' %}">
   <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_moderation_changelist.css' %}">
+  {% if km_specialist_moderation_copy %}
+    {{ km_specialist_moderation_copy|json_script:"km-specialist-moderation-copy" }}
+  {% endif %}
   <script src="{% static 'admin/js/kidsmap_place_changelist.js' %}" defer></script>
   {% if km_decision_dialog %}<script src="{% static 'admin/js/kidsmap_moderation_decision.js' %}" defer></script>{% endif %}
 {% endblock %}
