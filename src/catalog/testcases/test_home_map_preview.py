@@ -100,6 +100,13 @@ class HomeMapPreviewTests(TestCase):
             main_layout = Path(finders.find(f"css/pages/{name}")).read_text()
             self.assertNotIn(".km-age-dropdown", main_layout)
 
+    def test_home_map_reset_highlight_is_in_the_deferred_results_styles(self):
+        highlight = ".home-search-reset-btn:hover svg"
+        results = Path(finders.find("css/pages/home_map_results.css")).read_text()
+        initial = Path(finders.find("css/pages/home_layout_map_bundle.css")).read_text()
+        self.assertIn(highlight, results)
+        self.assertNotIn(highlight, initial)
+
     def test_public_map_selection_copy_uses_each_pages_language(self):
         for language, prefix, location, places, groups in (
             ("az", "", "Bu məkanda", ("1 məkan", "2 məkan", "5 məkan"), ("1 yer", "2 yer", "5 yer")),

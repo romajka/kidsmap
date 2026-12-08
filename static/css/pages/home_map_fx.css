@@ -93,10 +93,6 @@ body.page-home .home-map-explorer .home-map-head {
 
 /* mini card on the map */
 .home-map-container { position: relative; }
-@media (max-width: 640px) {
-  .km-layers { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
-  .km-layer { flex: none; }
-}
 
 /* ─── MAP: places open in the same animated side card ─── */
 .km-placecards .leaflet-popup,

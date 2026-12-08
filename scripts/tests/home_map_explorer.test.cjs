@@ -203,6 +203,12 @@ test('the motion controls wait for the overlay stylesheet and stay hidden when i
    css.dispatchEvent(new t.w.Event(loaded ? 'load' : 'error'));
    await tick();
    assert.equal(Boolean(expand()), loaded);
+   if (loaded) {
+    const close = t.d.querySelector('.kmfx-close');
+    assert.equal(close.autofocus, false);
+    expand().click();
+    assert.equal(close.autofocus, true);
+   }
   } finally { t.close(); }
  }
 });
