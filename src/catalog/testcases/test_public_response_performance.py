@@ -18,7 +18,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import override
 
-from catalog.models import Event, Place, PlaceReview, PlaceScheduleDay, PlaceScheduleInterval, SiteSettings, Specialist
+from catalog.models import (
+    Event, Place, PlaceLike, PlaceReview, PlaceScheduleDay, PlaceScheduleInterval, SiteSettings, Specialist,
+)
 from catalog.repositories.django_repositories import DjangoPlaceRepository
 from catalog.services.place_schedule import serialize_place_schedule
 from catalog.services.public_presentation import prepare_cards
@@ -49,6 +51,29 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertEqual(len(selects), 1)
         SiteSettings.objects.filter(pk=self.cfg.pk).update(home_title_ru="Новая главная")
         self.assertContains(self.client.get("/ru/"), "Новая главная")
+
+    def test_guest_pages_skip_the_favorites_query_and_keep_account_favorites(self):
+        parent = get_user_model().objects.create_user(username="synthetic-favorites-reader")
+        PlaceLike.objects.create(place=self.place, user=parent)
+        pages = (
+            ("/ru/", lambda context: context["popular_places"][0]),
+            ("/ru/catalog/", lambda context: context["places"][0]),
+            (self.place.get_absolute_url(), lambda context: context["place"]),
+        )
+        for url, place_from in pages:
+            with self.subTest(url=url, authenticated=False):
+                with CaptureQueriesContext(connection) as queries:
+                    response = self.client.get(url, follow=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(place_from(response.context).is_liked)
+                self.assertFalse(any('FROM "catalog_placelike"' in query["sql"] for query in queries))
+
+        self.client.force_login(parent)
+        for url, place_from in pages:
+            with self.subTest(url=url, authenticated=True):
+                response = self.client.get(url, follow=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(place_from(response.context).is_liked)
 
     def test_catalog_renders_only_the_result_count_used_by_the_interface(self):
         for language, prefix in (("az", ""), ("ru", "/ru"), ("en", "/en")):

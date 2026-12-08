@@ -25,7 +25,7 @@ def identity_filter_for_request(request):
 
 def likes_filter_for_request(request):
     if not request.user.is_authenticated:
-        return Q(pk__isnull=True)
+        return Q(pk__in=())
     return identity_filter_for_request(request)
 
 
