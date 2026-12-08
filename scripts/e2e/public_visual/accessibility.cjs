@@ -51,6 +51,28 @@ async function checkSpecialistCardFocus(page) {
   }
 }
 
+async function checkFooterSocialLinks(page) {
+  const contact = page.locator('.site-footer .footer-contact-block');
+  const trigger = contact.locator('.footer-accordion-trigger');
+  const links = contact.locator('.footer-social-link');
+  assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await links.first().waitFor({ state: 'visible' });
+  assert(await links.evaluateAll(anchors => anchors.every(anchor => {
+    const { width, height } = anchor.getBoundingClientRect();
+    return width >= 44 && height >= 44 && anchor.getAttribute('aria-label');
+  })), 'Each mobile social link must have a 44px target and an accessible name');
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  assert(await links.first().evaluate(anchor => {
+    const { outlineWidth, outlineStyle, outlineOffset } = getComputedStyle(anchor);
+    return anchor.matches(':focus-visible') && outlineStyle === 'solid' && parseFloat(outlineWidth) >= 3
+      && parseFloat(outlineWidth) + parseFloat(outlineOffset) <= 0;
+  }), 'Tab must show a focus ring inside the mobile contact accordion');
+}
+
 async function proveImageAltGate(page) {
   await page.evaluate(() => {
     const image = document.querySelector('main img[alt]:not([aria-hidden]):not([role]):not([title])');
@@ -69,4 +91,4 @@ function gatedFindings(runs) {
   );
 }
 
-module.exports = { ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, proveImageAltGate, gatedFindings };
+module.exports = { ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkFooterSocialLinks, proveImageAltGate, gatedFindings };
