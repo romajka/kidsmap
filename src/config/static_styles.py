@@ -41,6 +41,7 @@ CATALOG_CARD_PRESENTATION = (
     "pages/catalog_list_card_summary.css", CATALOG_CARD_LAYOUT, "pages/catalog_list_place_cards.css",
 )
 HOME_LAYOUT_STYLES = ("pages/home_redesign.css", "pages/home_search.css", "pages/home_layout.css")
+HOME_PRESENTATION_STYLES = ("components/mappy_home.css", "pages/home_refresh.css")
 HOME_HERO_STYLES = ("pages/home_hero_stage.css", "pages/home_hero_stack.css")
 PHOTO_VIEWER_CONTROLS = "components/photo_viewer_controls.css"
 PHOTO_STACK_STYLES = ("components/photo_stack.css", PHOTO_VIEWER_CONTROLS)
@@ -133,9 +134,8 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/home_layout_map_bundle.css": (
             *HOME_LAYOUT_STYLES, "pages/home_map_explorer.css", "pages/home_map_fx.css",
         ),
-        "css/pages/home_presentation.css": ("components/mappy_home.css", "pages/home_refresh.css"),
-        "css/pages/home_hero.css": HOME_HERO_STYLES,
-        "css/pages/home_hero_gallery.css": (*PHOTO_STACK_STYLES, *HOME_HERO_STYLES),
+        "css/pages/home_hero.css": (*HOME_PRESENTATION_STYLES, *HOME_HERO_STYLES),
+        "css/pages/home_hero_gallery.css": (*HOME_PRESENTATION_STYLES, *PHOTO_STACK_STYLES, *HOME_HERO_STYLES),
         "css/pages/home_scene_layout.css": ("pages/home_how_it_works.css", "pages/home_join.css"),
         "css/pages/home_sections_with_afisha.css": ("pages/home_afisha_rail.css", "pages/home_sections.css"),
         "css/pages/account_profile.css": (

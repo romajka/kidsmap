@@ -74,7 +74,12 @@
   <template id="home-specialist-styles"><link rel="stylesheet" href="{{ home_specialist_css }}"></template>
   <noscript><link rel="stylesheet" href="{{ home_specialist_css }}"></noscript>
 {% endif %}
-<link rel="stylesheet" href="{% static 'css/pages/home_presentation.css' %}" />
+{% if hero_gallery_photos %}
+<link rel="stylesheet" href="{% static 'css/pages/home_hero_gallery.css' %}" />
+<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>
+{% else %}
+<link rel="stylesheet" href="{% static 'css/pages/home_hero.css' %}" />
+{% endif %}
 {% if home_rail_places %}
 <template id="home-rail-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_rail_presentation.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_rail_presentation.css' %}"></noscript>
@@ -82,12 +87,6 @@
 <template id="home-scene-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></noscript>
 <template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}"></script></template>
-{% if hero_gallery_photos %}
-<link rel="stylesheet" href="{% static 'css/pages/home_hero_gallery.css' %}" />
-<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>
-{% else %}
-<link rel="stylesheet" href="{% static 'css/pages/home_hero.css' %}" />
-{% endif %}
 {% if map_business_count %}
   {% static 'css/components/event_visuals.css' as home_event_visual_css %}
   <template id="home-event-visual-styles" data-section-optional><link rel="stylesheet" href="{{ home_event_visual_css }}"></template>

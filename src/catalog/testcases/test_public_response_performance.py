@@ -699,10 +699,11 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertIn(".public-entity{", entity_css)
 
     def test_mappy_styles_follow_the_companion_and_contextual_scenes(self):
-        helper = "css/pages/home_presentation.css"
+        helper = "css/pages/home_hero_gallery.css"
         scenes = "css/components/mappy.css"
         response = self.client.get(reverse("home"))
         self.assertContains(response, "/static/" + helper, count=1)
+        self.assertNotContains(response, "/static/css/pages/home_presentation.css")
         self.assertNotContains(response, "/static/css/components/mappy_home.css")
         self.assertNotContains(response, "/static/css/pages/home_refresh.css")
         self.assertNotContains(response, "/static/" + scenes)
