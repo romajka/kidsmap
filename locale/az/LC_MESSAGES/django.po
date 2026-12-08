@@ -44782,3 +44782,228 @@ msgstr "Yeni şəkillər əlavə ediləcək: {count} / {maxFiles}. Tətbiq etmə
 msgctxt "Admin place media"
 msgid "Порядок фото: стрелками переместите фото"
 msgstr "Şəkil sırası: oxlarla yerini dəyişin"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:7
+msgctxt "Place JSON import"
+msgid "Не удалось найти JSON. Проверьте блок ```json, кавычки, запятые и скобки."
+msgstr "JSON tapılmadı. ```json blokunu, dırnaq işarələrini, vergülləri və mötərizələri yoxlayın."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:8
+msgctxt "Place JSON import"
+msgid "Нужен один объект JSON с данными места."
+msgstr "Məkan məlumatları bir JSON obyektində olmalıdır."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:9
+msgctxt "Place JSON import"
+msgid "JSON предназначен для другой карточки. Проверьте place_id."
+msgstr "Bu JSON başqa karta aiddir. place_id dəyərini yoxlayın."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:10
+msgctxt "Place JSON import"
+msgid "Не удалось проверить тарифы."
+msgstr "Tarifləri yoxlamaq mümkün olmadı."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:11
+msgctxt "Place JSON import"
+msgid "Не удалось проверить тарифы на сервере."
+msgstr "Tarifləri serverdə yoxlamaq mümkün olmadı."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:12
+msgctxt "Place JSON import"
+msgid "Поля не найдены. Используйте ключи из подсказки под полем JSON."
+msgstr "Sahələr tapılmadı. JSON sahəsinin altındakı göstərişdə qeyd olunan açarlardan istifadə edin."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:13
+msgctxt "Place JSON import"
+msgid "Данные импортированы"
+msgstr "Məlumatlar idxal edildi"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:14
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Заполнено полей: {count}. Главное фото загрузите вручную."
+msgstr "Doldurulan sahələr: {count}. Əsas şəkli əl ilə yükləyin."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:15
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "В editor_review найдено ссылок на медиа: {count}."
+msgstr "editor_review bölməsində tapılan media keçidləri: {count}."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:16
+msgctxt "Place JSON import"
+msgid "URL карточки формируются автоматически; переданные URL-поля не применены."
+msgstr "Kartın URL-ləri avtomatik yaradılır. Göndərilən URL sahələri tətbiq edilmədi."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:17
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Пропущены неизвестные ключи: {items}."
+msgstr "Buraxılan naməlum açarlar: {items}."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:18
+msgctxt "Place JSON import"
+msgid "Импорт заменит данные формы"
+msgstr "İdxal formadakı məlumatları əvəz edəcək"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:19
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Будут применены поля: {items}."
+msgstr "Tətbiq olunacaq sahələr: {items}."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:20
+msgctxt "Place JSON import"
+msgid "Пустой pricing_plans очистит сохранённые прямые тарифы после сохранения карточки."
+msgstr "Boş pricing_plans siyahısı kart saxlandıqda birbaşa tarifləri siləcək."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:21
+msgctxt "Place JSON import"
+msgid "Остальные сведения должны сохраниться. Проверьте изменения перед сохранением."
+msgstr "Digər məlumatlar saxlanmalıdır. Yadda saxlamazdan əvvəl dəyişiklikləri yoxlayın."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:22
+msgctxt "Place JSON import"
+msgid "Продолжить импорт"
+msgstr "İdxala davam et"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:23
+msgctxt "Place JSON import"
+msgid "AI-проверка карточки."
+msgstr "Kartın süni intellektlə yoxlanması."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:24
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Переводы ИИ: {items}"
+msgstr "Süni intellektin tərcümələri: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:25
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Не найдено: {items}"
+msgstr "Tapılmadı: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:26
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Проверить: {items}"
+msgstr "Yoxlanılmalıdır: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:27
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Расхождения: {items}"
+msgstr "Uyğunsuzluqlar: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:28
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Карта: {items}"
+msgstr "Xəritə: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:29
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Загрузить вручную: {items}"
+msgstr "Əl ilə yükləyin: {items}"
+
+#: src/catalog/domain_admin/place_admin/operations.py:521
+msgid "Версия формата JSON не поддерживается. Скачайте свежий экспорт."
+msgstr "JSON formatının versiyası dəstəklənmir. Yeni ixrac faylını endirin."
+
+#: src/catalog/domain_admin/place_admin/operations.py:540
+msgid "Карточка изменилась после экспорта. Скачайте свежий экспорт."
+msgstr "Kart ixracdan sonra dəyişib. Yeni ixrac faylını endirin."
+
+#: src/catalog/domain_admin/place_admin/operations.py:528
+msgid "place_id должен быть положительным целым числом."
+msgstr "place_id müsbət tam ədəd olmalıdır."
+
+#: src/catalog/domain_admin/place_admin/operations.py:548
+msgid "Рабочая версия карточки изменилась. Получите свежий экспорт."
+msgstr "Kartın işçi versiyası dəyişib. Yeni ixrac faylını əldə edin."
+
+#: src/catalog/domain_admin/place_admin/operations.py:574
+msgid "Проверьте настройку WhatsApp."
+msgstr "WhatsApp ayarını yoxlayın."
+
+#: src/catalog/domain_admin/place_admin/operations.py:584
+msgid "Старые JSON-тарифы требуют ручной сверки. Используйте свежий экспорт той же карточки."
+msgstr "Köhnə JSON tarifləri əl ilə yoxlanmalıdır. Eyni kartın yeni ixracından istifadə edin."
+
+#: src/catalog/domain_admin/place_admin/operations.py:585
+msgid "Старые JSON-тарифы сохранены без преобразования. Тип, единицу и период уточните вручную."
+msgstr "Köhnə JSON tarifləri çevrilmədən saxlanıldı. Növü, vahidi və müddəti əl ilə dəqiqləşdirin."
+
+#: src/catalog/domain_admin/place_admin/operations.py:593
+msgid "Проверьте старые поля цены."
+msgstr "Köhnə qiymət sahələrini yoxlayın."
+
+#: src/catalog/domain_admin/place_admin/operations.py:595
+msgid "Старые поля цены в полном экспорте доступны для сверки. Изменяйте цену через тарифы."
+msgstr "Tam ixracda köhnə qiymət sahələri müqayisə üçündür. Qiyməti tariflər vasitəsilə dəyişin."
+
+#: src/catalog/domain_admin/place_admin/operations.py:625
+msgid "Вложенные тарифы требуют существующую карточку."
+msgstr "İç-içə tariflər üçün mövcud məkan kartı lazımdır."
+
+#: src/catalog/services/pricing_plans.py:627
+msgid "Возраст группы указан неверно."
+msgstr "Qrupun yaş həddi düzgün göstərilməyib."
+
+#: src/catalog/services/pricing_plans.py:640
+msgid "Возраст тарифа не пересекается с возрастом группы."
+msgstr "Tarifin yaş aralığı qrupun yaş aralığı ilə kəsişmir."
+
+#: src/catalog/services/pricing_plans.py:615
+msgid "Группа тарифов не принадлежит карточке или повторяется."
+msgstr "Tarif qrupu bu karta aid deyil və ya təkrarlanır."
+
+#: src/catalog/services/pricing_plans.py:618
+msgid "Группа тарифов не принадлежит карточке."
+msgstr "Tarif qrupu bu karta aid deyil."
+
+#: src/catalog/services/pricing_plans.py:570
+msgid "Занятие не принадлежит карточке или повторяется."
+msgstr "Məşğələ bu karta aid deyil və ya təkrarlanır."
+
+#: src/catalog/services/pricing_plans.py:573
+msgid "Занятие не принадлежит карточке."
+msgstr "Məşğələ bu karta aid deyil."
+
+#: src/catalog/services/pricing_plans.py:560
+msgid "Неверная версия или размер списка занятий."
+msgstr "Məşğələ siyahısının versiyası və ya ölçüsü yanlışdır."
+
+#: src/catalog/services/pricing_plans.py:612
+msgid "Неверная структура группы тарифов."
+msgstr "Tarif qrupunun strukturu yanlışdır."
+
+#: src/catalog/services/pricing_plans.py:567
+msgid "Неверная структура занятия."
+msgstr "Məşğələnin strukturu yanlışdır."
+
+#: src/catalog/services/pricing_plans.py:635
+msgid "Новый тариф не может ссылаться на чужой ID."
+msgstr "Yeni tarif başqa tarifin ID-sinə istinad edə bilməz."
+
+#: src/catalog/services/pricing_plans.py:582
+msgid "Общая программа недоступна этому филиалу."
+msgstr "Ümumi proqram bu filial üçün əlçatan deyil."
+
+#: src/catalog/services/pricing_plans.py:598
+msgid "Одобренная программа недоступна. Обновите страницу."
+msgstr "Təsdiqlənmiş proqram əlçatan deyil. Səhifəni yeniləyin."
+
+#: src/catalog/services/pricing_plans.py:528
+msgid "Тариф не принадлежит выбранной цели или ID повторяется."
+msgstr "Tarif seçilmiş obyektə aid deyil və ya ID təkrarlanır."
+
+#: src/catalog/services/pricing_plans.py:623
+msgid "Укажите название группы на AZ."
+msgstr "Qrupun adını AZ dilində göstərin."
+
+#: src/catalog/services/pricing_plans.py:606
+msgid "Укажите название занятия на AZ."
+msgstr "Məşğələnin adını AZ dilində göstərin."

@@ -517,7 +517,10 @@ class PlaceAdminOperationsMixin:
         from catalog.services.publication import SCHEMA_VERSION
         supplied_schema = payload.get("schema_version", SCHEMA_VERSION)
         if isinstance(supplied_schema, bool) or not isinstance(supplied_schema, int) or supplied_schema != SCHEMA_VERSION:
-            return JsonResponse({"ok":False,"error":"Publication schema conflict."},status=409)
+            return JsonResponse(
+                {"ok": False, "error": str(_("Версия формата JSON не поддерживается. Скачайте свежий экспорт."))},
+                status=409,
+            )
         current = None
         if payload.get("place_id") is not None:
             place_id = payload["place_id"]
@@ -533,7 +536,10 @@ class PlaceAdminOperationsMixin:
                     raise PermissionDenied
             supplied_version = payload.get("base_content_version")
             if isinstance(supplied_version, bool) or not isinstance(supplied_version, int) or supplied_version != current.content_version:
-                return JsonResponse({"ok":False,"error":"Publication source conflict."},status=409)
+                return JsonResponse(
+                    {"ok": False, "error": str(_("Карточка изменилась после экспорта. Скачайте свежий экспорт."))},
+                    status=409,
+                )
             if "candidate_version" in payload:
                 revision = VolunteerPlaceRevision.objects.filter(place=current).first()
                 supplied_candidate = payload["candidate_version"]

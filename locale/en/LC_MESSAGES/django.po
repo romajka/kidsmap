@@ -44611,3 +44611,228 @@ msgstr "New photos to add: {count} of {maxFiles}. Save the listing to apply."
 msgctxt "Admin place media"
 msgid "Порядок фото: стрелками переместите фото"
 msgstr "Photo order: use arrow keys to move"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:7
+msgctxt "Place JSON import"
+msgid "Не удалось найти JSON. Проверьте блок ```json, кавычки, запятые и скобки."
+msgstr "No JSON found. Check the ```json block, quotes, commas and brackets."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:8
+msgctxt "Place JSON import"
+msgid "Нужен один объект JSON с данными места."
+msgstr "Enter one JSON object with the place data."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:9
+msgctxt "Place JSON import"
+msgid "JSON предназначен для другой карточки. Проверьте place_id."
+msgstr "This JSON belongs to a different place. Check place_id."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:10
+msgctxt "Place JSON import"
+msgid "Не удалось проверить тарифы."
+msgstr "Could not validate tariffs."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:11
+msgctxt "Place JSON import"
+msgid "Не удалось проверить тарифы на сервере."
+msgstr "Could not validate tariffs on the server."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:12
+msgctxt "Place JSON import"
+msgid "Поля не найдены. Используйте ключи из подсказки под полем JSON."
+msgstr "No fields found. Use the keys listed below the JSON box."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:13
+msgctxt "Place JSON import"
+msgid "Данные импортированы"
+msgstr "Data imported"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:14
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Заполнено полей: {count}. Главное фото загрузите вручную."
+msgstr "Fields filled: {count}. Upload the main photo manually."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:15
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "В editor_review найдено ссылок на медиа: {count}."
+msgstr "Media links found in editor_review: {count}."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:16
+msgctxt "Place JSON import"
+msgid "URL карточки формируются автоматически; переданные URL-поля не применены."
+msgstr "Place URLs are generated automatically. The supplied URL fields were ignored."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:17
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Пропущены неизвестные ключи: {items}."
+msgstr "Unknown keys skipped: {items}."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:18
+msgctxt "Place JSON import"
+msgid "Импорт заменит данные формы"
+msgstr "Import will replace form data"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:19
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Будут применены поля: {items}."
+msgstr "Fields to apply: {items}."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:20
+msgctxt "Place JSON import"
+msgid "Пустой pricing_plans очистит сохранённые прямые тарифы после сохранения карточки."
+msgstr "An empty pricing_plans list will clear saved direct tariffs when you save the place."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:21
+msgctxt "Place JSON import"
+msgid "Остальные сведения должны сохраниться. Проверьте изменения перед сохранением."
+msgstr "Other details should be preserved. Review the changes before saving."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:22
+msgctxt "Place JSON import"
+msgid "Продолжить импорт"
+msgstr "Continue import"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:23
+msgctxt "Place JSON import"
+msgid "AI-проверка карточки."
+msgstr "AI review of the place."
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:24
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Переводы ИИ: {items}"
+msgstr "AI translations: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:25
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Не найдено: {items}"
+msgstr "Missing: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:26
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Проверить: {items}"
+msgstr "Verify: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:27
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Расхождения: {items}"
+msgstr "Discrepancies: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:28
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Карта: {items}"
+msgstr "Map: {items}"
+
+#: src/catalog/templates/admin/catalog/place/form/dialogs.html:29
+#, python-brace-format
+msgctxt "Place JSON import"
+msgid "Загрузить вручную: {items}"
+msgstr "Upload manually: {items}"
+
+#: src/catalog/domain_admin/place_admin/operations.py:521
+msgid "Версия формата JSON не поддерживается. Скачайте свежий экспорт."
+msgstr "This JSON format version is unsupported. Download a new export."
+
+#: src/catalog/domain_admin/place_admin/operations.py:540
+msgid "Карточка изменилась после экспорта. Скачайте свежий экспорт."
+msgstr "The place has changed since it was exported. Download a new export."
+
+#: src/catalog/domain_admin/place_admin/operations.py:528
+msgid "place_id должен быть положительным целым числом."
+msgstr "place_id must be a positive integer."
+
+#: src/catalog/domain_admin/place_admin/operations.py:548
+msgid "Рабочая версия карточки изменилась. Получите свежий экспорт."
+msgstr "The working version of the place has changed. Download a new export."
+
+#: src/catalog/domain_admin/place_admin/operations.py:574
+msgid "Проверьте настройку WhatsApp."
+msgstr "Check the WhatsApp setting."
+
+#: src/catalog/domain_admin/place_admin/operations.py:584
+msgid "Старые JSON-тарифы требуют ручной сверки. Используйте свежий экспорт той же карточки."
+msgstr "Legacy JSON tariffs need a manual check. Use a fresh export of the same place."
+
+#: src/catalog/domain_admin/place_admin/operations.py:585
+msgid "Старые JSON-тарифы сохранены без преобразования. Тип, единицу и период уточните вручную."
+msgstr "Legacy JSON tariffs were preserved as is. Check the type, unit and period manually."
+
+#: src/catalog/domain_admin/place_admin/operations.py:593
+msgid "Проверьте старые поля цены."
+msgstr "Check the legacy price fields."
+
+#: src/catalog/domain_admin/place_admin/operations.py:595
+msgid "Старые поля цены в полном экспорте доступны для сверки. Изменяйте цену через тарифы."
+msgstr "The legacy price fields in the full export are for comparison. Change prices through tariffs."
+
+#: src/catalog/domain_admin/place_admin/operations.py:625
+msgid "Вложенные тарифы требуют существующую карточку."
+msgstr "Nested tariffs require an existing place."
+
+#: src/catalog/services/pricing_plans.py:627
+msgid "Возраст группы указан неверно."
+msgstr "The group age range is invalid."
+
+#: src/catalog/services/pricing_plans.py:640
+msgid "Возраст тарифа не пересекается с возрастом группы."
+msgstr "The tariff age range does not overlap the group age range."
+
+#: src/catalog/services/pricing_plans.py:615
+msgid "Группа тарифов не принадлежит карточке или повторяется."
+msgstr "The tariff group belongs to a different place or is repeated."
+
+#: src/catalog/services/pricing_plans.py:618
+msgid "Группа тарифов не принадлежит карточке."
+msgstr "The tariff group belongs to a different place."
+
+#: src/catalog/services/pricing_plans.py:570
+msgid "Занятие не принадлежит карточке или повторяется."
+msgstr "The activity belongs to a different place or is repeated."
+
+#: src/catalog/services/pricing_plans.py:573
+msgid "Занятие не принадлежит карточке."
+msgstr "The activity belongs to a different place."
+
+#: src/catalog/services/pricing_plans.py:560
+msgid "Неверная версия или размер списка занятий."
+msgstr "The activity list version or size is invalid."
+
+#: src/catalog/services/pricing_plans.py:612
+msgid "Неверная структура группы тарифов."
+msgstr "The tariff group structure is invalid."
+
+#: src/catalog/services/pricing_plans.py:567
+msgid "Неверная структура занятия."
+msgstr "The activity structure is invalid."
+
+#: src/catalog/services/pricing_plans.py:635
+msgid "Новый тариф не может ссылаться на чужой ID."
+msgstr "A new tariff cannot reference another tariff ID."
+
+#: src/catalog/services/pricing_plans.py:582
+msgid "Общая программа недоступна этому филиалу."
+msgstr "The shared programme is unavailable to this branch."
+
+#: src/catalog/services/pricing_plans.py:598
+msgid "Одобренная программа недоступна. Обновите страницу."
+msgstr "The approved programme is unavailable. Reload the page."
+
+#: src/catalog/services/pricing_plans.py:528
+msgid "Тариф не принадлежит выбранной цели или ID повторяется."
+msgstr "The tariff belongs to a different record or the ID is repeated."
+
+#: src/catalog/services/pricing_plans.py:623
+msgid "Укажите название группы на AZ."
+msgstr "Enter the group name in Azerbaijani."
+
+#: src/catalog/services/pricing_plans.py:606
+msgid "Укажите название занятия на AZ."
+msgstr "Enter the activity name in Azerbaijani."
