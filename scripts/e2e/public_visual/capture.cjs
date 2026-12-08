@@ -4,7 +4,8 @@ const path = require('node:path');
 const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
 const {
-  ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkFooterSocialLinks, proveImageAltGate, gatedFindings,
+  ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips,
+  checkFooterSocialLinks, proveImageAltGate, gatedFindings,
 } = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
 const { recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
@@ -224,7 +225,10 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     if (!options.cssCoverage && !menu && (ROUTES.has(name) || name.startsWith('home-'))) {
       await checkSkipLink(page);
       console.log(`Checked skip link for ${name} at ${width}px`);
-      if (name === 'specialists-ru' && width === 390) await checkSpecialistCardFocus(page);
+      if (name === 'specialists-ru' && width === 390) {
+        await checkSpecialistCardFocus(page);
+        await checkSpecialistFilterChips(page);
+      }
       if (name === 'home-ru' && width === 390) await checkFooterSocialLinks(page);
     }
     assert.deepEqual([...failures], [], 'Browser console, exceptions and same-origin HTTP errors');
@@ -348,6 +352,34 @@ async function checkCatalogToolbarOnTablet(browser, fixture, origin) {
   }
 }
 
+async function checkSpecialistFilterTaps(browser, fixture, origin) {
+  const browserContext = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    deviceScaleFactor: 2, reducedMotion: 'reduce',
+  });
+  try {
+    await browserContext.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await browserContext.newPage();
+    const route = new Map(fixture.routes).get('specialists-ru');
+    assert.equal((await page.goto(new URL(route, origin).href)).status(), 200);
+    await page.locator('[data-km-filter-open]').tap();
+    const panel = page.locator('#km-specialists-filters');
+    const format = panel.locator('.km-format-chip:has(input[value="online"])');
+    const rating = panel.locator('.rating-filter-pill[data-select-value="4.5"]');
+    for (const [chip, offset] of [[format, -21.75], [rating, 21.75]]) {
+      await chip.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const { x, y, width, height } = await chip.boundingBox();
+      await page.touchscreen.tap(x + width / 2, y + height / 2 + offset);
+    }
+    assert(await format.locator('input').isChecked(), 'A tap near the top must select the format');
+    assert.equal(await rating.getAttribute('aria-pressed'), 'true', 'A tap near the bottom must select the rating');
+    console.log('Checked touch targets for specialist filters');
+  } finally {
+    await browserContext.close();
+  }
+}
+
 async function main() {
   const [manifest, origin, output, mode] = process.argv.slice(2);
   const fixture = JSON.parse(fs.readFileSync(manifest, 'utf8'));
@@ -373,6 +405,7 @@ async function main() {
       if (!options.cssCoverage) {
         await checkNewestFilters(browser, fixture, origin);
         await checkCatalogToolbarOnTablet(browser, fixture, origin);
+        await checkSpecialistFilterTaps(browser, fixture, origin);
       }
     }
     if (!options.cssCoverage) {

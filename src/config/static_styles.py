@@ -16,6 +16,7 @@ AFISHA_CARD_VARIANTS = "pages/afisha_card_variants.css"
 FILTER_MENU_STYLES = "components/km_filter_menus.css"
 FILTER_CONTROL_STYLES = ("components/km_filter_widgets.css", "components/km_native_fields.css")
 FILTER_RANGE_STYLES = "components/km_range_controls.css"
+CATALOG_RATING_STYLES = "components/catalog_rating_pills.css"
 PHONE_GROUP_STYLES = "components/phone_reveal_group.css"
 PHONE_COMPACT_STYLES = ("components/phone_reveal_base.css", "components/phone_reveal_card.css")
 PHONE_STYLES = (*PHONE_COMPACT_STYLES, PHONE_GROUP_STYLES)
@@ -84,12 +85,12 @@ class PublicStyleFinder(PublicBundleFinder):
             "components/auth_entry_fields.css", "pages/auth_layout.css", "components/auth_forms.css",
         ),
         "css/pages/auth_verify_bundle.css": ("pages/auth_layout.css", "pages/verify_email.css"),
-        "css/components/km_controls.css": (FILTER_MENU_STYLES, *FILTER_CONTROL_STYLES),
+        "css/components/km_controls.css": (FILTER_MENU_STYLES, *FILTER_CONTROL_STYLES, CATALOG_RATING_STYLES),
         "css/components/km_controls_ranges_bundle.css": (
             FILTER_MENU_STYLES, *FILTER_CONTROL_STYLES, FILTER_RANGE_STYLES,
         ),
         "css/components/km_controls_catalog_bundle.css": (
-            *FILTER_CONTROL_STYLES, "components/km_catalog_controls.css", FILTER_RANGE_STYLES,
+            *FILTER_CONTROL_STYLES, CATALOG_RATING_STYLES, "components/km_catalog_controls.css", FILTER_RANGE_STYLES,
         ),
         "css/components/states_place_bundle.css": ("components/states.css", "components/map_fallback.css"),
         "css/components/states_editor_bundle.css": (
@@ -160,6 +161,9 @@ class PublicStyleFinder(PublicBundleFinder):
             SPECIALIST_BASE, SPECIALIST_DISCOVERY, "pages/specialist_directory.css", SPECIALIST_TOKENS,
             "pages/specialists_refresh.css", SPECIALIST_MOTION,
             "pages/specialists_portrait.css", LISTING_CARD_TOKENS, "components/specialist_directory_card.css",
+        ),
+        "css/pages/specialist_filter_panel.css": (
+            "pages/specialists_filters.css", "components/specialist_filter_chips.css",
         ),
         "css/pages/specialist_profile_visuals.css": (*REVIEW_FEEDBACK_STYLES, *SPECIALIST_PROFILE_STYLES),
         "css/pages/specialist_profile_visuals_map.css": (
