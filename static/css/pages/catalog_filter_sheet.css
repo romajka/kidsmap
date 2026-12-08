@@ -1,11 +1,6 @@
 /* Mobile filter controls, loaded on intent. The base styles handle opening and closing the sheet. */
 @media (max-width: 760px) {
 
-  .page-place_list .catalog-layout .filters-catalog>label.filter-district,
-  .page-place_list .catalog-layout .filters-catalog>label.filter-metro {
-    gap: 10px;
-  }
-
   .page-place_list .catalog-layout .filters-catalog .filter-mobile-tools {
     display: grid;
     gap: 8px;

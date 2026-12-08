@@ -86,12 +86,3 @@
 .flash-message[hidden] {
   display: none !important;
 }
-
-.flash-message [data-review-title]:not([hidden]) {
-  display: block;
-  margin-bottom: 4px;
-}
-
-.flash-message [data-review-message] {
-  font-weight: 400;
-}
