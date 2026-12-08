@@ -1601,9 +1601,6 @@
     display: block;
   }
 }
-@media (min-width: 821px) {
-  .page-place_list .catalog-layout .filters-catalog.is-live-filters .km-btn-apply { display: none !important; }
-}
 .catalog-hero-search .catalog-search-clear {
   background: #f0f5f2;
   border: none;

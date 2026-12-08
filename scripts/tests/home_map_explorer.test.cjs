@@ -627,3 +627,75 @@ test('newest list order is global across shared venues and appended pages',async
  assert.equal(t.d.querySelectorAll('[data-home-map-member-id="2"]').length,1);
  t.close();
 });
+
+const fxSource=fs.readFileSync('static/js/home_map_fx.js','utf8');
+function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
+ const dom=new JSDOM(`<html lang="${lang}"><body class="page-home">
+  <section id="home-map-section" class="home-map-explorer" data-home-map-explorer>
+   <div class="home-explorer-workspace">
+    <div data-home-explorer-map>
+     <div class="home-map-container" data-home-map-preview>
+      <div class="home-map-preview">
+       <img src="/static/img/baku-map-preview.webp" width="720" height="900" alt="Map">
+       <span class="km-load-status home-map-loading" role="status" data-home-map-loading="Loading…"></span>
+       <div class="home-map-preview-status" hidden><p role="status">Unavailable</p></div>
+      </div>
+      <div id="home-map" inert></div>
+     </div>
+    </div>
+   </div>
+   <script type="application/json" id="home-map-page">${JSON.stringify({count})}</script>
+  </section></body></html>`,{url:'https://kidsmap.example/'+lang+'/',runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window;
+ w.matchMedia=q=>({matches:q.includes('reduce')?reduced:false,addEventListener(){},removeEventListener(){}});
+ w.IntersectionObserver=class{observe(){}disconnect(){}};
+ w.eval(fxSource);
+ return {w,d:w.document,preview:w.document.querySelector('[data-home-map-preview]'),mapEl:w.document.getElementById('home-map'),close(){w.close();}};
+}
+
+test('map preview loader renders official icons, trilingual phrases, live route progress and shuts down cleanly',async()=>{
+ for (const [lang,startPhrase,pinPhrase,donePhrase] of [
+  ['az','Mappy Azərbaycan xəritəsini açır…','601 məkanı bölgələr üzrə düzürük…','Budur! Ən maraqlı yerlər hazırdır'],
+  ['ru','Mappy разворачивает карту Азербайджана…','Расставляем 601 место по стране…','Готово! Выбирайте, куда пойти сегодня'],
+  ['en','Mappy is unfolding the Azerbaijan map…','Pinning 601 places across Azerbaijan…','All set! Pick your next family spot'],
+ ]) {
+  const t=setupPreviewLoader({lang,count:601,reduced:true});
+  try {
+   const loader=t.d.querySelector('.kmfx-loader');
+   assert.ok(loader,'loader mounts inside preview surface');
+   assert.equal(loader.hidden,true,'the preview remains visible until the map actually loads');
+   assert.equal(t.d.querySelectorAll('[data-kmfx-station]').length,4);
+   assert.equal(t.d.querySelectorAll('[data-kmfx-pin]').length,8);
+   assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,startPhrase);
+
+   t.preview.dataset.kmLoadStage='sdk';
+   t.preview.dispatchEvent(new t.w.CustomEvent('kidsmap:map-load-stage',{detail:{stage:'sdk'}}));
+   assert.equal(loader.hidden,false);
+   assert.equal(t.preview.classList.contains('kmfx-loader-ready'),true);
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'24%');
+
+   t.preview.dataset.kmLoadStage='cluster';
+   t.preview.dispatchEvent(new t.w.CustomEvent('kidsmap:map-load-stage',{detail:{stage:'cluster'}}));
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'56%');
+
+   t.mapEl.dispatchEvent(new t.w.CustomEvent('kidsmap:map-mounted',{detail:{engine:'google'}}));
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'84%');
+   assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,pinPhrase);
+
+   t.preview.querySelector('[data-home-map-loading]').textContent='';
+   t.preview.classList.add('is-live');
+   await tick();
+   assert.equal(t.d.querySelector('[data-kmfx-pct]').textContent,'100%');
+   assert.equal(t.d.querySelector('[data-kmfx-count]').textContent,'601');
+   assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,donePhrase);
+   assert.equal(t.preview.querySelector('[data-home-map-loading]').textContent,'','cleared sr status stays empty once live');
+  } finally { t.close(); }
+ }
+
+ const err=setupPreviewLoader({lang:'az',count:601,reduced:true});
+ try {
+  err.preview.dataset.mapUnavailable='1';
+  await tick();
+  assert.equal(err.d.querySelector('.kmfx-loader').hidden,true,'unavailable map hides loader immediately');
+ } finally { err.close(); }
+});

@@ -34,11 +34,455 @@ body.page-home .home-map-explorer .home-map-head h2::after {
   }
 }
 
+/* ── Map Preview Loader: Mappy Route & Live Coast ──────────────────────── */
+body.page-home .home-map-explorer [data-home-map-preview].kmfx-loader-ready .home-map-loading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body.page-home .home-map-explorer .home-map-preview {
+  overflow: hidden;
+}
+
+body.page-home .home-map-explorer .kmfx-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 76% 42%, rgba(168, 213, 155, 0.34) 0%, rgba(168, 213, 155, 0) 46%),
+    radial-gradient(circle at 22% 72%, rgba(205, 231, 197, 0.38) 0%, rgba(205, 231, 197, 0) 48%),
+    linear-gradient(120deg, #f5faf1 0%, #ebf5e7 54%, #d3ebef 100%);
+  transition: opacity var(--dur-base, 260ms) var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)),
+              transform var(--dur-base, 260ms) var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+body.page-home .home-map-explorer .kmfx-loader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(19, 111, 56, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.7;
+}
+
+body.page-home .home-map-explorer [data-home-map-preview].is-live .kmfx-loader {
+  opacity: 0;
+  transform: scale(0.985);
+}
+
+body.page-home .home-map-explorer [data-home-map-preview][data-map-unavailable] .kmfx-loader {
+  display: none;
+}
+
+/* Unified Azerbaijan Map + Routes + Pins SVG Stage */
+body.page-home .home-map-explorer .kmfx-loader-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes kmfx-caspian-flow {
+  to { stroke-dashoffset: -120; }
+}
+
+body.page-home .home-map-explorer .kmfx-caspian-wave {
+  stroke-dasharray: 22 14;
+  stroke-dashoffset: 0;
+  animation: kmfx-caspian-flow 3s linear infinite;
+}
+
+body.page-home .home-map-explorer .kmfx-caspian-wave--alt {
+  animation-direction: reverse;
+  animation-duration: 3.6s;
+}
+
+/* Animated dashed travel routes radiating from Baku across Azerbaijan */
+@keyframes kmfx-route-travel {
+  to { stroke-dashoffset: -36; }
+}
+
+body.page-home .home-map-explorer .kmfx-az-route {
+  fill: none;
+  stroke: var(--brand-turf, #136f38);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 7;
+  stroke-opacity: 0.42;
+  animation: kmfx-route-travel 1.5s linear infinite;
+}
+
+/* Silk sheen across Azerbaijan map */
+body.page-home .home-map-explorer .kmfx-loader-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+@keyframes kmfx-sheen-sweep {
+  0% { transform: translateX(-105%); }
+  100% { transform: translateX(105%); }
+}
+
+body.page-home .home-map-explorer .kmfx-loader-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    108deg,
+    rgba(252, 252, 252, 0) 26%,
+    rgba(252, 252, 252, 0.44) 48%,
+    rgba(168, 213, 155, 0.22) 55%,
+    rgba(252, 252, 252, 0) 74%
+  );
+  transform: translateX(-105%);
+  animation: kmfx-sheen-sweep 2.4s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
+}
+
+/* Soft ripples pulsing from BAKI inside SVG */
+@keyframes kmfx-svg-ripple {
+  0% { transform: scale(0.35); opacity: 0.85; }
+  75% { opacity: 0.2; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+body.page-home .home-map-explorer .kmfx-svg-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kmfx-svg-ripple 2s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
+}
+
+body.page-home .home-map-explorer .kmfx-svg-ripple--delayed {
+  animation-delay: 1s;
+}
+
+/* Hero KidsMap Bear-Pin at BAKI inside SVG */
+@keyframes kmfx-svg-hero-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  22% { transform: translateY(-7px) rotate(-5deg) scale(1.04); }
+  48% { transform: translateY(0) rotate(4deg) scale(0.98); }
+  72% { transform: translateY(-4px) rotate(-3deg) scale(1.02); }
+}
+
+body.page-home .home-map-explorer .kmfx-svg-hero {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: kmfx-svg-hero-bob 2.2s var(--kmfx-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) infinite;
+}
+
+/* Sleek progressive pins filling Azerbaijan + continuous lively hover-bob */
+body.page-home .home-map-explorer .kmfx-az-pin {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+  transform: scale(0) translateY(-14px);
+  opacity: 0;
+  transition: transform 320ms var(--kmfx-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+              opacity 180ms ease;
+}
+
+body.page-home .home-map-explorer .kmfx-az-pin.is-on {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+@keyframes kmfx-pin-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4.5px); }
+}
+
+body.page-home .home-map-explorer .kmfx-az-pin.is-on .kmfx-az-pin-body {
+  animation: kmfx-pin-float 2.2s ease-in-out infinite;
+  animation-delay: var(--kmfx-pin-delay, 0s);
+}
+
+@keyframes kmfx-pin-ping {
+  0% { transform: scale(0.4); opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+body.page-home .home-map-explorer .kmfx-az-pin.is-on .kmfx-az-pin-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kmfx-pin-ping 2.2s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
+  animation-delay: var(--kmfx-pin-delay, 0s);
+}
+
+/* Floating Custom Route-Tracker Dock */
+body.page-home .home-map-explorer .kmfx-loader-dock {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: 36px;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 24px));
+  padding: 12px 16px 14px;
+  border-radius: 18px;
+  background: rgba(252, 252, 252, 0.97);
+  border: 1px solid rgba(19, 111, 56, 0.18);
+  box-shadow: 0 14px 32px rgba(13, 73, 36, 0.16);
+  transition: opacity var(--dur-base, 260ms) var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)),
+              transform var(--dur-base, 260ms) var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+body.page-home .home-map-explorer [data-home-map-preview].is-live .kmfx-loader-dock {
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px) scale(0.97);
+}
+
+body.page-home .home-map-explorer .kmfx-loader-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-phrase-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 22px;
+  padding-block: 1px;
+  display: flex;
+  align-items: center;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-phrase {
+  display: block;
+  width: 100%;
+  font-family: var(--font-display, var(--font-body, system-ui, sans-serif));
+  font-size: 13.5px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--brand-spruce, #0d4924);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform var(--dur-fast, 160ms) var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)),
+              opacity var(--dur-fast, 160ms) ease;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-phrase.is-switching {
+  transform: translateY(-4px);
+  opacity: 0;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-city-label {
+  font-family: var(--font-body, system-ui, -apple-system, sans-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--brand-spruce, #0d4924);
+  paint-order: stroke;
+  stroke: rgba(252, 252, 252, 0.94);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-city-label--capital {
+  font-family: var(--font-display, var(--font-body, system-ui, sans-serif));
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-sea-label {
+  font-family: var(--font-body, system-ui, -apple-system, sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  fill: #2f757d;
+  opacity: 0.85;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--tint-turf-050, #eaf1dc);
+  color: var(--brand-turf, #136f38);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-ratio {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+@media (max-width: 520px) {
+  body.page-home .home-map-explorer .kmfx-loader-map {
+    padding-bottom: 42px;
+    box-sizing: border-box;
+  }
+  body.page-home .home-map-explorer .kmfx-loader-dock {
+    inset-block-end: 20px;
+    padding: 10px 13px 12px;
+  }
+  body.page-home .home-map-explorer .kmfx-loader-head {
+    align-items: flex-start;
+  }
+  body.page-home .home-map-explorer .kmfx-loader-phrase {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  body.page-home .home-map-explorer .kmfx-loader-badge {
+    padding: 2px 7px;
+    font-size: 11.5px;
+  }
+}
+
+body.page-home .home-map-explorer .kmfx-loader-sep {
+  opacity: 0.45;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-total {
+  opacity: 0.68;
+}
+
+/* Custom Dotted Route Progress Bar */
+body.page-home .home-map-explorer .kmfx-loader-track {
+  position: relative;
+  height: 10px;
+  margin-top: 9px;
+  border-radius: 999px;
+  background: var(--tint-turf-050, #eaf1dc);
+}
+
+body.page-home .home-map-explorer .kmfx-loader-dashes {
+  position: absolute;
+  inset-inline: 8px;
+  top: 4px;
+  height: 2px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(19, 111, 56, 0.28) 0px,
+    rgba(19, 111, 56, 0.28) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+}
+
+body.page-home .home-map-explorer .kmfx-loader-fill-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-fill {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-turf, #136f38) 0%, var(--brand-jungle, #4caf50) 58%, var(--kmfx-lime, #7cc24a) 100%);
+  transform-origin: left center;
+  transform: scaleX(var(--kmfx-progress, 0.14));
+  transition: transform var(--dur-slow, 420ms) var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@keyframes kmfx-bar-glint {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(230%); }
+}
+
+body.page-home .home-map-explorer .kmfx-loader-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 44%;
+  background: linear-gradient(90deg, transparent, rgba(252, 252, 252, 0.46), transparent);
+  animation: kmfx-bar-glint 1.3s linear infinite;
+}
+
+/* 4 Route Milestone Stations */
+body.page-home .home-map-explorer .kmfx-loader-station {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 999px;
+  background: var(--surface, #fcfcfc);
+  border: 2px solid var(--brand-celadon, #a8d59b);
+  z-index: 2;
+  transition: transform var(--dur-base, 260ms) var(--kmfx-spring, cubic-bezier(0.34, 1.56, 0.64, 1)),
+              background-color var(--dur-fast, 160ms) ease,
+              border-color var(--dur-fast, 160ms) ease;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-station.is-passed {
+  background: var(--brand-turf, #136f38);
+  border-color: var(--surface, #fcfcfc);
+  transform: scale(1.18);
+  box-shadow: 0 2px 6px rgba(13, 73, 36, 0.25);
+}
+
+/* Mini Bear-Pin Runner riding the progress tip */
+@keyframes kmfx-runner-rock {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-4deg) scale(1); }
+  50% { transform: translate(-50%, -57%) rotate(5deg) scale(1.06); }
+}
+
+body.page-home .home-map-explorer .kmfx-loader-runner {
+  position: absolute;
+  top: 50%;
+  left: var(--kmfx-runner-x, 14%);
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--brand-spruce, #0d4924);
+  border: 2px solid var(--surface, #fcfcfc);
+  box-shadow: 0 4px 10px rgba(13, 73, 36, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  transition: left var(--dur-slow, 420ms) var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+  animation: kmfx-runner-rock 0.9s ease-in-out infinite;
+}
+
+body.page-home .home-map-explorer .kmfx-loader-runner svg {
+  width: 15px;
+  height: 16px;
+  display: block;
+}
+
 /* ── Reduced motion: keep the layout, drop the movement ────────────────── */
 @media (prefers-reduced-motion: reduce) {
   body.page-home .home-map-explorer .home-map-head h2::after {
     opacity: 1 !important;
     transform: none !important;
+  }
+  body.page-home .home-map-explorer .kmfx-caspian-wave,
+  body.page-home .home-map-explorer .kmfx-az-route,
+  body.page-home .home-map-explorer .kmfx-loader-sheen::after,
+  body.page-home .home-map-explorer .kmfx-svg-ripple,
+  body.page-home .home-map-explorer .kmfx-svg-hero,
+  body.page-home .home-map-explorer .kmfx-az-pin-body,
+  body.page-home .home-map-explorer .kmfx-az-pin-ring,
+  body.page-home .home-map-explorer .kmfx-loader-fill::after,
+  body.page-home .home-map-explorer .kmfx-loader-runner {
+    animation: none;
+  }
+  body.page-home .home-map-explorer .kmfx-loader-runner {
+    transform: translate(-50%, -50%);
   }
 }
 

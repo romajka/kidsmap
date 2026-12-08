@@ -283,9 +283,9 @@
       "</div>" +
       "</div>" +
       "</div>" +
-      '<p class="catalog-map-card-price">' + escapeHtml(place.price || '') +
-      (place.admission_label ? '<small class="card-admission-note">' + escapeHtml(place.admission_label) + '</small>' : '') + '</p>' +
-      '<ul class="catalog-map-offers">' + (place.matched_offers || []).map(offer => '<li><a href="' + escapeHtml(offer.url) + '">' + escapeHtml(offer.name) + '</a><ul>' + offer.groups.map(group => '<li>' + escapeHtml(group.name) + (group.age ? ' · ' + escapeHtml(group.age) : '') + '</li>').join('') + '</ul></li>').join('') + '</ul>' +
+      ((place.price || place.admission_label) ? '<p class="catalog-map-card-price">' + escapeHtml(place.price || '') +
+        (place.admission_label ? '<small class="card-admission-note">' + escapeHtml(place.admission_label) + '</small>' : '') + '</p>' : '') +
+      (place.matched_offers?.length ? '<ul class="catalog-map-offers">' + place.matched_offers.map(offer => '<li><a href="' + escapeHtml(offer.url) + '">' + escapeHtml(offer.name) + '</a><ul>' + offer.groups.map(group => '<li>' + escapeHtml(group.name) + (group.age ? ' · ' + escapeHtml(group.age) : '') + '</li>').join('') + '</ul></li>').join('') + '</ul>' : '') +
       '<div class="catalog-map-card-actions">' +
       detailsButton +
       routeButton +
@@ -309,6 +309,8 @@
 
   function renderCatalogMapState(state, message, className) {
     setCatalogMapFeedback(state);
+    state.desktopCardEl = null;
+    state.mobileSheetEl = null;
     state.mapEl.innerHTML = '<div class="' + className + '" role="status"><p>' + escapeHtml(message) + "</p></div>";
   }
 
@@ -353,6 +355,8 @@
       initialized: false,
       bound: false,
       googleMap: null,
+      followLoadedBounds: false,
+      fitButton: panel.querySelector("[data-catalog-map-fit]"),
       projectionHelper: null,
       markersByUrl: {},
       activePlace: null,
@@ -402,9 +406,28 @@
         if (!state.initialized && !state.panel.hidden) ensureCatalogMapInitialized();
         if (state.googleMap) {
           state.syncGooglePlaces();
+          if (!page.bounds && state.followLoadedBounds) fitCatalogMapBounds(state);
         }
+        updateFitButton(state);
       },
     });
+  }
+
+  function updateFitButton(state) {
+    if (state.fitButton) state.fitButton.hidden = !state.googleMap || state.places.length < 2;
+  }
+
+  function fitCatalogMapBounds(state) {
+    if (!state.googleMap || !state.places.length || state.panel.hidden) return;
+    if (state.places.length === 1) {
+      const place = state.places[0];
+      state.googleMap.setCenter({lat: place.lat, lng: place.lng});
+      state.googleMap.setZoom(15);
+      return;
+    }
+    const bounds = new window.google.maps.LatLngBounds();
+    state.places.forEach(place => bounds.extend({lat: place.lat, lng: place.lng}));
+    state.googleMap.fitBounds(bounds, 44);
   }
 
   function requestCatalogViewport(state) {
@@ -857,6 +880,7 @@
       })
     );
     function markViewportGesture() {
+      state.followLoadedBounds = false;
       state.viewportGesture = true;
     }
     state.googleMap.addListener("dragstart", markViewportGesture);
@@ -883,6 +907,7 @@
     });
 
     state.initialized = true;
+    updateFitButton(state);
   }
 
   function ensureCatalogMapInitialized() {
@@ -1006,6 +1031,12 @@
     const state = ensureCatalogMapState();
     if (!state || state.bound) return;
     state.bound = true;
+    state.fitButton?.addEventListener("click", () => {
+      closeActiveCard(state);
+      state.choice?.close(false);
+      state.followLoadedBounds = true;
+      state.paging?.replace();
+    });
     bindCatalogFullscreen(state);
     if (window.ResizeObserver) {
       state.resizeObserver = new ResizeObserver(function () { positionDesktopCard(state); });
@@ -1100,7 +1131,9 @@
     if (state.panel === document.querySelector('[data-catalog-map-panel]')) {
       window.kidsMapCancelCatalogMapTransition();
       closeActiveCard(state);
+      state.followLoadedBounds = true;
       state.places = [];
+      updateFitButton(state);
       resetCatalogPaging(state);
       const openBtn = document.querySelector('[data-catalog-map-open]');
       if (openBtn && state.openBtn !== openBtn) {

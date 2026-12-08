@@ -436,6 +436,10 @@
         }
       }
 
+      window.kidsMapCloseFiltersDrawer = function (restoreFocus) {
+        if (drawerOpen) setDrawerOpen(false, !!restoreFocus);
+      };
+
       function prepareDrawerStyles() {
         if (mobileMedia.matches) return window.KidsMapLoadDeferredStyle?.(drawerStyles);
       }
@@ -651,23 +655,9 @@
           }
           targetField.dispatchEvent(new Event("change", { bubbles: true }));
           syncTargetButtons(targetName, targetValue);
-          if (targetName === "category" && window.matchMedia("(max-width: 820px)").matches) {
-            const filtersForm = document.getElementById("filters-form");
-            if (filtersForm) {
-              if (window.kidsMapBuildCatalogFiltersUrl) {
-                window.location.href = window.kidsMapBuildCatalogFiltersUrl(filtersForm).href;
-              } else {
-                filtersForm.requestSubmit ? filtersForm.requestSubmit() : filtersForm.submit();
-              }
-            }
-            return;
-          }
           if (button.closest("[data-quick-menu]")) {
             if (window.kidsMapCloseQuickMenus) {
               window.kidsMapCloseQuickMenus();
-            }
-            if (window.kidsMapSubmitMobileFilters) {
-              window.kidsMapSubmitMobileFilters();
             }
           }
         });
@@ -810,7 +800,152 @@
         }
       }
 
-      function replaceCatalogFragment(nextDocument, scrollTop, url) {
+      function syncSidebarFromDocument(nextDocument) {
+        if (!filtersForm) return;
+        const nextForm = nextDocument.getElementById("filters-form");
+        if (!nextForm) return;
+
+        const nextQ = nextForm.querySelector('#filters-form-q')?.value || "";
+        const curQ = filtersForm.querySelector('#filters-form-q');
+        if (curQ) curQ.value = nextQ;
+
+        const nextCat = nextForm.querySelector('select[name="category"]')?.value || "";
+        const curCatSelect = filtersForm.querySelector('select[name="category"]');
+        if (curCatSelect && curCatSelect.value !== nextCat) {
+          curCatSelect.value = nextCat;
+        }
+        document.querySelectorAll('[data-select-target="category"]').forEach(function (item) {
+          const isActive = (item.dataset.selectValue || "") === nextCat;
+          item.classList.toggle("is-active", isActive);
+          if (item.getAttribute("role") === "radio") {
+            item.setAttribute("aria-checked", isActive ? "true" : "false");
+          }
+          if (item.classList.contains("km-custom-select__option")) {
+            item.classList.toggle("is-selected", isActive);
+            item.setAttribute("aria-selected", isActive ? "true" : "false");
+          }
+        });
+        const catCustomVal = filtersForm.querySelector("#custom-select-cat-val");
+        const nextCatCustomVal = nextForm.querySelector("#custom-select-cat-val");
+        if (catCustomVal && nextCatCustomVal) {
+          catCustomVal.innerHTML = nextCatCustomVal.innerHTML;
+        }
+
+        const nextEventRadio = nextForm.querySelector('input[name="event_type"]:checked');
+        const nextEventType = nextEventRadio ? nextEventRadio.value : "";
+        filtersForm.querySelectorAll('input[name="event_type"]').forEach(function (radio) {
+          const checked = radio.value === nextEventType;
+          radio.checked = checked;
+          radio.closest(".event-type-option")?.classList.toggle("is-active", checked);
+        });
+
+        const nextDistrict = nextForm.querySelector('select[name="district"]')?.value || "";
+        const curDistrict = filtersForm.querySelector('select[name="district"]');
+        if (curDistrict) {
+          curDistrict.value = nextDistrict;
+          curDistrict.dispatchEvent(new Event("km-sync-ui"));
+        }
+        document.querySelectorAll('[data-select-target="district"]').forEach(function (item) {
+          item.classList.toggle("is-active", (item.dataset.selectValue || "") === nextDistrict);
+        });
+
+        const nextAgeRoot = nextForm.querySelector(".filter-age-range");
+        const curAgeRoot = filtersForm.querySelector(".filter-age-range");
+        if (nextAgeRoot && curAgeRoot) {
+          const fromVal = nextAgeRoot.querySelector("[data-range-from-input]")?.value ?? "0";
+          const toVal = nextAgeRoot.querySelector("[data-range-to-input]")?.value ?? "18";
+          const curFromRange = curAgeRoot.querySelector("[data-range-from-range]");
+          const curToRange = curAgeRoot.querySelector("[data-range-to-range]");
+          if (curFromRange && curToRange && (curFromRange.value !== fromVal || curToRange.value !== toVal)) {
+            curFromRange.value = fromVal;
+            curToRange.value = toVal;
+            curToRange.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }
+
+        const nextRating = nextForm.querySelector('input[name="min_rating"]')?.value || "";
+        const curRating = filtersForm.querySelector('input[name="min_rating"]');
+        if (curRating) curRating.value = nextRating;
+        document.querySelectorAll('[data-select-target="min_rating"]').forEach(function (item) {
+          item.classList.toggle("is-active", (item.dataset.selectValue || "") === nextRating);
+        });
+      }
+
+      function syncHeroHiddenInputs(nextDocument) {
+        const curHeroForm = document.getElementById("catalog-hero-search-form");
+        const nextHeroForm = nextDocument.getElementById("catalog-hero-search-form");
+        if (!curHeroForm || !nextHeroForm) return;
+        curHeroForm.querySelectorAll('input[type="hidden"]').forEach(function (el) { el.remove(); });
+        const submitBtn = curHeroForm.querySelector('button[type="submit"]');
+        nextHeroForm.querySelectorAll('input[type="hidden"]').forEach(function (hidden) {
+          const clone = hidden.cloneNode(true);
+          if (submitBtn) curHeroForm.insertBefore(clone, submitBtn);
+          else curHeroForm.appendChild(clone);
+        });
+      }
+
+      function syncMobileControlsFromDocument(nextDocument) {
+        const curMobile = document.querySelector(".mobile-catalog-controls");
+        const nextMobile = nextDocument.querySelector(".mobile-catalog-controls");
+        if (!curMobile || !nextMobile) return;
+
+        // Sync hidden filter inputs in mobile search form
+        const curMobileForm = curMobile.querySelector(".mobile-catalog-search");
+        const nextMobileForm = nextMobile.querySelector(".mobile-catalog-search");
+        if (curMobileForm && nextMobileForm) {
+          curMobileForm.querySelectorAll('input[type="hidden"]').forEach(function (el) { el.remove(); });
+          const firstChild = curMobileForm.firstElementChild;
+          nextMobileForm.querySelectorAll('input[type="hidden"]').forEach(function (hidden) {
+            curMobileForm.insertBefore(hidden.cloneNode(true), firstChild);
+          });
+          const curMobileQ = curMobileForm.querySelector('[name="q"]');
+          const nextMobileQ = nextMobileForm.querySelector('[name="q"]');
+          if (curMobileQ && nextMobileQ) {
+            curMobileQ.value = nextMobileQ.value;
+            syncSearchClearButton(curMobileQ);
+          }
+          // Sync filter count badge on mobile Filters button
+          const curFilterBtn = curMobileForm.querySelector("[data-filters-open]");
+          const nextFilterBtn = nextMobileForm.querySelector("[data-filters-open]");
+          if (curFilterBtn && nextFilterBtn) {
+            const curBadge = curFilterBtn.querySelector(".mobile-search-filter__count");
+            const nextBadge = nextFilterBtn.querySelector(".mobile-search-filter__count");
+            if (curBadge && nextBadge) curBadge.replaceWith(nextBadge.cloneNode(true));
+            else if (curBadge) curBadge.remove();
+            else if (nextBadge) curFilterBtn.appendChild(nextBadge.cloneNode(true));
+          }
+        }
+
+        // Sync quick-filter active states
+        curMobile.querySelectorAll(".mobile-quick-filter").forEach(function (btn, idx) {
+          const nextBtn = nextMobile.querySelectorAll(".mobile-quick-filter")[idx];
+          if (!nextBtn) return;
+          btn.hidden = nextBtn.hidden;
+          btn.classList.toggle("is-active", nextBtn.classList.contains("is-active"));
+        });
+
+        // Sync mobile active chips
+        const curChips = curMobile.querySelector(".mobile-active-chips");
+        const nextChips = nextMobile.querySelector(".mobile-active-chips");
+        if (curChips && nextChips) curChips.replaceWith(nextChips.cloneNode(true));
+        else if (curChips) curChips.remove();
+        else if (nextChips) curMobile.appendChild(nextChips.cloneNode(true));
+      }
+
+      function updateApplyButtonCount() {
+        if (!filtersForm) return;
+        const labelEl = filtersForm.querySelector(".km-btn-apply .filter-submit-label");
+        if (!labelEl) return;
+        if (!labelEl.dataset.baseLabel) {
+          labelEl.dataset.baseLabel = labelEl.textContent.trim();
+        }
+        const countText = document.querySelector(".results-count-text")?.textContent || "";
+        const count = countText.match(/\d+(?:[\u00a0\u202f]\d{3})*/)?.[0];
+        labelEl.textContent = count ? `${labelEl.dataset.baseLabel} (${count})` : labelEl.dataset.baseLabel;
+      }
+
+      function replaceCatalogFragment(nextDocument, scrollTop, url, options) {
+        const opts = options || {};
         const currentTopStack = document.querySelector(".catalog-top-stack");
         const nextTopStack = nextDocument.querySelector(".catalog-top-stack");
         const currentMainColumn = document.querySelector(".catalog-main-column");
@@ -907,8 +1042,17 @@
           if (panel) panel.hidden = false;
         }
 
+        if (opts.syncSidebar) {
+          syncSidebarFromDocument(nextDocument);
+        }
+        syncHeroHiddenInputs(nextDocument);
+        syncMobileControlsFromDocument(nextDocument);
+        updateApplyButtonCount();
+
         bindDynamicCatalogControls();
-        window.history.pushState({ catalogUrl: url.href }, "", url.href);
+        if (!opts.skipHistory) {
+          window.history.pushState({ catalogUrl: url.href }, "", url.href);
+        }
         if (window.kidsMapRefreshCatalogResultsMap) {
           window.kidsMapRefreshCatalogResultsMap();
         }
@@ -917,9 +1061,9 @@
         });
       }
 
-      function submitFiltersAjax(urlOverride) {
+      function submitFiltersAjax(urlOverride, options) {
         // New Places uses full navigation because its timeline has no AJAX results column.
-        if (!filtersForm || mobileMedia.matches || !document.querySelector(".catalog-main-column")) return false;
+        if (!filtersForm || !document.querySelector(".catalog-main-column")) return false;
         const url = urlOverride || buildFiltersUrl();
         const scrollTop = window.scrollY;
 
@@ -976,7 +1120,7 @@
                 return;
               }
             }
-            replaceCatalogFragment(nextDocument, scrollTop, url);
+            replaceCatalogFragment(nextDocument, scrollTop, url, options);
           })
           .catch(function (error) {
             if (error.name === "AbortError" || requestId !== requestSequence) return;
@@ -993,7 +1137,7 @@
       }
 
       function triggerSubmit() {
-        if (filtersForm && !mobileMedia.matches) {
+        if (filtersForm) {
           if (!submitFiltersAjax()) {
             filtersForm.requestSubmit ? filtersForm.requestSubmit() : filtersForm.submit();
           }
@@ -1078,50 +1222,89 @@
         }
       }
 
+      let liveFilterTimer = null;
+
       if (filtersForm) {
         filtersForm.addEventListener("submit", function (event) {
           event.preventDefault();
-          if (!submitFiltersAjax()) {
-            startResultsLoading();
-            window.location.assign(buildFiltersUrl().href);
+          const hadPending = liveFilterTimer !== null;
+          window.clearTimeout(liveFilterTimer);
+          liveFilterTimer = null;
+          const activeQueryInput = mobileMedia.matches
+            ? (document.getElementById("catalog-mobile-search") || document.getElementById("catalog-hero-search-input"))
+            : document.getElementById("catalog-hero-search-input");
+          const filtersQ = document.getElementById("filters-form-q");
+          if (activeQueryInput && filtersQ) {
+            filtersQ.value = activeQueryInput.value;
+          }
+          const targetUrl = buildFiltersUrl();
+          if (mobileMedia.matches) {
+            if (hadPending || targetUrl.search !== window.location.search) {
+              if (!submitFiltersAjax(targetUrl)) window.location.assign(targetUrl.href);
+            }
+            if (window.kidsMapCloseFiltersDrawer) {
+              window.kidsMapCloseFiltersDrawer(true);
+            }
+            return;
+          }
+          if (!submitFiltersAjax(targetUrl)) {
+            window.location.assign(targetUrl.href);
           }
         });
-        // Desktop: every filter applies as soon as it changes (no "Apply"
-        // step); the phone drawer keeps its explicit button.
-        let liveFilterTimer = null;
-        function syncLiveFilterMode() {
-          filtersForm.classList.toggle("is-live-filters", !mobileMedia.matches);
-        }
-        syncLiveFilterMode();
-        mobileMedia.addEventListener("change", syncLiveFilterMode);
         filtersForm.addEventListener("change", function (event) {
-          if (mobileMedia.matches) return;
           if (event.target?.matches('[name="q"], [data-sort-submit]')) return;
           window.clearTimeout(liveFilterTimer);
-          // Select changes bubble here even after AJAX replaces the subcategory.
           if (event.target?.matches("select.filter-select")) {
+            liveFilterTimer = null;
             triggerSubmit();
             return;
           }
-          const eventTypeChanged = event.target?.matches('input[name="event_type"]');
-          liveFilterTimer = window.setTimeout(triggerSubmit, eventTypeChanged ? 0 : 220);
+          const delay = event.target?.matches('input[type="range"]') ? 120 : 40;
+          liveFilterTimer = window.setTimeout(function () {
+            liveFilterTimer = null;
+            triggerSubmit();
+          }, delay);
         });
       }
+
+      document.addEventListener("click", function (event) {
+        if (!filtersForm) return;
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest(
+          ".active-filter-chip, .mobile-active-chip, .active-filter-reset, .km-filter-head-reset, .km-btn-reset, .catalog-empty-reset"
+        );
+        if (!link || !link.getAttribute("href")) return;
+        const targetUrl = new URL(link.getAttribute("href"), window.location.origin);
+        if (targetUrl.origin !== window.location.origin || targetUrl.pathname !== window.location.pathname) return;
+        if (!submitFiltersAjax(targetUrl, { syncSidebar: true })) return;
+        event.preventDefault();
+        window.clearTimeout(liveFilterTimer);
+        liveFilterTimer = null;
+      });
+
+      window.addEventListener("popstate", function () {
+        if (!filtersForm) return;
+        window.clearTimeout(liveFilterTimer);
+        liveFilterTimer = null;
+        if (!submitFiltersAjax(new URL(window.location.href), { syncSidebar: true, skipHistory: true })) window.location.reload();
+      });
 
       const heroSearchForm = document.querySelector(".catalog-hero-search");
       if (heroSearchForm) {
         heroSearchForm.addEventListener("submit", function (event) {
           if (!filtersForm) return;
-          if (mobileMedia.matches) {
-            startResultsLoading();
-            return;
-          }
           const heroQuery = heroSearchForm.querySelector('[name="q"]');
+          const filtersQ = document.getElementById("filters-form-q");
           const filtersQuery = document.querySelector('.top-search-field[name="q"][form="filters-form"]');
+          if (heroQuery && filtersQ) {
+            filtersQ.value = heroQuery.value;
+          }
           if (heroQuery && filtersQuery) {
             filtersQuery.value = heroQuery.value;
           }
-          if (submitFiltersAjax(buildFormUrl(heroSearchForm))) {
+          window.clearTimeout(liveFilterTimer);
+          liveFilterTimer = null;
+          if (submitFiltersAjax(buildFiltersUrl())) {
             event.preventDefault();
           }
         });

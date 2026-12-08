@@ -233,7 +233,11 @@ class TestPublicPagesSmoke(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "https://t.me/KidsMap_az")
-        self.assertContains(response, "https://www.youtube.com/@KidsMap_az")
+        youtube_link = re.search(
+            r'class="contacts-social-item youtube"\s+href="([^"]+)"', response.content.decode()
+        )
+        self.assertIsNotNone(youtube_link)
+        self.assertEqual(youtube_link.group(1), "https://www.youtube.com/@KidsMap_az")
         self.assertContains(response, "https://www.tiktok.com/@kidsmap.az?lang=ru-RU")
         self.assertContains(response, "https://www.instagram.com/kidsmap.az/")
         self.assertContains(response, "https://www.facebook.com/people/KidsMap/61583913364027/")

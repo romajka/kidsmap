@@ -2339,6 +2339,15 @@
       return false;
     }
 
+    const preview = mapEl.closest("[data-home-map-preview]");
+    const loading = preview?.querySelector("[data-home-map-loading]");
+
+    function setPreviewLoadStage(stage) {
+      if (!preview || preview.classList.contains("is-live") || preview.dataset.mapUnavailable) return;
+      preview.dataset.kmLoadStage = stage;
+      preview.dispatchEvent(new CustomEvent("kidsmap:map-load-stage", {detail: {stage: stage}}));
+    }
+
     function loadLeafletProvider() {
       const leafletCss = SCRIPT_CONFIG.leafletCss || mapEl.dataset.homeMapLeafletCss;
       const leafletCssIntegrity = SCRIPT_CONFIG.leafletCssIntegrity || mapEl.dataset.homeMapLeafletCssIntegrity;
@@ -2359,6 +2368,7 @@
           return loadScript(leafletJs, { integrity: leafletJsIntegrity });
         })
         .then(function () {
+          setPreviewLoadStage("cluster");
           return loadScript(clusterJs);
         })
         .then(tryMount);
@@ -2375,6 +2385,7 @@
       };
 
       window.kidsMapHomeMapGoogleLoaded = function () {
+        setPreviewLoadStage("cluster");
         const clusterReady = window.markerClusterer ? Promise.resolve() : loadScript(clusterJsHref);
         return clusterReady.then(tryMount, tryMount).catch(function () {
           clearFallbackTimer();
@@ -2391,8 +2402,6 @@
     let loadStarted = false;
     let mapObserver = null;
     let fallbackTimer = null;
-    const preview = mapEl.closest("[data-home-map-preview]");
-    const loading = preview?.querySelector("[data-home-map-loading]");
 
     function clearFallbackTimer() {
       if (!fallbackTimer) return;
@@ -2404,6 +2413,7 @@
       if (mapEl.dataset.mapInitialized === "1" || loadStarted) return;
       loadStarted = true;
       mapObserver?.disconnect();
+      setPreviewLoadStage("sdk");
 
       loadHomeMapPhoneStyles();
       const {providerCss} = SCRIPT_CONFIG;

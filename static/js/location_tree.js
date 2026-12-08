@@ -357,6 +357,7 @@
     }
 
     targetSelect.addEventListener('change', updateTriggerLabel);
+    targetSelect.addEventListener('km-sync-ui', updateTriggerLabel);
     updateTriggerLabel();
   };
 }());

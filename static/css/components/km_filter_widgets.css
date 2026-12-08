@@ -271,12 +271,6 @@ html body :is(.mobile-filters-close, .km-filter-close):not(#kmc-a):not(#kmc-b):a
   transform: scale(0.9) rotate(90deg) !important;
 }
 
-/* Desktop applies filters live: keep Apply hidden there. */
-@media (min-width: 761px) {
-  html body .filters-catalog.is-live-filters .km-filter-actions:not(#kmc-a):not(#kmc-b) > .km-btn-apply {
-    display: none !important;
-  }
-}
 
 html body .km-ico-reset:not(#kmc-a):not(#kmc-b) {
   display: inline-block !important;

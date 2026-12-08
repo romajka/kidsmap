@@ -251,23 +251,186 @@
 
 .catalog-map-card-age-note { margin: 3px 0 8px; font-size: 12px; line-height: 1.5; color: var(--text-muted, #52675b); overflow-wrap: anywhere; }
 
-/* Shared venues retain independently navigable business cards. */
+/* Shared venues retain independently navigable business cards without double borders. */
+.catalog-map-desktop-card,
+.catalog-map-mobile-sheet {
+  z-index: 2000000;
+}
 
-.catalog-map-venue { background: var(--surface, #fff); border-radius: var(--radius-lg, 16px); position: relative; padding-top: 32px; max-height: min(65vh, 560px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--brand-celadon, #a8d59b) transparent; }
+.catalog-map-desktop-card {
+  width: min(344px, calc(100% - 24px));
+}
 
-.catalog-map-members { list-style: none; margin: 0; padding: 0; }
+.catalog-map-desktop-card::after {
+  display: none;
+}
 
-.catalog-map-desktop-card .catalog-map-venue {
-  max-height: var(--catalog-popup-max-height, 376px);
+.catalog-map-venue {
+  background: var(--surface, #fff);
+  border: 1px solid var(--tint-line-200, #dce8df);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 18px 40px -8px rgba(13, 73, 36, 0.22), 0 4px 12px rgba(13, 73, 36, 0.08);
+  position: relative;
+  padding-top: 0;
+  max-height: min(65vh, 520px);
   overflow: hidden;
 }
 
-.catalog-map-desktop-card .catalog-map-members {
-  max-height: calc(var(--catalog-popup-max-height, 376px) - 32px);
+.catalog-map-mobile-sheet .catalog-map-venue {
+  border-width: 1px 0 0;
+  border-radius: var(--radius-xl, 24px) var(--radius-xl, 24px) 0 0;
+  box-shadow: 0 -12px 32px rgba(13, 73, 36, 0.16);
+}
+
+.catalog-map-venue > .catalog-map-card-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--tint-line-200, #dce8df);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--tint-turf-050, #f0f8f2);
+  color: var(--brand-spruce, #0d4924);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-fast, 160ms) ease, transform var(--dur-fast, 160ms) var(--ease-spring, ease);
+}
+
+.catalog-map-venue > .catalog-map-card-close:hover {
+  background: var(--tint-turf-100, #e2f2e6);
+  transform: scale(1.06);
+}
+
+.catalog-map-venue > .catalog-map-card-close:focus-visible {
+  outline: 2px solid var(--brand-turf, #136f38);
+  outline-offset: 2px;
+}
+
+.catalog-map-members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(65vh, 520px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--brand-celadon, #a8d59b) transparent;
+}
+
+.catalog-map-desktop-card .catalog-map-venue {
+  max-height: var(--catalog-popup-max-height, 440px);
+}
+
+.catalog-map-desktop-card .catalog-map-members {
+  max-height: var(--catalog-popup-max-height, 440px);
+}
+
+.catalog-map-venue .catalog-map-card-shell {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 14px 16px 16px;
+  gap: 10px;
+}
+
+.catalog-map-venue .catalog-map-card-main {
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.catalog-map-venue .catalog-map-card-media,
+.catalog-map-venue .catalog-map-card-image {
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-md, 12px);
+}
+
+.catalog-map-venue .catalog-map-card-body {
+  gap: 5px;
+  padding-right: 40px;
+}
+
+.catalog-map-venue .catalog-map-card-title {
+  font-family: var(--font-display, inherit);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink, #1f2933);
+  line-height: 1.25;
+}
+
+.catalog-map-venue .catalog-map-card-body .meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted, rgba(31, 41, 51, 0.76));
+}
+
+.catalog-map-venue .catalog-map-card-category {
+  padding: 3px 9px;
+  font-size: 12px;
+  background: var(--tint-turf-100, #e5f3e8);
+  color: var(--brand-spruce, #0d4924);
+}
+
+.catalog-map-venue .catalog-map-card-age,
+.catalog-map-venue .catalog-map-card-age-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.catalog-map-venue .catalog-map-card-age {
+  font-weight: 700;
+  color: var(--ink, #1f2933);
+}
+
+.catalog-map-venue .catalog-map-card-age-note {
+  color: var(--muted, rgba(31, 41, 51, 0.76));
+  font-size: 12px;
+}
+
+.catalog-map-venue .catalog-map-card-rating,
+.catalog-map-venue .catalog-map-card-address {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.catalog-map-venue .catalog-map-card-price {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brand-spruce, #0d4924);
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-map-venue .catalog-map-offers {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 13px;
+}
+
+.catalog-map-venue .catalog-map-card-actions {
+  gap: 8px;
+}
+
+.catalog-map-venue .catalog-map-card-action {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-md, 12px);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-map-desktop-card:not([hidden]) .catalog-map-venue {
+    animation: km-popup-spring-in var(--dur-base, 260ms) var(--ease-spring, ease-out);
+  }
 }
 
 .catalog-map-venue::-webkit-scrollbar,
