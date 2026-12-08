@@ -18,7 +18,7 @@ body.page-home .home-hero-stack .km-pstack__card.is-dragging { box-shadow: 0 30p
 body.page-home .home-hero-stack .km-pstack__bar { color: var(--pp-ink); }
 body.page-home .home-hero-stack .km-pstack__btn { color: var(--pp-ink); }
 /* phones: the visual column was hidden, the stack lives there now (stats stay hidden) */
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   body.page-home .home-hero-grid > .home-hero-visual:not(#hh-a):not(#hh-b) { display: block !important; order: 9; margin: 4px 0 0 !important; padding: 0 !important; }
   body.page-home .home-hero-grid > .home-hero-visual > .home-hero-stats:not(#hh-a) { display: none !important; }
   body.page-home .home-hero-stack { padding: 6px 26px 22px; }

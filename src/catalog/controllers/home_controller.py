@@ -211,7 +211,7 @@ class HomeController:
             # Match the mobile stack padding and its 330px cap, minus the card border.
             "hero_main_sizes": (
                 "(max-width: 414px) calc(100vw - 96px), "
-                "(max-width: 420px) 318px, (max-width: 760px) 314px, 460px"
+                "(max-width: 420px) 318px, (max-width: 767px) 314px, 460px"
             ),
             "home_specialists": home_specialists,
             "hero_topics": self._hero_topics(language_code, home_specialists),

@@ -61,6 +61,12 @@ def seed(output, *, hero_gallery=False, catalog_map_coverage=False):
         start_datetime=NOW + timedelta(days=2), end_datetime=NOW + timedelta(days=2, hours=2),
         photo=photo('events/family-afisha-small.webp'),
     )
+    if hero_gallery:
+        Event.objects.create(
+            name='KidsMap Visual Workshop', name_az='Uşaq emalatxanası', name_ru='Детская мастерская',
+            status=Event.STATUS_PUBLISHED, category_id=place.category_id, related_place=place,
+            start_datetime=NOW + timedelta(days=1), end_datetime=NOW + timedelta(days=1, hours=2),
+        )
     specialist = Specialist.objects.create(
         name='Лейла Агаева', is_active=True, status=Specialist.STATUS_PUBLISHED, lesson_price=35,
         bio_ru='Педагог по творчеству, занятия для детей от шести лет.',

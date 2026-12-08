@@ -245,6 +245,15 @@ async function checkHomepageLocales(browser, fixture, origin) {
         await local.close();
       }
     }
+    for (const width of [764, 820]) {
+      const local = await context(browser, origin, width);
+      try {
+        await checkFirstScreen.checkTabletLayout(await local.newPage(), origin + route, width);
+        console.log(`Checked homepage gallery and event rail for ${language} at ${width}px`);
+      } finally {
+        await local.close();
+      }
+    }
   }
 }
 

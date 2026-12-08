@@ -50,7 +50,7 @@ module.exports = async (page, url, width) => {
     });
     if (!firstPaint) throw new Error('The first hero photo must be visible and preloaded before JavaScript');
     const sourceWidths = await photo.evaluate(img => {
-      if (!matchMedia('(max-width: 760px)').matches || !img.srcset) return null;
+      if (!matchMedia('(max-width: 767px)').matches || !img.srcset) return null;
       const choices = img.srcset.split(',').map(source => {
         const [url, width] = source.trim().split(/\s+/);
         return { url: new URL(url, location.href).href, width: Number.parseInt(width, 10) };
@@ -116,3 +116,29 @@ module.exports = async (page, url, width) => {
     await page.unroute(providerRoute);
   }
 }
+
+module.exports.checkTabletLayout = async (page, url, width) => {
+  await page.setViewportSize({ width, height: 620 });
+  await page.goto(url, { waitUntil: 'load' });
+  const poster = page.locator('#home-afisha .km-ev-card__placeholder').first();
+  const track = page.locator('#home-afisha [data-km-rail]');
+  const photo = page.locator('.home-hero-stack [data-km-pstack-card] img').first();
+  if (await poster.count() === 0) throw new Error('The tablet fixture needs an event without a poster');
+
+  const readWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+  const beforeScroll = await readWidth();
+  if (beforeScroll !== width) {
+    throw new Error(`Homepage widened to ${beforeScroll}px before scrolling at ${width}px`);
+  }
+  if (!await photo.isVisible()) throw new Error(`The homepage gallery is hidden at ${width}px`);
+  if (await track.evaluate(node => getComputedStyle(node).overflowX !== 'visible')) {
+    throw new Error('The initial tablet check must run before the event rail stylesheet loads');
+  }
+
+  await track.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => {
+    const track = document.querySelector('#home-afisha [data-km-rail]');
+    return getComputedStyle(track).scrollSnapType === 'x mandatory';
+  });
+  if (await readWidth() !== width) throw new Error(`The loaded event rail overflowed at ${width}px`);
+};

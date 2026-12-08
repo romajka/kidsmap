@@ -3,6 +3,12 @@
 
 .home-hero-mobile-copy { display: none; }
 
+/* The Afisha styles load near the section. Reserve a bounded poster before they arrive. */
+:where(.km-home-afisha .km-ev-card__media) img {
+  max-width: 100%;
+  height: auto;
+}
+
 @media (max-width: 767px) {
   body.page-home .home-hero .home-hero-desktop-copy,
   body.page-home .home-hero .home-redesign-eyebrow,
