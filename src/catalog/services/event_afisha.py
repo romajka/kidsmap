@@ -167,6 +167,7 @@ def event_map_points(*, language_code='az', now=None, limit=HOME_MAP_EVENT_LIMIT
     if candidates is None:
         candidates = query_public_events({}, now=now)
     points = []
+    previews = {}
     with translation.override(language):
         for event in candidates[:limit]:
             if event.event_format == 'online':
@@ -179,6 +180,13 @@ def event_map_points(*, language_code='az', now=None, limit=HOME_MAP_EVENT_LIMIT
             facts = card_facts(event, now=now)
             start = event.start_datetime.astimezone(BAKU)
             end = event.end_datetime.astimezone(BAKU)
+            photo = event.photo
+            preview = ''
+            if photo:
+                key = (id(photo.storage), photo.name)
+                if key not in previews:
+                    previews[key] = responsive_image(photo)['preview']
+                preview = previews[key]
             points.append({
                 'id': event.pk,
                 'name': event.name_i18n(language),
@@ -190,7 +198,7 @@ def event_map_points(*, language_code='az', now=None, limit=HOME_MAP_EVENT_LIMIT
                 'end_day': end.day, 'end_month': date_format(end, 'b').rstrip('.'),
                 'weekday': date_format(start, 'D'),
                 'time': f"{start:%H:%M}–{end:%H:%M}",
-                'image': responsive_image(event.photo)['preview'],
+                'image': preview,
                 'image_orientation': event.photo_orientation or '',
                 'image_focus': [event.photo_focus_x, event.photo_focus_y],
                 'image_color': event.photo_dominant_color or '',

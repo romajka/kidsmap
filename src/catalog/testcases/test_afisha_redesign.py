@@ -463,6 +463,30 @@ class AfishaMapLayerTests(TestCase):
         self.assertEqual((points[0]['lat'], points[0]['lng'], points[0]['phase']), (40.4093, 49.8671, 'soon'))
         self.assertTrue(points[0]['url'].startswith('/ru/event/'))
 
+    def test_map_resolves_a_shared_event_photo_once_per_build(self):
+        from catalog.services.event_afisha import event_map_points
+
+        venue = {'lat': '40.4093', 'lng': '49.8671'}
+        photos = ['events/shared.jpg', 'events/shared.jpg', '', 'events/other.jpg']
+        events = [
+            self.event(self.now + timedelta(hours=index + 1), venue=venue, photo=photo)
+            for index, photo in enumerate(photos)
+        ]
+        version = 1
+
+        def preview(photo):
+            return {'preview': f'/media/v{version}/{photo.name}' if photo else ''}
+
+        with patch('catalog.services.event_afisha.responsive_image', side_effect=preview) as resolve:
+            for version in (1, 2):
+                points = event_map_points(language_code='ru', now=self.now)
+                self.assertEqual([point['id'] for point in points], [event.pk for event in events])
+                self.assertEqual([point['image'] for point in points],
+                                 [f'/media/v{version}/{name}' if name else '' for name in photos])
+                self.assertEqual([call.args[0].name for call in resolve.call_args_list],
+                                 ['events/shared.jpg', 'events/other.jpg'])
+                resolve.reset_mock()
+
     def test_home_map_gets_layer_toggles_and_afisha_sits_before_the_parent_guide(self):
         self.event(self.now + timedelta(hours=30), venue={'lat': '40.4093', 'lng': '49.8671'})
         html = self.client.get('/ru/').content.decode()
