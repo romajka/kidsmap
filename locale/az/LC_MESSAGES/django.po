@@ -45007,3 +45007,67 @@ msgstr "Qrupun adını AZ dilində göstərin."
 #: src/catalog/services/pricing_plans.py:606
 msgid "Укажите название занятия на AZ."
 msgstr "Məşğələnin adını AZ dilində göstərin."
+
+#, python-brace-format
+msgctxt "Afisha collection district"
+msgid "{name} район"
+msgstr "{name} rayonu"
+
+msgctxt "Afisha collection age"
+msgid "от 12 лет"
+msgstr "12 yaşdan böyük"
+
+msgctxt "Afisha collection age"
+msgid "до 3 лет"
+msgstr "3 yaşadək"
+
+#, python-brace-format
+msgctxt "Afisha collection age"
+msgid "{low}–{high} лет"
+msgstr "{low}–{high} yaş"
+
+#, python-brace-format
+msgctxt "Afisha collection month"
+msgid "в {month} {year}"
+msgstr "{month} {year}"
+
+#, python-brace-format
+msgctxt "Afisha collection heading"
+msgid "Детская афиша Баку {time}"
+msgstr "Bakıda {time} uşaqlar üçün tədbirlər"
+
+#, python-brace-format
+msgctxt "Afisha collection heading"
+msgid "{category} для детей {age}"
+msgstr "{category}: {age} uşaqlar üçün tədbirlər"
+
+#, python-brace-format
+msgctxt "Afisha collection heading"
+msgid "{category} для детей"
+msgstr "Uşaqlar üçün {category}"
+
+msgctxt "Afisha collection heading"
+msgid "Бесплатные детские мероприятия"
+msgstr "pulsuz uşaq tədbirləri"
+
+#, python-brace-format
+msgctxt "Afisha collection heading"
+msgid "Мероприятия для детей {age}"
+msgstr "{age} uşaqlar üçün tədbirlər"
+
+msgctxt "Afisha collection heading"
+msgid "Детские мероприятия"
+msgstr "uşaqlar üçün tədbirlər"
+
+msgctxt "Afisha collection heading"
+msgid "в Баку"
+msgstr "Bakıda"
+
+#, python-brace-format
+msgctxt "Afisha schedule example"
+msgid "идёт до {end}"
+msgstr "Bitmə vaxtı · {end}"
+
+msgctxt "Afisha schedule example"
+msgid "Онлайн"
+msgstr "Onlayn"

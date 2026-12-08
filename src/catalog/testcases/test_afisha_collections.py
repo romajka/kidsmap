@@ -70,6 +70,31 @@ class AfishaCollectionTests(TestCase):
         faq = next(item for item in _schemas(response) if item['@type'] == 'FAQPage')
         self.assertEqual(faq['mainEntity'][0]['name'], 'Test schedule question?')
 
+    def test_collection_heading_and_online_pick_use_gettext(self):
+        self.event('Online performance', event_format='online',
+                   start_datetime=self.now - timedelta(minutes=30),
+                   end_datetime=self.now + timedelta(minutes=30))
+        collection = ec.Collection(category=self.theatre.code)
+        path = collection.path('en')
+        catalog = trans_real.translation('en')
+        lookup = catalog.gettext
+        translations = {
+            'Afisha collection heading\x04{category} для детей': 'Test category {category}',
+            'Afisha schedule example\x04идёт до {end}': 'Test event ends {end}',
+            'Afisha schedule example\x04Онлайн': 'Test online venue',
+        }
+
+        def translated(message):
+            return translations[message] if message in translations else lookup(message)
+
+        with patch.object(catalog, 'gettext', side_effect=translated):
+            response = self.client.get(path)
+
+        self.assertContains(response, 'Test category Theatre in Baku')
+        self.assertIn('Test category Theatre in Baku', response.context['seo_title'])
+        self.assertContains(response, 'Test event ends')
+        self.assertContains(response, 'Test online venue')
+
     # ─── localized afisha URLs ───────────────────────────────────────────
     def test_each_language_has_its_own_afisha_path(self):
         paths = {'az': '/tedbirler/', 'ru': '/ru/afisha/', 'en': '/en/events/'}

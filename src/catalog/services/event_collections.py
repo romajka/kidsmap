@@ -451,17 +451,19 @@ def district_name(key, language) -> str:
     from catalog.services.locations import AZERBAIJAN_REGIONS_MAP, BAKU_DISTRICTS_MAP
     if key in BAKU_DISTRICTS_MAP:
         name = BAKU_DISTRICTS_MAP[key].get(language) or key
-        return {'az': f'{name} rayonu', 'en': f'{name} District'}.get(language, f'{name} район')
+        with override(language if language in ('az', 'en') else 'ru'):
+            return pgettext('Afisha collection district', '{name} район').format(name=name)
     return AZERBAIJAN_REGIONS_MAP.get(key, {}).get(language, key)
 
 
 def _age_phrase(band, language):
     low, high = AGE_BANDS[band]
-    if language == 'az':
-        return '12 yaşdan böyük' if band == '12-plus' else f'{low}–{high} yaş'
-    if language == 'en':
-        return 'ages 12+' if band == '12-plus' else f'ages {low}–{high}'
-    return {'0-3': 'до 3 лет', '12-plus': 'от 12 лет'}.get(band, f'{low}–{high} лет')
+    with override(language if language in ('az', 'en') else 'ru'):
+        if band == '12-plus':
+            return pgettext('Afisha collection age', 'от 12 лет')
+        if band == '0-3' and language not in ('az', 'en'):
+            return pgettext('Afisha collection age', 'до 3 лет')
+        return pgettext('Afisha collection age', '{low}–{high} лет').format(low=low, high=high)
 
 
 def _month_parts(value):
@@ -479,11 +481,9 @@ def _time_phrase(time, language):
         return ''
     if time[:1].isdigit():
         year, month = _month_parts(time)
-        if language == 'ru':
-            return f'в {RU_MONTH_PREPOSITIONAL[month - 1]} {year}'
-        if language == 'en':
-            return f"in {_localized_label(MONTH_NAMES[month - 1], 'en')} {year}"
-        return f"{_localized_label(MONTH_NAMES[month - 1], 'az')} {year}"
+        with override(language):
+            name = RU_MONTH_PREPOSITIONAL[month - 1] if language == 'ru' else str(MONTH_NAMES[month - 1])
+            return pgettext('Afisha collection month', 'в {month} {year}').format(month=name, year=year)
     return _localized_label(TIME_PHRASES[time], language)
 
 
@@ -521,47 +521,37 @@ def heading(collection, language, categories=None) -> str:
     category = category_name(c.category, language, categories) if c.category else ''
     district = district_name(c.district, language) if c.district else ''
     time = _time_phrase(c.time, language)
-    if language in ('ru', 'en'):
-        if c.dims() == ('time',):
-            return f'Детская афиша Баку {time}' if language == 'ru' else f'Kids’ events in Baku {time}'
-        if language == 'ru':
-            if category:
-                subject = f'{category} для детей' + (f' {_age_phrase(c.age, "ru")}' if c.age else '')
-            elif c.age:
-                subject = f'Мероприятия для детей {_age_phrase(c.age, "ru")}'
-            elif c.free:
-                subject = 'Бесплатные детские мероприятия'
+    age = _age_phrase(c.age, language) if c.age else ''
+    with override(language):
+        if language != 'az' and c.dims() == ('time',):
+            return pgettext('Afisha collection heading', 'Детская афиша Баку {time}').format(time=time)
+
+        if category and language != 'az':
+            if age:
+                subject = pgettext('Afisha collection heading', '{category} для детей {age}').format(
+                    category=category, age=age,
+                )
             else:
-                subject = 'Детские мероприятия'
-            where = f' — {district}' if district else ' в Баку'
+                subject = pgettext('Afisha collection heading', '{category} для детей').format(category=category)
+        elif c.free and (language == 'az' or not age):
+            subject = pgettext('Afisha collection heading', 'Бесплатные детские мероприятия')
+        elif age:
+            subject = pgettext('Afisha collection heading', 'Мероприятия для детей {age}').format(age=age)
         else:
-            if category:
-                subject = f'{category} for kids' + (f', {_age_phrase(c.age, "en")}' if c.age else '')
-            elif c.age:
-                subject = f'Events for kids, {_age_phrase(c.age, "en")}'
-            elif c.free:
-                subject = 'Free kids’ events'
-            else:
-                subject = 'Kids’ events'
-            where = f' — {district}' if district else ' in Baku'
-        text = subject + (f' {_localized_label(LANG_PHRASES[c.lang], language)}' if c.lang else '') + where
-        return f'{text} {time}'.strip()
-    # az: «İdman: Bakıda həftə sonu uşaqlar üçün tədbirlər»
-    prefix = f'{category}: ' if category else ''
-    month = f'{time}: ' if c.is_month else ''
-    quick = f'{time} ' if c.time and not c.is_month else ''
-    where = '' if district else 'Bakıda '
-    lang = f"{_localized_label(LANG_PHRASES[c.lang], 'az')} " if c.lang else ''
-    if c.free:
-        subject = 'pulsuz uşaq tədbirləri'
-    elif c.age:
-        subject = f'{_age_phrase(c.age, "az")} uşaqlar üçün tədbirlər'
-    else:
-        subject = 'uşaqlar üçün tədbirlər'
-    text = _capital(f'{where}{quick}{lang}{subject}')
-    if district:
-        text += f' — {district}'
-    return f'{prefix}{month}{text}'
+            subject = pgettext('Afisha collection heading', 'Детские мероприятия')
+        place = '' if district else pgettext('Afisha collection heading', 'в Баку')
+        event_language = str(LANG_PHRASES[c.lang]) if c.lang else ''
+
+    if language == 'az':
+        # «İdman: Bakıda həftə sonu uşaqlar üçün tədbirlər»
+        prefix = f'{category}: ' if category else ''
+        month = f'{time}: ' if c.is_month else ''
+        quick = time if c.time and not c.is_month else ''
+        text = _capital(' '.join(part for part in (place, quick, event_language, subject) if part))
+        return f'{prefix}{month}{text}' + (f' — {district}' if district else '')
+
+    where = f'— {district}' if district else place
+    return ' '.join(part for part in (subject, event_language, where, time) if part)
 
 
 def seo_title(collection, language, categories=None) -> str:
@@ -624,11 +614,11 @@ def _schedule_picks(queryset, now, language):
             when = _format_moment(event.start_datetime, language)
             if event.start_datetime <= now:
                 end = _format_moment(event.end_datetime, language)
-                when = {'az': f'Bitmə vaxtı · {end}', 'ru': f'идёт до {end}', 'en': f'on until {end}'}[language]
+                when = pgettext('Afisha schedule example', 'идёт до {end}').format(end=end)
             snapshot = event.public_venue(language)
             venue = snapshot.get('label') or event.venue_label or snapshot.get('address') or event.address_i18n(language)
             if event.event_format == 'online':
-                venue = {'az': 'Onlayn', 'ru': 'Онлайн', 'en': 'Online'}[language]
+                venue = pgettext('Afisha schedule example', 'Онлайн')
             price = event.price_display if event.price_mode not in ('unknown', 'legacy') or event.is_free else ''
             langs = ', '.join(entry['name'] for entry in event.language_list)
             details = ' · '.join(part for part in (when, venue, event.age_public_label, langs, price) if part)
