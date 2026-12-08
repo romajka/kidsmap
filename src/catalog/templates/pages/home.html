@@ -38,7 +38,10 @@
 {% endwith %}
 {% endblock %}
 {% block extra_head %}
-<template data-scripts-near="[data-guide-slider]"><script defer src="{% static 'js/home_guide_slider.js' %}"></script></template>
+{% static 'css/pages/home_guide_presentation.css' as home_guide_css %}
+<template id="home-guide-styles"><link rel="stylesheet" href="{{ home_guide_css }}"></template>
+<noscript><link rel="stylesheet" href="{{ home_guide_css }}"></noscript>
+<template data-scripts-near="[data-guide-slider]" data-section-styles="#home-guide-styles"><script defer src="{% static 'js/home_guide_slider.js' %}"></script></template>
 {% if map_business_count %}
 <link rel="stylesheet" href="{% static 'css/pages/home_layout_map_bundle.css' %}" />
 <template data-scripts-near=".home-map-toolbar" data-section-styles="#home-event-visual-styles">

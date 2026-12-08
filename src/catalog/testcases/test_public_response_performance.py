@@ -1073,6 +1073,26 @@ class PublicResponsePerformanceTests(TestCase):
             self.assertIn("@keyframes kms-pop", css)
             self.assertIn("@keyframes kms-in", css)
 
+    def test_home_guide_presentation_loads_before_the_slider_with_a_no_script_fallback(self):
+        stylesheet = "/static/css/pages/home_guide_presentation.css"
+        link = f'<link rel="stylesheet" href="{stylesheet}">'
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, stylesheet, count=2)
+        self.assertContains(response, f'<template id="home-guide-styles">{link}</template>', html=True)
+        self.assertContains(response, f"<noscript>{link}</noscript>", html=True)
+        self.assertContains(
+            response,
+            '<template data-scripts-near="[data-guide-slider]" data-section-styles="#home-guide-styles">'
+            '<script defer src="/static/js/home_guide_slider.js"></script></template>',
+            html=True,
+        )
+
+        presentation = Path(finders.find(stylesheet.removeprefix("/static/"))).read_text(encoding="utf-8")
+        self.assertIn("@keyframes guide-card-float", presentation)
+        for asset in ("home_layout_bundle.css", "home_layout_map_bundle.css"):
+            initial = Path(finders.find(f"css/pages/{asset}")).read_text(encoding="utf-8")
+            self.assertNotIn("@keyframes guide-card-float", initial)
+
     def test_home_scene_styles_load_on_approach_with_a_no_script_fallback(self):
         stylesheet = "/static/css/pages/home_scene_details.css"
         response = self.client.get(reverse("home"))

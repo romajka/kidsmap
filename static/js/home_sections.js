@@ -5,12 +5,14 @@
     if (navigation && navigation.type !== "navigate") return;
     const hash = window.location.hash;
     const target = document.getElementById(hash.slice(1));
-    if (!target?.matches("#home-sp-title, #home-afisha, #how-it-works, #add-place, #faq")) return;
+    if (!target?.matches("#home-sp-title, #home-afisha, #home-parent-guide, #how-it-works, #add-place, #faq")) return;
 
     const sceneStyles = target.matches("#how-it-works, #add-place, #faq") ? ", #home-scene-layout-styles" : "";
+    const guideStyles = target.matches("#home-parent-guide, #how-it-works, #add-place, #faq") ? ", #home-guide-styles" : "";
     const styles = document.querySelectorAll(
       "#home-rail-card-refinements, #home-rail-card-styles, #home-specialist-styles,"
-      + " #home-event-controls-styles, #home-afisha-card-styles, #home-section-styles, #home-phone-styles" + sceneStyles,
+      + " #home-event-controls-styles, #home-afisha-card-styles, #home-section-styles, #home-phone-styles"
+      + sceneStyles + guideStyles,
     );
     if (!styles.length) return;
 
