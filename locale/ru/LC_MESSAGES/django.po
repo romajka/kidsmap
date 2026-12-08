@@ -42956,3 +42956,34 @@ msgstr "Мой нос!"
 msgctxt "Mappy dialogue"
 msgid "Дай пять!"
 msgstr "Дай пять!"
+
+#, python-format
+msgctxt "Catalog SEO card count"
+msgid "%(count)s карточка"
+msgid_plural "%(count)s карточки"
+msgstr[0] "%(count)s карточка"
+msgstr[1] "%(count)s карточки"
+msgstr[2] "%(count)s карточек"
+
+#, python-format
+msgctxt "Catalog SEO search results"
+msgid "Найдена %(count)s карточка"
+msgid_plural "Найдено %(count)s карточки"
+msgstr[0] "Найдена %(count)s карточка"
+msgstr[1] "Найдено %(count)s карточки"
+msgstr[2] "Найдено %(count)s карточек"
+
+#, python-format
+msgctxt "Filtered catalog SEO description"
+msgid "%(title)s. %(filters)s. Сейчас в подборке %(cards)s на KidsMap."
+msgstr "%(title)s. %(filters)s. Сейчас в подборке %(cards)s на KidsMap."
+
+#, python-format
+msgctxt "Catalog SEO description"
+msgid "%(title)s. Фильтры по категории, региону, метро и возрасту на KidsMap."
+msgstr "%(title)s. Фильтры по категории, региону, метро и возрасту на KidsMap."
+
+#, python-format
+msgctxt "Catalog search results introduction"
+msgid "%(title)s. %(cards_found)s в каталоге KidsMap."
+msgstr "%(title)s. %(cards_found)s в каталоге KidsMap."

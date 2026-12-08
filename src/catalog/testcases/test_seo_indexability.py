@@ -1,10 +1,33 @@
 import xml.etree.ElementTree as ET
 
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils.translation import override
 
-from catalog.services.seo import DEFAULT_ROBOTS_CONTENT
+from catalog.services.seo import DEFAULT_ROBOTS_CONTENT, _catalog_cards_count, _catalog_cards_found
 from catalog.testcases.utils import create_quality_place
 from urllib.robotparser import RobotFileParser
+
+
+class CatalogSeoCountTests(SimpleTestCase):
+    def test_catalog_card_counts_keep_the_public_plural_forms(self):
+        cases = (
+            ("az", 1, "1 kart", "1 kart tapıldı"),
+            ("az", 23, "23 kart", "23 kart tapıldı"),
+            ("ru", 0, "0 карточек", "Найдено 0 карточек"),
+            ("ru", 1, "1 карточка", "Найдена 1 карточка"),
+            ("ru", 2, "2 карточки", "Найдено 2 карточки"),
+            ("ru", 5, "5 карточек", "Найдено 5 карточек"),
+            ("ru", 11, "11 карточек", "Найдено 11 карточек"),
+            ("ru", 21, "21 карточка", "Найдена 21 карточка"),
+            ("ru", 22, "22 карточки", "Найдено 22 карточки"),
+            ("ru", 111, "111 карточек", "Найдено 111 карточек"),
+            ("en", 1, "1 card", "1 card found"),
+            ("en", 2, "2 cards", "2 cards found"),
+        )
+        for language, number, count_label, found_label in cases:
+            with self.subTest(language=language, number=number), override(language):
+                self.assertEqual(_catalog_cards_count(number), count_label)
+                self.assertEqual(_catalog_cards_found(number), found_label)
 
 
 @override_settings(PUBLIC_BASE_URL="https://kidsmap.az")

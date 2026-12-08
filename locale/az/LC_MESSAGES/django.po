@@ -44600,3 +44600,32 @@ msgstr "Burnum!"
 msgctxt "Mappy dialogue"
 msgid "Дай пять!"
 msgstr "Beş ver!"
+
+#, python-format
+msgctxt "Catalog SEO card count"
+msgid "%(count)s карточка"
+msgid_plural "%(count)s карточки"
+msgstr[0] "%(count)s kart"
+msgstr[1] "%(count)s kart"
+
+#, python-format
+msgctxt "Catalog SEO search results"
+msgid "Найдена %(count)s карточка"
+msgid_plural "Найдено %(count)s карточки"
+msgstr[0] "%(count)s kart tapıldı"
+msgstr[1] "%(count)s kart tapıldı"
+
+#, python-format
+msgctxt "Filtered catalog SEO description"
+msgid "%(title)s. %(filters)s. Сейчас в подборке %(cards)s на KidsMap."
+msgstr "%(title)s. %(filters)s. KidsMap seçməsində hazırda %(cards)s var."
+
+#, python-format
+msgctxt "Catalog SEO description"
+msgid "%(title)s. Фильтры по категории, региону, метро и возрасту на KidsMap."
+msgstr "%(title)s. KidsMap-də kateqoriya, region, metro və yaş üzrə filtrlər."
+
+#, python-format
+msgctxt "Catalog search results introduction"
+msgid "%(title)s. %(cards_found)s в каталоге KidsMap."
+msgstr "%(title)s. KidsMap kataloqunda %(cards_found)s."
