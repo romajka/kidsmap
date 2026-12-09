@@ -44917,3 +44917,12 @@ msgstr "Limit exceeded"
 msgctxt "Admin event media"
 msgid "Добавлено только {count} из {total} фото (максимум 10)."
 msgstr "Only {count} of {total} photos were added (maximum 10)."
+
+#: src/catalog/templates/admin/catalog/event/location_section.html:8
+msgctxt "Admin event map status"
+msgid "Нужен адрес"
+msgstr "Address required"
+
+#: src/catalog/templates/admin/catalog/place/form/section_location.html:146
+msgid "Точка не установлена — нажмите на карту"
+msgstr "No point selected — click the map"

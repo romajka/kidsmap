@@ -45090,3 +45090,12 @@ msgctxt "Admin event media"
 msgid "Добавлено только {count} из {total} фото (максимум 10)."
 msgstr ""
 "Seçilən {total} fotodan yalnız {count} dənəsi əlavə edildi (maksimum 10)."
+
+#: src/catalog/templates/admin/catalog/event/location_section.html:8
+msgctxt "Admin event map status"
+msgid "Нужен адрес"
+msgstr "Ünvan tələb olunur"
+
+#: src/catalog/templates/admin/catalog/place/form/section_location.html:146
+msgid "Точка не установлена — нажмите на карту"
+msgstr "Nöqtə seçilməyib — xəritəyə toxunun"

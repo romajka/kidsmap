@@ -19,7 +19,8 @@ function place(label, coords = newPoint, type = 'street_address', precision = 'R
 
 function editor(t, coords = []) {
   const dom = new JSDOM(`<form><section data-km-place-location data-map-provider="google" data-geocoding-policy='${JSON.stringify(policy)}'
-    data-search-error="No results" data-search-imprecise="Choose a point" data-search-unavailable="Service unavailable">
+    data-search-error="No results" data-search-imprecise="Choose a point" data-search-unavailable="Service unavailable"
+    data-status-address-required="Address required" data-status-no-coordinates="No coordinates" data-status-on-map="On map">
     <input id="id_address" value="Narimanov"><input id="id_lat" value="${coords[0] ?? ''}"><input id="id_lng" value="${coords[1] ?? ''}">
     <input type="hidden" name="_location_point_confirmed">
     <button type="button" data-km-place-location-search>Find</button><button type="button" data-km-place-location-clear>Clear</button>
@@ -27,6 +28,11 @@ function editor(t, coords = []) {
     <div data-km-place-location-panel hidden><div data-km-place-location-map></div></div>
     <p data-km-place-location-status></p><div data-km-place-location-choices hidden></div>
     <div data-km-place-location-found hidden><span data-km-place-location-found-text></span></div>
+    <div data-location-resolution></div>
+    <span data-km-place-coords-display data-latitude-label="Latitude" data-longitude-label="Longitude">No point selected. Click the map.</span>
+    <a data-km-open-external-map>Open in maps</a>
+    <div id="km-location-status-compact-badge"><span id="km-location-status-compact-text">No coordinates</span></div>
+    <div id="km-location-status-compact-coords"><span id="km-location-status-compact-coords-val"></span></div>
   </section></form>`, { runScripts: 'outside-only' });
   t.after(() => dom.window.close());
   const w = dom.window;
@@ -98,6 +104,36 @@ test('automatic search skips city, partial, and malformed hits and uses a single
   assert.deepEqual(e.point(), newPoint.map(String));
   assert.equal(e.confirmation(), '1');
   assert.equal(e.node('found-text').textContent, 'Old City');
+});
+
+test('the event map badge reflects the address and the current point without requiring an icon', t => {
+  const e = editor(t);
+  const status = e.doc.getElementById('km-location-status-compact-text');
+
+  e.edit('address', '');
+  assert.equal(status.textContent, 'Address required');
+  e.search('Old City').cb([place('Old City')], 'OK');
+  assert.equal(status.textContent, 'On map');
+  assert.equal(e.doc.getElementById('km-location-status-compact-coords-val').textContent, '40.366667, 49.833333');
+  e.edit('address', 'New address');
+  assert.equal(status.textContent, 'No coordinates');
+});
+
+test('the place map renders localized live coordinates and clears unavailable map links', t => {
+  const e = editor(t);
+  const display = e.doc.querySelector('[data-km-place-coords-display]');
+  const external = e.doc.querySelector('[data-km-open-external-map]');
+
+  e.search('Old City').cb([place('Old City')], 'OK');
+  assert.equal(display.textContent, 'Latitude: 40.366667 · Longitude: 49.833333');
+  assert.equal(external.getAttribute('href'), 'https://www.google.com/maps?q=40.366667,49.833333');
+
+  e.edit('lat', '40.41');
+  assert.equal(display.textContent, 'Latitude: 40.410000 · Longitude: 49.833333');
+  e.doc.querySelector('[data-location-resolution]').dataset.status = 'outside_country';
+  e.doc.querySelector('form').dispatchEvent(new e.w.CustomEvent('km:location-resolution'));
+  assert.equal(display.textContent, 'No point selected. Click the map.');
+  assert.equal(external.hasAttribute('href'), false);
 });
 
 test('an approximate city leaves the fields empty and shows its name for refinement', t => {

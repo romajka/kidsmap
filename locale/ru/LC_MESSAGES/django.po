@@ -43448,3 +43448,12 @@ msgstr "Превышен лимит"
 msgctxt "Admin event media"
 msgid "Добавлено только {count} из {total} фото (максимум 10)."
 msgstr "Добавлено только {count} из {total} фото (максимум 10)."
+
+#: src/catalog/templates/admin/catalog/event/location_section.html:8
+msgctxt "Admin event map status"
+msgid "Нужен адрес"
+msgstr "Нужен адрес"
+
+#: src/catalog/templates/admin/catalog/place/form/section_location.html:146
+msgid "Точка не установлена — нажмите на карту"
+msgstr "Точка не установлена — нажмите на карту"
