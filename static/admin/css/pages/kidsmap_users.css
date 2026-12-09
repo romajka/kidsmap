@@ -444,6 +444,21 @@
   animation: km-fade-in 0.15s ease-out;
 }
 
+/* A top-layer menu stays clickable outside the scroll containers. */
+.km-u-floating-menu[popover]:not(:popover-open) {
+  display: none;
+}
+
+.km-u-floating-menu:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  box-sizing: border-box;
+  overflow: auto;
+}
+
 .km-u-dropdown__menu--right {
   left: auto;
   right: 0;

@@ -141,6 +141,7 @@
 
         if (actionName === 'deactivate_users') {
           showConfirmationModal({
+            trigger: this,
             title: copy.bulk_deactivate_title,
             desc: copy.bulk_deactivate_body.replace('%(count)s', count),
             confirmText: copy.deactivate,
@@ -151,6 +152,7 @@
           });
         } else if (actionName === 'delete_selected') {
           showConfirmationModal({
+            trigger: this,
             title: copy.bulk_delete_title,
             desc: copy.bulk_delete_body.replace('%(count)s', count),
             confirmText: copy.delete,
@@ -198,7 +200,15 @@
     var confirmBtn = document.getElementById('km-users-modal-confirm');
     var iconBox = document.getElementById('km-users-modal-icon-box');
 
-    if (!modalBackdrop) return;
+    if (!modalBackdrop || !cancelBtn || !confirmBtn) return;
+
+    var origin = options.trigger.closest('details');
+    var returnFocus = origin ? origin.querySelector('summary') : options.trigger;
+    if (origin) {
+      var panel = origin.querySelector('.km-u-floating-menu');
+      if (panel && panel.matches(':popover-open')) panel.hidePopover();
+      origin.open = false;
+    }
 
     if (modalTitle) modalTitle.textContent = options.title || copy.confirmation;
     if (modalDesc) modalDesc.textContent = options.desc || '';
@@ -214,28 +224,48 @@
     }
 
     modalBackdrop.hidden = false;
+    cancelBtn.focus({ preventScroll: true });
 
-    function closeModal() {
+    function closeModal(restoreFocus) {
       modalBackdrop.hidden = true;
       confirmBtn.removeEventListener('click', onConfirmClick);
-      cancelBtn.removeEventListener('click', closeModal);
+      cancelBtn.removeEventListener('click', onCancelClick);
+      modalBackdrop.removeEventListener('click', onBackdropClick);
+      modalBackdrop.removeEventListener('keydown', onModalKeydown);
+      if (restoreFocus && returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
+    }
+
+    function onCancelClick() {
+      closeModal(true);
     }
 
     function onConfirmClick() {
-      closeModal();
-      if (typeof options.onConfirm === 'function') {
-        options.onConfirm();
+      closeModal(false);
+      if (typeof options.onConfirm === 'function') options.onConfirm();
+    }
+
+    function onBackdropClick(event) {
+      if (event.target === modalBackdrop) closeModal(true);
+    }
+
+    function onModalKeydown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeModal(true);
+      } else if (event.key === 'Tab') {
+        var edge = event.shiftKey ? cancelBtn : confirmBtn;
+        if (document.activeElement === edge) {
+          event.preventDefault();
+          (event.shiftKey ? confirmBtn : cancelBtn).focus();
+        }
       }
     }
 
-    cancelBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', onCancelClick);
     confirmBtn.addEventListener('click', onConfirmClick);
-
-    modalBackdrop.addEventListener('click', function (e) {
-      if (e.target === modalBackdrop) {
-        closeModal();
-      }
-    });
+    modalBackdrop.addEventListener('click', onBackdropClick);
+    modalBackdrop.addEventListener('keydown', onModalKeydown);
   }
 
   /* --------------------------------------------------------------------------
@@ -350,6 +380,7 @@
 
       if (isActive) {
         showConfirmationModal({
+          trigger: target,
           title: copy.deactivate_title.replace('%(name)s', function () { return userName; }),
           desc: copy.deactivate_body,
           confirmText: copy.deactivate,
@@ -430,23 +461,72 @@
      6. Dropdown Auto Close on Click Outside
      -------------------------------------------------------------------------- */
   function initDropdownAutoClose() {
-    document.addEventListener('click', function (e) {
-      var allDetails = document.querySelectorAll('details.km-u-dropdown[open], details.km-u-dropdown-wrap[open]');
-      for (var i = 0; i < allDetails.length; i++) {
-        if (!allDetails[i].contains(e.target)) {
-          allDetails[i].removeAttribute('open');
+    var activeMenu = null;
+    var gutter = 12;
+    var gap = 6;
+    var openSelector = 'details.km-u-dropdown[open], details.km-u-dropdown-wrap[open]';
+
+    function positionMenu() {
+      if (!activeMenu) return;
+      var trigger = activeMenu.trigger.getBoundingClientRect();
+      var panel = activeMenu.panel;
+      var size = panel.getBoundingClientRect();
+      var width = document.documentElement.clientWidth;
+      var height = window.innerHeight;
+      var above = trigger.top - gap - size.height;
+      var below = trigger.bottom + gap;
+      var left = activeMenu.opensUp ? trigger.left : trigger.right - size.width;
+      var top = activeMenu.opensUp ? above : below;
+      if (top < gutter && below + size.height <= height - gutter) top = below;
+      if (top + size.height > height - gutter && above >= gutter) top = above;
+      panel.style.left = Math.max(gutter, Math.min(left, width - size.width - gutter)) + 'px';
+      panel.style.top = Math.max(gutter, Math.min(top, height - size.height - gutter)) + 'px';
+    }
+
+    var detailsMenus = document.querySelectorAll('details.km-u-dropdown-wrap, details.km-u-bulk-dropdown');
+    detailsMenus.forEach(function (details) {
+      var trigger = details.querySelector('summary');
+      var panel = details.querySelector('.km-u-dropdown-menu, .km-u-dropdown__menu');
+      if (!trigger || !panel || typeof panel.showPopover !== 'function') return;
+      panel.setAttribute('popover', 'manual');
+      panel.classList.add('km-u-floating-menu');
+      details.addEventListener('toggle', function () {
+        if (!details.open) {
+          if (panel.matches(':popover-open')) panel.hidePopover();
+          if (activeMenu && activeMenu.details === details) activeMenu = null;
+          return;
         }
+        if (activeMenu && activeMenu.details !== details) activeMenu.details.open = false;
+        activeMenu = { details: details, trigger: trigger, panel: panel, opensUp: details.classList.contains('km-u-bulk-dropdown') };
+        panel.showPopover();
+        positionMenu();
+      });
+    });
+
+    document.addEventListener('click', function (event) {
+      document.querySelectorAll(openSelector).forEach(function (details) {
+        if (!details.contains(event.target)) details.open = false;
+      });
+    });
+
+    document.addEventListener('focusin', function (event) {
+      if (activeMenu && !activeMenu.details.contains(event.target)) activeMenu.details.open = false;
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      var trigger = activeMenu && activeMenu.details.contains(document.activeElement) ? activeMenu.trigger : null;
+      document.querySelectorAll(openSelector).forEach(function (details) { details.open = false; });
+      if (trigger) {
+        event.preventDefault();
+        trigger.focus({ preventScroll: true });
       }
     });
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        var allDetails = document.querySelectorAll('details.km-u-dropdown[open], details.km-u-dropdown-wrap[open]');
-        for (var i = 0; i < allDetails.length; i++) {
-          allDetails[i].removeAttribute('open');
-        }
-      }
-    });
+    window.addEventListener('resize', positionMenu);
+    window.addEventListener('scroll', function (event) {
+      if (activeMenu && (!(event.target instanceof Node) || !activeMenu.panel.contains(event.target))) positionMenu();
+    }, true);
   }
 
 })();
