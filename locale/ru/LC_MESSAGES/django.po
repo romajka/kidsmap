@@ -43781,3 +43781,29 @@ msgid_plural "отзывов родителей"
 msgstr[0] "отзыв родителей"
 msgstr[1] "отзыва родителей"
 msgstr[2] "отзывов родителей"
+
+#: src/catalog/forms.py
+msgctxt "Phone input validation"
+msgid "Укажите номер телефона."
+msgstr "Укажите номер телефона."
+
+#: src/catalog/services/pricing_plans.py
+#, python-format
+msgctxt "Place package session count"
+msgid "%(count)s занятие"
+msgid_plural "%(count)s занятий"
+msgstr[0] "%(count)s занятие"
+msgstr[1] "%(count)s занятия"
+msgstr[2] "%(count)s занятий"
+
+#: src/catalog/forms.py
+#, python-format
+msgctxt "Account name validation"
+msgid "%(field)s обязательно для заполнения."
+msgstr "%(field)s обязательно для заполнения."
+
+#: src/catalog/forms.py
+#, python-format
+msgctxt "Account name validation"
+msgid "%(field)s содержит недопустимые символы."
+msgstr "%(field)s содержит недопустимые символы."

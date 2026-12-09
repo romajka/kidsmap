@@ -45245,3 +45245,28 @@ msgid "отзыв родителей"
 msgid_plural "отзывов родителей"
 msgstr[0] "parent review"
 msgstr[1] "parent reviews"
+
+#: src/catalog/forms.py
+msgctxt "Phone input validation"
+msgid "Укажите номер телефона."
+msgstr "Enter phone number."
+
+#: src/catalog/services/pricing_plans.py
+#, python-format
+msgctxt "Place package session count"
+msgid "%(count)s занятие"
+msgid_plural "%(count)s занятий"
+msgstr[0] "%(count)s session"
+msgstr[1] "%(count)s sessions"
+
+#: src/catalog/forms.py
+#, python-format
+msgctxt "Account name validation"
+msgid "%(field)s обязательно для заполнения."
+msgstr "%(field)s is required."
+
+#: src/catalog/forms.py
+#, python-format
+msgctxt "Account name validation"
+msgid "%(field)s содержит недопустимые символы."
+msgstr "%(field)s contains invalid characters."

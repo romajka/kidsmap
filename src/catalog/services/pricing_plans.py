@@ -1112,6 +1112,10 @@ _EVENT_PRICE_HEADING = (
     pgettext_lazy("Place pricing for events", "Билеты и даты ближайших событий"),
 )
 
+_PACKAGE_SESSION_LABEL = npgettext_lazy(
+    "Place package session count", "%(count)s занятие", "%(count)s занятий", number="count",
+)
+
 _FREQUENCY_LABELS = {
     "week": npgettext_lazy(
         "Place lesson frequency", "%(count)s раз в неделю", "%(count)s раза в неделю", number="count",
@@ -1330,45 +1334,15 @@ def build_pricing_summary(place, lang="ru"):
                 fully_matches = True
 
         details_list = []
-        if plan.get("package_sessions"):
-            cnt = int(plan["package_sessions"])
-            if lang == "ru":
-                if cnt % 10 == 1 and cnt % 100 != 11:
-                    unit_sess = "занятие"
-                elif cnt % 10 in [2, 3, 4] and cnt % 100 not in [12, 13, 14]:
-                    unit_sess = "занятия"
-                else:
-                    unit_sess = "занятий"
-                details_list.append(f"{cnt} {unit_sess}")
-            elif lang == "az":
-                details_list.append(f"{cnt} dərs")
-            else:
-                details_list.append(f"{cnt} sessions" if cnt > 1 else f"{cnt} session")
-
-        sess_w = plan.get("sessions_per_week")
-        sess_m = plan.get("sessions_per_month")
-        if sess_w:
-            if lang == "ru":
-                count = int(sess_w)
-                times = "раз в неделю" if (count % 10 == 1 and count % 100 != 11) else "раза в неделю"
-                details_list.append(f"{count} {times}")
-            elif lang == "az":
-                details_list.append(f"həftədə {sess_w} dəfə")
-            else:
-                count = int(sess_w)
-                times = "time / week" if count == 1 else "times / week"
-                details_list.append(f"{count} {times}")
-        elif sess_m:
-            if lang == "ru":
-                count = int(sess_m)
-                times = "раз в месяц" if (count % 10 == 1 and count % 100 != 11) else "раза в месяц"
-                details_list.append(f"{count} {times}")
-            elif lang == "az":
-                details_list.append(f"ayda {sess_m} dəfə")
-            else:
-                count = int(sess_m)
-                times = "time / month" if count == 1 else "times / month"
-                details_list.append(f"{count} {times}")
+        with override(lang):
+            if package_sessions := plan.get("package_sessions"):
+                details_list.append(_PACKAGE_SESSION_LABEL % {"count": int(package_sessions)})
+            sessions_per_week = plan.get("sessions_per_week")
+            sessions_per_month = plan.get("sessions_per_month")
+            if sessions_per_week or sessions_per_month:
+                period = "week" if sessions_per_week else "month"
+                count = int(sessions_per_week or sessions_per_month)
+                details_list.append(_FREQUENCY_LABELS[period] % {"count": count})
 
         from catalog.services.pricing_terms import public_tariff_terms
         details_list.extend(public_tariff_terms(plan, lang))

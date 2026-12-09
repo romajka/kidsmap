@@ -159,27 +159,19 @@ def _normalize_whitespace(value: str) -> str:
 
 def _validate_person_name(value: str, *, field_label: str) -> str:
     normalized = _normalize_whitespace(value)
-    language = (get_language() or "ru").split("-")[0]
     if not normalized:
-        if language == "az":
-            raise ValidationError("%(field)s daxil edilməlidir." % {"field": field_label})
-        raise ValidationError(_("%(field)s обязательно для заполнения.") % {"field": field_label})
+        raise ValidationError(
+            pgettext("Account name validation", "%(field)s обязательно для заполнения.") % {"field": field_label}
+        )
     if len(normalized) < 2:
-        if language == "az":
-            raise ValidationError("%(field)s çox qısadır. Ən azı 2 simvol daxil edin." % {"field": field_label})
         raise ValidationError(_("%(field)s слишком короткое. Укажите минимум 2 символа.") % {"field": field_label})
     if normalized[0] in _NAME_CONNECTORS or normalized[-1] in _NAME_CONNECTORS:
-        if language == "az":
-            raise ValidationError("%(field)s daxilində uyğun olmayan simvollar var." % {"field": field_label})
-        raise ValidationError(_("%(field)s содержит недопустимые символы.") % {"field": field_label})
+        raise ValidationError(
+            pgettext("Account name validation", "%(field)s содержит недопустимые символы.") % {"field": field_label}
+        )
     for char in normalized:
         if char in _NAME_CONNECTORS or char.isalpha():
             continue
-        if language == "az":
-            raise ValidationError(
-                "%(field)s yalnız hərflər, boşluq, defis və ya apostrofdan ibarət olmalıdır."
-                % {"field": field_label}
-            )
         raise ValidationError(
             _("%(field)s должно содержать только буквы, пробел, дефис или апостроф.")
             % {"field": field_label}
@@ -189,19 +181,12 @@ def _validate_person_name(value: str, *, field_label: str) -> str:
 
 def _validate_phone(value: str) -> str:
     normalized = _normalize_whitespace(value)
-    language = (get_language() or "ru").split("-")[0]
     if not normalized:
-        if language == "az":
-            raise ValidationError("Mobil nömrənizi daxil edin.")
-        raise ValidationError(_("Укажите номер телефона."))
+        raise ValidationError(pgettext("Phone input validation", "Укажите номер телефона."))
     if not _PHONE_RE.fullmatch(normalized):
-        if language == "az":
-            raise ValidationError("Düzgün telefon nömrəsi daxil edin. Nümunə: +994 50 123 45 67")
         raise ValidationError(_("Введите корректный номер телефона. Пример: +994 50 123 45 67"))
     digits = "".join(char for char in normalized if char.isdigit())
     if len(digits) < 7 or len(digits) > 15:
-        if language == "az":
-            raise ValidationError("Telefon nömrəsi 7-dən 15-ə qədər rəqəmdən ibarət olmalıdır.")
         raise ValidationError(_("Номер телефона должен содержать от 7 до 15 цифр."))
     return normalized
 

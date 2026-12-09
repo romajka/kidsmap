@@ -45418,3 +45418,28 @@ msgid "отзыв родителей"
 msgid_plural "отзывов родителей"
 msgstr[0] "valideyn rəyi"
 msgstr[1] "valideyn rəyi"
+
+#: src/catalog/forms.py
+msgctxt "Phone input validation"
+msgid "Укажите номер телефона."
+msgstr "Mobil nömrənizi daxil edin."
+
+#: src/catalog/services/pricing_plans.py
+#, python-format
+msgctxt "Place package session count"
+msgid "%(count)s занятие"
+msgid_plural "%(count)s занятий"
+msgstr[0] "%(count)s dərs"
+msgstr[1] "%(count)s dərs"
+
+#: src/catalog/forms.py
+#, python-format
+msgctxt "Account name validation"
+msgid "%(field)s обязательно для заполнения."
+msgstr "%(field)s daxil edilməlidir."
+
+#: src/catalog/forms.py
+#, python-format
+msgctxt "Account name validation"
+msgid "%(field)s содержит недопустимые символы."
+msgstr "%(field)s daxilində uyğun olmayan simvollar var."
