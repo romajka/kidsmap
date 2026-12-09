@@ -28,6 +28,7 @@ INTERACTIVE_MAP_STYLES = (
 GOOGLE_POPUP_STYLES = "components/google_info_window.css"
 LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
 SUGGESTION_MOTION = "components/search_suggestion_motion.css"
+FAQ_HERO_BADGE = "components/faq_hero_badge.css"
 REVIEW_FEEDBACK_STYLES = ("components/flash_messages.css", "components/review_submission_notice.css")
 CATALOG_BASE_STYLES = ("pages/catalog_shared_base.css", "pages/catalog_list_base.css")
 CATALOG_NEWEST_BASE = (
@@ -88,6 +89,10 @@ class PublicStyleFinder(PublicBundleFinder):
             "components/auth_entry_fields.css", "pages/auth_layout.css", "components/auth_forms.css",
         ),
         "css/pages/auth_verify_bundle.css": ("pages/auth_layout.css", "pages/verify_email.css"),
+        "css/pages/faq_bundle.css": (FAQ_HERO_BADGE, "pages/faq.css"),
+        "css/pages/contacts_bundle.css": (FAQ_HERO_BADGE, "pages/contacts.css"),
+        "css/pages/review_rules_bundle.css": (FAQ_HERO_BADGE, "pages/review_rules.css"),
+        "css/pages/legal_bundle.css": (FAQ_HERO_BADGE, "pages/legal.css"),
         "css/components/km_controls.css": (FILTER_MENU_STYLES, *FILTER_CONTROL_STYLES, CATALOG_RATING_STYLES),
         "css/components/km_controls_ranges_bundle.css": (
             FILTER_MENU_STYLES, *FILTER_CONTROL_STYLES, FILTER_RANGE_STYLES,

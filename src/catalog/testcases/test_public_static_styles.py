@@ -36,6 +36,19 @@ class PublicStaticStylesTests(SimpleTestCase):
         source = settings.BASE_DIR / "static/admin/css/kidsmap_admin.css"
         self.assertNotIn("?v=", source.read_text(encoding="utf-8"))
 
+    def test_help_pages_bundle_the_shared_hero_badge_once(self):
+        for page in ("faq", "contacts", "review_rules", "legal"):
+            with self.subTest(page=page):
+                asset = f"css/pages/{page}_bundle.css"
+                bundle_path = finders.find(asset)
+                self.assertIsNotNone(bundle_path)
+                bundle = Path(bundle_path).read_text(encoding="utf-8")
+                template = settings.BASE_DIR / f"src/catalog/templates/pages/{page}.html"
+                self.assertIn(asset, template.read_text(encoding="utf-8"))
+                self.assertEqual(bundle.count(".faq-hero-ping-dot span {"), 1)
+                self.assertEqual(bundle.count("@keyframes faqPing"), 1)
+                self.assertIn("background: var(--km-hero-badge-surface);", bundle)
+
     def test_public_base_bundles_keep_the_stylesheet_order(self):
         for bundle, styles in (
             (
