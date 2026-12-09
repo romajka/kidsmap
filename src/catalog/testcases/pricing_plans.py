@@ -341,6 +341,40 @@ class PublicPricingSummaryTests(TestCase):
         self.assertEqual(summary["payment_type"], "package")
         self.assertEqual(summary["formatted_price"], "90 ₼")
 
+    def test_public_lesson_counts_and_frequency_have_the_same_plural_forms(self):
+        from catalog.services.pricing_plans import build_pricing_summary
+
+        cases = (
+            ("week", 1, "занятие", "раз"),
+            ("week", 2, "занятия", "раза"),
+            ("week", 5, "занятий", "раз"),
+            ("month", 11, "занятий", "раз"),
+            ("month", 21, "занятие", "раз"),
+            ("month", 22, "занятия", "раза"),
+        )
+        for period, count, sessions_ru, times_ru in cases:
+            self.place.pricing_plans = [{
+                "lesson_format": "group", "payment_type": "package", "price": "90",
+                "package_sessions": count, f"sessions_per_{period}": count, "is_active": True,
+            }]
+            self.place.save()
+            when_ru = "в неделю" if period == "week" else "в месяц"
+            when_az = "həftədə" if period == "week" else "ayda"
+            expected = {
+                "ru": (f"{count} {sessions_ru}", f"{count} {times_ru} {when_ru}"),
+                "az": (f"{count} dərs", f"{when_az} {count} dəfə"),
+                "en": (f"{count} {'session' if count == 1 else 'sessions'}",
+                       f"{count} {'time' if count == 1 else 'times'} / {period}"),
+            }
+            for language, (package, frequency) in expected.items():
+                with self.subTest(period=period, count=count, language=language):
+                    summary = build_pricing_summary(self.place, language)
+                    expected_details = [package, frequency] if count > 1 else [frequency]
+                    details = summary["plans"][0]["details"].split(" · ")
+                    self.assertEqual(details[:len(expected_details)], expected_details)
+                    self.assertEqual(summary["frequency"], frequency)
+                    self.assertEqual(summary["amount"], 90.0)
+
     def test_inactive_prices_are_ignored_and_active_free_tariff_is_included(self):
         from catalog.services.pricing_plans import build_pricing_summary
         plans = [
