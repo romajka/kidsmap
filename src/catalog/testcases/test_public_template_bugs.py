@@ -5,7 +5,7 @@ from datetime import time
 
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from django.utils.translation import override
+from django.utils.translation import override, pgettext
 
 from catalog.models import Place, PlaceScheduleDay, PlaceScheduleInterval, PricingPlan
 from catalog.testcases.utils import create_quality_place
@@ -175,6 +175,7 @@ class PublicTemplateBugTests(TestCase):
                 schedule = html.split('<section id="schedule"', 1)[1].split('</section>', 1)[0]
                 self.assertInHTML('<strong>09:00–18:00</strong>', '<header>' + poster.split('>', 1)[1] + '</header>')
                 self.assertIn(f'<small>{caption}</small>', poster)
+                self.assertEqual(caption, pgettext('Approximate place hours', 'Ежедневно · ориентировочно'))
                 self.assertNotIn(note, poster)
                 self.assertIn('class="detail-schedule-247 detail-schedule-week-card"', schedule)
                 self.assertEqual(schedule.count('class="detail-schedule-247__day"'), 7)

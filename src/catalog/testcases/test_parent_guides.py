@@ -4,7 +4,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 from django.test import TestCase, override_settings
-from django.utils.translation import override
+from django.utils.translation import override, pgettext
 from catalog.models import Activity, OfferingGroup, Place, Subcategory
 from catalog.parent_guide_content import GUIDE_PAGES
 from catalog.testcases.utils import create_quality_place
@@ -12,6 +12,22 @@ from catalog.testcases.utils import create_quality_place
 
 @override_settings(PUBLIC_BASE_URL='', LOCAL_ANALYTICS_STORAGE_ENABLED=False)
 class ParentGuideTests(TestCase):
+    def test_guide_uses_translated_navigation_and_retains_editorial_labels(self):
+        for language, prefix, empty, catalog_label in (
+            ('az', '', 'Hələ məkan əlavə edilməyib', 'Əyləncə kataloqu'),
+            ('ru', '/ru', 'Здесь пока нет мест', 'Каталог развлечений'),
+            ('en', '/en', 'No places added yet', 'Browse entertainment'),
+        ):
+            with self.subTest(language=language), override(language):
+                response = self.client.get(f'{prefix}/parents/sport/')
+                self.assertContains(response, empty)
+                self.assertEqual(
+                    response.context['guide']['empty_title'],
+                    pgettext('Parent guide navigation', 'Здесь пока нет мест'),
+                )
+                family_guide = self.client.get(f'{prefix}/parents/baku-with-kids/')
+                self.assertContains(family_guide, catalog_label)
+
     def test_unpublished_guide_does_not_invent_a_publication_date(self):
         with patch.dict(GUIDE_PAGES['baku-with-kids'], published=None, updated='2026-10-26'):
             response = self.client.get('/ru/parents/baku-with-kids/')

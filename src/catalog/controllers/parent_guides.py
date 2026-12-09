@@ -10,7 +10,7 @@ from django.db.models import Q, Subquery
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
-from django.utils.translation import get_language
+from django.utils.translation import get_language, pgettext
 from django.utils.html import strip_tags
 from django.utils.text import Truncator
 from django.views.decorators.http import require_safe
@@ -173,6 +173,26 @@ def parent_guide(request, slug):
     if definition is None or language not in definition['translations']:
         raise Http404
     guide = {
+        'catalog_label': pgettext('Parent guide navigation', 'Открыть каталог'),
+        'topic_link_label': pgettext('Parent guide navigation', 'Посмотреть места'),
+        'suggest_label': pgettext('Parent guide navigation', 'Предложить место'),
+        'empty_title': pgettext('Parent guide navigation', 'Здесь пока нет мест'),
+        'empty_text': pgettext(
+            'Parent guide navigation',
+            'Знаете подходящее место? Предложите его, чтобы другие семьи тоже могли его найти.',
+        ),
+        'place_more': pgettext('Parent guide navigation', 'Подробнее о месте'),
+        'availability_label': pgettext('Parent guide navigation', 'Мест в каталоге'),
+        'crumb': pgettext('Parent guide hub', 'Родителям'),
+        'toc_label': pgettext('Parent guide navigation', 'В этом гиде'),
+        'toc_topics': pgettext('Parent guide navigation', 'Направления'),
+        'toc_faq': pgettext('Parent guide navigation', 'Вопросы и ответы'),
+        'updated_label': pgettext('Parent guide hub', 'Обновлено'),
+        'editorial_label': pgettext('Parent guide navigation', 'Редакция KidsMap'),
+        'toc_places': pgettext('Parent guide navigation', 'Места'),
+        'mobile_topics_label': pgettext('Parent guide navigation', 'Выбрать'),
+        'mobile_catalog_label': pgettext('Parent guide navigation', 'Каталог'),
+        'mobile_faq_label': pgettext('Parent guide navigation', 'Вопросы'),
         **definition['translations'][language],
         'hero_image': definition['hero_image'],
         'hero_image_small': definition.get('hero_image_small'),
