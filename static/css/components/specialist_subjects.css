@@ -11,7 +11,6 @@
 .km-subject-check { margin-left: auto; opacity: 0; transform: scale(.6); transition: transform 180ms ease, opacity 180ms ease; }
 .km-subject-option input:checked + .km-subject-option__body { border-color: var(--brand-turf); background: var(--tint-turf-050); }
 .km-subject-option input:checked + .km-subject-option__body .km-subject-check { opacity: 1; transform: scale(1); }
-.km-subject-option input:focus-visible + .km-subject-option__body { outline: 3px solid var(--brand-turf); outline-offset: 3px; }
 .km-subject-option:active .km-subject-option__body { transform: scale(.98); }
 .km-subject-required { margin: 12px 0 0; color: var(--ink); font-weight: 600; }
 .km-subject-required[hidden] { display: none; }

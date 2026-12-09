@@ -640,10 +640,6 @@ form .owner-event-grid .km-label-text {
   }
   .owner-specialist-lang-chips .owner-specialist-chip:has(input:checked):hover { background: #eef7ea; }
 }
-.owner-specialist-lang-chips .owner-specialist-chip:has(input:focus-visible) {
-  outline: 3px solid rgba(19, 111, 56, 0.45);
-  outline-offset: 2px;
-}
 @media (max-width: 540px) {
   .owner-specialist-lang-chips .owner-specialist-chip { flex: 1 1 auto; justify-content: flex-start; }
 }
