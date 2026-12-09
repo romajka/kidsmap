@@ -2,7 +2,8 @@ const assert = require('node:assert/strict');
 const { AxeBuilder } = require('@axe-core/playwright');
 
 const ROUTES = new Set([
-  'home-ru', 'catalog-ru', 'place-ru', 'events-ru', 'specialists-ru', 'place-add-ru', 'login-ru',
+  'home-ru', 'catalog-ru', 'place-ru', 'events-ru', 'specialists-ru', 'specialist-detail-ru',
+  'place-add-ru', 'login-ru',
 ]);
 const GATED_IMPACTS = new Set(['serious', 'critical']);
 

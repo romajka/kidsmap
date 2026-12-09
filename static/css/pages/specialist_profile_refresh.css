@@ -170,7 +170,7 @@ html body .sp-detail .sp-facts dt:not(#ksp-a):not(#ksp-b) {
   font-weight: 650 !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
-  color: var(--ksp-muted) !important;
+  color: var(--km-color-text-muted) !important;
 }
 
 html body .sp-detail .sp-facts dt:not(#ksp-a)::before {

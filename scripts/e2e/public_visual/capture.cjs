@@ -448,7 +448,14 @@ async function main() {
       }
     }
     if (!options.cssCoverage) {
-      await capture(browser, fixture, origin, 'login-ru', '/ru/auth/login/', 390, output, false, options);
+      const scanned = new Set(options.accessibility.map(({ name }) => name));
+      const supplementalRoutes = new Map(fixture.coverage_routes);
+      for (const name of ROUTES) {
+        if (scanned.has(name)) continue;
+        const route = supplementalRoutes.get(name);
+        assert(route, `Missing accessibility fixture for ${name}`);
+        await capture(browser, fixture, origin, name, route, 390, output, false, { ...options, axeOnly: true });
+      }
     }
   } finally {
     await browser.close();
@@ -459,6 +466,10 @@ async function main() {
     }
   }
   assert.deepEqual(options.coverageErrors, [], 'CSS coverage interactions');
+  if (!options.cssCoverage) {
+    const scanned = options.accessibility.map(({ name }) => name);
+    assert.deepEqual(scanned.sort(), [...ROUTES].sort(), 'Every configured page must be scanned by axe once');
+  }
   assert.deepEqual(gatedFindings(options.accessibility), [], 'serious/critical axe violations');
 }
 

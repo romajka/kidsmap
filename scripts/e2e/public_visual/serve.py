@@ -133,7 +133,8 @@ def seed(output, *, hero_gallery=False, catalog_map_coverage=False, home_map_eve
     output.write_text(json.dumps({
         'now': NOW.isoformat(), 'routes': routes, 'coverage_routes': coverage_routes, 'newest_url': newest_url,
         'markers': {'catalog-filtered-ru': 'Дзюдо для детей', 'place-ru': 'Дзюдо для детей',
-                    'events-ru': 'Семейный фестиваль', 'specialists-ru': 'Лейла Агаева'},
+                    'events-ru': 'Семейный фестиваль', 'specialists-ru': specialist.name,
+                    'specialist-detail-ru': specialist.name},
         'session': {'name': settings.SESSION_COOKIE_NAME,
                     'value': client.cookies[settings.SESSION_COOKIE_NAME].value},
     }, ensure_ascii=False), encoding='utf-8')
