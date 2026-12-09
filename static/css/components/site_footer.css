@@ -846,7 +846,7 @@ button.footer-accordion-trigger:focus-visible {
   }
 
   .footer-guide-desc {
-    font-size: 11px;
+    font-size: var(--km-text-xs);
     color: #4b5d55;
     white-space: normal;
     line-height: 1.25;
@@ -961,6 +961,10 @@ button.footer-accordion-trigger:focus-visible {
   .footer-legal-links {
     flex-wrap: wrap;
     gap: 6px 10px;
+  }
+
+  .footer-disclaimer {
+    font-size: var(--km-text-xs);
   }
 
   .footer-disclaimer-card {
