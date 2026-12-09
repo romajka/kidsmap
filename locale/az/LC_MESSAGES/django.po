@@ -45385,3 +45385,13 @@ msgid "Расставляем {count} место по стране…"
 msgid_plural "Расставляем {count} мест по стране…"
 msgstr[0] "{count} məkanı bölgələr üzrə düzürük…"
 msgstr[1] "{count} məkanı bölgələr üzrə düzürük…"
+
+#: src/legalconsent/forms.py:12
+msgctxt "Legal agreement validation"
+msgid "Ознакомьтесь с текущими версиями документов и подтвердите согласие ещё раз."
+msgstr "Sənədlərin cari versiyalarını nəzərdən keçirin və razılığınızı yenidən təsdiqləyin."
+
+#: src/legalconsent/forms.py:31
+msgctxt "Legal agreement validation"
+msgid "Чтобы продолжить, подтвердите согласие с документами."
+msgstr "Davam etmək üçün sənədlərlə razı olduğunuzu təsdiqləyin."

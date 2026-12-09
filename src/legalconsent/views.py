@@ -5,7 +5,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from catalog.services.auth_redirects import resolve_safe_next_url
-from .forms import ConsentForm, STALE_MESSAGE
+from .forms import ConsentForm, stale_offer_message
 from .services import StaleOffer, accept, needs_reconsent, offer
 
 
@@ -16,7 +16,7 @@ def consent_form(request, language):
 
 def reject_stale_offer(form, language):
     form.clear_agreement()
-    form.add_error("agreement", STALE_MESSAGE[language])
+    form.add_error("agreement", stale_offer_message(language))
     form.legal_offer = offer(language)
 
 
