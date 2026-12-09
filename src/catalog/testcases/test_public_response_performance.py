@@ -183,7 +183,7 @@ class PublicResponsePerformanceTests(TestCase):
     def test_public_page_styles_load_with_their_page(self):
         for name, stylesheet in (
             ("home", "home_layout_map_bundle.css"),
-            ("faq_page", "faq.css"),
+            ("faq_page", "faq_bundle.css"),
             ("site_reviews", "public_review_lists.css"),
         ):
             with self.subTest(name=name):
