@@ -130,6 +130,10 @@ async function recordCatalogMapStyles(page) {
   await chooser.waitFor({ state: 'detached' });
 
   const card = page.locator('[data-map-mobile-sheet]:visible, [data-map-desktop-card]:visible');
+  assert.deepEqual(await card.locator('.catalog-map-members').evaluate(list => ({
+    list: getComputedStyle(list).overflowY,
+    frame: getComputedStyle(list.closest('.catalog-map-venue')).overflowY,
+  })), { list: 'auto', frame: 'hidden' }, 'Only the list of places scrolls inside the map card');
   const phone = card.locator('[data-phone-reveal]');
   assert.deepEqual(await phone.evaluate(node => {
     const { fontSize, fontWeight } = getComputedStyle(node);

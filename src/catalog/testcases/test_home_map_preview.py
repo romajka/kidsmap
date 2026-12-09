@@ -293,7 +293,7 @@ class HomeMapPreviewTests(TestCase):
         detail = Path(finders.find("css/components/google_maps.css")).read_text(encoding="utf-8")
         self.assertIn(".catalog-map-mobile-sheet", catalog)
         self.assertNotIn(".catalog-map-venue::-webkit-scrollbar", catalog)
-        self.assertIn(".catalog-map-venue::-webkit-scrollbar", cards)
+        self.assertIn(".catalog-map-desktop-card .catalog-map-members::-webkit-scrollbar", cards)
         self.assertIn("#home-map .gm-style-iw-d::-webkit-scrollbar-thumb {", explorer)
         for styles in (explorer, detail):
             self.assertNotIn(".catalog-map-mobile-sheet", styles)
