@@ -8,7 +8,12 @@
 
   document.addEventListener('DOMContentLoaded', initUsersDashboard);
 
+  var copy;
+
   function initUsersDashboard() {
+    var copyNode = document.getElementById('km-users-action-copy');
+    if (!copyNode) return;
+    copy = JSON.parse(copyNode.textContent);
     normalizeTableHeaders();
     initBulkActions();
     initFiltersDrawer();
@@ -136,9 +141,9 @@
 
         if (actionName === 'deactivate_users') {
           showConfirmationModal({
-            title: 'Деактивировать выбранных пользователей?',
-            desc: 'Выбрано: ' + count + '. Пользователи больше не смогут входить в аккаунты.',
-            confirmText: 'Деактивировать',
+            title: copy.bulk_deactivate_title,
+            desc: copy.bulk_deactivate_body.replace('%(count)s', count),
+            confirmText: copy.deactivate,
             isDanger: true,
             onConfirm: function () {
               submitNativeAction(actionName);
@@ -146,9 +151,9 @@
           });
         } else if (actionName === 'delete_selected') {
           showConfirmationModal({
-            title: 'Удалить выбранных пользователей?',
-            desc: 'Выбрано: ' + count + '. Это действие удалит пользователей без возможности восстановления.',
-            confirmText: 'Удалить',
+            title: copy.bulk_delete_title,
+            desc: copy.bulk_delete_body.replace('%(count)s', count),
+            confirmText: copy.delete,
             isDanger: true,
             onConfirm: function () {
               submitNativeAction(actionName);
@@ -195,10 +200,10 @@
 
     if (!modalBackdrop) return;
 
-    if (modalTitle) modalTitle.textContent = options.title || 'Подтверждение';
+    if (modalTitle) modalTitle.textContent = options.title || copy.confirmation;
     if (modalDesc) modalDesc.textContent = options.desc || '';
     if (confirmBtn) {
-      confirmBtn.textContent = options.confirmText || 'Подтвердить';
+      confirmBtn.textContent = options.confirmText || copy.confirm;
       if (options.isDanger) {
         confirmBtn.className = 'km-u-btn km-u-btn--danger';
         if (iconBox) iconBox.className = 'km-u-modal__icon-box km-u-modal__icon-box--danger';
@@ -340,14 +345,14 @@
       e.preventDefault();
       var url = target.getAttribute('href');
       var userId = target.getAttribute('data-user-id');
-      var userName = target.getAttribute('data-user-name') || 'пользователя';
+      var userName = target.getAttribute('data-user-name') || copy.unknown_user;
       var isActive = target.getAttribute('data-active') === '1';
 
       if (isActive) {
         showConfirmationModal({
-          title: 'Деактивировать ' + userName + '?',
-          desc: 'Пользователь больше не сможет войти в аккаунт KidsMap.',
-          confirmText: 'Деактивировать',
+          title: copy.deactivate_title.replace('%(name)s', function () { return userName; }),
+          desc: copy.deactivate_body,
+          confirmText: copy.deactivate,
           isDanger: true,
           onConfirm: function () {
             executeToggle(url, target, userId);
@@ -377,11 +382,10 @@
             if (tr) {
               var statusCell = tr.querySelector('.field-user_status');
               if (statusCell) {
-                if (data.is_active) {
-                  statusCell.innerHTML = '<span class="km-u-status km-u-status--active"><span class="km-u-status-dot" aria-hidden="true"></span><span>' + (data.status_label || 'Активен') + '</span></span>';
-                } else {
-                  statusCell.innerHTML = '<span class="km-u-status km-u-status--inactive"><span class="km-u-status-dot" aria-hidden="true"></span><span>' + (data.status_label || 'Неактивен') + '</span></span>';
-                }
+                var status = data.is_active ? 'active' : 'inactive';
+                var label = data.is_active ? copy.status_active : copy.status_inactive;
+                statusCell.innerHTML = '<span class="km-u-status km-u-status--' + status + '"><span class="km-u-status-dot" aria-hidden="true"></span><span></span></span>';
+                statusCell.querySelector('.km-u-status > span:last-child').textContent = data.status_label || label;
               }
 
               // Update link inside dropdown
@@ -392,11 +396,11 @@
               if (data.is_active) {
                 triggerLink.className = 'km-u-dropdown-item js-km-toggle-active is-deactivate';
                 if (iconUse) iconUse.setAttribute('href', '#kmi-block');
-                if (span) span.textContent = 'Деактивировать';
+                if (span) span.textContent = copy.deactivate;
               } else {
                 triggerLink.className = 'km-u-dropdown-item js-km-toggle-active is-activate';
                 if (iconUse) iconUse.setAttribute('href', '#kmi-check_circle');
-                if (span) span.textContent = 'Активировать';
+                if (span) span.textContent = copy.activate;
               }
             }
 
@@ -404,7 +408,7 @@
             if (window.KidsMapNotifications && typeof window.KidsMapNotifications.show === 'function') {
               window.KidsMapNotifications.show({
                 type: data.is_active ? 'success' : 'warning',
-                message: data.message || 'Статус пользователя обновлён'
+                message: data.message || copy.status_updated
               });
             }
 

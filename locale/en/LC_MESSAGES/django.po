@@ -45122,3 +45122,38 @@ msgid "Посмотреть %(count)s проблему"
 msgid_plural "Посмотреть %(count)s проблем"
 msgstr[0] "View %(count)s issue"
 msgstr[1] "View %(count)s issues"
+
+msgctxt "Site user admin actions"
+msgid "Деактивировать выбранных пользователей?"
+msgstr "Deactivate the selected users?"
+
+#, python-format
+msgctxt "Site user admin actions"
+msgid "Выбрано: %(count)s. Пользователи больше не смогут входить в аккаунты."
+msgstr "Selected: %(count)s. These users will no longer be able to sign in."
+
+msgctxt "Site user admin actions"
+msgid "Удалить выбранных пользователей?"
+msgstr "Delete the selected users?"
+
+#, python-format
+msgctxt "Site user admin actions"
+msgid "Выбрано: %(count)s. Это действие удалит пользователей без возможности восстановления."
+msgstr "Selected: %(count)s. These users will be deleted and cannot be restored."
+
+#, python-format
+msgctxt "Site user admin actions"
+msgid "Деактивировать %(name)s?"
+msgstr "Deactivate %(name)s?"
+
+msgctxt "Site user admin actions"
+msgid "Пользователь больше не сможет войти в аккаунт KidsMap."
+msgstr "This user will no longer be able to sign in to KidsMap."
+
+msgctxt "Site user admin actions"
+msgid "пользователя"
+msgstr "this user"
+
+msgctxt "Site user admin actions"
+msgid "Статус пользователя обновлён"
+msgstr "User status updated"
