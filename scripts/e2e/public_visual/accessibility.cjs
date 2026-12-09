@@ -104,6 +104,29 @@ async function checkFooterSocialLinks(page) {
   }), 'Tab must show a focus ring inside the mobile contact accordion');
 }
 
+async function checkMobileDrawerClose(page) {
+  const opener = page.locator('#km-burger-open');
+  const close = page.locator('#km-burger-close');
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.activeElement?.id === 'km-burger-close');
+  await close.click({ trial: true });
+  const edge = await close.evaluate(button => {
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const style = getComputedStyle(button);
+    return {
+      x: left + 1, y: top + height / 2, width, height,
+      visibleFocus: button.matches(':focus-visible') && style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 3,
+    };
+  });
+  assert(edge.width >= 44 && edge.height >= 44, `Drawer close target is ${edge.width} × ${edge.height}px`);
+  assert(edge.visibleFocus, 'The drawer close button needs a visible keyboard focus ring');
+  await page.mouse.click(edge.x, edge.y);
+  await page.waitForFunction(() => document.activeElement?.id === 'km-burger-open');
+  assert.equal(await opener.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('#km-mobile-drawer').getAttribute('aria-hidden'), 'true');
+}
+
 async function checkPhoneGroupControls(group, { touch = false } = {}) {
   await group.waitFor({ state: 'visible' });
   const call = group.locator('.km-phone-call-btn');
@@ -167,5 +190,5 @@ function gatedFindings(runs) {
 
 module.exports = {
   ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips,
-  checkFooterSocialLinks, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
+  checkFooterSocialLinks, checkMobileDrawerClose, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
 };

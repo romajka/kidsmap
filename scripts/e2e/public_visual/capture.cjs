@@ -6,7 +6,7 @@ const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
 const {
   ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips,
-  checkFooterSocialLinks, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
+  checkFooterSocialLinks, checkMobileDrawerClose, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
 } = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
 const { mockGoogleMaps, recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
@@ -250,6 +250,12 @@ async function capture(browser, fixture, origin, name, route, width, output, men
         await checkSpecialistFilterChips(page);
       }
       if (name === 'home-ru' && width === 390) await checkFooterSocialLinks(page);
+    }
+    if (!options.cssCoverage && menu) {
+      await page.clock.resume();
+      await page.keyboard.press('Escape');
+      await checkMobileDrawerClose(page);
+      console.log('Checked drawer close tap target and focus');
     }
     assert.deepEqual([...failures], [], 'Browser console, exceptions and same-origin HTTP errors');
   } catch (error) {

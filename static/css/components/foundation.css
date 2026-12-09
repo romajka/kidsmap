@@ -24,7 +24,7 @@
   outline-offset: 2px;
 }
 
-.km-dialog-close:focus-visible {
+:is(.km-dialog-close, .km-drawer-close):focus-visible {
   outline: var(--km-focus-ring);
   outline-offset: 2px;
 }
@@ -39,6 +39,15 @@
     height: max(100%, var(--km-touch-size));
     transform: translate(-50%, -50%);
     content: "";
+  }
+
+  .km-drawer-close {
+    box-sizing: border-box;
+    width: var(--km-touch-size);
+    height: var(--km-touch-size);
+    padding: var(--km-space-1);
+    margin: calc(0px - var(--km-space-1));
+    background-clip: content-box;
   }
 }
 
