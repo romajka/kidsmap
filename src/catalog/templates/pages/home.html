@@ -77,6 +77,7 @@
 {% endif %}
 {% if hero_gallery_photos %}
 <link rel="stylesheet" href="{% static 'css/pages/home_hero_gallery.css' %}" />
+<template id="home-photo-viewer-assets"><link rel="stylesheet" href="{% static 'css/components/photo_viewer.css' %}"><script defer src="{% static 'js/photo_stack_viewer.js' %}"></script></template>
 <script defer src="{% static 'js/home_hero_bundle.js' %}"></script>
 {% else %}
 <link rel="stylesheet" href="{% static 'css/pages/home_hero.css' %}" />

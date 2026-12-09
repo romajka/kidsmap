@@ -739,6 +739,31 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertIn(".mappy-submission", context_css)
         self.assertNotIn(".mappy-helper", context_css)
 
+    def test_home_gallery_keeps_fullscreen_styles_off_the_first_screen(self):
+        response = self.client.get(reverse("home"))
+        viewer_style = "css/components/photo_viewer.css"
+        self.assertContains(
+            response,
+            '<template id="home-photo-viewer-assets">'
+            f'<link rel="stylesheet" href="/static/{viewer_style}">'
+            '<script defer src="/static/js/photo_stack_viewer.js"></script></template>',
+            html=True,
+        )
+        self.assertContains(response, "/static/" + viewer_style, count=1)
+        self.assertContains(response, 'data-viewer-assets="home-photo-viewer-assets"', count=1)
+        initial = Path(finders.find("css/pages/home_hero_gallery.css")).read_text(encoding="utf-8")
+        self.assertIn(".km-pstack__deck", initial)
+        self.assertNotIn(".km-pview", initial)
+        self.assertNotIn(".km-photo-viewer-control", initial)
+        script = Path(finders.find("js/home_hero_bundle.js")).read_text(encoding="utf-8")
+        self.assertNotIn('document.createElement("dialog")', script)
+        detail_script = Path(finders.find("js/place_detail_bundle.js")).read_text(encoding="utf-8")
+        self.assertIn('document.createElement("dialog")', detail_script)
+        for asset in (viewer_style, "css/pages/place_poster.css"):
+            css = Path(finders.find(asset)).read_text(encoding="utf-8")
+            self.assertIn(".km-pview[open]", css)
+            self.assertIn(".km-photo-viewer-control", css)
+
     def test_place_card_styles_are_loaded_on_pages_that_use_the_cards(self):
         card_styles = (
             "/static/css/components/km_card_refine.css",

@@ -1081,6 +1081,7 @@ class TestPublicPagesSmoke(TestCase):
         self.assertNotContains(response, "data-km-pstack-card")
         self.assertContains(response, "css/pages/home_hero.css", count=1)
         self.assertNotContains(response, "css/pages/home_hero_gallery.css")
+        self.assertNotContains(response, "css/components/photo_viewer.css")
         self.assertNotContains(response, "css/components/photo_stack.css")
         self.assertNotContains(response, "css/pages/place_poster.css")
         self.assertNotContains(response, "js/home_hero_bundle.js")
