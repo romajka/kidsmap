@@ -20,11 +20,18 @@ from django.utils.text import Truncator
 from django.utils.translation import npgettext, override, pgettext, pgettext_lazy
 
 from catalog.services.afisha_urls import AFISHA_LANGUAGES, afisha_language
-from catalog.services.event_queries import BAKU, query_public_events
+from catalog.services.event_queries import (
+    BAKU,
+    EventPeriod,
+    event_filter_condition,
+    parse_event_period,
+    query_public_events,
+)
 from catalog.services.slugs import build_ascii_slug
 
 MIN_INDEXABLE_EVENTS = 3
 CACHE_SECONDS = 15 * 60
+STATS_BATCH_SIZE = 32
 
 DIMENSIONS = ('time', 'category', 'age', 'free', 'district', 'lang')
 ALLOWED_PAIRS = frozenset({
@@ -348,6 +355,29 @@ def _stats(collection, now):
     return int(row['n'] or 0), row['last']
 
 
+def _batched_stats(collections, now):
+    """Count with the public list's predicates while bounding the aggregate width."""
+    results = {}
+    for offset in range(0, len(collections), STATS_BATCH_SIZE):
+        batch = collections[offset:offset + STATS_BATCH_SIZE]
+        parameters = [collection.params() for collection in batch]
+        periods = [parse_event_period(params, now=now) for params in parameters]
+        earliest = min(period.start for period in periods) if all(period.start for period in periods) else None
+        # Collections use upcoming filters, so their public reader excludes cancellations.
+        public = query_public_events(period=EventPeriod(earliest, None), now=now).order_by()
+        aggregates = {}
+        for index, (params, period) in enumerate(zip(parameters, periods, strict=True)):
+            condition = event_filter_condition(params, period)
+            aggregates[f'count_{index}'] = Count('pk', filter=condition)
+            aggregates[f'updated_{index}'] = Max('updated_at', filter=condition)
+        row = public.aggregate(**aggregates)
+        results.update({
+            collection: (int(row[f'count_{index}'] or 0), row[f'updated_{index}'])
+            for index, collection in enumerate(batch)
+        })
+    return results
+
+
 def _version(now) -> str:
     from catalog.models import Category, Event
     events = Event.objects.order_by().aggregate(n=Count('pk'), last=Max('updated_at'))
@@ -378,13 +408,14 @@ def snapshot(now=None) -> dict:
                + [Collection(free=True)]
                + [Collection(district=key) for key in districts]
                + [Collection(lang=code) for code in EVENT_LANGUAGES])
-    result = {collection: _stats(collection, now) for collection in singles}
+    result = _batched_stats(singles, now)
     strong = [collection for collection in singles if result[collection][0] >= MIN_INDEXABLE_EVENTS]
+    pairs = []
     for first_dim, second_dim in sorted(ALLOWED_PAIRS):
         for first in (c for c in strong if c.dims() == (first_dim,)):
             for second in (c for c in strong if c.dims() == (second_dim,)):
-                combo = replace(first, **{second_dim: getattr(second, second_dim)})
-                result[combo] = _stats(combo, now)
+                pairs.append(replace(first, **{second_dim: getattr(second, second_dim)}))
+    result.update(_batched_stats(pairs, now))
     cache.set(key, [(asdict(c), count, last) for c, (count, last) in result.items()], CACHE_SECONDS)
     return result
 
@@ -761,7 +792,6 @@ def related_links(collection, language, *, now=None, limit=10, categories=None) 
 def hub_links(language, *, now=None, limit=18, categories=None) -> list:
     """Collections linked from the main afisha page (single dimension, indexable)."""
     categories = categories if categories is not None else category_rows()
-    from catalog.services.event_queries import EventPeriod, event_filter_condition, parse_event_period
 
     now = now or timezone.now()
     # Only single-filter collections appear on the hub. Count the fixed filters

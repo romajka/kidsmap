@@ -50,6 +50,37 @@ class AfishaCollectionTests(TestCase):
         return [self.event(f'Спектакль {index}', age_from=3, age_to=6, price_mode='free')
                 for index in range(count)]
 
+    def test_cold_collection_snapshot_matches_individual_queries(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        for index in range(12):
+            start = self.now + timedelta(days=index % 6, hours=1)
+            self.event(
+                f'Проба подборки {index}',
+                category=self.theatre if index % 2 else self.music,
+                start_datetime=start,
+                end_datetime=start + timedelta(hours=2),
+                age_from=3,
+                age_to=6 if index % 2 else 12,
+                languages='az,ru' if index % 2 else 'en',
+                price_mode='free' if index % 2 else 'legacy',
+                price_text='Вход свободный' if index == 0 else '',
+                venue_snapshot={'district': 'baku_nasimi' if index % 2 else 'baku_yasamal'},
+            )
+        self.event('Отменённое событие', occurrence_state=Event.OCCURRENCE_CANCELLED)
+        self.event('Прошедшее событие', start_datetime=self.now - timedelta(days=10),
+                   end_datetime=self.now - timedelta(days=9))
+
+        cache.clear()
+        with CaptureQueriesContext(connection) as queries:
+            result = ec.snapshot(self.now)
+
+        self.assertGreater(len(result), 20)
+        self.assertTrue(any(len(collection.dims()) == 2 for collection in result))
+        self.assertEqual(result, {collection: ec._stats(collection, self.now) for collection in result})
+        self.assertLessEqual(len(queries), 10)
+
     def test_hub_uses_the_gettext_catalog_for_answers_and_faq(self):
         self.event('Test performance', price_mode='fixed', price_amount=10)
         catalog = trans_real.translation('en')
@@ -153,6 +184,7 @@ class AfishaCollectionTests(TestCase):
 
     def test_crawlable_links_use_the_published_routes(self):
         from html.parser import HTMLParser
+
         from catalog.management.commands.submit_indexnow import Command
         from catalog.services.indexnow import canonical_indexnow_url
 
