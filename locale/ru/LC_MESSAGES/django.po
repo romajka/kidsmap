@@ -43755,3 +43755,29 @@ msgstr "Ознакомьтесь с текущими версиями докум
 msgctxt "Legal agreement validation"
 msgid "Чтобы продолжить, подтвердите согласие с документами."
 msgstr "Чтобы продолжить, подтвердите согласие с документами."
+
+#: src/catalog/controllers/seo_controller.py:80
+#, python-format
+msgctxt "SEO landing result count"
+msgid "Найдена %(count)s карточка"
+msgid_plural "Найдено %(count)s карточек"
+msgstr[0] "Найдена %(count)s карточка"
+msgstr[1] "Найдено %(count)s карточки"
+msgstr[2] "Найдено %(count)s карточек"
+
+#: src/catalog/templatetags/catalog_i18n.py:329
+#, python-format
+msgctxt "Place favorite count"
+msgid "Сохранил %(count)s пользователь"
+msgid_plural "Сохранили %(count)s пользователей"
+msgstr[0] "Сохранил %(count)s пользователь"
+msgstr[1] "Сохранили %(count)s пользователя"
+msgstr[2] "Сохранили %(count)s пользователей"
+
+#: src/catalog/templatetags/catalog_i18n.py:354
+msgctxt "Homepage parent review count"
+msgid "отзыв родителей"
+msgid_plural "отзывов родителей"
+msgstr[0] "отзыв родителей"
+msgstr[1] "отзыва родителей"
+msgstr[2] "отзывов родителей"

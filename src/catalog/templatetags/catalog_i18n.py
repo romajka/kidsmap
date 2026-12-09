@@ -323,19 +323,14 @@ def favorite_count(value) -> str:
     except (TypeError, ValueError):
         count = 0
 
-    language_code = (get_language() or "az").split("-", 1)[0]
-    if language_code == "az":
-        return f"{count} istifadəçi saxlayıb"
-    if language_code == "en":
-        noun = "user" if count == 1 else "users"
-        return f"Saved by {count} {noun}"
-
-    plural_form = _plural_form(count, "ru")
-    if plural_form == "one":
-        return f"Сохранил {count} пользователь"
-    if plural_form == "few":
-        return f"Сохранили {count} пользователя"
-    return f"Сохранили {count} пользователей"
+    language = (get_language() or "az").split("-", 1)[0]
+    with override(language if language in ("az", "ru", "en") else "ru"):
+        return npgettext(
+            "Place favorite count",
+            "Сохранил %(count)s пользователь",
+            "Сохранили %(count)s пользователей",
+            count,
+        ) % {"count": count}
 
 
 @register.simple_tag(takes_context=True)
@@ -353,13 +348,10 @@ def parent_review_label(value) -> str:
         count = int(value or 0)
     except (TypeError, ValueError):
         count = 0
-    language = (get_language() or 'az').split('-', 1)[0]
-    if language == 'az':
-        return 'valideyn rəyi'
-    if language == 'en':
-        return 'parent review' if count == 1 else 'parent reviews'
-    form = _plural_form(count, 'ru')
-    return {'one': 'отзыв родителей', 'few': 'отзыва родителей', 'many': 'отзывов родителей'}[form]
+
+    language = (get_language() or "az").split("-", 1)[0]
+    with override(language if language in ("az", "ru", "en") else "ru"):
+        return npgettext("Homepage parent review count", "отзыв родителей", "отзывов родителей", count)
 
 
 @register.filter

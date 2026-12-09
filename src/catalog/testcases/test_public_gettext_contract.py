@@ -15,6 +15,52 @@ class PublicGettextContractTests(SimpleTestCase):
                 with self.subTest(context=context):
                     self.assertEqual(pgettext(context, message), message)
 
+    def test_public_counters_preserve_their_visible_plural_forms(self):
+        from catalog.controllers.seo_controller import SeoController
+        from catalog.templatetags.catalog_i18n import favorite_count, parent_review_label
+
+        messages = (
+            ("SEO landing result count", "Найдена %(count)s карточка", "Найдено %(count)s карточек"),
+            ("Place favorite count", "Сохранил %(count)s пользователь", "Сохранили %(count)s пользователей"),
+            ("Homepage parent review count", "отзыв родителей", "отзывов родителей"),
+        )
+        for language, rows in (
+            ("az", (
+                (0, "0 məkan tapıldı", "0 istifadəçi saxlayıb", "valideyn rəyi"),
+                (1, "1 məkan tapıldı", "1 istifadəçi saxlayıb", "valideyn rəyi"),
+                (21, "21 məkan tapıldı", "21 istifadəçi saxlayıb", "valideyn rəyi"),
+            )),
+            ("en", (
+                (0, "0 listings found", "Saved by 0 users", "parent reviews"),
+                (1, "1 listing found", "Saved by 1 user", "parent review"),
+                (2, "2 listings found", "Saved by 2 users", "parent reviews"),
+                (21, "21 listings found", "Saved by 21 users", "parent reviews"),
+            )),
+            ("ru", (
+                (0, "Найдено 0 карточек", "Сохранили 0 пользователей", "отзывов родителей"),
+                (1, "Найдена 1 карточка", "Сохранил 1 пользователь", "отзыв родителей"),
+                (2, "Найдено 2 карточки", "Сохранили 2 пользователя", "отзыва родителей"),
+                (11, "Найдено 11 карточек", "Сохранили 11 пользователей", "отзывов родителей"),
+                (21, "Найдена 21 карточка", "Сохранил 21 пользователь", "отзыв родителей"),
+                (22, "Найдено 22 карточки", "Сохранили 22 пользователя", "отзыва родителей"),
+                (114, "Найдено 114 карточек", "Сохранили 114 пользователей", "отзывов родителей"),
+            )),
+        ):
+            for count, *expected in rows:
+                with self.subTest(language=language, count=count), override(language):
+                    translated = [npgettext(*message, count) % {"count": count} for message in messages]
+                    self.assertEqual(translated, expected)
+                    self.assertEqual(favorite_count(str(count)), expected[1])
+                    self.assertEqual(parent_review_label(count), expected[2])
+                with override("az" if language != "az" else "en"):
+                    self.assertEqual(
+                        SeoController._matching_count_label(language_code=language, count=count), expected[0],
+                    )
+        with override("fr"):
+            self.assertEqual(favorite_count("invalid"), "Сохранили 0 пользователей")
+            self.assertEqual(parent_review_label(None), "отзывов родителей")
+            self.assertEqual(SeoController._matching_count_label(language_code="fr", count=2), "Найдено 2 карточки")
+
     def test_place_catalog_filter_context_preserves_language_specific_prefixes(self):
         for language, expected in (
             ("az", "Bakı"),
