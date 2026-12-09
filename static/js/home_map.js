@@ -1644,7 +1644,13 @@
     });
     map.addLayer(markerClusterGroup);
     mapEl.addEventListener("kidsmap:layers-change", () => { map.closePopup(); syncVisibleMarkers(); });
-    mapEl.addEventListener("kidsmap:events-ready", () => syncVisibleMarkers());
+    mapEl.addEventListener("kidsmap:events-ready", () => {
+      if (!mapEl.__kmPlaceMarkerList) return;
+      // Append to the existing layer so an open place popup stays in place.
+      const markers = homeEventMarkers(mapEl, mapEl.__kmPlaceMarkerList);
+      if (markers.length) markerClusterGroup.addLayers(markers);
+      markerClusterGroup.refreshClusters();
+    });
     announceHomeMap(mapEl, {engine: "leaflet", map: map});
 
     function handleHomeClusterClick(event) {

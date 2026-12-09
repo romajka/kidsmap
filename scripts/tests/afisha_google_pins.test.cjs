@@ -3,6 +3,79 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {JSDOM} = require(process.env.KIDSMAP_JSDOM || '../../.tmp/phone-dom/node_modules/jsdom');
 
+for (const mapFirst of [true, false]) {
+  test(`deferred event list recovers and attaches pins with ${mapFirst ? 'map' : 'data'} ready first`, async () => {
+    const dom = new JSDOM(`
+      <section data-home-map-explorer data-home-map-events-url="/en/api/events/map/">
+        <fieldset data-km-modes><label><input type="radio" name="mode" data-km-mode value="all" checked>All</label>
+          <label><input type="radio" name="mode" data-km-mode value="events">Events<b data-home-map-event-count>2</b></label>
+          <label><input type="radio" name="mode" data-km-mode value="places">Places</label>
+        </fieldset>
+        <div data-home-events-feedback hidden data-loading="Loading" data-error="Failed" data-empty="No events">
+          <span data-home-events-status></span><button data-home-events-retry hidden>Retry</button>
+        </div>
+        <div data-home-explorer-list></div><div id="home-map"></div>
+      </section>
+      <script id="km-public-map-copy" type="application/json">{"events":{"here":"Events here"}}</script>`, {runScripts: 'outside-only'});
+    const w = dom.window;
+    try {
+      const d = w.document;
+      const requests = [];
+      const mapEl = d.getElementById('home-map');
+      const events = d.querySelector('[value=events]');
+      const feedback = d.querySelector('[data-home-events-feedback]');
+      const retry = d.querySelector('button[data-home-events-retry]');
+      const detail = { engine: 'google', map: {}, mapId: 'test' };
+      let announced = 0;
+      w.fetch = url => new Promise(resolve => requests.push({url, resolve}));
+      w.google = {maps: {Size: class {}, Point: class {}}};
+      w.kidsMapCreateGoogleMarker = () => ({addListener() {}});
+      mapEl.addEventListener('kidsmap:events-ready', () => { announced++; });
+      for (const file of ['public_map_copy', 'map_event_layer']) {
+        w.eval(fs.readFileSync('static/js/' + file + '.js', 'utf8'));
+      }
+      await new Promise(resolve => d.addEventListener('DOMContentLoaded', resolve, {once: true}));
+      assert.deepEqual(requests.map(request => request.url), ['/en/api/events/map/']);
+      const mount = () => mapEl.dispatchEvent(new w.CustomEvent('kidsmap:map-mounted', {detail}));
+      const choose = radio => { radio.checked = true; radio.dispatchEvent(new w.Event('change')); };
+      const settled = () => new Promise(resolve => setImmediate(resolve));
+      if (mapFirst) mount();
+      choose(events);
+      assert.equal(feedback.querySelector('span').textContent, 'Loading');
+      requests[0].resolve({ok: false, status: 503});
+      await settled();
+      assert.equal(feedback.querySelector('span').textContent, 'Failed');
+      assert.equal(retry.hidden, false);
+
+      retry.focus();
+      retry.click();
+      assert.equal(d.activeElement, events);
+      assert.equal(requests.length, 2);
+      const point = {
+        id: 1, name: 'Workshop', lat: 40.41, lng: 49.8, url: '/en/event/workshop/',
+        start: new Date(Date.now() + 3600000).toISOString(),
+        end: new Date(Date.now() + 7200000).toISOString(),
+      };
+      requests[1].resolve({ok: true, json: async () => ({points: [point]})});
+      await settled();
+      assert.equal(d.querySelector('[data-km-evlist] .km-venue__name').textContent, 'Workshop');
+      assert.equal(d.querySelector('[data-home-map-event-count]').textContent, '1');
+      assert.equal(feedback.hidden, true);
+      if (!mapFirst) mount();
+      mount();
+      assert.equal(mapEl.__kmEventLayer.visibleMarkers().length, 1);
+      assert.equal(announced, 1);
+      choose(d.querySelector('[value=places]'));
+      assert.equal(mapEl.__kmEventLayer.visibleMarkers().length, 0);
+      choose(events);
+      assert.equal(mapEl.__kmEventLayer.visibleMarkers().length, 1);
+      assert.equal(requests.length, 2);
+    } finally {
+      w.close();
+    }
+  });
+}
+
 test('Google stacks sessions, retries failed card styling and keeps each session reachable', async () => {
   const html = '<template id="home-event-controls-styles"></template>'
     + '<section data-home-map-explorer><div id="home-map"></div></section>'

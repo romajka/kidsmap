@@ -285,10 +285,62 @@ async function checkHomepageLocales(browser, fixture, origin) {
   }
 }
 
+async function checkEventMapFetch(browser, fixture, origin, route) {
+  const local = await context(browser, origin, 390);
+  try {
+    const page = await local.newPage();
+    await page.setViewportSize({ width: 390, height: 420 });
+    await page.clock.setFixedTime(new Date(fixture.now));
+    await mockGoogleMaps(page, 'kidsMapHomeMapGoogleLoaded');
+    let requests = 0;
+    await page.route('**/api/events/map/', async request => {
+      requests++;
+      if (requests === 1) await request.fulfill({ status: 503, body: 'Unavailable' });
+      else await request.continue();
+    });
+    assert.equal((await page.goto(new URL(route, origin).href)).status(), 200);
+    assert.equal(requests, 0, 'The offscreen map did not request events');
+    assert.equal(await page.locator('#home-map-events').count(), 0, 'The homepage HTML did not embed event cards');
+    const section = page.locator('#home-map-section');
+    await section.scrollIntoViewIfNeeded();
+    const retry = section.locator('[data-home-events-retry]');
+    await retry.waitFor();
+    assert.equal(requests, 1);
+    await section.locator('.km-mode--places').click();
+    await page.waitForFunction(() => document.querySelector('#home-map')?.__kidsMapMounted?.engine === 'google');
+    const [response] = await Promise.all([
+      page.waitForResponse(value => value.url().endsWith('/ru/api/events/map/') && value.ok()),
+      retry.click(),
+    ]);
+    const events = (await response.json()).points;
+    assert.equal(events.length, 16);
+    await retry.waitFor({ state: 'hidden' });
+    await section.locator('.km-mode--events').click();
+    await section.locator('[data-home-explorer-tab="list"]').click();
+    await section.locator('[data-km-evlist]').first().waitFor();
+    assert.equal(await section.locator('[data-km-evlist]').count(), events.length);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await section.locator('[data-home-explorer-tab="map"]').click();
+    const workspace = page.locator('.home-explorer-workspace');
+    await workspace.locator('.kmfx-expand').click();
+    await workspace.locator('[data-kmfx-view="list"]').click();
+    await workspace.locator('[data-km-evlist]').first().waitFor();
+    assert.equal(await workspace.locator('[data-km-evlist]').count(), events.length);
+    await workspace.locator('.kmfx-close').click();
+    await workspace.locator('.kmfx-close').waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.activeElement.matches('[data-home-explorer-tab=list][aria-selected=true]'));
+    assert.equal(requests, 2);
+    console.log('Checked deferred homepage event fetch, failure, retry and fullscreen list');
+  } finally {
+    await local.close();
+  }
+}
+
 async function checkHomeMapEvents(browser, fixture, origin, output) {
   const scenario = path.resolve(__dirname, '../../tests/home_map_event_list.browser.js');
   const check = vm.runInThisContext(fs.readFileSync(scenario, 'utf8'), { filename: scenario });
   const routes = new Map([...fixture.routes, ...fixture.coverage_routes]);
+  await checkEventMapFetch(browser, fixture, origin, routes.get('home-ru'));
   const results = [];
   for (const language of ['az', 'ru', 'en']) {
     const route = routes.get(`home-${language}`);

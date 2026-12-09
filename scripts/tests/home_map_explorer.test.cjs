@@ -519,8 +519,30 @@ function leafletLifecycle(initial=[point(1)],size={width:340,height:430}){
  vm.runInContext(source.slice(source.indexOf('  function announceHomeMap('), source.indexOf('  function mountGoogleMap(')), ctx);
  vm.runInContext(source.slice(source.indexOf('  function mountLeafletMap('), source.indexOf('  function safeHomeMapUrl(')), ctx);
  const state={mapEl:d.getElementById('map'),mapNoteEl:d.getElementById('note'),places:initial};Object.defineProperties(state.mapEl,{clientWidth:{value:size.width},clientHeight:{value:size.height}});assert.equal(ctx.mountLeafletMap(state),true);
- return{ctx,state,map,markers,viewports,countryFits,get selected(){return selected;},select(id){selected=id;ctx.activeMapFocusHandler(id);},close(){dom.window.close();}};
+ return{ctx,state,map,group,markers,viewports,countryFits,get selected(){return selected;},select(id){selected=id;ctx.activeMapFocusHandler(id);},close(){dom.window.close();}};
 }
+test('late event pins join Leaflet without closing the current place popup or reframing the map', () => {
+  const t = leafletLifecycle();
+  try {
+    t.state.applyPage([point(1)], {append: true});
+    t.select(1);
+    const popup = t.map.popup;
+    assert.ok(popup);
+    const frameCount = t.countryFits.length;
+    const eventMarker = {fire() {}};
+    const mapEl = t.state.mapEl;
+    mapEl.__kmEventLayer = {visibleMarkers: places => {
+      assert.equal(places[0], popup);
+      return [eventMarker];
+    }};
+    mapEl.dispatchEvent(new mapEl.ownerDocument.defaultView.Event('kidsmap:events-ready'));
+    assert.ok(t.group.hasLayer(eventMarker));
+    assert.equal(t.map.popup, popup);
+    assert.equal(t.countryFits.length, frameCount);
+  } finally {
+    t.close();
+  }
+});
 test('late viewport results retain an open Leaflet popup for the same selected member',async()=>{
  const t=leafletLifecycle();t.select(1);assert.ok(t.map.popup);await tick();
  t.state.applyPage([point(1)],{bounds:{south:40,west:49,north:41,east:50}});

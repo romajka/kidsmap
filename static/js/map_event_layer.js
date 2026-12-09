@@ -106,8 +106,8 @@
   function Layer(section) {
     this.section = section;
     this.mapEl = section.querySelector('#home-map');
+    this.eventsUrl = section.dataset.homeMapEventsUrl;
     var source = document.getElementById('home-map-events');
-    this.points = source ? JSON.parse(source.textContent || '[]') : [];
     var d = section.dataset;
     this.L = {
       live: d.evLive, ended: d.evEnded, until: d.evUntil, m: d.evM, h: d.evH, d: d.evD,
@@ -119,10 +119,20 @@
     this.items = [];
     this.selected = null;
     this.visible = true;
-    var now = Date.now();
-    this.points.forEach(function (p) { p._start = Date.parse(p.start); p._end = Date.parse(p.end); p.phase = phaseOf(p, now); });
-    this.points = this.points.filter(function (p) { return p.phase !== 'ended'; });
+    this.mode = 'all';
+    this.loadState = 'idle';
+    if (!this.eventsUrl) this.setPoints(source ? JSON.parse(source.textContent || '[]') : []);
   }
+
+  Layer.prototype.setPoints = function (points) {
+    var now = Date.now();
+    points.forEach(function (p) { p._start = Date.parse(p.start); p._end = Date.parse(p.end); p.phase = phaseOf(p, now); });
+    this.points = points.filter(function (p) { return p.phase !== 'ended'; });
+    this.venues = this.groups();
+    this.items = this.venues.flatMap(function (group) {
+      return group.points.map(function (point) { return { point: point }; });
+    }).sort(function (a, b) { return a.point._start - b.point._start; });
+  };
 
   Layer.prototype.init = function () {
     if (!this.mapEl) return;
@@ -133,6 +143,11 @@
     this.card.hidden = true;
     this.card.setAttribute('aria-live', 'polite');
     this.container.appendChild(this.card);
+    this.feedback = this.section.querySelector('[data-home-events-feedback]');
+    this.feedback?.querySelector('[data-home-events-retry]').addEventListener('click', function () {
+      self.section.querySelector('[data-km-mode]:checked')?.focus({preventScroll: true});
+      self.loadEvents();
+    });
     this.bindToggles();
     this.mapEl.addEventListener('kidsmap:map-mounted', function (event) { self.mount(event.detail); });
     if (this.mapEl.__kidsMapMounted) this.mount(this.mapEl.__kidsMapMounted);
@@ -140,6 +155,48 @@
       if (event.key === 'Escape') self.close(false, self.card.contains(document.activeElement));
     });
     setInterval(function () { self.refreshBadges(); }, 20000);
+    this.loadEvents();
+  };
+
+  Layer.prototype.loadEvents = async function () {
+    if (!this.eventsUrl || this.points || this.loadState === 'loading') return;
+    this.loadState = 'loading';
+    this.updateFeedback();
+    let data;
+    try {
+      const response = await fetch(this.eventsUrl);
+      if (!response.ok) throw new Error('Event map unavailable');
+      data = await response.json();
+      if (!Array.isArray(data.points)) throw new Error('Invalid event map response');
+    } catch {
+      this.loadState = 'error';
+      this.updateFeedback();
+      return;
+    }
+    this.setPoints(data.points);
+    this.loadState = 'ready';
+    const count = this.section.querySelector('[data-home-map-event-count]');
+    if (count) count.textContent = this.points.length;
+    if (this.engine) this.mountMarkers();
+    if (this.mode === 'events') {
+      if (this.points.length) this.loadEventControls();
+      this.renderList();
+    }
+    this.updateFeedback();
+  };
+
+  Layer.prototype.updateFeedback = function () {
+    const feedback = this.feedback;
+    if (!feedback) return;
+    const failed = this.loadState === 'error';
+    let message = failed ? feedback.dataset.error : '';
+    if (this.mode === 'events') {
+      if (this.loadState === 'loading') message = feedback.dataset.loading;
+      if (this.loadState === 'ready' && !this.points.length) message = feedback.dataset.empty;
+    }
+    feedback.querySelector('[data-home-events-status]').textContent = message;
+    feedback.querySelector('[data-home-events-retry]').hidden = !failed;
+    feedback.hidden = !message;
   };
 
   Layer.prototype.loadEventControls = function () {
@@ -176,17 +233,19 @@
   };
 
   Layer.prototype.setMode = function (mode) {
+    this.mode = mode;
     var switcher = this.section.querySelector('[data-km-modes]');
     if (switcher) switcher.dataset.mode = mode;
     this.section.classList.toggle('is-events-mode', mode === 'events');
     if (mode === 'events') {
-      if (this.points.length) this.loadEventControls();
+      if (this.points?.length) this.loadEventControls();
       this.renderList();
     }
     this.placeThumb();
     this.mapEl.dataset.kmPlaces = mode === 'events' ? 'off' : 'on';
     this.visible = mode !== 'places';
     if (!this.visible || mode === 'events') this.close();
+    this.updateFeedback();
     this.mapEl.dispatchEvent(new CustomEvent('kidsmap:layers-change'));
   };
 
@@ -205,8 +264,19 @@
     if (!detail || this.engine) return;
     this.engine = detail.engine;
     this.map = detail.map;
+    this.mapId = detail.mapId;
+    this.mapEl.__kmEventLayer = this;
+    const self = this;
+    if (this.engine === 'google' && this.map.addListener) this.map.addListener('click', function () { self.close(); });
+    if (this.engine === 'leaflet') this.map.on('click', function () { self.close(); });
+    this.mirrorPlacePopups();
+    if (this.points) this.mountMarkers();
+  };
+
+  Layer.prototype.mountMarkers = function () {
     var self = this, markers = [];
-    this.groups().forEach(function (group, index) {
+    const items = new Map(this.items.map(function (item) { return [item.point, item]; }));
+    this.venues.forEach(function (group, index) {
       var el = pinElement(group, self.L);
       el.style.setProperty('--km-i', Math.min(index, 12));
       var label = group.points.length > 1 ? (group.points[0].venue || group.points[0].name) + ' · ' + mapCopy.count('events', group.points.length) : group.points[0].name;
@@ -215,7 +285,7 @@
         marker = window.kidsMapCreateGoogleMarker({
           position: { lat: group.lat, lng: group.lng }, title: label, visual: el,
           icon: { scaledSize: new google.maps.Size(52, 64), anchor: new google.maps.Point(26, 62) },
-          publicVisual: true, ownerMap: self.map, mapId: detail.mapId, zIndex: 2000,
+          publicVisual: true, ownerMap: self.map, mapId: self.mapId, zIndex: 2000,
         });
         marker.addListener('click', function () { self.openMarker(marker); });
       } else if (self.engine === 'leaflet' && window.L) {
@@ -232,15 +302,10 @@
       marker.__kmGroup = group;
       marker.__kmPin = el;
       markers.push(marker);
-      group.points.forEach(function (p) { self.items.push({ point: p, marker: marker, el: el }); });
+      group.points.forEach(function (p) { items.get(p).el = el; });
     });
-    this.items.sort(function (a, b) { return a.point._start - b.point._start; });
     this.markers = markers;
-    this.mapEl.__kmEventLayer = this;
     this.mapEl.dispatchEvent(new CustomEvent('kidsmap:events-ready'));
-    if (this.engine === 'google' && this.map.addListener) this.map.addListener('click', function () { self.close(); });
-    if (this.engine === 'leaflet') this.map.on('click', function () { self.close(); });
-    this.mirrorPlacePopups();
   };
 
   // "Афиша" mode: the side list shows upcoming events instead of places.
@@ -260,7 +325,7 @@
         if (!item) return;
         var returnRow = self.mapEl.closest('[data-home-explorer-map]')?.hidden ? row : null;
         returnRow?.focus({preventScroll: true});
-        self.select(item.marker.__kmPin);
+        self.select(item.el);
         self.open(item.point, null, returnRow);
       });
     }
@@ -425,7 +490,7 @@
   Layer.prototype.refreshBadges = function () {
     var now = Date.now(), L = this.L, seen = new Set();
     this.items.forEach(function (item) {
-      if (seen.has(item.el)) return;
+      if (!item.el || seen.has(item.el)) return;
       seen.add(item.el);
       item.el.dataset.phase = phaseOf(item.point, now);
       item.el.style.setProperty('--p', progressOf(item.point, now).toFixed(3));

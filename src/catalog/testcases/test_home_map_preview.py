@@ -178,15 +178,31 @@ class HomeMapPreviewTests(TestCase):
         settings.events_section_enabled = True
         settings.save(update_fields=["events_section_enabled"])
         start = timezone.now() + timedelta(hours=2)
-        Event.objects.create(
+        event = Event.objects.create(
             name="Synthetic map event",
-            name_az="Synthetic map event",
+            name_az="Sintetik xəritə tədbiri",
+            name_ru="Синтетическое событие карты",
+            name_en="Synthetic map event",
             category=self.place.category,
             status=Event.STATUS_PUBLISHED,
             start_datetime=start,
             end_datetime=start + timedelta(hours=1),
             venue_snapshot={"lat": "40.4", "lng": "49.8", "address": "Synthetic venue"},
         )
+        for index, (state, venue, occurrence) in enumerate((
+            (Event.STATUS_PUBLISHED, {"address": "Address only"}, ""),
+            (Event.STATUS_PUBLISHED, event.venue_snapshot, "cancelled"),
+            (Event.STATUS_DRAFT, event.venue_snapshot, ""),
+        )):
+            Event.objects.create(
+                name=f"Synthetic event without map access {index}",
+                category=self.place.category,
+                status=state,
+                start_datetime=start,
+                end_datetime=start + timedelta(hours=1),
+                venue_snapshot=venue,
+                occurrence_state=occurrence or event.occurrence_state,
+            )
         for path, caption, nouns in (
             ("/", "Burada afişa", ("tədbir", "tədbir", "tədbir")),
             ("/ru/", "Афиша здесь", ("событие", "события", "событий")),
@@ -194,7 +210,19 @@ class HomeMapPreviewTests(TestCase):
         ):
             with self.subTest(path=path):
                 page = self.client.get(path)
-                self.assertContains(page, 'id="home-map-events"')
+                endpoint = path + "api/events/map/"
+                self.assertContains(page, f'data-home-map-events-url="{endpoint}"')
+                self.assertContains(page, '<b data-home-map-event-count>1</b>')
+                self.assertNotContains(page, 'id="home-map-events"')
+                response = self.client.get(endpoint)
+                self.assertEqual(response.status_code, 200)
+                language = path.strip("/") or "az"
+                self.assertEqual(response.headers["Content-Language"], language)
+                self.assertIn("noindex", response.headers["X-Robots-Tag"])
+                self.assertEqual([point["id"] for point in response.json()["points"]], [event.pk])
+                point = response.json()["points"][0]
+                self.assertEqual(point["name"], event.name_i18n(language))
+                self.assertEqual((point["lat"], point["lng"]), (40.4, 49.8))
                 match = re.search(
                     rb'<script id="km-public-map-copy" type="application/json">([^<]+)</script>', page.content,
                 )
@@ -207,6 +235,10 @@ class HomeMapPreviewTests(TestCase):
                     tuple("{count} " + noun for noun in nouns),
                 )
         self.assertNotContains(self.client.get("/ru/catalog/"), 'id="km-public-map-copy"')
+        settings.events_section_enabled = False
+        settings.save(update_fields=["events_section_enabled"])
+        self.assertNotContains(self.client.get("/ru/"), "data-home-map-events-url")
+        self.assertEqual(self.client.get("/ru/api/events/map/").json(), {"points": []})
 
     def test_home_without_coordinates_keeps_catalog_link_and_skips_map_assets(self):
         Place.objects.filter(pk=self.place.pk).update(lat=None, lng=None)

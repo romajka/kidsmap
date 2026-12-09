@@ -292,7 +292,8 @@ class AfishaDataTests(TestCase):
         with patch("catalog.services.event_afisha.upcoming_events_for_home", return_value=[]):
             home = self.client.get("/ru/")
 
-        self.assertContains(home, 'id="home-map-events"')
+        self.assertContains(home, 'data-home-map-events-url="/ru/api/events/map/"')
+        self.assertNotContains(home, 'id="home-map-events"')
         self.assertNotContains(home, 'id="home-afisha"')
         controls = "/static/css/components/event_controls.css"
         self.assertContains(home, '<template id="home-event-visual-styles" data-section-optional>'

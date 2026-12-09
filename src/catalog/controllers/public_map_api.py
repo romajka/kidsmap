@@ -51,3 +51,18 @@ def public_map(request):
     response.headers["Content-Language"] = language
     patch_cache_control(response, public=True, max_age=300)
     return response
+
+
+@require_GET
+def public_event_map(request):
+    from catalog.services.event_afisha import event_map_points
+
+    language = request.LANGUAGE_CODE
+    points = cached(
+        "public_event_map", (language,), lambda: event_map_points(language_code=language), timeout=60,
+    )
+    response = JsonResponse({"points": points}, json_dumps_params={"ensure_ascii": False, "separators": (",", ":")})
+    response.headers["Content-Language"] = language
+    response.headers["X-Robots-Tag"] = "noindex, follow"
+    patch_cache_control(response, public=True, max_age=60)
+    return response
