@@ -1624,7 +1624,11 @@ class TestPublicPagesSmoke(TestCase):
         self.assertIn("Chiron GoRound TC Public", css)
         self.assertNotIn("ChironGoRoundTC-VariableFont_wght.ttf", css)
         font = css_path.parent.parent / "fonts" / "chiron" / "ChironGoRoundTC-PublicSubset.woff2"
-        self.assertLessEqual(font.stat().st_size, 75_000)
+        self.assertLessEqual(font.stat().st_size, 58_000)
+        self.assertIn("unicode-range: U+0-45F, U+530-10FFFF", css)
+        self.assertIn("unicode-range: U+460-52F", css)
+        extended = font.with_name("ChironGoRoundTC-PublicExtendedCyrillic.woff2")
+        self.assertLessEqual(extended.stat().st_size, 28_000)
 
     def test_collectstatic_builds_manifest_for_public_assets_in_production_mode(self):
         with TemporaryDirectory() as tmp_dir:
@@ -1821,6 +1825,7 @@ class TestPublicPagesSmoke(TestCase):
             self.assertLess(verify.index(".page-account_verify_email .auth-panel"), verify.index(".verify-page-shell"))
             self.assertIn("img/logo.svg", paths)
             self.assertIn("fonts/chiron/ChironGoRoundTC-PublicSubset.woff2", paths)
+            self.assertIn("fonts/chiron/ChironGoRoundTC-PublicExtendedCyrillic.woff2", paths)
             self.assertIn("js/doodle_background.js", paths)
             self.assertIn("admin/css/pages/kidsmap_changelist.css", paths)
             self.assertIn("admin/css/kidsmap_taxonomy.css", paths)
