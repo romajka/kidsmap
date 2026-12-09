@@ -214,7 +214,7 @@ class PlaceAdminOperationsMixin:
             return _("%(prefix)s Координаты уже актуальны.") % {"prefix": saved_prefix}, messages.SUCCESS
         if geocoding_result.reason == "provider_not_configured":
             return (
-                _("%(prefix)s Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY.")
+                _("%(prefix)s Серверное геокодирование не настроено. Укажите GOOGLE_MAPS_GEOCODING_API_KEY.")
                 % {"prefix": saved_prefix},
                 messages.ERROR,
             )
@@ -1379,7 +1379,7 @@ class PlaceAdminOperationsMixin:
         if not self.geocoding_service.geocoding_repository.is_configured():
             self.message_user(
                 request,
-                _("Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."),
+                _("Серверное геокодирование не настроено. Укажите GOOGLE_MAPS_GEOCODING_API_KEY."),
                 level=messages.ERROR,
             )
             return

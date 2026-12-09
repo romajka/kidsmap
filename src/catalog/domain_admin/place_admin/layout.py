@@ -777,9 +777,7 @@ class PlaceAdminLayoutMixin:
             return {
                 "tone": "warning",
                 "title": str(_("Карта пока не активна")),
-                "message": str(
-                    _("Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY, чтобы рассчитывать координаты прямо из формы.")
-                ),
+                "message": str(_("Для карты в редакторе укажите GOOGLE_MAPS_API_KEY.")),
             }
 
         if obj is not None and obj.pk and not obj.is_map_ready:

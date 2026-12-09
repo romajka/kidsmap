@@ -62,6 +62,8 @@ def capture(output, mode, measure_lighthouse):
             command.append('--hero-gallery')
         if mode == 'css-coverage':
             command.append('--catalog-map-coverage')
+        if mode == 'home-map-events':
+            command.append('--home-map-events')
         with subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT) as server:
             try:
                 wait_for_server(origin, server)
@@ -137,12 +139,15 @@ def main():
                       help='Record public styles not exercised by the browser fixtures.')
     mode.add_argument('--home-first-screen', action='store_true',
                       help='Check the homepage photo gallery and deferred map on all three locales.')
+    mode.add_argument('--home-map-events', action='store_true',
+                      help='Check opening and dismissing an event from the homepage map list.')
     parser.add_argument('--measure-lighthouse', action='store_true', help='Measure Lighthouse before setting limits.')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.update and os.getenv('CI'):
         parser.error('Snapshot updates are disabled in CI.')
-    if args.update and (args.axe_only or args.lighthouse_only or args.css_coverage or args.home_first_screen):
+    if args.update and (args.axe_only or args.lighthouse_only or args.css_coverage
+                        or args.home_first_screen or args.home_map_events):
         parser.error('--update requires screenshot captures.')
     if args.measure_lighthouse and (not args.lighthouse_only or os.getenv('CI')):
         parser.error('--measure-lighthouse requires a local --lighthouse-only run.')
@@ -155,7 +160,9 @@ def main():
     print(f'Visual evidence: {output}', flush=True)
     selected_mode = (
         'axe-only' if args.axe_only else 'lighthouse-only' if args.lighthouse_only
-        else 'css-coverage' if args.css_coverage else 'home-first-screen' if args.home_first_screen else 'all'
+        else 'css-coverage' if args.css_coverage
+        else 'home-first-screen' if args.home_first_screen
+        else 'home-map-events' if args.home_map_events else 'all'
     )
     capture(output, selected_mode, args.measure_lighthouse)
     if selected_mode != 'all':

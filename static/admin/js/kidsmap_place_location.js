@@ -125,6 +125,7 @@
     var foundBox = root.querySelector("[data-km-place-location-found]");
     var foundText = root.querySelector("[data-km-place-location-found-text]");
     var applyAddressButton = root.querySelector("[data-km-place-location-apply-address]");
+    var coordsDisplay = root.querySelector("[data-km-place-coords-display]");
 
     if (!latInput || !lngInput || !addressInput || !mapPanel || !mapCanvas) {
       return null;
@@ -151,7 +152,8 @@
       foundBox: foundBox,
       foundText: foundText,
       applyAddressButton: applyAddressButton,
-      coordsDisplay: root.querySelector("[data-km-place-coords-display]"),
+      coordsDisplay: coordsDisplay,
+      emptyCoordsText: coordsDisplay ? coordsDisplay.textContent.trim() : "",
       externalMapLink: root.querySelector("[data-km-open-external-map]"),
       copyCoordsBtn: root.querySelector("[data-km-copy-coords]"),
       recenterBtn: root.querySelector("[data-km-place-location-recenter]"),
@@ -229,43 +231,64 @@
     state.marker = null;
   }
 
+  function updatePointDisplay(state, latitude, longitude) {
+    var hasCoordinates = Boolean(latitude && longitude);
+    if (state.coordsDisplay) {
+      if (hasCoordinates) {
+        var latValue = document.createElement("strong");
+        var lngValue = document.createElement("strong");
+        latValue.textContent = latitude;
+        lngValue.textContent = longitude;
+        state.coordsDisplay.replaceChildren(
+          state.coordsDisplay.dataset.latitudeLabel + ": ", latValue,
+          " · " + state.coordsDisplay.dataset.longitudeLabel + ": ", lngValue
+        );
+      } else {
+        state.coordsDisplay.textContent = state.emptyCoordsText;
+      }
+    }
+
+    if (state.externalMapLink) {
+      state.externalMapLink.style.display = hasCoordinates ? "inline-flex" : "none";
+      if (hasCoordinates) {
+        state.externalMapLink.href = "https://www.google.com/maps?q=" + latitude + "," + longitude;
+      } else {
+        state.externalMapLink.removeAttribute("href");
+      }
+    }
+  }
+
   function updateBadges(state) {
     var lat = parseCoordinate(state.latInput.value, 90);
     var lng = parseCoordinate(state.lngInput.value, 180);
     var hasCoordinates = !outsideCountry(state) && lat !== null && lng !== null;
+    var latitude = hasCoordinates ? formatCoordinate(lat) : "";
+    var longitude = hasCoordinates ? formatCoordinate(lng) : "";
+    var coordinatePair = hasCoordinates ? latitude + ", " + longitude : "";
     var addressValue = String(state.addressInput.value || "").trim();
     var isReady = hasCoordinates && !!addressValue;
 
-    var compactBadge = document.getElementById("km-location-status-compact-badge");
-    var compactIcon = document.getElementById("km-location-status-compact-icon");
-    var compactText = document.getElementById("km-location-status-compact-text");
-    var compactCoords = document.getElementById("km-location-status-compact-coords");
-    var compactCoordsVal = document.getElementById("km-location-status-compact-coords-val");
+    var compactBadge = state.root.querySelector("#km-location-status-compact-badge");
+    var compactText = state.root.querySelector("#km-location-status-compact-text");
+    var compactCoords = state.root.querySelector("#km-location-status-compact-coords");
+    var compactCoordsVal = state.root.querySelector("#km-location-status-compact-coords-val");
 
-    if (compactBadge && compactText && compactIcon) {
+    if (compactBadge && compactText) {
       if (!addressValue) {
         compactBadge.className = "km-location-status-compact__badge km-location-status-compact__badge--danger";
-        compactIcon.className = "fas fa-exclamation-triangle";
-        compactText.textContent = "Нужен адрес";
+        compactText.textContent = state.root.dataset.statusAddressRequired;
       } else if (!hasCoordinates) {
         compactBadge.className = "km-location-status-compact__badge km-location-status-compact__badge--warn";
-        compactIcon.className = "fas fa-map-pin";
-        compactText.textContent = "Нет координат";
+        compactText.textContent = state.root.dataset.statusNoCoordinates;
       } else {
         compactBadge.className = "km-location-status-compact__badge km-location-status-compact__badge--good";
-        compactIcon.className = "fas fa-check-circle";
-        compactText.textContent = "На карте";
+        compactText.textContent = state.root.dataset.statusOnMap;
       }
     }
 
     if (compactCoords && compactCoordsVal) {
-      if (hasCoordinates) {
-        compactCoords.style.display = "inline-flex";
-        compactCoordsVal.textContent = formatCoordinate(lat) + ", " + formatCoordinate(lng);
-      } else {
-        compactCoords.style.display = "none";
-        compactCoordsVal.textContent = "";
-      }
+      compactCoords.style.display = hasCoordinates ? "inline-flex" : "none";
+      compactCoordsVal.textContent = coordinatePair;
     }
 
     if (state.coordBadge) {
@@ -280,9 +303,11 @@
 
     if (state.statusText) {
       state.statusText.textContent = hasCoordinates
-        ? state.selectedPrefix + " " + formatCoordinate(lat) + ", " + formatCoordinate(lng)
+        ? state.selectedPrefix + " " + coordinatePair
         : state.emptyLabel;
     }
+
+    updatePointDisplay(state, latitude, longitude);
   }
 
   function setToggleState(state, expanded) {
@@ -344,14 +369,6 @@
       if (outsideCountry(state)) {
         confirmPoint(state, false);
         return;
-      }
-
-      if (state.coordsDisplay) {
-        state.coordsDisplay.innerHTML = 'Широта: <strong>' + formattedLat + '</strong> · Долгота: <strong>' + formattedLng + '</strong>';
-      }
-      if (state.externalMapLink) {
-        state.externalMapLink.href = 'https://www.google.com/maps?q=' + formattedLat + ',' + formattedLng;
-        state.externalMapLink.style.display = 'inline-flex';
       }
 
       if (state.mapProvider === "google" && state.mapInstance && window.google && window.google.maps) {
@@ -418,13 +435,6 @@
       state.latInput.dispatchEvent(new Event("change", { bubbles: true }));
       state.lngInput.dispatchEvent(new Event("change", { bubbles: true }));
       removeMarker(state);
-      if (state.coordsDisplay) {
-        state.coordsDisplay.textContent = "Точка не установлена — нажмите на карту";
-      }
-      if (state.externalMapLink) {
-        state.externalMapLink.style.display = "none";
-        state.externalMapLink.removeAttribute("href");
-      }
       updateBadges(state);
       var form = state.root.closest("form");
       if (form) form.dispatchEvent(new CustomEvent("km:location-change", { bubbles: true }));
@@ -786,10 +796,6 @@
           if (outsideCountry(state)) {
             invalidateLookup(state);
             removeMarker(state);
-            if (state.externalMapLink) {
-              state.externalMapLink.style.display = "none";
-              state.externalMapLink.removeAttribute("href");
-            }
           }
           updateBadges(state);
         });

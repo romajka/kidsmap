@@ -1,5 +1,5 @@
 // Run with Playwright CLI run-code on a homepage with at least 12 upcoming map events.
-async page => {
+async (page, widths = [1440, 1024, 768, 767, 390]) => {
   const section = page.locator('#home-map-section');
   const map = section.locator('#home-map');
   const list = section.locator('.km-evlist');
@@ -8,10 +8,12 @@ async page => {
   const results = [];
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [1440, 1024, 768, 767, 390]) {
+  for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await map.scrollIntoViewIfNeeded();
+    await section.locator('#home-map[data-map-bootstrap-started="1"]').waitFor({ state: 'attached' });
+    await section.locator('#home-map-heading').click();
     const engine = await page.waitForFunction(() => document.querySelector('#home-map')?.__kmEventLayer?.engine);
     await section.locator('.km-mode--events').click();
     if (width < 768) await section.locator('[data-home-explorer-tab="list"]').click();

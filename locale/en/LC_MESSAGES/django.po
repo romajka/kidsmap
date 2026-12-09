@@ -3869,14 +3869,9 @@ msgstr "The listing has not yet been published on the site."
 msgid "Карта пока не активна"
 msgstr "Map currently unavailable"
 
-#: src/catalog/domain_admin/place.py:2374
-#| msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgid ""
-"Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY, чтобы "
-"рассчитывать координаты прямо из формы."
-msgstr ""
-"Geocoding is not configured. Set GOOGLE_MAPS_API_KEY to calculate "
-"coordinates in this form."
+#: src/catalog/domain_admin/place_admin/layout.py:780
+msgid "Для карты в редакторе укажите GOOGLE_MAPS_API_KEY."
+msgstr "Set GOOGLE_MAPS_API_KEY to display the map in the editor."
 
 #: src/catalog/domain_admin/place.py:2380
 #| msgid ""
@@ -4512,11 +4507,14 @@ msgstr "%(prefix)s Coordinates updated: %(lat).6f, %(lng).6f."
 msgid "%(prefix)s Координаты уже актуальны."
 msgstr "%(prefix)s The coordinates are already up to date."
 
-#: src/catalog/domain_admin/place.py:3972
+#: src/catalog/domain_admin/place_admin/operations.py:217
 #, python-format
-#| msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgid "%(prefix)s Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgstr "%(prefix)s Geocoding is not configured. Set GOOGLE_MAPS_API_KEY."
+msgid ""
+"%(prefix)s Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
+msgstr ""
+"%(prefix)s Server-side geocoding is not configured. Set "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
 
 #: src/catalog/domain_admin/place.py:3978
 #, python-format
@@ -4905,9 +4903,12 @@ msgstr[1] "%(count)d listings were restored from the trash. They are still inact
 msgid "Повторно геокодировать выбранные карточки"
 msgstr "Re-geocode selected places"
 
-#: src/catalog/domain_admin/place.py:5003
-msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgstr "Geocoding is not configured. Set GOOGLE_MAPS_API_KEY."
+#: src/catalog/domain_admin/place_admin/operations.py:1382
+msgid ""
+"Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
+msgstr ""
+"Server-side geocoding is not configured. Set GOOGLE_MAPS_GEOCODING_API_KEY."
 
 #: src/catalog/domain_admin/place.py:5031
 #, python-format
@@ -44904,3 +44905,28 @@ msgstr "Online"
 msgctxt "Catalog map interface"
 msgid "Показать все точки"
 msgstr "Show all pins"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:16
+msgctxt "Admin event media"
+msgid "Лимит фотографий"
+msgstr "Photo limit"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:18
+msgctxt "Admin event media"
+msgid "Превышен лимит"
+msgstr "Limit exceeded"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:19
+#, python-brace-format
+msgctxt "Admin event media"
+msgid "Добавлено только {count} из {total} фото (максимум 10)."
+msgstr "Only {count} of {total} photos were added (maximum 10)."
+
+#: src/catalog/templates/admin/catalog/event/location_section.html:8
+msgctxt "Admin event map status"
+msgid "Нужен адрес"
+msgstr "Address required"
+
+#: src/catalog/templates/admin/catalog/place/form/section_location.html:146
+msgid "Точка не установлена — нажмите на карту"
+msgstr "No point selected — click the map"

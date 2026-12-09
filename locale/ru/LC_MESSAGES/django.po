@@ -590,11 +590,14 @@ msgstr "%(prefix)s Координаты обновлены: %(lat).6f, %(lng).6f
 msgid "%(prefix)s Координаты уже актуальны."
 msgstr "%(prefix)s Координаты уже актуальны."
 
-#: src/catalog/admin.py:1128
+#: src/catalog/domain_admin/place_admin/operations.py:217
 #, python-format
-msgid "%(prefix)s Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
+msgid ""
+"%(prefix)s Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
 msgstr ""
-"%(prefix)s Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
+"%(prefix)s Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
 
 #: src/catalog/admin.py:1134
 #, python-format
@@ -775,9 +778,13 @@ msgstr[2] ""
 msgid "Повторно геокодировать выбранные карточки"
 msgstr "Повторно геокодировать выбранные карточки"
 
-#: src/catalog/admin.py:1352
-msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgstr "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
+#: src/catalog/domain_admin/place_admin/operations.py:1382
+msgid ""
+"Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
+msgstr ""
+"Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
 
 #: src/catalog/admin.py:1380
 #, python-format
@@ -9947,13 +9954,9 @@ msgstr "Карточка пока не опубликована на сайте.
 msgid "Карта пока не активна"
 msgstr "Карта пока не активна"
 
-#: src/catalog/domain_admin/place.py:2374
-msgid ""
-"Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY, чтобы "
-"рассчитывать координаты прямо из формы."
-msgstr ""
-"Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY, чтобы "
-"рассчитывать координаты прямо из формы."
+#: src/catalog/domain_admin/place_admin/layout.py:780
+msgid "Для карты в редакторе укажите GOOGLE_MAPS_API_KEY."
+msgstr "Для карты в редакторе укажите GOOGLE_MAPS_API_KEY."
 
 #: src/catalog/domain_admin/place.py:2380
 msgid ""
@@ -43433,3 +43436,28 @@ msgstr "Онлайн"
 msgctxt "Catalog map interface"
 msgid "Показать все точки"
 msgstr "Показать все точки"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:16
+msgctxt "Admin event media"
+msgid "Лимит фотографий"
+msgstr "Лимит фотографий"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:18
+msgctxt "Admin event media"
+msgid "Превышен лимит"
+msgstr "Превышен лимит"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:19
+#, python-brace-format
+msgctxt "Admin event media"
+msgid "Добавлено только {count} из {total} фото (максимум 10)."
+msgstr "Добавлено только {count} из {total} фото (максимум 10)."
+
+#: src/catalog/templates/admin/catalog/event/location_section.html:8
+msgctxt "Admin event map status"
+msgid "Нужен адрес"
+msgstr "Нужен адрес"
+
+#: src/catalog/templates/admin/catalog/place/form/section_location.html:146
+msgid "Точка не установлена — нажмите на карту"
+msgstr "Точка не установлена — нажмите на карту"
