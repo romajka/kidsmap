@@ -9,6 +9,9 @@ from urllib.parse import parse_qs, urljoin, urlparse
 from unittest.mock import patch
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.messages import WARNING
+from django.contrib.messages.storage.cookie import CookieStorage
+from django.contrib.staticfiles.storage import staticfiles_storage
 from django.core import mail
 from django.core.cache import cache
 from django.core.management import call_command
@@ -90,9 +93,10 @@ class StylesheetLinks(HTMLParser):
             self.inert_depth -= 1
 
 
-def initial_stylesheet_sizes(html, root):
+def initial_stylesheet_sizes(html, root, extra_stylesheets=()):
     links = StylesheetLinks()
     links.feed(html)
+    links.urls.extend(extra_stylesheets)
     assets = set()
     raw_total = gzip_total = brotli_total = 0
     while links.urls:
@@ -1747,6 +1751,7 @@ class TestPublicPagesSmoke(TestCase):
                 Place.objects.filter(pk=place.pk).update(lat=None, lng=None)
                 cache.clear()
                 self.assert_place_detail_css_budgets(manifest_root)
+                self.assert_interactive_catalog_css_budget(manifest_root)
                 self.assert_owner_place_css_budgets(manifest_root)
                 for language in ("az", "ru", "en"):
                     with override(language):
@@ -1820,6 +1825,45 @@ class TestPublicPagesSmoke(TestCase):
             self.assertIn("admin/css/kidsmap_taxonomy.css", paths)
             self.assertIn("admin/js/kidsmap_place_changelist.js", paths)
             self.assertIn("admin/js/kidsmap_place_form.js", paths)
+
+    @override_settings(GOOGLE_MAPS_API_KEY="local-budget-key")
+    def assert_interactive_catalog_css_budget(self, manifest_root):
+        client = Client()
+        client.force_login(User.objects.create_user(username="catalog-css-budget"))
+        notice = CookieStorage(RequestFactory().get("/"))
+        notice.add(WARNING, "QA catalog stylesheet budget notice")
+        notice_response = HttpResponse()
+        notice.update(notice_response)
+        client.cookies[notice.cookie_name] = notice_response.cookies[notice.cookie_name].value
+
+        with override("ru"):
+            response = client.get(reverse("place_list"))
+        self.assertContains(response, "QA catalog stylesheet budget notice")
+        self.assertContains(response, 'class="card place-card')
+        self.assertContains(response, 'data-map-provider="google"')
+
+        # Confirmed by the mobile browser journey through the footer, menu,
+        # shared marker, phone disclosure and category and district filters.
+        deferred_assets = (
+            "css/pages/catalog_lower_sections.css",
+            "css/components/header_drawer_account.css",
+            "css/pages/catalog_map.css",
+            "css/pages/catalog_map_cards.css",
+            "css/components/google_map_chooser.css",
+            "css/components/phone_reveal_group.css",
+            "css/pages/catalog_filter_sheet.css",
+            "css/components/km_filter_menus.css",
+            "css/components/location_tree_options.css",
+        )
+        raw, gzip, brotli = initial_stylesheet_sizes(
+            response.content.decode(response.charset),
+            manifest_root,
+            (staticfiles_storage.url(asset) for asset in deferred_assets),
+        )
+        with self.subTest(raw=raw, gzip=gzip, brotli=brotli):
+            self.assertLessEqual(raw, 300_000)
+            self.assertLessEqual(gzip, 60_000)
+            self.assertLessEqual(brotli, 60_000)
 
     def assert_owner_place_css_budgets(self, manifest_root):
         owner = User.objects.create_user(username="owner-css-budget")

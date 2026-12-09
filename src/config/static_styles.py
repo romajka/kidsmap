@@ -107,6 +107,7 @@ class PublicStyleFinder(PublicBundleFinder):
         ),
         "css/components/google_maps.css": GOOGLE_MAP_STYLES,
         "css/pages/catalog_map.css": ("pages/catalog_map_panel.css", GOOGLE_MARKER_STYLES),
+        "css/pages/catalog_lower_sections.css": ("pages/catalog_seo.css", "pages/catalog_expansion.css"),
         "css/pages/catalog_places.css": (*CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES),
         "css/pages/catalog_filled.css": (
             *CATALOG_BASE_STYLES, *CATALOG_CARD_STYLES, *CATALOG_PRESENTATION, *CATALOG_CARD_PRESENTATION,

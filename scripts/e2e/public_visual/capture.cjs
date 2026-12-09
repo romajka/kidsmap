@@ -150,7 +150,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
         'home-specialist-styles', 'home-event-controls-styles', 'home-afisha-card-styles', 'home-section-styles',
         'home-phone-styles', 'home-guide-styles', 'home-scene-presentation-styles',
         'place-related-styles', 'place-reviews-layout', 'place-reviews-byline',
-        'catalog-expansion-styles', 'catalog-seo-styles',
+        'catalog-lower-styles',
       ]
         .map(id => document.getElementById(id)).filter(Boolean)
         .map(anchor => window.KidsMapLoadDeferredStyle(anchor)),

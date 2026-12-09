@@ -130,6 +130,10 @@ async function recordCatalogMapStyles(page) {
 
   const card = page.locator('[data-map-mobile-sheet]:visible, [data-map-desktop-card]:visible');
   const phone = card.locator('[data-phone-reveal]');
+  assert.deepEqual(await phone.evaluate(node => {
+    const { fontSize, fontWeight } = getComputedStyle(node);
+    return { fontSize, fontWeight };
+  }), { fontSize: '13px', fontWeight: '750' }, 'The map card keeps its phone button typography');
   await phone.click();
   const call = card.locator('.km-phone-call-btn');
   await call.waitFor({ state: 'visible' });

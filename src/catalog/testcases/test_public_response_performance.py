@@ -1012,27 +1012,29 @@ class PublicResponsePerformanceTests(TestCase):
         self.assertNotIn(".page-place_list .catalog-faq-hero", styles)
 
     def test_catalog_below_results_styles_are_deferred_in_cascade_order(self):
+        stylesheet = "/static/css/pages/catalog_lower_sections.css"
+        styles = Path(finders.find(stylesheet.removeprefix("/static/"))).read_text(encoding="utf-8")
+        self.assertLess(styles.index(".catalog-seo-queries-section"), styles.index(".catalog-expansion-banner"))
         for route in ("place_list", "place_new"):
             with self.subTest(route=route):
                 response = self.client.get(reverse(route))
                 html = response.content.decode(response.charset)
-                for section in ("seo", "expansion"):
-                    with self.subTest(section=section):
-                        stylesheet = f"/static/css/pages/catalog_{section}.css"
-                        anchor = f"catalog-{section}-styles"
-                        self.assertContains(response, stylesheet, count=2)
-                        self.assertContains(
-                            response, f'<template id="{anchor}"><link rel="stylesheet" href="{stylesheet}">',
-                        )
-                        self.assertContains(
-                            response, f'<noscript><link rel="stylesheet" href="{stylesheet}"></noscript>',
-                        )
-                        self.assertContains(response, f'data-section-styles="#{anchor}"')
-                        catalog_asset = (
-                            FILLED_CATALOG_STYLES if route == "place_list" else "/static/css/pages/catalog_newest.css"
-                        )
-                        self.assertLess(html.index(catalog_asset), html.index(stylesheet))
-                        self.assertLess(html.index(stylesheet), html.index("/static/css/public_shell.css"))
+                self.assertContains(response, stylesheet, count=2)
+                self.assertContains(
+                    response, f'<template id="catalog-lower-styles"><link rel="stylesheet" href="{stylesheet}">',
+                )
+                self.assertContains(
+                    response, f'<noscript><link rel="stylesheet" href="{stylesheet}"></noscript>',
+                )
+                self.assertContains(
+                    response, 'data-scripts-near=".catalog-expansion-banner, .catalog-seo-queries-section" '
+                    'data-section-styles="#catalog-lower-styles"',
+                )
+                catalog_asset = (
+                    FILLED_CATALOG_STYLES if route == "place_list" else "/static/css/pages/catalog_newest.css"
+                )
+                self.assertLess(html.index(catalog_asset), html.index(stylesheet))
+                self.assertLess(html.index(stylesheet), html.index("/static/css/public_shell.css"))
 
     def test_catalog_navigation_buttons_only_request_styles_when_visible(self):
         asset = "/static/css/components/km_nav.css"
