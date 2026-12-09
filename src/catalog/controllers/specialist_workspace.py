@@ -18,7 +18,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
-from django.utils.translation import gettext as _, get_language
+from django.utils.translation import gettext as _, get_language, override, pgettext, pgettext_lazy
 
 from catalog.models import Organization, Specialist, SpecialistDocument, SpecialistProposalDocument, SpecialistProposalDraft
 from catalog.models.specialist_domain import SpecialistClaim, SpecialistEmployment
@@ -33,75 +33,85 @@ SPECIALIZATION_GROUPS = [
     {
         'id': 'psychology',
         'icon': 'psychology',
-        'title_ru': 'Психология и развитие',
-        'title_az': 'Psixologiya və inkişaf',
-        'title_en': 'Psychology & development',
+        'title': pgettext_lazy("Specialist specialization picker", "Психология и развитие"),
         'codes': [
-            ('child_psychologist', 'Дошкольный и школьный возраст', 'Məktəbəqədər və məktəb yaşı', 'Preschool & school age'),
-            ('psychologist', 'Подростки, взрослые, семья', 'Yeniyetmələr və ailə', 'Teens & families'),
-            ('sports_psychologist', 'Спорт и мотивация', 'İdman və motivasiya', 'Sports & motivation'),
-            ('early_development_specialist', 'Раннее развитие до 4 лет', '4 yaşa qədər inkişaf', 'Early development up to 4 yrs'),
-            ('career_guidance_specialist', 'Выбор профессии и вуза', 'Peşə seçimi', 'Career guidance'),
+            ('child_psychologist', pgettext_lazy(
+                "Specialist specialization picker", "Дошкольный и школьный возраст",
+            )),
+            ('psychologist', pgettext_lazy("Specialist specialization picker", "Подростки, взрослые, семья")),
+            ('sports_psychologist', pgettext_lazy("Specialist specialization picker", "Спорт и мотивация")),
+            ('early_development_specialist', pgettext_lazy(
+                "Specialist specialization picker", "Раннее развитие до 4 лет",
+            )),
+            ('career_guidance_specialist', pgettext_lazy(
+                "Specialist specialization picker", "Выбор профессии и вуза",
+            )),
         ],
     },
     {
         'id': 'speech_correction',
         'icon': 'record_voice_over',
-        'title_ru': 'Речь и коррекция',
-        'title_az': 'Nitq və korreksiya',
-        'title_en': 'Speech & correction',
+        'title': pgettext_lazy("Specialist specialization picker", "Речь и коррекция"),
         'codes': [
-            ('speech_therapist', 'Постановка звуков и запуск речи', 'Səslərin qoyuluşu və nitq', 'Speech therapy & sound correction'),
-            ('pathologist', 'Развитие познавательных навыков', 'Koqnitiv inkişaf', 'Cognitive development'),
-            ('sensory_integration', 'Сенсорные стимулы и моторика', 'Sensor stimullar', 'Sensory stimuli & motor skills'),
+            ('speech_therapist', pgettext_lazy(
+                "Specialist specialization picker", "Постановка звуков и запуск речи",
+            )),
+            ('pathologist', pgettext_lazy("Specialist specialization picker", "Развитие познавательных навыков")),
+            ('sensory_integration', pgettext_lazy(
+                "Specialist specialization picker", "Сенсорные стимулы и моторика",
+            )),
         ],
     },
     {
         'id': 'health_rehab',
         'icon': 'medical_services',
-        'title_ru': 'Здоровье и реабилитация',
-        'title_az': 'Sağlamlıq və reabilitasiya',
-        'title_en': 'Health & rehabilitation',
+        'title': pgettext_lazy("Specialist specialization picker", "Здоровье и реабилитация"),
         'codes': [
-            ('pediatrician', 'Здоровье и профилактика', 'Uşaq sağlamlığı', 'Child healthcare & prevention'),
-            ('neuropediatrician', 'Нервная система и развитие', 'Sinir sistemi və inkişaf', 'Nervous system & development'),
-            ('physiotherapist', 'Физиотерапия и процедуры', 'Fizioterapiya', 'Physical therapy & procedures'),
-            ('rehab_specialist', 'Комплексное восстановление', 'Kompleks bərpa', 'Comprehensive rehabilitation'),
-            ('physical_rehab_specialist', 'ЛФК и двигательная терапия', 'LFQ və hərəki terapiya', 'Motor skills & therapy'),
-            ('posture_correction_specialist', 'Коррекция осанки и стоп', 'Qamət və pəncə korreksiyası', 'Posture & feet correction'),
+            ('pediatrician', pgettext_lazy("Specialist specialization picker", "Здоровье и профилактика")),
+            ('neuropediatrician', pgettext_lazy("Specialist specialization picker", "Нервная система и развитие")),
+            ('physiotherapist', pgettext_lazy("Specialist specialization picker", "Физиотерапия и процедуры")),
+            ('rehab_specialist', pgettext_lazy("Specialist specialization picker", "Комплексное восстановление")),
+            ('physical_rehab_specialist', pgettext_lazy(
+                "Specialist specialization picker", "ЛФК и двигательная терапия",
+            )),
+            ('posture_correction_specialist', pgettext_lazy(
+                "Specialist specialization picker", "Коррекция осанки и стоп",
+            )),
         ],
     },
     {
         'id': 'education_languages',
         'icon': 'menu_book',
-        'title_ru': 'Обучение и подготовка',
-        'title_az': 'Tədris və hazırlıq',
-        'title_en': 'Education & preparation',
+        'title': pgettext_lazy("Specialist specialization picker", "Обучение и подготовка"),
         'codes': [
-            ('school_prep_teacher', 'Счёт, чтение, моторика', 'Oxu, yazı, sayma', 'Preschool reading & counting'),
-            ('primary_teacher', '1–4 классы, сопровождение', '1–4-cü siniflər', 'Grades 1–4 curriculum'),
-            ('tutor', 'Школьные предметы', 'Məktəb fənləri', 'School subjects tutoring'),
-            ('math_tutor', 'Математика и логика', 'Riyaziyyat və məntiq', 'Math & logical thinking'),
-            ('exam_prep_tutor', 'Выпускные и вступительные экзамены', 'Buraxılış və qəbul imtahanları', 'Graduation & admission exams'),
-            ('azerbaijani_teacher', 'Грамматика и разговорная речь', 'Qrammatika və danışıq', 'Grammar & speaking'),
-            ('russian_teacher', 'Грамматика и литература', 'Qrammatika və ədəbiyyat', 'Grammar & literature'),
-            ('english_teacher', 'Международные стандарты и разговорный', 'Beynəlxalq standartlar və danışıq', 'Speaking & international standards'),
+            ('school_prep_teacher', pgettext_lazy("Specialist specialization picker", "Счёт, чтение, моторика")),
+            ('primary_teacher', pgettext_lazy("Specialist specialization picker", "1–4 классы, сопровождение")),
+            ('tutor', pgettext_lazy("Specialist specialization picker", "Школьные предметы")),
+            ('math_tutor', pgettext_lazy("Specialist specialization picker", "Математика и логика")),
+            ('exam_prep_tutor', pgettext_lazy(
+                "Specialist specialization picker", "Выпускные и вступительные экзамены",
+            )),
+            ('azerbaijani_teacher', pgettext_lazy(
+                "Specialist specialization picker", "Грамматика и разговорная речь",
+            )),
+            ('russian_teacher', pgettext_lazy("Specialist specialization picker", "Грамматика и литература")),
+            ('english_teacher', pgettext_lazy(
+                "Specialist specialization picker", "Международные стандарты и разговорный",
+            )),
         ],
     },
     {
         'id': 'creative_sports_tech',
         'icon': 'palette',
-        'title_ru': 'Творчество, IT и спорт',
-        'title_az': 'Yaradıcılıq, İT və idman',
-        'title_en': 'Creativity, IT & sports',
+        'title': pgettext_lazy("Specialist specialization picker", "Творчество, IT и спорт"),
         'codes': [
-            ('music_teacher', 'Вокал и музыкальные инструменты', 'Vokal və musiqi alətləri', 'Vocals & musical instruments'),
-            ('drawing_teacher', 'Живопись и графика', 'Rəngkarlıq və qrafika', 'Painting & drawing'),
-            ('acting_teacher', 'Сценическая речь и уверенность', 'Səhnə nitqi və sərbəstlik', 'Stage speech & confidence'),
-            ('programming_mentor', 'Кодинг и разработка игр', 'Kodlaşdırma və oyunlar', 'Coding & game development'),
-            ('robotics_teacher', 'Конструирование и схемотехника', 'Konstruksiya və sxemlər', 'Robotics & engineering'),
-            ('sports_coach', 'Секции и виды спорта', 'İdman növləri və bölmələr', 'Sports sections & coaching'),
-            ('personal_trainer', 'Индивидуальные тренировки', 'Fərdi məşqlər', 'Individual training'),
+            ('music_teacher', pgettext_lazy("Specialist specialization picker", "Вокал и музыкальные инструменты")),
+            ('drawing_teacher', pgettext_lazy("Specialist specialization picker", "Живопись и графика")),
+            ('acting_teacher', pgettext_lazy("Specialist specialization picker", "Сценическая речь и уверенность")),
+            ('programming_mentor', pgettext_lazy("Specialist specialization picker", "Кодинг и разработка игр")),
+            ('robotics_teacher', pgettext_lazy("Specialist specialization picker", "Конструирование и схемотехника")),
+            ('sports_coach', pgettext_lazy("Specialist specialization picker", "Секции и виды спорта")),
+            ('personal_trainer', pgettext_lazy("Specialist specialization picker", "Индивидуальные тренировки")),
         ],
     },
 ]
@@ -119,49 +129,47 @@ def _build_grouped_specializations(form, lang='ru'):
 
     groups = []
     used_codes = set()
-    for grp in SPECIALIZATION_GROUPS:
-        title = grp.get(f'title_{lang}') or grp['title_ru']
-        items = []
-        for code, hint_ru, hint_az, hint_en in grp['codes']:
-            entry = subwidgets_by_code.get(code)
-            if entry:
-                sub, spec = entry
-                hint = hint_az if lang == 'az' else (hint_en if lang == 'en' else hint_ru)
-                items.append({
-                    'subwidget': sub,
-                    'spec': spec,
-                    'code': code,
-                    'hint': hint,
-                    'name': spec.name_i18n(lang),
+    with override(lang if lang in ('az', 'ru', 'en') else 'ru'):
+        for grp in SPECIALIZATION_GROUPS:
+            items = []
+            for code, hint in grp['codes']:
+                entry = subwidgets_by_code.get(code)
+                if entry:
+                    sub, spec = entry
+                    items.append({
+                        'subwidget': sub,
+                        'spec': spec,
+                        'code': code,
+                        'hint': str(hint),
+                        'name': spec.name_i18n(lang),
+                    })
+                    used_codes.add(code)
+            if items:
+                items.sort(key=lambda item: {'tutor': 0, 'exam_prep_tutor': 1}.get(item['code'], 2))
+                groups.append({
+                    'id': grp['id'],
+                    'icon': grp['icon'],
+                    'title': str(grp['title']),
+                    'items': items,
                 })
-                used_codes.add(code)
-        if items:
-            items.sort(key=lambda item: {'tutor': 0, 'exam_prep_tutor': 1}.get(item['code'], 2))
-            groups.append({
-                'id': grp['id'],
-                'icon': grp['icon'],
-                'title': title,
-                'items': items,
-            })
 
-    remaining_codes = set(subwidgets_by_code.keys()) - used_codes
-    if remaining_codes:
-        other_title = 'Digər istiqamətlər' if lang == 'az' else ('Other directions' if lang == 'en' else 'Другие направления')
-        groups.append({
-            'id': 'other',
-            'icon': 'category',
-            'title': other_title,
-            'items': [
-                {
-                    'subwidget': subwidgets_by_code[c][0],
-                    'spec': subwidgets_by_code[c][1],
-                    'code': c,
-                    'hint': '',
-                    'name': subwidgets_by_code[c][1].name_i18n(lang),
-                }
-                for c in sorted(remaining_codes)
-            ],
-        })
+        remaining_codes = set(subwidgets_by_code.keys()) - used_codes
+        if remaining_codes:
+            groups.append({
+                'id': 'other',
+                'icon': 'category',
+                'title': pgettext("Specialist specialization picker", "Другие направления"),
+                'items': [
+                    {
+                        'subwidget': subwidgets_by_code[c][0],
+                        'spec': subwidgets_by_code[c][1],
+                        'code': c,
+                        'hint': '',
+                        'name': subwidgets_by_code[c][1].name_i18n(lang),
+                    }
+                    for c in sorted(remaining_codes)
+                ],
+            })
     groups.sort(key=lambda group: group['id'] != 'education_languages')
     return groups
 
