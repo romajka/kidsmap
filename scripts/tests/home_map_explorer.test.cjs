@@ -50,7 +50,7 @@ test('initial map markers and venue members recover their SVGs', () => {
 
 function member(id,name='Place '+id){return{id,name,url:'/ru/places/'+id+'/',image_url:'',price:'от 80 ₼ / месяц',age:'6–12 лет',category:'Sport',location:'Baku / Metro',content_language:'ru'};}
 function point(id,members=[member(id)]){return{...members[0],key:'place:'+id,lat:40.4+id/10000,lng:49.8,members};}
-function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss="",deferredCount=0}={}){
+function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss="",deferredCount=0,withPreview=false}={}){
  const dom=new JSDOM(`<html lang="ru"><body>
  <section id="home-map-section" data-home-map-explorer data-select-label="Показать на карте: {name}" data-details-label="Подробнее" data-list-label="Места" data-loading-label="Загрузка мест…" data-error-label="Не удалось обновить места" data-empty-label="Мест пока нет" data-guide-label="Выберите место в списке или на карте" data-selected-label="Выбрано: {name}">
  ${toolbar ? `<fieldset><input type="radio" name="mode" data-km-mode value="all" checked><input type="radio" name="mode" data-km-mode value="places"><input type="radio" name="mode" data-km-mode value="events"></fieldset>` : ''}
@@ -68,7 +68,7 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
  <button type="button" data-home-search-reset>Reset</button></div>` : ''}</form>
  <div class="home-explorer-tabs" role="tablist"><button data-home-explorer-tab="map" id="map-tab" role="tab" aria-selected="true">Карта</button><button data-home-explorer-tab="list" id="list-tab" role="tab" aria-selected="false">Список</button></div>
  <p data-home-explorer-status role="status"></p><div data-home-explorer-list><ol data-home-map-list></ol><div data-home-explorer-empty hidden><img src="/static/img/mappy/mappy-empty.webp" alt=""><p>Мест пока нет</p></div></div>
- <div data-home-explorer-map><div id="home-map" data-map-endpoint="/api/map/points/" ${deferredCount?'data-home-map-deferred':''} data-details-label="Подробнее" data-empty-label="Мест пока нет"></div><p id="home-map-note" hidden></p></div>
+ <div data-home-explorer-map>${withPreview?'<div data-home-map-preview><p data-home-map-loading="Загружаем карту…"></p><p class="home-map-preview-status" hidden>Карта временно недоступна.</p>':''}<div id="home-map" data-map-endpoint="/api/map/points/" ${deferredCount?'data-home-map-deferred':''} data-details-label="Подробнее" data-empty-label="Мест пока нет"></div>${withPreview?'</div>':''}<p id="home-map-note" hidden></p></div>
  <div data-home-map-guide><p data-home-map-guide-text></p></div>
  <div data-map-pagination="home" data-map-endpoint="/api/map/points/" data-shown-label="{shown} / {total}" data-loading-label="Загрузка" data-error-label="Не удалось загрузить места" data-more-label="Ещё" data-retry-label="Повторить"><p data-map-status></p><button data-map-more></button></div></section>
  ${deferredCount?'':`<script type="application/json" id="home-map-data">${JSON.stringify(points)}</script>`}<script type="application/json" id="home-map-page">${JSON.stringify({count:deferredCount || points.reduce((n,p)=>n+p.members.length,0),has_more:more,next_cursor:more?1:null})}</script></body></html>`,{url:'https://kidsmap.example/ru/',runScripts:'outside-only',pretendToBeVisual:true});
@@ -312,6 +312,51 @@ test('the map SDK waits until the map frame is visible and starts only once',()=
   t.d.querySelector('[data-home-explorer-tab="map"]').click();
   assert.equal(sdk().length,1);
  }finally{t.close();}
+});
+
+test('a pending map provider keeps the homepage loading past seven seconds', () => {
+ const googleSrc = 'https://maps.example.test/sdk.js';
+ const t = setup(undefined, {googleSrc, withPreview: true});
+ try {
+  const timers = [];
+  t.w.setTimeout = (callback, delay) => timers.push({callback, delay});
+  const preview = t.d.querySelector('[data-home-map-preview]');
+  t.observers.find(observer => observer.target === preview).callback([{intersectionRatio: 1}]);
+  for (const timer of timers.filter(timer => timer.delay <= 11000).sort((a, b) => a.delay - b.delay)) {
+   timer.callback();
+  }
+  assert.equal(preview.dataset.kmLoadStage, 'sdk');
+  assert.equal(preview.dataset.mapUnavailable, undefined);
+  assert.equal(preview.querySelector('.home-map-preview-status').hidden, true);
+  assert.equal(preview.querySelector('[data-home-map-loading]').textContent, 'Загружаем карту…');
+ } finally {t.close();}
+});
+
+test('a failed provider request shows the unavailable state and clears the loading message', async () => {
+ const googleSrc = 'https://maps.example.test/sdk.js';
+ const t = setup(undefined, {googleSrc, withPreview: true});
+ try {
+  t.w.setTimeout = (callback, delay) => {if (delay === 200) callback();};
+  const preview = t.d.querySelector('[data-home-map-preview]');
+  t.observers.find(observer => observer.target === preview).callback([{intersectionRatio: 1}]);
+  t.d.querySelector(`script[src="${googleSrc}"]`).dispatchEvent(new t.w.Event('error'));
+  await tick();
+  assert.equal(preview.dataset.mapUnavailable, '1');
+  assert.equal(preview.querySelector('.home-map-preview-status').hidden, false);
+  assert.equal(preview.querySelector('[data-home-map-loading]').textContent, '');
+ } finally {t.close();}
+});
+
+test('a provider callback without a usable map API shows the unavailable state', async () => {
+ const t = setup(undefined, {googleSrc: 'https://maps.example.test/sdk.js', withPreview: true});
+ try {
+  const preview = t.d.querySelector('[data-home-map-preview]');
+  t.observers.find(observer => observer.target === preview).callback([{intersectionRatio: 1}]);
+  t.w.markerClusterer = {};
+  await t.w.kidsMapHomeMapGoogleLoaded();
+  assert.equal(preview.dataset.mapUnavailable, '1');
+  assert.equal(preview.querySelector('.home-map-preview-status').hidden, false);
+ } finally {t.close();}
 });
 
 test('keyboard selection starts the map SDK without waiting for the observer',()=>{

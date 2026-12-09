@@ -2335,9 +2335,9 @@
 
     async function tryMount() {
       if (mapStylesReady) await mapStylesReady;
-      if (mountGoogleMap(sharedState)) return true;
-      if (mountLeafletMap(sharedState)) return true;
-      return false;
+      if (!mountGoogleMap(sharedState) && !mountLeafletMap(sharedState)) {
+        throw new Error("Home map provider could not initialize");
+      }
     }
 
     const preview = mapEl.closest("[data-home-map-preview]");
@@ -2388,10 +2388,7 @@
       window.kidsMapHomeMapGoogleLoaded = function () {
         setPreviewLoadStage("cluster");
         const clusterReady = window.markerClusterer ? Promise.resolve() : loadScript(clusterJsHref);
-        return clusterReady.then(tryMount, tryMount).catch(function () {
-          clearFallbackTimer();
-          renderMapUnavailable(mapEl, mapNoteEl);
-        });
+        return clusterReady.then(tryMount, tryMount).catch(reportMapFailure);
       };
 
       if (window.google && window.google.maps && window.google.maps.Map) {
@@ -2402,12 +2399,9 @@
 
     let loadStarted = false;
     let mapObserver = null;
-    let fallbackTimer = null;
 
-    function clearFallbackTimer() {
-      if (!fallbackTimer) return;
-      window.clearTimeout(fallbackTimer);
-      fallbackTimer = null;
+    function reportMapFailure() {
+      renderMapUnavailable(mapEl, mapNoteEl);
     }
 
     function loadAndMount() {
@@ -2431,24 +2425,8 @@
           }
         }, 200);
       }
-      fallbackTimer = window.setTimeout(function () {
-        if (preview ? !preview.classList.contains("is-live") : mapEl.dataset.mapInitialized !== "1") {
-          renderMapUnavailable(mapEl, mapNoteEl);
-        }
-      }, 7000);
-
-      if (!SCRIPT_CONFIG.googleMapsSrc) {
-        loadLeafletProvider().catch(function () {
-          clearFallbackTimer();
-          renderMapUnavailable(mapEl, mapNoteEl);
-        });
-        return;
-      }
-
-      loadGoogleProvider().catch(function () {
-        clearFallbackTimer();
-        renderMapUnavailable(mapEl, mapNoteEl);
-      });
+      const loadProvider = SCRIPT_CONFIG.googleMapsSrc ? loadGoogleProvider : loadLeafletProvider;
+      loadProvider().catch(reportMapFailure);
     }
 
     loadMapProvider = loadAndMount;
