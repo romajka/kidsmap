@@ -35,6 +35,39 @@ def mappy_dialogue():
 
 
 @register.simple_tag
+def home_map_loader_copy(place_count):
+    language = (get_language() or "az").split("-", 1)[0]
+    with override(supported_language(language, "az")):
+        if place_count:
+            pinning = npgettext(
+                "Home map loader",
+                "Расставляем {count} место по стране…",
+                "Расставляем {count} мест по стране…",
+                place_count,
+            ).format(count=place_count)
+        else:
+            pinning = pgettext("Home map loader", "Расставляем места по стране…")
+        return {
+            "phrases": [
+                pgettext("Home map loader", "Mappy разворачивает карту Азербайджана…"),
+                pgettext("Home map loader", "Заглядываем в парки, секции и музеи…"),
+                pinning,
+                pgettext("Home map loader", "Секундочку, подтягиваем последние пины…"),
+                pgettext("Home map loader", "Готово! Выбирайте, куда пойти сегодня"),
+            ],
+            "labels": {
+                "baku": pgettext("Home map loader labels", "Баку"),
+                "ganja": pgettext("Home map loader labels", "Гянджа"),
+                "quba": pgettext("Home map loader labels", "Губа"),
+                "sheki": pgettext("Home map loader labels", "Шеки"),
+                "lankaran": pgettext("Home map loader labels", "Лянкяран"),
+                "nakhchivan": pgettext("Home map loader labels", "Нахчыван"),
+                "sea": pgettext("Home map loader labels", "Каспий"),
+            },
+        }
+
+
+@register.simple_tag
 def place_editor_interaction_config(default_language="az"):
     """Serialize the messages used by the shared place editors."""
     language = (get_language() or default_language).split("-", 1)[0]

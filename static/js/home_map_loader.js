@@ -5,10 +5,17 @@
   if (!root) return;
   const mapEl = root.querySelector("#home-map");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const lang = (document.documentElement.lang || "az").toLowerCase().split("-")[0];
   const previewRoot = root.querySelector("[data-home-map-preview]");
   const previewSurface = previewRoot?.querySelector(".home-map-preview");
-  if (!previewRoot || !previewSurface || previewRoot.classList.contains("is-live")) return;
+  const copyScript = root.querySelector("#home-map-loader-copy");
+  if (!previewSurface || !copyScript || previewRoot.classList.contains("is-live")) return;
+  let copy;
+  try {
+    copy = JSON.parse(copyScript.textContent);
+  } catch {
+    return;
+  }
+  const { phrases, labels } = copy;
 
   // Exact brand bear-pin mark geometry from static/img/logo-mark.svg
   const BRAND_BEAR_PIN_SVG =
@@ -39,40 +46,7 @@
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
   }
 
-  function ruPlaceNoun(n) {
-    const abs = Math.abs(n) % 100;
-    const mod = abs % 10;
-    if (abs > 10 && abs < 20) return "мест";
-    if (mod === 1) return "место";
-    if (mod >= 2 && mod <= 4) return "места";
-    return "мест";
-  }
-
   const totalPlaces = readTotalPlaces();
-  const LOADER_COPY = {
-    az: [
-      "Mappy Azərbaycan xəritəsini açır…",
-      "Parkları, dərnəkləri və muzeyləri yoxlayırıq…",
-      totalPlaces > 0 ? (totalPlaces + " məkanı bölgələr üzrə düzürük…") : "Məkanları bölgələr üzrə düzürük…",
-      "Az qaldı, son pinləri yerləşdiririk…",
-      "Budur! Ən maraqlı yerlər hazırdır",
-    ],
-    ru: [
-      "Mappy разворачивает карту Азербайджана…",
-      "Заглядываем в парки, секции и музеи…",
-      totalPlaces > 0 ? ("Расставляем " + totalPlaces + " " + ruPlaceNoun(totalPlaces) + " по стране…") : "Расставляем места по стране…",
-      "Секундочку, подтягиваем последние пины…",
-      "Готово! Выбирайте, куда пойти сегодня",
-    ],
-    en: [
-      "Mappy is unfolding the Azerbaijan map…",
-      "Peeking into parks, clubs & museums…",
-      totalPlaces > 0 ? ("Pinning " + totalPlaces + " " + (totalPlaces === 1 ? "place" : "places") + " across Azerbaijan…") : "Pinning places across Azerbaijan…",
-      "Almost there, polishing the last pins…",
-      "All set! Pick your next family spot",
-    ],
-  };
-  const phrases = LOADER_COPY[lang] || LOADER_COPY.az;
 
   const previewImgSrc = previewSurface.querySelector("img")?.getAttribute("src") || "/static/img/baku-map-preview.webp";
   const azMapUrl = previewRoot.dataset.azMapUrl || previewImgSrc.replace(/baku-map-preview(?:\.[0-9a-f]+)?\.webp(\?.*)?$/, "azerbaijan-map-loader.svg");
@@ -112,13 +86,6 @@
     renderAzPin(7, 172, 300, "#136f38", "parks"),    // Naxçıvan
   ].join("");
 
-  const CITY_LABELS = {
-    az: {baku: "Bakı", ganja: "Gəncə", quba: "Quba", sheki: "Şəki", lankaran: "Lənkəran", nakhchivan: "Naxçıvan", sea: "Xəzər dənizi"},
-    ru: {baku: "Баку", ganja: "Гянджа", quba: "Губа", sheki: "Шеки", lankaran: "Лянкяран", nakhchivan: "Нахчыван", sea: "Каспий"},
-    en: {baku: "Baku", ganja: "Ganja", quba: "Quba", sheki: "Sheki", lankaran: "Lankaran", nakhchivan: "Nakhchivan", sea: "Caspian Sea"},
-  };
-  const cl = CITY_LABELS[lang] || CITY_LABELS.az;
-
   const loader = document.createElement("div");
   loader.className = "kmfx-loader";
   loader.hidden = true;
@@ -136,13 +103,13 @@
         '<path class="kmfx-az-route" d="M523,176 Q390,210 277,243 T172,300"/>' +
       '</g>' +
       '<g>' +
-        '<text class="kmfx-loader-city-label kmfx-loader-city-label--capital" x="546" y="182">' + cl.baku + '</text>' +
-        '<text class="kmfx-loader-city-label" x="192" y="170">' + cl.ganja + '</text>' +
-        '<text class="kmfx-loader-city-label" x="436" y="78">' + cl.quba + '</text>' +
-        '<text class="kmfx-loader-city-label" x="260" y="95">' + cl.sheki + '</text>' +
-        '<text class="kmfx-loader-city-label" x="462" y="356">' + cl.lankaran + '</text>' +
-        '<text class="kmfx-loader-city-label" x="108" y="326">' + cl.nakhchivan + '</text>' +
-        '<text class="kmfx-loader-sea-label" x="568" y="274">' + cl.sea + '</text>' +
+        '<text class="kmfx-loader-city-label kmfx-loader-city-label--capital" x="546" y="182" data-kmfx-label="baku"></text>' +
+        '<text class="kmfx-loader-city-label" x="192" y="170" data-kmfx-label="ganja"></text>' +
+        '<text class="kmfx-loader-city-label" x="436" y="78" data-kmfx-label="quba"></text>' +
+        '<text class="kmfx-loader-city-label" x="260" y="95" data-kmfx-label="sheki"></text>' +
+        '<text class="kmfx-loader-city-label" x="462" y="356" data-kmfx-label="lankaran"></text>' +
+        '<text class="kmfx-loader-city-label" x="108" y="326" data-kmfx-label="nakhchivan"></text>' +
+        '<text class="kmfx-loader-sea-label" x="568" y="274" data-kmfx-label="sea"></text>' +
       '</g>' +
       '<circle class="kmfx-svg-ripple" cx="523" cy="176" r="24" fill="rgba(168,213,155,0.22)" stroke="#136f38" stroke-width="2"/>' +
       '<circle class="kmfx-svg-ripple kmfx-svg-ripple--delayed" cx="523" cy="176" r="24" fill="rgba(168,213,155,0.18)" stroke="#136f38" stroke-width="2"/>' +
@@ -185,6 +152,9 @@
       '</div>' +
     '</div>';
 
+  loader.querySelectorAll("[data-kmfx-label]").forEach((node) => {
+    node.textContent = labels[node.dataset.kmfxLabel];
+  });
   previewSurface.append(loader);
 
   const phraseEl = loader.querySelector("[data-kmfx-phrase]");

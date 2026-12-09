@@ -113,6 +113,7 @@
 
   {% if not home_map_deferred %}{{ map_places|map_points_json:"home-map-data" }}{% endif %}
   {{ home_map_page|compact_json_script:"home-map-page" }}
+  {% home_map_loader_copy map_business_count as loader_copy %}{{ loader_copy|compact_json_script:"home-map-loader-copy" }}
   {% if home_map_events %}{{ home_map_events|compact_json_script:"home-map-events" }}{% endif %}
   {% include "catalog/includes/map_pagination.html" with map_kind="home" map_page=home_map_page %}
 </section>

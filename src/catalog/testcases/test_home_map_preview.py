@@ -5,8 +5,10 @@ from html import unescape
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
+from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from django.utils.translation import override
 from PIL import Image
 
 from catalog.models import Event, Place, SiteSettings
@@ -37,6 +39,44 @@ class HomeMapPreviewTests(TestCase):
                 self.assertEqual(lines["hello"], greeting)
                 self.assertEqual(lines["tickle"], tickle)
                 self.assertEqual(lines["zzz"], "Zzz…")
+
+    def test_map_loader_receives_translated_copy_on_the_home_page(self):
+        cases = (
+            ("", "Mappy Azərbaycan xəritəsini açır…", "1 məkanı bölgələr üzrə düzürük…", "Naxçıvan"),
+            ("/ru", "Mappy разворачивает карту Азербайджана…", "Расставляем 1 место по стране…", "Нахчыван"),
+            ("/en", "Mappy is unfolding the Azerbaijan map…", "Pinning 1 place across Azerbaijan…", "Nakhchivan"),
+        )
+        for prefix, start, pins, nakhchivan in cases:
+            with self.subTest(prefix=prefix):
+                response = self.client.get(f"{prefix}/")
+                self.assertEqual(response.status_code, 200)
+                copy = self.map_loader_copy(response.content.decode(response.charset))
+                self.assertEqual(len(copy["phrases"]), 5)
+                self.assertEqual(copy["phrases"][0], start)
+                self.assertEqual(copy["phrases"][2], pins)
+                self.assertEqual(copy["labels"]["nakhchivan"], nakhchivan)
+
+    def test_map_loader_count_preserves_zero_and_russian_plural_forms(self):
+        cases = (
+            (0, "Расставляем места по стране…"),
+            (1, "Расставляем 1 место по стране…"),
+            (2, "Расставляем 2 места по стране…"),
+            (5, "Расставляем 5 мест по стране…"),
+            (11, "Расставляем 11 мест по стране…"),
+            (21, "Расставляем 21 место по стране…"),
+            (22, "Расставляем 22 места по стране…"),
+            (1500, "Расставляем 1500 мест по стране…"),
+        )
+        with override("ru"):
+            for count, pins in cases:
+                with self.subTest(count=count):
+                    html = render_to_string("pages/includes/home_map_explorer.html", {"map_business_count": count})
+                    self.assertEqual(self.map_loader_copy(html)["phrases"][2], pins)
+
+    def map_loader_copy(self, html):
+        copy = re.search(r'<script id="home-map-loader-copy" type="application/json">([^<]+)</script>', html)
+        self.assertIsNotNone(copy)
+        return json.loads(copy[1])
 
     def test_local_preview_is_reserved_before_the_rail_without_requesting_google_maps(self):
         for prefix, preview in (

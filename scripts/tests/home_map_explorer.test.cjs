@@ -674,7 +674,15 @@ test('newest list order is global across shared venues and appended pages',async
 });
 
 const loaderSource=fs.readFileSync('static/js/home_map_loader.js','utf8');
-function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
+const loaderLabels = {
+ baku:'Baku', ganja:'Ganja', quba:'Quba', sheki:'Sheki',
+ lankaran:'Lankaran', nakhchivan:'Nakhchivan', sea:'Caspian Sea',
+};
+const sampleLoaderCopy = {
+ phrases:['Preparing the map…','Finding places…','Drawing pins…','Almost there…','Ready'],
+ labels:loaderLabels,
+};
+function setupPreviewLoader({lang='ru',count=601,reduced=true,copy=sampleLoaderCopy}={}){
  const dom=new JSDOM(`<html lang="${lang}"><body class="page-home">
   <section id="home-map-section" class="home-map-explorer" data-home-map-explorer>
    <div class="home-explorer-workspace">
@@ -690,6 +698,7 @@ function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
     </div>
    </div>
    <script type="application/json" id="home-map-page">${JSON.stringify({count})}</script>
+   <script type="application/json" id="home-map-loader-copy">${JSON.stringify(copy).replaceAll('<','\\u003C')}</script>
   </section></body></html>`,{url:'https://kidsmap.example/'+lang+'/',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window;
  w.matchMedia=q=>({matches:q.includes('reduce')?reduced:false,addEventListener(){},removeEventListener(){}});
@@ -698,13 +707,16 @@ function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
  return {w,d:w.document,preview:w.document.querySelector('[data-home-map-preview]'),mapEl:w.document.getElementById('home-map'),close(){w.close();}};
 }
 
-test('map preview loader renders official icons, trilingual phrases, live route progress and shuts down cleanly',async()=>{
+test('map preview loader renders the supplied phrases, live route progress and shuts down cleanly',async()=>{
  for (const [lang,startPhrase,pinPhrase,donePhrase] of [
   ['az','Mappy Azərbaycan xəritəsini açır…','601 məkanı bölgələr üzrə düzürük…','Budur! Ən maraqlı yerlər hazırdır'],
   ['ru','Mappy разворачивает карту Азербайджана…','Расставляем 601 место по стране…','Готово! Выбирайте, куда пойти сегодня'],
   ['en','Mappy is unfolding the Azerbaijan map…','Pinning 601 places across Azerbaijan…','All set! Pick your next family spot'],
  ]) {
-  const t=setupPreviewLoader({lang,count:601,reduced:true});
+  const t=setupPreviewLoader({
+   lang,count:601,reduced:true,
+   copy:{phrases:[startPhrase,'Finding places…',pinPhrase,'Almost there…',donePhrase],labels:loaderLabels},
+  });
   try {
    const loader=t.d.querySelector('.kmfx-loader');
    assert.ok(loader,'loader mounts inside preview surface');
@@ -743,4 +755,15 @@ test('map preview loader renders official icons, trilingual phrases, live route 
   await tick();
   assert.equal(err.d.querySelector('.kmfx-loader').hidden,true,'unavailable map hides loader immediately');
  } finally { err.close(); }
+});
+
+test('map preview loader uses translated SVG labels as text',()=>{
+ const label='& <Нахчыван>';
+ const customCopy={phrases:sampleLoaderCopy.phrases,labels:{...loaderLabels,nakhchivan:label}};
+ const t=setupPreviewLoader({copy:customCopy});
+ try {
+  assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,customCopy.phrases[0]);
+  const labels=Array.from(t.d.querySelectorAll('.kmfx-loader-city-label, .kmfx-loader-sea-label'),node=>node.textContent);
+  assert.deepEqual(labels,Object.values(customCopy.labels));
+ } finally { t.close(); }
 });
