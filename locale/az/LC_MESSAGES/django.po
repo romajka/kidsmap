@@ -45243,3 +45243,55 @@ msgstr "Fərdi məşqlər"
 msgctxt "Specialist specialization picker"
 msgid "Другие направления"
 msgstr "Digər istiqamətlər"
+
+msgctxt "Place admin actions"
+msgid "Опубликовать карточку?"
+msgstr "Məkan kartı dərc olunsun?"
+
+msgctxt "Place admin actions"
+msgid "Карточка станет доступна пользователям сайта."
+msgstr "Məkan kartı saytın istifadəçilərinə görünəcək."
+
+msgctxt "Place admin actions"
+msgid "Снять карточку с публикации?"
+msgstr "Məkan kartı dərcdən çıxarılsın?"
+
+msgctxt "Place admin actions"
+msgid "Она перестанет отображаться на сайте и перейдёт в черновики."
+msgstr "Məkan kartı saytda görünməyəcək və qaralamalara köçürüləcək."
+
+msgctxt "Place admin actions"
+msgid "Карточка пока не готова"
+msgstr "Məkan kartı hələ hazır deyil"
+
+#, python-format
+msgctxt "Place admin actions"
+msgid "Заполнено %(done)s из %(total)s обязательных пунктов."
+msgstr "%(total)s məcburi bənddən %(done)s doldurulub."
+
+msgctxt "Place admin actions"
+msgid "Не удалось сохранить карточку"
+msgstr "Məkan kartını saxlamaq mümkün olmadı"
+
+msgctxt "Place admin actions"
+msgid "Исправьте отмеченные поля и попробуйте снова."
+msgstr "İşarələnmiş sahələri düzəldin və yenidən cəhd edin."
+
+msgctxt "Place admin actions"
+msgid "Показать ошибки"
+msgstr "Xətaları göstər"
+
+msgctxt "Place admin actions"
+msgid "Ошибка сохранения"
+msgstr "Saxlama xətası"
+
+msgctxt "Place admin actions"
+msgid "Проверьте соединение и попробуйте снова."
+msgstr "Bağlantını yoxlayın və yenidən cəhd edin."
+
+#, python-format
+msgctxt "Place admin actions"
+msgid "Посмотреть %(count)s проблему"
+msgid_plural "Посмотреть %(count)s проблем"
+msgstr[0] "%(count)s problemə bax"
+msgstr[1] "%(count)s problemə bax"

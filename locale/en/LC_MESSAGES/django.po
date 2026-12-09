@@ -45070,3 +45070,55 @@ msgstr "Individual training"
 msgctxt "Specialist specialization picker"
 msgid "Другие направления"
 msgstr "Other directions"
+
+msgctxt "Place admin actions"
+msgid "Опубликовать карточку?"
+msgstr "Publish the place listing?"
+
+msgctxt "Place admin actions"
+msgid "Карточка станет доступна пользователям сайта."
+msgstr "The listing will be visible to website visitors."
+
+msgctxt "Place admin actions"
+msgid "Снять карточку с публикации?"
+msgstr "Unpublish the place listing?"
+
+msgctxt "Place admin actions"
+msgid "Она перестанет отображаться на сайте и перейдёт в черновики."
+msgstr "The listing will be hidden from the website and moved to drafts."
+
+msgctxt "Place admin actions"
+msgid "Карточка пока не готова"
+msgstr "The place listing is not ready yet"
+
+#, python-format
+msgctxt "Place admin actions"
+msgid "Заполнено %(done)s из %(total)s обязательных пунктов."
+msgstr "%(done)s of %(total)s required items are complete."
+
+msgctxt "Place admin actions"
+msgid "Не удалось сохранить карточку"
+msgstr "Could not save the place listing"
+
+msgctxt "Place admin actions"
+msgid "Исправьте отмеченные поля и попробуйте снова."
+msgstr "Correct the highlighted fields and try again."
+
+msgctxt "Place admin actions"
+msgid "Показать ошибки"
+msgstr "Show errors"
+
+msgctxt "Place admin actions"
+msgid "Ошибка сохранения"
+msgstr "Save error"
+
+msgctxt "Place admin actions"
+msgid "Проверьте соединение и попробуйте снова."
+msgstr "Check your connection and try again."
+
+#, python-format
+msgctxt "Place admin actions"
+msgid "Посмотреть %(count)s проблему"
+msgid_plural "Посмотреть %(count)s проблем"
+msgstr[0] "View %(count)s issue"
+msgstr[1] "View %(count)s issues"
