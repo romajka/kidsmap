@@ -191,6 +191,8 @@ class PublicResponsePerformanceTests(TestCase):
                 self.assertContains(response, f'/static/css/pages/{stylesheet}', count=1)
                 self.assertNotContains(response, '/static/css/site_page_styles.css')
                 self.assertNotContains(response, '/static/css/site_form_styles.css')
+                self.assertNotContains(response, '/static/css/components/auth_navigation.css')
+                self.assertNotContains(response, '/static/css/bg_admin_background.css')
         self.assertContains(self.client.get(reverse("account_login")), '/static/css/site_form_styles.css', count=1)
 
     def test_footer_styles_and_controls_are_deferred_on_pages_with_a_footer(self):
@@ -1240,7 +1242,8 @@ class PublicResponsePerformanceTests(TestCase):
             self.assertIn(".home-map-popup-phone-link.km-phone-control", css)
 
     def test_editor_form_states_are_scoped_to_the_editors(self):
-        shared = "/static/css/components/states.css"
+        shared = "/static/css/components/states_bundle.css"
+        background = "/static/css/bg_admin_background.css"
         editor = "/static/css/components/states_editor_bundle.css"
         SiteSettings.objects.filter(pk=self.cfg.pk).update(events_section_enabled=True, specialists_section_enabled=True)
         self.client.force_login(get_user_model().objects.create_user(username="editor-styles"))
@@ -1248,6 +1251,7 @@ class PublicResponsePerformanceTests(TestCase):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, shared, count=1)
+                self.assertNotContains(response, background)
                 self.assertNotContains(response, editor)
         for name, params in (
             ("place_list", {}), ("place_list", {"q": "no-matching-place"}),
@@ -1257,11 +1261,13 @@ class PublicResponsePerformanceTests(TestCase):
                 response = self.client.get(reverse(name), params)
                 self.assertNotContains(response, shared)
                 self.assertNotContains(response, editor)
+                self.assertContains(response, background, count=1)
         for name in ("owner_event_create", "specialist_workspace_proposal", "organization_workspace_create"):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertContains(response, editor, count=1)
                 self.assertNotContains(response, shared)
+                self.assertNotContains(response, background)
                 self.assertLess(
                     response.content.index(editor.encode()),
                     response.content.index(b"/static/css/public_shell.css"),

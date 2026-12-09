@@ -53,15 +53,39 @@ class PublicStaticStylesTests(SimpleTestCase):
         for bundle, styles in (
             (
                 "css/public_theme.css",
-                ("css/tokens.css", "css/components/icons.css", "css/icon_font.css"),
+                (
+                    "css/tokens.css", "css/components/icons.css", "css/icon_font.css",
+                    "css/components/auth_navigation.css",
+                ),
             ),
             (
                 "css/public_theme_home.css",
-                ("css/tokens.css", "css/components/icons.css", "css/icon_font_home.css"),
+                (
+                    "css/tokens.css", "css/components/icons.css", "css/icon_font_home.css",
+                    "css/components/auth_navigation.css",
+                ),
             ),
             (
                 "css/public_theme_subset.css",
-                ("css/tokens.css", "css/components/icons.css", "css/icon_font_subset.css"),
+                (
+                    "css/tokens.css", "css/components/icons.css", "css/icon_font_subset.css",
+                    "css/components/auth_navigation.css",
+                ),
+            ),
+            (
+                "css/components/states_bundle.css",
+                ("css/components/states.css", "css/bg_admin_background.css"),
+            ),
+            (
+                "css/components/states_place_bundle.css",
+                ("css/components/states.css", "css/components/map_fallback.css", "css/bg_admin_background.css"),
+            ),
+            (
+                "css/components/states_editor_bundle.css",
+                (
+                    "css/components/states.css", "css/components/map_fallback.css",
+                    "css/components/editor_form_states.css", "css/bg_admin_background.css",
+                ),
             ),
             ("css/public_base.css", ("css/core.css", "css/site.css")),
             (

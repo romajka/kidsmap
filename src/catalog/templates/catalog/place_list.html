@@ -21,7 +21,7 @@
     <template data-catalog-card-styles="place"><link rel="stylesheet" href="{% static 'css/components/phone_reveal_compact.css' %}"></template>
   {% else %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal_compact.css' %}">{% endif %}
 {% endblock %}
-{% block state_styles %}{% endblock %}
+{% block state_styles %}<link rel="stylesheet" href="{% static 'css/bg_admin_background.css' %}" />{% endblock %}
 {% block navigation_button_styles %}{% if not is_new_page %}
   <template data-catalog-strip-nav-styles><link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}"></template>
   <noscript><link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}"></noscript>
