@@ -45334,3 +45334,13 @@ msgstr "FAQ"
 msgctxt "Approximate place hours"
 msgid "Ежедневно · ориентировочно"
 msgstr "Daily · approximate"
+
+#, python-brace-format
+msgctxt "Afisha event date"
+msgid "{day} {month} {year}"
+msgstr "{month} {day}, {year}"
+
+#, python-brace-format
+msgctxt "Afisha event time"
+msgid "{day} {month} в {time}"
+msgstr "{month} {day} at {time}"

@@ -43871,3 +43871,13 @@ msgstr "Вопросы"
 msgctxt "Approximate place hours"
 msgid "Ежедневно · ориентировочно"
 msgstr "Ежедневно · ориентировочно"
+
+#, python-brace-format
+msgctxt "Afisha event date"
+msgid "{day} {month} {year}"
+msgstr "{day} {month} {year}"
+
+#, python-brace-format
+msgctxt "Afisha event time"
+msgid "{day} {month} в {time}"
+msgstr "{day} {month} в {time}"

@@ -1,15 +1,15 @@
 """Localized afisha URLs and indexable event collections (2026-11)."""
 import json
 import re
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
-from django.utils.translation import override, trans_real
+from django.utils.translation import get_language, override, trans_real
 
 from catalog.models import Category, Event, SiteSettings
 from catalog.services import event_collections as ec
@@ -23,6 +23,33 @@ def _schemas(response):
 
 def _types(response):
     return {schema.get('@type') for schema in _schemas(response)}
+
+
+class AfishaDateCopyTests(SimpleTestCase):
+    def test_date_and_time_patterns_come_from_the_requested_catalog(self):
+        moment = datetime(2026, 1, 1, 20, 5, tzinfo=UTC)
+        patterns = {'Afisha event date': '[{day}/{month}/{year}]', 'Afisha event time': '[{day}/{month}/{time}]'}
+
+        def translate(context, _message):
+            self.assertEqual(get_language(), 'en')
+            return patterns[context]
+
+        with override('ru'), patch.object(ec, 'pgettext', side_effect=translate):
+            self.assertEqual(ec.format_day(moment, 'en'), '[2/January/2026]')
+            self.assertEqual(ec._format_moment(moment, 'en'), '[2/January/00:05]')
+            self.assertEqual(get_language(), 'ru')
+
+    def test_date_and_time_keep_the_existing_localized_baku_formats(self):
+        moment = datetime(2026, 1, 1, 20, 5, tzinfo=UTC)
+        expected = {
+            'az': ('2 yanvar 2026', '2 yanvar, saat 00:05'),
+            'ru': ('2 января 2026', '2 января в 00:05'),
+            'en': ('January 2, 2026', 'January 2 at 00:05'),
+        }
+        for language, (date, date_time) in expected.items():
+            with self.subTest(language=language):
+                self.assertEqual(ec.format_day(moment, language), date)
+                self.assertEqual(ec._format_moment(moment, language), date_time)
 
 
 class AfishaCollectionTests(TestCase):

@@ -608,23 +608,27 @@ def meta_description(title, language, count) -> str:
     return Truncator(message % {'title': title}).chars(158, truncate='…')
 
 
+def _month_in_date(month, language):
+    if language == 'ru':
+        return RU_MONTH_GENITIVE[month - 1]
+    name = str(MONTH_NAMES[month - 1])
+    return name.lower() if language == 'az' else name
+
+
 def _format_moment(value, language):
     local = value.astimezone(BAKU)
-    hm = local.strftime('%H:%M')
-    if language == 'ru':
-        return f'{local.day} {RU_MONTH_GENITIVE[local.month - 1]} в {hm}'
-    if language == 'en':
-        return f"{_localized_label(MONTH_NAMES[local.month - 1], 'en')} {local.day} at {hm}"
-    return f"{local.day} {_localized_label(MONTH_NAMES[local.month - 1], 'az').lower()}, saat {hm}"
+    language = language if language in ('ru', 'en') else 'az'
+    with override(language):
+        pattern = pgettext('Afisha event time', '{day} {month} в {time}')
+        return pattern.format(day=local.day, month=_month_in_date(local.month, language), time=local.strftime('%H:%M'))
 
 
 def format_day(value, language) -> str:
     local = value.astimezone(BAKU)
-    if language == 'ru':
-        return f'{local.day} {RU_MONTH_GENITIVE[local.month - 1]} {local.year}'
-    if language == 'en':
-        return f"{_localized_label(MONTH_NAMES[local.month - 1], 'en')} {local.day}, {local.year}"
-    return f"{local.day} {_localized_label(MONTH_NAMES[local.month - 1], 'az').lower()} {local.year}"
+    language = language if language in ('ru', 'en') else 'az'
+    with override(language):
+        pattern = pgettext('Afisha event date', '{day} {month} {year}')
+        return pattern.format(day=local.day, month=_month_in_date(local.month, language), year=local.year)
 
 
 def _schedule_picks(queryset, now, language):
