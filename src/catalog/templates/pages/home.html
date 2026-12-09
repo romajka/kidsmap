@@ -44,9 +44,8 @@
 <template data-scripts-near="[data-guide-slider]" data-section-styles="#home-guide-styles"><script defer src="{% static 'js/home_guide_slider.js' %}"></script></template>
 {% if map_business_count %}
 <link rel="stylesheet" href="{% static 'css/pages/home_layout_map_bundle.css' %}" />
-<template data-scripts-near=".home-map-toolbar" data-section-styles="#home-event-visual-styles">
+<template data-scripts-near=".home-map-toolbar, #home-map" data-section-styles="#home-event-visual-styles">
 <link rel="stylesheet" href="{% static 'css/pages/home_map_results.css' %}" data-section-optional>
-<script defer src="{% static 'js/map_tools.js' %}"></script>
 <script defer src="{% static 'js/home_map_bundle.js' %}"
   {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded&amp;auth_referrer_policy=origin"{% endif %}
   data-home-map-overlay-css="{% static 'css/pages/home_map_overlays.css' %}"

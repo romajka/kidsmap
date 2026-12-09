@@ -61,12 +61,12 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotIn('offline-server', html)
                 self.assertLess(html.index('id="home-map-section"'), html.index("data-places-rail"))
                 self.assertLess(html.index("js/home_map_bundle.js"), html.index("</head>"))
-                map_trigger = ('<template data-scripts-near=".home-map-toolbar" '
+                map_trigger = ('<template data-scripts-near=".home-map-toolbar, #home-map" '
                                'data-section-styles="#home-event-visual-styles">')
                 _, _, map_template = html.partition(map_trigger)
                 map_template = map_template.partition("</template>")[0]
-                self.assertIn("js/map_tools.js", map_template)
-                self.assertIn("js/home_map_bundle.js", map_template)
+                self.assertNotIn("js/map_tools.js", html)
+                self.assertEqual(map_template.count("js/home_map_bundle.js"), 1)
                 self.assertContains(response, "css/pages/home_layout_map_bundle.css", count=1)
                 self.assertNotContains(response, "css/pages/home_redesign.css")
                 self.assertLess(
