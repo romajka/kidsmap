@@ -315,6 +315,15 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotIn(f"{selector} {{", preview_css)
                 self.assertIn(f"{selector} {{", overlay_css)
 
+    def test_map_loader_animation_is_outside_the_initial_stylesheet(self):
+        response = self.client.get("/ru/")
+        self.assertContains(response, 'data-home-map-loader-css="/static/css/pages/home_map_loader.css"', count=1)
+        initial = Path(finders.find("css/pages/home_layout_map_bundle.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".kmfx-loader", initial)
+        self.assertIn(".home-map-preview {", initial)
+        loader = Path(finders.find("css/pages/home_map_loader.css")).read_text(encoding="utf-8")
+        self.assertIn(".kmfx-loader {", loader)
+
     def test_leaflet_pin_and_cluster_styles_load_with_the_interactive_map(self):
         shared_css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
         bundle = finders.find("css/components/public_interactive_maps.css")

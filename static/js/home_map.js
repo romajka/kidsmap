@@ -10,6 +10,7 @@
       googleMapsMapId: (scriptEl.dataset.homeMapGoogleMapId || "").trim(),
       overlayCss: (scriptEl.dataset.homeMapOverlayCss || "").trim(),
       providerCss: (scriptEl.dataset.homeMapProviderCss || "").trim(),
+      loaderCss: (scriptEl.dataset.homeMapLoaderCss || "").trim(),
       loaderSrc: (scriptEl.dataset.homeMapLoaderSrc || "").trim(),
       leafletCss: (scriptEl.dataset.homeMapLeafletCss || "").trim(),
       leafletCssIntegrity: (scriptEl.dataset.homeMapLeafletCssIntegrity || "").trim(),
@@ -2409,7 +2410,14 @@
       loadStarted = true;
       mapObserver?.disconnect();
       setPreviewLoadStage("sdk");
-      if (SCRIPT_CONFIG.loaderSrc && preview) loadScript(SCRIPT_CONFIG.loaderSrc).catch(() => {});
+      if (SCRIPT_CONFIG.loaderSrc && preview) {
+        const loaderStyles = SCRIPT_CONFIG.loaderCss ? loadStylesheet(SCRIPT_CONFIG.loaderCss) : Promise.resolve();
+        loaderStyles.then(() => {
+          if (!preview.classList.contains("is-live") && !preview.dataset.mapUnavailable) {
+            return loadScript(SCRIPT_CONFIG.loaderSrc);
+          }
+        }).catch(() => {});
+      }
 
       loadHomeMapPhoneStyles();
       const {providerCss} = SCRIPT_CONFIG;

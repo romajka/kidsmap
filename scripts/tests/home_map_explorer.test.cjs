@@ -50,7 +50,7 @@ test('initial map markers and venue members recover their SVGs', () => {
 
 function member(id,name='Place '+id){return{id,name,url:'/ru/places/'+id+'/',image_url:'',price:'от 80 ₼ / месяц',age:'6–12 лет',category:'Sport',location:'Baku / Metro',content_language:'ru'};}
 function point(id,members=[member(id)]){return{...members[0],key:'place:'+id,lat:40.4+id/10000,lng:49.8,members};}
-function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss="",deferredCount=0,withPreview=false}={}){
+function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss="",loaderCss="",loaderSrc="",deferredCount=0,withPreview=false}={}){
  const dom=new JSDOM(`<html lang="ru"><body>
  <section id="home-map-section" data-home-map-explorer data-select-label="Показать на карте: {name}" data-details-label="Подробнее" data-list-label="Места" data-loading-label="Загрузка мест…" data-error-label="Не удалось обновить места" data-empty-label="Мест пока нет" data-guide-label="Выберите место в списке или на карте" data-selected-label="Выбрано: {name}">
  ${toolbar ? `<fieldset><input type="radio" name="mode" data-km-mode value="all" checked><input type="radio" name="mode" data-km-mode value="places"><input type="radio" name="mode" data-km-mode value="events"></fieldset>` : ''}
@@ -79,10 +79,12 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
    observe(target){this.target=target;observers.push(this);}
    disconnect(){this.disconnected=true;}
  };
- if(googleSrc || overlayCss){
+ if(googleSrc || overlayCss || loaderCss || loaderSrc){
    const config=w.document.createElement('script');
    config.dataset.homeMapGoogleSrc=googleSrc;
    config.dataset.homeMapOverlayCss=overlayCss;
+   config.dataset.homeMapLoaderCss=loaderCss;
+   config.dataset.homeMapLoaderSrc=loaderSrc;
    Object.defineProperty(w.document,'currentScript',{get:()=>config});
  }
  if(googleSrc){
@@ -186,6 +188,34 @@ test('interactive map styles start with the provider and precede later CSS overr
   assert.equal(t.d.querySelectorAll('link[href="' + overlayCss + '"]').length, 1);
  } finally { t.close(); }
 });
+test('map animation is optional and waits for its own stylesheet', async () => {
+ const googleSrc = 'https://maps.example/sdk.js';
+ const loaderCss = '/static/home-map-loader.css';
+ const loaderSrc = '/static/home-map-loader.js';
+ for (const outcome of ['load', 'error', 'live']) {
+  const t = setup(undefined, {googleSrc, loaderCss, loaderSrc, withPreview:true});
+  try {
+   const preview = t.d.querySelector('[data-home-map-preview]');
+   const observer = t.observers.find(observer => observer.target === preview);
+   const stylesheet = () => t.d.querySelector('link[href="' + loaderCss + '"]');
+   const loader = () => t.d.querySelector('script[src="' + loaderSrc + '"]');
+   observer.callback([{intersectionRatio:0.1}]);
+   assert.equal(stylesheet(), null);
+   assert.equal(loader(), null);
+   observer.callback([{intersectionRatio:0.25}]);
+   assert.ok(t.d.querySelector('script[src="' + googleSrc + '"]'), 'the provider starts without waiting for animation');
+   assert.ok(stylesheet());
+   assert.equal(loader(), null);
+   if (outcome === 'live') preview.classList.add('is-live');
+   stylesheet().dispatchEvent(new t.w.Event(outcome === 'error' ? 'error' : 'load'));
+   await tick();
+   assert.equal(Boolean(loader()), outcome === 'load', outcome);
+   observer.callback([{intersectionRatio:0.9}]);
+   assert.equal(t.d.querySelectorAll('link[href="' + loaderCss + '"]').length, 1);
+  } finally { t.close(); }
+ }
+});
+
 test('the motion controls wait for the overlay stylesheet and stay hidden when it fails', async () => {
  const overlayCss = '/static/home-map-overlays.css';
  for (const loaded of [true, false]) {

@@ -12,21 +12,32 @@ module.exports = async (page, url, width) => {
   });
 
   const providerRoute = /maps\.googleapis\.com\/maps\/api\/js|unpkg\.com\/leaflet@[^/]+\/dist\/leaflet\.css/;
+  const clusterStyles = /unpkg\.com\/leaflet\.markercluster@[^/]+\/dist\/MarkerCluster(?:\.Default)?\.css/;
   const overlayStyles = /\/home_map_overlays(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
   const providerStyles = /\/public_interactive_maps(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
+  const loaderStyles = /\/home_map_loader(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
   let overlayRequests = 0;
   let providerStyleRequests = 0;
+  let loaderStyleRequests = 0;
   let providerRequests = 0;
   function countMapRequests(request) {
     if (providerRoute.test(request.url())) providerRequests++;
     if (overlayStyles.test(request.url())) overlayRequests++;
     if (providerStyles.test(request.url())) providerStyleRequests++;
+    if (loaderStyles.test(request.url())) loaderStyleRequests++;
   }
   page.on('request', countMapRequests);
-  await page.route(providerRoute, route => route.fulfill({
-    contentType: route.request().resourceType() === 'script' ? 'application/javascript' : 'text/css',
-    body: '',
-  }));
+  let releaseProvider;
+  const providerGate = new Promise(resolve => { releaseProvider = resolve; });
+  async function holdProvider(route) {
+    await providerGate;
+    await route.fulfill({
+      contentType: route.request().resourceType() === 'script' ? 'application/javascript' : 'text/css',
+      body: '',
+    });
+  }
+  await page.route(providerRoute, holdProvider);
+  await page.route(clusterStyles, holdProvider);
 
   try {
     await Promise.all([page.waitForRequest(heroBundle), page.goto(url, { waitUntil: 'commit' })]);
@@ -76,7 +87,9 @@ module.exports = async (page, url, width) => {
       throw new Error('The fixture needs the map below the initial viewport');
     }
     await page.waitForTimeout(1200);
-    if (overlayRequests || providerStyleRequests) throw new Error('Live map styles requested on the first screen');
+    if (overlayRequests || providerStyleRequests || loaderStyleRequests) {
+      throw new Error('Live map styles requested on the first screen');
+    }
     if (providerRequests) throw new Error('Map provider requested while the map was below the viewport');
 
     await stack.locator('[data-km-pstack-next]').press('Enter');
@@ -89,10 +102,16 @@ module.exports = async (page, url, width) => {
       page.waitForRequest(providerRoute),
       page.waitForRequest(overlayStyles),
       page.waitForRequest(providerStyles),
+      page.waitForRequest(loaderStyles),
       map.scrollIntoViewIfNeeded(),
     ]);
     await page.locator('#home-map[data-map-bootstrap-started="1"]').waitFor({ state: 'attached' });
     await page.locator('[data-home-map-explorer][data-kmfx-ready="1"]').waitFor({ state: 'attached' });
+    const loader = page.locator('.kmfx-loader');
+    await loader.waitFor({ state: 'visible' });
+    if (await loader.evaluate(node => getComputedStyle(node).position) !== 'absolute') {
+      throw new Error('Map animation is visible before its layout applies');
+    }
     const preview = page.locator('.home-map-preview img');
     const completeOverview = await preview.evaluate(async img => {
       await img.decode();
@@ -105,15 +124,17 @@ module.exports = async (page, url, width) => {
         && Math.abs(image.height - surface.height) < 1;
     });
     if (!completeOverview) throw new Error('The offline map must fit the entire country inside the reserved surface');
-    if (overlayRequests !== 1 || providerStyleRequests !== 1) {
+    if (overlayRequests !== 1 || providerStyleRequests !== 1 || loaderStyleRequests !== 1) {
       throw new Error('Expected one request per live map stylesheet near the map');
     }
     if (providerRequests !== 1) throw new Error('Expected one provider request near the map');
   } finally {
     releaseHero();
+    releaseProvider();
     page.off('request', countMapRequests);
     await page.unroute(heroBundle);
     await page.unroute(providerRoute);
+    await page.unroute(clusterStyles);
   }
 }
 
