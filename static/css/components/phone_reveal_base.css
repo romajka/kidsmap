@@ -20,7 +20,7 @@
   text-align: center;
 }
 
-.km-phone-control:active {
+.km-phone-control:not(:where(.km-phone-group)):active {
   transform: scale(.97);
 }
 
@@ -31,7 +31,7 @@
 }
 
 .km-phone-control:focus-visible {
-  outline: 3px solid #136f38;
+  outline: var(--km-focus-ring);
   outline-offset: 2px;
 }
 

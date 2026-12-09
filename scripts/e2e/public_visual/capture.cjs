@@ -6,7 +6,7 @@ const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
 const {
   ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips,
-  checkFooterSocialLinks, proveImageAltGate, gatedFindings,
+  checkFooterSocialLinks, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
 } = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
 const { mockGoogleMaps, recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
@@ -39,6 +39,25 @@ async function recordInteractiveStyles(page, name, width) {
     const list = page.locator('[data-home-explorer-tab="list"]');
     if (await list.isVisible()) await list.click();
   } else if (name.startsWith('place-') && !name.startsWith('place-add-')) {
+    await page.locator('.place-ticket__call[data-phone-reveal]').press('Enter');
+    const touch = width === 390;
+    if (touch) {
+      const viewport = page.viewportSize();
+      const bar = page.locator('.detail-mobile-bar:not(.is-tucked):not([inert])');
+      for (const mobileWidth of [320, viewport.width]) {
+        await page.setViewportSize({ ...viewport, width: mobileWidth });
+        await page.locator('footer.site-footer').evaluate(footer => {
+          footer.scrollIntoView({ block: 'end', behavior: 'instant' });
+        });
+        await checkPhoneGroupControls(bar.locator('.km-phone-group'), { touch });
+        const number = bar.locator('.km-phone-number');
+        assert(await number.evaluate(node => node.scrollWidth <= node.clientWidth
+          && node.scrollHeight <= node.clientHeight), `The full contact number must fit at ${mobileWidth}px`);
+      }
+    }
+    await checkPhoneGroupControls(page.locator('.place-ticket__call.km-phone-group'), { touch });
+    await page.locator('.detail-contacts__more summary').first().press('Enter');
+    await checkPhoneGroupControls(page.locator('.km-phone-group--secondary').first(), { touch });
     const photos = page.locator('[data-km-pstack-card]').first();
     if (await photos.isVisible()) await photos.click();
   } else if (name.startsWith('faq-')) {

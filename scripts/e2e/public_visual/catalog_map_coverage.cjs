@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { checkPhoneGroupControls } = require('./accessibility.cjs');
 
 function installGoogleMapsFixture() {
   class Events {
@@ -134,10 +135,11 @@ async function recordCatalogMapStyles(page) {
     const { fontSize, fontWeight } = getComputedStyle(node);
     return { fontSize, fontWeight };
   }), { fontSize: '13px', fontWeight: '750' }, 'The map card keeps its phone button typography');
-  await phone.click();
+  await phone.press('Enter');
   const call = card.locator('.km-phone-call-btn');
   await call.waitFor({ state: 'visible' });
-  assert.equal(await call.getAttribute('href'), 'tel:+12025550100');
+  assert.equal(await call.getAttribute('href'), 'tel:+994501234567');
+  await checkPhoneGroupControls(card.locator('.km-phone-group'), { touch: page.viewportSize().width === 390 });
   await card.locator('[data-map-card-close]').click();
   await card.waitFor({ state: 'hidden' });
 

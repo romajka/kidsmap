@@ -164,7 +164,7 @@ body.page-place_detail :is(.detail-cta--ghost, .detail-cta--soft):not(#kd-a):not
   color: var(--kd-green-deep) !important;
 }
 
-body.page-place_detail .detail-cta:not(#kd-a):not(#kd-b):active {
+body.page-place_detail .detail-cta:not(:where(.km-phone-group)):not(#kd-a):not(#kd-b):active {
   transform: scale(0.97) !important;
 }
 
@@ -263,8 +263,10 @@ body.page-place_detail .detail-facts__item:not(#kd-a):not(#kd-b) {
 
 /* ============ Phone bar ============ */
 
-body.page-place_detail .detail-mobile-bar:not(#kd-a):not(#kd-b) {
-  transition: transform 0.35s var(--kd-out), opacity 0.25s ease !important;
+@media (prefers-reduced-motion: no-preference) {
+  body.page-place_detail .detail-mobile-bar:not(#kd-a):not(#kd-b) {
+    transition: transform 0.35s var(--kd-out), opacity 0.25s ease !important;
+  }
 }
 
 body.page-place_detail .detail-mobile-bar.is-tucked:not(#kd-a):not(#kd-b) {

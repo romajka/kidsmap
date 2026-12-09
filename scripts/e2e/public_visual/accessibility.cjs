@@ -104,6 +104,49 @@ async function checkFooterSocialLinks(page) {
   }), 'Tab must show a focus ring inside the mobile contact accordion');
 }
 
+async function checkPhoneGroupControls(group, { touch = false } = {}) {
+  await group.waitFor({ state: 'visible' });
+  const call = group.locator('.km-phone-call-btn');
+  const copy = group.locator('.km-phone-copy-btn');
+  const check = async (control, name) => {
+    const state = await control.evaluate(node => {
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const hitArea = getComputedStyle(node, '::after');
+      const width = Math.max(rect.width, Number.parseFloat(hitArea.width) || 0);
+      const height = Math.max(rect.height, Number.parseFloat(hitArea.height) || 0);
+      // Allow one pixel for browser rounding when probing the edges of the measured 44px target.
+      const edge = 21;
+      const target = [[x - edge, y], [x + edge, y], [x, y - edge], [x, y + edge]];
+      const missed = target.flatMap(([a, b]) => {
+        const hit = document.elementFromPoint(a, b);
+        return node.contains(hit) ? [] : [hit?.className?.baseVal || hit?.className || 'viewport edge'];
+      });
+      return {
+        focus: document.activeElement === node && node.matches(':focus-visible')
+          && style.outlineStyle === 'solid' && style.outlineWidth === '3px'
+          && style.outlineColor === style.color && style.outlineOffset === '-3px',
+        missed, width, height,
+      };
+    });
+    assert(state.focus, `The phone ${name} action must retain visible keyboard focus`);
+    if (touch) {
+      const classes = await group.getAttribute('class');
+      assert(state.width >= 44 && state.height >= 44,
+        `The phone ${name} action in ${classes} measures ${state.width}×${state.height}px`);
+      assert.deepEqual(state.missed, [], `The phone ${name} action in ${classes} must have a 44px touch area`);
+    }
+  };
+  // Keep in-page contacts above the fixed mobile contact bar when measuring their targets.
+  await group.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await call.focus();
+  await check(call, 'call');
+  await call.press('Tab');
+  await check(copy, 'copy');
+}
+
 async function proveImageAltGate(page) {
   await page.evaluate(() => {
     const image = document.querySelector('main img[alt]:not([aria-hidden]):not([role]):not([title])');
@@ -124,5 +167,5 @@ function gatedFindings(runs) {
 
 module.exports = {
   ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips,
-  checkFooterSocialLinks, proveImageAltGate, gatedFindings,
+  checkFooterSocialLinks, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
 };

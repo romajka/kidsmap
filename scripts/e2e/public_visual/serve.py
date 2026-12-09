@@ -53,7 +53,7 @@ def seed(output, *, hero_gallery=False, catalog_map_coverage=False, home_map_eve
         location = Location.objects.create(address='Synthetic shared venue', lat=40.4093, lng=49.8671, confirmed_at=NOW)
         Place.objects.filter(pk__in=(place.pk, drawing.pk)).update(
             confirmed_location=location, venue_confirmed_at=NOW,
-            phone1='+12025550100', phone2='+12025550101',
+            phone1='+994501234567', phone2='+12025550101',
         )
     event = Event.objects.create(
         name='KidsMap Visual Festival', name_ru='Семейный фестиваль', name_az='Ailə festivalı',
