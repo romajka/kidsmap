@@ -115,7 +115,12 @@ async function checkHomeMapFilters(page) {
   const ageDialog = filters.getByRole('dialog');
   const lower = filters.locator('[name="age_from"]');
   await toggle.press('Enter');
-  await reset.press('Shift');
+  await filters.waitFor({ state: 'visible' });
+  for (const control of [filters.locator('.km-tree-trigger'), age, reset]) {
+    await page.keyboard.press('Tab');
+    assert(await control.evaluate(element => element === document.activeElement),
+      'Tab must reach the district, age and reset controls in order');
+  }
   assert(await reset.evaluate(button => {
     const style = getComputedStyle(button);
     return button.matches(':focus-visible') && style.outlineStyle === 'solid'
