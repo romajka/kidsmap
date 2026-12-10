@@ -19,6 +19,7 @@ _CATALOG_HTML = re.compile(
     re.DOTALL | re.IGNORECASE,
 )
 _TAG_LINE_BREAKS = re.compile(r"""(?P<quoted>"[^"]*"|'[^']*')|[ \t]*(?:\r?\n[ \t]*)+""")
+_OPTION_END = re.compile(r"</option>[ \t\r\n]*(?=<(?:option\b|/select>))")
 
 
 @register.filter
@@ -63,3 +64,9 @@ def compact_catalog_layout(html):
         return match[0] if match[0].startswith("<") else " "
 
     return _CATALOG_HTML.sub(compact, str(html))
+
+
+@register.filter(is_safe=True)
+def compact_catalog_options(html):
+    """Omit optional end tags in the catalog's text-only district select."""
+    return _OPTION_END.sub("", str(html))

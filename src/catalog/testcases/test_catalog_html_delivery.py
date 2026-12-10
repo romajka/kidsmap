@@ -35,8 +35,23 @@ class CategoryVisualIconDeliveryTests(SimpleTestCase):
             "icon_is_svg": True,
         })
         self.assertEqual(html.count(url), 1)
-        self.assertIn('class="category-visual-icon category-visual-icon--mask"', html)
+        self.assertIn(f'''class="category-visual-icon" style="--km-mask:url('{url}')"''', html)
         self.assertNotIn("<img", html)
+
+
+class CatalogDistrictDeliveryTests(SimpleTestCase):
+    def test_district_options_keep_labels_and_values_without_optional_end_tags(self):
+        html = render_to_string("catalog/includes/list_filters.html", {
+            "is_new_page": True,
+            "district_options": [
+                {"value": "baku_yasamal", "label": "Yasamal", "label_with_count": "Yasamal (2)"},
+                {"value": "baku_khatai", "label": "Khatai", "label_with_count": "Khatai (1)"},
+            ],
+            "selected": {"district": "baku_yasamal"},
+        })
+        html = compact_catalog_layout(html)
+        self.assertIn('selected >Yasamal (2)<option value="baku_khatai"', html)
+        self.assertIn('>Khatai (1)</select>', html)
 
 
 class CatalogShortcutDeliveryTests(SimpleTestCase):

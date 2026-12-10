@@ -70,7 +70,7 @@
   fill: currentColor;
 }
 
-.review-place-card__thumb--category .category-visual-icon--mask {
+.review-place-card__thumb--category span.category-visual-icon {
   display: inline-block;
   background-color: currentColor;
   -webkit-mask-size: contain;

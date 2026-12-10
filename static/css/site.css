@@ -2854,10 +2854,10 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   height: 100%;
 }
 
-.category-visual-icon--mask {
+span.category-visual-icon {
   background: currentColor;
-  -webkit-mask-image: var(--km-category-mask);
-  mask-image: var(--km-category-mask);
+  -webkit-mask-image: var(--km-mask);
+  mask-image: var(--km-mask);
   -webkit-mask-position: center;
   mask-position: center;
   -webkit-mask-repeat: no-repeat;
