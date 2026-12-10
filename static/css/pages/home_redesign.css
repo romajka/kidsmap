@@ -2253,7 +2253,7 @@ body.page-home :is(.home-map-panel, .home-hero) .home-search-reset-btn {
   transition: color 160ms ease, background-color 160ms ease;
 }
 body.page-home :is(.home-map-panel, .home-hero) .home-search-reset-btn:hover { background: #e5eee7; color: var(--home-green); }
-body.page-home :is(.home-map-panel, .home-hero) :is(button, a, input):focus-visible {
+body.page-home :is(.home-map-panel, .home-hero) :is(button, a, input):focus-visible:not(:where(.km-dialog-close)) {
   outline: 2px solid var(--home-green); outline-offset: 3px;
 }
 @media (prefers-reduced-motion: no-preference) {

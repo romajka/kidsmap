@@ -52,6 +52,29 @@ async function checkSpecialistCardFocus(page) {
   }
 }
 
+async function checkSpecialistSearchTargets(page) {
+  const header = page.locator('.sp-directory-head');
+  const search = header.locator('input[type="search"]');
+  const clear = header.locator('.sp-search-clear');
+  await search.fill('Лейла');
+  const controls = header.locator('.sp-directory-add, input[type="search"], .sp-directory-search button');
+  for (const control of await controls.all()) {
+    await control.waitFor({ state: 'visible' });
+    const { width, height } = await control.boundingBox();
+    assert(width >= 44 && height >= 44, 'Specialist directory controls must have a 44px target on phones');
+  }
+  await page.keyboard.press('Tab');
+  assert(await clear.evaluate(button => {
+    const style = getComputedStyle(button);
+    return button === document.activeElement && button.matches(':focus-visible')
+      && style.outlineStyle === 'solid' && style.outlineWidth === '3px';
+  }), 'The search clear button must have a visible keyboard focus ring');
+  await page.keyboard.press('Enter');
+  assert.equal(await search.inputValue(), '');
+  assert(await search.evaluate(input => input === document.activeElement),
+    'Clearing the search must return focus to the field');
+}
+
 async function checkSpecialistFilterChips(page) {
   await page.locator('[data-km-filter-open]').click();
   const panel = page.locator('#km-specialists-filters');
@@ -189,6 +212,6 @@ function gatedFindings(runs) {
 }
 
 module.exports = {
-  ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips,
+  ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips, checkSpecialistSearchTargets,
   checkFooterSocialLinks, checkMobileDrawerClose, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
 };

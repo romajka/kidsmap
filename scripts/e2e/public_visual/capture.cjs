@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
 const {
-  ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips,
+  ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips, checkSpecialistSearchTargets,
   checkFooterSocialLinks, checkMobileDrawerClose, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
 } = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
@@ -250,6 +250,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       console.log(`Checked skip link for ${name} at ${width}px`);
       if (name === 'specialists-ru' && width === 390) {
         await checkSpecialistCardFocus(page);
+        await checkSpecialistSearchTargets(page);
         await checkSpecialistFilterChips(page);
       }
       if (name === 'home-ru' && width === 390) await checkFooterSocialLinks(page);

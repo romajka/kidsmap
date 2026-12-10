@@ -145,6 +145,9 @@
   overflow-wrap: normal;
   transition: transform 0.2s var(--ev-spring), background 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
+@media (max-width: 767px) {
+  .km-ev-btn { min-height: var(--km-touch-size); }
+}
 .km-ev-btn .material-symbols-rounded { flex: none; font-size: 1.1rem; }
 .km-ev-btn:active { transform: scale(0.97); }
 .km-ev-btn--primary { background: linear-gradient(135deg, #1f9450, var(--ev-green)); color: var(--km-color-surface); box-shadow: 0 8px 18px -10px rgba(19, 111, 56, 0.8); }

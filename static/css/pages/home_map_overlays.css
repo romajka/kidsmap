@@ -1094,7 +1094,7 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:active {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: var(--km-touch-size);
   color: var(--ev-deep);
 }
 .km-evcard .km-timer { padding: 8px 10px 9px; }
@@ -1106,7 +1106,7 @@ body.page-home .home-map-explorer.kmfx .kmfx-close:active {
   .km-evcard { left: 8px; right: 8px; bottom: 8px; width: auto; border-radius: 20px; max-height: 78%; }
   .km-evcard__media { aspect-ratio: 16 / 6; }
   .km-evcard__body { padding: 10px 12px 12px; gap: 6px; }
-  .km-evcard__actions .km-ev-btn { min-height: 44px; }
+  .km-evcard__actions .km-ev-btn { min-height: var(--km-touch-size); }
 }
 @media (prefers-reduced-motion: reduce) {
   .km-evpin, .km-evpin__ring, .km-evcard__media img { animation: none !important; }

@@ -103,13 +103,33 @@ async (page, widths = [1440, 1024, 768, 767, 390]) => {
       if (await mapTab.getAttribute('aria-selected') !== 'true' || !focusedInView) {
         throw new Error(`Opening the event did not reveal and focus its card at ${width}px`);
       }
+      const focus = await close.evaluate(node => {
+        const style = getComputedStyle(node);
+        return {
+          className: node.className,
+          visible: node.matches(':focus-visible'),
+          outline: style.outlineStyle,
+          width: style.outlineWidth,
+        };
+      });
+      if (!focus.visible || focus.outline !== 'solid' || focus.width !== '3px') {
+        throw new Error(`The map card close button needs a visible focus ring: ${JSON.stringify(focus)}`);
+      }
       await close.press('Escape');
       await card.waitFor({ state: 'hidden' });
       if (await listTab.getAttribute('aria-selected') !== 'true' || !await rows.last().evaluate(node => node === document.activeElement)) {
         throw new Error(`Escape did not return to the selected event row at ${width}px`);
       }
       await rows.last().click();
-      await close.click();
+      const edge = await close.evaluate(node => {
+        const box = node.getBoundingClientRect();
+        const size = parseFloat(getComputedStyle(node).getPropertyValue('--km-touch-size'));
+        const x = box.right - box.width / 2;
+        const y = box.top + box.height / 2 - size / 2 + 1;
+        return { x, y, hit: node.contains(document.elementFromPoint(x, y)) };
+      });
+      if (!edge.hit) throw new Error('The map card close button needs a 44px touch target');
+      await page.mouse.click(edge.x, edge.y);
       await card.waitFor({ state: 'hidden' });
       if (await listTab.getAttribute('aria-selected') !== 'true' || !await rows.last().evaluate(node => node === document.activeElement)) {
         throw new Error(`Closing the card did not return to the selected event row at ${width}px`);

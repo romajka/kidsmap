@@ -468,7 +468,7 @@
     this.card.classList.toggle('km-evcard--place', kind === 'place');
     this.card.classList.toggle('km-evcard--venue', kind === 'venue');
     if (kind !== 'venue') this.card.classList.remove('km-evcard--host');
-    this.card.innerHTML = '<button type="button" class="km-evcard__close" data-km-evcard-close aria-label="' + esc(this.L.close || 'Закрыть') +
+    this.card.innerHTML = '<button type="button" class="km-evcard__close km-dialog-close" data-km-evcard-close aria-label="' + esc(this.L.close || 'Закрыть') +
       '"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>' + html;
     this.card.querySelector('[data-km-evcard-close]').addEventListener('click', function () { self.close(false, true); });
     if (prepare) prepare(this.card);
