@@ -1,5 +1,5 @@
 {% load i18n static catalog_i18n kidsmap_map %}
-{% get_current_language as CURRENT_LANGUAGE %}
+{% get_current_language as CURRENT_LANGUAGE %}{% get_language_info for CURRENT_LANGUAGE|supported_language:"az" as header_language %}
 
 {% filter compact_catalog_layout %}{# KidsMap Unified Modern Header #}
 <header class="km-header topbar" role="banner" id="km-site-header">
@@ -189,7 +189,7 @@
             {% include "includes/auth_navigation_fields.html" with auth_next=header_account_login_next %}
             <button type="submit"
               class="auth-navigation-button km-login-btn user-entry-link user-entry-logged-out"
-              aria-label="{% trans 'Войти или зарегистрироваться' %}"
+              aria-label="{% trans 'Войти' %}"
               title="{% trans 'Войти или зарегистрироваться' %}"
             >
               <span class="km-login-icon material-symbols-rounded" aria-hidden="true">login</span>
@@ -207,7 +207,7 @@
           aria-haspopup="true"
           aria-expanded="false"
           aria-controls="km-dlang-menu"
-          aria-label="{% trans 'Выбор языка' %}: {% translate "Русский" context "Site header" %}"
+          aria-label="{{ header_language.code|upper }}, {{ header_language.name_local }}. {% trans 'Выбор языка' %}"
           data-dropdown-trigger
         >
           <span class="km-mlang__flag">
@@ -256,7 +256,7 @@
           aria-haspopup="true"
           aria-expanded="false"
           aria-controls="km-mlang-menu"
-          aria-label="{% trans 'Выбор языка' %}: {% translate "Русский" context "Site header" %}"
+          aria-label="{{ header_language.code|upper }}, {{ header_language.name_local }}. {% trans 'Выбор языка' %}"
           data-dropdown-trigger
         >
           <span class="km-mlang__flag">

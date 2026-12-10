@@ -89,3 +89,28 @@ class PublicAccessibilityTests(TestCase):
                     with self.subTest(check="fields"):
                         self.assertEqual(list(unnamed_fields(nodes)), [])
                     self.assert_skip_link(nodes, link_text)
+
+    def test_guest_header_button_names_include_visible_labels(self):
+        languages = (("az", "Azərbaycanca"), ("ru", "Русский"), ("en", "English"))
+        for language, native_name in languages:
+            with override(language):
+                path = reverse("home")
+            with self.subTest(language=language):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                buttons = [
+                    (node, dict(node.attributes))
+                    for node, _ in walk(parse_html(response.content.decode()))
+                    if node.name == "button"
+                ]
+                login = [(node, attrs) for node, attrs in buttons if "km-login-btn" in attrs.get("class", "").split()]
+                self.assertEqual(len(login), 1)
+                self.assertEqual(login[0][1]["aria-label"], label_text(login[0][0]))
+
+                language_triggers = [
+                    (node, attrs) for node, attrs in buttons if "km-mlang__chip" in attrs.get("class", "").split()
+                ]
+                self.assertEqual(len(language_triggers), 2)
+                for node, attrs in language_triggers:
+                    self.assertEqual(label_text(node), language.upper())
+                    self.assertIn(f"{language.upper()}, {native_name}", attrs["aria-label"])
