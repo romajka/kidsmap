@@ -67,7 +67,10 @@ class HomeController:
             from catalog.services.event_sessions import group_sessions
 
             now = timezone.now()
-            candidates = list(query_public_events(now=now)[:HOME_MAP_EVENT_LIMIT])
+            # Cards and pins use the published event snapshot. Only the category
+            # label requires a joined record.
+            upcoming = query_public_events(now=now).select_related(None).select_related("category")
+            candidates = list(upcoming[:HOME_MAP_EVENT_LIMIT])
             nearest = upcoming_events_for_home(limit=24, now=now, candidates=candidates)
             upcoming_events = nearest[:8]
             # One card per show and day; its showtimes are listed on the card.
