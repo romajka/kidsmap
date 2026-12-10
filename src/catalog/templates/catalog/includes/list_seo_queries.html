@@ -24,11 +24,10 @@
           <li>
             <a class="catalog-seo-link-item" href="{% url 'seo_landing' seo_slug=slug %}">
               <span class="catalog-seo-link-text">{{ collection.title }}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </a>
           </li>
           {% empty %}
-          <li><a class="catalog-seo-link-item" href="{% url 'place_list' %}">{% translate "Все места" context "Place catalog" %}</a></li>
+          <li><a class="catalog-seo-link-item catalog-seo-link-item--plain" href="{% url 'place_list' %}">{% translate "Все места" context "Place catalog" %}</a></li>
           {% endfor %}
         </ul>
       </div>
@@ -45,7 +44,6 @@
               <input type="hidden" name="category" value="EDU"><input type="hidden" name="q" value="{% translate "английский" context "Place catalog" %}">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Английский язык для детей" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>
@@ -54,7 +52,6 @@
               <input type="hidden" name="category" value="SPRT"><input type="hidden" name="q" value="{% translate "плавание" context "Place catalog" %}">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Плавание для детей" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>
@@ -63,7 +60,6 @@
               <input type="hidden" name="category" value="TECH"><input type="hidden" name="q" value="{% translate "робототехника" context "Place catalog" %}">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Робототехника и STEM" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>
@@ -72,7 +68,6 @@
               <input type="hidden" name="q" value="{% translate "шахматы" context "Place catalog" %}">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Шахматы для детей" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>
@@ -81,7 +76,6 @@
               <input type="hidden" name="category" value="EDU"><input type="hidden" name="q" value="{% translate "ментальная арифметика" context "Place catalog" %}">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Ментальная арифметика" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>
@@ -90,7 +84,6 @@
               <input type="hidden" name="category" value="ART"><input type="hidden" name="q" value="{% translate "рисование" context "Place catalog" %}">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Рисование и живопись" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>
@@ -109,7 +102,6 @@
               <input type="hidden" name="district" value="baku_yasamal">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Кружки в Ясамальском районе" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>
@@ -118,7 +110,6 @@
               <input type="hidden" name="district" value="baku_narimanov">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Кружки в Наримановском районе" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>
@@ -127,7 +118,6 @@
               <input type="hidden" name="district" value="baku_nasimi">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Кружки в Насиминском районе" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>
@@ -136,7 +126,6 @@
               <input type="hidden" name="district" value="baku_sabail">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Кружки в Сабаильском районе" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>
@@ -145,7 +134,6 @@
               <input type="hidden" name="district" value="baku_khatai">
               <button class="catalog-seo-link-item" type="submit">
               <span class="catalog-seo-link-text">{% translate "Кружки в Хатаинском районе" context "Place catalog" %}</span>
-              <svg class="catalog-seo-arrow" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             </form>
           </li>

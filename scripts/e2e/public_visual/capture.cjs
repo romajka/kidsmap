@@ -177,10 +177,13 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     assert(sectionStyles.every(Boolean), 'Section styles needed for full-page capture');
     if (name === 'catalog-ru' && width === 390) {
       const transitions = await page.locator(
-        '.catalog-expansion-banner__btn, .catalog-seo-column, .catalog-seo-link-item, .catalog-seo-arrow',
+        '.catalog-expansion-banner__btn, .catalog-seo-column, .catalog-seo-link-item',
       ).evaluateAll(nodes => nodes.flatMap(node => getComputedStyle(node).transitionDuration.split(',')));
+      const arrowTransitions = await page.locator('.catalog-seo-link-item:not(.catalog-seo-link-item--plain)')
+        .evaluateAll(nodes => nodes.flatMap(node => getComputedStyle(node, '::after').transitionDuration.split(',')));
       assert(transitions.length > 0, 'The catalog fixture includes the lower sections');
-      assert(transitions.every(duration => Number.parseFloat(duration) <= 0.001),
+      assert(arrowTransitions.length > 0, 'The catalog fixture includes the shortcut chevrons');
+      assert([...transitions, ...arrowTransitions].every(duration => Number.parseFloat(duration) <= 0.001),
         'The catalog lower sections respect reduced motion');
     }
     const footer = page.locator('.site-footer');

@@ -39,6 +39,15 @@ class CategoryVisualIconDeliveryTests(SimpleTestCase):
         self.assertNotIn("<img", html)
 
 
+class CatalogShortcutDeliveryTests(SimpleTestCase):
+    def test_catalog_shortcuts_keep_controls_without_repeated_inline_chevrons(self):
+        html = render_to_string("catalog/includes/list_seo_queries.html")
+        self.assertIn('data-catalog-shortcut', html)
+        self.assertIn('name="district" value="baku_yasamal"', html)
+        self.assertIn('catalog-seo-link-item--plain', html)
+        self.assertNotIn('class="catalog-seo-arrow"', html)
+
+
 class ReviewNoticeStylesTests(SimpleTestCase):
     def test_review_only_rules_are_scoped_to_bundles_for_review_pages(self):
         notice_selectors = (
