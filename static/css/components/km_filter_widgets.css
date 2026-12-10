@@ -192,7 +192,7 @@ html body .km-filter-head-reset:not(#kmc-a):not(#kmc-b):active {
 /* --- Mobile filter actions --- */
 html body :is(.mobile-search-filter, .mobile-filters-toggle, .km-mobile-filter-button):not(#kmc-a):not(#kmc-b) {
   position: relative !important;
-  min-height: 44px !important;
+  min-height: var(--km-touch-size) !important;
   border: 1.5px solid var(--kmc-line) !important;
   border-radius: 14px !important;
   background: var(--km-color-surface) !important;

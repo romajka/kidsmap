@@ -100,9 +100,9 @@ body[class] > .site-shell {
   /* Controls that can simply be taller. The repeated class only raises
      specificity over page rules that pin a smaller min-height. */
   .site-shell.site-shell.site-shell :is(
-    .km-brand, .km-breadcrumbs__link, .results-view-btn, .km-sort-trigger,
+    .km-brand, .km-breadcrumbs__link,
     .catalog-category-chip, .catalog-pag-num, .catalog-pag-btn, .catalog-seo-link-item,
-    .card-contact-toggle, .home-search-popular-chip, .home-map-catalog-link, .home-owner-link,
+    .home-search-popular-chip, .home-map-catalog-link, .home-owner-link,
     .home-steps-catalog-link, .home-faq-vote-btn, .home-faq-cta-link,
     .detail-back, .detail-select, .review-reaction-btn, .detail-card__action,
     .detail-map__copy-btn, .detail-map__app-chip, .detail-sponsor-slot__link, .public-parent-link,
@@ -112,11 +112,6 @@ body[class] > .site-shell {
     max-height: none;
     box-sizing: border-box;
   }
-  /* These controls are pinned by !important page rules in site.css; the
-     overrides below are the only !important in this layer. */
-  .site-shell .card.place-card .card-contact-toggle,
-  .site-shell .card-contact-toggle.km-phone-control--card { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; max-height: none !important; }
-  .site-shell :is(.results-view-btn, .results-toolbar-actions .btn, .km-sort-trigger) { min-height: 44px !important; }
   .site-shell :is(.km-breadcrumbs__link, .home-faq-cta-link, .public-parent-link, .home-map-catalog-link, .home-owner-link) {
     display: inline-flex;
     align-items: center;

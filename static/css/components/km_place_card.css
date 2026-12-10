@@ -469,7 +469,7 @@ html body .place-card .card-bottom-row > .km-phone-control:not(#kc-a):not(#kc-b)
   justify-content: center !important;
   gap: 6px !important;
   width: auto !important;
-  min-width: 44px !important;
+  min-width: var(--km-touch-size) !important;
   max-width: 60% !important;
   padding: 0 12px !important;
   font-size: 13.5px !important;

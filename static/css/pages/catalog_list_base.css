@@ -1205,8 +1205,7 @@
 .page-place_list .km-sort-trigger {
   min-width: 175px !important;
   width: auto !important;
-  height: 38px !important;
-  min-height: 38px !important;
+  min-height: var(--km-touch-size);
   padding: 0 12px !important;
   line-height: normal !important;
   border-radius: var(--radius-md, 12px) !important;
@@ -1381,8 +1380,6 @@
     align-items: center !important;
     justify-content: center !important;
     gap: 7px !important;
-    min-height: 40px !important;
-    height: 40px !important;
     padding: 0 12px !important;
     border-radius: var(--radius-md, 12px) !important;
     background: #f3f9f2 !important;
@@ -1450,8 +1447,6 @@
   .page-place_list .km-sort-trigger {
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 40px !important;
-    height: 40px !important;
     padding: 0 10px !important;
     font-size: 13px !important;
   }

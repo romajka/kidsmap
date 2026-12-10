@@ -108,7 +108,7 @@ html body .place-card .card-bottom-row:not(#kc-a):not(#kc-b):not(#kc-r) { justif
   #top.page-place_list .grid .place-card:not(#kc-a):not(#kc-b):not(#kc-r)::after { display: none !important; }
 }
 html body .place-card .card-bottom-row .card-contact-toggle:not(#kc-a):not(#kc-b):not(#kc-r) {
-  display: grid !important; place-items: center !important; width: 42px !important; height: 42px !important; padding: 0 !important;
+  display: grid !important; place-items: center !important; padding: 0 !important;
   border-radius: 50% !important; background: #fff !important; color: var(--pc-green) !important;
 }
 /* long prices ("33 ₼-dən · dərs üçün") wrap to a second line instead of being cut */

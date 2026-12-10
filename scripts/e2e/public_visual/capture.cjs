@@ -506,6 +506,56 @@ async function checkCatalogToolbarOnTablet(browser, fixture, origin) {
   }
 }
 
+async function checkCatalogToolbarTouchTargets(browser, fixture, origin) {
+  const browserContext = await browser.newContext({
+    viewport: { width: 768, height: 844 }, isMobile: true, hasTouch: true,
+    deviceScaleFactor: 2, reducedMotion: 'reduce',
+  });
+  try {
+    await browserContext.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await browserContext.newPage();
+    const catalog = new URL(new Map(fixture.routes).get('catalog-ru'), origin);
+    for (const width of [768, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.equal((await page.goto(catalog.href)).status(), 200);
+      const controls = page.locator(
+        '[data-catalog-list-view], [data-catalog-map-open], [data-sort-trigger], .results-toolbar-actions [data-filters-open]',
+      ).filter({ visible: true });
+      assert.equal(await controls.count(), width === 390 ? 4 : 3);
+      for (const control of await controls.all()) {
+        assert(await control.evaluate(node => {
+          node.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const { left, top, width, height } = node.getBoundingClientRect();
+          const x = left + width / 2;
+          const y = top + height / 2;
+          const hit = (x, y) => node.contains(document.elementFromPoint(x, y));
+          return hit(x, y - 21.75) && hit(x, y + 21.75)
+            && hit(x - 21.75, y) && hit(x + 21.75, y);
+        }), `Catalog toolbar controls need a reachable 44px target at ${width}px`);
+      }
+    }
+
+    const list = page.locator('[data-catalog-list-view]');
+    const map = page.locator('[data-catalog-map-open]');
+    await list.focus();
+    await page.keyboard.press('Tab');
+    assert(await map.evaluate(node => document.activeElement === node
+      && node.matches(':focus-visible') && getComputedStyle(node).outlineStyle === 'solid'));
+    const { x, y, width, height } = await map.boundingBox();
+    await page.touchscreen.tap(x + width / 2, y + height / 2 + 21.75);
+    const panel = page.locator('[data-catalog-map-panel]');
+    await panel.waitFor({ state: 'visible' });
+    assert.equal(await map.getAttribute('aria-pressed'), 'true');
+    await list.press('Enter');
+    await panel.waitFor({ state: 'hidden' });
+    assert.equal(await list.getAttribute('aria-pressed'), 'true');
+    console.log('Checked catalog toolbar touch targets and switching');
+  } finally {
+    await browserContext.close();
+  }
+}
+
 async function checkSpecialistFilterTaps(browser, fixture, origin) {
   const browserContext = await browser.newContext({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
@@ -563,6 +613,7 @@ async function main() {
       if (!options.cssCoverage) {
         await checkNewestFilters(browser, fixture, origin);
         await checkCatalogToolbarOnTablet(browser, fixture, origin);
+        await checkCatalogToolbarTouchTargets(browser, fixture, origin);
         await checkSpecialistFilterTaps(browser, fixture, origin);
       }
     }

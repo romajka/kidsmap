@@ -74,11 +74,12 @@ body#top .place-card .card-go-btn .card-go-label:not(#kc-a):not(#kc-b) {
 }
 body#top .place-card .card-bottom-row > :not(.card-go-btn):not(.card-stub-price):not(#kc-a) :is(a, button),
 body#top .place-card .card-bottom-row .card-contact-toggle:not(#kc-a):not(#kc-b):not(#kc-r) {
-  width: 44px !important; height: 44px !important;
+  width: var(--km-touch-size) !important;
+  height: var(--km-touch-size) !important;
 }
 body#top .place-card .card-bottom-row .card-contact-toggle:not(#kc-a):not(#kc-b):not(#kc-r) {
-  min-height: 44px !important;
-  max-height: 44px !important;
+  min-height: var(--km-touch-size) !important;
+  max-height: var(--km-touch-size) !important;
 }
 
 /* Keep room for the localized price and both controls in narrower cards. */

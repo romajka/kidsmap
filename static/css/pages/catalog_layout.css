@@ -63,7 +63,6 @@ html body.page-place_list [hidden]:not(#kmc-a):not(#kmc-b) {
   }
 
   body.page-place_list .results-toolbar .km-sort-trigger:not(#kmc-a):not(#kmc-b) {
-    min-height: 44px !important;
     border-radius: 14px !important;
     background: #fff !important;
   }
@@ -520,7 +519,7 @@ html body .filters .catalog-filter-title h2:not(#kmc-a) {
   }
 
   #top.page-place_list .results-view-mode:not(#kmc-a) .results-view-btn {
-    min-width: 44px;
+    min-width: var(--km-touch-size);
     padding: 0 6px !important;
     gap: 4px !important;
   }
