@@ -140,7 +140,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--update', action='store_true', help='Manually refresh reviewed reference PNGs.')
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument('--axe-only', action='store_true', help='Run the mobile accessibility checks.')
+    mode.add_argument('--axe-only', action='store_true', help='Run the mobile and desktop accessibility checks.')
     mode.add_argument('--lighthouse-only', action='store_true', help='Run mobile Lighthouse without screenshots.')
     mode.add_argument('--css-coverage', action='store_true',
                       help='Record public styles not exercised by the browser fixtures.')

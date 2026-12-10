@@ -999,7 +999,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   position: absolute;
   top: 12px;
   left: 12px;
-  background: #ffffff;
+  background: var(--km-color-surface);
   border-radius: var(--radius-pill, 999px);
   padding: 4px 10px 4px 6px;
   display: inline-flex;
@@ -1011,7 +1011,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   letter-spacing: 0.04em;
   z-index: 3;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-  color: #1f8a4c;
+  color: var(--km-color-text);
 }
 
 .card-category-overlay .category-icon {
@@ -1020,7 +1020,7 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: currentColor;
+  color: var(--cat-fg, var(--km-color-primary));
   flex: 0 0 14px;
 }
 

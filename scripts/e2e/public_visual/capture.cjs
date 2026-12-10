@@ -12,6 +12,7 @@ const { collect, writeCoverage } = require('./css_coverage.cjs');
 const { mockGoogleMaps, recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
 const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
+const viewportWidths = [390, 1366];
 const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 300_000 };
 const iconFontBudgets = {
   home: { filename: 'MaterialSymbolsRounded-Home.woff2', maxBytes: 75_000 },
@@ -244,11 +245,11 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       }
       collect(options.cssCoverage, await page.coverage.stopCSSCoverage(), origin);
       console.log(`Covered ${name}${menu ? ' menu' : ''} ${width}px`);
-    } else if (width === 390 && !menu && ROUTES.has(name)) {
+    } else if (!menu && ROUTES.has(name)) {
       await page.clock.resume();
       options.accessibility.push({ name, width, violations: await scan(page) });
-      console.log(`Checked accessibility for ${name}`);
-      if (name === 'place-ru') await proveImageAltGate(page);
+      console.log(`Checked accessibility for ${name} at ${width}px`);
+      if (name === 'place-ru' && width === 390) await proveImageAltGate(page);
     }
     if (!options.cssCoverage && !menu && (ROUTES.has(name) || name.startsWith('home-'))) {
       await checkSkipLink(page);
@@ -698,7 +699,7 @@ async function main() {
     const routes = options.cssCoverage ? [...fixture.routes, ...fixture.coverage_routes] : fixture.routes;
     for (const [name, route] of routes) {
       if (options.axeOnly && !ROUTES.has(name)) continue;
-      for (const width of options.axeOnly ? [390] : [390, 1366]) {
+      for (const width of viewportWidths) {
         await capture(browser, fixture, origin, name, route, width, output, false, options);
       }
     }
@@ -714,13 +715,15 @@ async function main() {
       }
     }
     if (!options.cssCoverage) {
-      const scanned = new Set(options.accessibility.map(({ name }) => name));
+      const scanned = new Set(options.accessibility.map(({ name, width }) => `${name}-${width}`));
       const supplementalRoutes = new Map(fixture.coverage_routes);
       for (const name of ROUTES) {
-        if (scanned.has(name)) continue;
-        const route = supplementalRoutes.get(name);
-        assert(route, `Missing accessibility fixture for ${name}`);
-        await capture(browser, fixture, origin, name, route, 390, output, false, { ...options, axeOnly: true });
+        for (const width of viewportWidths) {
+          if (scanned.has(`${name}-${width}`)) continue;
+          const route = supplementalRoutes.get(name);
+          assert(route, `Missing accessibility fixture for ${name}`);
+          await capture(browser, fixture, origin, name, route, width, output, false, { ...options, axeOnly: true });
+        }
       }
     }
   } finally {
@@ -733,8 +736,9 @@ async function main() {
   }
   assert.deepEqual(options.coverageErrors, [], 'CSS coverage interactions');
   if (!options.cssCoverage) {
-    const scanned = options.accessibility.map(({ name }) => name);
-    assert.deepEqual(scanned.sort(), [...ROUTES].sort(), 'Every configured page must be scanned by axe once');
+    const scanned = options.accessibility.map(({ name, width }) => `${name}-${width}`);
+    const expected = [...ROUTES].flatMap(name => viewportWidths.map(width => `${name}-${width}`));
+    assert.deepEqual(scanned.sort(), expected.sort(), 'Axe must scan every configured page at both viewport widths');
   }
   assert.deepEqual(gatedFindings(options.accessibility), [], 'serious/critical axe violations');
 }

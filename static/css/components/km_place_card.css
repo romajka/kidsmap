@@ -261,7 +261,7 @@ html body .place-card .card-meta-chip--age:not(#kc-a):not(#kc-b) {
 
 html body .place-card .card-meta-chip--type:not(#kc-a):not(#kc-b) {
   background: #f2f5f3 !important;
-  color: var(--kc-muted) !important;
+  color: var(--km-color-text-muted) !important;
 }
 
 /* Location: plain text line with icons, no stacked pills */
