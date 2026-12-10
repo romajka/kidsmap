@@ -24,17 +24,17 @@
   outline-offset: 2px;
 }
 
-:is(.km-dialog-close, .km-drawer-close):focus-visible {
+:is(.km-dialog-close, .km-drawer-close, .km-pstack__btn):focus-visible {
   outline: var(--km-focus-ring);
   outline-offset: 2px;
 }
 
 @media (pointer: coarse), (max-width: 767px) {
-  /* Expand the transparent tap area around positioned close buttons. */
-  .km-dialog-close::after {
+  /* Expand the transparent tap area around small positioned buttons. */
+  .km-dialog-close::after,
+  .km-pstack__btn::before {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    inset: 50% auto auto 50%;
     width: max(100%, var(--km-touch-size));
     height: max(100%, var(--km-touch-size));
     transform: translate(-50%, -50%);

@@ -268,6 +268,34 @@ async function capture(browser, fixture, origin, name, route, width, output, men
   }
 }
 
+async function checkPhotoStackTaps(browser, origin, route, width) {
+  const local = await browser.newContext({
+    viewport: { width, height: 844 }, isMobile: true, hasTouch: true,
+    deviceScaleFactor: 2, reducedMotion: 'reduce',
+  });
+  try {
+    await local.route('**/*', request =>
+      new URL(request.request().url()).origin === origin ? request.continue() : request.abort());
+    const page = await local.newPage();
+    assert.equal((await page.goto(new URL(route, origin).href)).status(), 200);
+    const stack = page.locator('[data-km-pstack].is-ready');
+    const counter = stack.locator('[data-km-pstack-current]');
+    for (const [direction, offset, current] of [['next', 21, '2'], ['prev', -21, '1']]) {
+      const button = stack.locator(`[data-km-pstack-${direction}]`);
+      await button.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const { x, y, width: size, height } = await button.boundingBox();
+      const edge = { x: x + size / 2 + offset, y: y + height / 2 };
+      assert(await button.evaluate((node, point) =>
+        node.contains(document.elementFromPoint(point.x, point.y)), edge),
+      `The ${direction} photo button must receive a tap 21px from its centre on ${route} at ${width}px`);
+      await page.touchscreen.tap(edge.x, edge.y);
+      await counter.filter({ hasText: new RegExp(`^${current}$`) }).waitFor();
+    }
+  } finally {
+    await local.close();
+  }
+}
+
 async function checkHomepageLocales(browser, fixture, origin) {
   const routes = new Map([...fixture.routes, ...fixture.coverage_routes]);
   for (const language of ['az', 'ru', 'en']) {
@@ -282,6 +310,13 @@ async function checkHomepageLocales(browser, fixture, origin) {
         await local.close();
       }
     }
+    const place = routes.get(`place-${language}`);
+    assert(place, `Missing place fixture for ${language}`);
+    for (const width of [320, 390]) {
+      await checkPhotoStackTaps(browser, origin, route, width);
+      await checkPhotoStackTaps(browser, origin, place, width);
+    }
+    console.log(`Checked photo stack edge taps on the homepage and a place for ${language}`);
     for (const width of [764, 820]) {
       const local = await context(browser, origin, width);
       try {

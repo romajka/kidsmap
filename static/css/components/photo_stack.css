@@ -32,6 +32,10 @@
 .km-pstack__btn:hover { background: #fff; }
 .km-pstack__btn:active { transform: scale(.9); }
 .km-pstack__btn .material-symbols-rounded { font-size: 17px; }
+@media (pointer: coarse), (max-width: 767px) {
+  .km-pstack__btn:active { transform: none; }
+  .km-pstack__btn:active .material-symbols-rounded { transform: scale(.9); }
+}
 .km-pstack__count { min-width: 40px; text-align: center; font: 700 .76rem/1 var(--font-display); font-variant-numeric: tabular-nums; opacity: .8; }
 .km-pstack__count b { font-weight: 850; }
 .km-pstack__hint {

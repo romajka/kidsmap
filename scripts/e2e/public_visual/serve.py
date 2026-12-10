@@ -20,7 +20,7 @@ def seed(output, *, hero_gallery=False, catalog_map_coverage=False, home_map_eve
     from django.urls import reverse
     from django.utils.translation import override
 
-    from catalog.models import Event, Location, Place, SiteGalleryImage, SiteSettings, Specialist
+    from catalog.models import Event, Location, Place, PlacePhoto, SiteGalleryImage, SiteSettings, Specialist
     from catalog.testcases.utils import create_ready_place
 
     def photo(path):
@@ -49,6 +49,8 @@ def seed(output, *, hero_gallery=False, catalog_map_coverage=False, home_map_eve
         name_en='Drawing studio', category='ART', district='baku_nasimi',
         address='Nəsimi, Bakı', photo=photo('guides/choice-gallery.webp'),
     )
+    if hero_gallery:
+        PlacePhoto.objects.create(place=place, image=photo('guides/choice-gallery.webp'), order=1)
     if catalog_map_coverage:
         location = Location.objects.create(address='Synthetic shared venue', lat=40.4093, lng=49.8671, confirmed_at=NOW)
         Place.objects.filter(pk__in=(place.pk, drawing.pk)).update(
