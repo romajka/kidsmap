@@ -171,7 +171,9 @@ def main():
     parser.add_argument('--hero-gallery', action='store_true')
     parser.add_argument('--catalog-map-coverage', action='store_true')
     parser.add_argument('--home-map-events', action='store_true')
-    parser.add_argument('--prepare-home-gallery', action='store_true')
+    preparation = parser.add_mutually_exclusive_group()
+    preparation.add_argument('--prepare-home-gallery', action='store_true')
+    preparation.add_argument('--lighthouse', action='store_true')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import django
@@ -186,23 +188,36 @@ def main():
         if not settings.TESTING or connection.vendor != 'sqlite':
             raise RuntimeError('A local disposable SQLite database is required.')
         database = Path(connection.settings_dict['NAME'])
-        # The visual server and the Lighthouse preparation process share only this fixture's media.
-        coverage_settings = (
+        fixture_settings = (
             {'GOOGLE_MAPS_API_KEY': 'local-coverage-map'}
             if args.catalog_map_coverage or args.home_map_events else {}
         )
-        with override_settings(MEDIA_ROOT=database.parent / 'visual-media', **coverage_settings):
+        if args.lighthouse:
+            fixture_settings.update(
+                DEBUG=False,
+                SERVE_MEDIA_FILES=True,
+                STORAGES={
+                    **settings.STORAGES,
+                    'staticfiles': {'BACKEND': 'config.static_styles.PublicStaticFilesStorage'},
+                },
+            )
+        with override_settings(MEDIA_ROOT=database.parent / 'visual-media', **fixture_settings):
             if args.prepare_home_gallery:
                 if not database.is_file() or not args.manifest.is_file():
                     raise RuntimeError('Prepare the homepage gallery after seeding the local test database.')
                 prepare_home_gallery(args.manifest)
                 return
-            if database.exists():
+            if database.exists() and not (args.lighthouse and args.manifest.is_file()):
                 raise RuntimeError('A fresh local disposable SQLite database is required.')
-            call_command('migrate', interactive=False, verbosity=0)
-            seed(args.manifest, hero_gallery=args.hero_gallery, catalog_map_coverage=args.catalog_map_coverage,
-                 home_map_events=args.home_map_events)
-            call_command('runserver', f'127.0.0.1:{args.port}', use_reloader=False, insecure_serving=True)
+            if not database.exists():
+                call_command('migrate', interactive=False, verbosity=0)
+                seed(args.manifest, hero_gallery=args.hero_gallery, catalog_map_coverage=args.catalog_map_coverage,
+                     home_map_events=args.home_map_events)
+            if args.lighthouse:
+                prepare_home_gallery(args.manifest)
+                call_command('collectstatic', interactive=False, verbosity=0)
+            call_command('runserver', f'127.0.0.1:{args.port}', use_reloader=False,
+                         use_static_handler=not args.lighthouse)
 
 
 if __name__ == '__main__':

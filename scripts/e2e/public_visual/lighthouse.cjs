@@ -19,6 +19,14 @@ function sample(report, origin, homeGallery) {
   const requests = report.audits['network-requests'].details.items.filter(request =>
     new URL(request.url).origin === origin,
   );
+  for (const asset of [
+    /\/static\/css\/public_base\.[a-f0-9]{12}\.css$/,
+    /\/static\/js\/public_shell\.[a-f0-9]{12}\.js$/,
+  ]) {
+    const resource = requests.find(request => asset.test(new URL(request.url).pathname));
+    assert.ok(resource && resource.transferSize > 0 && resource.transferSize < resource.resourceSize,
+      `Lighthouse must download a compressed manifest asset matching ${asset}`);
+  }
   if (homeGallery) {
     const imagePaths = requests.filter(request => request.resourceType === 'Image')
       .map(request => new URL(request.url).pathname);
@@ -29,10 +37,14 @@ function sample(report, origin, homeGallery) {
   }
   const size = type => requests.filter(request => request.resourceType === type)
     .reduce((sum, request) => sum + request.resourceSize, 0);
+  const transfer = type => requests.filter(request => request.resourceType === type)
+    .reduce((sum, request) => sum + request.transferSize, 0);
   return {
     performance,
     cssBytes: size('Stylesheet'),
     jsBytes: size('Script'),
+    cssTransferBytes: transfer('Stylesheet'),
+    jsTransferBytes: transfer('Script'),
     imageBytes: size('Image'),
     jsRequests: requests.filter(request => request.resourceType === 'Script').length,
     requests: requests.length,

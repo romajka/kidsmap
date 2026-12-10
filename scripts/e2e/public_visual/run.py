@@ -6,6 +6,7 @@ import socket
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
 from urllib.error import URLError
@@ -39,6 +40,21 @@ def wait_for_server(origin, server):
     raise RuntimeError('The disposable Django server did not become ready. See server.log.')
 
 
+@contextmanager
+def ready_server(command, env, origin, log):
+    with subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT) as server:
+        try:
+            wait_for_server(origin, server)
+            yield
+        finally:
+            server.terminate()
+            try:
+                server.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                server.kill()
+                server.wait()
+
+
 def capture(output, mode, measure_lighthouse):
     from dev_checks import disposable_django
 
@@ -64,37 +80,28 @@ def capture(output, mode, measure_lighthouse):
             command.append('--catalog-map-coverage')
         if mode == 'home-map-events':
             command.append('--home-map-events')
-        with subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT) as server:
-            try:
-                wait_for_server(origin, server)
-                container = [
-                    'docker', 'run', '--rm', '--platform', 'linux/amd64', '--network', 'host',
-                    '--user', f'{os.getuid()}:{os.getgid()}', '--env', 'HOME=/tmp',
-                    '--env', f'KIDSMAP_PLAYWRIGHT_MODULE={module}', '--workdir', str(ROOT),
-                    '--mount', f'type=bind,src={ROOT},dst={ROOT},readonly',
-                    '--mount', f'type=bind,src={manifest},dst=/tmp/visual-fixture.json,readonly',
-                    '--mount', f'type=bind,src={output},dst={output}',
-                    PLAYWRIGHT_IMAGE, 'node',
-                ]
-                fixture_args = ['/tmp/visual-fixture.json', origin]
-                if mode != 'lighthouse-only':
-                    subprocess.run([
-                        *container, str(HERE / 'capture.cjs'), *fixture_args, str(output / 'actual'), mode,
-                    ], check=True)
-                if mode in ('all', 'lighthouse-only'):
-                    # Capture the original-photo fallback before preparing responsive media for Lighthouse.
-                    subprocess.run([*command, '--prepare-home-gallery'], cwd=ROOT, env=env, check=True)
-                    args = ['--measure'] if measure_lighthouse else []
-                    subprocess.run([
-                        *container, str(HERE / 'lighthouse.cjs'), *fixture_args, str(output), *args,
-                    ], check=True)
-            finally:
-                server.terminate()
-                try:
-                    server.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    server.kill()
-                    server.wait()
+        container = [
+            'docker', 'run', '--rm', '--platform', 'linux/amd64', '--network', 'host',
+            '--user', f'{os.getuid()}:{os.getgid()}', '--env', 'HOME=/tmp',
+            '--env', f'KIDSMAP_PLAYWRIGHT_MODULE={module}', '--workdir', str(ROOT),
+            '--mount', f'type=bind,src={ROOT},dst={ROOT},readonly',
+            '--mount', f'type=bind,src={manifest},dst=/tmp/visual-fixture.json,readonly',
+            '--mount', f'type=bind,src={output},dst={output}',
+            PLAYWRIGHT_IMAGE, 'node',
+        ]
+        fixture_args = ['/tmp/visual-fixture.json', origin]
+        if mode != 'lighthouse-only':
+            with ready_server(command, env, origin, log):
+                subprocess.run([
+                    *container, str(HERE / 'capture.cjs'), *fixture_args, str(output / 'actual'), mode,
+                ], check=True)
+        if mode in ('all', 'lighthouse-only'):
+            # Capture the original-photo fallback before preparing the Lighthouse assets.
+            args = ['--measure'] if measure_lighthouse else []
+            with ready_server([*command, '--lighthouse'], env, origin, log):
+                subprocess.run([
+                    *container, str(HERE / 'lighthouse.cjs'), *fixture_args, str(output), *args,
+                ], check=True)
 
 
 def compare(output, update):
