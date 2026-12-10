@@ -216,7 +216,7 @@
       const inputFrom = container.querySelector('input[name="age_from"]');
       const inputTo = container.querySelector('input[name="age_to"]');
       const applyBtn = container.querySelector('[data-age-apply-btn]');
-      const presetItems = container.querySelectorAll('.km-age-preset-item');
+      const presetItems = Array.from(container.querySelectorAll('.km-age-preset-item'));
       if (!trigger || !dropdown || !inputFrom || !inputTo) return;
 
       const allLabel = container.dataset.allLabel || 'Все возрасты';
@@ -231,15 +231,18 @@
         }
       }
 
+      function focusPreset(item) {
+        for (const preset of presetItems) {
+          preset.tabIndex = preset === item ? 0 : -1;
+        }
+        item?.focus();
+      }
+
       function openDropdown() {
         dropdown.hidden = false;
         container.classList.add('is-open');
         trigger.setAttribute('aria-expanded', 'true');
-        const activeItem = dropdown.querySelector('.km-age-preset-item.is-active') || dropdown.querySelector('.km-age-preset-item');
-        if (activeItem) {
-          activeItem.setAttribute('tabindex', '0');
-          activeItem.focus();
-        }
+        focusPreset(presetItems.find(item => item.classList.contains('is-active')) || presetItems[0]);
       }
 
       function closeDropdown() {
@@ -327,36 +330,29 @@
       });
 
       dropdown.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeDropdown();
+          return;
+        }
         const active = document.activeElement;
         if (!active || !active.classList.contains('km-age-preset-item')) return;
-        const items = Array.from(presetItems);
-        const index = items.indexOf(active);
+        const index = presetItems.indexOf(active);
 
         switch (e.key) {
           case 'ArrowDown':
             e.preventDefault();
-            if (index < items.length - 1) {
-              items.forEach(opt => opt.setAttribute('tabindex', '-1'));
-              items[index + 1].setAttribute('tabindex', '0');
-              items[index + 1].focus();
-            }
+            if (index < presetItems.length - 1) focusPreset(presetItems[index + 1]);
             break;
           case 'ArrowUp':
             e.preventDefault();
-            if (index > 0) {
-              items.forEach(opt => opt.setAttribute('tabindex', '-1'));
-              items[index - 1].setAttribute('tabindex', '0');
-              items[index - 1].focus();
-            }
+            if (index > 0) focusPreset(presetItems[index - 1]);
             break;
           case 'Enter':
           case ' ':
             e.preventDefault();
             active.click();
-            break;
-          case 'Escape':
-            e.preventDefault();
-            closeDropdown();
             break;
         }
       });

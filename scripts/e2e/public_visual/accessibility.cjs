@@ -7,12 +7,14 @@ const ROUTES = new Set([
 ]);
 const GATED_IMPACTS = new Set(['serious', 'critical']);
 
-async function scan(page) {
+async function scan(page, scope) {
   let timeout;
   const deadline = new Promise((_, reject) => {
     timeout = setTimeout(() => reject(new Error('axe did not finish within 40 seconds')), 40_000);
   });
-  const analysis = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  const builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']);
+  if (scope) builder.include(scope);
+  const analysis = builder.analyze();
   const { violations } = await Promise.race([analysis, deadline]).finally(() => clearTimeout(timeout));
   return violations.map(({ id, impact, help, nodes }) => ({
     id, impact, help, targets: nodes.map(node => node.target),
@@ -103,6 +105,51 @@ async function checkSpecialistFilterChips(page) {
   assert.equal(await rating.getAttribute('aria-pressed'), 'true');
   assert.equal(await all.getAttribute('aria-pressed'), 'false');
   assert.equal(await panel.locator('input[name="min_rating"]').inputValue(), '4.5');
+}
+
+async function checkHomeMapFilters(page) {
+  const toggle = page.locator('[data-home-filter-toggle]');
+  const filters = page.locator('#home-map-extra-filters');
+  const reset = filters.locator('[data-home-search-reset]');
+  const age = filters.locator('.km-age-trigger');
+  const ageDialog = filters.getByRole('dialog');
+  const lower = filters.locator('[name="age_from"]');
+  await toggle.press('Enter');
+  await reset.press('Shift');
+  assert(await reset.evaluate(button => {
+    const style = getComputedStyle(button);
+    return button.matches(':focus-visible') && style.outlineStyle === 'solid'
+      && style.outlineWidth === '3px' && button.getBoundingClientRect().height >= 44;
+  }), 'The reset button needs a visible focus ring and a 44px target');
+
+  await age.press('Enter');
+  const presets = ageDialog.getByRole('option');
+  assert(await presets.count() > 1, 'The age dialog must expose its preset options');
+  assert(await ageDialog.evaluate(dialog => dialog.scrollHeight <= dialog.clientHeight + 1),
+    'The exact age fields must remain visible at the standard mobile viewport height');
+  for (const control of await ageDialog.locator('button, input').all()) {
+    const { width, height } = await control.boundingBox();
+    assert(width >= 44 && height >= 44, 'Age controls must have a 44px target on phones');
+  }
+  const violations = await scan(page, '#home-map-extra-filters');
+  assert.deepEqual(violations.filter(rule => GATED_IMPACTS.has(rule.impact)), []);
+  await presets.first().press('ArrowDown');
+  await lower.press('Escape');
+  await ageDialog.waitFor({ state: 'hidden' });
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert(await age.evaluate(button => button === document.activeElement),
+    'Escape inside the age dialog must focus its trigger and keep the outer filters open');
+  await age.press('Enter');
+  assert.equal(await ageDialog.locator('[role="option"][tabindex="0"]').count(), 1);
+  await presets.nth(1).press('Enter');
+  await ageDialog.waitFor({ state: 'hidden' });
+  assert.equal(await lower.inputValue(), '0');
+  assert.equal(await filters.locator('[name="age_to"]').inputValue(), '3');
+  await age.press('Enter');
+  assert(await presets.nth(1).evaluate(option => option === document.activeElement
+    && option.getAttribute('aria-selected') === 'true'));
+  await lower.press('Escape');
+  await toggle.press('Escape');
 }
 
 async function checkFooterSocialLinks(page) {
@@ -213,5 +260,5 @@ function gatedFindings(runs) {
 
 module.exports = {
   ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips, checkSpecialistSearchTargets,
-  checkFooterSocialLinks, checkMobileDrawerClose, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
+  checkHomeMapFilters, checkFooterSocialLinks, checkMobileDrawerClose, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
 };

@@ -17,14 +17,17 @@
     <div class="km-location-tree" data-tree-select="district" data-tree-select-parent>
       <button type="button" class="km-tree-trigger" id="district-tree-trigger" aria-haspopup="tree"
         aria-expanded="false" aria-controls="district-tree-dropdown"
-        aria-label="{% translate "Выбрать регион или район" context "Home page" %}">
+        aria-labelledby="home-district-filter-action home-district-filter-value">
+        <span class="visually-hidden" id="home-district-filter-action">
+          {% translate "Выбрать регион или район" context "Home page" %}
+        </span>
         <span class="km-tree-trigger-icon" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
             <circle cx="12" cy="10" r="3"></circle>
           </svg>
         </span>
-        <span class="km-tree-trigger-text">
+        <span class="km-tree-trigger-text" id="home-district-filter-value">
           {% trans "Регион / район" %}
         </span>
       </button>
@@ -36,9 +39,12 @@
     <div class="km-age-select" data-age-select
       data-all-label="{% translate "Все возрасты" context "Home page" %}"
       data-unit="{% translate "лет" context "Home page" %}">
-      <button type="button" class="km-age-trigger" id="age-dropdown-trigger" aria-haspopup="listbox"
+      <button type="button" class="km-age-trigger" id="age-dropdown-trigger" aria-haspopup="dialog"
         aria-expanded="false" aria-controls="age-dropdown-menu"
-        aria-label="{% translate "Выбрать возраст ребенка" context "Home page" %}">
+        aria-labelledby="home-age-filter-action home-age-filter-value">
+        <span class="visually-hidden" id="home-age-filter-action">
+          {% translate "Выбрать возраст ребенка" context "Home page" %}
+        </span>
         <span class="km-age-trigger-icon" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9"></circle>
@@ -48,7 +54,7 @@
         </span>
         <span class="km-age-trigger-text" data-age-trigger-text>
           <span class="km-age-label-prefix">{% translate "Возраст:" context "Home page" %}</span>
-          <strong class="km-age-value-text" data-age-value-text>
+          <strong class="km-age-value-text" id="home-age-filter-value" data-age-value-text>
             {% if home_age_from and home_age_to %}
               {% if home_age_from == home_age_to %}
                 {{ home_age_from }} {% translate "лет" context "Home page" %}
@@ -66,13 +72,13 @@
         </span>
       </button>
 
-      <div class="km-age-dropdown" id="age-dropdown-menu" role="listbox" hidden>
+      <div class="km-age-dropdown" id="age-dropdown-menu" role="dialog" aria-labelledby="home-age-filter-title" hidden>
         <div class="km-age-dropdown-header">
-          <span class="km-age-dropdown-title">
+          <span class="km-age-dropdown-title" id="home-age-filter-title">
             {% translate "Возраст ребенка" context "Home page" %}
           </span>
         </div>
-        <div class="km-age-preset-list">
+        <div class="km-age-preset-list" role="listbox" aria-label="{% translate "Выбрать возраст ребенка" context "Home page" %}">
           <button type="button" class="km-age-preset-item{% if not home_age_from and not home_age_to %} is-active{% endif %}" data-from="" data-to="" role="option">
             <span class="km-age-preset-dot" aria-hidden="true"></span>
             <span class="km-age-preset-name">{% translate "Все возрасты" context "Home page" %}</span>

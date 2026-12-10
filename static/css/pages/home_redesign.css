@@ -1584,16 +1584,6 @@ body.page-home .home-search-row .km-tree-trigger:hover, body.page-home .home-sea
 body.page-home .km-tree-trigger-icon { display: inline-flex; align-items: center; justify-content: center; margin-right: 8px; color: var(--home-green); flex-shrink: 0; }
 body.page-home .km-tree-trigger-icon svg { display: block; }
 
-/* Reset filters button */
-body.page-home .home-search-reset-btn {
-  display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px;
-  border-radius: var(--radius-md, 12px); background: #f0f5f2; border: 1px solid rgba(31, 41, 51, 0.08);
-  color: #64776a; font-size: 13px; font-weight: 600; cursor: pointer;
-  transition: all 0.2s ease; white-space: nowrap; flex-shrink: 0;
-}
-body.page-home .home-search-reset-btn:hover {
-  background: #fee2e2; color: #b91c1c; border-color: #fca5a5;
-}
 
 body.page-home .home-map-head h2 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; letter-spacing: -.02em; color: var(--home-ink); }
 
@@ -1777,12 +1767,6 @@ body.page-home :is(.home-redesign-primary,.home-redesign-secondary):focus-visibl
     box-shadow: none;
   }
 
-  body.page-home .home-search-reset-btn {
-    order: 4;
-    width: 100%;
-    justify-content: center;
-    min-height: 44px;
-  }
 
   /* Natural Order of Elements */
   body.page-home .home-search-row .km-location-tree {
@@ -2247,12 +2231,6 @@ body.page-home :is(.home-map-panel, .home-hero) [data-category-trigger-text] { f
 body.page-home :is(.home-map-panel, .home-hero) .km-location-tree.is-active .km-tree-trigger, body.page-home :is(.home-map-panel, .home-hero) .km-tree-trigger[aria-expanded="true"], body.page-home :is(.home-map-panel, .home-hero) .km-category-trigger[aria-expanded="true"] {
   border-color: var(--home-green); background: #edf5ee; color: var(--home-green);
 }
-body.page-home :is(.home-map-panel, .home-hero) .home-search-reset-btn {
-  justify-self: end; width: auto; min-height: 44px; height: 44px; padding: 0 8px;
-  background: transparent; border: 0; color: var(--home-muted);
-  transition: color 160ms ease, background-color 160ms ease;
-}
-body.page-home :is(.home-map-panel, .home-hero) .home-search-reset-btn:hover { background: #e5eee7; color: var(--home-green); }
 body.page-home :is(.home-map-panel, .home-hero) :is(button, a, input):focus-visible:not(:where(.km-dialog-close)) {
   outline: 2px solid var(--home-green); outline-offset: 3px;
 }
@@ -2302,10 +2280,6 @@ body.page-home .home-map-mobile-label { display: none; }
   body.page-home :is(.home-map-panel, .home-hero) .km-tree-trigger-icon svg { width: 16px; height: 16px; }
   body.page-home :is(.home-map-panel, .home-hero) :is(.km-tree-trigger-text, .km-category-trigger-text) {
     white-space: normal; overflow-wrap: normal; word-break: normal; text-overflow: clip;
-  }
-  body.page-home :is(.home-map-panel, .home-hero) .home-search-reset-btn {
-    grid-row: 2; grid-column: 2; align-self: start; justify-self: end;
-    padding: 0 4px; min-height: 44px; height: 44px; font-size: 12px;
   }
   body.page-home .home-map-live-pill { padding: 5px 8px; font-size: 12px; }
   body.page-home .home-map { height: 420px; border-radius: var(--radius-lg, 16px); }

@@ -22,71 +22,74 @@ body.page-home .home-map-extra-filters :is(.km-location-tree, .km-age-select) {
 }
 body.page-home .home-map-extra-filters :is(.km-tree-trigger, .km-age-trigger) {
   height: auto;
-  min-height: 44px;
+  min-height: var(--km-touch-size);
 }
 .home-map-extra-filters .km-age-label-prefix { display: none; }
 body.page-home .home-map-extra-filters .home-search-reset-btn {
   grid-column: 1;
   grid-row: 2;
   justify-self: start;
-  width: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 110px;
+  min-height: 42px;
+  padding: 0 var(--km-space-4);
+  background: var(--km-color-surface);
+  border: 1.5px solid #c9d8ce;
+  border-radius: var(--km-radius-md);
+  color: #2c3e35;
+  font-size: 13.5px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(18, 32, 26, 0.06);
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+  box-sizing: border-box;
 }
-body.page-home .home-map-explorer .home-search-reset-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 7px !important;
-  min-height: 42px !important;
-  height: 42px !important;
-  padding: 0 16px !important;
-  background: #ffffff !important;
-  border: 1.5px solid #c9d8ce !important;
-  border-radius: var(--radius-md, 12px) !important;
-  color: #2c3e35 !important;
-  font-size: 13.5px !important;
-  font-weight: 750 !important;
-  cursor: pointer !important;
-  box-shadow: 0 2px 6px rgba(18, 32, 26, 0.06) !important;
-  transition: all 0.18s ease !important;
-  width: auto !important;
-  min-width: 110px !important;
-  box-sizing: border-box !important;
-  outline: none !important;
+body.page-home .home-map-extra-filters .home-search-reset-btn svg {
+  display: inline-block;
+  width: var(--km-space-4);
+  height: var(--km-space-4);
+  color: var(--km-color-primary);
+  stroke: currentColor;
+  stroke-width: 2.5;
+  flex-shrink: 0;
+  transition: transform .2s ease, color .18s ease;
 }
-
-body.page-home .home-map-explorer .home-search-reset-btn svg {
-  display: inline-block !important;
-  width: 16px !important;
-  height: 16px !important;
-  color: #136f38 !important;
-  stroke: currentColor !important;
-  stroke-width: 2.5 !important;
-  flex-shrink: 0 !important;
-  transition: transform 0.2s ease, color 0.18s ease !important;
+body.page-home .home-map-extra-filters .home-search-reset-btn:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+  box-shadow: 0 3px 10px rgba(185, 28, 28, 0.18);
+  transform: translateY(-1px);
 }
-
-body.page-home .home-map-explorer .home-search-reset-btn:hover {
-  background: #fee2e2 !important;
-  border-color: #fca5a5 !important;
-  color: #b91c1c !important;
-  box-shadow: 0 3px 10px rgba(185, 28, 28, 0.18) !important;
-  transform: translateY(-1px) !important;
+body.page-home .home-map-extra-filters .home-search-reset-btn:hover svg {
+  color: inherit;
+  transform: rotate(-45deg);
 }
-
-body.page-home .home-map-explorer .home-search-reset-btn:hover svg {
-  color: #b91c1c !important;
-  transform: rotate(-45deg) !important;
+body.page-home .home-map-extra-filters .home-search-reset-btn:active {
+  transform: scale(.98);
 }
-
-body.page-home .home-map-explorer .home-search-reset-btn:active {
-  transform: translateY(0) scale(0.98) !important;
+body.page-home .home-map-explorer .home-map-extra-filters .home-search-reset-btn:focus-visible {
+  outline: var(--km-focus-ring);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  body.page-home .home-map-extra-filters .home-search-reset-btn { min-height: var(--km-touch-size); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.page-home .home-map-extra-filters .home-search-reset-btn,
+  body.page-home .home-map-extra-filters .home-search-reset-btn svg { transition: none; }
+  body.page-home .home-map-extra-filters .home-search-reset-btn:is(:hover, :active),
+  body.page-home .home-map-extra-filters .home-search-reset-btn:hover svg { transform: none; }
 }
 .home-map-popular { min-width: 0; }
 .home-map-popular[open] { grid-column: 1 / -1; }
 .home-map-popular summary {
   display: list-item;
   width: fit-content;
-  min-height: 44px;
+  min-height: var(--km-touch-size);
   padding: 10px 6px;
   color: var(--home-green);
   font-size: .875rem;
