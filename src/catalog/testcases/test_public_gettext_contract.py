@@ -61,6 +61,23 @@ class PublicGettextContractTests(SimpleTestCase):
             self.assertEqual(parent_review_label(None), "отзывов родителей")
             self.assertEqual(SeoController._matching_count_label(language_code="fr", count=2), "Найдено 2 карточки")
 
+    def test_parent_guide_count_preserves_its_plural_forms(self):
+        from catalog.parent_guide_hub import guides_word
+
+        for language, count, expected in (
+            ("az", 1, "1 bələdçi"),
+            ("az", 3, "3 bələdçi"),
+            ("en", 1, "1 guide"),
+            ("en", 3, "3 guides"),
+            ("ru", 1, "1 гид"),
+            ("ru", 3, "3 гида"),
+            ("ru", 11, "11 гидов"),
+            ("ru", 21, "21 гид"),
+            ("ru", 24, "24 гида"),
+        ):
+            with self.subTest(language=language, count=count):
+                self.assertEqual(guides_word(count, language), expected)
+
     def test_place_catalog_filter_context_preserves_language_specific_prefixes(self):
         for language, expected in (
             ("az", "Bakı"),

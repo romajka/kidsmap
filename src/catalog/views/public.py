@@ -99,7 +99,8 @@ def catalog_search_suggestions(request):
     from catalog.services.public_presentation import prepare_cards, organization_matches
     places = prepare_cards(places_qs, language, filters=filters)
 
-    age_suffix = " yaş" if language == "az" else (" yrs" if language == "en" else " лет")
+    with override(language):
+        age_suffix = " " + pgettext("Search suggestion age", "лет")
 
     places_data = []
     for place in places:

@@ -45,6 +45,33 @@ class OwnerEventEntryTests(TestCase):
                 self.assertEqual(copy['weekdays']['longhand'][1], monday)
                 self.assertEqual(copy['hourAriaLabel'], hour)
 
+    def test_russian_event_form_and_actions_use_russian_messages(self):
+        published = self.event()
+        Event.objects.filter(pk=published.pk).update(status=Event.STATUS_PUBLISHED)
+        draft = self.event()
+        with override('ru'):
+            form_response = self.client.get(reverse('owner_event_create'))
+            self.assertEqual(form_response.status_code, 200)
+            form_html = form_response.content.decode()
+            self.assertIn('placeholder="Кратко о мероприятии: что будет и кому подойдёт."', form_html)
+
+            edit_url = reverse('owner_event_edit', args=[published.pk])
+            for method in (self.client.get, self.client.post):
+                with self.subTest(method=method.__name__):
+                    denied_response = method(edit_url, follow=True)
+                    self.assertIn(
+                        'Редактировать можно только черновик или отклонённое мероприятие.',
+                        [str(message) for message in denied_response.context['messages']],
+                    )
+
+            delete_url = reverse('owner_event_delete', args=[draft.pk])
+            delete_response = self.client.post(
+                delete_url, {'expected_updated_at': draft.updated_at.isoformat()}, follow=True,
+            )
+            self.assertIn('Мероприятие удалено.', [str(message) for message in delete_response.context['messages']])
+            draft.refresh_from_db()
+            self.assertIsNotNone(draft.deleted_at)
+
     def test_map_search_and_status_are_accessible_in_server_markup(self):
         for language, label in (
             ('az', 'Tədbir məkanını adına və ya ünvanına görə axtarın'),

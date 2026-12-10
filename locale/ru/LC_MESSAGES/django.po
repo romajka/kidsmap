@@ -7074,7 +7074,7 @@ msgstr "Временное мероприятие"
 #: src/catalog/views.py:751
 msgid ""
 "Tədbir yalnız qaralama və ya rədd edildikdən sonra redaktə oluna bilər."
-msgstr ""
+msgstr "Редактировать можно только черновик или отклонённое мероприятие."
 
 #: src/catalog/views.py:788
 #| msgid "Укажите дату и время окончания для временного мероприятия."
@@ -7094,7 +7094,7 @@ msgstr "Заполните перед отправкой: %(fields)s."
 
 #: src/catalog/views.py:824
 msgid "Tədbir silindi."
-msgstr ""
+msgstr "Мероприятие удалено."
 
 #: src/catalog/views.py:884 src/catalog/views.py:898
 #| msgid "Редактирование карточки кружка в кабинете владельца."
@@ -43889,3 +43889,15 @@ msgstr "Не удалось загрузить события карты."
 msgctxt "Home map event feedback"
 msgid "На карте пока нет событий."
 msgstr "На карте пока нет событий."
+
+msgctxt "Search suggestion age"
+msgid "лет"
+msgstr "лет"
+
+#, python-format
+msgctxt "Parent guide count"
+msgid "%(count)s гид"
+msgid_plural "%(count)s гидов"
+msgstr[0] "%(count)s гид"
+msgstr[1] "%(count)s гида"
+msgstr[2] "%(count)s гидов"
