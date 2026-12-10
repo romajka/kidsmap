@@ -728,6 +728,12 @@ body.km-drawer-locked {
   }
 }
 
+@media (max-width: 820px) {
+  .km-brand {
+    min-height: var(--km-touch-size);
+  }
+}
+
 @media (max-width: 480px) {
   .km-header-inner {
     padding: 8px 14px !important;

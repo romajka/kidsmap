@@ -2435,6 +2435,15 @@ label:has(.auth-field-error) :is(.field, .filter-select) {
   text-decoration: underline;
 }
 
+@media (max-width: 820px) {
+  .km-breadcrumbs__link {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--km-touch-size);
+    min-height: var(--km-touch-size);
+  }
+}
+
 .km-breadcrumbs__separator {
   color: #9bb0a5;
 }

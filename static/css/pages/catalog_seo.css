@@ -132,8 +132,14 @@
   width: 100%;
 }
 .catalog-seo-link-item:focus-visible {
-  outline: 2px solid var(--brand-turf);
+  outline: var(--km-focus-ring);
   outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .page-place_list .catalog-seo-link-item {
+    min-height: var(--km-touch-size);
+  }
 }
 
 .page-place_list .catalog-seo-link-item:hover {

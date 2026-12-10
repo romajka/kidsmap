@@ -773,6 +773,14 @@ button.footer-accordion-trigger:focus-visible {
 }
 
 @media (max-width: 820px) {
+  .site-shell footer.site-footer :is(a, button) {
+    min-height: var(--km-touch-size);
+  }
+
+  .site-footer a:not([class]) {
+    display: inline-flex;
+    align-items: center;
+  }
 
   .footer-guides-shelf {
     padding: 14px 14px 16px;

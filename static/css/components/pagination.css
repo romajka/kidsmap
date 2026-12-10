@@ -11,6 +11,7 @@
 }
 
 .catalog-pagination-bar {
+  --km-pagination-size: 40px;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -38,11 +39,12 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: var(--km-pagination-size);
   font-size: 14px;
 }
 
 .catalog-pagination-bar :is(.catalog-pag-nav, .catalog-pag-num) {
+  min-width: var(--km-pagination-size);
   border: 1px solid transparent;
   border-radius: var(--radius-md, 12px);
   background: transparent;
@@ -61,7 +63,6 @@
 }
 
 .catalog-pagination-bar .catalog-pag-num {
-  min-width: 40px;
   padding: 0 4px;
 }
 
@@ -92,7 +93,7 @@
 }
 
 .catalog-pagination-bar :is(a, button):focus-visible {
-  outline: 2px solid var(--brand-turf, #136f38);
+  outline: var(--km-focus-ring);
   outline-offset: 2px;
 }
 
@@ -129,20 +130,21 @@
 }
 
 @container (max-width: 460px) {
-  .catalog-pagination-bar .catalog-pag-nav {
-    min-width: 38px;
-    min-height: 44px;
+  .catalog-pagination-bar {
+    --km-pagination-size: var(--km-touch-size);
   }
 
   .catalog-pag-nav-text {
     display: none;
   }
 
-  .catalog-pagination-bar .catalog-pag-num {
-    min-width: 36px;
-  }
-
   .catalog-pag-dots {
     width: 16px;
+  }
+}
+
+@media (max-width: 820px) {
+  .catalog-pagination-bar {
+    --km-pagination-size: var(--km-touch-size);
   }
 }
