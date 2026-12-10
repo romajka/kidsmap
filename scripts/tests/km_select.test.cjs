@@ -89,6 +89,31 @@ test('keyboard: open, move, choose, escape stays inside', () => {
   w.close();
 });
 
+test('Tab can move between search and the scrollable options before leaving the filter', () => {
+  const w = page(1280), d = w.document;
+  const select = d.getElementById('d');
+  for (let number = 0; number < 20; number++) {
+    select.add(new w.Option(`Район ${number}`, `district-${number}`));
+  }
+  const root = select.closest('.km-select');
+  const trigger = root.querySelector('.km-select__trigger');
+  key(w, trigger, 'Enter');
+  const list = root.querySelector('.km-select__list');
+  const search = root.querySelector('.km-select__search input');
+  assert.equal(d.activeElement, search);
+  assert.equal(list.tabIndex, 0);
+  assert.equal(key(w, search, 'Tab'), true);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+
+  list.focus(); // jsdom does not perform the browser's default Tab movement.
+  const backwards = new w.KeyboardEvent('keydown', {key: 'Tab', shiftKey: true, bubbles: true, cancelable: true});
+  assert.equal(list.dispatchEvent(backwards), true);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+  key(w, list, 'Tab');
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  w.close();
+});
+
 test('options hidden or disabled by other scripts are not offered; programmatic values sync', () => {
   const w = page(1280), d = w.document;
   const select = d.getElementById('d');
@@ -117,6 +142,26 @@ test('phones get a sheet at the end of body; sorting has no clear button', () =>
   const sort = d.getElementById('s').closest('.km-select');
   assert.equal(sort.querySelector('.km-select__clear'), null);
   assert.ok(sort.classList.contains('km-select--plain'));
+  w.close();
+});
+
+test('Tab in a mobile select sheet is handled before the parent filter drawer', () => {
+  const w = page(375), d = w.document;
+  const trigger = d.getElementById('d').closest('.km-select').querySelector('.km-select__trigger');
+  key(w, trigger, 'Enter');
+  const sheet = d.querySelector('.km-select__panel.is-sheet');
+  const close = sheet.querySelector('.km-select__sheet-close');
+  const list = sheet.querySelector('.km-select__list');
+  d.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') trigger.focus();
+  });
+
+  close.focus();
+  assert.equal(key(w, close, 'Tab'), false);
+  assert.equal(d.activeElement, list);
+  key(w, list, 'Tab');
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  assert.equal(d.activeElement, trigger);
   w.close();
 });
 

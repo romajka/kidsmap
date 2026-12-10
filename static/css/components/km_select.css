@@ -151,6 +151,10 @@
   outline: none;
   scrollbar-width: thin;
 }
+.km-select__list:focus-visible {
+  outline: var(--km-focus-ring);
+  outline-offset: -3px;
+}
 
 .km-select__option {
   display: flex;
@@ -261,8 +265,8 @@
 .km-select__sheet-close {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--km-touch-size);
+  height: var(--km-touch-size);
   padding: 0;
   border: 0;
   border-radius: 13px;

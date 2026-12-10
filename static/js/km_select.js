@@ -110,10 +110,11 @@
       '<span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>' +
       '<div class="km-select__search" hidden><span class="material-symbols-rounded" aria-hidden="true">search</span>' +
       '<input type="search" autocomplete="off" spellcheck="false"></div>' +
-      '<ul class="km-select__list" role="listbox" tabindex="-1" id="' + id + '-list"></ul>' +
+      '<ul class="km-select__list" role="listbox" tabindex="0" id="' + id + '-list"></ul>' +
       '<p class="km-select__empty" hidden></p>';
     panel.querySelector('.km-select__sheet-head strong').textContent = labelText;
-    panel.querySelector('.km-select__sheet-close').setAttribute('aria-label', labels.kmSelectClose);
+    var sheetClose = panel.querySelector('.km-select__sheet-close');
+    sheetClose.setAttribute('aria-label', labels.kmSelectClose);
     root.appendChild(panel);
     var list = panel.querySelector('.km-select__list');
     var search = panel.querySelector('.km-select__search');
@@ -263,7 +264,7 @@
       }
     });
     if (clear) clear.addEventListener('click', function () { choose(''); });
-    panel.querySelector('.km-select__sheet-close').addEventListener('click', function () { close(true); });
+    sheetClose.addEventListener('click', function () { close(true); });
 
     list.addEventListener('click', function (event) {
       var li = event.target.closest('.km-select__option');
@@ -277,6 +278,21 @@
     var typed = '';
     var typedAt = 0;
     function keys(event) {
+      if (event.key === 'Tab') {
+        if (panel.classList.contains('is-sheet')) {
+          // The portaled sheet owns focus before the underlying filter drawer.
+          event.preventDefault();
+          event.stopPropagation();
+          var controls = search.hidden ? [sheetClose, list] : [sheetClose, searchInput, list];
+          var next = controls[controls.indexOf(event.target) + (event.shiftKey ? -1 : 1)];
+          if (next) next.focus();
+          else close(true);
+        } else if (event.target === (event.shiftKey && !search.hidden ? searchInput : list)) {
+          close(false);
+        }
+        return;
+      }
+      if (event.target === sheetClose && event.key !== 'Escape') return;
       var pool = shown();
       if (event.key === 'ArrowDown') { event.preventDefault(); setActive(active + 1); }
       else if (event.key === 'ArrowUp') { event.preventDefault(); setActive(active - 1); }
@@ -284,7 +300,6 @@
       else if (event.key === 'End') { event.preventDefault(); setActive(pool.length - 1); }
       else if (event.key === 'Enter') { event.preventDefault(); if (pool[active]) choose(pool[active].dataset.value); }
       else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); }
-      else if (event.key === 'Tab') { close(false); }
       else if (event.target === list && event.key.length === 1 && /\S/.test(event.key)) {
         var now = Date.now();
         typed = (now - typedAt < 700 ? typed : '') + event.key.toLowerCase();
@@ -293,8 +308,7 @@
         if (hit >= 0) setActive(hit);
       }
     }
-    list.addEventListener('keydown', keys);
-    searchInput.addEventListener('keydown', keys);
+    panel.addEventListener('keydown', keys);
     searchInput.addEventListener('input', filter);
 
     select.addEventListener('change', sync);

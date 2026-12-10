@@ -651,7 +651,7 @@ async function checkHomeFaqTouch(browser, fixture, origin) {
   }
 }
 
-async function checkSpecialistFilterTaps(browser, fixture, origin) {
+async function checkSpecialistFilterInteractions(browser, fixture, origin) {
   const browserContext = await browser.newContext({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     deviceScaleFactor: 2, reducedMotion: 'reduce',
@@ -673,7 +673,23 @@ async function checkSpecialistFilterTaps(browser, fixture, origin) {
     }
     assert(await format.locator('input').isChecked(), 'A tap near the top must select the format');
     assert.equal(await rating.getAttribute('aria-pressed'), 'true', 'A tap near the bottom must select the rating');
-    console.log('Checked touch targets for specialist filters');
+
+    const trigger = panel.locator('.km-select__trigger').first();
+    await trigger.press('Enter');
+    const sheet = page.locator('.km-select__panel.is-visible');
+    const list = sheet.getByRole('listbox');
+    const search = sheet.getByRole('searchbox');
+    await search.focus();
+    await page.keyboard.press('Tab');
+    assert(await list.evaluate(element => {
+      const style = getComputedStyle(element);
+      return document.activeElement === element && element.matches(':focus-visible') && style.outlineStyle === 'solid';
+    }), 'The open mobile select must let Tab reach the visible list inside the filter drawer');
+    assert.deepEqual(await scan(page, '.km-select__panel.is-visible'), [], 'axe violations in the open select');
+    await page.keyboard.press('Escape');
+    assert(await trigger.evaluate(element => document.activeElement === element));
+    assert(await panel.evaluate(element => element.classList.contains('is-open')));
+    console.log('Checked specialist filter touch targets and the open select keyboard flow');
   } finally {
     await browserContext.close();
   }
@@ -711,7 +727,7 @@ async function main() {
         await checkCatalogToolbarTouchTargets(browser, fixture, origin);
         await checkFooterLegalTouch(browser, fixture, origin);
         await checkHomeFaqTouch(browser, fixture, origin);
-        await checkSpecialistFilterTaps(browser, fixture, origin);
+        await checkSpecialistFilterInteractions(browser, fixture, origin);
       }
     }
     if (!options.cssCoverage) {

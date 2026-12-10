@@ -333,6 +333,15 @@ html body .place-card .card-organization a:not(#kc-a) {
   text-decoration: none !important;
 }
 
+.place-card .card-organization:has(> a:focus-visible) {
+  outline: var(--km-focus-ring);
+  outline-offset: 2px;
+}
+
+.place-card .card-organization:has(> a:focus-visible) > a {
+  outline: none;
+}
+
 /* Rating: inline, empty state is quiet text */
 html body .place-card .card-rating-row:not(#kc-a):not(#kc-b) {
   display: flex !important;
