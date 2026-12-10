@@ -200,7 +200,9 @@ def parent_guide(request, slug):
         'hero_height': definition['hero_height'],
         'updated': date.fromisoformat(definition['updated']),
     }
-    public_places = public_place_queryset(Place.objects.all())
+    place_scope = Place.objects.all()
+    public_places = public_place_queryset(place_scope)
+    family_guide = slug == 'baku-with-kids'
     topics = []
     active_categories = set(Category.active.values_list('pk', flat=True))
     subcategories = {row.code: row for row in Subcategory.active.all()}
@@ -220,12 +222,21 @@ def parent_guide(request, slug):
             available = False
         matching = PlaceListFilters(category=topic['category'], district='baku',
             subcategory=str(params.get('subcategory', ''))).apply(public_places) if available else public_places.none()
-        count = matching.count()
+        newest_ids = matching.order_by('-updated_at', '-pk').values_list('pk', flat=True)
+        if family_guide:
+            matching_ids = list(newest_ids)
+            count = len(matching_ids)
+            place_ids = matching_ids[:6]
+            choice_ids = sorted(matching_ids)
+        else:
+            count = matching.count()
+            place_ids = list(newest_ids[:6])
+            choice_ids = []
         topics.append({
             **topic,
             'example': examples.get(topic['key']),
-            'place_ids': list(matching.order_by('-updated_at', '-pk').values_list('pk', flat=True)[:6]),
-            'choice_ids': list(matching.order_by('pk').values_list('pk', flat=True)) if slug == 'baku-with-kids' else [],
+            'place_ids': place_ids,
+            'choice_ids': choice_ids,
             'count': count,
             'url': reverse('place_list') + '?' + urlencode(params) if count else None,
         })
@@ -233,7 +244,8 @@ def parent_guide(request, slug):
     matching_categories = Q(pk__in=[])
     for category in definition['categories']:
         if category in active_categories:
-            ids = PlaceListFilters(category=category, district='baku').apply(public_places).order_by().values('pk')
+            # The outer query already enforces public visibility and the guide's subcategory.
+            ids = PlaceListFilters(category=category, district='baku').apply(place_scope).order_by().values('pk')
             matching_categories |= Q(pk__in=Subquery(ids))
     candidates = prepare_cards(public_places.filter(matching_categories).order_by('-updated_at', '-pk'), language)
     candidates = [place for place in candidates if place._card_presentation['visible']]
