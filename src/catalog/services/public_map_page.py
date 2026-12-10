@@ -1,7 +1,7 @@
 """Bounded public map pages; the catalog owns visibility and offer matching."""
 import math
 from django.core.exceptions import ValidationError
-from django.db.models import Case, F, FloatField, Q, Value, When
+from django.db.models import Case, Count, F, FloatField, Q, Value, When
 from django.db.models.functions import Coalesce
 from catalog.services.map_payload import serialize_map_places
 
@@ -49,6 +49,15 @@ def map_pin_membership(queryset):
     return _with_map_coordinates(queryset).annotate(
         km_has_map_pin=Case(When(_USABLE_PIN_COORDINATES, then=Value(True)), default=Value(False)),
     ).order_by().values_list("pk", "km_has_map_pin")
+
+
+def catalog_place_and_pin_counts(queryset):
+    """Count matches and map-eligible matches from the same filtered rows."""
+    counts = map_pin_membership(queryset).aggregate(
+        places=Count("pk"),
+        pins=Count("pk", filter=Q(km_has_map_pin=True)),
+    )
+    return counts["places"], counts["pins"]
 
 
 def coordinate_queryset(queryset, bounds=None):

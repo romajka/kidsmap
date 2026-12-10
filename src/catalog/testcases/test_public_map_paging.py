@@ -9,7 +9,8 @@ from django.utils import timezone
 from django.utils.translation import override, trans_real
 
 from catalog.models import Location, Place
-from catalog.services import catalog_aggregate_scope
+from catalog.services import catalog_aggregate_scope, public_map_page
+from catalog.services.public_cache import cached
 from catalog.testcases.utils import create_ready_place
 
 
@@ -209,6 +210,34 @@ class PublicMapPagingTests(TestCase):
         self.assertEqual({m['id'] for m in data['points'][0]['members']},set(self.ids[:2]))
         Location.objects.filter(pk=venue.pk).update(lat=None,lng=None)
         self.assertEqual(self.points(south='40.9',west='49.9',north='41.1',east='50.1')['count'],0)
+
+    def test_filtered_catalog_reuses_cold_map_scope_and_counts_fresh_on_cache_hit(self):
+        now = timezone.now()
+        venue = Location.objects.create(address="Address-only venue", confirmed_at=now)
+        Place.objects.filter(pk=self.ids[100]).update(confirmed_location=venue, venue_confirmed_at=now)
+        Place.objects.filter(pk=self.ids[104]).update(lat=0.0002, lng=-0.0002)
+        path = "/en/catalog/"
+        query = {"q": "Paging10"}
+        with patch.object(public_map_page, "coordinate_queryset", wraps=public_map_page.coordinate_queryset) as pins:
+            cold = self.client.get(path, query)
+        self.assertEqual(cold.status_code, 200)
+        self.assertEqual(cold.context["page_obj"].paginator.count, 6)
+        self.assertEqual(cold.context["catalog_map_places_count"], 4)
+        self.assertEqual(cold.context["catalog_map_missing_count"], 2)
+        pins.assert_not_called()
+
+        Place.objects.filter(pk=self.ids[101]).update(status=Place.STATUS_DRAFT)
+
+        def cached_pin_count(name, parts, build):
+            if name == "catalog_map_count":
+                return 4
+            return cached(name, parts, build)
+
+        with patch("catalog.controllers.place_controller.cached", side_effect=cached_pin_count):
+            warm = self.client.get(path, query)
+        self.assertEqual(warm.status_code, 200)
+        self.assertEqual(warm.context["page_obj"].paginator.count, 5)
+        self.assertEqual(warm.context["catalog_map_places_count"], 4)
 
     def test_deferred_home_counts_public_places_and_pins_from_one_membership(self):
         now = timezone.now()
