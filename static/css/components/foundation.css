@@ -103,7 +103,7 @@ body[class] > .site-shell {
     .km-brand, .km-breadcrumbs__link, .results-view-btn, .km-sort-trigger,
     .catalog-category-chip, .catalog-pag-num, .catalog-pag-btn, .catalog-seo-link-item,
     .card-contact-toggle, .home-search-popular-chip, .home-map-catalog-link, .home-owner-link,
-    .home-steps-catalog-link, .home-explorer-tabs button, .home-faq-vote-btn, .home-faq-cta-link,
+    .home-steps-catalog-link, .home-faq-vote-btn, .home-faq-cta-link,
     .detail-back, .detail-select, .review-reaction-btn, .detail-card__action,
     .detail-map__copy-btn, .detail-map__app-chip, .detail-sponsor-slot__link, .public-parent-link,
     .hero-search-submit, .catalog-hero-search input, .btn, .home-hero-slider-dot
@@ -116,8 +116,7 @@ body[class] > .site-shell {
      overrides below are the only !important in this layer. */
   .site-shell .card.place-card .card-contact-toggle,
   .site-shell .card-contact-toggle.km-phone-control--card { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; max-height: none !important; }
-  .site-shell :is(.results-view-btn, .results-toolbar-actions .btn, .km-sort-trigger, .home-explorer-tabs button) { min-height: 44px !important; }
-  body.page-home .site-shell .home-explorer-tabs button { min-height: 44px !important; height: auto !important; }
+  .site-shell :is(.results-view-btn, .results-toolbar-actions .btn, .km-sort-trigger) { min-height: 44px !important; }
   .site-shell :is(.km-breadcrumbs__link, .home-faq-cta-link, .public-parent-link, .home-map-catalog-link, .home-owner-link) {
     display: inline-flex;
     align-items: center;
