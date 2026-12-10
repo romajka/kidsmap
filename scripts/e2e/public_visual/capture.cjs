@@ -42,6 +42,11 @@ async function recordInteractiveStyles(page, name, width) {
     await page.locator('.place-ticket__call[data-phone-reveal]').press('Enter');
     const touch = width === 390;
     if (touch) {
+      for (const selector of ['.detail-back', '[data-copy-address]', '.detail-map__directions-btn', '.detail-map__app-chip']) {
+        for (const control of await page.locator(selector).all()) {
+          await checkTouchTarget(control, `${selector} on the place page at ${width}px`, 21);
+        }
+      }
       const viewport = page.viewportSize();
       const bar = page.locator('.detail-mobile-bar:not(.is-tucked):not([inert])');
       for (const mobileWidth of [320, viewport.width]) {
@@ -524,15 +529,7 @@ async function checkCatalogToolbarTouchTargets(browser, fixture, origin) {
       ).filter({ visible: true });
       assert.equal(await controls.count(), width === 390 ? 4 : 3);
       for (const control of await controls.all()) {
-        assert(await control.evaluate(node => {
-          node.scrollIntoView({ block: 'center', behavior: 'instant' });
-          const { left, top, width, height } = node.getBoundingClientRect();
-          const x = left + width / 2;
-          const y = top + height / 2;
-          const hit = (x, y) => node.contains(document.elementFromPoint(x, y));
-          return hit(x, y - 21.75) && hit(x, y + 21.75)
-            && hit(x - 21.75, y) && hit(x + 21.75, y);
-        }), `Catalog toolbar controls need a reachable 44px target at ${width}px`);
+        await checkTouchTarget(control, `Catalog toolbar control at ${width}px`);
       }
     }
 
@@ -551,9 +548,45 @@ async function checkCatalogToolbarTouchTargets(browser, fixture, origin) {
     await panel.waitFor({ state: 'hidden' });
     assert.equal(await list.getAttribute('aria-pressed'), 'true');
     console.log('Checked catalog toolbar touch targets and switching');
+
+    const filtered = new URL(new Map(fixture.routes).get('catalog-filtered-ru'), origin);
+    for (const width of [390, 820]) {
+      const search = await browserContext.newPage();
+      await search.setViewportSize({ width, height: 844 });
+      assert.equal((await search.goto(filtered.href)).status(), 200);
+      const target = width === 390 ? '#catalog-hero-search-input' : '#catalog-mobile-search';
+      if (width === 390) {
+        const submit = search.locator('.catalog-hero-search .hero-search-submit');
+        const { height } = await submit.boundingBox();
+        assert(height >= 44, 'The search submit button keeps its 44px height');
+      }
+      await search.locator(target).fill(filtered.searchParams.get('q'));
+      const clear = search.locator(`[data-search-target="${target.slice(1)}"]:visible`);
+      await checkTouchTarget(clear, `Search clear at ${width}px`, 21);
+      const { x, y, width: size, height } = await clear.boundingBox();
+      await Promise.all([
+        search.waitForURL(url => url.pathname === filtered.pathname && !url.searchParams.get('q'), { timeout: 10_000 }),
+        search.touchscreen.tap(x + size / 2, y + height / 2 + 21),
+      ]);
+      assert.equal(await search.locator(target).inputValue(), '');
+      await search.close();
+    }
+    console.log('Checked mobile catalog search clear at 390px and 820px');
   } finally {
     await browserContext.close();
   }
+}
+
+async function checkTouchTarget(control, description, offset = 21.75) {
+  assert(await control.evaluate((node, offset) => {
+    node.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const { left, top, width, height } = node.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const hit = (x, y) => node.contains(document.elementFromPoint(x, y));
+    return hit(x, y - offset) && hit(x, y + offset)
+      && hit(x - offset, y) && hit(x + offset, y);
+  }, offset), `${description} needs a reachable 44px target`);
 }
 
 async function checkFooterLegalTouch(browser, fixture, origin) {

@@ -544,6 +544,14 @@
   box-shadow: 0 6px 16px rgba(31, 138, 76, 0.38);
 }
 
+@media (max-width: 767px) {
+  .catalog-hero-search :is(input, button.hero-search-submit) {
+    min-height: var(--km-touch-size);
+    max-height: none;
+    box-sizing: border-box;
+  }
+}
+
 /* Dropdown Sections */
 
 /* Category Chips */

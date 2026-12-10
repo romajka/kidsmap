@@ -171,6 +171,27 @@
   box-shadow: 0 12px 24px -18px rgba(12, 40, 26, .6);
 }
 
+@media (max-width: 767px), (max-width: 820px) and (any-pointer: coarse) {
+  .detail-page :is(.detail-back, .detail-select, .detail-card__action, .detail-map__copy-btn, .detail-map__app-chip, .detail-sponsor-slot__link) {
+    min-height: var(--km-touch-size);
+    max-height: none;
+    box-sizing: border-box;
+  }
+
+  :is(.detail-back, .detail-map__copy-btn) {
+    position: relative;
+  }
+
+  :is(.detail-back, .detail-map__copy-btn)::after {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, var(--km-touch-size));
+    height: max(100%, var(--km-touch-size));
+    transform: translate(-50%, -50%);
+    content: "";
+  }
+}
+
 .detail-page .km-breadcrumbs {
   min-width: 0;
   flex: 1 1 200px;
