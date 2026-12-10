@@ -997,6 +997,12 @@ button.footer-accordion-trigger:focus-visible {
   .footer-legal-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 18px; /* links are already 44px tall tap targets */
+    gap: 0 18px;
+  }
+}
+
+@media (max-width: 640px) and (any-pointer: coarse) {
+  .footer-legal-links {
+    row-gap: var(--km-space-2);
   }
 }

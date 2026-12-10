@@ -556,6 +556,67 @@ async function checkCatalogToolbarTouchTargets(browser, fixture, origin) {
   }
 }
 
+async function checkFooterLegalTouch(browser, fixture, origin) {
+  const browserContext = await browser.newContext({
+    viewport: { width: 320, height: 900 }, isMobile: true, hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  try {
+    await browserContext.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await browserContext.newPage();
+    const catalog = new URL(new Map(fixture.routes).get('catalog-ru'), origin);
+    assert.equal((await page.goto(catalog.href)).status(), 200);
+    const footer = page.locator('.site-footer');
+    await footer.dispatchEvent('focusin');
+    await page.locator('.site-footer[data-footer-ready]').waitFor({ state: 'attached' });
+    const links = footer.locator('.footer-legal-links a');
+    const first = links.first();
+    await first.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const { x, y, width, height } = await first.boundingBox();
+    const second = await links.nth(1).boundingBox();
+    assert(second.y >= y + height + 4, 'Wrapped legal links need space between touch targets');
+    const target = new URL(await first.getAttribute('href'), origin);
+    await Promise.all([
+      page.waitForURL(url => url.href !== catalog.href),
+      page.touchscreen.tap(x + width / 2, y + height - 1),
+    ]);
+    assert.equal(page.url(), target.href, 'The tap must follow the first legal link');
+    console.log('Checked the bottom edge of a footer legal link');
+  } finally {
+    await browserContext.close();
+  }
+}
+
+async function checkHomeFaqTouch(browser, fixture, origin) {
+  const browserContext = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  try {
+    await browserContext.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await browserContext.newPage();
+    const home = new URL(new Map(fixture.routes).get('home-ru'), origin);
+    assert.equal((await page.goto(home.href)).status(), 200);
+    const question = page.locator('.home-faq-item').first();
+    await question.locator('summary').press('Enter');
+    await page.waitForFunction(() => {
+      const answer = document.querySelector('.home-faq-item[open] .home-faq-answer-wrapper');
+      return answer && !answer.getAnimations().length;
+    });
+    const vote = question.locator('[data-vote="yes"]');
+    await vote.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const { x, y, width, height } = await vote.boundingBox();
+    assert(width >= 44 && height >= 44, 'The FAQ vote needs a 44px touch target in both axes');
+    await page.touchscreen.tap(x + width - 1, y + height / 2);
+    await question.locator('.home-faq-vote-thanks').waitFor({ state: 'visible' });
+    console.log('Checked the edge of a home FAQ vote button');
+  } finally {
+    await browserContext.close();
+  }
+}
+
 async function checkSpecialistFilterTaps(browser, fixture, origin) {
   const browserContext = await browser.newContext({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
@@ -614,6 +675,8 @@ async function main() {
         await checkNewestFilters(browser, fixture, origin);
         await checkCatalogToolbarOnTablet(browser, fixture, origin);
         await checkCatalogToolbarTouchTargets(browser, fixture, origin);
+        await checkFooterLegalTouch(browser, fixture, origin);
+        await checkHomeFaqTouch(browser, fixture, origin);
         await checkSpecialistFilterTaps(browser, fixture, origin);
       }
     }

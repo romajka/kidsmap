@@ -17,6 +17,12 @@
     display: none;
   }
   .home-hero-mobile-copy { display: inline; }
+
+  .page-home .home-steps-catalog-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--km-touch-size);
+  }
 }
 
 /* Reserve the guide rail and native scrolling while its presentation loads. */

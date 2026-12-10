@@ -100,17 +100,15 @@ body[class] > .site-shell {
   /* Controls that can simply be taller. The repeated class only raises
      specificity over page rules that pin a smaller min-height. */
   .site-shell.site-shell.site-shell :is(
-    .home-search-popular-chip, .home-map-catalog-link, .home-owner-link,
-    .home-steps-catalog-link, .home-faq-vote-btn, .home-faq-cta-link,
     .detail-back, .detail-select, .review-reaction-btn, .detail-card__action,
     .detail-map__copy-btn, .detail-map__app-chip, .detail-sponsor-slot__link, .public-parent-link,
-    .hero-search-submit, .catalog-hero-search input, .btn, .home-hero-slider-dot
+    .hero-search-submit, .catalog-hero-search input, .btn
   ) {
     min-height: var(--km-touch-size);
     max-height: none;
     box-sizing: border-box;
   }
-  .site-shell :is(.home-faq-cta-link, .public-parent-link, .home-map-catalog-link, .home-owner-link) {
+  .site-shell .public-parent-link {
     display: inline-flex;
     align-items: center;
   }
