@@ -13,9 +13,11 @@ full-screen viewer). Without JS the stack is a plain scrolling row of links.
     </div>
     <h1 class="detail-title place-poster__title" lang="{{ presentation.name_language }}">{{ presentation.name }}</h1>
     {% if place.rating_count %}
-      <a class="place-poster__rating" href="#reviews" aria-label="{% trans 'Отзывы' %}: {{ place.rating_avg|floatformat:1 }} / 5">
+      <a class="place-poster__rating" href="#reviews">
         <span class="place-poster__stars" style="--r:{{ place.rating_avg|stringformat:'.2f' }}" aria-hidden="true">★★★★★</span>
+        <span class="visually-hidden">{% trans "Отзывы" %}:</span>
         <strong>{{ place.rating_avg|floatformat:1 }}</strong>
+        <span class="visually-hidden">/ 5.</span>
         <span>{{ place.rating_count|review_count }}</span>
       </a>
     {% endif %}

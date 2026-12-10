@@ -134,7 +134,7 @@ a.public-parent-link.km-typed-review-link:hover {
 
 .public-facts dt {
   font-size: .85rem;
-  color: #627b6f;
+  color: var(--km-color-text-muted);
   margin-bottom: 5px;
 }
 

@@ -114,11 +114,6 @@
   to { opacity: 1; transform: none; }
 }
 
-@keyframes detailSlideUp {
-  from { opacity: 0; transform: translateY(26px); }
-  to { opacity: 1; transform: none; }
-}
-
 @keyframes detailPulseDot {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: .45; transform: scale(.72); }
@@ -2746,7 +2741,6 @@ html:has(.detail-page) {
     background: rgba(255, 255, 255, .96);
     border-top: 1px solid var(--tint-line-200);
     backdrop-filter: blur(8px);
-    animation: detailSlideUp .6s var(--detail-ease) .25s both;
     box-sizing: border-box;
     width: 100%;
     max-width: 100vw;
