@@ -296,7 +296,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  min-height: 44px;
+  min-height: var(--km-touch-size);
 }
 
 .typed-reviews__reaction-btn:hover {

@@ -1844,7 +1844,7 @@ a.public-place-org.detail-org-badge {
 }
 
 .detail-page .detail-reviews-list .review-reaction-btn {
-  min-height: 40px;
+  min-height: max(40px, var(--km-review-reaction-min, 0px));
   padding: 0 13px;
   border-radius: var(--radius-md, 12px);
   border: 1px solid var(--tint-line-200);
@@ -1859,8 +1859,13 @@ a.public-place-org.detail-org-badge {
 }
 
 .detail-page .detail-reviews-list .review-reaction-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
   border-color: var(--brand-celadon);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .detail-page .detail-reviews-list .review-reaction-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
 }
 
 .detail-page .detail-reviews-list .review-reaction-btn.active {

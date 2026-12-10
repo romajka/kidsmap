@@ -30,6 +30,7 @@ LEAFLET_POPUP_STYLES = "components/leaflet_popup.css"
 SUGGESTION_MOTION = "components/search_suggestion_motion.css"
 FAQ_HERO_BADGE = "components/faq_hero_badge.css"
 REVIEW_FEEDBACK_STYLES = ("components/flash_messages.css", "components/review_submission_notice.css")
+REVIEW_REACTIONS = "components/review_reactions.css"
 CATALOG_BASE_STYLES = ("pages/catalog_shared_base.css", "pages/catalog_list_base.css")
 CATALOG_NEWEST_BASE = (
     "pages/catalog_shared_base.css", "pages/catalog_newest_layout.css", "pages/catalog_shared_empty.css",
@@ -158,7 +159,9 @@ class PublicStyleFinder(PublicBundleFinder):
             "pages/account_owner_workspace.css", ACCOUNT_PROFILE_DETAILS,
         ),
         "css/pages/account_favorites.css": (ACCOUNT_PAGE_FRAME, ACCOUNT_PROFILE_COMMON, ACCOUNT_PROFILE_DETAILS),
-        "css/pages/public_review_lists.css": ("pages/legacy_reviews.css", "pages/review_list_layout.css"),
+        "css/pages/public_review_lists.css": (
+            REVIEW_REACTIONS, "pages/legacy_reviews.css", "pages/review_list_layout.css",
+        ),
         "css/pages/afisha_home.css": (*AFISHA_BASE_STYLES, AFISHA_CARD_VARIANTS),
         "css/pages/home_afisha_cards.css": (*AFISHA_CARD_STYLES, AFISHA_CARD_VARIANTS),
         "css/pages/afisha.css": (
@@ -173,7 +176,7 @@ class PublicStyleFinder(PublicBundleFinder):
         "css/pages/place_poster.css": (
             "components/photo_stack.css", *PHOTO_STACK_VIEWER_STYLES, "pages/place_poster_content.css",
         ),
-        "css/pages/detail.css": (*REVIEW_FEEDBACK_STYLES, "pages/place_detail_content.css"),
+        "css/pages/detail.css": (*REVIEW_FEEDBACK_STYLES, REVIEW_REACTIONS, "pages/place_detail_content.css"),
         "css/pages/site_reviews.css": (*REVIEW_FEEDBACK_STYLES, "pages/site_reviews_layout.css"),
         "css/pages/public_entities.css": ("components/public_detail_shared.css", "pages/public_entity_layout.css"),
         "css/pages/specialists.css": (

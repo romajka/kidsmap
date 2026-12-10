@@ -1713,7 +1713,7 @@
 .public-activity-layout .public-aside { grid-area:aside; }
 .public-activity-layout #groups-heading { scroll-margin-top:100px; }
 .public-activity-price { color:var(--brand-spruce,#136f38); font-size:22px; font-weight:800; margin:0 0 8px; }
-.public-activity-summary .public-parent-link { min-height:44px; display:inline-flex; align-items:center; }
+.public-activity-summary .public-parent-link { min-height:var(--km-touch-size); display:inline-flex; align-items:center; }
 @media(max-width:960px) {
  .public-activity-layout { grid-template-areas:"media" "aside" "content"; gap:20px; }
  .public-activity-media .public-hero-image { max-height:230px; width:100%; object-fit:cover; margin:0; }

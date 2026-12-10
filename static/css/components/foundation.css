@@ -99,14 +99,10 @@ body[class] > .site-shell {
 @media (max-width: 767px) {
   /* Controls that can simply be taller. The repeated class only raises
      specificity over page rules that pin a smaller min-height. */
-  .site-shell.site-shell.site-shell :is(.review-reaction-btn, .public-parent-link, .btn) {
+  .site-shell.site-shell.site-shell .btn {
     min-height: var(--km-touch-size);
     max-height: none;
     box-sizing: border-box;
-  }
-  .site-shell .public-parent-link {
-    display: inline-flex;
-    align-items: center;
   }
   .site-shell footer:not(:where(.site-footer)) :is(a, button) {
     min-height: var(--km-touch-size);
