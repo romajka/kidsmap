@@ -3,10 +3,12 @@
 
 Run in the project environment with FontTools and Brotli installed after changing
 icon names. The default build scans the homepage. Use --public for the shared
-subset on public routes or --guides for the collection shelf and articles.
+subset on public routes, --guides for the collection shelf and articles,
+or --events for the Afisha listings and event details.
 """
 
 import argparse
+import ast
 import re
 import sys
 from pathlib import Path
@@ -21,6 +23,7 @@ SOURCE = FONTS / "MaterialSymbolsRounded.woff2"
 TARGET = FONTS / "MaterialSymbolsRounded-Home.woff2"
 PUBLIC_TARGET = FONTS / "MaterialSymbolsRounded-Public.woff2"
 GUIDE_TARGET = FONTS / "MaterialSymbolsRounded-Guides.woff2"
+EVENT_TARGET = FONTS / "MaterialSymbolsRounded-Events.woff2"
 LEGACY_PUBLIC_ICONS = {"browse", "diamond", "dictionary", "glyphs", "living", "orbit", "radar", "recommend"}
 LEGACY_PUBLIC_CODEPOINTS = {0xE9D2, 0xEAD5, 0xEB13, 0xF02B, 0xF04E, 0xF426, 0xF539, 0xF8A3}
 TOKEN = re.compile(r"\b[a-z][a-z0-9_]{1,80}\b")
@@ -91,6 +94,14 @@ def guide_tokens():
     return GUIDE_FOLDER_ICONS | used_tokens(
         "pages/parent_guide_index.html", "pages/parent_guide.html", "pages/collection_detail.html",
     )
+
+
+def event_tokens():
+    # Collection links get their icon from Python. Read literals without importing Django models.
+    source = ROOT / "src/catalog/services/event_collections.py"
+    links = ast.parse(source.read_text(encoding="utf-8"))
+    names = {node.value for node in ast.walk(links) if isinstance(node, ast.Constant) and isinstance(node.value, str)}
+    return names | used_tokens("catalog/events_landing.html", "catalog/event_detail.html")
 
 
 def public_symbols():
@@ -169,11 +180,14 @@ if __name__ == "__main__":
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--public", action="store_true", help="build the shared public subset")
     target.add_argument("--guides", action="store_true", help="build the collection and guide subset")
+    target.add_argument("--events", action="store_true", help="build the Afisha and event detail subset")
     args = parser.parse_args()
     if args.public:
         names, codepoints = public_symbols()
         build(names, codepoints, PUBLIC_TARGET)
     elif args.guides:
         build(guide_tokens(), range(32, 127), GUIDE_TARGET)
+    elif args.events:
+        build(event_tokens(), range(32, 127), EVENT_TARGET)
     else:
         build(used_tokens("pages/home.html"), range(32, 127), TARGET)

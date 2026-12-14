@@ -14,14 +14,15 @@ const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
 const viewportWidths = [390, 1366];
 const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 300_000 };
+const eventIconFont = { filename: 'MaterialSymbolsRounded-Events.woff2', maxBytes: 40_000 };
 const iconFontBudgets = {
   home: { filename: 'MaterialSymbolsRounded-Home.woff2', maxBytes: 75_000 },
   catalog: publicIconFont,
   'catalog-filtered': publicIconFont,
   'catalog-empty': publicIconFont,
   place: publicIconFont,
-  events: publicIconFont,
-  'event-detail': publicIconFont,
+  events: eventIconFont,
+  'event-detail': eventIconFont,
   specialists: publicIconFont,
   'specialist-detail': publicIconFont,
 };
@@ -123,7 +124,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       if (url.origin !== origin) return;
       if (response.status() >= 400) failures.add(`HTTP ${response.status()} ${url.pathname}`);
       const filename = path.basename(url.pathname);
-      if (/^MaterialSymbolsRounded(?:-(?:Home|Public))?\.woff2$/.test(filename)) {
+      if (/^MaterialSymbolsRounded(?:-[A-Za-z0-9]+)?\.woff2$/.test(filename)) {
         iconFonts.set(filename, Number(response.headers()['content-length']));
       }
     });
@@ -207,6 +208,16 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       assert.deepEqual([...iconFonts.keys()], [fontBudget.filename], 'Only the expected local icon font is loaded');
       const bytes = iconFonts.get(fontBudget.filename);
       assert(bytes > 0 && bytes <= fontBudget.maxBytes, `${fontBudget.filename}: ${bytes} bytes`);
+    }
+    if (fontBudget === eventIconFont) {
+      const missing = await page.evaluate(() => {
+        const context = document.createElement('canvas').getContext('2d');
+        context.font = '24px "Material Symbols Rounded"';
+        const labels = [...document.querySelectorAll('.material-symbols-rounded, .material-symbols-outlined')]
+          .map(icon => icon.textContent.trim()).filter(label => /^[a-z0-9_]+$/.test(label));
+        return [...new Set(labels)].filter(label => context.measureText(label).width > 25);
+      });
+      assert.deepEqual(missing, [], 'Afisha icons render as single glyphs');
     }
     await page.waitForFunction(() => [...document.images].every(image => {
       if (!image.getClientRects().length || !image.getAttribute('src')) return true;

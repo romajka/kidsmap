@@ -180,6 +180,21 @@ class AfishaDataTests(TestCase):
             with self.subTest(table=table):
                 self.assertNotIn(f'JOIN "{table}"', event_rows[0])
 
+    def test_afisha_shares_a_small_font_with_event_details_and_prioritizes_hub_art(self):
+        item = self.event(self.now + timedelta(days=1))
+        with translation.override('ru'):
+            hub = self.client.get(reverse('events_landing'))
+            detail = self.client.get(item.get_absolute_url())
+        for page in (hub, detail):
+            with self.subTest(page=page.wsgi_request.path):
+                self.assertContains(page, '/static/fonts/MaterialSymbolsRounded-Events.woff2', count=1)
+                self.assertContains(page, '/static/css/public_theme_events.css', count=1)
+                self.assertNotContains(page, 'MaterialSymbolsRounded-Public.woff2')
+        art = hub.content.decode().split('class="km-afisha-hero__art"', 1)[1].split('>', 1)[0]
+        self.assertIn('fetchpriority="high"', art)
+        self.assertNotIn('loading="lazy"', art)
+        self.assertNotContains(detail, 'class="km-afisha-hero__art"')
+
     def test_quick_stats_match_afisha_feed(self):
         self.event(self.now + timedelta(minutes=30))
         self.event(self.now + timedelta(days=40))

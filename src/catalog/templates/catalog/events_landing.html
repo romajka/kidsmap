@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static tz catalog_pagination %}
-{% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded-Public.woff2" stylesheet="css/public_theme_subset.css" only %}{% endblock %}
+{% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded-Events.woff2" stylesheet="css/public_theme_events.css" only %}{% endblock %}
 {% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_native_fields.css' %}">{% endblock %}
 {% block navigation_motion %}<style>@view-transition{navigation:none}</style>{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
@@ -21,7 +21,7 @@
   {% with st=events_quick_stats %}
   <header class="km-afisha-hero" id="events-hero">
     {% if afisha_hub %}
-    <img class="km-afisha-hero__art" src="{{ seo_image_url }}"
+    <img class="km-afisha-hero__art" src="{{ seo_image_url }}" fetchpriority="high"
          srcset="{% static 'img/events/family-afisha-small.webp' %} 480w, {{ seo_image_url }} 1429w"
          sizes="(max-width: 768px) 55vw, (max-width: 1200px) 48vw, 570px"
          width="1429" height="1100" alt="{{ seo_image_alt }}">

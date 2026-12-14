@@ -73,6 +73,13 @@ class PublicStaticStylesTests(SimpleTestCase):
                 ),
             ),
             (
+                "css/public_theme_events.css",
+                (
+                    "css/tokens.css", "css/components/icons.css", "css/icon_font_events.css",
+                    "css/components/auth_navigation.css",
+                ),
+            ),
+            (
                 "css/public_theme_subset.css",
                 (
                     "css/tokens.css", "css/components/icons.css", "css/icon_font_subset.css",
@@ -197,6 +204,7 @@ class PublicStaticStylesTests(SimpleTestCase):
             ("public_theme.css", "MaterialSymbolsRounded.woff2"),
             ("public_theme_home.css", "MaterialSymbolsRounded-Home.woff2"),
             ("public_theme_guides.css", "MaterialSymbolsRounded-Guides.woff2"),
+            ("public_theme_events.css", "MaterialSymbolsRounded-Events.woff2"),
             ("public_theme_subset.css", "MaterialSymbolsRounded-Public.woff2"),
         ):
             with self.subTest(bundle=bundle):
