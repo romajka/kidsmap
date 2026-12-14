@@ -2,8 +2,13 @@
 import hashlib
 import json
 import logging
+import re
+import subprocess
+from functools import lru_cache
+from pathlib import Path
 from time import time_ns
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
 
@@ -12,6 +17,30 @@ VERSION_KEY = 'km:public-data:version'
 TIMEOUT = 600  # Also bounds staleness for time-based tariff and publication rules.
 IGNORED_MODEL_MARKERS = ('analytics', 'ingress', 'tracking', 'conversion', 'draft',
                          'session', 'outbox', 'sitevisit', 'funnelevent')
+# git archive expands this file when the release image is assembled.
+ARCHIVE_REVISION = Path(__file__).with_name("deploy_revision.txt").read_text().strip()
+# Unversioned local builds can reuse aggregates within a process only.
+PROCESS_SCOPE = f"local-{time_ns()}"
+
+
+@lru_cache(maxsize=1)
+def checkout_revision():
+    if not (settings.BASE_DIR / ".git").exists():
+        return ""
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=settings.BASE_DIR, text=True,
+            stderr=subprocess.DEVNULL, timeout=1,
+        ).strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def deployment_revision():
+    revision = settings.PAGE_CACHE_DEPLOY_SHA or ARCHIVE_REVISION
+    if revision.startswith("$Format:"):
+        revision = checkout_revision()
+    return revision if re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", revision) else ""
 
 
 def data_version():
@@ -52,9 +81,11 @@ def cached(name, parts, build, timeout=TIMEOUT):
     version = data_version()
     if version is None:
         return build()
+    # The same published records can match different filters after a deployment.
+    scope = deployment_revision() or PROCESS_SCOPE
     encoded = json.dumps(parts, sort_keys=True, default=str).encode()
     digest = hashlib.sha256(encoded).hexdigest()[:24]
-    key = f'km:public:{version}:{name}:{digest}'
+    key = f'km:public:{scope}:{version}:{name}:{digest}'
     try:
         hit = cache.get(key)
     except Exception:
