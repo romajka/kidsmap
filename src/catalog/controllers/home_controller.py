@@ -85,7 +85,7 @@ class HomeController:
                     home_event_date_urls[period] = f'{afisha_url}?date_filter={period}'
             home_map_event_count = sum(1 for _ in event_map_locations(candidates))
 
-        from catalog.services.catalog_aggregate_scope import home_map_pin_count
+        from catalog.services.catalog_aggregate_scope import home_map_summary
         from catalog.services.filtering import PlaceListFilters
         from catalog.services.public_map_page import PAGE_SIZE, build_map_page, page_metadata
         filters = PlaceListFilters.from_request(request)
@@ -94,10 +94,18 @@ class HomeController:
             type(self.place_repository) is DjangoPlaceRepository
             and not (request.GET.keys() - HOME_CAMPAIGN_QUERY_PARAMS)
         )
-        pinned_count = (
-            cached("home_map_pin_count", (), lambda: home_map_pin_count(map_queryset))
-            if unfiltered_home else 0
-        )
+        recommendation_limit = max(4, rail_limit)
+        candidate_ids = None
+
+        def count_pins():
+            # Only the count may cross requests. Reuse candidates on a cold read.
+            nonlocal candidate_ids
+            count, candidate_ids = home_map_summary(
+                map_queryset, recommendation_limit, self.place_repository.home_recommendation_order(),
+            )
+            return count
+
+        pinned_count = cached("home_map_pin_count", (), count_pins) if unfiltered_home else 0
         defer_map = pinned_count > PAGE_SIZE
         public_rows = {}
 
@@ -123,15 +131,18 @@ class HomeController:
         else:
             map_page = cached("home_map", (language_code, filters.selected()), build_map)
         if public_rows:
-            recommendations = self.place_repository.top_popular(limit=max(4, rail_limit), public_rows=public_rows)
+            recommendations = self.place_repository.top_popular(limit=recommendation_limit, public_rows=public_rows)
             # An unfiltered home card also describes activities without a group.
             needs_details = [place.pk for place in recommendations if place._has_public_activities]
             if needs_details:
                 details = prepare_cards(self.place_repository.active_queryset().filter(pk__in=needs_details), language_code)
                 fresh = {place.pk: place for place in details}
                 recommendations = [fresh.get(place.pk, place) for place in recommendations]
+        elif defer_map and candidate_ids is not None:
+            ranked = self.place_repository.top_popular(limit=recommendation_limit, candidate_ids=candidate_ids)
+            recommendations = prepare_cards(ranked, language_code)
         else:
-            recommendations = prepare_cards(self.place_repository.top_popular(limit=max(4, rail_limit)), language_code)
+            recommendations = prepare_cards(self.place_repository.top_popular(limit=recommendation_limit), language_code)
         mark_liked_flags(recommendations, liked_ids)
         popular_places = recommendations[:4]
         home_rail_places = recommendations[:rail_limit]
