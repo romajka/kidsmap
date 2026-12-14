@@ -1760,6 +1760,34 @@ class TestAdminOwnershipModerationUX(TestCase):
         self.assertTrue(saved_photo.image.name.startswith("places/gallery/gallery"))
         self.assertTrue(saved_photo.image.name.endswith(".gif"))
 
+    def test_new_place_draft_reopens_with_baku_before_selecting_a_district(self):
+        from catalog.services.place_readiness import evaluate_saved_place_readiness
+
+        fields = {
+            "name_az": "Balaca şəhər",
+            "description_az": "Uşaqlar üçün oyun mərkəzi.",
+            "category": self.place.category_id,
+            "region": "baku",
+            "district": "",
+        }
+        inlines = {f"{prefix}-{key}_FORMS": "0" for prefix in ("gallery", "reviews", "change_audits")
+                   for key in ("TOTAL", "INITIAL")}
+        response = self.client.post(
+            f"{reverse('admin:catalog_place_add')}?type=permanent",
+            data={**fields, **inlines, "_save_draft": "1", "pricing_plans": "[]"},
+        )
+        self.assertEqual(response.status_code, 302, response.context and response.context["errors"])
+        draft = Place.objects.get(status=Place.STATUS_DRAFT)
+        self.assertFalse(draft.is_active)
+        self.assertRedirects(response, reverse("admin:catalog_place_change", args=[draft.pk]),
+                             fetch_redirect_response=False)
+        reopened = self.client.get(response["Location"]).context["adminform"].form
+        for name, value in fields.items():
+            with self.subTest(field=name):
+                self.assertEqual(reopened[name].value(), value)
+        readiness = evaluate_saved_place_readiness(draft)
+        self.assertIn("region", [issue.code for issue in readiness.issues])
+
     def test_place_admin_can_save_an_empty_new_place_as_draft(self):
         response = self.client.post(
             f"{reverse('admin:catalog_place_add')}?type=permanent",

@@ -249,6 +249,11 @@ class PlaceAdminForm(PublicLinksFormMixin, ContactPhoneFormMixin, PlaceScheduleE
 
         self._discard_stale_point(cleaned)
         cleaned = clean_location_fields(self, cleaned)
+        # Draft revisions store the region in district until a Baku district
+        # is chosen. Readiness still requires a specific district to publish.
+        if (is_save_draft and cleaned.get("region") == "baku" and not cleaned.get("district")
+                and cleaned.get("lat") is None and cleaned.get("lng") is None):
+            cleaned["district"] = "baku"
         is_active = cleaned.get("is_active")
         if is_active is None:
             is_active = getattr(self.instance, "is_active", False)
