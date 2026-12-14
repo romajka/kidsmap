@@ -19,7 +19,7 @@ from catalog.guide_icons import GUIDE_FOLDER_ICONS
 from catalog.models import Category, Place, Subcategory
 from catalog.parent_guide_content import GUIDE_PAGES
 from catalog.parent_guide_family import family_situations
-from catalog.services.catalog_search import direct_offer_match_q, matching_groups
+from catalog.services.catalog_search import matching_groups, place_audience_q
 from catalog.services.content_quality import public_place_queryset
 from catalog.services.filtering import PlaceListFilters
 from catalog.services.locations import get_location_translation
@@ -79,7 +79,7 @@ def _family_topic_ids(public_places, topic_filters):
         return {}
     flags = {f'_group_{index}': _group_match(filters) for index, filters in enumerate(active.values())}
     rows = public_places.annotate(
-        _direct=direct_offer_match_q(PlaceListFilters()), **flags,
+        _direct=place_audience_q(PlaceListFilters()), **flags,
     ).order_by('-updated_at', '-pk').values_list('pk', 'category_id', 'subcategory_id', '_direct', *flags)
     ids = {key: [] for key in active}
     for pk, category, subcategory, direct, *matches in rows:
@@ -280,7 +280,7 @@ def parent_guide(request, slug):
 
     categories = [category for category in definition['categories'] if category in active_categories]
     if family_guide:
-        matching_categories = Q(category_id__in=categories) & direct_offer_match_q(PlaceListFilters())
+        matching_categories = Q(category_id__in=categories) & place_audience_q(PlaceListFilters())
         for category in categories:
             matching_categories |= _group_match(PlaceListFilters(category=category))
     else:

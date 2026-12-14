@@ -41,7 +41,7 @@
 .cs-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(100%); }
 .cs-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 20px; }
 .cs .cs-hero {
-  display: grid; grid-column: 1 / -1; grid-template-columns: 54% 46%; align-items: stretch;
+  display: grid; grid-column: 1 / -1; grid-template-columns: 58% 42%; align-items: center;
   isolation: isolate; position: relative; overflow: hidden; border-radius: 26px;
   background: var(--cs-soft); color: var(--cs-ink);
 }
@@ -59,9 +59,12 @@
 }
 .cs-winter .cs-action { background: #ffdf91; color: #123c30; }
 .cs-action .material-symbols-rounded { transition: transform var(--cs-glide); font-size: 21px; }
-.cs-hero-art { grid-area: 1/2; min-height: 270px; position: relative; overflow: hidden; }
-.cs-hero-art img, .cs-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out-quint, ease-out); }
-.cs-hero-art img { object-position: 50% 36%; }
+.cs-hero-art { grid-area: 1/2; width: 100%; position: relative; overflow: hidden; }
+.cs-hero-art picture { display: block; }
+.cs-hero-art img { width: 100%; height: auto; aspect-ratio: 3 / 2; }
+.cs-hero-art img, .cs-visual img {
+  display: block; object-fit: contain; transition: filter var(--cs-glide);
+}
 .cs-hero-art::after {
   content: ""; position: absolute; inset: 0 auto 0 -1px; width: 20%; pointer-events: none;
   background: linear-gradient(90deg, var(--cs-soft), transparent);
@@ -77,7 +80,15 @@
   content: ""; background: radial-gradient(circle, #fffbdb 1px, transparent 3px) 1px 1px / 185px 141px;
 }
 .cs .cs-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; position: relative; }
-.cs-visual { display: block; aspect-ratio: 2.2; width: 100%; position: relative; overflow: hidden; border-radius: 18px; background: var(--cs-soft); }
+.cs-visual {
+  position: relative; display: block; width: 100%; aspect-ratio: 3 / 2;
+  overflow: hidden; border-radius: 18px; background: var(--cs-soft);
+}
+/* Round the actual artwork as well as the frame for wider or taller uploads. */
+.cs-visual img {
+  position: absolute; inset: 0; margin: auto; border-radius: inherit;
+  width: auto; height: auto; max-width: 100%; max-height: 100%;
+}
 .cs-summary { padding: 0 3px 4px; }
 .cs-summary h2 { margin: 4px 0; font-size: clamp(19px, 1.54vw, 22px); letter-spacing: -.02em; color: var(--cs-ink); text-align: start; text-wrap: pretty; line-height: 1.24; }
 .cs-summary p { color: var(--muted); font-size: .93rem; line-height: 1.45; }
@@ -88,10 +99,10 @@
 }
 .cs[data-view=list] .cs-body { grid-template-columns: minmax(0,1fr); gap: 12px; }
 .cs[data-view=list] :is(.cs-hero,.cs-card) { display: flex; flex-direction: row; gap: 22px; align-items: center; border-bottom: 1px solid var(--cs-line); padding-bottom: 12px; }
-.cs[data-view=list] :is(.cs-hero-art,.cs-visual) { width: 20%; max-width: 155px; aspect-ratio: 1.6; flex: none; }
+.cs[data-view=list] :is(.cs-hero-art,.cs-visual) { width: 20%; max-width: 155px; flex: none; }
 .cs[data-view=list] .cs-next { position: static; flex: none; margin-left: auto; background: var(--cs-soft); }
 .cs[data-view=list] .cs-hero { background: none; border-radius: 0; color: var(--cs-ink); }
-.cs[data-view=list] .cs-hero-art { min-height: 0; border-radius: 18px; }
+.cs[data-view=list] .cs-hero-art { border-radius: 18px; }
 .cs[data-view=list] .cs-hero-art::after, .cs[data-view=list] .cs-action { display: none; }
 .cs[data-view=list] .cs-story { padding: 0 3px 4px; }
 .cs[data-view=list] .cs-topic { color: var(--cs-accent); }
@@ -103,7 +114,7 @@
 .cs :is(button,a):focus-visible { outline: 3px solid var(--cs-accent); outline-offset: 3px; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .cs-topics button:hover { transform: translateY(-2px); border-color: var(--cs-accent); }
-  .cs-hero:hover img, .cs-card:hover img { transform: scale(1.04); }
+  .cs-hero:hover img, .cs-card:hover img { filter: saturate(1.08) brightness(1.03); }
   .cs-card:hover .cs-next { transform: translate(2px,-2px); }
   .cs-card:hover h2 { color: var(--cs-accent); }
   .cs-hero:hover .cs-action span { transform: translateX(5px); }
@@ -116,7 +127,7 @@
   .cs-snow::before { animation: cs-drift 4.2s ease-out both; }
   .cs-hero:hover .cs-snow { animation-name: cs-drift-hover; }
   .cs button:active { transform: scale(.97); }
-  .cs-card:active .cs-visual img, .cs-hero:active .cs-hero-art img { transform: scale(1.04); transition-duration: var(--dur-fast); }
+  .cs-card:active .cs-visual img, .cs-hero:active .cs-hero-art img { filter: brightness(.96); transition-duration: var(--dur-fast); }
   @keyframes cs-in { from { opacity: .25; transform: translateY(12px); } }
   @keyframes cs-drift { 0% { transform: translate(-3%,-11%); opacity: 0; } 28% { opacity: .84; } 100% { transform: translate(1%,6%); opacity: 0; } }
   @keyframes cs-drift-hover { 0% { transform: translate(4%,-12%); opacity: 0; } 30% { opacity: .8; } 100% { transform: translate(-1%,7%); opacity: 0; } }
@@ -126,8 +137,6 @@
   .cs .cs-hero { grid-template-columns: 55% 45%; }
   .cs-story p { font-size: .93rem; }
   .cs-story { padding: 20px 6px 20px 22px; }
-  .cs-hero-art { min-height: 218px; }
-  .cs-hero-art img { object-position: 37% 40%; }
   .cs-topics { gap: 7px; }
   .cs-topics button { min-height: 44px; padding-inline: 12px; }
   .cs-views button { width: 44px; height: 44px; }
@@ -152,8 +161,7 @@
   .cs-views { padding: 1px; }
   .cs-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
   .cs .cs-hero { grid-template-columns: minmax(0,1fr); border-radius: 20px; }
-  .cs-hero-art { grid-area: 1/1; min-height: 0; height: clamp(134px, 39vw, 190px); }
-  .cs-hero-art img { object-position: 50% 36%; }
+  .cs-hero-art { grid-area: 1/1; }
   .cs-hero-art::after { inset: auto 0 -1px; width: auto; height: 27%; background: linear-gradient(0deg,var(--cs-soft),transparent); }
   .cs-winter .cs-hero-art::after { background: linear-gradient(0deg,#073d40,transparent); }
   .cs-story { grid-area: 2/1; padding: 0 60px 16px 16px; position: relative; }
@@ -164,16 +172,15 @@
   .cs .cs-topic { gap: 4px; font-size: .775rem; }
   .cs .cs-topic .material-symbols-rounded { font-size: 16px; }
   .cs .cs-card { gap: 8px; }
-  .cs-visual { aspect-ratio: 1.55; border-radius: 14px; }
+  .cs-visual { border-radius: 14px; }
   .cs .cs-next { display: none; }
   .cs-summary { padding: 0; }
   .cs-summary h2 { font-size: clamp(1rem, 4.35vw, 1.24rem); line-height: 1.2; margin: 4px 0 0; }
   .cs[data-single] .cs-card { grid-column: 1 / -1; }
   .cs[data-single] .cs-summary p { display: block; font-size: .9rem; margin-top: 6px; }
   .cs[data-single] .cs-summary h2 { font-size: 1.25rem; }
-  .cs[data-single] .cs-visual { aspect-ratio: 2.1; }
   .cs[data-view=list] :is(.cs-hero,.cs-card) { gap: 12px; }
-  .cs[data-view=list] :is(.cs-hero-art,.cs-visual) { width: 27%; aspect-ratio: 1.25; height: auto; border-radius: 12px; }
+  .cs[data-view=list] :is(.cs-hero-art,.cs-visual) { width: 30%; border-radius: 12px; }
   .cs[data-view=list] :is(.cs-hero,.cs-card) h2 { font-size: 17px; }
   .cs[data-view=list] :is(.cs-story,.cs-summary) p { display: none; }
   .cs[data-view=list] .cs-story { padding: 0; }
