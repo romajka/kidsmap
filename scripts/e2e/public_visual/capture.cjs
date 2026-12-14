@@ -638,6 +638,20 @@ async function checkAfishaCalendar(page, events) {
   const calendar = new URL(events);
   calendar.search = '?view=calendar&month=2032-02&date=2032-02-01&q=concert';
   assert.equal((await page.goto(calendar.href)).status(), 200);
+  for (const width of [320, 390, 1024]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    const controls = page.locator('.km-cal__nav, .km-cal__today, a.km-cal__day');
+    assert.equal(await controls.count(), 32, 'February 2032 has 29 days and three navigation links');
+    for (const control of await controls.all()) {
+      await checkTouchTarget(control, 'Afisha calendar control at ' + width);
+    }
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   let navigations = 0;
   page.on('request', request => {
     if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigations++;
@@ -661,6 +675,11 @@ async function checkAfishaCalendar(page, events) {
 
   await page.locator('.events-filters__toggle').click();
   await form.locator('.events-more-filters summary').click();
+  const fields = form.locator('.events-filter-input, .events-filter-select, .events-more-filters summary, .events-free-control');
+  for (const control of await fields.all()) {
+    const box = await control.boundingBox();
+    assert(box && box.height >= 44 && box.width >= 44, 'Afisha filters need a 44px target');
+  }
   await field('age_from').fill('4');
   await field('age').fill('6');
   assert.equal(await field('age_from').inputValue(), '');

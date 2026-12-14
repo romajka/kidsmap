@@ -280,6 +280,15 @@ class AfishaDataTests(TestCase):
         self.assertNotContains(calendar, '/static/css/pages/afisha-collections.css')
         self.assertContains(calendar, 'data-km-calendar')
 
+    def test_calendar_rules_are_not_loaded_in_the_shared_events_stylesheet(self):
+        shared = Path(finders.find("css/events_landing.css")).read_text(encoding="utf-8")
+        calendar = Path(finders.find("css/pages/afisha-calendar-bundle.css")).read_text(encoding="utf-8")
+        for selector in (".events-calendar", ".events-day-list", ".km-cal__day"):
+            with self.subTest(selector=selector):
+                self.assertNotIn(selector, shared)
+        self.assertIn(".km-cal__day", calendar)
+        self.assertIn(".km-cal__agenda", calendar)
+
     def test_home_map_defers_the_below_fold_afisha_presentation(self):
         create_quality_place(name_az="Afisha with map", lat=40.4, lng=49.8)
         self.event(self.now + timedelta(hours=30))
