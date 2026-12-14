@@ -34,10 +34,11 @@
     });
   }
 
+  // Keep the cached document intact for repeat visits to the same day or month.
   function syncModeLinks(doc) {
     ['#events-mode', '.events-quick-chips', '#events-filters'].forEach(function (sel) {
       var fresh = doc.querySelector(sel), current = document.querySelector(sel);
-      if (fresh && current) current.replaceWith(fresh);
+      if (fresh && current) current.replaceWith(fresh.cloneNode(true));
     });
   }
 
@@ -68,6 +69,7 @@
     return load(url).then(function (doc) {
       var fresh = doc.querySelector('[data-km-calendar]');
       if (!fresh) { location.href = url; return; }
+      fresh = fresh.cloneNode(true);
       fresh.classList.add('is-entering', direction > 0 ? 'from-right' : 'from-left');
       cal.replaceWith(fresh);
       syncModeLinks(doc);

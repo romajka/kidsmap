@@ -634,6 +634,49 @@ async function checkTouchTarget(control, description, offset = 21.75) {
   }, offset), `${description} needs a reachable 44px target`);
 }
 
+async function checkAfishaCalendar(page, events) {
+  const calendar = new URL(events);
+  calendar.search = '?view=calendar&month=2032-02&date=2032-02-01&q=concert';
+  assert.equal((await page.goto(calendar.href)).status(), 200);
+  let navigations = 0;
+  page.on('request', request => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigations++;
+  });
+  const form = page.locator('#events-filters form');
+  const field = name => form.locator('[name="' + name + '"]');
+  for (const selector of [
+    '[data-date="2032-02-02"]', '[data-date="2032-02-03"]', '[data-date="2032-02-02"]',
+    '[data-events-month="next"]', '[data-events-month="previous"]', '[data-events-month="next"]',
+  ]) {
+    const link = page.locator('[data-km-calendar] a' + selector);
+    const target = new URL(await link.getAttribute('href'), calendar);
+    await Promise.all([page.waitForURL(target.href), link.click()]);
+    const date = target.searchParams.get('date');
+    assert.equal(await page.locator('.km-cal__day[aria-current="date"]').getAttribute('data-date'), date);
+    assert.equal(await field('date').inputValue(), date, 'Filters must submit the selected day on repeat visits');
+    assert.equal(await field('month').inputValue(), target.searchParams.get('month'));
+    assert.equal(await field('q').inputValue(), 'concert');
+  }
+  assert.equal(navigations, 0, 'Revisiting a month must not reload the document');
+
+  await page.locator('.events-filters__toggle').click();
+  await form.locator('.events-more-filters summary').click();
+  await field('age_from').fill('4');
+  await field('age').fill('6');
+  assert.equal(await field('age_from').inputValue(), '');
+  await field('date_from').fill('2032-03-04');
+  await field('date_filter').selectOption('tomorrow');
+  assert.equal(await field('date_from').inputValue(), '');
+  await Promise.all([page.waitForURL(url => url.searchParams.get('date_filter') === 'tomorrow'),
+    form.locator('button[type=submit]').click()]);
+  const submitted = new URL(page.url()).searchParams;
+  assert.equal(submitted.get('view'), 'list');
+  assert(!submitted.has('month') && !submitted.has('date'), 'The chosen period replaces the calendar selection');
+  assert.equal(submitted.get('age'), '6');
+  assert.equal(submitted.get('q'), 'concert');
+  console.log('Checked repeat day and month visits and submitted Afisha filters');
+}
+
 async function checkAfishaTouchTargets(browser, fixture, origin) {
   const local = await browser.newContext({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
@@ -655,6 +698,7 @@ async function checkAfishaTouchTargets(browser, fixture, origin) {
         await checkTouchTarget(control, 'Afisha ' + (await control.getAttribute('class')) + ' at ' + width);
       }
     }
+    await checkAfishaCalendar(page, events);
     console.log('Checked Afisha dates, display modes and filters at 390px and 1024px');
   } finally {
     await local.close();
