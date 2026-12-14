@@ -582,9 +582,33 @@ async function checkCatalogToolbarTouchTargets(browser, fixture, origin) {
       await search.close();
     }
     console.log('Checked mobile catalog search clear at 390px and 820px');
+    await page.setViewportSize({ width: 320, height: 740 });
+    await checkNarrowCatalogFilters(page, fixture, origin);
   } finally {
     await browserContext.close();
   }
+}
+
+async function checkNarrowCatalogFilters(page, fixture, origin) {
+  const catalog = new URL(new Map(fixture.routes).get('catalog-ru'), origin);
+  assert.equal((await page.goto(catalog.href)).status(), 200);
+  // Reproduce a long selected label without tying this fixture to a particular taxonomy ID.
+  await page.locator('#custom-select-category .km-custom-select__trigger-text').evaluate(label => {
+    label.textContent = 'Научные и интерактивные музеи (1)';
+  });
+  const open = page.locator('[data-filters-open]:visible:not([data-filter-focus])').first();
+  await open.tap();
+  const close = page.locator('[data-filters-close]');
+  await close.tap({ trial: true });
+  await page.evaluate(() => document.fonts.ready);
+  const sheet = page.locator('#filters-form');
+  assert(await sheet.evaluate(form => form.scrollWidth <= form.clientWidth && form.scrollLeft === 0),
+    'A long selected label must not pan the filter sheet at 320px');
+  await checkTouchTarget(close, 'Narrow catalog filter close button');
+  await close.tap();
+  await page.locator('body.filters-drawer-open').waitFor({ state: 'detached' });
+  assert(await open.evaluate(button => button === document.activeElement), 'Return focus after narrow filters');
+  console.log('Checked a long label in the 320px catalog filter sheet');
 }
 
 async function checkTouchTarget(control, description, offset = 21.75) {
