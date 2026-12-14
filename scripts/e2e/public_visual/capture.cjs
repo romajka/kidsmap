@@ -534,6 +534,15 @@ async function checkCatalogToolbarTouchTargets(browser, fixture, origin) {
       }
     }
 
+    const filters = page.locator('.results-toolbar-actions [data-filters-open]');
+    await filters.tap();
+    const close = page.locator('[data-filters-close]');
+    await close.tap({ trial: true });
+    await checkTouchTarget(close, 'Catalog filter close button');
+    await close.tap();
+    await page.locator('body.filters-drawer-open').waitFor({ state: 'detached' });
+    assert(await filters.evaluate(button => button === document.activeElement), 'Return focus to the filter button');
+
     const list = page.locator('[data-catalog-list-view]');
     const map = page.locator('[data-catalog-map-open]');
     await list.focus();

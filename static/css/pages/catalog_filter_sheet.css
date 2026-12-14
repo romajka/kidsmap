@@ -84,7 +84,7 @@
     justify-content: space-between !important;
     min-height: 0 !important;
     margin: 0 -16px !important;
-    padding: 18px 16px 10px !important;
+    padding: 14px 16px 6px !important;
     background: rgba(255, 255, 255, 0.96) !important;
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
@@ -106,12 +106,6 @@
     margin: 0 !important;
     font-size: 19px !important;
     font-weight: 850 !important;
-  }
-
-  body.page-place_list .filters-catalog .mobile-filters-close:not(#kmc-a):not(#kmc-b) {
-    width: 36px !important;
-    height: 36px !important;
-    min-height: 0 !important;
   }
 
   /* The desktop "Filtrlər" title repeats the sheet title: hide it on phones */
