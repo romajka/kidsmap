@@ -1,15 +1,15 @@
 """Localized afisha URLs and indexable event collections (2026-11)."""
 import json
 import re
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
-from django.utils.translation import override, trans_real
+from django.utils.translation import get_language, override, trans_real
 
 from catalog.models import Category, Event, SiteSettings
 from catalog.services import event_collections as ec
@@ -23,6 +23,33 @@ def _schemas(response):
 
 def _types(response):
     return {schema.get('@type') for schema in _schemas(response)}
+
+
+class AfishaDateCopyTests(SimpleTestCase):
+    def test_date_and_time_patterns_come_from_the_requested_catalog(self):
+        moment = datetime(2026, 1, 1, 20, 5, tzinfo=UTC)
+        patterns = {'Afisha event date': '[{day}/{month}/{year}]', 'Afisha event time': '[{day}/{month}/{time}]'}
+
+        def translate(context, _message):
+            self.assertEqual(get_language(), 'en')
+            return patterns[context]
+
+        with override('ru'), patch.object(ec, 'pgettext', side_effect=translate):
+            self.assertEqual(ec.format_day(moment, 'en'), '[2/January/2026]')
+            self.assertEqual(ec._format_moment(moment, 'en'), '[2/January/00:05]')
+            self.assertEqual(get_language(), 'ru')
+
+    def test_date_and_time_keep_the_existing_localized_baku_formats(self):
+        moment = datetime(2026, 1, 1, 20, 5, tzinfo=UTC)
+        expected = {
+            'az': ('2 yanvar 2026', '2 yanvar, saat 00:05'),
+            'ru': ('2 января 2026', '2 января в 00:05'),
+            'en': ('January 2, 2026', 'January 2 at 00:05'),
+        }
+        for language, (date, date_time) in expected.items():
+            with self.subTest(language=language):
+                self.assertEqual(ec.format_day(moment, language), date)
+                self.assertEqual(ec._format_moment(moment, language), date_time)
 
 
 class AfishaCollectionTests(TestCase):
@@ -49,6 +76,37 @@ class AfishaCollectionTests(TestCase):
         self.event('Концерт', category=self.music)
         return [self.event(f'Спектакль {index}', age_from=3, age_to=6, price_mode='free')
                 for index in range(count)]
+
+    def test_cold_collection_snapshot_matches_individual_queries(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        for index in range(12):
+            start = self.now + timedelta(days=index % 6, hours=1)
+            self.event(
+                f'Проба подборки {index}',
+                category=self.theatre if index % 2 else self.music,
+                start_datetime=start,
+                end_datetime=start + timedelta(hours=2),
+                age_from=3,
+                age_to=6 if index % 2 else 12,
+                languages='az,ru' if index % 2 else 'en',
+                price_mode='free' if index % 2 else 'legacy',
+                price_text='Вход свободный' if index == 0 else '',
+                venue_snapshot={'district': 'baku_nasimi' if index % 2 else 'baku_yasamal'},
+            )
+        self.event('Отменённое событие', occurrence_state=Event.OCCURRENCE_CANCELLED)
+        self.event('Прошедшее событие', start_datetime=self.now - timedelta(days=10),
+                   end_datetime=self.now - timedelta(days=9))
+
+        cache.clear()
+        with CaptureQueriesContext(connection) as queries:
+            result = ec.snapshot(self.now)
+
+        self.assertGreater(len(result), 20)
+        self.assertTrue(any(len(collection.dims()) == 2 for collection in result))
+        self.assertEqual(result, {collection: ec._stats(collection, self.now) for collection in result})
+        self.assertLessEqual(len(queries), 10)
 
     def test_hub_uses_the_gettext_catalog_for_answers_and_faq(self):
         self.event('Test performance', price_mode='fixed', price_amount=10)
@@ -153,6 +211,7 @@ class AfishaCollectionTests(TestCase):
 
     def test_crawlable_links_use_the_published_routes(self):
         from html.parser import HTMLParser
+
         from catalog.management.commands.submit_indexnow import Command
         from catalog.services.indexnow import canonical_indexnow_url
 

@@ -44,7 +44,7 @@
   transition: border-color 0.2s, box-shadow 0.25s var(--kms-out), background-color 0.2s;
 }
 .km-select__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.km-select:not(.has-value) .km-select__value { color: var(--kms-muted); font-weight: 600; }
+.km-select:not(.has-value) .km-select__value { color: #697b6f; font-weight: 600; }
 .km-select__chev { flex: none; font-size: 20px; color: var(--kms-muted); transition: transform 0.3s var(--kms-out), color 0.2s; }
 
 @media (hover: hover) {
@@ -92,7 +92,7 @@
   --kms-mint: #e9f6ee;
   --kms-line: #dfe8e2;
   --kms-ink: #15231b;
-  --kms-muted: #6b7d71;
+  --kms-muted: var(--km-color-text-muted);
   --kms-out: cubic-bezier(0.16, 1, 0.3, 1);
   position: absolute;
   z-index: 40;
@@ -150,6 +150,10 @@
   list-style: none;
   outline: none;
   scrollbar-width: thin;
+}
+.km-select__list:focus-visible {
+  outline: var(--km-focus-ring);
+  outline-offset: -3px;
 }
 
 .km-select__option {
@@ -261,8 +265,8 @@
 .km-select__sheet-close {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--km-touch-size);
+  height: var(--km-touch-size);
   padding: 0;
   border: 0;
   border-radius: 13px;

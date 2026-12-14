@@ -10,58 +10,6 @@ from catalog.parent_guide_parks import PARKS_GUIDE
 from catalog.parent_guide_museums import MUSEUMS_GUIDE
 from catalog.parent_guide_play_centers import PLAY_CENTERS_GUIDE
 
-_LABELS = {'az': {'catalog_label': 'Kataloqa bax',
-        'topic_link_label': 'Məkanlara bax',
-        'suggest_label': 'Məkan təklif et',
-        'empty_title': 'Hələ məkan əlavə edilməyib',
-        'empty_text': 'Tanıdığınız məkanı təklif edin ki, başqa ailələr də onu tapa bilsin.',
-        'place_more': 'Ətraflı bax',
-        'availability_label': 'Kataloqda məkan sayı',
-        'crumb': 'Valideynlər üçün',
-        'toc_label': 'Bu bələdçidə',
-        'toc_topics': 'İstiqamətlər',
-        'toc_faq': 'Suallar və cavablar',
-        'updated_label': 'Yenilənib',
-        'editorial_label': 'KidsMap redaksiyası',
-        'toc_places': 'Məkanlar',
-        'mobile_topics_label': 'Seçim',
-        'mobile_catalog_label': 'Kataloq',
-        'mobile_faq_label': 'Suallar'},
- 'ru': {'catalog_label': 'Открыть каталог',
-        'topic_link_label': 'Посмотреть места',
-        'suggest_label': 'Предложить место',
-        'empty_title': 'Здесь пока нет мест',
-        'empty_text': 'Знаете подходящее место? Предложите его, чтобы другие семьи тоже могли его найти.',
-        'place_more': 'Подробнее о месте',
-        'availability_label': 'Мест в каталоге',
-        'crumb': 'Родителям',
-        'toc_label': 'В этом гиде',
-        'toc_topics': 'Направления',
-        'toc_faq': 'Вопросы и ответы',
-        'updated_label': 'Обновлено',
-        'editorial_label': 'Редакция KidsMap',
-        'toc_places': 'Места',
-        'mobile_topics_label': 'Выбрать',
-        'mobile_catalog_label': 'Каталог',
-        'mobile_faq_label': 'Вопросы'},
- 'en': {'catalog_label': 'Browse the directory',
-        'topic_link_label': 'Explore places',
-        'suggest_label': 'Suggest a place',
-        'empty_title': 'No places added yet',
-        'empty_text': 'Know somewhere suitable? Suggest it so other families can find it too.',
-        'place_more': 'View place details',
-        'availability_label': 'Places in the directory',
-        'crumb': 'For parents',
-        'toc_label': 'In this guide',
-        'toc_topics': 'Explore activities',
-        'toc_faq': 'Questions and answers',
-        'updated_label': 'Updated',
-        'editorial_label': 'KidsMap editorial team',
-        'toc_places': 'Places',
-        'mobile_topics_label': 'Explore',
-        'mobile_catalog_label': 'Directory',
-        'mobile_faq_label': 'FAQ'}}
-
 GUIDE_PAGES = {
     'sport': {
         'published': '2026-10-22',
@@ -74,7 +22,6 @@ GUIDE_PAGES = {
         'categories': ['SPRT', 'dance'],
         "translations": {
             'az': {
-                **_LABELS['az'],
                 'eyebrow': 'Kiçik addım, yeni maraq',
                 'title': 'Uşaq üçün idman: Bakıda seçim',
                 'lead': 'Kataloqdan məşq yeri seçin və ya ilk sınaq dərsi üçün idman istiqamətlərini müqayisə edin.',
@@ -152,7 +99,6 @@ GUIDE_PAGES = {
                 'places_intro': 'Qrup, cədvəl və qiyməti yazılmadan əvvəl məkanla dəqiqləşdirin.',
             },
             'ru': {
-                **_LABELS['ru'],
                 'eyebrow': 'Маленький шаг к новому увлечению',
                 'title': 'Спорт для ребёнка в Баку',
                 'lead': 'Выберите секцию из каталога или сравните направления для первого пробного занятия.',
@@ -229,7 +175,6 @@ GUIDE_PAGES = {
                 'places_intro': 'Перед записью уточните у места группу, расписание и стоимость.',
             },
             'en': {
-                **_LABELS['en'],
                 'eyebrow': 'A small step towards a new interest',
                 'title': 'Sports for your child in Baku',
                 'lead': 'Explore sports venues from the directory or compare activities for a first trial class.',
@@ -318,7 +263,6 @@ GUIDE_PAGES = {
         'categories': ['FUN', 'parks-playgrounds', 'museums-culture', 'ZOO', 'water-leisure', 'excursions-tours'],
         "translations": {
             'az': {
-                **_LABELS['az'],
                 'eyebrow': 'Ailənizlə bir gün',
                 'title': 'Bakıda uşaqlarla hara getmək olar',
                 'seo_title': 'Bakıda uşaqlarla hara getmək olar — ailəvi istirahət',
@@ -410,7 +354,6 @@ GUIDE_PAGES = {
                 'places_intro': 'İş saatını və giriş şərtlərini səfərdən əvvəl məkanla təsdiqləyin.',
             },
             'ru': {
-                **_LABELS['ru'],
                 'eyebrow': 'Один день для вашей семьи',
                 'title': 'Куда сходить с ребёнком в Баку',
                 'seo_title': 'Куда сходить с ребёнком в Баку — семейный отдых',
@@ -503,7 +446,6 @@ GUIDE_PAGES = {
                 'places_intro': 'Перед поездкой подтвердите у места часы работы и условия входа.',
             },
             'en': {
-                **_LABELS['en'],
                 'eyebrow': 'A day for your family',
                 'title': 'Baku with kids',
                 'seo_title': 'Things to do in Baku with kids — family days out',
@@ -601,7 +543,7 @@ GUIDE_PAGES = {
 GUIDE_PAGES['parks'] = {
     **PARKS_GUIDE,
     'translations': {
-        language: {**_LABELS[language], **copy}
+        language: dict(copy)
         for language, copy in PARKS_GUIDE['translations'].items()
     },
 }
@@ -609,7 +551,7 @@ GUIDE_PAGES['parks'] = {
 GUIDE_PAGES['museums'] = {
     **MUSEUMS_GUIDE,
     'translations': {
-        language: {**_LABELS[language], **copy}
+        language: dict(copy)
         for language, copy in MUSEUMS_GUIDE['translations'].items()
     },
 }
@@ -617,7 +559,7 @@ GUIDE_PAGES['museums'] = {
 GUIDE_PAGES['play-centers'] = {
     **PLAY_CENTERS_GUIDE,
     'translations': {
-        language: {**_LABELS[language], **copy}
+        language: dict(copy)
         for language, copy in PLAY_CENTERS_GUIDE['translations'].items()
     },
 }

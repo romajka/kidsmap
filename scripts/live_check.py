@@ -15,9 +15,9 @@ from urllib.request import Request, build_opener
 from xml.etree import ElementTree
 
 if __package__:
-    from .measure_pages import NoRedirect, TimingHandler
+    from .measure_pages import NoRedirect, TimingHandler, durations
 else:
-    from measure_pages import NoRedirect, TimingHandler
+    from measure_pages import NoRedirect, TimingHandler, durations
 
 
 LIVE_BASE = "https://kidsmap.az"
@@ -56,6 +56,7 @@ class PageHead(HTMLParser):
 
 
 def fetch(opener, url):
+    started_at_utc = datetime.now(UTC).isoformat()
     started = perf_counter()
     request = Request(url, headers={"Accept-Encoding": "identity", "User-Agent": "KidsMap-Live-Check/1.0"})
     try:
@@ -63,21 +64,32 @@ def fetch(opener, url):
     except HTTPError as error:
         response = error
     except (OSError, HTTPException) as error:
-        return {"status": None, "ttfb_ms": None, "bytes": None, "error": str(error)}, b""
+        return {
+            "started_at_utc": started_at_utc,
+            "status": None,
+            "ttfb_ms": None,
+            "bytes": None,
+            "error": str(error),
+        }, b""
     with response:
         timed = response.fp if isinstance(response, HTTPError) else response
+        expected_bytes = timed.length
         row = {
+            "started_at_utc": started_at_utc,
             "status": response.code,
             "ttfb_ms": round((timed.first_byte_at - started) * 1000, 2),
             "bytes": None,
             "cache": response.headers.get("X-KidsMap-Cache"),
             "content_type": response.headers.get_content_type(),
             "x_robots_tag": response.headers.get("X-Robots-Tag"),
+            "server_timing_ms": durations(response.headers.get("Server-Timing", "")),
         }
         try:
             body = response.read(MAX_BODY_BYTES + 1)
             if len(body) > MAX_BODY_BYTES:
                 raise ValueError(f"response exceeds {MAX_BODY_BYTES} bytes")
+            if expected_bytes is not None and len(body) != expected_bytes:
+                raise ValueError(f"incomplete response body: received {len(body)} of {expected_bytes} bytes")
         except (OSError, HTTPException, ValueError) as error:
             row["error"] = str(error)
             return row, b""
@@ -97,20 +109,21 @@ def page_failures(statuses, timings):
 
 def check_page(opener, base, language, path):
     samples = []
-    seo = None
     for _ in range(SAMPLES):
         sample, body = fetch(opener, base + path)
         samples.append(sample)
         if sample["status"] == 200 and "error" not in sample:
             if sample["content_type"] not in ("text/html", "application/xhtml+xml"):
                 sample["error"] = f"unexpected content type: {sample['content_type']}"
-            elif seo is None:
+            else:
                 head = PageHead()
                 head.feed(body.decode("utf-8", errors="replace").partition("</head>")[0])
-                seo = {**head.seo, "x_robots_tag": sample["x_robots_tag"]}
+                sample["seo"] = {**head.seo, "x_robots_tag": sample["x_robots_tag"]}
     statuses = [sample["status"] for sample in samples]
     timings = [sample["ttfb_ms"] for sample in samples if sample["ttfb_ms"] is not None]
     sizes = [sample["bytes"] for sample in samples if sample["bytes"] is not None]
+    heads = [sample["seo"] for sample in samples if "seo" in sample]
+    seo = heads[0] if heads else None
     return {
         "language": language,
         "path": path,
@@ -119,6 +132,7 @@ def check_page(opener, base, language, path):
         "body_median_bytes": median(sizes) if sizes else None,
         "cache": [sample.get("cache") for sample in samples],
         "seo": seo,
+        "seo_varies": any(head != seo for head in heads[1:]),
         "samples": samples,
         "failures": page_failures(statuses, timings) + [
             sample["error"] for sample in samples if "error" in sample

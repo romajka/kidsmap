@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from django.http import Http404
+from django.utils.translation import npgettext, override
 
 from catalog.interfaces.repositories import ISettingsRepository
 from catalog.repositories.django_repositories import DjangoSettingsRepository
@@ -74,16 +75,10 @@ class SeoController:
     @staticmethod
     def _matching_count_label(*, language_code: str, count: int) -> str:
         count = int(count)
-        if language_code == "az":
-            return f"{count} məkan tapıldı"
-        if language_code == "en":
-            noun = "listing" if count == 1 else "listings"
-            return f"{count} {noun} found"
-
-        mod_10 = count % 10
-        mod_100 = count % 100
-        if mod_10 == 1 and mod_100 != 11:
-            return f"Найдена {count} карточка"
-        if mod_10 in {2, 3, 4} and mod_100 not in {12, 13, 14}:
-            return f"Найдено {count} карточки"
-        return f"Найдено {count} карточек"
+        with override(language_code if language_code in ("az", "ru", "en") else "ru"):
+            return npgettext(
+                "SEO landing result count",
+                "Найдена %(count)s карточка",
+                "Найдено %(count)s карточек",
+                count,
+            ) % {"count": count}

@@ -1,0 +1,12 @@
+.review-reactions-form .review-reaction-btn:focus-visible {
+  outline: var(--km-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .review-reaction-btn {
+    --km-review-reaction-min: var(--km-touch-size);
+    min-width: var(--km-review-reaction-min);
+    box-sizing: border-box;
+  }
+}

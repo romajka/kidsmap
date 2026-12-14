@@ -103,7 +103,7 @@
   </div>
   {% include "pages/includes/home_map_search.html" %}
 </form>
-{% if not home_map_events %}
+{% if not home_map_event_count %}
   <span class="home-map-toolbar-count">
     {% translate "Места" context "Home page" %}
     <b data-home-map-live-count>{{ map_business_count }}</b>

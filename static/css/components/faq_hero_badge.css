@@ -1,0 +1,36 @@
+.faq-hero-badge {
+  --km-hero-badge-surface: #e2f4ea;
+  --km-hero-badge-border: #cbe7d8;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--km-space-2);
+  padding: 6px 14px;
+  border-radius: var(--km-radius-pill);
+  background: var(--km-hero-badge-surface);
+  border: 1px solid var(--km-hero-badge-border);
+  color: var(--km-color-primary-hover);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.faq-hero-ping-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--km-color-primary);
+  display: inline-block;
+}
+
+.faq-hero-ping-dot span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--km-color-primary);
+  animation: faqPing 1.8s ease-out infinite;
+}
+
+@keyframes faqPing { 0% { transform: scale(.5); opacity: .6; } 100% { transform: scale(2.4); opacity: 0; } }

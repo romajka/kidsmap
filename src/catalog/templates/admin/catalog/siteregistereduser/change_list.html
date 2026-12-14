@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_changelist.css' %}">
   <link rel="stylesheet" href="{% static 'admin/css/pages/kidsmap_users.css' %}">
   <script src="{% static 'admin/js/kidsmap_notifications.js' %}" defer></script>
+  {{ km_users_action_copy|json_script:"km-users-action-copy" }}
   <script src="{% static 'admin/js/kidsmap_users.js' %}" defer></script>
 {% endblock %}
 

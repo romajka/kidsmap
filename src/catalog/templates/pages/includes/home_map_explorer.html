@@ -1,5 +1,5 @@
 {% load i18n static kidsmap_map catalog_i18n %}
-<section class="panel home-map-panel home-map-explorer" id="home-map-section" tabindex="-1" aria-labelledby="home-map-heading" data-home-map-explorer data-explorer-view="map"
+<section class="panel home-map-panel home-map-explorer" id="home-map-section" tabindex="-1" aria-labelledby="home-map-heading" data-home-map-explorer data-explorer-view="map"{% if home_map_event_count %} data-home-map-events-url="{% url 'public_event_map' %}"{% endif %}
   data-select-label="{% translate "Показать на карте: {name}" context "Home map controls" %}"
   data-details-label="{% trans 'Подробнее' %}"
   data-loading-label="{% translate "Обновляем места…" context "Home page" %}"
@@ -11,7 +11,7 @@
   data-selected-title="{% translate "Выбранное место" context "Home page" %}"
   data-fx-expand="{% translate "На весь экран" context "Home page" %}"
   data-fx-close="{% translate "Закрыть" context "Home page" %}"
-  {% include "pages/includes/home_map_event_labels.html" %}>{% if google_maps_api_key or home_map_events %}{% public_map_copy_config google_maps_api_key home_map_events %}{% endif %}
+  {% include "pages/includes/home_map_event_labels.html" %}>{% if google_maps_api_key or home_map_event_count %}{% public_map_copy_config google_maps_api_key home_map_event_count %}{% endif %}
 
   <div class="home-map-head">
     <div class="home-map-copy">
@@ -50,12 +50,12 @@
   </p>
 
   <div class="home-map-toolbar">
-  {% if home_map_events %}
+  {% if home_map_event_count %}
   <fieldset class="km-modes" data-km-modes data-mode="all" aria-label="{% translate "Показать на карте" context "Home page" %}">
     <span class="km-modes__thumb" aria-hidden="true"></span>
     <label class="km-mode km-mode--all"><input type="radio" name="km-map-mode" value="all" data-km-mode checked><span class="km-mode__dots" aria-hidden="true"><i></i><i></i></span><span>{% translate "Всё" context "Home page" %}</span></label>
     <label class="km-mode km-mode--places"><input type="radio" name="km-map-mode" value="places" data-km-mode><span class="km-mode__icon material-symbols-rounded" aria-hidden="true">location_on</span><span>{% translate "Места" context "Home page" %}</span><b data-home-map-live-count>{{ map_business_count }}</b></label>
-    <label class="km-mode km-mode--events"><input type="radio" name="km-map-mode" value="events" data-km-mode><span class="km-mode__icon material-symbols-rounded" aria-hidden="true">confirmation_number</span><span>{% translate "Афиша" context "Home page" %}</span><b>{{ home_map_events|length }}</b></label>
+    <label class="km-mode km-mode--events"><input type="radio" name="km-map-mode" value="events" data-km-mode><span class="km-mode__icon material-symbols-rounded" aria-hidden="true">confirmation_number</span><span>{% translate "Афиша" context "Home page" %}</span><b data-home-map-event-count>{{ home_map_event_count }}</b></label>
   </fieldset>
   {% endif %}
   {% include "pages/includes/home_map_toolbar.html" %}
@@ -71,7 +71,14 @@
       <span>{% translate "Список" context "Home page" %}</span>
     </button>
   </div>
-  <p class="home-explorer-status" data-home-explorer-status role="status" aria-live="polite" hidden></p>
+  {% if home_map_event_count %}<div class="home-explorer-status" data-home-events-feedback hidden
+    data-loading="{% translate "Загружаем события…" context "Afisha calendar" %}"
+    data-error="{% translate "Не удалось загрузить события карты." context "Home map event feedback" %}"
+    data-empty="{% translate "На карте пока нет событий." context "Home map event feedback" %}">
+    <span data-home-events-status role="status" aria-live="polite"></span>
+    <button type="button" class="btn-secondary" data-home-events-retry hidden>{% translate "Повторить загрузку" %}</button>
+  </div>
+  {% endif %}<p class="home-explorer-status" data-home-explorer-status role="status" aria-live="polite" hidden></p>
 
   <div class="home-explorer-workspace">
     <div class="home-explorer-list-panel" id="home-explorer-list-panel" data-home-explorer-list role="tabpanel" aria-labelledby="home-explorer-list-tab">
@@ -113,6 +120,7 @@
 
   {% if not home_map_deferred %}{{ map_places|map_points_json:"home-map-data" }}{% endif %}
   {{ home_map_page|compact_json_script:"home-map-page" }}
-  {% if home_map_events %}{{ home_map_events|compact_json_script:"home-map-events" }}{% endif %}
+  {% home_map_loader_copy map_business_count as loader_copy %}{{ loader_copy|compact_json_script:"home-map-loader-copy" }}
+  {# Event cards load when the map opens. #}
   {% include "catalog/includes/map_pagination.html" with map_kind="home" map_page=home_map_page %}
 </section>

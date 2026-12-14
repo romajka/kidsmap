@@ -154,6 +154,18 @@ def _coordinate(value, low, high):
     return round(number, 6)
 
 
+def event_map_locations(candidates, limit=HOME_MAP_EVENT_LIMIT):
+    """Select physical events with coordinates in their approved venue snapshot."""
+    for event in candidates[:limit]:
+        venue = event.venue_snapshot
+        if event.event_format == 'online' or not isinstance(venue, dict):
+            continue
+        lat = _coordinate(venue.get('lat'), -90, 90)
+        lng = _coordinate(venue.get('lng'), -180, 180)
+        if lat is not None and lng is not None:
+            yield event, lat, lng
+
+
 def event_map_points(*, language_code='az', now=None, limit=HOME_MAP_EVENT_LIMIT, candidates=None):
     """Pins for the map: attendable physical events with an approved venue location.
 
@@ -169,14 +181,8 @@ def event_map_points(*, language_code='az', now=None, limit=HOME_MAP_EVENT_LIMIT
     points = []
     previews = {}
     with translation.override(language):
-        for event in candidates[:limit]:
-            if event.event_format == 'online':
-                continue
+        for event, lat, lng in event_map_locations(candidates, limit):
             venue = event.public_venue(language)
-            lat = _coordinate(venue.get('lat'), -90, 90)
-            lng = _coordinate(venue.get('lng'), -180, 180)
-            if lat is None or lng is None:
-                continue
             facts = card_facts(event, now=now)
             start = event.start_datetime.astimezone(BAKU)
             end = event.end_datetime.astimezone(BAKU)

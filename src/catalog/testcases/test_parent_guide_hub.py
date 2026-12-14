@@ -22,7 +22,7 @@ def schemas(response):
 
 
 class ParentGuideHubTests(TestCase):
-    def test_hub_renders_the_heading_from_gettext(self):
+    def test_hub_renders_the_heading_and_guide_count_from_gettext(self):
         catalog = trans_real.translation('en')
         lookup = catalog.gettext
 
@@ -32,10 +32,22 @@ class ParentGuideHubTests(TestCase):
                 return 'Test translated heading'
             return lookup(message)
 
-        with patch.object(catalog, 'gettext', side_effect=translated):
+        plural_lookup = catalog.ngettext
+
+        def translated_plural(singular, plural, count):
+            if singular == 'Parent guide count\x04%(count)s гид':
+                self.assertEqual(trans_real.get_language(), 'en')
+                return '%(count)s test guide count'
+            return plural_lookup(singular, plural, count)
+
+        with (
+            patch.object(catalog, 'gettext', side_effect=translated),
+            patch.object(catalog, 'ngettext', side_effect=translated_plural),
+        ):
             response = self.client.get('/en/parents/')
 
         self.assertContains(response, '<h1 id="hub-title">Test translated heading</h1>')
+        self.assertContains(response, f'</span>{len(GUIDE_PAGES)} test guide count</li>')
         collection = next(item for item in schemas(response) if item['@type'] == 'CollectionPage')
         self.assertEqual(collection['name'], 'Test translated heading')
 
@@ -50,6 +62,8 @@ class ParentGuideHubTests(TestCase):
                 response = self.client.get(prefix + '/parents/')
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, f'<h1 id="hub-title">{title}</h1>', html=False)
+                expected_count = hub.guides_word(len(GUIDE_PAGES), language)
+                self.assertContains(response, f'</span>{expected_count}</li>')
                 for slug in GUIDE_PAGES:
                     self.assertContains(response, f'href="{prefix}/parents/{slug}/"')
                 shown = [rubric['key'] for rubric in response.context['hub_rubrics']]

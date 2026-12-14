@@ -11,6 +11,12 @@
   box-shadow: 0 10px 24px rgba(28, 60, 43, 0.07);
 }
 
+@media (any-pointer: coarse) {
+  .owner-map-picker {
+    --owner-map-picker-action-height: var(--km-touch-size);
+  }
+}
+
 .owner-map-picker-head {
   display: flex;
   align-items: flex-start;
@@ -39,7 +45,7 @@
 }
 
 .owner-map-picker-actions .btn-secondary {
-  min-height: 36px;
+  min-height: var(--owner-map-picker-action-height, 36px);
   padding: 6px 11px;
   font-size: 13px;
 }
@@ -117,7 +123,6 @@
   font-size: 12px;
 }
 
-.owner-map-picker-actions .btn-secondary,
 .owner-map-picker-search .field {
   min-height: 36px;
 }

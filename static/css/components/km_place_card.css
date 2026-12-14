@@ -261,7 +261,7 @@ html body .place-card .card-meta-chip--age:not(#kc-a):not(#kc-b) {
 
 html body .place-card .card-meta-chip--type:not(#kc-a):not(#kc-b) {
   background: #f2f5f3 !important;
-  color: var(--kc-muted) !important;
+  color: var(--km-color-text-muted) !important;
 }
 
 /* Location: plain text line with icons, no stacked pills */
@@ -331,6 +331,15 @@ html body .place-card .card-organization a:not(#kc-a) {
   color: var(--kc-green) !important;
   font-weight: 700 !important;
   text-decoration: none !important;
+}
+
+.place-card .card-organization:has(> a:focus-visible) {
+  outline: var(--km-focus-ring);
+  outline-offset: 2px;
+}
+
+.place-card .card-organization:has(> a:focus-visible) > a {
+  outline: none;
 }
 
 /* Rating: inline, empty state is quiet text */
@@ -469,7 +478,7 @@ html body .place-card .card-bottom-row > .km-phone-control:not(#kc-a):not(#kc-b)
   justify-content: center !important;
   gap: 6px !important;
   width: auto !important;
-  min-width: 44px !important;
+  min-width: var(--km-touch-size) !important;
   max-width: 60% !important;
   padding: 0 12px !important;
   font-size: 13.5px !important;

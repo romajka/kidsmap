@@ -12,21 +12,44 @@ module.exports = async (page, url, width) => {
   });
 
   const providerRoute = /maps\.googleapis\.com\/maps\/api\/js|unpkg\.com\/leaflet@[^/]+\/dist\/leaflet\.css/;
+  const clusterStyles = /unpkg\.com\/leaflet\.markercluster@[^/]+\/dist\/MarkerCluster(?:\.Default)?\.css/;
   const overlayStyles = /\/home_map_overlays(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
   const providerStyles = /\/public_interactive_maps(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
+  const loaderStyles = /\/home_map_loader(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
+  const viewerStyles = /\/photo_viewer(?:\.[a-f0-9]+)?\.css(?:\?|$)/;
+  const viewerScript = /\/photo_stack_viewer(?:\.[a-f0-9]+)?\.js(?:\?|$)/;
   let overlayRequests = 0;
   let providerStyleRequests = 0;
+  let loaderStyleRequests = 0;
   let providerRequests = 0;
+  let viewerStyleRequests = 0;
+  let viewerScriptRequests = 0;
   function countMapRequests(request) {
     if (providerRoute.test(request.url())) providerRequests++;
     if (overlayStyles.test(request.url())) overlayRequests++;
     if (providerStyles.test(request.url())) providerStyleRequests++;
+    if (loaderStyles.test(request.url())) loaderStyleRequests++;
+    if (viewerStyles.test(request.url())) viewerStyleRequests++;
+    if (viewerScript.test(request.url())) viewerScriptRequests++;
   }
   page.on('request', countMapRequests);
-  await page.route(providerRoute, route => route.fulfill({
-    contentType: route.request().resourceType() === 'script' ? 'application/javascript' : 'text/css',
-    body: '',
-  }));
+  let releaseProvider;
+  const providerGate = new Promise(resolve => { releaseProvider = resolve; });
+  async function holdProvider(route) {
+    await providerGate;
+    await route.fulfill({
+      contentType: route.request().resourceType() === 'script' ? 'application/javascript' : 'text/css',
+      body: '',
+    });
+  }
+  await page.route(providerRoute, holdProvider);
+  await page.route(clusterStyles, holdProvider);
+  let releaseViewer;
+  const viewerGate = new Promise(resolve => { releaseViewer = resolve; });
+  await page.route(viewerStyles, async route => {
+    await viewerGate;
+    await route.continue();
+  });
 
   try {
     await Promise.all([page.waitForRequest(heroBundle), page.goto(url, { waitUntil: 'commit' })]);
@@ -76,8 +99,11 @@ module.exports = async (page, url, width) => {
       throw new Error('The fixture needs the map below the initial viewport');
     }
     await page.waitForTimeout(1200);
-    if (overlayRequests || providerStyleRequests) throw new Error('Live map styles requested on the first screen');
+    if (overlayRequests || providerStyleRequests || loaderStyleRequests) {
+      throw new Error('Live map styles requested on the first screen');
+    }
     if (providerRequests) throw new Error('Map provider requested while the map was below the viewport');
+    if (viewerStyleRequests || viewerScriptRequests) throw new Error('Fullscreen photo assets requested before opening a photo');
 
     await stack.locator('[data-km-pstack-next]').press('Enter');
     await stack.locator('[data-km-pstack-card][data-index="1"].is-top').waitFor();
@@ -85,14 +111,40 @@ module.exports = async (page, url, width) => {
       throw new Error('The next-photo control did not update the counter');
     }
 
+    const viewer = page.locator('.km-pview[open]');
+    await Promise.all([page.waitForRequest(viewerStyles), page.waitForRequest(viewerScript), stack.press('Enter')]);
+    if (await viewer.count()) throw new Error('The viewer opened before its stylesheet loaded');
+    await page.keyboard.press('Escape');
+    releaseViewer();
+    await page.waitForFunction(() => Array.from(document.styleSheets).some(sheet => sheet.href?.includes('/photo_viewer')));
+    await page.locator('.home-hero-stack .km-pstack:not([aria-busy])').waitFor();
+    if (await viewer.count()) throw new Error('Escape must cancel a pending photo viewer');
+    await stack.press('Enter');
+    await viewer.waitFor({ state: 'visible' });
+    if (await viewer.evaluate(node => getComputedStyle(node).position) !== 'fixed') {
+      throw new Error('The photo viewer must open with its fullscreen styles applied');
+    }
+    await page.keyboard.press('Escape');
+    await viewer.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.activeElement?.matches('.home-hero-stack .km-pstack'));
+    if (viewerStyleRequests !== 1 || viewerScriptRequests !== 1) {
+      throw new Error('Expected one request for each fullscreen photo asset');
+    }
+
     await Promise.all([
       page.waitForRequest(providerRoute),
       page.waitForRequest(overlayStyles),
       page.waitForRequest(providerStyles),
+      page.waitForRequest(loaderStyles),
       map.scrollIntoViewIfNeeded(),
     ]);
     await page.locator('#home-map[data-map-bootstrap-started="1"]').waitFor({ state: 'attached' });
     await page.locator('[data-home-map-explorer][data-kmfx-ready="1"]').waitFor({ state: 'attached' });
+    const loader = page.locator('.kmfx-loader');
+    await loader.waitFor({ state: 'visible' });
+    if (await loader.evaluate(node => getComputedStyle(node).position) !== 'absolute') {
+      throw new Error('Map animation is visible before its layout applies');
+    }
     const preview = page.locator('.home-map-preview img');
     const completeOverview = await preview.evaluate(async img => {
       await img.decode();
@@ -105,15 +157,19 @@ module.exports = async (page, url, width) => {
         && Math.abs(image.height - surface.height) < 1;
     });
     if (!completeOverview) throw new Error('The offline map must fit the entire country inside the reserved surface');
-    if (overlayRequests !== 1 || providerStyleRequests !== 1) {
+    if (overlayRequests !== 1 || providerStyleRequests !== 1 || loaderStyleRequests !== 1) {
       throw new Error('Expected one request per live map stylesheet near the map');
     }
     if (providerRequests !== 1) throw new Error('Expected one provider request near the map');
   } finally {
     releaseHero();
+    releaseProvider();
+    releaseViewer();
     page.off('request', countMapRequests);
     await page.unroute(heroBundle);
     await page.unroute(providerRoute);
+    await page.unroute(clusterStyles);
+    await page.unroute(viewerStyles);
   }
 }
 

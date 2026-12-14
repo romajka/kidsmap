@@ -357,10 +357,11 @@ class PlaceAdminLayoutMixin:
 
     def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
         from catalog.services.permanent_place_wizard import ui_copy
+        from catalog.services.place_editor_feedback import admin_place_action_copy
         from catalog.services.place_editor_drafts import config_for
         may_edit = self.has_change_permission(request, obj) if obj and obj.pk else self.has_add_permission(request)
         context['km_place_draft_config'] = config_for(user=request.user, place=obj, surface='admin') if may_edit else {}
-        context["km_place_entry_copy"] = ui_copy()
+        context["km_place_entry_copy"] = {**ui_copy(), "admin_actions": admin_place_action_copy()}
         from ..navigation import place_navigation
         context["km_place_navigation"] = place_navigation(request, obj)
         if obj and obj.pk:
@@ -777,9 +778,7 @@ class PlaceAdminLayoutMixin:
             return {
                 "tone": "warning",
                 "title": str(_("Карта пока не активна")),
-                "message": str(
-                    _("Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY, чтобы рассчитывать координаты прямо из формы.")
-                ),
+                "message": str(_("Для карты в редакторе укажите GOOGLE_MAPS_API_KEY.")),
             }
 
         if obj is not None and obj.pk and not obj.is_map_ready:

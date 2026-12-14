@@ -533,7 +533,7 @@
 }
 
 .km-drawer-close:hover {
-  background: #fee2e2;
+  background-color: #fee2e2;
   color: #dc2626;
   transform: rotate(90deg);
 }
@@ -725,6 +725,12 @@ body.km-drawer-locked {
     width: 14px !important;
     align-self: flex-start !important;
     margin-left: 1px !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .km-brand {
+    min-height: var(--km-touch-size);
   }
 }
 

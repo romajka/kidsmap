@@ -1,10 +1,10 @@
 {% load i18n static catalog_i18n kidsmap_map %}
-{% get_current_language as CURRENT_LANGUAGE %}
+{% get_current_language as CURRENT_LANGUAGE %}{% get_language_info for CURRENT_LANGUAGE|supported_language:"az" as header_language %}
 
-{% filter compact_catalog_layout %}<!-- KidsMap Unified Modern Header -->
+{% filter compact_catalog_layout %}{# KidsMap Unified Modern Header #}
 <header class="km-header topbar" role="banner" id="km-site-header">
   <div class="km-header-inner">
-    <!-- Brand / Logo Lockup -->
+    {# Brand / Logo Lockup #}
     <a class="km-brand" href="{% url 'home' %}" aria-label="{{ brand_name }}" title="{{ brand_name }}">
       <span class="km-brand-logo-frame">
         <img
@@ -19,7 +19,7 @@
       <span class="km-brand-title">{{ brand_name }}</span>
     </a>
 
-    <!-- Desktop Navigation -->
+    {# Desktop Navigation #}
     <nav class="km-nav-desktop" aria-label="{% trans 'Основная навигация' %}">
       <a
         href="{% url 'home' %}"
@@ -60,7 +60,7 @@
         </a>
       {% endif %}
 
-      <!-- Dropdown: "О нас" -->
+      {# Dropdown: "О нас" #}
       <div class="km-dropdown-wrapper" data-dropdown>
         <button
           type="button"
@@ -107,10 +107,10 @@
       </div>
     </nav>
 
-    <!-- Header Actions (Right side) -->
+    {# Header Actions (Right side) #}
     <div class="km-header-actions topbar-right">
 
-      <!-- User Profile / Auth -->
+      {# User Profile / Auth #}
       <div class="km-auth-wrap auth-switch" aria-label="{% trans 'Аккаунт' %}">
         {% if request.user.is_authenticated %}
           <div class="km-dropdown-wrapper" data-dropdown>
@@ -189,7 +189,7 @@
             {% include "includes/auth_navigation_fields.html" with auth_next=header_account_login_next %}
             <button type="submit"
               class="auth-navigation-button km-login-btn user-entry-link user-entry-logged-out"
-              aria-label="{% trans 'Войти или зарегистрироваться' %}"
+              aria-label="{% trans 'Войти' %}"
               title="{% trans 'Войти или зарегистрироваться' %}"
             >
               <span class="km-login-icon material-symbols-rounded" aria-hidden="true">login</span>
@@ -199,7 +199,7 @@
         {% endif %}
       </div>
 
-      <!-- Language Selector (desktop) -->
+      {# Language Selector (desktop) #}
       <div class="km-mlang km-mlang--desktop km-lang-wrapper lang-switch" data-dropdown data-mlang>
         <button
           type="button"
@@ -207,7 +207,7 @@
           aria-haspopup="true"
           aria-expanded="false"
           aria-controls="km-dlang-menu"
-          aria-label="{% trans 'Выбор языка' %}: {% translate "Русский" context "Site header" %}"
+          aria-label="{{ header_language.code|upper }}, {{ header_language.name_local }}. {% trans 'Выбор языка' %}"
           data-dropdown-trigger
         >
           <span class="km-mlang__flag">
@@ -236,7 +236,7 @@
         </div>
       </div>
 
-      <!-- Mobile: Catalog shortcut -->
+      {# Mobile: Catalog shortcut #}
       <a
         href="{% url 'place_list' %}"
         class="km-m-catalog {% if request.resolver_match.url_name == 'place_list' or request.resolver_match.url_name == 'place_detail' or request.resolver_match.url_name == 'place_detail_legacy' or request.resolver_match.url_name == 'seo_landing' %}is-current{% endif %}"
@@ -248,7 +248,7 @@
         <span class="km-m-catalog__label">{% trans "Каталог" %}</span>
       </a>
 
-      <!-- Mobile: Language picker -->
+      {# Mobile: Language picker #}
       <div class="km-mlang" data-dropdown data-mlang>
         <button
           type="button"
@@ -256,7 +256,7 @@
           aria-haspopup="true"
           aria-expanded="false"
           aria-controls="km-mlang-menu"
-          aria-label="{% trans 'Выбор языка' %}: {% translate "Русский" context "Site header" %}"
+          aria-label="{{ header_language.code|upper }}, {{ header_language.name_local }}. {% trans 'Выбор языка' %}"
           data-dropdown-trigger
         >
           <span class="km-mlang__flag">
@@ -285,7 +285,7 @@
         </div>
       </div>
 
-      <!-- Mobile Burger Button -->
+      {# Mobile Burger Button #}
       <button
         type="button"
         class="km-burger-trigger"
@@ -304,14 +304,14 @@
   </div>
 </header>
 
-<!-- Mobile Slide-over Drawer -->
+{# Mobile Slide-over Drawer #}
 <div class="km-drawer-wrapper" id="km-mobile-drawer" aria-hidden="true">
-  <!-- Backdrop Overlay -->
+  {# Backdrop Overlay #}
   <div class="km-drawer-backdrop" id="km-drawer-backdrop"></div>
 
-  <!-- Drawer Sliding Container -->
+  {# Drawer Sliding Container #}
   <aside class="km-drawer-sheet" role="dialog" aria-modal="true" aria-label="{% trans 'Навигационное меню' %}">
-    <!-- Drawer Header -->
+    {# Drawer Header #}
     <div class="km-drawer-header">
       <a class="km-brand" href="{% url 'home' %}" aria-label="{{ brand_name }}" title="{{ brand_name }}">
         <span class="km-brand-logo-frame">
@@ -337,9 +337,9 @@
       </button>
     </div>
 
-    <!-- Drawer Body Content -->
+    {# Drawer Body Content #}
     <div class="km-drawer-body">
-      <!-- User Profile Card in Mobile Menu -->
+      {# User Profile Card in Mobile Menu #}
       <div class="km-drawer-user-box">
         {% if request.user.is_authenticated %}
           <div class="km-drawer-user-card">
@@ -391,7 +391,7 @@
         {% endif %}
       </div>
 
-      <!-- Add Place Highlight CTA -->
+      {# Add Place Highlight CTA #}
       <div class="km-drawer-cta-wrap">
         <a href="{% if request.user.is_authenticated %}{% url 'owner_place_create' %}?fresh=1{% else %}{% url 'add_place' %}{% endif %}" class="km-drawer-add-place">
           <span class="km-drawer-add-icon material-symbols-rounded">add_circle</span>
@@ -403,7 +403,7 @@
         </a>
       </div>
 
-      <!-- Mobile Navigation Links -->
+      {# Mobile Navigation Links #}
       <nav class="km-drawer-nav" aria-label="{% trans 'Навигация в меню' %}">
         <span class="km-drawer-section-title">{% trans "Разделы" %}</span>
         <ul class="km-drawer-list">
@@ -486,7 +486,7 @@
         </ul>
       </nav>
 
-      <!-- Drawer Language Switcher (Segmented Bar) -->
+      {# Drawer Language Switcher (Segmented Bar) #}
       <div class="km-drawer-lang-section">
         <span class="km-drawer-section-title">{% trans "Язык сайта" %}</span>
         <div

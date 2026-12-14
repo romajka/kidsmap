@@ -1,6 +1,6 @@
 {% load i18n static kidsmap_map %}{% filter compact_catalog_layout %}        <footer class="site-footer panel">
           {% if request.resolver_match.url_name != "home" %}{# the home page already shows these guides above #}
-          <!-- Dedicated Parent Guides Shelf -->
+          {# Dedicated Parent Guides Shelf #}
           <section class="footer-guides-shelf" aria-labelledby="footer-guides-title">
             <div class="footer-guides-header">
               <div class="footer-guides-title-group">
@@ -108,7 +108,7 @@
           {% endif %}
 
           <div class="footer-grid">
-            <!-- 1. Brand Column -->
+            {# 1. Brand Column #}
             <section class="footer-brand-block">
               <a class="footer-brand-link" href="{% url 'home' %}" aria-label="{{ brand_name }}">
                 <span class="logo-slot footer-logo-slot" style="--logo-url:url('{% static 'img/logo-mark.svg' %}');" aria-hidden="true"></span>
@@ -123,7 +123,7 @@
               </div>
             </section>
 
-            <!-- 2. Catalog Navigation Column -->
+            {# 2. Catalog Navigation Column #}
             <section class="footer-links-block" data-footer-accordion>
               <h3><button class="footer-accordion-trigger" type="button" aria-expanded="true" disabled>
                 <span>{% translate "Каталог" context "Site footer" %}</span>
@@ -149,7 +149,7 @@
               </div>
             </section>
 
-            <!-- 3. Project / Service Column -->
+            {# 3. Project / Service Column #}
             <section class="footer-links-block" data-footer-accordion>
               <h3><button class="footer-accordion-trigger" type="button" aria-expanded="true" disabled>
                 <span>{% translate "Информация" context "Site footer" %}</span>
@@ -166,7 +166,7 @@
               </div>
             </section>
 
-            <!-- 4. Contact & Socials Column -->
+            {# 4. Contact & Socials Column #}
             <section class="footer-links-block footer-contact-block" data-footer-accordion>
               <h3><button class="footer-accordion-trigger" type="button" aria-expanded="true" disabled>
                 <span>{% translate "Связь с KidsMap" context "Site footer" %}</span>

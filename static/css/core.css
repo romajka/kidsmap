@@ -4,6 +4,16 @@
   font-style: normal;
   font-weight: 300 900;
   font-display: swap;
+  unicode-range: U+0-45F, U+530-10FFFF;
+}
+
+@font-face {
+  font-family: "Chiron GoRound TC Public";
+  src: url("../fonts/chiron/ChironGoRoundTC-PublicExtendedCyrillic.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+460-52F;
 }
 
 :root {

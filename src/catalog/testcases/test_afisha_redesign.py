@@ -7,8 +7,10 @@ from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
 from django.contrib.staticfiles import finders
+from django.db import connection
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.translation import trans_real
@@ -154,6 +156,30 @@ class AfishaDataTests(TestCase):
         ids = [event.pk for event in upcoming_events_for_home(now=self.now)]
         self.assertEqual(ids, [soon.pk, running.pk])
 
+    def test_home_event_cards_use_the_approved_venue_without_loading_linked_records(self):
+        place = create_quality_place(name_az="Synthetic place", lat=40.4, lng=49.8)
+        event = self.event(
+            self.now + timedelta(hours=5),
+            related_place=place,
+            venue_snapshot={"address": "Synthetic approved address", "lat": 40.4, "lng": 49.8},
+            registration_method="link",
+            registration_url="https://example.invalid/tickets",
+        )
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get("/ru/")
+        self.assertContains(response, "Synthetic approved address")
+        self.assertContains(response, 'href="https://example.invalid/tickets"')
+        self.assertEqual(response.context["upcoming_events"][0].pk, event.pk)
+        self.assertEqual(response.context["home_map_event_count"], 1)
+        event_rows = [
+            query["sql"] for query in queries
+            if query["sql"].startswith('SELECT "catalog_event"."id"')
+        ]
+        self.assertEqual(len(event_rows), 1)
+        for table in ("catalog_place", "catalog_organization", "catalog_specialist"):
+            with self.subTest(table=table):
+                self.assertNotIn(f'JOIN "{table}"', event_rows[0])
+
     def test_quick_stats_match_afisha_feed(self):
         self.event(self.now + timedelta(minutes=30))
         self.event(self.now + timedelta(days=40))
@@ -292,7 +318,8 @@ class AfishaDataTests(TestCase):
         with patch("catalog.services.event_afisha.upcoming_events_for_home", return_value=[]):
             home = self.client.get("/ru/")
 
-        self.assertContains(home, 'id="home-map-events"')
+        self.assertContains(home, 'data-home-map-events-url="/ru/api/events/map/"')
+        self.assertNotContains(home, 'id="home-map-events"')
         self.assertNotContains(home, 'id="home-afisha"')
         controls = "/static/css/components/event_controls.css"
         self.assertContains(home, '<template id="home-event-visual-styles" data-section-optional>'

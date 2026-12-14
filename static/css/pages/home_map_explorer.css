@@ -103,7 +103,7 @@ body.page-home .home-map-explorer .home-map-toolbar {
   display: flex;
   align-items: stretch;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--km-touch-size);
   border: 1px solid var(--home-line);
   border-radius: var(--radius-md, 12px);
   background: var(--surface, #fff);
@@ -132,8 +132,8 @@ body.page-home .home-map-explorer .home-map-toolbar {
 body.page-home .home-map-query .home-search-clear-btn {
   position: static;
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: var(--km-touch-size);
+  height: var(--km-touch-size);
   transform: none;
   background: transparent;
   color: var(--home-muted);
@@ -154,7 +154,7 @@ body.page-home .home-map-query .home-search-clear-btn {
 }
 .home-map-submit {
   flex: 0 0 auto;
-  min-width: 44px;
+  min-width: var(--km-touch-size);
   max-width: 10rem;
   align-self: stretch;
   border: 0;
@@ -167,7 +167,7 @@ body.page-home .home-map-query .home-search-clear-btn {
 .home-map-submit svg { flex: none; }
 .home-map-more-filters {
   flex: 0 0 auto;
-  min-width: 44px;
+  min-width: var(--km-touch-size);
 }
 .home-map-more-filters:is(:hover, [aria-expanded=true]),
 .home-map-more-filters:has(.home-map-filter-count:not([hidden])) {
@@ -188,7 +188,7 @@ body.page-home .home-map-query .home-search-clear-btn {
 .home-map-query:focus-within,
 .home-map-category:focus-within,
 .home-map-more-filters:focus-visible {
-  outline: 2px solid var(--home-green);
+  outline: var(--km-focus-ring);
   outline-offset: 2px;
 }
 .home-map-category .material-symbols-rounded,
@@ -235,8 +235,8 @@ body.page-home .home-map-query .home-search-clear-btn {
   display: grid;
   flex: none;
   place-items: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--km-touch-size);
+  min-height: var(--km-touch-size);
   padding: 0;
   border: 0;
   border-inline-start: 1px solid var(--home-line);
@@ -265,7 +265,7 @@ body.page-home .home-map-query .home-search-clear-btn {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: var(--km-touch-size);
   padding: 5px 8px;
   border: 0;
   border-radius: var(--radius-sm, 8px);
@@ -278,6 +278,10 @@ body.page-home .home-map-query .home-search-clear-btn {
 }
 .home-map-category-menu button:is([aria-pressed=true], :hover),
 .home-map-category-clear:hover { background: var(--tint-turf-050); color: var(--home-green); }
+
+@media (max-width: 767px) {
+  .home-map-query input { min-height: var(--km-touch-size); }
+}
 
 .home-map-toolbar-count { font-size: .875rem; color: var(--home-muted); }
 .home-map-toolbar-count b { color: var(--home-green); font-variant-numeric: tabular-nums; }
@@ -477,7 +481,7 @@ body.page-home .home-map-explorer .home-map-popup-drawer {
 
 /* Focus */
 body.page-home .home-map-explorer .home-explorer-tabs button:focus-visible {
-  outline: 3px solid var(--brand-turf, #136f38);
+  outline: var(--km-focus-ring);
   outline-offset: 2px;
 }
 body.page-home .home-map-explorer [hidden] {
@@ -537,7 +541,7 @@ body.page-home .home-map-explorer .home-map-pagination {
   }
   body.page-home .home-map-explorer .home-map-catalog-link {
     position: static;
-    min-height: 44px;
+    min-height: var(--km-touch-size);
     padding: 5px 11px;
     border-radius: var(--radius-md, 12px);
     font-size: 12.5px;
@@ -599,8 +603,6 @@ body.page-home .home-map-explorer .home-map-pagination {
   }
   body.page-home .home-map-explorer .home-explorer-tabs button {
     flex: 1;
-    min-height: 36px;
-    height: 36px;
     padding: 6px 10px;
     border: 0;
     border-radius: var(--radius-sm, 8px);
@@ -681,7 +683,7 @@ body.page-home .home-map-explorer .home-hero-search-deck {
    ============================================================ */
 
 /* 1. Mobile Segmented Tabs: Map vs List */
-@media (max-width: 820px) {
+@media (max-width: 767px) {
   body.page-home .home-map-explorer .home-explorer-tabs {
     display: flex !important;
     gap: 4px !important;
@@ -695,8 +697,7 @@ body.page-home .home-map-explorer .home-hero-search-deck {
 
   body.page-home .home-map-explorer .home-explorer-tabs button {
     flex: 1 !important;
-    min-height: 42px !important;
-    height: 42px !important;
+    min-block-size: var(--km-touch-size);
     padding: 8px 14px !important;
     border: 0 !important;
     border-radius: var(--radius-md, 12px) !important;
@@ -712,7 +713,6 @@ body.page-home .home-map-explorer .home-hero-search-deck {
     justify-content: center !important;
     gap: 7px !important;
     transition: all 0.15s ease !important;
-    outline: none !important;
   }
 
   body.page-home .home-map-explorer .home-explorer-tabs button svg {

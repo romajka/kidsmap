@@ -1,16 +1,18 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { context } = require('../place_addition/helpers.cjs');
 const { chromium } = require(process.env.KIDSMAP_PLAYWRIGHT_MODULE || 'playwright');
 const {
-  ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips,
-  checkFooterSocialLinks, proveImageAltGate, gatedFindings,
+  ROUTES, scan, checkSkipLink, checkSpecialistCardFocus, checkSpecialistFilterChips, checkSpecialistSearchTargets,
+  checkHomeMapFilters, checkFooterSocialLinks, checkMobileDrawerClose, checkPhoneGroupControls, proveImageAltGate, gatedFindings,
 } = require('./accessibility.cjs');
 const { collect, writeCoverage } = require('./css_coverage.cjs');
-const { recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
+const { mockGoogleMaps, recordCatalogMapStyles } = require('./catalog_map_coverage.cjs');
 const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
+const viewportWidths = [390, 1366];
 const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 300_000 };
 const iconFontBudgets = {
   home: { filename: 'MaterialSymbolsRounded-Home.woff2', maxBytes: 75_000 },
@@ -38,6 +40,30 @@ async function recordInteractiveStyles(page, name, width) {
     const list = page.locator('[data-home-explorer-tab="list"]');
     if (await list.isVisible()) await list.click();
   } else if (name.startsWith('place-') && !name.startsWith('place-add-')) {
+    await page.locator('.place-ticket__call[data-phone-reveal]').press('Enter');
+    const touch = width === 390;
+    if (touch) {
+      for (const selector of ['.detail-back', '[data-copy-address]', '.detail-map__directions-btn', '.detail-map__app-chip']) {
+        for (const control of await page.locator(selector).all()) {
+          await checkTouchTarget(control, `${selector} on the place page at ${width}px`, 21);
+        }
+      }
+      const viewport = page.viewportSize();
+      const bar = page.locator('.detail-mobile-bar:not(.is-tucked):not([inert])');
+      for (const mobileWidth of [320, viewport.width]) {
+        await page.setViewportSize({ ...viewport, width: mobileWidth });
+        await page.locator('footer.site-footer').evaluate(footer => {
+          footer.scrollIntoView({ block: 'end', behavior: 'instant' });
+        });
+        await checkPhoneGroupControls(bar.locator('.km-phone-group'), { touch });
+        const number = bar.locator('.km-phone-number');
+        assert(await number.evaluate(node => node.scrollWidth <= node.clientWidth
+          && node.scrollHeight <= node.clientHeight), `The full contact number must fit at ${mobileWidth}px`);
+      }
+    }
+    await checkPhoneGroupControls(page.locator('.place-ticket__call.km-phone-group'), { touch });
+    await page.locator('.detail-contacts__more summary').first().press('Enter');
+    await checkPhoneGroupControls(page.locator('.km-phone-group--secondary').first(), { touch });
     const photos = page.locator('[data-km-pstack-card]').first();
     if (await photos.isVisible()) await photos.click();
   } else if (name.startsWith('faq-')) {
@@ -149,7 +175,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
         'home-specialist-styles', 'home-event-controls-styles', 'home-afisha-card-styles', 'home-section-styles',
         'home-phone-styles', 'home-guide-styles', 'home-scene-presentation-styles',
         'place-related-styles', 'place-reviews-layout', 'place-reviews-byline',
-        'catalog-expansion-styles', 'catalog-seo-styles',
+        'catalog-lower-styles',
       ]
         .map(id => document.getElementById(id)).filter(Boolean)
         .map(anchor => window.KidsMapLoadDeferredStyle(anchor)),
@@ -157,10 +183,13 @@ async function capture(browser, fixture, origin, name, route, width, output, men
     assert(sectionStyles.every(Boolean), 'Section styles needed for full-page capture');
     if (name === 'catalog-ru' && width === 390) {
       const transitions = await page.locator(
-        '.catalog-expansion-banner__btn, .catalog-seo-column, .catalog-seo-link-item, .catalog-seo-arrow',
+        '.catalog-expansion-banner__btn, .catalog-seo-column, .catalog-seo-link-item',
       ).evaluateAll(nodes => nodes.flatMap(node => getComputedStyle(node).transitionDuration.split(',')));
+      const arrowTransitions = await page.locator('.catalog-seo-link-item:not(.catalog-seo-link-item--plain)')
+        .evaluateAll(nodes => nodes.flatMap(node => getComputedStyle(node, '::after').transitionDuration.split(',')));
       assert(transitions.length > 0, 'The catalog fixture includes the lower sections');
-      assert(transitions.every(duration => Number.parseFloat(duration) <= 0.001),
+      assert(arrowTransitions.length > 0, 'The catalog fixture includes the shortcut chevrons');
+      assert([...transitions, ...arrowTransitions].every(duration => Number.parseFloat(duration) <= 0.001),
         'The catalog lower sections respect reduced motion');
     }
     const footer = page.locator('.site-footer');
@@ -216,26 +245,64 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       }
       collect(options.cssCoverage, await page.coverage.stopCSSCoverage(), origin);
       console.log(`Covered ${name}${menu ? ' menu' : ''} ${width}px`);
-    } else if (width === 390 && !menu && ROUTES.has(name)) {
+    } else if (!menu && ROUTES.has(name)) {
       await page.clock.resume();
       options.accessibility.push({ name, width, violations: await scan(page) });
-      console.log(`Checked accessibility for ${name}`);
-      if (name === 'place-ru') await proveImageAltGate(page);
+      console.log(`Checked accessibility for ${name} at ${width}px`);
+      if (name === 'place-ru' && width === 390) await proveImageAltGate(page);
     }
     if (!options.cssCoverage && !menu && (ROUTES.has(name) || name.startsWith('home-'))) {
       await checkSkipLink(page);
       console.log(`Checked skip link for ${name} at ${width}px`);
       if (name === 'specialists-ru' && width === 390) {
         await checkSpecialistCardFocus(page);
+        await checkSpecialistSearchTargets(page);
         await checkSpecialistFilterChips(page);
       }
-      if (name === 'home-ru' && width === 390) await checkFooterSocialLinks(page);
+      if (name === 'home-ru' && width === 390) {
+        await checkHomeMapFilters(page);
+        await checkFooterSocialLinks(page);
+      }
+    }
+    if (!options.cssCoverage && menu) {
+      await page.clock.resume();
+      await page.keyboard.press('Escape');
+      await checkMobileDrawerClose(page);
+      console.log('Checked drawer close tap target and focus');
     }
     assert.deepEqual([...failures], [], 'Browser console, exceptions and same-origin HTTP errors');
   } catch (error) {
     throw new Error(`${name} at ${width}px: ${error.message}`, { cause: error });
   } finally {
     await browserContext.close();
+  }
+}
+
+async function checkPhotoStackTaps(browser, origin, route, width) {
+  const local = await browser.newContext({
+    viewport: { width, height: 844 }, isMobile: true, hasTouch: true,
+    deviceScaleFactor: 2, reducedMotion: 'reduce',
+  });
+  try {
+    await local.route('**/*', request =>
+      new URL(request.request().url()).origin === origin ? request.continue() : request.abort());
+    const page = await local.newPage();
+    assert.equal((await page.goto(new URL(route, origin).href)).status(), 200);
+    const stack = page.locator('[data-km-pstack].is-ready');
+    const counter = stack.locator('[data-km-pstack-current]');
+    for (const [direction, offset, current] of [['next', 21, '2'], ['prev', -21, '1']]) {
+      const button = stack.locator(`[data-km-pstack-${direction}]`);
+      await button.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const { x, y, width: size, height } = await button.boundingBox();
+      const edge = { x: x + size / 2 + offset, y: y + height / 2 };
+      assert(await button.evaluate((node, point) =>
+        node.contains(document.elementFromPoint(point.x, point.y)), edge),
+      `The ${direction} photo button must receive a tap 21px from its centre on ${route} at ${width}px`);
+      await page.touchscreen.tap(edge.x, edge.y);
+      await counter.filter({ hasText: new RegExp(`^${current}$`) }).waitFor();
+    }
+  } finally {
+    await local.close();
   }
 }
 
@@ -253,6 +320,13 @@ async function checkHomepageLocales(browser, fixture, origin) {
         await local.close();
       }
     }
+    const place = routes.get(`place-${language}`);
+    assert(place, `Missing place fixture for ${language}`);
+    for (const width of [320, 390]) {
+      await checkPhotoStackTaps(browser, origin, route, width);
+      await checkPhotoStackTaps(browser, origin, place, width);
+    }
+    console.log(`Checked photo stack edge taps on the homepage and a place for ${language}`);
     for (const width of [764, 820]) {
       const local = await context(browser, origin, width);
       try {
@@ -263,6 +337,92 @@ async function checkHomepageLocales(browser, fixture, origin) {
       }
     }
   }
+}
+
+async function checkEventMapFetch(browser, fixture, origin, route) {
+  const local = await context(browser, origin, 390);
+  try {
+    const page = await local.newPage();
+    await page.setViewportSize({ width: 390, height: 420 });
+    await page.clock.setFixedTime(new Date(fixture.now));
+    await mockGoogleMaps(page, 'kidsMapHomeMapGoogleLoaded');
+    let requests = 0;
+    await page.route('**/api/events/map/', async request => {
+      requests++;
+      if (requests === 1) await request.fulfill({ status: 503, body: 'Unavailable' });
+      else await request.continue();
+    });
+    assert.equal((await page.goto(new URL(route, origin).href)).status(), 200);
+    assert.equal(requests, 0, 'The offscreen map did not request events');
+    assert.equal(await page.locator('#home-map-events').count(), 0, 'The homepage HTML did not embed event cards');
+    const section = page.locator('#home-map-section');
+    await section.scrollIntoViewIfNeeded();
+    const retry = section.locator('[data-home-events-retry]');
+    await retry.waitFor();
+    assert.equal(requests, 1);
+    await section.locator('.km-mode--places').click();
+    await page.waitForFunction(() => document.querySelector('#home-map')?.__kidsMapMounted?.engine === 'google');
+    const [response] = await Promise.all([
+      page.waitForResponse(value => value.url().endsWith('/ru/api/events/map/') && value.ok()),
+      retry.click(),
+    ]);
+    const events = (await response.json()).points;
+    assert.equal(events.length, 16);
+    await retry.waitFor({ state: 'hidden' });
+    await section.locator('.km-mode--events').click();
+    await section.locator('[data-home-explorer-tab="list"]').click();
+    await section.locator('[data-km-evlist]').first().waitFor();
+    assert.equal(await section.locator('[data-km-evlist]').count(), events.length);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await section.locator('[data-home-explorer-tab="map"]').click();
+    const workspace = page.locator('.home-explorer-workspace');
+    await workspace.locator('.kmfx-expand').click();
+    await workspace.locator('[data-kmfx-view="list"]').click();
+    await workspace.locator('[data-km-evlist]').first().waitFor();
+    assert.equal(await workspace.locator('[data-km-evlist]').count(), events.length);
+    await workspace.locator('.kmfx-close').click();
+    await workspace.locator('.kmfx-close').waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.activeElement.matches('[data-home-explorer-tab=list][aria-selected=true]'));
+    assert.equal(requests, 2);
+    console.log('Checked deferred homepage event fetch, failure, retry and fullscreen list');
+  } finally {
+    await local.close();
+  }
+}
+
+async function checkHomeMapEvents(browser, fixture, origin, output) {
+  const scenario = path.resolve(__dirname, '../../tests/home_map_event_list.browser.js');
+  const check = vm.runInThisContext(fs.readFileSync(scenario, 'utf8'), { filename: scenario });
+  const routes = new Map([...fixture.routes, ...fixture.coverage_routes]);
+  await checkEventMapFetch(browser, fixture, origin, routes.get('home-ru'));
+  const results = [];
+  for (const language of ['az', 'ru', 'en']) {
+    const route = routes.get(`home-${language}`);
+    assert(route, `Missing homepage fixture for ${language}`);
+    for (const width of [390, 767, 768, 1366]) {
+      const local = await context(browser, origin, width);
+      try {
+        const page = await local.newPage();
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        await page.clock.setFixedTime(new Date(fixture.now));
+        await mockGoogleMaps(page, 'kidsMapHomeMapGoogleLoaded');
+        const response = await page.goto(new URL(route, origin).href, { waitUntil: 'domcontentloaded' });
+        assert.equal(response?.status(), 200);
+        assert.equal(await page.locator('html').getAttribute('lang'), language);
+        const [result] = await check(page, [width]);
+        assert.equal(result.engine, 'google', 'Expected the local Google Maps fixture');
+        assert.deepEqual(errors, [], 'Homepage map exceptions');
+        results.push({ language, ...result });
+        console.log(`Checked homepage map events for ${language} at ${width}px`);
+      } catch (error) {
+        throw new Error(`Homepage map events for ${language} at ${width}px: ${error.message}`, { cause: error });
+      } finally {
+        await local.close();
+      }
+    }
+  }
+  fs.writeFileSync(path.join(output, '..', 'home-map-events.json'), JSON.stringify(results, null, 2) + '\n');
 }
 
 async function checkNewestFilters(browser, fixture, origin) {
@@ -352,7 +512,146 @@ async function checkCatalogToolbarOnTablet(browser, fixture, origin) {
   }
 }
 
-async function checkSpecialistFilterTaps(browser, fixture, origin) {
+async function checkCatalogToolbarTouchTargets(browser, fixture, origin) {
+  const browserContext = await browser.newContext({
+    viewport: { width: 768, height: 844 }, isMobile: true, hasTouch: true,
+    deviceScaleFactor: 2, reducedMotion: 'reduce',
+  });
+  try {
+    await browserContext.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await browserContext.newPage();
+    const catalog = new URL(new Map(fixture.routes).get('catalog-ru'), origin);
+    for (const width of [768, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.equal((await page.goto(catalog.href)).status(), 200);
+      const controls = page.locator(
+        '[data-catalog-list-view], [data-catalog-map-open], [data-sort-trigger], .results-toolbar-actions [data-filters-open]',
+      ).filter({ visible: true });
+      assert.equal(await controls.count(), width === 390 ? 4 : 3);
+      for (const control of await controls.all()) {
+        await checkTouchTarget(control, `Catalog toolbar control at ${width}px`);
+      }
+    }
+
+    const list = page.locator('[data-catalog-list-view]');
+    const map = page.locator('[data-catalog-map-open]');
+    await list.focus();
+    await page.keyboard.press('Tab');
+    assert(await map.evaluate(node => document.activeElement === node
+      && node.matches(':focus-visible') && getComputedStyle(node).outlineStyle === 'solid'));
+    const { x, y, width, height } = await map.boundingBox();
+    await page.touchscreen.tap(x + width / 2, y + height / 2 + 21.75);
+    const panel = page.locator('[data-catalog-map-panel]');
+    await panel.waitFor({ state: 'visible' });
+    assert.equal(await map.getAttribute('aria-pressed'), 'true');
+    await list.press('Enter');
+    await panel.waitFor({ state: 'hidden' });
+    assert.equal(await list.getAttribute('aria-pressed'), 'true');
+    console.log('Checked catalog toolbar touch targets and switching');
+
+    const filtered = new URL(new Map(fixture.routes).get('catalog-filtered-ru'), origin);
+    for (const width of [390, 820]) {
+      const search = await browserContext.newPage();
+      await search.setViewportSize({ width, height: 844 });
+      assert.equal((await search.goto(filtered.href)).status(), 200);
+      const target = width === 390 ? '#catalog-hero-search-input' : '#catalog-mobile-search';
+      if (width === 390) {
+        const submit = search.locator('.catalog-hero-search .hero-search-submit');
+        const { height } = await submit.boundingBox();
+        assert(height >= 44, 'The search submit button keeps its 44px height');
+      }
+      await search.locator(target).fill(filtered.searchParams.get('q'));
+      const clear = search.locator(`[data-search-target="${target.slice(1)}"]:visible`);
+      await checkTouchTarget(clear, `Search clear at ${width}px`, 21);
+      const { x, y, width: size, height } = await clear.boundingBox();
+      await Promise.all([
+        search.waitForURL(url => url.pathname === filtered.pathname && !url.searchParams.get('q'), { timeout: 10_000 }),
+        search.touchscreen.tap(x + size / 2, y + height / 2 + 21),
+      ]);
+      assert.equal(await search.locator(target).inputValue(), '');
+      await search.close();
+    }
+    console.log('Checked mobile catalog search clear at 390px and 820px');
+  } finally {
+    await browserContext.close();
+  }
+}
+
+async function checkTouchTarget(control, description, offset = 21.75) {
+  assert(await control.evaluate((node, offset) => {
+    node.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const { left, top, width, height } = node.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const hit = (x, y) => node.contains(document.elementFromPoint(x, y));
+    return hit(x, y - offset) && hit(x, y + offset)
+      && hit(x - offset, y) && hit(x + offset, y);
+  }, offset), `${description} needs a reachable 44px target`);
+}
+
+async function checkFooterLegalTouch(browser, fixture, origin) {
+  const browserContext = await browser.newContext({
+    viewport: { width: 320, height: 900 }, isMobile: true, hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  try {
+    await browserContext.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await browserContext.newPage();
+    const catalog = new URL(new Map(fixture.routes).get('catalog-ru'), origin);
+    assert.equal((await page.goto(catalog.href)).status(), 200);
+    const footer = page.locator('.site-footer');
+    await footer.dispatchEvent('focusin');
+    await page.locator('.site-footer[data-footer-ready]').waitFor({ state: 'attached' });
+    const links = footer.locator('.footer-legal-links a');
+    const first = links.first();
+    await first.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const { x, y, width, height } = await first.boundingBox();
+    const second = await links.nth(1).boundingBox();
+    assert(second.y >= y + height + 4, 'Wrapped legal links need space between touch targets');
+    const target = new URL(await first.getAttribute('href'), origin);
+    await Promise.all([
+      page.waitForURL(url => url.href !== catalog.href),
+      page.touchscreen.tap(x + width / 2, y + height - 1),
+    ]);
+    assert.equal(page.url(), target.href, 'The tap must follow the first legal link');
+    console.log('Checked the bottom edge of a footer legal link');
+  } finally {
+    await browserContext.close();
+  }
+}
+
+async function checkHomeFaqTouch(browser, fixture, origin) {
+  const browserContext = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  try {
+    await browserContext.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await browserContext.newPage();
+    const home = new URL(new Map(fixture.routes).get('home-ru'), origin);
+    assert.equal((await page.goto(home.href)).status(), 200);
+    const question = page.locator('.home-faq-item').first();
+    await question.locator('summary').press('Enter');
+    await page.waitForFunction(() => {
+      const answer = document.querySelector('.home-faq-item[open] .home-faq-answer-wrapper');
+      return answer && !answer.getAnimations().length;
+    });
+    const vote = question.locator('[data-vote="yes"]');
+    await vote.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const { x, y, width, height } = await vote.boundingBox();
+    assert(width >= 44 && height >= 44, 'The FAQ vote needs a 44px touch target in both axes');
+    await page.touchscreen.tap(x + width - 1, y + height / 2);
+    await question.locator('.home-faq-vote-thanks').waitFor({ state: 'visible' });
+    console.log('Checked the edge of a home FAQ vote button');
+  } finally {
+    await browserContext.close();
+  }
+}
+
+async function checkSpecialistFilterInteractions(browser, fixture, origin) {
   const browserContext = await browser.newContext({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     deviceScaleFactor: 2, reducedMotion: 'reduce',
@@ -374,7 +673,23 @@ async function checkSpecialistFilterTaps(browser, fixture, origin) {
     }
     assert(await format.locator('input').isChecked(), 'A tap near the top must select the format');
     assert.equal(await rating.getAttribute('aria-pressed'), 'true', 'A tap near the bottom must select the rating');
-    console.log('Checked touch targets for specialist filters');
+
+    const trigger = panel.locator('.km-select__trigger').first();
+    await trigger.press('Enter');
+    const sheet = page.locator('.km-select__panel.is-visible');
+    const list = sheet.getByRole('listbox');
+    const search = sheet.getByRole('searchbox');
+    await search.focus();
+    await page.keyboard.press('Tab');
+    assert(await list.evaluate(element => {
+      const style = getComputedStyle(element);
+      return document.activeElement === element && element.matches(':focus-visible') && style.outlineStyle === 'solid';
+    }), 'The open mobile select must let Tab reach the visible list inside the filter drawer');
+    assert.deepEqual(await scan(page, '.km-select__panel.is-visible'), [], 'axe violations in the open select');
+    await page.keyboard.press('Escape');
+    assert(await trigger.evaluate(element => document.activeElement === element));
+    assert(await panel.evaluate(element => element.classList.contains('is-open')));
+    console.log('Checked specialist filter touch targets and the open select keyboard flow');
   } finally {
     await browserContext.close();
   }
@@ -393,10 +708,14 @@ async function main() {
       await checkHomepageLocales(browser, fixture, origin);
       return;
     }
+    if (mode === 'home-map-events') {
+      await checkHomeMapEvents(browser, fixture, origin, output);
+      return;
+    }
     const routes = options.cssCoverage ? [...fixture.routes, ...fixture.coverage_routes] : fixture.routes;
     for (const [name, route] of routes) {
       if (options.axeOnly && !ROUTES.has(name)) continue;
-      for (const width of options.axeOnly ? [390] : [390, 1366]) {
+      for (const width of viewportWidths) {
         await capture(browser, fixture, origin, name, route, width, output, false, options);
       }
     }
@@ -405,21 +724,38 @@ async function main() {
       if (!options.cssCoverage) {
         await checkNewestFilters(browser, fixture, origin);
         await checkCatalogToolbarOnTablet(browser, fixture, origin);
-        await checkSpecialistFilterTaps(browser, fixture, origin);
+        await checkCatalogToolbarTouchTargets(browser, fixture, origin);
+        await checkFooterLegalTouch(browser, fixture, origin);
+        await checkHomeFaqTouch(browser, fixture, origin);
+        await checkSpecialistFilterInteractions(browser, fixture, origin);
       }
     }
     if (!options.cssCoverage) {
-      await capture(browser, fixture, origin, 'login-ru', '/ru/auth/login/', 390, output, false, options);
+      const scanned = new Set(options.accessibility.map(({ name, width }) => `${name}-${width}`));
+      const supplementalRoutes = new Map(fixture.coverage_routes);
+      for (const name of ROUTES) {
+        for (const width of viewportWidths) {
+          if (scanned.has(`${name}-${width}`)) continue;
+          const route = supplementalRoutes.get(name);
+          assert(route, `Missing accessibility fixture for ${name}`);
+          await capture(browser, fixture, origin, name, route, width, output, false, { ...options, axeOnly: true });
+        }
+      }
     }
   } finally {
     await browser.close();
     if (options.cssCoverage) {
       writeCoverage(output, options.cssCoverage);
-    } else if (mode !== 'home-first-screen') {
+    } else if (!['home-first-screen', 'home-map-events'].includes(mode)) {
       fs.writeFileSync(path.join(output, '..', 'accessibility.json'), JSON.stringify(options.accessibility, null, 2) + '\n');
     }
   }
   assert.deepEqual(options.coverageErrors, [], 'CSS coverage interactions');
+  if (!options.cssCoverage) {
+    const scanned = options.accessibility.map(({ name, width }) => `${name}-${width}`);
+    const expected = [...ROUTES].flatMap(name => viewportWidths.map(width => `${name}-${width}`));
+    assert.deepEqual(scanned.sort(), expected.sort(), 'Axe must scan every configured page at both viewport widths');
+  }
   assert.deepEqual(gatedFindings(options.accessibility), [], 'serious/critical axe violations');
 }
 

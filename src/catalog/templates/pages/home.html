@@ -44,12 +44,12 @@
 <template data-scripts-near="[data-guide-slider]" data-section-styles="#home-guide-styles"><script defer src="{% static 'js/home_guide_slider.js' %}"></script></template>
 {% if map_business_count %}
 <link rel="stylesheet" href="{% static 'css/pages/home_layout_map_bundle.css' %}" />
-<template data-scripts-near=".home-map-toolbar" data-section-styles="#home-event-visual-styles">
+<template data-scripts-near=".home-map-toolbar, #home-map" data-section-styles="#home-event-visual-styles">
 <link rel="stylesheet" href="{% static 'css/pages/home_map_results.css' %}" data-section-optional>
-<script defer src="{% static 'js/map_tools.js' %}"></script>
 <script defer src="{% static 'js/home_map_bundle.js' %}"
   {% if google_maps_api_key %}data-home-map-google-src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&amp;loading=async&amp;libraries=marker&amp;language={{ request.LANGUAGE_CODE|urlencode }}&amp;region=AZ&amp;callback=kidsMapHomeMapGoogleLoaded&amp;auth_referrer_policy=origin"{% endif %}
   data-home-map-overlay-css="{% static 'css/pages/home_map_overlays.css' %}"
+  data-home-map-loader-css="{% static 'css/pages/home_map_loader.css' %}"
   data-home-map-loader-src="{% static 'js/home_map_loader.js' %}"
   data-home-map-provider-css="{% static 'css/components/public_interactive_maps.css' %}"
   data-home-map-google-map-id="{{ google_maps_map_id|default:''|escape }}"
@@ -75,7 +75,13 @@
   <template id="home-specialist-styles"><link rel="stylesheet" href="{{ home_specialist_css }}"></template>
   <noscript><link rel="stylesheet" href="{{ home_specialist_css }}"></noscript>
 {% endif %}
-<link rel="stylesheet" href="{% static 'css/pages/home_presentation.css' %}" />
+{% if hero_gallery_photos %}
+<link rel="stylesheet" href="{% static 'css/pages/home_hero_gallery.css' %}" />
+<template id="home-photo-viewer-assets"><link rel="stylesheet" href="{% static 'css/components/photo_viewer.css' %}"><script defer src="{% static 'js/photo_stack_viewer.js' %}"></script></template>
+<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>
+{% else %}
+<link rel="stylesheet" href="{% static 'css/pages/home_hero.css' %}" />
+{% endif %}
 {% if home_rail_places %}
 <template id="home-rail-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_rail_presentation.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_rail_presentation.css' %}"></noscript>
@@ -83,17 +89,11 @@
 <template id="home-scene-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></noscript>
 <template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}"></script></template>
-{% if hero_gallery_photos %}
-<link rel="stylesheet" href="{% static 'css/pages/home_hero_gallery.css' %}" />
-<script defer src="{% static 'js/home_hero_bundle.js' %}"></script>
-{% else %}
-<link rel="stylesheet" href="{% static 'css/pages/home_hero.css' %}" />
-{% endif %}
 {% if map_business_count %}
   {% static 'css/components/event_visuals.css' as home_event_visual_css %}
   <template id="home-event-visual-styles" data-section-optional><link rel="stylesheet" href="{{ home_event_visual_css }}"></template>
   {% if upcoming_events %}<noscript><link rel="stylesheet" href="{{ home_event_visual_css }}"></noscript>{% endif %}
-  {% if upcoming_events or home_map_events %}
+  {% if upcoming_events or home_map_event_count %}
     {% static 'css/components/event_controls.css' as home_event_controls_css %}
     <template id="home-event-controls-styles"><link rel="stylesheet" href="{{ home_event_controls_css }}"></template>
   {% endif %}
@@ -807,7 +807,7 @@
   <script src="{% static 'js/home_places_rail.js' %}" defer></script>
 </template>
 {% endif %}
-{% if upcoming_events or home_map_events %}
+{% if upcoming_events or home_map_event_count %}
 <template id="home-event-timer-script"><script src="{% static 'js/event_timer.js' %}" defer></script></template>
 {% endif %}
 {% if upcoming_events %}

@@ -2,6 +2,7 @@
 {# Photo stack in the hero: the same swipeable stack as on the place page. #}
 <div class="home-hero-stack">
   <div class="km-pstack{% if hero_gallery_photos|length == 1 %} km-pstack--single{% endif %}" data-km-pstack tabindex="0"
+       data-viewer-assets="home-photo-viewer-assets"
        aria-roledescription="{% translate "стопка фото" context "Homepage main gallery" %}"
        aria-label="{% trans 'Галерея фотографий' %}: {{ hero_gallery_photos|length }}"
        data-l-open="{% translate "Открыть фото" context "Homepage main gallery" %}"

@@ -1,6 +1,8 @@
 """One-time editor outcomes, queued only after the database action commits."""
 from django.db import transaction
-from django.utils.translation import get_language, override, pgettext
+from django.utils.translation import get_language, gettext, npgettext, override, pgettext
+
+from catalog.services.permanent_place_rules import place_editor_language
 
 _SESSION_KEY = '_km_place_editor_result'
 _ACTIONS = frozenset({'draft', 'save', 'moderation', 'publish'})
@@ -53,6 +55,40 @@ def editor_feedback_copy(default_language):
             "save": pgettext("Place editor action feedback", "Изменения сохранены"),
             "saveBody": pgettext("Place editor action feedback", "Обновлённые данные успешно сохранены."),
             "okText": pgettext("Place editor action feedback", "Понятно"),
+        }
+
+
+def admin_place_action_copy():
+    language = place_editor_language()
+    with override(language):
+        return {
+            "language": language,
+            "publish_title": pgettext("Place admin actions", "Опубликовать карточку?"),
+            "publish_body": pgettext("Place admin actions", "Карточка станет доступна пользователям сайта."),
+            "publish": gettext("Опубликовать"),
+            "unpublish_title": pgettext("Place admin actions", "Снять карточку с публикации?"),
+            "unpublish_body": pgettext(
+                "Place admin actions", "Она перестанет отображаться на сайте и перейдёт в черновики.",
+            ),
+            "unpublish": gettext("Снять с публикации"),
+            "cancel": gettext("Отмена"),
+            "close": gettext("Закрыть"),
+            "not_ready_title": pgettext("Place admin actions", "Карточка пока не готова"),
+            "not_ready_progress": pgettext(
+                "Place admin actions", "Заполнено %(done)s из %(total)s обязательных пунктов.",
+            ),
+            "view_problem": {
+                category: npgettext(
+                    "Place admin actions", "Посмотреть %(count)s проблему", "Посмотреть %(count)s проблем", count,
+                )
+                for category, count in (("one", 1), ("few", 2), ("many", 5), ("other", 5))
+            },
+            "save_error_title": pgettext("Place admin actions", "Не удалось сохранить карточку"),
+            "validation_message": pgettext("Place admin actions", "Исправьте отмеченные поля и попробуйте снова."),
+            "show_errors": pgettext("Place admin actions", "Показать ошибки"),
+            "save_network_status": pgettext("Place admin actions", "Ошибка сохранения"),
+            "save_network_message": pgettext("Place admin actions", "Проверьте соединение и попробуйте снова."),
+            "save_success": pgettext("Place editor action feedback", "Изменения сохранены"),
         }
 
 

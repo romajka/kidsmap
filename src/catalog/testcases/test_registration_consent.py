@@ -7,9 +7,10 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import Client, TestCase
 from django.urls import reverse
-from django.utils.translation import override
+from django.utils.translation import get_language, override, pgettext
 
 from catalog.forms import RegistrationForm
+from legalconsent.forms import ConsentForm
 
 
 class RegistrationConsentTests(TestCase):
@@ -22,6 +23,41 @@ class RegistrationConsentTests(TestCase):
         for language, message in expected:
             with self.subTest(language=language), override(language):
                 self.assertEqual(str(RegistrationForm().error_messages["password_mismatch"]), message)
+
+    def test_agreement_errors_use_gettext_in_the_form_language(self):
+        required = "Чтобы продолжить, подтвердите согласие с документами."
+        stale = "Ознакомьтесь с текущими версиями документов и подтвердите согласие ещё раз."
+        for locale, required_message, stale_message in (
+            (
+                "az",
+                "Davam etmək üçün sənədlərlə razı olduğunuzu təsdiqləyin.",
+                "Sənədlərin cari versiyalarını nəzərdən keçirin və razılığınızı yenidən təsdiqləyin.",
+            ),
+            ("ru", required, stale),
+            (
+                "en",
+                "Confirm your agreement with the documents to continue.",
+                "Review the current versions of the documents and confirm your agreement again.",
+            ),
+        ):
+            with self.subTest(locale=locale), override(locale):
+                self.assertEqual(pgettext("Legal agreement validation", required), required_message)
+                self.assertEqual(pgettext("Legal agreement validation", stale), stale_message)
+            ambient_language = "en" if locale == "az" else "az"
+            with self.subTest(locale=locale), override(ambient_language):
+                form = ConsentForm({"agreement": "off"}, language=locale + "-QA")
+                error, = form.errors.as_data()["agreement"]
+                self.assertEqual((error.code, error.message), ("required", required_message))
+                for form_class in (RegistrationForm, ConsentForm):
+                    form = form_class({"agreement": "on", "legal_offer": "stale"}, language=locale)
+                    error, = form.errors.as_data()["agreement"]
+                    self.assertEqual((error.code, error.message), ("stale_offer", stale_message))
+                    self.assertFalse(form["agreement"].value())
+                self.assertEqual(get_language(), ambient_language)
+        with override("en"):
+            form = ConsentForm({"agreement": "off"}, language="de")
+            self.assertEqual(form.consent_language, "az")
+            self.assertEqual(form.errors["agreement"][0], "Davam etmək üçün sənədlərlə razı olduğunuzu təsdiqləyin.")
 
     def signup(self, **extra):
         data = {

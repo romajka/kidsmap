@@ -3,8 +3,10 @@ import re
 from unittest.mock import patch
 from xml.etree import ElementTree
 
+from django.db import connection
 from django.test import TestCase, override_settings
-from django.utils.translation import override
+from django.test.utils import CaptureQueriesContext
+from django.utils.translation import override, pgettext
 from catalog.models import Activity, OfferingGroup, Place, Subcategory
 from catalog.parent_guide_content import GUIDE_PAGES
 from catalog.testcases.utils import create_quality_place
@@ -12,6 +14,22 @@ from catalog.testcases.utils import create_quality_place
 
 @override_settings(PUBLIC_BASE_URL='', LOCAL_ANALYTICS_STORAGE_ENABLED=False)
 class ParentGuideTests(TestCase):
+    def test_guide_uses_translated_navigation_and_retains_editorial_labels(self):
+        for language, prefix, empty, catalog_label in (
+            ('az', '', 'Hələ məkan əlavə edilməyib', 'Əyləncə kataloqu'),
+            ('ru', '/ru', 'Здесь пока нет мест', 'Каталог развлечений'),
+            ('en', '/en', 'No places added yet', 'Browse entertainment'),
+        ):
+            with self.subTest(language=language), override(language):
+                response = self.client.get(f'{prefix}/parents/sport/')
+                self.assertContains(response, empty)
+                self.assertEqual(
+                    response.context['guide']['empty_title'],
+                    pgettext('Parent guide navigation', 'Здесь пока нет мест'),
+                )
+                family_guide = self.client.get(f'{prefix}/parents/baku-with-kids/')
+                self.assertContains(family_guide, catalog_label)
+
     def test_unpublished_guide_does_not_invent_a_publication_date(self):
         with patch.dict(GUIDE_PAGES['baku-with-kids'], published=None, updated='2026-10-26'):
             response = self.client.get('/ru/parents/baku-with-kids/')
@@ -117,6 +135,28 @@ class ParentGuideTests(TestCase):
         self.assertEqual(parse_qs(urlsplit(choices['museums']['url']).query)['category'], ['museums-culture'])
         self.assertEqual(choices['rain']['url'], '#guide-faq-rain')
         self.assertContains(response, 'id="guide-faq-rain" open')
+
+    @override_settings(PAGE_CACHE_ENABLED=False)
+    def test_family_topic_reuses_matching_ids_for_count_and_recommendations(self):
+        parks = [create_quality_place(name=f'Synthetic park {index}', category='parks-playgrounds')
+                 for index in range(7)]
+        create_quality_place(category='parks-playgrounds', status=Place.STATUS_DRAFT)
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get('/ru/parents/baku-with-kids/')
+
+        self.assertEqual(response.status_code, 200)
+        topic = next(topic for topic in response.context['guide_topics'] if topic['key'] == 'parks')
+        self.assertEqual(topic['count'], 7)
+        self.assertEqual(topic['place_ids'], [park.pk for park in parks[:0:-1]])
+        self.assertEqual(topic['choice_ids'], [park.pk for park in parks])
+        repeated_lookups = [
+            query['sql'] for query in queries
+            if query['sql'].startswith('SELECT DISTINCT "catalog_place"."id"')
+            and 'ORDER BY "catalog_place"."updated_at" DESC' in query['sql']
+            and query['sql'].endswith('LIMIT 6')
+        ]
+        self.assertEqual(len(repeated_lookups), 0, 'Family topics already need all matching IDs')
 
     def test_rain_answer_links_only_to_current_public_indoor_places(self):
         museum = create_quality_place(name='Indoor museum fixture', category='museums-culture')

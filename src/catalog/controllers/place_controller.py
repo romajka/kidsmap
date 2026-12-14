@@ -78,7 +78,7 @@ class PlaceController:
         events = []
         stats_qs = None
         map_count = 0
-        from catalog.services.public_map_page import coordinate_queryset
+        from catalog.services.public_map_page import catalog_place_and_pin_counts, coordinate_queryset
         showing_events = filters.event_type == "temporary" and not force_new_only
         rating_sort_available = False
 
@@ -97,15 +97,22 @@ class PlaceController:
 
         django_repository = type(self.place_repository) is DjangoPlaceRepository
         unfiltered = django_repository and not (request.GET or force_new_only or created_after)
-        paginator = Paginator(qs, 12)
-        paginator.count = (cached("catalog_places_total", (), public_place_count) if unfiltered
-                           else qs.order_by().values("pk").count())
-        page_obj = paginator.get_page(request.GET.get("page"))
+        place_count = cached("catalog_places_total", (), public_place_count) if unfiltered else None
         if not force_new_only and not showing_events:
+            def count_map_places():
+                nonlocal place_count
+                if django_repository and not unfiltered:
+                    place_count, pin_count = catalog_place_and_pin_counts(qs)
+                    return pin_count
+                scope = aggregate_places() if unfiltered else qs
+                return coordinate_queryset(scope).order_by().values("pk").count()
+
             map_count = cached(
-                "catalog_map_count", (created_after, filters.selected()),
-                lambda: coordinate_queryset(aggregate_places() if unfiltered else qs).order_by().values("pk").count(),
+                "catalog_map_count", (created_after, filters.selected()), count_map_places,
             )
+        paginator = Paginator(qs, 12)
+        paginator.count = qs.order_by().values("pk").count() if place_count is None else place_count
+        page_obj = paginator.get_page(request.GET.get("page"))
         if not force_new_only:
             # Use the rendered page, including Paginator's invalid-page fallback,
             # so query variants never claim a canonical for nonexistent content.

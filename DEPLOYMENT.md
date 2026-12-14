@@ -224,11 +224,25 @@ credential if the server has a stable IP. Maps JavaScript SDK script requests
 use `referrerpolicy="strict-origin"` and `auth_referrer_policy=origin`. Use
 website restrictions matching each permitted HTTPS origin without a path.
 The site's default `Referrer-Policy: same-origin` still applies elsewhere.
-In a separate environment, verify actual authorization with the restricted key,
-map rendering on the home, catalog, place and specialist pages, Places
-autocomplete in the editors, and a saved editor address.
+
+Allow Maps JavaScript API, Geocoding API and Places API on the browser key.
+The place and event editors use the Maps JavaScript Geocoding Service for
+coordinates and reverse lookup, and the Places Autocomplete widget for address
+suggestions. The server key uses only Geocoding API for address lookup.
+
+In a separate environment, verify actual authorization with the restricted
+keys. Check map rendering on the home, catalog, place and specialist pages.
+In the editors, pick an address suggestion and move the pin. In the place
+admin, use the server action to refresh coordinates from an address. Reopen
+the saved draft and confirm its address and coordinates.
+
+Use observed peak daily traffic when choosing a request limit in Maps
+Platform Quotas. Reaching the limit interrupts requests. Use a Cloud Billing
+budget alert to notify the project's billing contacts about spending.
 [Google Maps key restrictions](https://developers.google.com/maps/api-security-best-practices)
 [Maps SDK loading parameters](https://developers.google.com/maps/documentation/javascript/load-maps-js-api#direct-script-loading-url-parameters)
+[Maps quotas](https://developers.google.com/maps/documentation/javascript/usage-and-billing#adjust_quota)
+[Cloud Billing budgets](https://docs.cloud.google.com/billing/docs/how-to/budgets)
 
 ## Request timing and Sentry
 

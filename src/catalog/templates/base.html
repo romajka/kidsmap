@@ -61,7 +61,6 @@
     {% endif %}
     {% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded.woff2" stylesheet="css/public_theme.css" only %}{% endblock %}
     <script defer src="{% static 'js/public_head.js' %}"{% if google_analytics_enabled and not site_preview %} data-measurement-id="{{ google_analytics_measurement_id }}"{% endif %}></script>
-    <link rel="stylesheet" href="{% static 'css/components/auth_navigation.css' %}" />
     <link rel="preload" href="{% static 'fonts/chiron/ChironGoRoundTC-PublicSubset.woff2' %}" as="font" type="font/woff2" crossorigin>
     {% block owner_tariff_styles %}{% endblock %}
     {% block base_styles %}<link rel="stylesheet" href="{% static 'css/public_base.css' %}" />{% endblock %}
@@ -73,8 +72,7 @@
     <noscript><link rel="stylesheet" href="{% static 'css/components/site_footer.css' %}"></noscript>
     {% endif %}{% block legacy_owner_styles %}{% if request.user.is_authenticated and '/account/' in request.path %}
     <link rel="stylesheet" href="{% static 'css/pages/legacy_owner.css' %}" />{% endif %}{% endblock %}
-    {% block state_styles %}<link rel="stylesheet" href="{% static 'css/components/states.css' %}" />{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/bg_admin_background.css' %}" />
+    {% block state_styles %}<link rel="stylesheet" href="{% static 'css/components/states_bundle.css' %}" />{% endblock %}
     {% if organization_schema_json %}
       <script type="application/ld+json">{{ organization_schema_json|safe }}</script>
     {% endif %}
@@ -161,7 +159,7 @@
         </template>
       {% endif %}
 
-      <!-- Floating Sticky Back-to-Top Button with Scroll Progress -->
+      {# Floating Sticky Back-to-Top Button with Scroll Progress #}
       <button
         type="button"
         class="km-back-to-top"

@@ -36,19 +36,56 @@ class PublicStaticStylesTests(SimpleTestCase):
         source = settings.BASE_DIR / "static/admin/css/kidsmap_admin.css"
         self.assertNotIn("?v=", source.read_text(encoding="utf-8"))
 
+    def test_help_pages_bundle_the_shared_hero_badge_once(self):
+        for page in ("faq", "contacts", "review_rules", "legal"):
+            with self.subTest(page=page):
+                asset = f"css/pages/{page}_bundle.css"
+                bundle_path = finders.find(asset)
+                self.assertIsNotNone(bundle_path)
+                bundle = Path(bundle_path).read_text(encoding="utf-8")
+                template = settings.BASE_DIR / f"src/catalog/templates/pages/{page}.html"
+                self.assertIn(asset, template.read_text(encoding="utf-8"))
+                self.assertEqual(bundle.count(".faq-hero-ping-dot span {"), 1)
+                self.assertEqual(bundle.count("@keyframes faqPing"), 1)
+                self.assertIn("background: var(--km-hero-badge-surface);", bundle)
+
     def test_public_base_bundles_keep_the_stylesheet_order(self):
         for bundle, styles in (
             (
                 "css/public_theme.css",
-                ("css/tokens.css", "css/components/icons.css", "css/icon_font.css"),
+                (
+                    "css/tokens.css", "css/components/icons.css", "css/icon_font.css",
+                    "css/components/auth_navigation.css",
+                ),
             ),
             (
                 "css/public_theme_home.css",
-                ("css/tokens.css", "css/components/icons.css", "css/icon_font_home.css"),
+                (
+                    "css/tokens.css", "css/components/icons.css", "css/icon_font_home.css",
+                    "css/components/auth_navigation.css",
+                ),
             ),
             (
                 "css/public_theme_subset.css",
-                ("css/tokens.css", "css/components/icons.css", "css/icon_font_subset.css"),
+                (
+                    "css/tokens.css", "css/components/icons.css", "css/icon_font_subset.css",
+                    "css/components/auth_navigation.css",
+                ),
+            ),
+            (
+                "css/components/states_bundle.css",
+                ("css/components/states.css", "css/bg_admin_background.css"),
+            ),
+            (
+                "css/components/states_place_bundle.css",
+                ("css/components/states.css", "css/components/map_fallback.css", "css/bg_admin_background.css"),
+            ),
+            (
+                "css/components/states_editor_bundle.css",
+                (
+                    "css/components/states.css", "css/components/map_fallback.css",
+                    "css/components/editor_form_states.css", "css/bg_admin_background.css",
+                ),
             ),
             ("css/public_base.css", ("css/core.css", "css/site.css")),
             (
@@ -67,22 +104,30 @@ class PublicStaticStylesTests(SimpleTestCase):
                 ("css/pages/home_redesign.css", "css/pages/home_search.css", "css/pages/home_layout.css",
                  "css/pages/home_map_explorer.css", "css/pages/home_map_fx.css"),
             ),
-            ("css/pages/home_presentation.css", ("css/components/mappy_home.css", "css/pages/home_refresh.css")),
             (
                 "css/pages/home_hero.css",
-                ("css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css"),
-            ),
-            (
-                "css/pages/home_hero_gallery.css",
                 (
-                    "css/components/photo_stack.css", "css/components/photo_viewer_controls.css",
+                    "css/components/mappy_home.css", "css/pages/home_refresh.css",
                     "css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css",
                 ),
             ),
             (
+                "css/pages/home_hero_gallery.css",
+                (
+                    "css/components/mappy_home.css", "css/pages/home_refresh.css",
+                    "css/components/photo_stack.css",
+                    "css/pages/home_hero_stage.css", "css/pages/home_hero_stack.css",
+                ),
+            ),
+            (
+                "css/components/photo_viewer.css",
+                ("css/components/photo_stack_viewer.css", "css/components/photo_viewer_controls.css"),
+            ),
+            (
                 "css/pages/place_poster.css",
                 (
-                    "css/components/photo_stack.css", "css/components/photo_viewer_controls.css",
+                    "css/components/photo_stack.css", "css/components/photo_stack_viewer.css",
+                    "css/components/photo_viewer_controls.css",
                     "css/pages/place_poster_content.css",
                 ),
             ),

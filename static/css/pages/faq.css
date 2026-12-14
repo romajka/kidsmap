@@ -11,7 +11,6 @@
 @keyframes faqRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes faqOrb { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-24px, 18px) scale(1.12); } }
 @keyframes faqOrb2 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(20px, -16px) scale(1.08); } }
-@keyframes faqPing { 0% { transform: scale(.5); opacity: .6; } 100% { transform: scale(2.4); opacity: 0; } }
 @keyframes faqPop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 
 /* Breadcrumbs */
@@ -75,34 +74,9 @@
   gap: 14px;
 }
 .faq-hero-badge {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: #e2f4ea;
-  border: 1px solid #cbe7d8;
-  color: #0d4924;
+  padding-block: 7px;
   font-size: 12px;
-  font-weight: 800;
   letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.faq-hero-ping-dot {
-  position: relative;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #136f38;
-  display: inline-block;
-}
-.faq-hero-ping-dot span {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: #136f38;
-  animation: faqPing 1.8s ease-out infinite;
 }
 .faq-hero h1 {
   margin: 0;

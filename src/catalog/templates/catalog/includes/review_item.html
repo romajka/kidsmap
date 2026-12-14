@@ -14,7 +14,7 @@
   {% endif %}
 
   {% if show_place_link and review.place %}
-    <a class="review-place-card" href="{{ review.place.get_absolute_url }}" aria-label="{% blocktrans with name=review.place.name_i18n %}Открыть страницу места: {{ name }}{% endblocktrans %}">
+    <a class="review-place-card" href="{{ review.place.get_absolute_url }}">
       {% if review.place.has_public_image and review.place.public_image_url %}
         <span class="review-place-card__thumb" aria-hidden="true">
           <img class="review-place-card__img" src="{{ review.place.public_image_file|optimized_photo_url:"preview" }}" alt="{{ review.place.name_i18n }}" loading="lazy" decoding="async">

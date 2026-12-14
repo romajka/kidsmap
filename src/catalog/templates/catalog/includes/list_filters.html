@@ -1,4 +1,4 @@
-{% load i18n static catalog_i18n l10n %}  <section class="panel filter-panel {% if is_new_page %}filter-panel-new{% else %}filter-panel-catalog{% endif %}">
+{% load i18n static catalog_i18n l10n kidsmap_map %}  <section class="panel filter-panel {% if is_new_page %}filter-panel-new{% else %}filter-panel-catalog{% endif %}">
     {% if not is_new_page %}
       <div class="mobile-filter-toolbar">
         <div class="mobile-filter-summary">
@@ -77,7 +77,7 @@
         {% endif %}
       {% endif %}
 
-      <!-- Category (Custom Select matching Specialists) -->
+      {# Category (Custom Select matching Specialists) #}
       <div class="km-filter-group filter-item filter-category" data-cat-custom-select-wrap>
         <label id="cat-select-label">{% include "catalog/includes/km_icon.html" with name="grid" %} {% translate "Категория" context "Place catalog" %}</label>
         <div class="km-custom-select km-filter-custom-select" id="custom-select-category">
@@ -231,7 +231,7 @@
             {% endif %}
           </div>
         {% endif %}
-        <select class="filter-select{% if not is_new_page %} filter-select-fallback{% endif %}" name="district"{% if is_new_page %} id="newest-district-select"{% else %} aria-label="{% trans 'Регион / район' %}" aria-hidden="true" tabindex="-1"{% endif %}>
+        {% filter compact_catalog_options %}<select class="filter-select{% if not is_new_page %} filter-select-fallback{% endif %}" name="district"{% if is_new_page %} id="newest-district-select"{% else %} aria-label="{% trans 'Регион / район' %}" aria-hidden="true" tabindex="-1"{% endif %}>
           <option value="">{% translate "Все" context "Place catalog" %}</option>
           {% for district in district_options %}
             <option
@@ -243,7 +243,7 @@
               {% if selected.district == district.value %}selected{% endif %}
             >{% firstof district.label_with_count district.label %}</option>
           {% endfor %}
-        </select>
+        </select>{% endfilter %}
       </div>
 
       {% if not is_new_page %}

@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { checkPhoneGroupControls } = require('./accessibility.cjs');
 
 function installGoogleMapsFixture() {
   class Events {
@@ -83,16 +84,22 @@ function installGoogleMapsFixture() {
     ControlPosition: { RIGHT_TOP: 1 },
     event: { trigger: (target, name) => target.emit(name) },
   } };
-  window.kidsMapInitCatalogResultsMap();
+}
+
+function mockGoogleMaps(page, callback) {
+  return page.route(
+    url => url.origin === 'https://maps.googleapis.com' && url.pathname === '/maps/api/js' &&
+      url.searchParams.get('callback') === callback,
+    route => route.fulfill({
+      contentType: 'application/javascript',
+      body: `(${installGoogleMapsFixture})(); window[${JSON.stringify(callback)}]();`,
+    }),
+  );
 }
 
 async function recordCatalogMapStyles(page) {
   await page.clock.resume();
-  await page.route(
-    url => url.origin === 'https://maps.googleapis.com' && url.pathname === '/maps/api/js' &&
-      url.searchParams.get('callback') === 'kidsMapInitCatalogResultsMap',
-    route => route.fulfill({ contentType: 'application/javascript', body: `(${installGoogleMapsFixture})();` }),
-  );
+  await mockGoogleMaps(page, 'kidsMapInitCatalogResultsMap');
   const panel = page.locator('#catalog-map-panel');
   await page.locator('[data-catalog-map-open]').click();
   await panel.waitFor({ state: 'visible' });
@@ -123,11 +130,20 @@ async function recordCatalogMapStyles(page) {
   await chooser.waitFor({ state: 'detached' });
 
   const card = page.locator('[data-map-mobile-sheet]:visible, [data-map-desktop-card]:visible');
+  assert.deepEqual(await card.locator('.catalog-map-members').evaluate(list => ({
+    list: getComputedStyle(list).overflowY,
+    frame: getComputedStyle(list.closest('.catalog-map-venue')).overflowY,
+  })), { list: 'auto', frame: 'hidden' }, 'Only the list of places scrolls inside the map card');
   const phone = card.locator('[data-phone-reveal]');
-  await phone.click();
+  assert.deepEqual(await phone.evaluate(node => {
+    const { fontSize, fontWeight } = getComputedStyle(node);
+    return { fontSize, fontWeight };
+  }), { fontSize: '13px', fontWeight: '750' }, 'The map card keeps its phone button typography');
+  await phone.press('Enter');
   const call = card.locator('.km-phone-call-btn');
   await call.waitFor({ state: 'visible' });
-  assert.equal(await call.getAttribute('href'), 'tel:+12025550100');
+  assert.equal(await call.getAttribute('href'), 'tel:+994501234567');
+  await checkPhoneGroupControls(card.locator('.km-phone-group'), { touch: page.viewportSize().width === 390 });
   await card.locator('[data-map-card-close]').click();
   await card.waitFor({ state: 'hidden' });
 
@@ -146,4 +162,4 @@ async function recordCatalogMapStyles(page) {
   await panel.waitFor({ state: 'hidden' });
 }
 
-module.exports = { recordCatalogMapStyles };
+module.exports = { mockGoogleMaps, recordCatalogMapStyles };

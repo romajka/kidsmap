@@ -8,6 +8,7 @@ from django.contrib.auth.models import Group
 from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from django.contrib.admin.sites import NotRegistered
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Count, Q
@@ -896,6 +897,32 @@ class SiteRegisteredUserAdmin(_BaseKidsMapUserAdmin):
 
         extra = {
             "km_primary_quick_filters": self._user_quick_filters(request),
+            "km_users_action_copy": {
+                "bulk_deactivate_title": pgettext_lazy(
+                    "Site user admin actions", "Деактивировать выбранных пользователей?",
+                ),
+                "bulk_deactivate_body": pgettext_lazy(
+                    "Site user admin actions", "Выбрано: %(count)s. Пользователи больше не смогут входить в аккаунты.",
+                ),
+                "bulk_delete_title": pgettext_lazy("Site user admin actions", "Удалить выбранных пользователей?"),
+                "bulk_delete_body": pgettext_lazy(
+                    "Site user admin actions",
+                    "Выбрано: %(count)s. Это действие удалит пользователей без возможности восстановления.",
+                ),
+                "deactivate_title": pgettext_lazy("Site user admin actions", "Деактивировать %(name)s?"),
+                "deactivate_body": pgettext_lazy(
+                    "Site user admin actions", "Пользователь больше не сможет войти в аккаунт KidsMap.",
+                ),
+                "unknown_user": pgettext_lazy("Site user admin actions", "пользователя"),
+                "status_updated": pgettext_lazy("Site user admin actions", "Статус пользователя обновлён"),
+                "confirmation": _("Подтверждение действия"),
+                "confirm": _("Подтвердить"),
+                "activate": _("Активировать"),
+                "deactivate": _("Деактивировать"),
+                "delete": _("Удалить"),
+                "status_active": _("Активен"),
+                "status_inactive": _("Неактивен"),
+            },
             "km_secondary_quick_filters": [],
             "title": _("Пользователи сайта"),
             "subtitle": _("Управление зарегистрированными пользователями KidsMap"),

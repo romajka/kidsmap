@@ -226,7 +226,6 @@
 }
 
 .place-reviews-page .place-review-card:hover {
-  transform: translateY(-4px);
   border-color: rgba(0, 133, 82, 0.28);
   box-shadow: 0 18px 40px rgba(18, 56, 38, 0.1);
 }
@@ -323,7 +322,7 @@
 
 .place-reviews-page .review-reaction-btn {
   min-width: 48px;
-  min-height: 36px;
+  min-height: max(36px, var(--km-review-reaction-min, 0px));
   padding: 4px 12px;
   border: 1px solid rgba(0, 133, 82, 0.14);
   border-radius: var(--radius-pill, 999px);
@@ -333,14 +332,21 @@
 }
 
 .place-reviews-page .review-reaction-btn:hover {
-  transform: translateY(-1px);
   border-color: rgba(0, 133, 82, 0.3);
   background: #eef8f2;
   box-shadow: 0 4px 10px rgba(0, 133, 82, 0.08);
 }
 
-.place-reviews-page .review-reaction-btn:active {
-  transform: scale(0.95);
+@media (hover: hover) and (pointer: fine) {
+  .place-reviews-page .place-review-card:hover {
+    transform: translateY(-4px);
+  }
+  .place-reviews-page .review-reaction-btn:hover {
+    transform: translateY(-1px);
+  }
+  .place-reviews-page .review-reaction-btn:active {
+    transform: scale(0.95);
+  }
 }
 
 .place-reviews-page .review-reaction-btn.dislike:hover {

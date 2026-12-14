@@ -12,7 +12,9 @@
 
 .km-phone-call-btn {
   flex: 1 1 auto;
+  align-self: stretch;
   min-width: 0;
+  min-height: var(--km-touch-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -35,12 +37,6 @@
 
 .km-phone-call-btn:active {
   background: rgba(255, 255, 255, 0.22);
-}
-
-.km-phone-call-btn:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -2px;
-  border-radius: 14px 0 0 14px;
 }
 
 .km-phone-call-btn .km-phone-icon {
@@ -73,7 +69,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 0 14px 14px 0;
-  transition: background .18s ease, color .18s ease, transform .16s ease;
+  transition: background .18s ease, color .18s ease;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -83,14 +79,13 @@
 }
 
 .km-phone-copy-btn:active {
-  transform: scale(.95);
   background: rgba(0, 0, 0, 0.25);
 }
 
-.km-phone-copy-btn:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -2px;
-  border-radius: 0 14px 14px 0;
+.km-phone-group :is(.km-phone-call-btn, .km-phone-copy-btn):focus-visible {
+  outline: var(--km-focus-ring);
+  outline-color: currentColor;
+  outline-offset: -3px;
 }
 
 .km-phone-copy-icon {
@@ -176,9 +171,6 @@
   .km-phone-call-btn,
   .km-phone-copy-btn {
     transition: none !important;
-  }
-  .km-phone-copy-btn:active {
-    transform: none !important;
   }
   .km-phone-group,
   .km-phone-copy-btn.is-copied .km-icon-check {

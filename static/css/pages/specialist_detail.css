@@ -68,7 +68,7 @@
 .sp-detail .doc-name { font-size: .85rem; color: var(--sp-muted); margin-top: 3px; }
 .sp-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .sp-section-head h2 { margin: 0; }
-.sp-section-head a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; max-width: 100%; font-size: .85rem; }
+.sp-section-head a { display: inline-flex; align-items: center; gap: 5px; min-height: var(--km-touch-size); max-width: 100%; font-size: .85rem; }
 .sp-section-head a svg, .sp-section-head .km-typed-review-link__arrow { flex-shrink: 0; }
 .sp-review { padding: 18px 0; border-bottom: 1px solid #e5ece7; }
 .sp-review:first-child { padding-top: 0; }

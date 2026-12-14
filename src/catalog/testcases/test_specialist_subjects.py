@@ -166,6 +166,32 @@ class SpecialistSubjectTests(TestCase):
         self.assertTrue(options['english_teacher']['widget'].data['selected'])
         self.assertTrue(options['math_tutor']['widget'].data['selected'])
 
+    def test_group_picker_gettext_uses_the_requested_language_and_context(self):
+        from unittest.mock import patch
+
+        from django.utils.translation import get_language, trans_real
+
+        from catalog.controllers.specialist_workspace import _build_grouped_specializations
+
+        SpecialistSpecialization.objects.create(code='custom-specialization', name='Custom specialization')
+        form = OwnerSpecialistForm(instance=self.both)
+        gettext = trans_real.gettext
+        prefix = 'Specialist specialization picker\x04'
+
+        def translate(message):
+            if message.startswith(prefix):
+                return f'{get_language()} {message.removeprefix(prefix)}'
+            return gettext(message)
+
+        with override('az'), patch.object(trans_real, 'gettext', side_effect=translate):
+            for requested, expected in (('az', 'az'), ('en', 'en'), ('ru', 'ru'), ('fr', 'ru')):
+                with self.subTest(requested=requested):
+                    groups = {group['id']: group for group in _build_grouped_specializations(form, requested)}
+                    self.assertEqual(groups['education_languages']['title'], f'{expected} Обучение и подготовка')
+                    self.assertEqual(groups['education_languages']['items'][0]['hint'], f'{expected} Школьные предметы')
+                    self.assertEqual(groups['other']['title'], f'{expected} Другие направления')
+                    self.assertEqual(get_language(), 'az')
+
     def test_subject_seed_is_idempotent_and_does_not_overwrite_admin_changes(self):
         from importlib import import_module
         from types import SimpleNamespace

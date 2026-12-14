@@ -35,6 +35,39 @@ def mappy_dialogue():
 
 
 @register.simple_tag
+def home_map_loader_copy(place_count):
+    language = (get_language() or "az").split("-", 1)[0]
+    with override(supported_language(language, "az")):
+        if place_count:
+            pinning = npgettext(
+                "Home map loader",
+                "Расставляем {count} место по стране…",
+                "Расставляем {count} мест по стране…",
+                place_count,
+            ).format(count=place_count)
+        else:
+            pinning = pgettext("Home map loader", "Расставляем места по стране…")
+        return {
+            "phrases": [
+                pgettext("Home map loader", "Mappy разворачивает карту Азербайджана…"),
+                pgettext("Home map loader", "Заглядываем в парки, секции и музеи…"),
+                pinning,
+                pgettext("Home map loader", "Секундочку, подтягиваем последние пины…"),
+                pgettext("Home map loader", "Готово! Выбирайте, куда пойти сегодня"),
+            ],
+            "labels": {
+                "baku": pgettext("Home map loader labels", "Баку"),
+                "ganja": pgettext("Home map loader labels", "Гянджа"),
+                "quba": pgettext("Home map loader labels", "Губа"),
+                "sheki": pgettext("Home map loader labels", "Шеки"),
+                "lankaran": pgettext("Home map loader labels", "Лянкяран"),
+                "nakhchivan": pgettext("Home map loader labels", "Нахчыван"),
+                "sea": pgettext("Home map loader labels", "Каспий"),
+            },
+        }
+
+
+@register.simple_tag
 def place_editor_interaction_config(default_language="az"):
     """Serialize the messages used by the shared place editors."""
     language = (get_language() or default_language).split("-", 1)[0]
@@ -290,19 +323,14 @@ def favorite_count(value) -> str:
     except (TypeError, ValueError):
         count = 0
 
-    language_code = (get_language() or "az").split("-", 1)[0]
-    if language_code == "az":
-        return f"{count} istifadəçi saxlayıb"
-    if language_code == "en":
-        noun = "user" if count == 1 else "users"
-        return f"Saved by {count} {noun}"
-
-    plural_form = _plural_form(count, "ru")
-    if plural_form == "one":
-        return f"Сохранил {count} пользователь"
-    if plural_form == "few":
-        return f"Сохранили {count} пользователя"
-    return f"Сохранили {count} пользователей"
+    language = (get_language() or "az").split("-", 1)[0]
+    with override(language if language in ("az", "ru", "en") else "ru"):
+        return npgettext(
+            "Place favorite count",
+            "Сохранил %(count)s пользователь",
+            "Сохранили %(count)s пользователей",
+            count,
+        ) % {"count": count}
 
 
 @register.simple_tag(takes_context=True)
@@ -320,13 +348,10 @@ def parent_review_label(value) -> str:
         count = int(value or 0)
     except (TypeError, ValueError):
         count = 0
-    language = (get_language() or 'az').split('-', 1)[0]
-    if language == 'az':
-        return 'valideyn rəyi'
-    if language == 'en':
-        return 'parent review' if count == 1 else 'parent reviews'
-    form = _plural_form(count, 'ru')
-    return {'one': 'отзыв родителей', 'few': 'отзыва родителей', 'many': 'отзывов родителей'}[form]
+
+    language = (get_language() or "az").split("-", 1)[0]
+    with override(language if language in ("az", "ru", "en") else "ru"):
+        return npgettext("Homepage parent review count", "отзыв родителей", "отзывов родителей", count)
 
 
 @register.filter

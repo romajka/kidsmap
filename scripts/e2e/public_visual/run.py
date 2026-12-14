@@ -6,6 +6,7 @@ import socket
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
 from urllib.error import URLError
@@ -39,6 +40,21 @@ def wait_for_server(origin, server):
     raise RuntimeError('The disposable Django server did not become ready. See server.log.')
 
 
+@contextmanager
+def ready_server(command, env, origin, log):
+    with subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT) as server:
+        try:
+            wait_for_server(origin, server)
+            yield
+        finally:
+            server.terminate()
+            try:
+                server.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                server.kill()
+                server.wait()
+
+
 def capture(output, mode, measure_lighthouse):
     from dev_checks import disposable_django
 
@@ -62,37 +78,30 @@ def capture(output, mode, measure_lighthouse):
             command.append('--hero-gallery')
         if mode == 'css-coverage':
             command.append('--catalog-map-coverage')
-        with subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT) as server:
-            try:
-                wait_for_server(origin, server)
-                container = [
-                    'docker', 'run', '--rm', '--platform', 'linux/amd64', '--network', 'host',
-                    '--user', f'{os.getuid()}:{os.getgid()}', '--env', 'HOME=/tmp',
-                    '--env', f'KIDSMAP_PLAYWRIGHT_MODULE={module}', '--workdir', str(ROOT),
-                    '--mount', f'type=bind,src={ROOT},dst={ROOT},readonly',
-                    '--mount', f'type=bind,src={manifest},dst=/tmp/visual-fixture.json,readonly',
-                    '--mount', f'type=bind,src={output},dst={output}',
-                    PLAYWRIGHT_IMAGE, 'node',
-                ]
-                fixture_args = ['/tmp/visual-fixture.json', origin]
-                if mode != 'lighthouse-only':
-                    subprocess.run([
-                        *container, str(HERE / 'capture.cjs'), *fixture_args, str(output / 'actual'), mode,
-                    ], check=True)
-                if mode in ('all', 'lighthouse-only'):
-                    # Capture the original-photo fallback before preparing responsive media for Lighthouse.
-                    subprocess.run([*command, '--prepare-home-gallery'], cwd=ROOT, env=env, check=True)
-                    args = ['--measure'] if measure_lighthouse else []
-                    subprocess.run([
-                        *container, str(HERE / 'lighthouse.cjs'), *fixture_args, str(output), *args,
-                    ], check=True)
-            finally:
-                server.terminate()
-                try:
-                    server.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    server.kill()
-                    server.wait()
+        if mode == 'home-map-events':
+            command.append('--home-map-events')
+        container = [
+            'docker', 'run', '--rm', '--platform', 'linux/amd64', '--network', 'host',
+            '--user', f'{os.getuid()}:{os.getgid()}', '--env', 'HOME=/tmp',
+            '--env', f'KIDSMAP_PLAYWRIGHT_MODULE={module}', '--workdir', str(ROOT),
+            '--mount', f'type=bind,src={ROOT},dst={ROOT},readonly',
+            '--mount', f'type=bind,src={manifest},dst=/tmp/visual-fixture.json,readonly',
+            '--mount', f'type=bind,src={output},dst={output}',
+            PLAYWRIGHT_IMAGE, 'node',
+        ]
+        fixture_args = ['/tmp/visual-fixture.json', origin]
+        if mode != 'lighthouse-only':
+            with ready_server(command, env, origin, log):
+                subprocess.run([
+                    *container, str(HERE / 'capture.cjs'), *fixture_args, str(output / 'actual'), mode,
+                ], check=True)
+        if mode in ('all', 'lighthouse-only'):
+            # Capture the original-photo fallback before preparing the Lighthouse assets.
+            args = ['--measure'] if measure_lighthouse else []
+            with ready_server([*command, '--lighthouse'], env, origin, log):
+                subprocess.run([
+                    *container, str(HERE / 'lighthouse.cjs'), *fixture_args, str(output), *args,
+                ], check=True)
 
 
 def compare(output, update):
@@ -131,18 +140,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--update', action='store_true', help='Manually refresh reviewed reference PNGs.')
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument('--axe-only', action='store_true', help='Run the mobile accessibility checks.')
+    mode.add_argument('--axe-only', action='store_true', help='Run the mobile and desktop accessibility checks.')
     mode.add_argument('--lighthouse-only', action='store_true', help='Run mobile Lighthouse without screenshots.')
     mode.add_argument('--css-coverage', action='store_true',
                       help='Record public styles not exercised by the browser fixtures.')
     mode.add_argument('--home-first-screen', action='store_true',
                       help='Check the homepage photo gallery and deferred map on all three locales.')
+    mode.add_argument('--home-map-events', action='store_true',
+                      help='Check opening and dismissing an event from the homepage map list.')
     parser.add_argument('--measure-lighthouse', action='store_true', help='Measure Lighthouse before setting limits.')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.update and os.getenv('CI'):
         parser.error('Snapshot updates are disabled in CI.')
-    if args.update and (args.axe_only or args.lighthouse_only or args.css_coverage or args.home_first_screen):
+    if args.update and (args.axe_only or args.lighthouse_only or args.css_coverage
+                        or args.home_first_screen or args.home_map_events):
         parser.error('--update requires screenshot captures.')
     if args.measure_lighthouse and (not args.lighthouse_only or os.getenv('CI')):
         parser.error('--measure-lighthouse requires a local --lighthouse-only run.')
@@ -155,7 +167,9 @@ def main():
     print(f'Visual evidence: {output}', flush=True)
     selected_mode = (
         'axe-only' if args.axe_only else 'lighthouse-only' if args.lighthouse_only
-        else 'css-coverage' if args.css_coverage else 'home-first-screen' if args.home_first_screen else 'all'
+        else 'css-coverage' if args.css_coverage
+        else 'home-first-screen' if args.home_first_screen
+        else 'home-map-events' if args.home_map_events else 'all'
     )
     capture(output, selected_mode, args.measure_lighthouse)
     if selected_mode != 'all':

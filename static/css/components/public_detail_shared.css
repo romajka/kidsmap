@@ -44,6 +44,20 @@
   font-weight: 700;
 }
 
+.site-shell .public-parent-link:focus-visible {
+  outline: var(--km-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .public-parent-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--km-touch-size);
+    box-sizing: border-box;
+  }
+}
+
 .km-typed-review-link,
 a.public-parent-link.km-typed-review-link {
   display: inline-flex !important;
@@ -68,9 +82,19 @@ a.public-parent-link.km-typed-review-link:hover {
   background: #e8f3e5;
   border-color: #86efac;
   color: #14532d !important;
-  transform: translateY(-1px);
   box-shadow: 0 3px 8px rgba(22,101,52,.12);
   text-decoration: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .km-typed-review-link:hover,
+  a.public-parent-link.km-typed-review-link:hover {
+    transform: translateY(-1px);
+  }
+
+  .detail-page a.public-parent-link.km-typed-review-link:active {
+    transform: translateY(0);
+  }
 }
 
 .km-typed-review-link__icon {
@@ -110,7 +134,7 @@ a.public-parent-link.km-typed-review-link:hover {
 
 .public-facts dt {
   font-size: .85rem;
-  color: #627b6f;
+  color: var(--km-color-text-muted);
   margin-bottom: 5px;
 }
 

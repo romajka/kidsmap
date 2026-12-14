@@ -21,7 +21,7 @@
     <template data-catalog-card-styles="place"><link rel="stylesheet" href="{% static 'css/components/phone_reveal_compact.css' %}"></template>
   {% else %}<link rel="stylesheet" href="{% static 'css/components/phone_reveal_compact.css' %}">{% endif %}
 {% endblock %}
-{% block state_styles %}{% endblock %}
+{% block state_styles %}<link rel="stylesheet" href="{% static 'css/bg_admin_background.css' %}" />{% endblock %}
 {% block navigation_button_styles %}{% if not is_new_page %}
   <template data-catalog-strip-nav-styles><link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}"></template>
   <noscript><link rel="stylesheet" href="{% static 'css/components/km_nav.css' %}"></noscript>
@@ -68,10 +68,8 @@
     <link rel="stylesheet" href="{% static 'css/pages/catalog_places_base.css' %}" />
     <template data-catalog-card-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_places_cards.css' %}"></template>
   {% endif %}
-  <template id="catalog-seo-styles"><link rel="stylesheet" href="{% static 'css/pages/catalog_seo.css' %}"></template>
-  <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_seo.css' %}"></noscript>
-  <template id="catalog-expansion-styles"><link rel="stylesheet" href="{% static 'css/pages/catalog_expansion.css' %}"></template>
-  <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_expansion.css' %}"></noscript>
+  <template id="catalog-lower-styles"><link rel="stylesheet" href="{% static 'css/pages/catalog_lower_sections.css' %}"></template>
+  <noscript><link rel="stylesheet" href="{% static 'css/pages/catalog_lower_sections.css' %}"></noscript>
   {% if not is_new_page %}
     <template data-catalog-map-styles><link rel="stylesheet" href="{% if google_maps_api_key %}{% static 'css/pages/catalog_map.css' %}{% else %}{% static 'css/pages/catalog_map_panel.css' %}{% endif %}"></template>{% if google_maps_api_key %}
     <template data-catalog-map-card-styles><link rel="stylesheet" href="{% static 'css/pages/catalog_map_cards.css' %}"></template>
@@ -708,8 +706,7 @@
   {% endif %}
 
   {% include "catalog/includes/list_seo_queries.html" %}
-  <template data-scripts-near=".catalog-seo-queries-section" data-section-styles="#catalog-seo-styles"></template>
-  <template data-scripts-near=".catalog-expansion-banner" data-section-styles="#catalog-expansion-styles"></template>
+  <template data-scripts-near=".catalog-expansion-banner, .catalog-seo-queries-section" data-section-styles="#catalog-lower-styles"></template>
 
   {% if not is_new_page %}
     <script defer src="{% static 'js/catalog_map_boot.js' %}"></script>

@@ -3887,14 +3887,11 @@ msgstr "Kart hələ saytda dərc edilməyib."
 msgid "Карта пока не активна"
 msgstr "Xəritə hazırda əlçatan deyil"
 
-#: src/catalog/domain_admin/place.py:2374
-#| msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgid ""
-"Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY, чтобы "
-"рассчитывать координаты прямо из формы."
+#: src/catalog/domain_admin/place_admin/layout.py:780
+msgid "Для карты в редакторе укажите GOOGLE_MAPS_API_KEY."
 msgstr ""
-"Geokodlaşdırma qurulmayıb. Formada koordinatları hesablamaq üçün "
-"GOOGLE_MAPS_API_KEY parametrini doldurun."
+"Redaktorda xəritəni göstərmək üçün GOOGLE_MAPS_API_KEY parametrini təyin "
+"edin."
 
 #: src/catalog/domain_admin/place.py:2380
 #| msgid ""
@@ -4529,13 +4526,14 @@ msgstr "%(prefix)s Koordinatlar yeniləndi: %(lat).6f, %(lng).6f."
 msgid "%(prefix)s Координаты уже актуальны."
 msgstr "%(prefix)s Koordinatlar artıq aktualdır."
 
-#: src/catalog/domain_admin/place.py:3972
+#: src/catalog/domain_admin/place_admin/operations.py:217
 #, python-format
-#| msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgid "%(prefix)s Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
+msgid ""
+"%(prefix)s Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
 msgstr ""
-"%(prefix)s Geokodlaşdırma sazlanmayıb. GOOGLE_MAPS_API_KEY dəyərini daxil "
-"edin."
+"%(prefix)s Serverdə geokodlaşdırma sazlanmayıb. "
+"GOOGLE_MAPS_GEOCODING_API_KEY parametrini təyin edin."
 
 #: src/catalog/domain_admin/place.py:3978
 #, python-format
@@ -4930,9 +4928,13 @@ msgstr[1] "«Silinənlər» bölməsindən %(count)d kart bərpa edildi. Kartlar
 msgid "Повторно геокодировать выбранные карточки"
 msgstr "Seçilmiş kartlari yenidən geokodlaşdır"
 
-#: src/catalog/domain_admin/place.py:5003
-msgid "Геокодирование не настроено. Заполните GOOGLE_MAPS_API_KEY."
-msgstr "Geokodlaşdırma qurulmayib. GOOGLE_MAPS_API_KEY dəyərini doldurun."
+#: src/catalog/domain_admin/place_admin/operations.py:1382
+msgid ""
+"Серверное геокодирование не настроено. Укажите "
+"GOOGLE_MAPS_GEOCODING_API_KEY."
+msgstr ""
+"Serverdə geokodlaşdırma sazlanmayıb. GOOGLE_MAPS_GEOCODING_API_KEY "
+"parametrini təyin edin."
 
 #: src/catalog/domain_admin/place.py:5031
 #, python-format
@@ -45075,3 +45077,462 @@ msgstr "Onlayn"
 msgctxt "Catalog map interface"
 msgid "Показать все точки"
 msgstr "Bütün nöqtələri göstər"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:16
+msgctxt "Admin event media"
+msgid "Лимит фотографий"
+msgstr "Foto limiti"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:18
+msgctxt "Admin event media"
+msgid "Превышен лимит"
+msgstr "Limit aşıldı"
+
+#: src/catalog/templates/admin/catalog/event/change_form.html:19
+#, python-brace-format
+msgctxt "Admin event media"
+msgid "Добавлено только {count} из {total} фото (максимум 10)."
+msgstr ""
+"Seçilən {total} fotodan yalnız {count} dənəsi əlavə edildi (maksimum 10)."
+
+#: src/catalog/templates/admin/catalog/event/location_section.html:8
+msgctxt "Admin event map status"
+msgid "Нужен адрес"
+msgstr "Ünvan tələb olunur"
+
+#: src/catalog/templates/admin/catalog/place/form/section_location.html:146
+msgid "Точка не установлена — нажмите на карту"
+msgstr "Nöqtə seçilməyib — xəritəyə toxunun"
+
+msgctxt "Specialist specialization picker"
+msgid "Психология и развитие"
+msgstr "Psixologiya və inkişaf"
+
+msgctxt "Specialist specialization picker"
+msgid "Дошкольный и школьный возраст"
+msgstr "Məktəbəqədər və məktəb yaşı"
+
+msgctxt "Specialist specialization picker"
+msgid "Подростки, взрослые, семья"
+msgstr "Yeniyetmələr və ailə"
+
+msgctxt "Specialist specialization picker"
+msgid "Спорт и мотивация"
+msgstr "İdman və motivasiya"
+
+msgctxt "Specialist specialization picker"
+msgid "Раннее развитие до 4 лет"
+msgstr "4 yaşa qədər inkişaf"
+
+msgctxt "Specialist specialization picker"
+msgid "Выбор профессии и вуза"
+msgstr "Peşə seçimi"
+
+msgctxt "Specialist specialization picker"
+msgid "Речь и коррекция"
+msgstr "Nitq və korreksiya"
+
+msgctxt "Specialist specialization picker"
+msgid "Постановка звуков и запуск речи"
+msgstr "Səslərin qoyuluşu və nitq"
+
+msgctxt "Specialist specialization picker"
+msgid "Развитие познавательных навыков"
+msgstr "Koqnitiv inkişaf"
+
+msgctxt "Specialist specialization picker"
+msgid "Сенсорные стимулы и моторика"
+msgstr "Sensor stimullar"
+
+msgctxt "Specialist specialization picker"
+msgid "Здоровье и реабилитация"
+msgstr "Sağlamlıq və reabilitasiya"
+
+msgctxt "Specialist specialization picker"
+msgid "Здоровье и профилактика"
+msgstr "Uşaq sağlamlığı"
+
+msgctxt "Specialist specialization picker"
+msgid "Нервная система и развитие"
+msgstr "Sinir sistemi və inkişaf"
+
+msgctxt "Specialist specialization picker"
+msgid "Физиотерапия и процедуры"
+msgstr "Fizioterapiya"
+
+msgctxt "Specialist specialization picker"
+msgid "Комплексное восстановление"
+msgstr "Kompleks bərpa"
+
+msgctxt "Specialist specialization picker"
+msgid "ЛФК и двигательная терапия"
+msgstr "LFQ və hərəki terapiya"
+
+msgctxt "Specialist specialization picker"
+msgid "Коррекция осанки и стоп"
+msgstr "Qamət və pəncə korreksiyası"
+
+msgctxt "Specialist specialization picker"
+msgid "Обучение и подготовка"
+msgstr "Tədris və hazırlıq"
+
+msgctxt "Specialist specialization picker"
+msgid "Счёт, чтение, моторика"
+msgstr "Oxu, yazı, sayma"
+
+msgctxt "Specialist specialization picker"
+msgid "1–4 классы, сопровождение"
+msgstr "1–4-cü siniflər"
+
+msgctxt "Specialist specialization picker"
+msgid "Школьные предметы"
+msgstr "Məktəb fənləri"
+
+msgctxt "Specialist specialization picker"
+msgid "Математика и логика"
+msgstr "Riyaziyyat və məntiq"
+
+msgctxt "Specialist specialization picker"
+msgid "Выпускные и вступительные экзамены"
+msgstr "Buraxılış və qəbul imtahanları"
+
+msgctxt "Specialist specialization picker"
+msgid "Грамматика и разговорная речь"
+msgstr "Qrammatika və danışıq"
+
+msgctxt "Specialist specialization picker"
+msgid "Грамматика и литература"
+msgstr "Qrammatika və ədəbiyyat"
+
+msgctxt "Specialist specialization picker"
+msgid "Международные стандарты и разговорный"
+msgstr "Beynəlxalq standartlar və danışıq"
+
+msgctxt "Specialist specialization picker"
+msgid "Творчество, IT и спорт"
+msgstr "Yaradıcılıq, İT və idman"
+
+msgctxt "Specialist specialization picker"
+msgid "Вокал и музыкальные инструменты"
+msgstr "Vokal və musiqi alətləri"
+
+msgctxt "Specialist specialization picker"
+msgid "Живопись и графика"
+msgstr "Rəngkarlıq və qrafika"
+
+msgctxt "Specialist specialization picker"
+msgid "Сценическая речь и уверенность"
+msgstr "Səhnə nitqi və sərbəstlik"
+
+msgctxt "Specialist specialization picker"
+msgid "Кодинг и разработка игр"
+msgstr "Kodlaşdırma və oyunlar"
+
+msgctxt "Specialist specialization picker"
+msgid "Конструирование и схемотехника"
+msgstr "Konstruksiya və sxemlər"
+
+msgctxt "Specialist specialization picker"
+msgid "Секции и виды спорта"
+msgstr "İdman növləri və bölmələr"
+
+msgctxt "Specialist specialization picker"
+msgid "Индивидуальные тренировки"
+msgstr "Fərdi məşqlər"
+
+msgctxt "Specialist specialization picker"
+msgid "Другие направления"
+msgstr "Digər istiqamətlər"
+
+msgctxt "Place admin actions"
+msgid "Опубликовать карточку?"
+msgstr "Məkan kartı dərc olunsun?"
+
+msgctxt "Place admin actions"
+msgid "Карточка станет доступна пользователям сайта."
+msgstr "Məkan kartı saytın istifadəçilərinə görünəcək."
+
+msgctxt "Place admin actions"
+msgid "Снять карточку с публикации?"
+msgstr "Məkan kartı dərcdən çıxarılsın?"
+
+msgctxt "Place admin actions"
+msgid "Она перестанет отображаться на сайте и перейдёт в черновики."
+msgstr "Məkan kartı saytda görünməyəcək və qaralamalara köçürüləcək."
+
+msgctxt "Place admin actions"
+msgid "Карточка пока не готова"
+msgstr "Məkan kartı hələ hazır deyil"
+
+#, python-format
+msgctxt "Place admin actions"
+msgid "Заполнено %(done)s из %(total)s обязательных пунктов."
+msgstr "%(total)s məcburi bənddən %(done)s doldurulub."
+
+msgctxt "Place admin actions"
+msgid "Не удалось сохранить карточку"
+msgstr "Məkan kartını saxlamaq mümkün olmadı"
+
+msgctxt "Place admin actions"
+msgid "Исправьте отмеченные поля и попробуйте снова."
+msgstr "İşarələnmiş sahələri düzəldin və yenidən cəhd edin."
+
+msgctxt "Place admin actions"
+msgid "Показать ошибки"
+msgstr "Xətaları göstər"
+
+msgctxt "Place admin actions"
+msgid "Ошибка сохранения"
+msgstr "Saxlama xətası"
+
+msgctxt "Place admin actions"
+msgid "Проверьте соединение и попробуйте снова."
+msgstr "Bağlantını yoxlayın və yenidən cəhd edin."
+
+#, python-format
+msgctxt "Place admin actions"
+msgid "Посмотреть %(count)s проблему"
+msgid_plural "Посмотреть %(count)s проблем"
+msgstr[0] "%(count)s problemə bax"
+msgstr[1] "%(count)s problemə bax"
+
+msgctxt "Site user admin actions"
+msgid "Деактивировать выбранных пользователей?"
+msgstr "Seçilmiş istifadəçilər deaktiv edilsin?"
+
+#, python-format
+msgctxt "Site user admin actions"
+msgid "Выбрано: %(count)s. Пользователи больше не смогут входить в аккаунты."
+msgstr "Seçilib: %(count)s. İstifadəçilər artıq hesablarına daxil ola bilməyəcəklər."
+
+msgctxt "Site user admin actions"
+msgid "Удалить выбранных пользователей?"
+msgstr "Seçilmiş istifadəçilər silinsin?"
+
+#, python-format
+msgctxt "Site user admin actions"
+msgid "Выбрано: %(count)s. Это действие удалит пользователей без возможности восстановления."
+msgstr "Seçilib: %(count)s. Bu istifadəçilər silinəcək və bərpa edilə bilməyəcək."
+
+#, python-format
+msgctxt "Site user admin actions"
+msgid "Деактивировать %(name)s?"
+msgstr "%(name)s deaktiv edilsin?"
+
+msgctxt "Site user admin actions"
+msgid "Пользователь больше не сможет войти в аккаунт KidsMap."
+msgstr "İstifadəçi artıq KidsMap hesabına daxil ola bilməyəcək."
+
+msgctxt "Site user admin actions"
+msgid "пользователя"
+msgstr "bu istifadəçi"
+
+msgctxt "Site user admin actions"
+msgid "Статус пользователя обновлён"
+msgstr "İstifadəçi statusu yeniləndi"
+
+msgctxt "Home map loader"
+msgid "Mappy разворачивает карту Азербайджана…"
+msgstr "Mappy Azərbaycan xəritəsini açır…"
+
+msgctxt "Home map loader"
+msgid "Заглядываем в парки, секции и музеи…"
+msgstr "Parkları, dərnəkləri və muzeyləri yoxlayırıq…"
+
+msgctxt "Home map loader"
+msgid "Расставляем места по стране…"
+msgstr "Məkanları bölgələr üzrə düzürük…"
+
+msgctxt "Home map loader"
+msgid "Секундочку, подтягиваем последние пины…"
+msgstr "Az qaldı, son pinləri yerləşdiririk…"
+
+msgctxt "Home map loader"
+msgid "Готово! Выбирайте, куда пойти сегодня"
+msgstr "Budur! Ən maraqlı yerlər hazırdır"
+
+msgctxt "Home map loader labels"
+msgid "Баку"
+msgstr "Bakı"
+
+msgctxt "Home map loader labels"
+msgid "Гянджа"
+msgstr "Gəncə"
+
+msgctxt "Home map loader labels"
+msgid "Губа"
+msgstr "Quba"
+
+msgctxt "Home map loader labels"
+msgid "Шеки"
+msgstr "Şəki"
+
+msgctxt "Home map loader labels"
+msgid "Лянкяран"
+msgstr "Lənkəran"
+
+msgctxt "Home map loader labels"
+msgid "Нахчыван"
+msgstr "Naxçıvan"
+
+msgctxt "Home map loader labels"
+msgid "Каспий"
+msgstr "Xəzər dənizi"
+
+#, python-brace-format
+msgctxt "Home map loader"
+msgid "Расставляем {count} место по стране…"
+msgid_plural "Расставляем {count} мест по стране…"
+msgstr[0] "{count} məkanı bölgələr üzrə düzürük…"
+msgstr[1] "{count} məkanı bölgələr üzrə düzürük…"
+
+#: src/legalconsent/forms.py:12
+msgctxt "Legal agreement validation"
+msgid "Ознакомьтесь с текущими версиями документов и подтвердите согласие ещё раз."
+msgstr "Sənədlərin cari versiyalarını nəzərdən keçirin və razılığınızı yenidən təsdiqləyin."
+
+#: src/legalconsent/forms.py:31
+msgctxt "Legal agreement validation"
+msgid "Чтобы продолжить, подтвердите согласие с документами."
+msgstr "Davam etmək üçün sənədlərlə razı olduğunuzu təsdiqləyin."
+
+#: src/catalog/controllers/seo_controller.py:80
+#, python-format
+msgctxt "SEO landing result count"
+msgid "Найдена %(count)s карточка"
+msgid_plural "Найдено %(count)s карточек"
+msgstr[0] "%(count)s məkan tapıldı"
+msgstr[1] "%(count)s məkan tapıldı"
+
+#: src/catalog/templatetags/catalog_i18n.py:329
+#, python-format
+msgctxt "Place favorite count"
+msgid "Сохранил %(count)s пользователь"
+msgid_plural "Сохранили %(count)s пользователей"
+msgstr[0] "%(count)s istifadəçi saxlayıb"
+msgstr[1] "%(count)s istifadəçi saxlayıb"
+
+#: src/catalog/templatetags/catalog_i18n.py:354
+msgctxt "Homepage parent review count"
+msgid "отзыв родителей"
+msgid_plural "отзывов родителей"
+msgstr[0] "valideyn rəyi"
+msgstr[1] "valideyn rəyi"
+
+#: src/catalog/forms.py
+msgctxt "Phone input validation"
+msgid "Укажите номер телефона."
+msgstr "Mobil nömrənizi daxil edin."
+
+#: src/catalog/services/pricing_plans.py
+#, python-format
+msgctxt "Place package session count"
+msgid "%(count)s занятие"
+msgid_plural "%(count)s занятий"
+msgstr[0] "%(count)s dərs"
+msgstr[1] "%(count)s dərs"
+
+#: src/catalog/forms.py
+#, python-format
+msgctxt "Account name validation"
+msgid "%(field)s обязательно для заполнения."
+msgstr "%(field)s daxil edilməlidir."
+
+#: src/catalog/forms.py
+#, python-format
+msgctxt "Account name validation"
+msgid "%(field)s содержит недопустимые символы."
+msgstr "%(field)s daxilində uyğun olmayan simvollar var."
+
+msgctxt "Parent guide navigation"
+msgid "Открыть каталог"
+msgstr "Kataloqa bax"
+
+msgctxt "Parent guide navigation"
+msgid "Посмотреть места"
+msgstr "Məkanlara bax"
+
+msgctxt "Parent guide navigation"
+msgid "Предложить место"
+msgstr "Məkan təklif et"
+
+msgctxt "Parent guide navigation"
+msgid "Здесь пока нет мест"
+msgstr "Hələ məkan əlavə edilməyib"
+
+msgctxt "Parent guide navigation"
+msgid "Знаете подходящее место? Предложите его, чтобы другие семьи тоже могли его найти."
+msgstr "Tanıdığınız məkanı təklif edin ki, başqa ailələr də onu tapa bilsin."
+
+msgctxt "Parent guide navigation"
+msgid "Подробнее о месте"
+msgstr "Ətraflı bax"
+
+msgctxt "Parent guide navigation"
+msgid "Мест в каталоге"
+msgstr "Kataloqda məkan sayı"
+
+msgctxt "Parent guide navigation"
+msgid "В этом гиде"
+msgstr "Bu bələdçidə"
+
+msgctxt "Parent guide navigation"
+msgid "Направления"
+msgstr "İstiqamətlər"
+
+msgctxt "Parent guide navigation"
+msgid "Вопросы и ответы"
+msgstr "Suallar və cavablar"
+
+msgctxt "Parent guide navigation"
+msgid "Редакция KidsMap"
+msgstr "KidsMap redaksiyası"
+
+msgctxt "Parent guide navigation"
+msgid "Места"
+msgstr "Məkanlar"
+
+msgctxt "Parent guide navigation"
+msgid "Выбрать"
+msgstr "Seçim"
+
+msgctxt "Parent guide navigation"
+msgid "Каталог"
+msgstr "Kataloq"
+
+msgctxt "Parent guide navigation"
+msgid "Вопросы"
+msgstr "Suallar"
+
+msgctxt "Approximate place hours"
+msgid "Ежедневно · ориентировочно"
+msgstr "Hər gün · təxmini"
+
+#, python-brace-format
+msgctxt "Afisha event date"
+msgid "{day} {month} {year}"
+msgstr "{day} {month} {year}"
+
+#, python-brace-format
+msgctxt "Afisha event time"
+msgid "{day} {month} в {time}"
+msgstr "{day} {month}, saat {time}"
+
+msgctxt "Home map event feedback"
+msgid "Не удалось загрузить события карты."
+msgstr "Xəritədəki tədbirləri yükləmək mümkün olmadı."
+
+msgctxt "Home map event feedback"
+msgid "На карте пока нет событий."
+msgstr "Xəritədə hələ tədbir yoxdur."
+
+msgctxt "Search suggestion age"
+msgid "лет"
+msgstr "yaş"
+
+#, python-format
+msgctxt "Parent guide count"
+msgid "%(count)s гид"
+msgid_plural "%(count)s гидов"
+msgstr[0] "%(count)s bələdçi"
+msgstr[1] "%(count)s bələdçi"

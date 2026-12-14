@@ -760,7 +760,7 @@
       <section class="public-section" aria-labelledby="contacts-heading"><h2 id="contacts-heading" class="public-aside-heading"><span class="material-symbols-rounded" aria-hidden="true">contact_phone</span><span>{% translate "Контакты" context "Organization and activity details" %}</span></h2>
         <div class="public-actions">
         {% if place and presentation.contacts.has_phone %}{% include "catalog/includes/phone_reveal.html" with phone_class="public-contact" phone_index=0 %}{% endif %}
-        {% if place and presentation.contacts.has_whatsapp %}{% include "catalog/includes/phone_reveal.html" with phone_class="public-contact public-contact--secondary" phone_index=0 whatsapp=True %}{% endif %}
+        {% if place and presentation.contacts.has_whatsapp %}{% include "catalog/includes/phone_reveal.html" with phone_class="public-contact public-contact--secondary" phone_index=0 whatsapp=True whatsapp_full=True %}{% endif %}
         {% if presentation.contacts.website_url %}<a class="public-contact public-contact--website" href="{{ presentation.contacts.website_url }}" target="_blank" rel="noopener noreferrer"><span class="material-symbols-rounded" aria-hidden="true">language</span><span>{% translate "Перейти на сайт" context "Organization and activity details" %}</span></a>{% endif %}
         {% if not place and presentation.contacts.whatsapp_url %}<a class="public-contact public-contact--whatsapp" href="{{ presentation.contacts.whatsapp_url }}" target="_blank" rel="noopener noreferrer"><span class="material-symbols-rounded" aria-hidden="true">chat</span><span>WhatsApp</span></a>{% endif %}
         </div>

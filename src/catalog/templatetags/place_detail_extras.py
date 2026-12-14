@@ -4,12 +4,14 @@ import re
 from django import template
 from django.utils.html import format_html_join
 from django.utils.safestring import mark_safe
+from django.utils.translation import override, pgettext
 
 from catalog.services.place_schedule import WEEKDAY_ORDER, weekday_full_label, weekday_short_label
 
 register = template.Library()
 
-DAILY_ESTIMATE_COPY = {
+# Recognize both short and long forms already stored in localized schedule notes.
+_DAILY_ESTIMATE_NOTES = {
     "az": ("Hər gün · təxmini", "təxmini ziyarət saatları hər gün", ""),
     "ru": ("Ежедневно · ориентировочно", "ориентировочные часы посещения — ежедневно", ""),
     "en": ("Daily · approximate", "indicative visiting hours are", "daily"),
@@ -51,12 +53,14 @@ def variable_schedule_parts(value, language):
     caption = sentence[:match.start()].strip()
     suffix = sentence[match.end():].strip()
     days = []
-    if copy := DAILY_ESTIMATE_COPY.get(language):
-        daily_caption, daily_start, daily_end = copy
+    if daily_note := _DAILY_ESTIMATE_NOTES.get(language):
+        short_caption, daily_start, daily_end = daily_note
         if (caption.casefold(), suffix.casefold()) in (
-            (daily_caption.casefold(), ""), (daily_start, daily_end),
+            (short_caption.casefold(), ""), (daily_start, daily_end),
         ):
-            caption, suffix = daily_caption, ""
+            with override(language):
+                caption = pgettext("Approximate place hours", "Ежедневно · ориентировочно")
+            suffix = ""
             days = [
                 {"label": weekday_short_label(day, language), "full_label": weekday_full_label(day, language),
                  "lines": [hours]}

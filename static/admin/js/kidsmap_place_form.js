@@ -107,6 +107,7 @@
     var labels = form.dataset;
     var placeEntry = form.id === "place_form";
     var entryCopy = placeEntry ? JSON.parse(qs('#km-place-entry-copy').textContent) : {};
+    var actionCopy = entryCopy.admin_actions;
     if (placeEntry) {
     root.classList.add("km-pf-entry-enhanced");
     var sectionSelect = qs("[data-pf-section-select]", root);
@@ -448,9 +449,8 @@
           warning.setAttribute('data-pf-translation-warning', ''); warning.setAttribute('role', 'status');
           warning.setAttribute('aria-live', 'polite'); group.prepend(warning);
         }
-        var language = (document.documentElement.lang || 'az').split('-')[0];
         warning.hidden = !missingLanguages.length;
-        warning.textContent = ({ru:'Не заполнены переводы: ',az:'Tərcümələr çatışmır: ',en:'Missing translations: '})[language] + missingLanguages.join(', ');
+        warning.textContent = entryCopy.nested_translation_warning.replace('{languages}', missingLanguages.join(', '));
       }
     }
 
@@ -1821,9 +1821,9 @@
                 if (html.indexOf("km-pf-field is-error") !== -1 || html.indexOf("km-pf-alert--danger") !== -1 || html.indexOf("errorlist") !== -1) {
                   submitting = false;
                   isDirty = true;
-                  setSaveState("error", "Есть ошибка");
-                  kmToast.error("Не удалось сохранить карточку", "Исправьте отмеченные поля и попробуйте снова.", {
-                    label: "Показать ошибки",
+                  setSaveState("error", labels.labelError);
+                  kmToast.error(actionCopy.save_error_title, actionCopy.validation_message, {
+                    label: actionCopy.show_errors,
                     onClick: function () {
                       var summary = qs("[data-place-error-summary]");
                       if (summary) summary.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1840,8 +1840,8 @@
           }).catch(function () {
             submitting = false;
             isDirty = true;
-            setSaveState("error", "Ошибка сохранения");
-            kmToast.error("Не удалось сохранить карточку", "Проверьте соединение и попробуйте снова.");
+            setSaveState("error", actionCopy.save_network_status);
+            kmToast.error(actionCopy.save_error_title, actionCopy.save_network_message);
           });
         },
         onExitWithoutSaving: function () {
@@ -1868,12 +1868,12 @@
           kmModal.show({
             icon: "public",
             iconTone: "success",
-            title: "Опубликовать карточку?",
-            message: "Карточка станет доступна пользователям сайта.",
+            title: actionCopy.publish_title,
+            message: actionCopy.publish_body,
             actions: [
-              { label: "Отмена", tone: "secondary" },
+              { label: actionCopy.cancel, tone: "secondary" },
               {
-                label: "Опубликовать",
+                label: actionCopy.publish,
                 tone: "primary",
                 onClick: function () {
                   btn.dataset.confirmed = "1";
@@ -1890,14 +1890,16 @@
           });
         } else {
           var missingCount = status.missing.length || (status.total - status.done);
+          var problemCategory = new Intl.PluralRules(actionCopy.language).select(missingCount);
+          var problemLabel = actionCopy.view_problem[problemCategory] || actionCopy.view_problem.other;
           kmModal.show({
             icon: "warning",
             iconTone: "warning",
-            title: "Карточка пока не готова",
-            message: "Заполнено " + status.done + " из " + status.total + " обязательных пунктов.",
+            title: actionCopy.not_ready_title,
+            message: actionCopy.not_ready_progress.replace("%(done)s", status.done).replace("%(total)s", status.total),
             actions: [
               {
-                label: "Посмотреть " + missingCount + (missingCount === 1 ? " проблему" : (missingCount < 5 ? " проблемы" : " проблем")),
+                label: problemLabel.replace("%(count)s", missingCount),
                 tone: "primary",
                 onClick: function () {
                   var verificationSection = document.getElementById("verification");
@@ -1907,7 +1909,7 @@
                   }
                 }
               },
-              { label: "Закрыть", tone: "secondary" }
+              { label: actionCopy.close, tone: "secondary" }
             ]
           });
         }
@@ -1925,12 +1927,12 @@
           icon: "visibility_off",
           iconTone: "warning",
           isAlertDialog: true,
-          title: "Снять карточку с публикации?",
-          message: "Она перестанет отображаться на сайте и перейдёт в черновики.",
+          title: actionCopy.unpublish_title,
+          message: actionCopy.unpublish_body,
           actions: [
-            { label: "Отмена", tone: "secondary" },
+            { label: actionCopy.cancel, tone: "secondary" },
             {
-              label: "Снять с публикации",
+              label: actionCopy.unpublish,
               tone: "danger",
               onClick: function () {
                 btn.dataset.confirmed = "1";
@@ -2020,8 +2022,8 @@
       var errorSummary = qs("[data-place-error-summary]", root);
       if (errorSummary) {
         if (editorResult && editorResult.dataset.outcome === 'validation') return;
-        kmToast.error("Не удалось сохранить карточку", "Исправьте отмеченные поля и попробуйте снова.", {
-          label: "Показать ошибки",
+        kmToast.error(actionCopy.save_error_title, actionCopy.validation_message, {
+          label: actionCopy.show_errors,
           onClick: function () {
             errorSummary.scrollIntoView({ behavior: "smooth", block: "start" });
           }
@@ -2029,7 +2031,7 @@
       } else {
         var successBanner = qs(".alert-success, .messagelist .success");
         if (successBanner && successBanner.textContent && !(editorResult && editorResult.dataset.outcome === 'success')) {
-          kmToast.success("Изменения сохранены");
+          kmToast.success(actionCopy.save_success);
         }
       }
     }, 200);

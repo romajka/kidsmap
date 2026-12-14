@@ -50,7 +50,7 @@ test('initial map markers and venue members recover their SVGs', () => {
 
 function member(id,name='Place '+id){return{id,name,url:'/ru/places/'+id+'/',image_url:'',price:'от 80 ₼ / месяц',age:'6–12 лет',category:'Sport',location:'Baku / Metro',content_language:'ru'};}
 function point(id,members=[member(id)]){return{...members[0],key:'place:'+id,lat:40.4+id/10000,lng:49.8,members};}
-function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss="",deferredCount=0,withPreview=false}={}){
+function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSrc="",overlayCss="",loaderCss="",loaderSrc="",deferredCount=0,withPreview=false}={}){
  const dom=new JSDOM(`<html lang="ru"><body>
  <section id="home-map-section" data-home-map-explorer data-select-label="Показать на карте: {name}" data-details-label="Подробнее" data-list-label="Места" data-loading-label="Загрузка мест…" data-error-label="Не удалось обновить места" data-empty-label="Мест пока нет" data-guide-label="Выберите место в списке или на карте" data-selected-label="Выбрано: {name}">
  ${toolbar ? `<fieldset><input type="radio" name="mode" data-km-mode value="all" checked><input type="radio" name="mode" data-km-mode value="places"><input type="radio" name="mode" data-km-mode value="events"></fieldset>` : ''}
@@ -79,10 +79,12 @@ function setup(points=[point(1)],{mobile=false,more=false,toolbar=false,googleSr
    observe(target){this.target=target;observers.push(this);}
    disconnect(){this.disconnected=true;}
  };
- if(googleSrc || overlayCss){
+ if(googleSrc || overlayCss || loaderCss || loaderSrc){
    const config=w.document.createElement('script');
    config.dataset.homeMapGoogleSrc=googleSrc;
    config.dataset.homeMapOverlayCss=overlayCss;
+   config.dataset.homeMapLoaderCss=loaderCss;
+   config.dataset.homeMapLoaderSrc=loaderSrc;
    Object.defineProperty(w.document,'currentScript',{get:()=>config});
  }
  if(googleSrc){
@@ -186,6 +188,34 @@ test('interactive map styles start with the provider and precede later CSS overr
   assert.equal(t.d.querySelectorAll('link[href="' + overlayCss + '"]').length, 1);
  } finally { t.close(); }
 });
+test('map animation is optional and waits for its own stylesheet', async () => {
+ const googleSrc = 'https://maps.example/sdk.js';
+ const loaderCss = '/static/home-map-loader.css';
+ const loaderSrc = '/static/home-map-loader.js';
+ for (const outcome of ['load', 'error', 'live']) {
+  const t = setup(undefined, {googleSrc, loaderCss, loaderSrc, withPreview:true});
+  try {
+   const preview = t.d.querySelector('[data-home-map-preview]');
+   const observer = t.observers.find(observer => observer.target === preview);
+   const stylesheet = () => t.d.querySelector('link[href="' + loaderCss + '"]');
+   const loader = () => t.d.querySelector('script[src="' + loaderSrc + '"]');
+   observer.callback([{intersectionRatio:0.1}]);
+   assert.equal(stylesheet(), null);
+   assert.equal(loader(), null);
+   observer.callback([{intersectionRatio:0.25}]);
+   assert.ok(t.d.querySelector('script[src="' + googleSrc + '"]'), 'the provider starts without waiting for animation');
+   assert.ok(stylesheet());
+   assert.equal(loader(), null);
+   if (outcome === 'live') preview.classList.add('is-live');
+   stylesheet().dispatchEvent(new t.w.Event(outcome === 'error' ? 'error' : 'load'));
+   await tick();
+   assert.equal(Boolean(loader()), outcome === 'load', outcome);
+   observer.callback([{intersectionRatio:0.9}]);
+   assert.equal(t.d.querySelectorAll('link[href="' + loaderCss + '"]').length, 1);
+  } finally { t.close(); }
+ }
+});
+
 test('the motion controls wait for the overlay stylesheet and stay hidden when it fails', async () => {
  const overlayCss = '/static/home-map-overlays.css';
  for (const loaded of [true, false]) {
@@ -489,8 +519,30 @@ function leafletLifecycle(initial=[point(1)],size={width:340,height:430}){
  vm.runInContext(source.slice(source.indexOf('  function announceHomeMap('), source.indexOf('  function mountGoogleMap(')), ctx);
  vm.runInContext(source.slice(source.indexOf('  function mountLeafletMap('), source.indexOf('  function safeHomeMapUrl(')), ctx);
  const state={mapEl:d.getElementById('map'),mapNoteEl:d.getElementById('note'),places:initial};Object.defineProperties(state.mapEl,{clientWidth:{value:size.width},clientHeight:{value:size.height}});assert.equal(ctx.mountLeafletMap(state),true);
- return{ctx,state,map,markers,viewports,countryFits,get selected(){return selected;},select(id){selected=id;ctx.activeMapFocusHandler(id);},close(){dom.window.close();}};
+ return{ctx,state,map,group,markers,viewports,countryFits,get selected(){return selected;},select(id){selected=id;ctx.activeMapFocusHandler(id);},close(){dom.window.close();}};
 }
+test('late event pins join Leaflet without closing the current place popup or reframing the map', () => {
+  const t = leafletLifecycle();
+  try {
+    t.state.applyPage([point(1)], {append: true});
+    t.select(1);
+    const popup = t.map.popup;
+    assert.ok(popup);
+    const frameCount = t.countryFits.length;
+    const eventMarker = {fire() {}};
+    const mapEl = t.state.mapEl;
+    mapEl.__kmEventLayer = {visibleMarkers: places => {
+      assert.equal(places[0], popup);
+      return [eventMarker];
+    }};
+    mapEl.dispatchEvent(new mapEl.ownerDocument.defaultView.Event('kidsmap:events-ready'));
+    assert.ok(t.group.hasLayer(eventMarker));
+    assert.equal(t.map.popup, popup);
+    assert.equal(t.countryFits.length, frameCount);
+  } finally {
+    t.close();
+  }
+});
 test('late viewport results retain an open Leaflet popup for the same selected member',async()=>{
  const t=leafletLifecycle();t.select(1);assert.ok(t.map.popup);await tick();
  t.state.applyPage([point(1)],{bounds:{south:40,west:49,north:41,east:50}});
@@ -674,7 +726,15 @@ test('newest list order is global across shared venues and appended pages',async
 });
 
 const loaderSource=fs.readFileSync('static/js/home_map_loader.js','utf8');
-function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
+const loaderLabels = {
+ baku:'Baku', ganja:'Ganja', quba:'Quba', sheki:'Sheki',
+ lankaran:'Lankaran', nakhchivan:'Nakhchivan', sea:'Caspian Sea',
+};
+const sampleLoaderCopy = {
+ phrases:['Preparing the map…','Finding places…','Drawing pins…','Almost there…','Ready'],
+ labels:loaderLabels,
+};
+function setupPreviewLoader({lang='ru',count=601,reduced=true,copy=sampleLoaderCopy}={}){
  const dom=new JSDOM(`<html lang="${lang}"><body class="page-home">
   <section id="home-map-section" class="home-map-explorer" data-home-map-explorer>
    <div class="home-explorer-workspace">
@@ -690,6 +750,7 @@ function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
     </div>
    </div>
    <script type="application/json" id="home-map-page">${JSON.stringify({count})}</script>
+   <script type="application/json" id="home-map-loader-copy">${JSON.stringify(copy).replaceAll('<','\\u003C')}</script>
   </section></body></html>`,{url:'https://kidsmap.example/'+lang+'/',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window;
  w.matchMedia=q=>({matches:q.includes('reduce')?reduced:false,addEventListener(){},removeEventListener(){}});
@@ -698,13 +759,16 @@ function setupPreviewLoader({lang='ru',count=601,reduced=true}={}){
  return {w,d:w.document,preview:w.document.querySelector('[data-home-map-preview]'),mapEl:w.document.getElementById('home-map'),close(){w.close();}};
 }
 
-test('map preview loader renders official icons, trilingual phrases, live route progress and shuts down cleanly',async()=>{
+test('map preview loader renders the supplied phrases, live route progress and shuts down cleanly',async()=>{
  for (const [lang,startPhrase,pinPhrase,donePhrase] of [
   ['az','Mappy Azərbaycan xəritəsini açır…','601 məkanı bölgələr üzrə düzürük…','Budur! Ən maraqlı yerlər hazırdır'],
   ['ru','Mappy разворачивает карту Азербайджана…','Расставляем 601 место по стране…','Готово! Выбирайте, куда пойти сегодня'],
   ['en','Mappy is unfolding the Azerbaijan map…','Pinning 601 places across Azerbaijan…','All set! Pick your next family spot'],
  ]) {
-  const t=setupPreviewLoader({lang,count:601,reduced:true});
+  const t=setupPreviewLoader({
+   lang,count:601,reduced:true,
+   copy:{phrases:[startPhrase,'Finding places…',pinPhrase,'Almost there…',donePhrase],labels:loaderLabels},
+  });
   try {
    const loader=t.d.querySelector('.kmfx-loader');
    assert.ok(loader,'loader mounts inside preview surface');
@@ -743,4 +807,15 @@ test('map preview loader renders official icons, trilingual phrases, live route 
   await tick();
   assert.equal(err.d.querySelector('.kmfx-loader').hidden,true,'unavailable map hides loader immediately');
  } finally { err.close(); }
+});
+
+test('map preview loader uses translated SVG labels as text',()=>{
+ const label='& <Нахчыван>';
+ const customCopy={phrases:sampleLoaderCopy.phrases,labels:{...loaderLabels,nakhchivan:label}};
+ const t=setupPreviewLoader({copy:customCopy});
+ try {
+  assert.equal(t.d.querySelector('[data-kmfx-phrase]').textContent,customCopy.phrases[0]);
+  const labels=Array.from(t.d.querySelectorAll('.kmfx-loader-city-label, .kmfx-loader-sea-label'),node=>node.textContent);
+  assert.deepEqual(labels,Object.values(customCopy.labels));
+ } finally { t.close(); }
 });

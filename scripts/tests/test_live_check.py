@@ -2,6 +2,7 @@ import json
 import subprocess
 import sys
 from collections import Counter
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -26,13 +27,23 @@ class LiveCheckTests(TestCase):
                 }.get(self.path, "text/html")
                 self.send_header("Content-Type", content_type)
                 self.send_header("X-KidsMap-Cache", "HIT")
+                self.send_header("Server-Timing", 'app;dur=48.25, db;dur=7, other;desc="ignored"')
                 if status == 302:
                     self.send_header("Location", "/redirect-target/")
+                truncated = self.path == "/faq/" and requests[self.path] == 3
+                if truncated:
+                    self.send_header("Content-Length", "200")
                 self.end_headers()
                 bodies = {
                     "/robots.txt": b"User-agent: *\nSitemap: https://kidsmap.az/sitemap.xml\n",
                     "/sitemap.xml": b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url/></urlset>',
                 }
+                if truncated:
+                    self.wfile.write(b"<html>")
+                    return
+                if self.path == "/catalog/" and requests[self.path] == 2:
+                    self.wfile.write(b'<html><head><meta name="robots" content="index, follow"></head></html>')
+                    return
                 self.wfile.write(bodies.get(self.path, b"""
                     <html><head><link rel="canonical" href="https://kidsmap.az/">
                     <meta name="robots" content="noindex, follow">
@@ -70,6 +81,15 @@ class LiveCheckTests(TestCase):
         self.assertEqual(pages["/"]["seo"]["robots"], "noindex, follow")
         self.assertEqual(pages["/"]["seo"]["canonical"], "https://kidsmap.az/")
         self.assertEqual(set(pages["/"]["seo"]["hreflang"]), {"az", "ru"})
+        self.assertEqual(pages["/faq/"]["statuses"], [200, 200, 200])
+        self.assertIn("incomplete response body", pages["/faq/"]["samples"][2].get("error", ""))
+        self.assertTrue(any("/faq/: incomplete response body" in failure for failure in report["failures"]))
+        self.assertIs(pages["/"].get("seo_varies"), False)
+        self.assertEqual(pages["/"]["samples"][0]["server_timing_ms"], {"app": 48.25, "db": 7})
+        started = datetime.fromisoformat(report["started_at_utc"])
+        self.assertGreaterEqual(datetime.fromisoformat(pages["/"]["samples"][0]["started_at_utc"]), started)
+        self.assertTrue(pages["/catalog/"]["seo_varies"])
+        self.assertEqual(pages["/catalog/"]["samples"][1]["seo"]["robots"], "index, follow")
         self.assertIn("/tedbirler/", pages)
         self.assertIn("/ru/afisha/", pages)
         self.assertIn("/en/events/", pages)

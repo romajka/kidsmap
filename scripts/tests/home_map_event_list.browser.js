@@ -1,5 +1,5 @@
 // Run with Playwright CLI run-code on a homepage with at least 12 upcoming map events.
-async page => {
+async (page, widths = [1440, 1024, 768, 767, 390]) => {
   const section = page.locator('#home-map-section');
   const map = section.locator('#home-map');
   const list = section.locator('.km-evlist');
@@ -8,13 +8,56 @@ async page => {
   const results = [];
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [1440, 1024, 768, 767, 390]) {
+  for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     await page.reload({ waitUntil: 'domcontentloaded' });
+    const tabs = section.locator('.home-explorer-tabs');
+    const mapTab = tabs.locator('[data-home-explorer-tab="map"]');
+    const listTab = tabs.locator('[data-home-explorer-tab="list"]');
+    if (width >= 768 && await tabs.isVisible()) {
+      throw new Error(`Map and list are already side by side at ${width}px`);
+    }
     await map.scrollIntoViewIfNeeded();
+    await section.locator('#home-map[data-map-bootstrap-started="1"]').waitFor({ state: 'attached' });
+    await section.locator('#home-map-heading').click();
     const engine = await page.waitForFunction(() => document.querySelector('#home-map')?.__kmEventLayer?.engine);
-    await section.locator('.km-mode--events').click();
-    if (width < 768) await section.locator('[data-home-explorer-tab="list"]').click();
+    const eventsMode = section.locator('.km-mode--events input');
+    if (width < 768) {
+      await mapTab.press('End');
+      const controls = await section.evaluate(node => {
+        const tab = node.querySelector('[data-home-explorer-tab="list"]');
+        const style = getComputedStyle(tab);
+        const size = control => {
+          const { width, height } = control.getBoundingClientRect();
+          return Math.min(width, height);
+        };
+        return {
+          minimum: parseFloat(style.getPropertyValue('--km-touch-size')),
+          tabs: [...node.querySelectorAll('[data-home-explorer-tab]')].map(size),
+          modes: [...node.querySelectorAll('.km-mode input')].map(size),
+          selected: tab.getAttribute('aria-selected') === 'true',
+          focused: tab === document.activeElement && tab.matches(':focus-visible'),
+          outline: style.outlineStyle === 'solid' ? parseFloat(style.outlineWidth) : 0,
+        };
+      });
+      if (!controls.selected || !controls.focused || controls.outline < 2 || !Number.isFinite(controls.minimum)
+        || [...controls.tabs, ...controls.modes].some(target => target < controls.minimum)) {
+        throw new Error(`Map controls need the touch target and visible keyboard focus at ${width}px: ${JSON.stringify(controls)}`);
+      }
+      await listTab.press('Home');
+      if (await mapTab.getAttribute('aria-selected') !== 'true') {
+        throw new Error(`Home must select the map tab at ${width}px`);
+      }
+      await eventsMode.scrollIntoViewIfNeeded();
+      const target = await eventsMode.boundingBox();
+      await page.mouse.click(target.x + target.width / 2, target.y + 1);
+      await listTab.click();
+    } else {
+      await section.locator('.km-mode--events').click();
+    }
+    if (!await eventsMode.isChecked()) {
+      throw new Error(`Selecting the event mode must check its radio at ${width}px`);
+    }
     await rows.first().waitFor();
     const rowCount = await rows.count();
     if (rowCount < 12) throw new Error('The homepage fixture needs at least 12 upcoming map events');
@@ -52,8 +95,6 @@ async page => {
       throw new Error(`Opening the event list row selected a different event at ${width}px`);
     }
     if (width < 768) {
-      const mapTab = section.locator('[data-home-explorer-tab="map"]');
-      const listTab = section.locator('[data-home-explorer-tab="list"]');
       const close = card.locator('[data-km-evcard-close]');
       const focusedInView = await close.evaluate(node => {
         const box = node.getBoundingClientRect();
@@ -62,13 +103,33 @@ async page => {
       if (await mapTab.getAttribute('aria-selected') !== 'true' || !focusedInView) {
         throw new Error(`Opening the event did not reveal and focus its card at ${width}px`);
       }
+      const focus = await close.evaluate(node => {
+        const style = getComputedStyle(node);
+        return {
+          className: node.className,
+          visible: node.matches(':focus-visible'),
+          outline: style.outlineStyle,
+          width: style.outlineWidth,
+        };
+      });
+      if (!focus.visible || focus.outline !== 'solid' || focus.width !== '3px') {
+        throw new Error(`The map card close button needs a visible focus ring: ${JSON.stringify(focus)}`);
+      }
       await close.press('Escape');
       await card.waitFor({ state: 'hidden' });
       if (await listTab.getAttribute('aria-selected') !== 'true' || !await rows.last().evaluate(node => node === document.activeElement)) {
         throw new Error(`Escape did not return to the selected event row at ${width}px`);
       }
       await rows.last().click();
-      await close.click();
+      const edge = await close.evaluate(node => {
+        const box = node.getBoundingClientRect();
+        const size = parseFloat(getComputedStyle(node).getPropertyValue('--km-touch-size'));
+        const x = box.right - box.width / 2;
+        const y = box.top + box.height / 2 - size / 2 + 1;
+        return { x, y, hit: node.contains(document.elementFromPoint(x, y)) };
+      });
+      if (!edge.hit) throw new Error('The map card close button needs a 44px touch target');
+      await page.mouse.click(edge.x, edge.y);
       await card.waitFor({ state: 'hidden' });
       if (await listTab.getAttribute('aria-selected') !== 'true' || !await rows.last().evaluate(node => node === document.activeElement)) {
         throw new Error(`Closing the card did not return to the selected event row at ${width}px`);

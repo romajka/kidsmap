@@ -11,15 +11,18 @@ from django.contrib.staticfiles.utils import matches_patterns
 from django.core.files.storage import FileSystemStorage
 
 
+HOME_MAP_TOOLS = (
+    "kidsmap_map_pins.js", "public_map_copy.js", "google_maps_motion.js", "google_maps_markers.js",
+    "map_paging.js", "map_event_layer.js",
+)
+
+
 BUNDLES = {
     "js/public_shell.js": (
         "public_form_loading.js", "km_controls.js", "header.js", "motion.js", "motion_budget.js", "auth_navigation.js",
         "public_actions.js", "lazy_sections.js", "km_card_fx.js",
     ),
-    "js/map_tools.js": (
-        "kidsmap_map_pins.js", "public_map_copy.js", "google_maps_motion.js", "google_maps_markers.js",
-        "map_paging.js", "map_event_layer.js",
-    ),
+    "js/map_tools.js": HOME_MAP_TOOLS,
     "js/catalog_map_bundle.js": (
         "public_map_camera.js", "kidsmap_map_pins.js", "public_map_copy.js", "google_maps_motion.js",
         "google_maps_markers.js", "map_paging.js", "catalog_map.js",
@@ -27,8 +30,8 @@ BUNDLES = {
     "js/catalog_filters_bundle.js": ("location_tree.js", "catalog_filters.js"),
     "js/home_sections_bundle.js": ("location_tree.js", "home_sections.js"),
     "js/home_hero_bundle.js": ("place_stack.js", "home_hero_stack.js"),
-    "js/home_map_bundle.js": ("public_map_camera.js", "home_map.js", "home_map_fx.js"),
-    "js/place_detail_bundle.js": ("place_detail_ui.js", "place_stack.js"),
+    "js/home_map_bundle.js": (*HOME_MAP_TOOLS, "public_map_camera.js", "home_map.js", "home_map_fx.js"),
+    "js/place_detail_bundle.js": ("place_detail_ui.js", "photo_stack_viewer.js", "place_stack.js"),
     "js/place_detail_map_bundle.js": ("kidsmap_map_pins.js", "google_maps_markers.js", "place_detail_map.js"),
 }
 

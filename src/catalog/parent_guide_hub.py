@@ -9,7 +9,7 @@ from datetime import date
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.text import Truncator
-from django.utils.translation import override, pgettext, pgettext_lazy
+from django.utils.translation import npgettext, override, pgettext, pgettext_lazy
 
 from catalog.parent_guide_content import GUIDE_PAGES
 
@@ -97,12 +97,9 @@ def _language(language):
 
 
 def guides_word(count, language):
-    if language == 'ru':
-        from catalog.services.event_afisha import ru_plural
-        return f'{count} ' + ru_plural(count, 'гид', 'гида', 'гидов')
-    if language == 'en':
-        return f'{count} guide' + ('' if count == 1 else 's')
-    return f'{count} bələdçi'
+    with override(_language(language)):
+        label = npgettext('Parent guide count', '%(count)s гид', '%(count)s гидов', count)
+    return label % {'count': count}
 
 
 def guide_card(slug, language):

@@ -261,6 +261,18 @@
     transform: translateY(-2px);
   }
 
+  .home-faq-card-footer :is(.home-faq-cta-link, .home-faq-vote-btn):focus-visible {
+    outline: var(--km-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 767px) {
+    .home-faq-card-footer :is(.home-faq-cta-link, .home-faq-vote-btn) {
+      min-width: var(--km-touch-size);
+      min-height: var(--km-touch-size);
+    }
+  }
+
   .home-faq-vote-thanks {
     margin-left: auto;
     display: inline-flex;

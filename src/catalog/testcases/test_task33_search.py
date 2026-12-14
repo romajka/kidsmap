@@ -5,12 +5,14 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.db import connection
 from django.test import TestCase, RequestFactory
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from django.utils.html import strip_tags
+from django.utils.translation import trans_real
 from django.urls import reverse
 from catalog.models import Activity, OfferingGroup, PricingPlan, Organization, Place, PlaceLike, Category
 from catalog.repositories.django_repositories import DjangoPlaceRepository
@@ -227,10 +229,26 @@ class ExactSearchTests(TestCase):
         self.assertNotIn('120',response.json()['places'][0]['price'])
 
     def test_suggestion_age_belongs_to_matched_group(self):
-        response=self.client.get(reverse('catalog_search_suggestions'),{'q':'English younger','lang':'en'})
-        self.assertEqual(response.status_code,200)
-        self.assertEqual(response.json()['places'][0]['age'],'4–6 yrs')
+        url = reverse('catalog_search_suggestions')
+        for language, age in (('az', '4–6 yaş'), ('ru', '4–6 лет'), ('en', '4–6 yrs')):
+            with self.subTest(language=language):
+                response = self.client.get(url, {'q': 'English younger', 'lang': language})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()['places'][0]['age'], age)
         self.assertTrue(response.json()['places'][0]['url'].startswith('/en/'))
+
+        catalog = trans_real.translation('en')
+        lookup = catalog.gettext
+
+        def translated(message):
+            if message == 'Search suggestion age\x04лет':
+                self.assertEqual(trans_real.get_language(), 'en')
+                return 'test-age-unit'
+            return lookup(message)
+
+        with patch.object(catalog, 'gettext', side_effect=translated):
+            response = self.client.get(url, {'q': 'English younger', 'lang': 'en'})
+        self.assertEqual(response.json()['places'][0]['age'], '4–6 test-age-unit')
 
     def test_new_timeline_shows_only_matched_groups(self):
         response=self.client.get(reverse('place_new'),{'category':'EDU','age':'5'},follow=True)

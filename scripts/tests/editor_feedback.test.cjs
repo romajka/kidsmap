@@ -77,8 +77,19 @@ test('owner ignores stale check errors after a newer validation request',async()
 
 for(const [name,value,outcome]of [['_save_draft','','validation'],['_continue','','validation'],['action','submit','validation'],['_publish_place','','validation'],['form_action','save_and_publish','pending']])test(`explicit blocked ${name} ${value} emits one clear feedback popup`,()=>{const m=mount();try{const button=m.form.querySelector('button');button.name=name;button.value=value;m.form.dispatchEvent(new m.w.CustomEvent('km:submit-invalid',{bubbles:true,detail:{submitter:button,outcome}}));assert.equal(m.notices.length,1);assert.equal(m.form.dataset.editorFeedbackOutcome,outcome);assert.notEqual(m.notices[0].tone,'success');m.form.dispatchEvent(new m.w.CustomEvent('km:server-validation',{bubbles:true,detail:{errors:{name_az:['Required']},values:{name_az:''}}}));assert.equal(m.notices.length,1,'Live validation does not add popup spam');}finally{m.close();}});
 
-function legacyAdminNotification(html){const d=new JSDOM(html),source=fs.readFileSync('static/admin/js/kidsmap_place_form.js','utf8'),start=source.indexOf('// Check on-page errors or success'),end=source.indexOf('}, 200);',start),notices=[];require('node:vm').runInNewContext('(function(){'+source.slice(start,end)+'})();',{root:d.window.document.body,qs:(selector,root)=> (root||d.window.document).querySelector(selector),kmToast:{success:(...args)=>notices.push(['success',...args]),error:(...args)=>notices.push(['error',...args])}});d.window.close();return notices;}
+function legacyAdminNotification(html){const d=new JSDOM(html),source=fs.readFileSync('static/admin/js/kidsmap_place_form.js','utf8'),start=source.indexOf('// Check on-page errors or success'),end=source.indexOf('}, 200);',start),notices=[];require('node:vm').runInNewContext('(function(){'+source.slice(start,end)+'})();',{root:d.window.document.body,qs:(selector,root)=> (root||d.window.document).querySelector(selector),actionCopy:{save_success:'Localized changes saved',save_error_title:'Localized save error',validation_message:'Localized validation message',show_errors:'Localized show errors'},kmToast:{success:(...args)=>notices.push(['success',...args]),error:(...args)=>notices.push(['error',...args])}});d.window.close();return notices;}
 for(const outcome of ['success','validation'])test(`admin authoritative ${outcome} receipt suppresses only duplicate legacy toast`,()=>{const banner=outcome==='success'?'<div class=alert-success>Saved</div>':'<div data-place-error-summary>Required field</div>';assert.equal(legacyAdminNotification(banner+`<span data-km-editor-result data-action=save data-outcome=${outcome}></span>`).length,0);assert.equal(legacyAdminNotification(banner).length,1,'Fallback remains without an authoritative receipt');assert.equal(legacyAdminNotification(banner+`<span data-km-editor-result data-action=unknown data-outcome=${outcome}></span>`).length,1,'Unknown marker cannot suppress the normal result');});
+
+
+test('legacy admin save outcomes read their localized copy', () => {
+  assert.deepEqual(legacyAdminNotification('<div class=alert-success>Saved</div>'),
+    [['success', 'Localized changes saved']]);
+  const [[tone, title, message, button]] = legacyAdminNotification('<div data-place-error-summary>Required</div>');
+  assert.equal(tone, 'error');
+  assert.equal(title, 'Localized save error');
+  assert.equal(message, 'Localized validation message');
+  assert.equal(button.label, 'Localized show errors');
+});
 
 
 test('explicit feedback uses the server title, message and confirmation label', () => {

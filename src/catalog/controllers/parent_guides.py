@@ -10,7 +10,7 @@ from django.db.models import Q, Subquery
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
-from django.utils.translation import get_language
+from django.utils.translation import get_language, pgettext
 from django.utils.html import strip_tags
 from django.utils.text import Truncator
 from django.views.decorators.http import require_safe
@@ -173,6 +173,26 @@ def parent_guide(request, slug):
     if definition is None or language not in definition['translations']:
         raise Http404
     guide = {
+        'catalog_label': pgettext('Parent guide navigation', 'Открыть каталог'),
+        'topic_link_label': pgettext('Parent guide navigation', 'Посмотреть места'),
+        'suggest_label': pgettext('Parent guide navigation', 'Предложить место'),
+        'empty_title': pgettext('Parent guide navigation', 'Здесь пока нет мест'),
+        'empty_text': pgettext(
+            'Parent guide navigation',
+            'Знаете подходящее место? Предложите его, чтобы другие семьи тоже могли его найти.',
+        ),
+        'place_more': pgettext('Parent guide navigation', 'Подробнее о месте'),
+        'availability_label': pgettext('Parent guide navigation', 'Мест в каталоге'),
+        'crumb': pgettext('Parent guide hub', 'Родителям'),
+        'toc_label': pgettext('Parent guide navigation', 'В этом гиде'),
+        'toc_topics': pgettext('Parent guide navigation', 'Направления'),
+        'toc_faq': pgettext('Parent guide navigation', 'Вопросы и ответы'),
+        'updated_label': pgettext('Parent guide hub', 'Обновлено'),
+        'editorial_label': pgettext('Parent guide navigation', 'Редакция KidsMap'),
+        'toc_places': pgettext('Parent guide navigation', 'Места'),
+        'mobile_topics_label': pgettext('Parent guide navigation', 'Выбрать'),
+        'mobile_catalog_label': pgettext('Parent guide navigation', 'Каталог'),
+        'mobile_faq_label': pgettext('Parent guide navigation', 'Вопросы'),
         **definition['translations'][language],
         'hero_image': definition['hero_image'],
         'hero_image_small': definition.get('hero_image_small'),
@@ -180,7 +200,9 @@ def parent_guide(request, slug):
         'hero_height': definition['hero_height'],
         'updated': date.fromisoformat(definition['updated']),
     }
-    public_places = public_place_queryset(Place.objects.all())
+    place_scope = Place.objects.all()
+    public_places = public_place_queryset(place_scope)
+    family_guide = slug == 'baku-with-kids'
     topics = []
     active_categories = set(Category.active.values_list('pk', flat=True))
     subcategories = {row.code: row for row in Subcategory.active.all()}
@@ -200,12 +222,21 @@ def parent_guide(request, slug):
             available = False
         matching = PlaceListFilters(category=topic['category'], district='baku',
             subcategory=str(params.get('subcategory', ''))).apply(public_places) if available else public_places.none()
-        count = matching.count()
+        newest_ids = matching.order_by('-updated_at', '-pk').values_list('pk', flat=True)
+        if family_guide:
+            matching_ids = list(newest_ids)
+            count = len(matching_ids)
+            place_ids = matching_ids[:6]
+            choice_ids = sorted(matching_ids)
+        else:
+            count = matching.count()
+            place_ids = list(newest_ids[:6])
+            choice_ids = []
         topics.append({
             **topic,
             'example': examples.get(topic['key']),
-            'place_ids': list(matching.order_by('-updated_at', '-pk').values_list('pk', flat=True)[:6]),
-            'choice_ids': list(matching.order_by('pk').values_list('pk', flat=True)) if slug == 'baku-with-kids' else [],
+            'place_ids': place_ids,
+            'choice_ids': choice_ids,
             'count': count,
             'url': reverse('place_list') + '?' + urlencode(params) if count else None,
         })
@@ -213,7 +244,8 @@ def parent_guide(request, slug):
     matching_categories = Q(pk__in=[])
     for category in definition['categories']:
         if category in active_categories:
-            ids = PlaceListFilters(category=category, district='baku').apply(public_places).order_by().values('pk')
+            # The outer query already enforces public visibility and the guide's subcategory.
+            ids = PlaceListFilters(category=category, district='baku').apply(place_scope).order_by().values('pk')
             matching_categories |= Q(pk__in=Subquery(ids))
     candidates = prepare_cards(public_places.filter(matching_categories).order_by('-updated_at', '-pk'), language)
     candidates = [place for place in candidates if place._card_presentation['visible']]

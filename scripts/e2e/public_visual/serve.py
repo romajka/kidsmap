@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 NOW = datetime.fromisoformat('2026-11-18T12:00:00+04:00')
 
 
-def seed(output, *, hero_gallery=False, catalog_map_coverage=False):
+def seed(output, *, hero_gallery=False, catalog_map_coverage=False, home_map_events=False):
     from django.conf import settings
     from django.contrib.auth import get_user_model
     from django.core.files.base import ContentFile
@@ -20,7 +20,7 @@ def seed(output, *, hero_gallery=False, catalog_map_coverage=False):
     from django.urls import reverse
     from django.utils.translation import override
 
-    from catalog.models import Event, Location, Place, SiteGalleryImage, SiteSettings, Specialist
+    from catalog.models import Event, Location, Place, PlacePhoto, SiteGalleryImage, SiteSettings, Specialist
     from catalog.testcases.utils import create_ready_place
 
     def photo(path):
@@ -49,11 +49,13 @@ def seed(output, *, hero_gallery=False, catalog_map_coverage=False):
         name_en='Drawing studio', category='ART', district='baku_nasimi',
         address='Nəsimi, Bakı', photo=photo('guides/choice-gallery.webp'),
     )
+    if hero_gallery:
+        PlacePhoto.objects.create(place=place, image=photo('guides/choice-gallery.webp'), order=1)
     if catalog_map_coverage:
         location = Location.objects.create(address='Synthetic shared venue', lat=40.4093, lng=49.8671, confirmed_at=NOW)
         Place.objects.filter(pk__in=(place.pk, drawing.pk)).update(
             confirmed_location=location, venue_confirmed_at=NOW,
-            phone1='+12025550100', phone2='+12025550101',
+            phone1='+994501234567', phone2='+12025550101',
         )
     event = Event.objects.create(
         name='KidsMap Visual Festival', name_ru='Семейный фестиваль', name_az='Ailə festivalı',
@@ -61,6 +63,20 @@ def seed(output, *, hero_gallery=False, catalog_map_coverage=False):
         start_datetime=NOW + timedelta(days=2), end_datetime=NOW + timedelta(days=2, hours=2),
         photo=photo('events/family-afisha-small.webp'),
     )
+    if home_map_events:
+        Event.objects.bulk_create([
+            Event(
+                name=f'Visual map session {index}', name_az=f'Xəritə tədbiri {index}',
+                name_ru=f'Событие на карте {index}', name_en=f'Map event {index}',
+                slug=f'visual-map-session-{index}',
+                status=Event.STATUS_PUBLISHED, category_id=place.category_id,
+                start_datetime=NOW + timedelta(hours=index + 1),
+                end_datetime=NOW + timedelta(hours=index + 3),
+                venue_snapshot={'lat': 40.41 + index / 1000, 'lng': 49.87, 'label': 'Visual QA venue'},
+                photo=event.photo.name,
+            )
+            for index in range(16)
+        ])
     if hero_gallery:
         Event.objects.create(
             name='KidsMap Visual Workshop', name_az='Uşaq emalatxanası', name_ru='Детская мастерская',
@@ -119,7 +135,8 @@ def seed(output, *, hero_gallery=False, catalog_map_coverage=False):
     output.write_text(json.dumps({
         'now': NOW.isoformat(), 'routes': routes, 'coverage_routes': coverage_routes, 'newest_url': newest_url,
         'markers': {'catalog-filtered-ru': 'Дзюдо для детей', 'place-ru': 'Дзюдо для детей',
-                    'events-ru': 'Семейный фестиваль', 'specialists-ru': 'Лейла Агаева'},
+                    'events-ru': 'Семейный фестиваль', 'specialists-ru': specialist.name,
+                    'specialist-detail-ru': specialist.name},
         'session': {'name': settings.SESSION_COOKIE_NAME,
                     'value': client.cookies[settings.SESSION_COOKIE_NAME].value},
     }, ensure_ascii=False), encoding='utf-8')
@@ -153,7 +170,10 @@ def main():
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--hero-gallery', action='store_true')
     parser.add_argument('--catalog-map-coverage', action='store_true')
-    parser.add_argument('--prepare-home-gallery', action='store_true')
+    parser.add_argument('--home-map-events', action='store_true')
+    preparation = parser.add_mutually_exclusive_group()
+    preparation.add_argument('--prepare-home-gallery', action='store_true')
+    preparation.add_argument('--lighthouse', action='store_true')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import django
@@ -168,19 +188,36 @@ def main():
         if not settings.TESTING or connection.vendor != 'sqlite':
             raise RuntimeError('A local disposable SQLite database is required.')
         database = Path(connection.settings_dict['NAME'])
-        # The visual server and the Lighthouse preparation process share only this fixture's media.
-        coverage_settings = {'GOOGLE_MAPS_API_KEY': 'local-coverage-map'} if args.catalog_map_coverage else {}
-        with override_settings(MEDIA_ROOT=database.parent / 'visual-media', **coverage_settings):
+        fixture_settings = (
+            {'GOOGLE_MAPS_API_KEY': 'local-coverage-map'}
+            if args.catalog_map_coverage or args.home_map_events else {}
+        )
+        if args.lighthouse:
+            fixture_settings.update(
+                DEBUG=False,
+                SERVE_MEDIA_FILES=True,
+                STORAGES={
+                    **settings.STORAGES,
+                    'staticfiles': {'BACKEND': 'config.static_styles.PublicStaticFilesStorage'},
+                },
+            )
+        with override_settings(MEDIA_ROOT=database.parent / 'visual-media', **fixture_settings):
             if args.prepare_home_gallery:
                 if not database.is_file() or not args.manifest.is_file():
                     raise RuntimeError('Prepare the homepage gallery after seeding the local test database.')
                 prepare_home_gallery(args.manifest)
                 return
-            if database.exists():
+            if database.exists() and not (args.lighthouse and args.manifest.is_file()):
                 raise RuntimeError('A fresh local disposable SQLite database is required.')
-            call_command('migrate', interactive=False, verbosity=0)
-            seed(args.manifest, hero_gallery=args.hero_gallery, catalog_map_coverage=args.catalog_map_coverage)
-            call_command('runserver', f'127.0.0.1:{args.port}', use_reloader=False, insecure_serving=True)
+            if not database.exists():
+                call_command('migrate', interactive=False, verbosity=0)
+                seed(args.manifest, hero_gallery=args.hero_gallery, catalog_map_coverage=args.catalog_map_coverage,
+                     home_map_events=args.home_map_events)
+            if args.lighthouse:
+                prepare_home_gallery(args.manifest)
+                call_command('collectstatic', interactive=False, verbosity=0)
+            call_command('runserver', f'127.0.0.1:{args.port}', use_reloader=False,
+                         use_static_handler=not args.lighthouse)
 
 
 if __name__ == '__main__':

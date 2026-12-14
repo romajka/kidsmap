@@ -5,8 +5,10 @@ from html import unescape
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
+from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from django.utils.translation import override
 from PIL import Image
 
 from catalog.models import Event, Place, SiteSettings
@@ -38,6 +40,44 @@ class HomeMapPreviewTests(TestCase):
                 self.assertEqual(lines["tickle"], tickle)
                 self.assertEqual(lines["zzz"], "Zzz…")
 
+    def test_map_loader_receives_translated_copy_on_the_home_page(self):
+        cases = (
+            ("", "Mappy Azərbaycan xəritəsini açır…", "1 məkanı bölgələr üzrə düzürük…", "Naxçıvan"),
+            ("/ru", "Mappy разворачивает карту Азербайджана…", "Расставляем 1 место по стране…", "Нахчыван"),
+            ("/en", "Mappy is unfolding the Azerbaijan map…", "Pinning 1 place across Azerbaijan…", "Nakhchivan"),
+        )
+        for prefix, start, pins, nakhchivan in cases:
+            with self.subTest(prefix=prefix):
+                response = self.client.get(f"{prefix}/")
+                self.assertEqual(response.status_code, 200)
+                copy = self.map_loader_copy(response.content.decode(response.charset))
+                self.assertEqual(len(copy["phrases"]), 5)
+                self.assertEqual(copy["phrases"][0], start)
+                self.assertEqual(copy["phrases"][2], pins)
+                self.assertEqual(copy["labels"]["nakhchivan"], nakhchivan)
+
+    def test_map_loader_count_preserves_zero_and_russian_plural_forms(self):
+        cases = (
+            (0, "Расставляем места по стране…"),
+            (1, "Расставляем 1 место по стране…"),
+            (2, "Расставляем 2 места по стране…"),
+            (5, "Расставляем 5 мест по стране…"),
+            (11, "Расставляем 11 мест по стране…"),
+            (21, "Расставляем 21 место по стране…"),
+            (22, "Расставляем 22 места по стране…"),
+            (1500, "Расставляем 1500 мест по стране…"),
+        )
+        with override("ru"):
+            for count, pins in cases:
+                with self.subTest(count=count):
+                    html = render_to_string("pages/includes/home_map_explorer.html", {"map_business_count": count})
+                    self.assertEqual(self.map_loader_copy(html)["phrases"][2], pins)
+
+    def map_loader_copy(self, html):
+        copy = re.search(r'<script id="home-map-loader-copy" type="application/json">([^<]+)</script>', html)
+        self.assertIsNotNone(copy)
+        return json.loads(copy[1])
+
     def test_local_preview_is_reserved_before_the_rail_without_requesting_google_maps(self):
         for prefix, preview in (
             ("", "Azərbaycan xəritəsi"),
@@ -61,12 +101,12 @@ class HomeMapPreviewTests(TestCase):
                 self.assertNotIn('offline-server', html)
                 self.assertLess(html.index('id="home-map-section"'), html.index("data-places-rail"))
                 self.assertLess(html.index("js/home_map_bundle.js"), html.index("</head>"))
-                map_trigger = ('<template data-scripts-near=".home-map-toolbar" '
+                map_trigger = ('<template data-scripts-near=".home-map-toolbar, #home-map" '
                                'data-section-styles="#home-event-visual-styles">')
                 _, _, map_template = html.partition(map_trigger)
                 map_template = map_template.partition("</template>")[0]
-                self.assertIn("js/map_tools.js", map_template)
-                self.assertIn("js/home_map_bundle.js", map_template)
+                self.assertNotIn("js/map_tools.js", html)
+                self.assertEqual(map_template.count("js/home_map_bundle.js"), 1)
                 self.assertContains(response, "css/pages/home_layout_map_bundle.css", count=1)
                 self.assertNotContains(response, "css/pages/home_redesign.css")
                 self.assertLess(
@@ -138,15 +178,31 @@ class HomeMapPreviewTests(TestCase):
         settings.events_section_enabled = True
         settings.save(update_fields=["events_section_enabled"])
         start = timezone.now() + timedelta(hours=2)
-        Event.objects.create(
+        event = Event.objects.create(
             name="Synthetic map event",
-            name_az="Synthetic map event",
+            name_az="Sintetik xəritə tədbiri",
+            name_ru="Синтетическое событие карты",
+            name_en="Synthetic map event",
             category=self.place.category,
             status=Event.STATUS_PUBLISHED,
             start_datetime=start,
             end_datetime=start + timedelta(hours=1),
             venue_snapshot={"lat": "40.4", "lng": "49.8", "address": "Synthetic venue"},
         )
+        for index, (state, venue, occurrence) in enumerate((
+            (Event.STATUS_PUBLISHED, {"address": "Address only"}, ""),
+            (Event.STATUS_PUBLISHED, event.venue_snapshot, "cancelled"),
+            (Event.STATUS_DRAFT, event.venue_snapshot, ""),
+        )):
+            Event.objects.create(
+                name=f"Synthetic event without map access {index}",
+                category=self.place.category,
+                status=state,
+                start_datetime=start,
+                end_datetime=start + timedelta(hours=1),
+                venue_snapshot=venue,
+                occurrence_state=occurrence or event.occurrence_state,
+            )
         for path, caption, nouns in (
             ("/", "Burada afişa", ("tədbir", "tədbir", "tədbir")),
             ("/ru/", "Афиша здесь", ("событие", "события", "событий")),
@@ -154,7 +210,19 @@ class HomeMapPreviewTests(TestCase):
         ):
             with self.subTest(path=path):
                 page = self.client.get(path)
-                self.assertContains(page, 'id="home-map-events"')
+                endpoint = path + "api/events/map/"
+                self.assertContains(page, f'data-home-map-events-url="{endpoint}"')
+                self.assertContains(page, '<b data-home-map-event-count>1</b>')
+                self.assertNotContains(page, 'id="home-map-events"')
+                response = self.client.get(endpoint)
+                self.assertEqual(response.status_code, 200)
+                language = path.strip("/") or "az"
+                self.assertEqual(response.headers["Content-Language"], language)
+                self.assertIn("noindex", response.headers["X-Robots-Tag"])
+                self.assertEqual([point["id"] for point in response.json()["points"]], [event.pk])
+                point = response.json()["points"][0]
+                self.assertEqual(point["name"], event.name_i18n(language))
+                self.assertEqual((point["lat"], point["lng"]), (40.4, 49.8))
                 match = re.search(
                     rb'<script id="km-public-map-copy" type="application/json">([^<]+)</script>', page.content,
                 )
@@ -167,6 +235,10 @@ class HomeMapPreviewTests(TestCase):
                     tuple("{count} " + noun for noun in nouns),
                 )
         self.assertNotContains(self.client.get("/ru/catalog/"), 'id="km-public-map-copy"')
+        settings.events_section_enabled = False
+        settings.save(update_fields=["events_section_enabled"])
+        self.assertNotContains(self.client.get("/ru/"), "data-home-map-events-url")
+        self.assertEqual(self.client.get("/ru/api/events/map/").json(), {"points": []})
 
     def test_home_without_coordinates_keeps_catalog_link_and_skips_map_assets(self):
         Place.objects.filter(pk=self.place.pk).update(lat=None, lng=None)
@@ -253,7 +325,7 @@ class HomeMapPreviewTests(TestCase):
         detail = Path(finders.find("css/components/google_maps.css")).read_text(encoding="utf-8")
         self.assertIn(".catalog-map-mobile-sheet", catalog)
         self.assertNotIn(".catalog-map-venue::-webkit-scrollbar", catalog)
-        self.assertIn(".catalog-map-venue::-webkit-scrollbar", cards)
+        self.assertIn(".catalog-map-desktop-card .catalog-map-members::-webkit-scrollbar", cards)
         self.assertIn("#home-map .gm-style-iw-d::-webkit-scrollbar-thumb {", explorer)
         for styles in (explorer, detail):
             self.assertNotIn(".catalog-map-mobile-sheet", styles)
@@ -274,6 +346,15 @@ class HomeMapPreviewTests(TestCase):
             with self.subTest(selector=selector):
                 self.assertNotIn(f"{selector} {{", preview_css)
                 self.assertIn(f"{selector} {{", overlay_css)
+
+    def test_map_loader_animation_is_outside_the_initial_stylesheet(self):
+        response = self.client.get("/ru/")
+        self.assertContains(response, 'data-home-map-loader-css="/static/css/pages/home_map_loader.css"', count=1)
+        initial = Path(finders.find("css/pages/home_layout_map_bundle.css")).read_text(encoding="utf-8")
+        self.assertNotIn(".kmfx-loader", initial)
+        self.assertIn(".home-map-preview {", initial)
+        loader = Path(finders.find("css/pages/home_map_loader.css")).read_text(encoding="utf-8")
+        self.assertIn(".kmfx-loader {", loader)
 
     def test_leaflet_pin_and_cluster_styles_load_with_the_interactive_map(self):
         shared_css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")

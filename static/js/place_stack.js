@@ -184,57 +184,55 @@
   }
 
   function makeViewer(root, urls, alts, onChange) {
-    var dlg = null, img, counter, index = 0;
-    function build() {
-      dlg = document.createElement("dialog");
-      dlg.className = "km-pview";
-      dlg.setAttribute("aria-label", root.getAttribute("aria-label") || "");
-      dlg.innerHTML =
-        '<button type="button" class="km-pview__close km-photo-viewer-control" aria-label="' + (root.dataset.lClose || "Close") + '"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>' +
-        (urls.length > 1 ? '<button type="button" class="km-pview__nav km-pview__nav--prev km-photo-viewer-control" aria-label="' + (root.dataset.lPrev || "") + '"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span></button>' +
-        '<button type="button" class="km-pview__nav km-pview__nav--next km-photo-viewer-control" aria-label="' + (root.dataset.lNext || "") + '"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></button>' : "") +
-        '<figure class="km-pview__stage"><img class="km-pview__img" alt="" draggable="false"></figure>' +
-        (urls.length > 1 ? '<span class="km-pview__count" aria-live="polite"></span>' : "");
-      document.body.appendChild(dlg);
-      img = dlg.querySelector(".km-pview__img");
-      counter = dlg.querySelector(".km-pview__count");
-      dlg.querySelector(".km-pview__close").addEventListener("click", function () { dlg.close(); });
-      var p = dlg.querySelector(".km-pview__nav--prev"), nx = dlg.querySelector(".km-pview__nav--next");
-      if (p) p.addEventListener("click", function () { show(index - 1, 1); });
-      if (nx) nx.addEventListener("click", function () { show(index + 1, -1); });
-      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-      dlg.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowRight") show(index + 1, -1);
-        else if (e.key === "ArrowLeft") show(index - 1, 1);
-      });
-      dlg.addEventListener("close", function () { document.documentElement.classList.remove("km-pview-open"); root.focus({ preventScroll: true }); });
-      var sx = null;
-      img.addEventListener("pointerdown", function (e) { sx = e.clientX; });
-      img.addEventListener("pointerup", function (e) {
-        if (sx === null) return;
-        var dx = e.clientX - sx; sx = null;
-        if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1), dx < 0 ? -1 : 1);
-      });
-    }
-    function show(i, dir) {
-      index = (i + urls.length) % urls.length;
-      img.classList.remove("is-in-left", "is-in-right");
-      void img.offsetWidth;
-      if (dir && !reduce) img.classList.add(dir < 0 ? "is-in-right" : "is-in-left");
-      img.src = urls[index];
-      img.alt = alts[index] || "";
-      if (counter) counter.textContent = (index + 1) + " / " + urls.length;
-      var pre = new Image(); pre.src = urls[(index + 1) % urls.length];
-      onChange(index);
-    }
-    return {
-      open: function (i) {
-        if (!dlg) build();
-        show(i, 0);
-        document.documentElement.classList.add("km-pview-open");
-        if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    const assets = document.getElementById(root.dataset.viewerAssets || "");
+    let viewer;
+    let assetsLoaded = !assets;
+    let opening = false;
+
+    function openViewer(i) {
+      if (!window.KidsMapPhotoStackViewer) {
+        window.location.assign(urls[i]);
+        return;
       }
-    };
+      viewer ??= window.KidsMapPhotoStackViewer(root, urls, alts, onChange, reduce);
+      viewer.open(i);
+    }
+
+    function open(i) {
+      if (opening) return;
+      if (assetsLoaded) {
+        openViewer(i);
+        return;
+      }
+      opening = true;
+      root.setAttribute("aria-busy", "true");
+      const pending = new AbortController();
+      const options = { signal: pending.signal };
+      const cancelOutside = event => {
+        if (!root.contains(event.target)) pending.abort();
+      };
+      document.addEventListener("focusin", cancelOutside, options);
+      document.addEventListener("pointerdown", cancelOutside, options);
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") pending.abort();
+      }, options);
+
+      Promise.all([
+        window.KidsMapLoadDeferredStyle?.(assets),
+        window.KidsMapLoadDeferredScript?.(assets),
+      ]).then(([styleReady, scriptReady]) => {
+        assetsLoaded = styleReady === true && scriptReady === true;
+        if (pending.signal.aborted) return;
+        if (assetsLoaded) openViewer(i);
+        else window.location.assign(urls[i]);
+      }).finally(() => {
+        pending.abort();
+        opening = false;
+        root.removeAttribute("aria-busy");
+      });
+    }
+
+    return { open };
   }
 
   function init() {

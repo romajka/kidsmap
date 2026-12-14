@@ -4,8 +4,9 @@ from unittest.mock import patch
 
 from django.template import Context, Engine
 from django.test import RequestFactory, SimpleTestCase
+from django.utils.translation import override
 
-from catalog.services.place_editor_feedback import editor_result_context, queue_editor_result
+from catalog.services.place_editor_feedback import admin_place_action_copy, editor_result_context, queue_editor_result
 
 
 class PlaceEditorFeedbackTests(SimpleTestCase):
@@ -81,3 +82,21 @@ class PlaceEditorFeedbackTests(SimpleTestCase):
         self.assertIn('data-outcome="success"', html)
         self.assertIn('&lt;script&gt;', html)
         self.assertNotIn('<script>bad()', html)
+
+
+    def test_admin_dialog_copy_follows_the_editor_locale_and_plural_forms(self):
+        expected = {
+            'az': ('Məkan kartı dərc olunsun?', '%(count)s problemə bax', '%(count)s problemə bax'),
+            'en': ('Publish the place listing?', 'View %(count)s issue', 'View %(count)s issues'),
+            'ru': ('Опубликовать карточку?', 'Посмотреть %(count)s проблему', 'Посмотреть %(count)s проблемы'),
+        }
+        for requested, language in (('az', 'az'), ('en-us', 'en'), ('ru', 'ru'), ('fr', 'ru')):
+            with self.subTest(requested=requested), override(requested):
+                labels = admin_place_action_copy()
+                title, one_problem, few_problems = expected[language]
+                self.assertEqual(labels['language'], language)
+                self.assertEqual(labels['publish_title'], title)
+                self.assertEqual(labels['view_problem']['one'], one_problem)
+                self.assertEqual(labels['view_problem']['few'], few_problems)
+                if language == 'ru':
+                    self.assertEqual(labels['view_problem']['many'], 'Посмотреть %(count)s проблем')

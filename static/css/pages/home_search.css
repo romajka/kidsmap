@@ -96,7 +96,7 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-popular-chip:act
 }
 
 body.page-home :is(.home-hero, .home-map-explorer) .home-search-popular-chip:focus-visible {
-  outline: 2px solid var(--home-green, #136f38);
+  outline: var(--km-focus-ring);
   outline-offset: 2px;
 }
 
@@ -131,6 +131,8 @@ body.page-home :is(.home-hero, .home-map-explorer) .home-search-popular-chip.is-
 
   body.page-home :is(.home-hero, .home-map-explorer) .home-search-popular-chip {
     flex: none;
+    min-width: var(--km-touch-size);
+    min-height: var(--km-touch-size);
     padding: 4px 10px;
     font-size: 11.5px;
   }

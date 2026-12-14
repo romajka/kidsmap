@@ -92,7 +92,7 @@ body.page-home .home-map-explorer .home-map-extra-filters .km-age-dropdown {
   inset-inline-start: auto;
   inset-inline-end: 0;
   max-width: calc(100vw - 64px);
-  max-height: min(24rem, 60dvh);
+  max-height: min(26rem, 60dvh);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -146,7 +146,7 @@ body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset
 }
 body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-hint {
   font-size: 11.5px;
-  color: #6d887b;
+  color: var(--km-color-text-muted);
   font-weight: 500;
 }
 body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-preset-item:hover {
@@ -211,11 +211,10 @@ body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-custom
 body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-custom-row .km-age-field input:focus {
   border-color: #136f38;
   background: #fff;
-  outline: none;
   box-shadow: 0 0 0 2px rgba(19, 111, 56, 0.18);
 }
 body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-sep {
-  color: #8fa79c;
+  color: var(--km-color-text-muted);
   font-weight: 700;
 }
 body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-apply-btn {
@@ -237,11 +236,19 @@ body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-apply-
   background: #0d4924;
 }
 
+body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-dropdown :is(button, input):focus-visible {
+  outline: var(--km-focus-ring);
+  outline-offset: -3px;
+}
+
 @media (max-width: 768px) {
+  body.page-home :is(.home-hero, .home-map-explorer) .km-age-select :is(.km-age-preset-item, .km-age-apply-btn) {
+    min-height: var(--km-touch-size);
+    min-width: var(--km-touch-size);
+  }
   body.page-home :is(.home-hero, .home-map-explorer) .km-age-select .km-age-custom-row .km-age-field input {
-    width: 44px;
-    height: 36px;
+    width: var(--km-touch-size);
+    height: var(--km-touch-size);
     font-size: 16px !important;
   }
-
 }

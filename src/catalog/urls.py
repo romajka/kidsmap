@@ -1,7 +1,7 @@
 from .controllers.organization_directory import organization_list
 from .controllers.organization_workspace import organization_connections, organization_connection_result, organization_detach_preview, organization_connection_target
 from .controllers.specialist_document_preview import specialist_document_page, specialist_document_preview
-from .controllers.public_map_api import public_map
+from .controllers.public_map_api import public_event_map, public_map
 from moderation_appeals import views as appeal_views
 from legalconsent.views import renew_consent
 from catalog.google_auth import google_signup_consent
@@ -164,6 +164,7 @@ urlpatterns = [
     path("api/places/<int:pk>/phones/", reveal_place_phones, name="place_phone_reveal"),
     path("api/organizations/<uuid:public_id>/phones/", reveal_organization_phone, name="organization_phone_reveal"),
     path("api/catalog/map/", public_map, name="public_map"),
+    path("api/events/map/", public_event_map, name="public_event_map"),
     path("api/catalog/suggestions/", catalog_search_suggestions, name="catalog_search_suggestions"),
     path("", home, name="home"),
     # Afisha: /tedbirler/ (az), /ru/afisha/, /en/events/ — see services/afisha_urls.py.
