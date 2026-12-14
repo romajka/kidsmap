@@ -1630,6 +1630,22 @@ class TestAdminOwnershipModerationUX(TestCase):
         self.assertContains(response, "Служебное")
         self.assertContains(response, "Создание новой карточки")
 
+    def test_new_place_service_summary_shows_draft_before_first_save(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ru"
+        response = self.client.get(reverse("admin:catalog_place_add"), {"type": "permanent"})
+        self.assertEqual(response.status_code, 200)
+        form = response.context["adminform"].form
+        self.assertEqual(form["status"].value(), Place.STATUS_DRAFT)
+        self.assertFalse(form["is_active"].value())
+        self.assertEqual(response.context["km_place_form_summary"]["visibility"]["label"], "Черновик")
+        self.assertContains(response, '<span class="km-pf-side__more-value">Черновик</span>', html=True)
+
+    def test_saved_place_service_summary_keeps_moderation_status_when_hidden(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ru"
+        Place.objects.filter(pk=self.place.pk).update(status=Place.STATUS_PUBLISHED, is_active=False)
+        response = self.client.get(reverse("admin:catalog_place_change", args=[self.place.pk]))
+        self.assertContains(response, '<span class="km-pf-side__more-value">Опубликовано</span>', html=True)
+
     def test_place_admin_can_save_place_as_draft_and_continue_later(self):
         before = (self.place.status, self.place.is_active, self.place.published_at)
         payload = self._admin_place_change_payload(name_az='Candidate draft name')

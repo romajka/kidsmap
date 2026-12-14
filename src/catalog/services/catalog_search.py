@@ -90,8 +90,12 @@ def place_audience_q(filters):
     published_activities = Activity.objects.filter(
         place_id=OuterRef('pk'), status='published', archived_at__isnull=True,
     )
-    verified_venue = Q(last_verified_at__isnull=False) & ~Exists(published_activities)
-    audience = general_admission_q() | Q(age_varies_by_program=True) | verified_venue
+    # A play center without published activities advertises the age of the venue itself.
+    venue_age = Q(last_verified_at__isnull=False)
+    if low is not None or high is not None:
+        venue_age |= Q(category_id='FUN', subcategory__code='kids-play-centers')
+    venue_age &= ~Exists(published_activities)
+    audience = general_admission_q() | Q(age_varies_by_program=True) | venue_age
     if filters.category: audience &= Q(category_id=filters.category)
     if filters.subcategory: audience &= Q(subcategory_id=filters.subcategory)
     if low is not None or high is not None:

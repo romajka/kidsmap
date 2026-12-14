@@ -74,6 +74,49 @@ class ExactSearchTests(TestCase):
                     self.assertIn('6–18', listing.context['places'][0]._card_presentation['age_label'])
                     self.assertIn('6–18', markers[0]['age'])
 
+    def test_play_center_age_matches_by_name_and_subcategory_in_list_and_map(self):
+        from catalog.models import Subcategory
+
+        centers = Subcategory.active.get(code='kids-play-centers')
+        place = create_quality_place(name='Kinderland', name_az='Kinderland', category='FUN',
+                                     subcategory=centers, age_from=3, age_to=14)
+        by_name = {'q': 'Kinderland'}
+        by_category = {'category': 'FUN', 'subcategory': centers.pk}
+        for params, expected in (
+            (by_name, [place.pk]),
+            ({**by_name, 'age_from': 6, 'age_to': 6}, [place.pk]),
+            ({**by_category, 'age': 6}, [place.pk]),
+            (by_name, [place.pk]),
+        ):
+            with self.subTest(params=params):
+                listing = self.client.get(reverse('place_list'), params)
+                points = self.client.get(reverse('public_map'), params).json()['points']
+                members = [member for point in points for member in point['members']]
+                self.assertEqual([p.pk for p in listing.context['places']], expected)
+                self.assertEqual([m['id'] for m in members], expected)
+                self.assertIn('3–14', listing.context['places'][0]._card_presentation['age_label'])
+                self.assertIn('3–14', members[0]['age'])
+
+    def test_play_center_age_respects_bounds_visibility_and_published_groups(self):
+        from catalog.models import Subcategory
+
+        centers = Subcategory.active.get(code='kids-play-centers')
+        place = create_quality_place(category='FUN', subcategory=centers, age_from=3, age_to=14)
+        open_age = create_quality_place(category='FUN', subcategory=centers, age_from=5,
+                                        age_to=None, age_open_ended=True)
+        create_quality_place(category='FUN', subcategory=centers, age_from=None, age_to=None)
+        create_quality_place(category='FUN', subcategory=centers, status='draft', is_active=False)
+        create_quality_place(category='FUN', subcategory=Subcategory.active.get(code='quests'),
+                             age_from=3, age_to=14)
+        for age, expected in ((2, []), (3, [place.pk]), (6, [place.pk, open_age.pk]),
+                              (14, [place.pk, open_age.pk]), (15, [open_age.pk])):
+            with self.subTest(age=age):
+                self.assertCountEqual(self.search(category='FUN', age=age)[1].values_list('pk', flat=True), expected)
+
+        self.offer(place, 'Older group', 'FUN', 9, 14)
+        self.assertNotIn(place, self.search(age=6)[1])
+        self.assertIn(place, self.search(age=9)[1])
+
     def test_double_reader_and_multiple_matching_groups_one_place(self):
         self.offer(self.place,'Second English',self.edu_category.pk,4,6)
         self.assertEqual(list(self.search(category='EDU',age='5')[1].values_list('pk',flat=True)), [self.place.pk])
