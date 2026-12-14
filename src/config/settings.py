@@ -246,7 +246,7 @@ JAZZMIN_SETTINGS = {
     "login_logo": "img/logo.svg",
     "login_logo_dark": "img/logo.svg",
     "site_logo_classes": "km-admin-brand-logo",
-    "site_icon": None,
+    "site_icon": "img/kidsmap-icon-32.png",
     "welcome_sign": _("Панель управления KidsMap"),
     "copyright": "KidsMap",
     "search_model": ["catalog.Place", "auth.User"],

@@ -149,6 +149,24 @@ class HomepageSiteBrandTests(TestCase):
         for path in ("/favicon.ico", icon_path):
             self.assertTrue(robots.can_fetch("Googlebot-Image", f"https://kidsmap.az{path}"))
 
+    def test_public_and_admin_tab_icons_have_transparent_backgrounds(self):
+        for path in ("/", "/admin/login/"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                head = _HeadParser(response.content.decode())
+                icon = next(link for link in head.links if link.get("rel") == "icon")
+                self.assertTrue(icon["href"].endswith(".png"))
+                asset = finders.find(icon["href"].removeprefix("/static/"))
+                with Image.open(asset) as image:
+                    self.assertEqual(image.format, "PNG")
+                    self.assertEqual(icon["sizes"], f"{image.width}x{image.height}")
+                    alpha = image.convert("RGBA").getchannel("A")
+                    for x in (0, image.width - 1):
+                        for y in (0, image.height - 1):
+                            self.assertEqual(alpha.getpixel((x, y)), 0)
+                    self.assertEqual(alpha.getpixel((image.width // 2, image.height // 2)), 255)
+
     def test_home_campaign_tags_survive_without_entering_seo_urls(self):
         query = "utm_source=qa&utm_medium=cpc&utm_campaign=synthetic&gclid=synthetic"
         for language, prefix in LANGUAGE_PATHS:
