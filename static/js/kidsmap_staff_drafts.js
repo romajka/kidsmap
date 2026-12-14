@@ -51,10 +51,78 @@
     async function checkReadiness(){const button=form.querySelector('[data-km-preview]');if(!button?.formAction||restoring||submitting)return;const checkEpoch=++epoch,data=new FormData(form);for(const [name,value]of [...data])if(value instanceof File)data.delete(name);data.delete('gallery_order');data.set('_km_check_required','1');const values=Object.fromEntries([...data].filter(([,value])=>typeof value==='string'));readinessController?.abort();readinessController=new AbortController();try{const response=await fetch(button.formAction,{method:'POST',body:data,credentials:'same-origin',signal:readinessController.signal,headers:{'X-CSRFToken':csrf()}});if(!response.ok&&response.status!==422)return;const result=await response.json();if(checkEpoch!==epoch)return;if(result.readiness)form.dispatchEvent(new CustomEvent('km:readiness',{detail:result.readiness}));if(result.errors&&typeof result.errors==='object'&&!Array.isArray(result.errors))form.dispatchEvent(new CustomEvent('km:server-validation',{detail:{errors:result.errors,error_targets:result.error_targets||{},values}}));}catch{/* Keep pending state: a failed request cannot confirm readiness. */}}
     function scheduleReadiness(){++epoch;clearTimeout(readinessTimer);form.dispatchEvent(new CustomEvent('km:readiness',{detail:{pending:true}}));readinessTimer=setTimeout(checkReadiness,500);}
     form.addEventListener('km:validation-request',scheduleReadiness);
-    function manualSave(){const operation=async()=>{if(restoreFailed)await restore();const ok=await save();return {ok,error:lastSaveError||(halted?{status:409}:{kind:'pending'})};};return window.KidsMapEditorFeedback?window.KidsMapEditorFeedback.run(form,'draft',operation):operation().then(result=>result.ok);}
+    async function saveLatest() {
+      let ok = await save();
+      // A successful backup can be older than the fields on screen. Only then
+      // write the next version. Never loop on failures or unfinished uploads.
+      while (!ok && !lastSaveError && !halted && !restoring && !submitting && fingerprint() !== savedFingerprint) {
+        ok = await save();
+      }
+      return ok;
+    }
+    function manualSave() {
+      const operation = async () => {
+        if (restoreFailed) await restore();
+        const ok = await saveLatest();
+        return {ok, error: lastSaveError || (halted ? {status: 409} : {kind: 'pending'})};
+      };
+      const feedback = window.KidsMapEditorFeedback;
+      return feedback ? feedback.run(form, 'draft', operation) : operation().then(result => result.ok);
+    }
+    let waitingForSave = false;
+    async function submitAfterSave(button, isDraft) {
+      waitingForSave = true;
+      let ok;
+      try {
+        ok = await (isDraft ? saveLatest() : saving);
+      } finally {
+        waitingForSave = false;
+      }
+      if (!ok) {
+        const feedback = window.KidsMapEditorFeedback;
+        feedback?.report(form, {
+          action: isDraft ? 'draft' : 'save',
+          outcome: feedback.classify(lastSaveError || {kind: 'pending'}),
+        });
+        return;
+      }
+      // Re-run validation and keep the action of the original button.
+      if (!form.isConnected || (button && (button.form !== form || button.disabled))) return;
+      form.requestSubmit(button || undefined);
+    }
     for(const type of ['pointerdown','keydown'])form.addEventListener(type,()=>{interacted=true;});
     for(const type of ['input','change','km:photos-change'])form.addEventListener(type,event=>{if(restoring||native?.isRestoring?.()||media?.isRestoring?.())return;if(event.isTrusted)interacted=true;scheduleReadiness();if(pending()){show('dirty');schedule();}else if(!halted&&!saving&&!pendingText&&!mediaResume){clearTimeout(timer);lastSaveError=null;show(version>0?'saved':'initial');}});
-    form.addEventListener('submit',event=>{if(halted||restoring||restoreFailed||submitting){event.preventDefault();event.stopImmediatePropagation();if(!submitting)window.KidsMapEditorFeedback?.report(form,{action:'save',outcome:halted?'conflict':'pending'});return;}if(event.submitter?.matches('[data-km-preview]'))return;const button=event.submitter,isDraft=button?.name==='_save_draft'||(button?.name==='action'&&button.value==='draft');if(isDraft&&!config.targetId&&(!form.elements.namedItem('name_az')?.value.trim()||!form.elements.namedItem('category')?.value)){event.preventDefault();event.stopImmediatePropagation();interacted=true;manualSave();return;}if(saving){event.preventDefault();event.stopImmediatePropagation();saving.then(ok=>{if(ok)form.requestSubmit(button);else if(window.KidsMapEditorFeedback)window.KidsMapEditorFeedback.report(form,{action:isDraft?'draft':'save',outcome:window.KidsMapEditorFeedback.classify(lastSaveError||{kind:'pending'})});});return;}if(!event.defaultPrevented){submitting=true;clearTimeout(timer);queueMicrotask(()=>{if(event.defaultPrevented)submitting=false;});}},true);
+    form.addEventListener('submit', event => {
+      if (halted || restoring || restoreFailed || submitting || waitingForSave) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!submitting && !waitingForSave) {
+          window.KidsMapEditorFeedback?.report(form, {action: 'save', outcome: halted ? 'conflict' : 'pending'});
+        }
+        return;
+      }
+      const button = event.submitter;
+      if (event.defaultPrevented || button?.matches('[data-km-preview]')) return;
+      const isDraft = button?.name === '_save_draft' || (button?.name === 'action' && button.value === 'draft');
+      if (isDraft && !config.targetId &&
+          (!form.elements.namedItem('name_az')?.value.trim() || !form.elements.namedItem('category')?.value)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        interacted = true;
+        manualSave();
+        return;
+      }
+      if (saving || (isDraft && (pendingText || mediaResume))) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        clearTimeout(timer);
+        submitAfterSave(button, isDraft);
+        return;
+      }
+      submitting = true;
+      clearTimeout(timer);
+      queueMicrotask(() => { if (event.defaultPrevented) submitting = false; });
+    }, true);
     window.addEventListener('online',()=>{if(pending()&&!halted)save();});
     retry.addEventListener('click',manualSave);
     form.kmDraftSave=manualSave;form.kmDraftHasPending=()=>pending()||!!saving;form.kmDraftReady=restore();setTimeout(()=>{if(!interacted&&!draftId&&!restoring){savedFingerprint=fingerprint();show('initial');}},0);

@@ -1740,12 +1740,16 @@
         event.preventDefault();
         event.stopImmediatePropagation();
         pauseCandidateSave();
-        return;
       }
+    }, true);
+
+    // The draft capture handler may defer this submit until autosave finishes.
+    form.addEventListener("submit", function (event) {
+      if (event.defaultPrevented || event.submitter?.hasAttribute('data-km-preview')) return;
       submitting = true;
       setSaveState("saving", labels.labelSaving || "Сохранение…");
       queueMicrotask(function () { if (event.defaultPrevented) { submitting=false;syncDirty(); } });
-    }, true);
+    });
 
     if (candidateConflict) pauseCandidateSave();
     form.addEventListener('km:draft-saved', function () { initialSnapshot=serializeFormState();isDirty=candidateConflict;submitting=false;setSaveState('saved',labels.labelSaved); });

@@ -50,7 +50,38 @@ test('admin header follows confirmed private draft state despite widget-only sna
  vm.createContext(context);vm.runInContext(source.slice(start,end)+'\nsyncDirty();',context);assert.equal(context.isDirty,false);assert.equal(state,'saved');
 });
 
-test('a later cancelled admin submit restores the unsaved-page guard',async()=>{
- const source=fs.readFileSync('static/admin/js/kidsmap_place_form.js','utf8');const at=source.indexOf("if (event.submitter && event.submitter.hasAttribute('data-km-preview')) return;");const start=source.lastIndexOf('function (event) {',at),end=source.indexOf('}, true);',at)+1;
- const event={submitter:null,defaultPrevented:false};const context={event,candidateConflict:false,submitting:false,setSaveState(){},syncDirty(){},labels:{},queueMicrotask};vm.createContext(context);vm.runInContext(`(${source.slice(start,end)})(event)`,context);assert.equal(context.submitting,true);event.defaultPrevented=true;await Promise.resolve();assert.equal(context.submitting,false);
+function adminSubmitGuard() {
+  const source = fs.readFileSync('static/admin/js/kidsmap_place_form.js', 'utf8');
+  const start = source.indexOf('    form.addEventListener("submit",');
+  const end = source.indexOf('    if (candidateConflict) pauseCandidateSave();', start);
+  const w = new JSDOM('<form><button>Save</button></form>').window;
+  const form = w.document.querySelector('form');
+  const context = {form, window:w, candidateConflict:false, submitting:false,
+    setSaveState(){}, syncDirty(){}, labels:{}, queueMicrotask};
+  vm.runInNewContext(source.slice(start, end), context);
+  const event = new w.SubmitEvent('submit', {bubbles:true, cancelable:true, submitter:form.querySelector('button')});
+  return {w, form, context, event};
+}
+
+test('a later cancelled admin submit restores the unsaved-page guard', async () => {
+  const {w, form, context, event} = adminSubmitGuard();
+  try {
+    form.addEventListener('submit', e => e.preventDefault());
+    form.dispatchEvent(event);
+    assert.equal(context.submitting, true);
+    await Promise.resolve();
+    assert.equal(context.submitting, false);
+  } finally { w.close(); }
+});
+
+test('a submit deferred by the draft capture handler never disables the unsaved-page guard', () => {
+  const {w, form, context, event} = adminSubmitGuard();
+  try {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+    form.dispatchEvent(event);
+    assert.equal(context.submitting, false);
+  } finally { w.close(); }
 });

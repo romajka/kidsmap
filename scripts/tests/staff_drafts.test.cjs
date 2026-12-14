@@ -41,3 +41,119 @@ test('autosave renders the labels supplied with the server configuration', async
     t.d.window.close();
   }
 });
+
+function delayedAutosave(t) {
+  const {form, w} = t;
+  form.insertAdjacentHTML('beforeend', '<input name="category" value="FUN">');
+  form.elements.name_az.value = 'Play center';
+  const commits = [], feedback = [];
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    commits.push([event.submitter.name, form.elements.server_draft_version.value, form.elements.description_az.value]);
+  });
+  w.KidsMapEditorFeedback = {
+    classify: error => error.kind || (error.status === 409 ? 'conflict' : 'network'),
+    report: (_, result) => feedback.push(result.outcome),
+  };
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const fetch = w.fetch;
+  w.fetch = async (...args) => {
+    const response = await fetch(...args);
+    if (t.calls.length === 1) return (await gate) || response;
+    return response;
+  };
+  // Use the real background save path without relying on a debounce timeout.
+  w.dispatchEvent(new w.Event('online'));
+  assert.equal(t.calls.length, 1);
+  const click = () => form.querySelector('[name="_save_draft"]').click();
+  return {click, release, commits, feedback};
+}
+
+test('save draft waits for edits made during autosave and submits the newest version once', async () => {
+  const t = setup();
+  try {
+    const {click, release, commits, feedback} = delayedAutosave(t);
+    t.form.elements.description_az.value = 'Edited while saving';
+    t.form.elements.description_az.dispatchEvent(new t.w.Event('input', {bubbles: true}));
+    click();
+    click();
+    assert.deepEqual(commits, []);
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(commits, [['_save_draft', '2', 'Edited while saving']]);
+    assert.deepEqual(feedback, []);
+    const [first, last] = t.calls.map(call => JSON.parse(call.opts.body));
+    assert.equal(last.draft_id, first.draft_id);
+    assert.equal(last.expected_version, 1);
+    assert.equal(last.fields.description_az, 'Edited while saving');
+    assert.equal(t.form.kmDraftHasPending(), false);
+  } finally { t.d.window.close(); }
+});
+
+test('repeated draft clicks during a clean autosave cause a single native submission', async () => {
+  const t = setup();
+  try {
+    const {click, release, commits, feedback} = delayedAutosave(t);
+    click();
+    click();
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(commits, [['_save_draft', '1', '']]);
+    assert.equal(t.calls.length, 1);
+    assert.deepEqual(feedback, []);
+  } finally { t.d.window.close(); }
+});
+
+for (const failure of ['network', 'conflict']) {
+  test('a queued draft submit stops on ' + failure + ' without losing later edits', async () => {
+    const t = setup();
+    try {
+      const {click, release, commits, feedback} = delayedAutosave(t);
+      t.form.elements.description_az.value = 'Keep me';
+      click();
+      click();
+      release(failure === 'network' ? Promise.reject(new TypeError('offline')) :
+        {ok: false, status: 409, json: async () => ({status: 'conflict'})});
+      await new Promise(resolve => setImmediate(resolve));
+      assert.deepEqual(commits, []);
+      assert.deepEqual(feedback, [failure]);
+      assert.equal(t.calls.length, 1);
+      assert.equal(t.form.elements.description_az.value, 'Keep me');
+      assert.equal(t.form.kmDraftHasPending(), true);
+    } finally { t.d.window.close(); }
+  });
+}
+
+test('retry after a lost response replays the packet before saving later edits', async () => {
+  const t = setup();
+  try {
+    const {click, release, commits, feedback} = delayedAutosave(t);
+    click();
+    t.form.elements.description_az.value = 'Latest text';
+    release(Promise.reject(new TypeError('offline')));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(commits, []);
+    click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(feedback, ['network']);
+    assert.equal(t.calls.length, 3);
+    assert.equal(t.calls[1].opts.body, t.calls[0].opts.body);
+    assert.deepEqual(commits, [['_save_draft', '2', 'Latest text']]);
+  } finally { t.d.window.close(); }
+});
+
+test('unfinished media does not cause a text retry loop or a partial submission', async () => {
+  const t = setup();
+  try {
+    const {click, release, commits, feedback} = delayedAutosave(t);
+    t.media.hasPending = () => true;
+    click();
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(commits, []);
+    assert.deepEqual(feedback, ['pending']);
+    assert.equal(t.calls.length, 1);
+    assert.equal(t.form.kmDraftHasPending(), true);
+  } finally { t.d.window.close(); }
+});
