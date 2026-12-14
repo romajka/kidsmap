@@ -15,6 +15,7 @@ from django.utils.html import strip_tags
 from django.utils.text import Truncator
 from django.views.decorators.http import require_safe
 
+from catalog.guide_icons import GUIDE_FOLDER_ICONS
 from catalog.models import Category, Place, Subcategory
 from catalog.parent_guide_content import GUIDE_PAGES
 from catalog.parent_guide_family import family_situations
@@ -184,6 +185,8 @@ def parent_guide_index(request):
     }
     return render(request, 'pages/parent_guide_index.html', {
         'hub': copy, 'hub_rubrics': rubric_list, 'hub_guides': cards,
+        # An editor can choose a Material Symbol outside the built-in folder set.
+        'use_guide_icons': all(rubric['icon'] in GUIDE_FOLDER_ICONS for rubric in rubric_list),
         'spotlight': spotlight, 'hub_count_label': hub.guides_word(len(cards), language),
         'hub_rubric_count': len(rubric_list),
         'hub_updated': hub.last_updated(cards),

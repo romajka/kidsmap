@@ -13,7 +13,7 @@ from django.utils.translation import override, trans_real
 from PIL import Image
 
 from catalog import parent_guide_hub as hub
-from catalog.models import SiteSettings
+from catalog.models import GuideFolder, SiteSettings
 from catalog.parent_guide_content import GUIDE_PAGES
 
 
@@ -23,6 +23,30 @@ def schemas(response):
 
 
 class ParentGuideHubTests(TestCase):
+    def test_guide_pages_preload_only_their_small_icon_font(self):
+        font = 'MaterialSymbolsRounded-Guides.woff2'
+        for prefix in ('', '/ru', '/en'):
+            for slug in (None, *GUIDE_PAGES):
+                with self.subTest(prefix=prefix, slug=slug):
+                    response = self.client.get(guide_path(prefix, slug))
+                    self.assertContains(response, font, count=1)
+                    self.assertContains(response, 'css/public_theme_guides.css', count=1)
+                    self.assertNotContains(response, 'MaterialSymbolsRounded.woff2')
+        path = finders.find(f'fonts/{font}')
+        self.assertIsNotNone(path)
+        self.assertLess(Path(path).stat().st_size, 100_000)
+
+    def test_custom_folder_icon_keeps_the_complete_font_on_the_shelf(self):
+        GuideFolder.objects.update_or_create(
+            key='outings',
+            defaults={'title_az': 'Sınaq', 'title_ru': 'Тест', 'title_en': 'Test', 'icon': 'skateboarding'},
+        )
+        response = self.client.get(guide_path('/ru'))
+        self.assertContains(response, '>skateboarding</span>')
+        self.assertContains(response, 'MaterialSymbolsRounded.woff2', count=1)
+        self.assertContains(response, 'css/public_theme.css', count=1)
+        self.assertNotContains(response, 'MaterialSymbolsRounded-Guides.woff2')
+
     def test_hub_renders_the_heading_and_guide_count_from_gettext(self):
         catalog = trans_real.translation('en')
         lookup = catalog.gettext

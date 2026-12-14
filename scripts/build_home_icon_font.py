@@ -3,7 +3,7 @@
 
 Run in the project environment with FontTools and Brotli installed after changing
 icon names. The default build scans the homepage. Use --public for the shared
-subset on public routes.
+subset on public routes or --guides for the collection shelf and articles.
 """
 
 import argparse
@@ -20,6 +20,7 @@ FONTS = ROOT / "static/fonts"
 SOURCE = FONTS / "MaterialSymbolsRounded.woff2"
 TARGET = FONTS / "MaterialSymbolsRounded-Home.woff2"
 PUBLIC_TARGET = FONTS / "MaterialSymbolsRounded-Public.woff2"
+GUIDE_TARGET = FONTS / "MaterialSymbolsRounded-Guides.woff2"
 LEGACY_PUBLIC_ICONS = {"browse", "diamond", "dictionary", "glyphs", "living", "orbit", "radar", "recommend"}
 LEGACY_PUBLIC_CODEPOINTS = {0xE9D2, 0xEAD5, 0xEB13, 0xF02B, 0xF04E, 0xF426, 0xF539, 0xF8A3}
 TOKEN = re.compile(r"\b[a-z][a-z0-9_]{1,80}\b")
@@ -36,8 +37,8 @@ TEMPLATE_REFERENCE = re.compile(r"""{%\s*(?:include|extends)\s+["']([^"']+)["']"
 STATIC_REFERENCE = re.compile(r"""{%\s*static\s+["']((?:js|css)/[^"']+)["']""")
 
 
-def home_templates():
-    pending = ["pages/home.html"]
+def page_templates(names):
+    pending = list(names)
     seen = set()
     while pending:
         name = pending.pop()
@@ -50,7 +51,7 @@ def home_templates():
         yield content
 
 
-def home_assets(templates):
+def page_assets(templates):
     sys.path.insert(0, str(ROOT / "src"))
     try:
         from config.public_scripts import BUNDLES
@@ -65,20 +66,32 @@ def home_assets(templates):
             yield ROOT / "static" / kind / source
 
 
-def used_tokens():
-    templates = list(home_templates())
+def used_tokens(*names):
+    templates = list(page_templates(names))
     tokens = {
         token for content in templates
         for label in MATERIAL_LABEL.findall(content)
         for token in TOKEN.findall(label)
     }
-    for path in home_assets(templates):
+    for path in page_assets(templates):
         source = path.read_text(encoding="utf-8")
         if path.suffix == ".css":
             tokens.update(CSS_LABEL.findall(source))
         elif "material-symbols-" in source:
             tokens.update(TOKEN.findall(source))
     return tokens
+
+
+def guide_tokens():
+    sys.path.insert(0, str(ROOT / "src"))
+    try:
+        from catalog.guide_icons import GUIDE_FOLDER_ICONS
+    finally:
+        sys.path.pop(0)
+    return GUIDE_FOLDER_ICONS | used_tokens(
+        "pages/parent_guide_index.html", "pages/parent_guide.html", "pages/collection_detail.html",
+    )
+
 
 def public_symbols():
     """Use source tokens so labels chosen by Python or JavaScript are included."""
@@ -153,9 +166,14 @@ def build(tokens, codepoints, target):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--public", action="store_true", help="build the shared public subset")
-    if parser.parse_args().public:
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("--public", action="store_true", help="build the shared public subset")
+    target.add_argument("--guides", action="store_true", help="build the collection and guide subset")
+    args = parser.parse_args()
+    if args.public:
         names, codepoints = public_symbols()
         build(names, codepoints, PUBLIC_TARGET)
+    elif args.guides:
+        build(guide_tokens(), range(32, 127), GUIDE_TARGET)
     else:
-        build(used_tokens(), range(32, 127), TARGET)
+        build(used_tokens("pages/home.html"), range(32, 127), TARGET)
