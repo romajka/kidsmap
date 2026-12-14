@@ -90,12 +90,9 @@ def place_audience_q(filters):
     published_activities = Activity.objects.filter(
         place_id=OuterRef('pk'), status='published', archived_at__isnull=True,
     )
-    # A play center without published activities advertises the age of the venue itself.
-    venue_age = Q(last_verified_at__isnull=False)
-    if low is not None or high is not None:
-        venue_age |= Q(category_id='FUN', subcategory__code='kids-play-centers')
-    venue_age &= ~Exists(published_activities)
-    audience = general_admission_q() | Q(age_varies_by_program=True) | venue_age
+    # Without published activities the displayed age belongs to the venue,
+    # regardless of its category or the date of its last editorial review.
+    audience = general_admission_q() | Q(age_varies_by_program=True) | ~Exists(published_activities)
     if filters.category: audience &= Q(category_id=filters.category)
     if filters.subcategory: audience &= Q(subcategory_id=filters.subcategory)
     if low is not None or high is not None:
@@ -112,16 +109,7 @@ def apply_offer_matching(qs,filters):
         return qs
     groups=matching_groups(filters).filter(activity__place_id=OuterRef('pk'))
     if exact:
-        low,high=filters._normalized_age_bounds()
-        admission = place_audience_q(filters)
-        # Legacy taxonomy alone is useful browsing; category+age is never inferred.
-        legacy=Q(pk__in=[])
-        if low is None and high is None:
-            legacy=~Exists(Activity.objects.filter(place_id=OuterRef('pk'),status='published',archived_at__isnull=True))
-            if filters.category:legacy &= Q(category_id=filters.category)
-            if filters.subcategory:legacy &= Q(subcategory_id=filters.subcategory)
-            if filters.query:legacy &= text_q(filters.query)
-        qs=qs.filter(Exists(groups)|admission|legacy)
+        qs = qs.filter(Exists(groups) | place_audience_q(filters))
     elif filters.query:
         qs=qs.filter(text_q(filters.query)|Exists(groups))
     return qs

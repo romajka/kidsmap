@@ -48,11 +48,54 @@ class ExactSearchTests(TestCase):
         OfferingGroup.objects.create(activity=self.art.activity, name_az='Unknown', age_from=None, age_to=None)
         self.assertEqual(list(self.search(category='ART', age='5')[1]), [])
 
-    def test_unknown_legacy_not_exact_but_general_and_detail_remain(self):
+    def test_venue_age_requires_known_bounds_but_not_verification(self):
         legacy = create_quality_place(name_az='Unmapped legacy', age_from=4, age_to=12)
-        self.assertNotIn(legacy.pk, self.search(category='EDU',age='5')[1].values_list('pk',flat=True))
+        unknown = create_quality_place(name_az='Unknown age', age_from=None, age_to=None)
+        matches = self.search(category='EDU', age='5')[1]
+        self.assertIn(legacy, matches)
+        self.assertNotIn(unknown, matches)
+        self.assertNotIn(legacy, self.search(category='EDU', age='13')[1])
+        self.assertIn(unknown, self.search(category='EDU')[1])
         self.assertIn(legacy.pk, self.search()[1].values_list('pk',flat=True))
         self.assertEqual(self.client.get(legacy.get_absolute_url()).status_code, 200)
+
+    def test_unverified_venue_age_matches_by_name_category_and_map(self):
+        for category, name, low, high in (
+            ('FUN', 'Laser Tag', 7, None),
+            ('parks-playgrounds', 'Family garden', 0, None),
+            ('SPRT', 'Junior sports', 4, 12),
+        ):
+            place = create_quality_place(
+                category=category, name=name, name_az=name, with_subcategory=True,
+                age_from=low, age_to=high, age_open_ended=high is None,
+            )
+            self.assertIsNone(place.last_verified_at)
+            for params in (
+                {'q': name},
+                {'q': name, 'age_from': low, 'age_to': low},
+                {'category': category, 'age': high if high is not None else 18},
+                {'subcategory': place.subcategory_id, 'age': low},
+            ):
+                with self.subTest(category=category, params=params):
+                    listing = self.client.get(reverse('place_list'), params)
+                    points = self.client.get(reverse('public_map'), params).json()['points']
+                    members = [member for point in points for member in point['members']]
+                    self.assertEqual([p.pk for p in listing.context['places']], [place.pk])
+                    self.assertEqual([m['id'] for m in members], [place.pk])
+                    self.assertIn(place.age_display, members[0]['age'])
+                    self.assertIn(place.age_display, listing.context['places'][0]._card_presentation['age_label'])
+
+    def test_only_live_activities_replace_venue_age_with_group_ages(self):
+        place = create_quality_place(category='SPRT', age_from=0, age_to=12)
+        group = self.offer(place, 'Junior sports', 'SPRT', 8, 10)
+        self.assertNotIn(place, self.search(category='SPRT', age=6)[1])
+        self.assertIn(place, self.search(category='SPRT', age=8)[1])
+        Activity.objects.filter(pk=group.activity_id).update(status='draft')
+        self.assertIn(place, self.search(category='SPRT', age=6)[1])
+        Activity.objects.filter(pk=group.activity_id).update(status='published', archived_at=timezone.now())
+        self.assertIn(place, self.search(category='SPRT', age=6)[1])
+        self.assertNotIn(place, self.search(category='SPRT', age=13)[1])
+        self.assertNotIn(place, self.search(category='EDU', age=6)[1])
 
     def test_verified_legacy_age_is_discoverable_in_list_and_map(self):
         legacy = create_quality_place(
@@ -106,12 +149,13 @@ class ExactSearchTests(TestCase):
                                         age_to=None, age_open_ended=True)
         create_quality_place(category='FUN', subcategory=centers, age_from=None, age_to=None)
         create_quality_place(category='FUN', subcategory=centers, status='draft', is_active=False)
-        create_quality_place(category='FUN', subcategory=Subcategory.active.get(code='quests'),
-                             age_from=3, age_to=14)
+        quest = create_quality_place(category='FUN', subcategory=Subcategory.active.get(code='quests'),
+                                     age_from=3, age_to=14)
+        self.assertCountEqual(self.search(category='FUN', age=6)[1], [place, open_age, quest])
         for age, expected in ((2, []), (3, [place.pk]), (6, [place.pk, open_age.pk]),
                               (14, [place.pk, open_age.pk]), (15, [open_age.pk])):
             with self.subTest(age=age):
-                self.assertCountEqual(self.search(category='FUN', age=age)[1].values_list('pk', flat=True), expected)
+                self.assertCountEqual(self.search(subcategory=centers.pk, age=age)[1].values_list('pk', flat=True), expected)
 
         self.offer(place, 'Older group', 'FUN', 9, 14)
         self.assertNotIn(place, self.search(age=6)[1])
@@ -302,11 +346,13 @@ class ExactSearchTests(TestCase):
 
     def test_new_age_bounds_survive_redirect_pagination_and_locale(self):
         OfferingGroup.objects.create(activity=self.english.activity,name_az='Older same category',age_from=8,age_to=12)
-        legacy=create_quality_place(name_az='Unknown new legacy',age_from=4,age_to=12)
+        create_quality_place(name_az='Junior venue', age_from=4, age_to=12)
+        create_quality_place(name_az='Unknown new legacy', age_from=None, age_to=None)
         response=self.client.get(reverse('place_new'),{'category':'EDU','age_from':'5','age_to':'5'},follow=True)
         self.assertEqual(response.status_code,200)
         self.assertContains(response,'English younger group')
         self.assertNotContains(response,'Older same category')
+        self.assertContains(response, 'Junior venue')
         self.assertNotContains(response,'Unknown new legacy')
         self.assertEqual(response.context['selected']['age_from'],'5')
         self.assertEqual(response.context['selected']['age_to'],'5')
