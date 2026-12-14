@@ -634,6 +634,33 @@ async function checkTouchTarget(control, description, offset = 21.75) {
   }, offset), `${description} needs a reachable 44px target`);
 }
 
+async function checkAfishaTouchTargets(browser, fixture, origin) {
+  const local = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+  });
+  try {
+    await local.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await local.newPage();
+    const events = new URL(new Map(fixture.routes).get('events-ru'), origin);
+    assert.equal((await page.goto(events.href)).status(), 200);
+    await page.evaluate(() => document.fonts.ready);
+    const hub = page.locator('.events-hub');
+    const dates = hub.locator('.events-chip');
+    assert(await dates.count() >= 5, 'Afisha fixture needs the date shortcuts');
+    for (const width of [390, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      const controls = hub.locator('.events-chip, .events-mode-btn, .events-filters__toggle');
+      for (const control of await controls.all()) {
+        await checkTouchTarget(control, 'Afisha ' + (await control.getAttribute('class')) + ' at ' + width);
+      }
+    }
+    console.log('Checked Afisha dates, display modes and filters at 390px and 1024px');
+  } finally {
+    await local.close();
+  }
+}
+
 async function checkFooterLegalTouch(browser, fixture, origin) {
   const browserContext = await browser.newContext({
     viewport: { width: 320, height: 900 }, isMobile: true, hasTouch: true,
@@ -769,6 +796,7 @@ async function main() {
         await checkNewestFilters(browser, fixture, origin);
         await checkCatalogToolbarOnTablet(browser, fixture, origin);
         await checkCatalogToolbarTouchTargets(browser, fixture, origin);
+        await checkAfishaTouchTargets(browser, fixture, origin);
         await checkFooterLegalTouch(browser, fixture, origin);
         await checkHomeFaqTouch(browser, fixture, origin);
         await checkSpecialistFilterInteractions(browser, fixture, origin);
