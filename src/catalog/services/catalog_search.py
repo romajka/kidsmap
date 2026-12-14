@@ -102,22 +102,32 @@ def place_audience_q(filters):
     return audience
 
 
+def direct_offer_match_q(filters):
+    """When a venue itself matches, independently of its listed groups."""
+    low, high = filters._normalized_age_bounds()
+    admission = place_audience_q(filters)
+    # Legacy taxonomy alone is useful browsing; category+age is never inferred.
+    if low is not None or high is not None:
+        return admission
+    legacy = ~Exists(Activity.objects.filter(
+        place_id=OuterRef('pk'), status='published', archived_at__isnull=True,
+    ))
+    if filters.category:
+        legacy &= Q(category_id=filters.category)
+    if filters.subcategory:
+        legacy &= Q(subcategory_id=filters.subcategory)
+    if filters.query:
+        legacy &= text_q(filters.query)
+    return admission | legacy
+
+
 def apply_offer_matching(qs,filters):
     exact = has_offer_filters(filters)
     if not exact and not filters.query:
         return qs
     groups=matching_groups(filters).filter(activity__place_id=OuterRef('pk'))
     if exact:
-        low,high=filters._normalized_age_bounds()
-        admission = place_audience_q(filters)
-        # Legacy taxonomy alone is useful browsing; category+age is never inferred.
-        legacy=Q(pk__in=[])
-        if low is None and high is None:
-            legacy=~Exists(Activity.objects.filter(place_id=OuterRef('pk'),status='published',archived_at__isnull=True))
-            if filters.category:legacy &= Q(category_id=filters.category)
-            if filters.subcategory:legacy &= Q(subcategory_id=filters.subcategory)
-            if filters.query:legacy &= text_q(filters.query)
-        qs=qs.filter(Exists(groups)|admission|legacy)
+        qs = qs.filter(Exists(groups) | direct_offer_match_q(filters))
     elif filters.query:
         qs=qs.filter(text_q(filters.query)|Exists(groups))
     return qs
