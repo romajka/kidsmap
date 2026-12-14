@@ -147,6 +147,22 @@ def collection_card(obj, language, *, preview=False):
     }
 
 
+def featured_collection(language, *, events_only=False):
+    """Select the published card before rendering the home or afisha template."""
+    from catalog.models import GuideCollection
+
+    guides = GuideCollection.objects.filter(is_published=True, featured=True).select_related('folder')
+    if events_only:
+        from django.db.models import Q
+
+        from catalog.services.event_queries import query_public_events
+
+        sessions = query_public_events().order_by().values('pk')
+        guides = guides.filter(Q(blocks__event_id__in=sessions) | Q(blocks__events__in=sessions))
+    guide = guides.order_by('-updated_at', 'pk').first()
+    return collection_card(guide, _language(language)) if guide else None
+
+
 def all_cards(language):
     from catalog.models import GuideCollection
     language = _language(language)

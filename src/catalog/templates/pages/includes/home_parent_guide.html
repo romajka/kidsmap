@@ -1,4 +1,4 @@
-{% load i18n static guide_collections %}
+{% load i18n static %}
 {% url 'parent_guide' slug='baku-with-kids' as day_out_url %}
 <section class="home-parent-guide" id="home-parent-guide" data-guide-slider aria-labelledby="home-parent-guide-title">
   <div class="home-parent-guide__copy">
@@ -6,11 +6,10 @@
     <p>{% translate "Семейный отдых: парки, музеи и игровые центры — выберите, куда пойти сегодня или в выходные." context "Homepage guide rail" %}</p>
   </div>
   <div class="home-parent-guide__destinations" id="home-guide-track" data-guide-track tabindex="0" role="region" aria-label="{% translate "Гиды для семейного отдыха" context "Homepage guide rail" %}">
-    {% featured_collection as pick %}
-    {% if pick %}
-    <a class="home-parent-guide__destination" data-featured-collection href="{{ pick.url }}">
-      <img src="{{ pick.image }}" alt="" width="640" height="427" loading="lazy" decoding="async">
-      <span class="home-parent-guide__destination-copy"><span class="home-parent-guide__destination-note">{{ pick.eyebrow }}</span><strong>{{ pick.title }}</strong><span class="home-parent-guide__destination-arrow" aria-hidden="true">↗</span></span>
+    {% if featured_guide %}
+    <a class="home-parent-guide__destination" data-featured-collection href="{{ featured_guide.url }}">
+      <img src="{{ featured_guide.image }}" alt="" width="640" height="427" loading="lazy" decoding="async">
+      <span class="home-parent-guide__destination-copy"><span class="home-parent-guide__destination-note">{{ featured_guide.eyebrow }}</span><strong>{{ featured_guide.title }}</strong><span class="home-parent-guide__destination-arrow" aria-hidden="true">↗</span></span>
     </a>
     {% endif %}
     <a class="home-parent-guide__destination" href="{% url 'parent_guide' slug='parks' %}">
