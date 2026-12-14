@@ -120,7 +120,7 @@ DEFAULT_PARENT_GUIDE_SLUG = 'baku-with-kids'
 
 @require_safe
 def parent_guide_index(request):
-    """/parents/: the hub of every parent guide, grouped by rubric."""
+    """Localized collections, grouped by theme."""
     from catalog import parent_guide_hub as hub
 
     language = (get_language() or 'az').split('-', 1)[0]
@@ -128,6 +128,9 @@ def parent_guide_index(request):
     cards = hub.all_cards(language)
     if not cards:
         raise Http404
+    rubric_list = hub.rubrics(language, cards)
+    spotlight = next((card for card in cards if card.get('featured')), cards[0])
+    cards = [spotlight, *(c for c in cards if c is not spotlight)]
     canonical = build_public_absolute_uri(request, reverse('parent_guide_index'))
     home_url = build_public_absolute_uri(request, reverse('home'))
     item_list = {
@@ -153,10 +156,9 @@ def parent_guide_index(request):
             {'@type': 'ListItem', 'position': 2, 'name': copy['crumb'], 'item': canonical},
         ],
     }
-    rubric_list = hub.rubrics(language, cards)
     return render(request, 'pages/parent_guide_index.html', {
         'hub': copy, 'hub_rubrics': rubric_list, 'hub_guides': cards,
-        'hub_count_label': hub.guides_word(len(cards), language),
+        'spotlight': spotlight, 'hub_count_label': hub.guides_word(len(cards), language),
         'hub_rubric_count': len(rubric_list),
         'hub_updated': hub.last_updated(cards),
         'hub_afisha': hub.afisha_card(None, language),
@@ -170,7 +172,10 @@ def parent_guide_index(request):
 def parent_guide(request, slug):
     language = (get_language() or 'az').split('-', 1)[0]
     definition = GUIDE_PAGES.get(slug)
-    if definition is None or language not in definition['translations']:
+    if definition is None:
+        from .collection_pages import collection_public
+        return collection_public(request, slug)
+    if language not in definition['translations']:
         raise Http404
     guide = {
         'catalog_label': pgettext('Parent guide navigation', 'Открыть каталог'),
@@ -183,7 +188,6 @@ def parent_guide(request, slug):
         ),
         'place_more': pgettext('Parent guide navigation', 'Подробнее о месте'),
         'availability_label': pgettext('Parent guide navigation', 'Мест в каталоге'),
-        'crumb': pgettext('Parent guide hub', 'Родителям'),
         'toc_label': pgettext('Parent guide navigation', 'В этом гиде'),
         'toc_topics': pgettext('Parent guide navigation', 'Направления'),
         'toc_faq': pgettext('Parent guide navigation', 'Вопросы и ответы'),
@@ -390,6 +394,7 @@ def parent_guide(request, slug):
         article['datePublished'] = date.fromisoformat(definition['published']).isoformat()
     from catalog import parent_guide_hub as hub
     hub_copy = hub.hub_copy(language)
+    guide['crumb'] = hub_copy['title']
     guide_afisha = hub.afisha_card(slug, language)
     breadcrumbs = {
         '@context': 'https://schema.org', '@type': 'BreadcrumbList',

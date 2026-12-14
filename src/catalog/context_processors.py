@@ -60,6 +60,7 @@ FOOTER_SOCIAL_DEFAULTS = (
 )
 
 NOINDEX_URL_NAMES = {
+    "collection_preview",
     "account_dashboard",
     "account_favorites",
     "account_profile",
@@ -151,6 +152,11 @@ def seo_urls(request):
 
     # Pages whose path differs per language (afisha: /tedbirler/, /ru/afisha/, /en/events/).
     localized_paths = getattr(request, "_seo_localized_paths", None)
+    match = getattr(request, "resolver_match", None)
+    url_name = getattr(match, "url_name", "")
+    if not localized_paths and url_name in {"parent_guide_index", "parent_guide"}:
+        from catalog.services.guide_urls import guide_paths
+        localized_paths = guide_paths(match.kwargs.get("slug"))
     if localized_paths:
         alternate_urls = {
             code: build_public_absolute_uri(request, localized_paths[code])
@@ -185,8 +191,9 @@ def seo_urls(request):
         language_urls = dict(alternate_urls)
         content_lang = current_lang
 
-    resolver_match = getattr(request, "resolver_match", None)
-    url_name = getattr(resolver_match, "url_name", "")
+    if url_name == "collection_preview":
+        # Stay on the staff host. Public alternates would leak a private draft URL.
+        language_urls = {code: base_path if code == default_lang else f"/{code}{base_path}" for code in lang_codes}
     robots_content = DEFAULT_ROBOTS_CONTENT
     if url_name in NOINDEX_URL_NAMES:
         robots_content = "noindex,follow"

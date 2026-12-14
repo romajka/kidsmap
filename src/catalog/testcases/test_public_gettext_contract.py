@@ -65,15 +65,15 @@ class PublicGettextContractTests(SimpleTestCase):
         from catalog.parent_guide_hub import guides_word
 
         for language, count, expected in (
-            ("az", 1, "1 bələdçi"),
-            ("az", 3, "3 bələdçi"),
-            ("en", 1, "1 guide"),
-            ("en", 3, "3 guides"),
-            ("ru", 1, "1 гид"),
-            ("ru", 3, "3 гида"),
-            ("ru", 11, "11 гидов"),
-            ("ru", 21, "21 гид"),
-            ("ru", 24, "24 гида"),
+            ("az", 1, "1 seçmə"),
+            ("az", 3, "3 seçmə"),
+            ("en", 1, "1 collection"),
+            ("en", 3, "3 collections"),
+            ("ru", 1, "1 подборка"),
+            ("ru", 3, "3 подборки"),
+            ("ru", 11, "11 подборок"),
+            ("ru", 21, "21 подборка"),
+            ("ru", 24, "24 подборки"),
         ):
             with self.subTest(language=language, count=count):
                 self.assertEqual(guides_word(count, language), expected)

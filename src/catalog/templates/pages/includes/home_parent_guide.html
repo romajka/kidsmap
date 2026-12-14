@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static guide_collections %}
 {% url 'parent_guide' slug='baku-with-kids' as day_out_url %}
 <section class="home-parent-guide" id="home-parent-guide" data-guide-slider aria-labelledby="home-parent-guide-title">
   <div class="home-parent-guide__copy">
@@ -6,6 +6,13 @@
     <p>{% translate "Семейный отдых: парки, музеи и игровые центры — выберите, куда пойти сегодня или в выходные." context "Homepage guide rail" %}</p>
   </div>
   <div class="home-parent-guide__destinations" id="home-guide-track" data-guide-track tabindex="0" role="region" aria-label="{% translate "Гиды для семейного отдыха" context "Homepage guide rail" %}">
+    {% featured_collection as pick %}
+    {% if pick %}
+    <a class="home-parent-guide__destination" data-featured-collection href="{{ pick.url }}">
+      <img src="{{ pick.image }}" alt="" width="640" height="427" loading="lazy" decoding="async">
+      <span class="home-parent-guide__destination-copy"><span class="home-parent-guide__destination-note">{{ pick.eyebrow }}</span><strong>{{ pick.title }}</strong><span class="home-parent-guide__destination-arrow" aria-hidden="true">↗</span></span>
+    </a>
+    {% endif %}
     <a class="home-parent-guide__destination" href="{% url 'parent_guide' slug='parks' %}">
       <img src="{% static 'img/guides/parks-hero-small.webp' %}" srcset="{% static 'img/guides/parks-hero-small.webp' %} 640w, {% static 'img/guides/parks-hero.webp' %} 1200w" sizes="(max-width: 760px) 75vw, 30vw" alt="" width="640" height="427" loading="lazy" decoding="async">
       <span class="home-parent-guide__destination-copy"><span class="home-parent-guide__destination-note">{% translate "На свежем воздухе" context "Homepage guide rail" %}</span><strong>{% translate "Парки и детские площадки" context "Homepage guide rail" %}</strong><span class="home-parent-guide__destination-arrow" aria-hidden="true">↗</span></span>
@@ -35,6 +42,7 @@
   </div>
 
     <nav class="home-parent-guide__shortcuts" aria-label="{% translate "Варианты отдыха с детьми" context "Homepage guide rail" %}">
+      <a href="{% url 'parent_guide_index' %}">{% translate "Все подборки" context "Parent guide hub" %}</a>
       <a href="{{ day_out_url }}#guide-topics">{% translate "Все варианты отдыха" context "Homepage guide rail" %}</a>
       <a href="{{ day_out_url }}#guide-faq-weekend">{% translate "На выходные" context "Homepage guide rail" %}</a>
       <a href="{{ day_out_url }}#guide-faq-rain">{% translate "В дождливый день" context "Homepage guide rail" %}</a>

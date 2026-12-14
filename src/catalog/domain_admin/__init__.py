@@ -20,6 +20,7 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _, ngettext
 
 from catalog.models import *
+from catalog.models import GuideCollection, GuideFolder
 from catalog.repositories.django_repositories import DjangoPlaceChangeAuditRepository
 from catalog.services.content_quality import place_quality_check, review_quality_check
 from catalog.services.geocoding import PlaceGeocodingService
@@ -388,7 +389,22 @@ def _build_legacy_sidebar_sections(request, *, metrics: dict[str, int]) -> list[
     if not request.user.is_authenticated or not request.user.is_staff:
         return []
 
+    _text = guides._text
     raw_sections = [
+        {
+            "key": "collections", "label": _text("Seçmələr", "Подборки", "Collections"),
+            "icon": "fas fa-book-open",
+            "items": [
+                _build_sidebar_item(
+                    request, model=GuideCollection, url_name="localized_admin:catalog_guidecollection_changelist",
+                    label=_text("Seçmələr", "Подборки", "Collections"), icon="fas fa-book-open",
+                ),
+                _build_sidebar_item(
+                    request, model=GuideFolder, url_name="localized_admin:catalog_guidefolder_changelist",
+                    label=_text("Qovluqlar", "Папки подборок", "Collection folders"), icon="fas fa-folder-open",
+                ),
+            ],
+        },
         {
             "key": "catalog",
             "label": _("Каталог"),
@@ -686,6 +702,7 @@ from .specialist import *
 from .seo import *
 from . import volunteer
 from . import moderation_sla
+from . import guides
 
 from .navigation import install_navigation_urls
 install_navigation_urls()

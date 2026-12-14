@@ -1,13 +1,9 @@
-"""The /parents/ hub: every parent guide, grouped by rubric, plus guide-to-guide links.
-
-Structure for search engines and people alike:
-Home → /parents/ (this hub) → /parents/<slug>/ (a guide) → /catalog/… and the afisha.
-Rubrics without guides are not shown; a new guide only needs a GUIDE_RUBRICS entry.
-"""
+"""The public shelf combines built-in parent guides and editor-created collections."""
 from datetime import date
 
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.text import Truncator
 from django.utils.translation import npgettext, override, pgettext, pgettext_lazy
 
@@ -62,12 +58,18 @@ RELATED_LIMIT = 4
 
 def hub_copy(language):
     with override(_language(language)):
-        section = pgettext('Parent guide hub', 'Родителям')
+        section = pgettext('Parent guide hub', 'Подборки')
         return {
             'eyebrow': section,
             'crumb': section,
-            'title': pgettext('Parent guide hub', 'Гиды для родителей в Баку'),
-            'seo_title': pgettext('Parent guide hub', 'Гиды для родителей: куда пойти с ребёнком в Баку'),
+            'title': section,
+            'all': pgettext('Parent guide hub', 'Все темы'),
+            'open': pgettext('Parent guide hub', 'Открыть подборку'),
+            'more': pgettext('Parent guide hub', 'Ещё идеи'),
+            'list': pgettext('Parent guide hub', 'Списком'),
+            'grid': pgettext('Parent guide hub', 'Карточками'),
+            'view': pgettext('Parent guide hub', 'Вид подборок'),
+            'seo_title': pgettext('Parent guide hub', 'Подборки для родителей — куда сходить с детьми в Баку'),
             'meta_description': pgettext(
                 'Parent guide hub',
                 'Гиды KidsMap для родителей в Баку: куда сходить с ребёнком, парки, музеи, игровые '
@@ -81,8 +83,8 @@ def hub_copy(language):
             'rubrics_label': pgettext('Parent guide hub', 'Темы'),
             'updated': pgettext('Parent guide hub', 'Обновлено'),
             'read': pgettext('Parent guide hub', 'Читать'),
-            'related_title': pgettext('Parent guide hub', 'Ещё гиды по теме'),
-            'all_guides': pgettext('Parent guide hub', 'Все гиды'),
+            'related_title': pgettext('Parent guide hub', 'Читайте также'),
+            'all_guides': pgettext('Parent guide hub', 'Все подборки'),
             'catalog_title': pgettext('Parent guide hub', 'Все места в каталоге'),
             'catalog_text': pgettext(
                 'Parent guide hub',
@@ -98,7 +100,7 @@ def _language(language):
 
 def guides_word(count, language):
     with override(_language(language)):
-        label = npgettext('Parent guide count', '%(count)s гид', '%(count)s гидов', count)
+        label = npgettext('Parent guide count', '%(count)s подборка', '%(count)s подборок', count)
     return label % {'count': count}
 
 
@@ -116,38 +118,72 @@ def guide_card(slug, language):
         'title': copy['title'],
         'eyebrow': copy.get('eyebrow', ''),
         'lead': Truncator(copy.get('lead', '')).chars(150, truncate='…'),
-        'image': static(image),
+        'image': static(image), 'large_image': static(definition['hero_image']),
+        'art': 'family' if slug == 'baku-with-kids' else slug,
         'image_alt': copy.get('hero_alt', ''),
         'updated': date.fromisoformat(definition['updated']),
         'rubric': GUIDE_RUBRICS.get(slug, DEFAULT_RUBRIC),
     }
 
 
+def collection_card(obj, language, *, preview=False):
+    slug = getattr(obj, f'slug_{language}')
+    title = getattr(obj, f'title_{language}')
+    if preview and not title:
+        title = {'az': 'Adsız seçmə', 'ru': 'Подборка без названия', 'en': 'Untitled collection'}[language]
+    intro = getattr(obj, f'intro_{language}')
+    folder = getattr(obj.folder, f'title_{language}')
+    with override(language):
+        url = (reverse('collection_preview', kwargs={'pk': obj.pk}) if preview
+               else reverse('parent_guide', kwargs={'slug': slug}))
+    cover = obj.cover.url if obj.cover else None
+    return {
+        'slug': slug, 'url': url, 'title': title, 'intro': intro, 'eyebrow': folder,
+        'lead': Truncator(intro).chars(150, truncate='…'),
+        'rubric': obj.folder.key, 'folder_title': folder,
+        'featured': obj.featured, 'updated': timezone.localdate(obj.updated_at),
+        'art': obj.art, 'image': cover or static(f'img/guides/{obj.art}-hero-small.webp'),
+        'large_image': cover or static(f'img/guides/{obj.art}-hero.webp'),
+    }
+
+
 def all_cards(language):
+    from catalog.models import GuideCollection
     language = _language(language)
-    cards = [guide_card(slug, language) for slug in GUIDE_PAGES]
+    saved = GuideCollection.objects.filter(is_published=True).select_related('folder').order_by(
+        '-featured', '-updated_at', 'pk')
+    cards = [collection_card(item, language) for item in saved]
+    cards.extend(guide_card(slug, language) for slug in GUIDE_PAGES)
     return [card for card in cards if card]
 
 
 def rubrics(language, cards=None):
-    """Rubrics that have at least one guide, each with its cards in hub order."""
+    """Use the editor's order and names, retaining built-ins if a folder is absent."""
+    from catalog.models import GuideFolder
     language = _language(language)
     cards = cards if cards is not None else all_cards(language)
-    out = []
+    folders = {item.key: {'key': item.key, 'title': getattr(item, f'title_{language}'), 'icon': item.icon}
+               for item in GuideFolder.objects.order_by('order', 'pk')}
+    groups = []
     with override(language):
-        for rubric in RUBRICS:
-            members = [card for card in cards if card['rubric'] == rubric['key']]
-            if members:
-                out.append({'key': rubric['key'], 'icon': rubric['icon'], 'title': str(rubric['title']),
-                            'text': str(rubric['text']), 'guides': members})
-    return out
+        for item in RUBRICS:
+            folders.setdefault(item['key'], {**item, 'title': str(item['title'])})
+    by_key = {}
+    for card in cards:
+        group = folders[card['rubric']]
+        card.update(folder_title=group['title'], icon=group['icon'])
+        by_key.setdefault(group['key'], []).append(card)
+    for key, folder in folders.items():
+        if key in by_key:
+            groups.append({**folder, 'guides': by_key[key], 'count': guides_word(len(by_key[key]), language)})
+    return groups
 
 
-def related_guides(slug, language, limit=RELATED_LIMIT):
+def related_guides(slug, language, limit=RELATED_LIMIT, *, rubric=None):
     """The guide's own related_slug first, then the same rubric, then the freshest others."""
     language = _language(language)
     cards = [card for card in all_cards(language) if card['slug'] != slug]
-    rubric = GUIDE_RUBRICS.get(slug, DEFAULT_RUBRIC)
+    rubric = rubric or GUIDE_RUBRICS.get(slug, DEFAULT_RUBRIC)
     preferred = GUIDE_PAGES.get(slug, {}).get('related_slug')
     cards.sort(key=lambda card: (card['slug'] != preferred, card['rubric'] != rubric,
                                  -card['updated'].toordinal(), card['slug']))

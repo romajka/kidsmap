@@ -1,0 +1,99 @@
+{% extends "admin/base_site.html" %}
+{% load static i18n %}
+{% block extrahead %}
+{{ block.super }}
+<script src="{% url 'admin:jsi18n' %}"></script>
+{{ media }}
+<link rel="stylesheet" href="{% static 'admin/css/pages/guide_editor.css' %}">
+<script defer src="{% static 'admin/js/guide_editor.js' %}"></script>
+{% endblock %}
+{% block page_content_header %}{% endblock %}
+{% block content %}
+{% with form=adminform.form %}
+<form method="post" enctype="multipart/form-data" id="guidecollection_form" class="km-guide-editor" novalidate data-lang="{{ editor_language }}">
+  {% csrf_token %}
+  {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+  <header>
+    <div><a class="ge-back" href="{{ library_url }}">← {{ ui.collections }}</a>
+    <h1>{% if original %}{{ original }}{% else %}{{ ui.new }}{% endif %}</h1></div>
+    <span class="ge-status{% if original.is_published %} is-live{% endif %}">{% if original.is_published %}{{ ui.live }}{% else %}{{ ui.draft }}{% endif %}</span>
+  </header>
+  {% if editor_previews %}
+    <nav class="ge-preview" aria-label="{{ ui.preview }}">{{ ui.preview }}
+      {% for language,path in editor_previews.items %}<a href="{{ path }}" target="_blank" rel="noopener noreferrer">{{ language|upper }} ↗</a>{% endfor %}
+    </nav>
+  {% else %}<p>{{ ui.guide }}</p>{% endif %}
+  {% if errors %}<div role="alert" class="ge-errors">{{ ui.error }} {{ form.non_field_errors }}</div>{% endif %}
+  <section class="ge-panel">
+    <h2>{{ ui.cover }}</h2>
+    <div class="ge-grid">
+      <div class="ge-field ge-folder" data-new-folder="{{ ui.new_folder }}"><label for="{{ form.folder.id_for_label }}">{{ ui.folder }}</label>{{ form.folder }}{{ form.folder.errors }}</div>
+      <div class="ge-field"><label for="{{ form.art.id_for_label }}">{{ ui.art }}</label>{{ form.art }}{{ form.art.errors }}</div>
+      <div class="ge-field"><label for="{{ form.cover.id_for_label }}">{{ ui.upload }}</label>{{ form.cover }}{{ form.cover.errors }}</div>
+    </div>
+  </section>
+  <div class="ge-languages" role="group" aria-label="{{ ui.language }}" hidden>
+    <span>{{ ui.language }}</span>
+    {% for copy in form.copies %}<button type="button" data-edit="{{ copy.lang }}">{{ copy.lang|upper }}</button>{% endfor %}
+  </div>
+  <section class="ge-panel">
+    <h2>{{ ui.copies }}</h2>
+    {% for copy in form.copies %}
+      <div data-copy="{{ copy.lang }}">
+        <div class="ge-pair">
+          <div class="ge-field"><label for="{{ copy.title.id_for_label }}">{{ ui.title }} · {{ copy.lang|upper }}</label>{{ copy.title }}{{ copy.title.errors }}</div>
+          <div class="ge-field"><label for="{{ copy.slug.id_for_label }}">{{ ui.slug }}</label>
+            <div class="ge-url"><span>{{ copy.slug.help_text }}</span>{{ copy.slug }}</div>{{ copy.slug.errors }}
+          </div>
+        </div>
+        <div class="ge-field"><label for="{{ copy.intro.id_for_label }}">{{ ui.intro }}</label>{{ copy.intro }}{{ copy.intro.errors }}</div>
+        <details{% if copy.seo_title.errors or copy.seo_description.errors %} open{% endif %}>
+          <summary>{{ ui.seo }}</summary>
+          <div class="ge-field"><label for="{{ copy.seo_title.id_for_label }}">{{ ui.seo_title }}</label>{{ copy.seo_title }}{{ copy.seo_title.errors }}</div>
+          <div class="ge-field"><label for="{{ copy.seo_description.id_for_label }}">{{ ui.seo_description }}</label>{{ copy.seo_description }}{{ copy.seo_description.errors }}</div>
+        </details>
+      </div>
+    {% endfor %}
+  </section>
+  {% for inline in inline_admin_formsets %}
+    <section class="js-inline-admin-formset inline-group" id="{{ inline.formset.prefix }}-group" data-inline-type="stacked" data-inline-formset="{{ inline.inline_formset_data }}">
+      <h2>{{ ui.blocks }}</h2><p>{{ ui.hint }}</p>
+      <p>{{ ui.format_hint }}</p>
+      {{ inline.formset.management_form }}{{ inline.formset.non_form_errors }}
+      {% for item in inline %}
+      {% with block=item.form %}
+        <div class="inline-related ge-panel{% if item.original %} has_original{% endif %}{% if forloop.last and inline.has_add_permission %} empty-form last-related{% endif %}" id="{{ inline.formset.prefix }}-{% if forloop.last and inline.has_add_permission %}empty{% else %}{{ forloop.counter0 }}{% endif %}">
+          <div class="ge-block-top">
+            <h3>{{ ui.block }} <span class="inline_label">#{{ forloop.counter }}</span></h3>
+            <label>{{ ui.order }} {{ block.order }}</label>{{ block.order.errors }}
+            {% if item.original and inline.has_delete_permission %}<label>{{ block.DELETE }} {% translate 'Delete' %}</label>{% endif %}
+          </div>
+          {% for hidden in block.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+          {{ block.non_field_errors }}
+          <div class="ge-grid">
+            <div class="ge-field"><label for="{{ block.place.id_for_label }}">{{ ui.place }}</label>{{ block.place }}{{ block.place.errors }}</div>
+            <div class="ge-field"><label for="{{ block.event.id_for_label }}">{{ ui.event }}</label>{{ block.event }}{{ block.event.errors }}</div>
+            <div class="ge-field"><label for="{{ block.events.id_for_label }}">{{ ui.events }}</label>{{ block.events }}{{ block.events.errors }}</div>
+          </div>
+          {% for copy in block.copies %}
+          <div data-copy="{{ copy.lang }}">
+            <div class="ge-field"><label for="{{ copy.title.id_for_label }}">{{ ui.subheading }} · {{ copy.lang|upper }}</label>{{ copy.title }}{{ copy.title.errors }}</div>
+            <div class="ge-field"><label for="{{ copy.text.id_for_label }}">{{ ui.text }} · {{ copy.lang|upper }}</label>{{ copy.text }}{{ copy.text.errors }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      {% endwith %}
+      {% endfor %}
+    </section>
+  {% endfor %}
+  <div class="ge-actions">
+    <label>{{ form.featured }} {{ ui.featured }}</label>{{ form.featured.errors }}
+    <label>{{ form.is_published }} {{ ui.publish }}</label>{{ form.is_published.errors }}
+    <div>
+      <button type="submit" name="_save">{{ ui.save }}</button>
+      <button type="submit" name="_continue" class="ge-primary">{{ ui.stay }}</button>
+    </div>
+  </div>
+</form>
+{% endwith %}
+{% endblock %}

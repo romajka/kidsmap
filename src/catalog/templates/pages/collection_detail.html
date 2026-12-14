@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load static tz event_editorial %}
+{% block title %}{{ seo_title|default:guide.title }}{% endblock %}
+{% block meta_description %}{{ meta_description|default:guide.intro }}{% endblock %}
+{% block robots_meta %}{% if is_preview %}noindex,nofollow{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block structured_data %}
+  {% if not is_preview %}
+    {% if collection_json %}<script type="application/ld+json">{{ collection_json|safe }}</script>{% endif %}
+    {% if breadcrumbs_json %}<script type="application/ld+json">{{ breadcrumbs_json|safe }}</script>{% endif %}
+  {% endif %}
+{% endblock %}
+{% block background_doodles %}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/pages/collection_cover.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/collection_detail.css' %}">
+  <script src="{% static 'js/collection_reveal.js' %}" defer></script>
+  {% if event_count %}<script src="{% static 'js/collection_detail.js' %}" defer></script>{% endif %}
+{% endblock %}
+{% block content %}
+<article class="km-story{% if guide.art == 'winter' %} km-story--winter{% endif %}" aria-labelledby="story-title" data-collection>
+  <nav class="km-story__crumbs" aria-label="{{ copy.home }}">
+    <a href="{% url 'parent_guide_index' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>{{ copy.home }}</a>
+    {% if guide.folder_title %}<span aria-hidden="true">/</span><a href="{% url 'parent_guide_index' %}#rubric-{{ guide.rubric }}">{{ guide.folder_title }}</a>{% endif %}
+    {% if is_preview %}<strong>{{ copy.preview }}</strong>{% endif %}
+    {% if guide.updated and event_count or guide.updated and has_places %}
+      <span class="km-story__date" title="{{ copy.updated }}">
+        <span class="material-symbols-rounded" aria-hidden="true">update</span>
+        <span class="visually-hidden">{{ copy.updated }}</span>
+        <time datetime="{{ guide.updated|date:'Y-m-d' }}">{{ guide.updated|date:'d.m.Y' }}</time>
+      </span>
+    {% endif %}
+  </nav>
+  <header class="km-story__cover">
+    <div class="km-story__copy">
+      <h1 id="story-title">{{ guide.title }}</h1>
+      {% if guide.intro %}<p>{{ guide.intro|linebreaksbr }}</p>{% endif %}
+    </div>
+    {% if guide.image %}
+      <div class="km-story__art" aria-hidden="true">
+        <picture>
+          {% if guide.small_image %}<source media="(max-width: 670px)" srcset="{{ guide.small_image }}">{% endif %}
+          <img src="{{ guide.image }}" width="800" height="500" fetchpriority="high" decoding="async" alt="">
+        </picture>
+      </div>
+    {% endif %}
+  </header>
+
+  <div class="km-story__body">
+    {% if event_count %}
+      <section class="km-story__controls" aria-labelledby="story-schedule">
+        <div class="km-story__choice">
+          <h2 id="story-schedule" aria-live="polite" aria-atomic="true">{{ copy.timetable }} <span data-session-count>{{ event_count }}</span></h2>
+          <span>{{ copy.time }}</span>
+        </div>
+        {% if session_dates or child_ages or available_languages %}
+          <div class="km-story__filters" hidden data-filters>
+            {% if session_dates %}
+              <label>
+                <span class="material-symbols-rounded" aria-hidden="true">calendar_today</span>
+                <span data-selection aria-hidden="true">{{ copy.day }}</span>
+                <select data-select-date aria-label="{{ copy.day }}">
+                  <option value="">{{ copy.day }}</option>
+                  {% for day in session_dates %}
+                    <option value="{{ day|date:'Y-m-d' }}" data-short="{{ day|date:'d.m.y' }}">{% day_heading day language %} {{ day|date:'Y' }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            {% endif %}
+            {% if child_ages %}
+              <label>
+                <span class="material-symbols-rounded" aria-hidden="true">child_care</span>
+                <span data-selection aria-hidden="true">{{ copy.age_short }}</span>
+                <select data-select-age aria-label="{{ copy.age }}">
+                  <option value="" data-short="{{ copy.age_short }}">{{ copy.any_age }}</option>
+                  {% for age, label in child_ages %}<option value="{{ age }}">{{ label }}</option>{% endfor %}
+                </select>
+              </label>
+            {% endif %}
+            {% if available_languages %}
+              <label>
+                <span class="material-symbols-rounded" aria-hidden="true">translate</span>
+                <span data-selection aria-hidden="true">{{ copy.language_short }}</span>
+                <select data-select-language aria-label="{{ copy.language }}">
+                  <option value="" data-short="{{ copy.language_short }}">{{ copy.any_language }}</option>
+                  {% for code, label in available_languages %}<option value="{{ code }}" data-short="{{ code|upper }}">{{ label }}</option>{% endfor %}
+                </select>
+              </label>
+            {% endif %}
+            <button type="button" data-clear hidden aria-label="{{ copy.reset }}" title="{{ copy.reset }}">
+              <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>
+            </button>
+          </div>
+        {% endif %}
+      </section>
+      <div class="km-story__empty" hidden data-no-sessions>
+        {{ copy.no_matches }}
+        <button type="button" data-reset-results>{{ copy.reset }}</button>
+      </div>
+    {% endif %}
+
+    {% if reading_index %}
+      <details class="km-story__index" data-reading-index>
+        <summary>{{ copy.contents }} <span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+        <nav aria-label="{{ copy.contents }}">
+          {% for index, title in reading_index %}<a href="#chapter-{{ index }}">{{ title }}</a>{% endfor %}
+        </nav>
+      </details>
+    {% endif %}
+    {% timezone 'Asia/Baku' %}
+    <div class="km-story__chapters">
+    {% for block in blocks %}
+      <section class="km-story__chapter{% if block.place %} km-story__chapter--place{% endif %}{% if block.poster or block.place.image %} km-story__chapter--illustrated{% endif %}{% if not block.sessions and not block.place %} km-story__chapter--note{% endif %}"
+        {% if block.sessions %}data-program{% endif %} {% if block.title %}aria-labelledby="chapter-{{ forloop.counter }}"{% endif %}>
+        {% if block.poster %}
+          <div class="km-story__picture km-story__picture--poster">
+            <img src="{{ block.poster.src }}"{% if block.poster.srcset %} srcset="{{ block.poster.srcset }}" sizes="(max-width: 670px) 24vw, 170px"{% endif %} width="360" height="270" alt="" loading="lazy" decoding="async">
+          </div>
+        {% elif block.place.image %}
+          <div class="km-story__picture">
+            <img src="{{ block.place.image }}" width="360" height="270" alt="" loading="lazy" decoding="async">
+          </div>
+        {% endif %}
+        <div class="km-story__heading">
+          <div class="km-story__identity">
+            {% if block.title %}<h2 id="chapter-{{ forloop.counter }}">{{ block.title }}</h2>{% endif %}
+            {% if block.single_program and block.sessions.0.name != block.title %}<p class="km-story__subtitle">{{ block.sessions.0.name }}</p>{% endif %}
+            {% if block.single_venue and block.sessions.0.venue %}
+              <p class="km-story__location"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ block.sessions.0.venue }}</p>
+            {% endif %}
+            {% if block.place %}
+              {% if block.place.name != block.title %}<p class="km-story__subtitle" lang="{{ block.place.name_language }}">{{ block.place.name }}</p>{% endif %}
+              {% if block.place.address %}<p class="km-story__location"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ block.place.address }}</p>{% endif %}
+            {% endif %}
+          </div>
+          {% if block.reading %}
+          <div class="km-story__text">
+            {% for kind, content in block.reading %}
+              {% if kind == 'list' %}
+                <ul>{% for point in content %}<li>{{ point }}</li>{% endfor %}</ul>
+              {% elif kind == 'tip' %}
+                <aside class="km-story__tip" aria-label="{{ copy.tip }}">
+                  <span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>
+                  <p>{{ content|linebreaksbr }}</p>
+                </aside>
+              {% else %}
+                <p>{{ content|linebreaksbr }}</p>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% if block.place or block.sessions %}
+        <div class="km-story__details">
+          {% if block.place %}
+            <div class="km-story__place">
+              {% if block.place.price %}<strong>{{ block.place.price }}</strong>{% endif %}
+              {% if block.place.age or block.place.age_hint %}<span>{% if block.place.age %}{{ block.place.age }} {{ copy.age_unit }}{% endif %}{% if block.place.age_hint %}{% if block.place.age %} · {% endif %}{{ block.place.age_hint }}{% endif %}</span>{% endif %}
+              <a href="{{ block.place.url }}" aria-label="{{ copy.place }} · {{ block.place.name }}">{{ copy.place }}<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+            </div>
+          {% endif %}
+          {% regroup block.sessions by day as days %}
+          {% for day in days %}
+            <div class="km-story__day" data-day>
+              <h3><time datetime="{{ day.grouper|date:'Y-m-d' }}">{% day_heading day.grouper language %} {{ day.grouper|date:"Y" }}</time></h3>
+              <div class="km-story__times">
+                {% for slot in day.list %}
+                  <a class="km-story__ticket" href="{{ slot.url }}" data-session data-date="{{ slot.day|date:'Y-m-d' }}" data-ages="{{ slot.age_options }}" data-languages="{{ slot.language_codes }}">
+                    <span class="visually-hidden">{% if block.single_program %}{{ slot.name }} · {% endif %}{% day_month slot.start language %} {{ slot.day|date:"Y" }}</span>
+                    <span class="km-story__when">
+                      <span>
+                        <time datetime="{{ slot.start|date:'c' }}">{{ slot.start|date:'H:i' }}</time>–{% if slot.overnight %}{% day_month slot.end language %} {% endif %}<time datetime="{{ slot.end|date:'c' }}">{{ slot.end|date:'H:i' }}</time>
+                      </span>
+                    </span>
+                    <span class="km-story__facts">
+                      {% if not block.single_program %}<small>{{ slot.name }}</small>{% endif %}
+                      {% if not block.single_venue and slot.venue %}<small>{{ slot.venue }}</small>{% endif %}
+                      <small>
+                        {{ slot.age|default:copy.unknown_age }} ·
+                        {% for item in slot.languages %}<span aria-hidden="true">{{ item.short }}</span><span class="visually-hidden">{{ item.name }}</span>{% if not forloop.last %}/{% endif %}{% empty %}{{ copy.unknown_lang }}{% endfor %}
+                      </small>
+                      {% if slot.rescheduled %}<small>{{ copy.rescheduled }}</small>{% endif %}
+                    </span>
+                    <span class="km-story__price">
+                      {% if slot.sold_out %}{{ copy.sold_out }}{% else %}{{ slot.price|default:copy.unknown_price }}{% endif %}
+                      <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+                    </span>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </section>
+    {% empty %}
+      <p class="km-story__empty">{{ copy.empty }}</p>
+    {% endfor %}
+    </div>
+    {% endtimezone %}
+    {% if is_events_section_enabled and event_count or is_events_section_enabled and not blocks %}
+      <a class="km-story__afisha" href="{% url 'events_landing' %}">{{ copy.all_events }} <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+    {% endif %}
+    {% if blocks %}
+      <aside class="km-story__credit" aria-label="{{ editorial_label }}">
+        <img src="{% static 'img/logo-mark.svg' %}" alt="" width="36" height="36" loading="lazy">
+        <div>
+          <a href="{% url 'about' %}" title="{{ copy.about }}">{{ editorial_label }} <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span></a>
+          {% if event_count %}<p>{{ copy.event_source }}</p>{% endif %}
+          {% if has_places %}<p>{{ copy.place_source }}</p>{% endif %}
+          {% if not event_count and not has_places and guide.updated %}<p>{{ copy.updated }} <time datetime="{{ guide.updated|date:'Y-m-d' }}">{{ guide.updated|date:'d.m.Y' }}</time></p>{% endif %}
+        </div>
+      </aside>
+    {% endif %}
+  </div>
+
+  <section class="km-story__more" aria-label="{{ copy.related }}">
+    <div>
+      {% if related_guides %}<h2>{{ copy.related }}</h2>{% endif %}
+      <a href="{% url 'parent_guide_index' %}">{{ copy.browse }}<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+    </div>
+    {% if related_guides %}
+      <ul>
+        {% for item in related_guides %}
+          <li>
+            <a href="{{ item.url }}">
+              <img src="{{ item.image }}" alt="" width="360" height="210" loading="lazy" decoding="async">
+              <span>{{ item.title }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+</article>
+{% endblock %}

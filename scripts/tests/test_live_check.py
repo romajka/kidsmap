@@ -93,6 +93,9 @@ class LiveCheckTests(TestCase):
         self.assertIn("/tedbirler/", pages)
         self.assertIn("/ru/afisha/", pages)
         self.assertIn("/en/events/", pages)
+        self.assertIn("/secmeler/", pages)
+        self.assertIn("/ru/podborki/", pages)
+        self.assertIn("/en/collections/", pages)
         self.assertEqual(report["sitemap"]["entries"], 1)
         self.assertEqual(report["robots"]["sitemaps"], ["https://kidsmap.az/sitemap.xml"])
 

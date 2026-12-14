@@ -4,6 +4,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 from django.db import connection
+from catalog.testcases.guide_paths import guide_path
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils.translation import override, pgettext
@@ -21,18 +22,18 @@ class ParentGuideTests(TestCase):
             ('en', '/en', 'No places added yet', 'Browse entertainment'),
         ):
             with self.subTest(language=language), override(language):
-                response = self.client.get(f'{prefix}/parents/sport/')
+                response = self.client.get(guide_path(prefix, 'sport'))
                 self.assertContains(response, empty)
                 self.assertEqual(
                     response.context['guide']['empty_title'],
                     pgettext('Parent guide navigation', 'Здесь пока нет мест'),
                 )
-                family_guide = self.client.get(f'{prefix}/parents/baku-with-kids/')
+                family_guide = self.client.get(guide_path(prefix, 'baku-with-kids'))
                 self.assertContains(family_guide, catalog_label)
 
     def test_unpublished_guide_does_not_invent_a_publication_date(self):
         with patch.dict(GUIDE_PAGES['baku-with-kids'], published=None, updated='2026-10-26'):
-            response = self.client.get('/ru/parents/baku-with-kids/')
+            response = self.client.get('/ru/podborki/baku-s-detmi/')
         self.assertEqual(response.status_code, 200)
         schemas = [json.loads(value) for value in re.findall(
             r'<script type="application/ld\+json">(.*?)</script>', response.content.decode(), re.S)]
@@ -45,7 +46,7 @@ class ParentGuideTests(TestCase):
             with self.subTest(updated=updated), patch.dict(
                 GUIDE_PAGES['baku-with-kids'], published='2026-10-21', updated=updated
             ):
-                response = self.client.get('/ru/parents/baku-with-kids/')
+                response = self.client.get('/ru/podborki/baku-s-detmi/')
                 self.assertEqual(response.status_code, 200)
                 schemas = [json.loads(value) for value in re.findall(
                     r'<script type="application/ld\+json">(.*?)</script>', response.content.decode(), re.S)]
@@ -56,7 +57,7 @@ class ParentGuideTests(TestCase):
                 sitemap = ElementTree.fromstring(self.client.get('/sitemap.xml').content)
                 namespace = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
                 entry = next(item for item in sitemap.findall('s:url', namespace)
-                    if item.find('s:loc', namespace).text == 'http://testserver/ru/parents/baku-with-kids/')
+                    if item.find('s:loc', namespace).text == 'http://testserver/ru/podborki/baku-s-detmi/')
                 self.assertEqual(entry.find('s:lastmod', namespace).text[:10], updated)
 
     def test_homepages_link_to_both_parent_guides(self):
@@ -64,7 +65,7 @@ class ParentGuideTests(TestCase):
             response = self.client.get(prefix + '/')
             for slug in ('sport', 'baku-with-kids'):
                 with self.subTest(prefix=prefix, slug=slug):
-                    self.assertContains(response, f'href="{prefix}/parents/{slug}/"')
+                    self.assertContains(response, f'href="{guide_path(prefix, slug)}"')
 
     def test_empty_topic_preserves_copy_and_only_links_after_publication(self):
         from django.utils.html import escape
@@ -74,7 +75,7 @@ class ParentGuideTests(TestCase):
             Place.objects.filter(pk=place.pk).update(status=status)
             for prefix in ('', '/ru', '/en'):
                 with self.subTest(prefix=prefix, status=status):
-                    response = self.client.get(prefix + '/parents/sport/')
+                    response = self.client.get(guide_path(prefix, 'sport'))
                     topic = next(t for t in response.context['guide_topics'] if t['key'] == 'football')
                     self.assertContains(response, topic['title'])
                     url = f'{prefix}/catalog/?category=SPRT&district=baku&subcategory={subcategory.pk}'
@@ -85,7 +86,7 @@ class ParentGuideTests(TestCase):
         park = create_quality_place(category='parks-playgrounds', status=Place.STATUS_DRAFT)
         for status, show_park in ((Place.STATUS_DRAFT, False), (Place.STATUS_PUBLISHED, True)):
             Place.objects.filter(pk=park.pk).update(status=status)
-            choices = self.client.get('/ru/parents/baku-with-kids/').context['guide_quick_choices']
+            choices = self.client.get('/ru/podborki/baku-s-detmi/').context['guide_quick_choices']
             self.assertEqual('parks' in [choice['key'] for choice in choices], show_park)
             self.assertIn('rain', [choice['key'] for choice in choices])
 
@@ -102,7 +103,7 @@ class ParentGuideTests(TestCase):
         for guide, key, place in examples:
             for language, prefix in [('az', ''), ('ru', '/ru'), ('en', '/en')]:
                 with self.subTest(guide=guide, key=key, language=language):
-                    response = self.client.get(f'{prefix}/parents/{guide}/')
+                    response = self.client.get(guide_path(prefix, guide))
                     topic = next(t for t in response.context['guide_topics'] if t['key'] == key)
                     example = topic.get('example') or {}
                     self.assertEqual(example.get('url'), place_path_for_language(place, language))
@@ -116,7 +117,7 @@ class ParentGuideTests(TestCase):
                         self.assertIsNone(topic['url'])
         Place.objects.filter(pk=gymnastics.pk).update(status=Place.STATUS_DRAFT)
         Place.objects.filter(pk=swimming.pk).update(district='ganja')
-        response = self.client.get('/ru/parents/sport/')
+        response = self.client.get('/ru/podborki/sport/')
         for topic in response.context['guide_topics']:
             self.assertFalse(topic.get('example'))
         self.assertNotContains(response, place_path_for_language(gymnastics, 'ru'))
@@ -126,7 +127,7 @@ class ParentGuideTests(TestCase):
         from urllib.parse import parse_qs, urlsplit
         create_quality_place(category='parks-playgrounds')
         create_quality_place(category='museums-culture')
-        response = self.client.get('/ru/parents/baku-with-kids/')
+        response = self.client.get('/ru/podborki/baku-s-detmi/')
         params = parse_qs(urlsplit(response.context['guide_catalog_url']).query)
         self.assertEqual(params.get('category'), ['FUN'])
         self.assertEqual(params.get('district'), ['baku'])
@@ -143,7 +144,7 @@ class ParentGuideTests(TestCase):
         create_quality_place(category='parks-playgrounds', status=Place.STATUS_DRAFT)
 
         with CaptureQueriesContext(connection) as queries:
-            response = self.client.get('/ru/parents/baku-with-kids/')
+            response = self.client.get('/ru/podborki/baku-s-detmi/')
 
         self.assertEqual(response.status_code, 200)
         topic = next(topic for topic in response.context['guide_topics'] if topic['key'] == 'parks')
@@ -164,12 +165,12 @@ class ParentGuideTests(TestCase):
             subcategory=Subcategory.active.get(code='kids-play-centers'))
         create_quality_place(name='Outdoor park fixture', category='parks-playgrounds')
         create_quality_place(name='Private indoor fixture', category='museums-culture', status=Place.STATUS_DRAFT)
-        response = self.client.get('/ru/parents/baku-with-kids/')
+        response = self.client.get('/ru/podborki/baku-s-detmi/')
         self.assertTrue(any('guide_faq' in context for context in response.context))
         answer = next(item for item in response.context['guide_faq'] if item.get('key') == 'rain')
         self.assertEqual({item['id'] for item in answer['places']}, {museum.pk, play.pk})
         Place.objects.filter(pk=museum.pk).update(status=Place.STATUS_DRAFT)
-        answer = next(item for item in self.client.get('/ru/parents/baku-with-kids/').context['guide_faq'] if item.get('key') == 'rain')
+        answer = next(item for item in self.client.get('/ru/podborki/baku-s-detmi/').context['guide_faq'] if item.get('key') == 'rain')
         self.assertEqual([item['id'] for item in answer['places']], [play.pk])
 
     def test_free_answer_does_not_invent_free_admission_from_missing_prices(self):
@@ -177,12 +178,12 @@ class ParentGuideTests(TestCase):
         create_quality_place(name='Unknown museum fixture', category='museums-culture')
         create_quality_place(name='Paid services fixture', category='FUN', price_mode=Place.PRICE_MODE_FREE_ENTRY)
         create_quality_place(name='Free sport fixture', category='SPRT', price_mode=Place.PRICE_MODE_FREE)
-        response = self.client.get('/ru/parents/baku-with-kids/')
+        response = self.client.get('/ru/podborki/baku-s-detmi/')
         self.assertTrue(any('guide_faq' in context for context in response.context))
         answer = next(item for item in response.context['guide_faq'] if item.get('key') == 'free')
         self.assertEqual([item['id'] for item in answer['places']], [free.pk])
         Place.objects.filter(pk=free.pk).update(price_mode=Place.PRICE_MODE_TARIFFS)
-        response = self.client.get('/ru/parents/baku-with-kids/')
+        response = self.client.get('/ru/podborki/baku-s-detmi/')
         answer = next(item for item in response.context['guide_faq'] if item.get('key') == 'free')
         self.assertEqual(answer['places'], [])
         self.assertContains(response, answer['empty_text'])
@@ -191,7 +192,7 @@ class ParentGuideTests(TestCase):
         from catalog.models import Category
         create_quality_place(category='museums-culture')
         Category.objects.filter(code='FUN').update(is_active=False)
-        response = self.client.get('/ru/parents/baku-with-kids/')
+        response = self.client.get('/ru/podborki/baku-s-detmi/')
         self.assertNotEqual(response.context['guide_catalog_url'], '/ru/catalog/?district=baku')
         self.assertIn('category=', response.context['guide_catalog_url'])
         self.assertFalse(any(item['key'] == 'play-centers' for item in response.context['guide_quick_choices']))
@@ -210,7 +211,7 @@ class ParentGuideTests(TestCase):
             lat=40.363859, lng=49.831218)
         for prefix in ('', '/ru', '/en'):
             with self.subTest(prefix=prefix):
-                response = self.client.get(prefix + '/parents/baku-with-kids/')
+                response = self.client.get(guide_path(prefix, 'baku-with-kids'))
                 cards = response.context['guide_places']
                 self.assertEqual(len(cards), 6)
                 self.assertEqual(len({museum.pk, duplicate.pk} & {p['id'] for p in cards}), 1)
@@ -223,7 +224,7 @@ class ParentGuideTests(TestCase):
             category='museums-culture', website='https://museum.example/',
             address=address, lat=lat, lng=49.83) for address, lat in
             (('Bakı, Birinci küçə 1', 40.36), ('Bakı, İkinci küçə 2', 40.40))]
-        cards = self.client.get('/ru/parents/baku-with-kids/').context['guide_places']
+        cards = self.client.get('/ru/podborki/baku-s-detmi/').context['guide_places']
         self.assertEqual({p['id'] for p in cards}, {p.pk for p in branches})
 
     def test_free_answer_uses_public_tariffs_and_keeps_three_current_local_options(self):
@@ -250,7 +251,7 @@ class ParentGuideTests(TestCase):
             address='Gəncə şəhəri, park', lat=40.6828, lng=46.3606)
         for prefix in ('', '/ru', '/en'):
             with self.subTest(prefix=prefix):
-                response = self.client.get(prefix + '/parents/baku-with-kids/')
+                response = self.client.get(guide_path(prefix, 'baku-with-kids'))
                 answer = next(item for item in response.context['guide_faq'] if item.get('key') == 'free')
                 self.assertEqual([p['id'] for p in answer['places']], [p.pk for p in reversed(free_places[1:])])
                 self.assertNotContains(response, answer['empty_text'])
@@ -262,13 +263,13 @@ class ParentGuideTests(TestCase):
         zoo = create_quality_place(name='Zoo fixture', category='ZOO')
         for i in range(8):
             create_quality_place(name=f'Museum fixture {i}', category='museums-culture')
-        response = self.client.get('/ru/parents/baku-with-kids/')
+        response = self.client.get('/ru/podborki/baku-s-detmi/')
         cards = response.context['guide_places']
         ids = [p['id'] for p in cards]
         self.assertEqual(len(ids), 6)
         self.assertEqual(len(set(ids)), 6)
         self.assertTrue({park.pk, play.pk, zoo.pk}.issubset(ids))
-        self.assertEqual(ids, [p['id'] for p in self.client.get('/ru/parents/baku-with-kids/').context['guide_places']])
+        self.assertEqual(ids, [p['id'] for p in self.client.get('/ru/podborki/baku-s-detmi/').context['guide_places']])
         self.assertLess(response.content.index(b'id="guide-places"'), response.content.index(b'id="guide-topics"'))
 
     def test_matching_live_offer_labels_do_not_claim_the_legacy_activity(self):
@@ -278,7 +279,7 @@ class ParentGuideTests(TestCase):
         activity = Activity.objects.create(place=place, status='published', name_az='Synthetic swim',
             program_snapshot={'category_id': 'SPRT', 'subcategory_id': swimming.pk})
         OfferingGroup.objects.create(activity=activity, name_az='Synthetic group', age_from=4, age_to=10)
-        response = self.client.get('/ru/parents/sport/')
+        response = self.client.get('/ru/podborki/sport/')
         card = next(p for p in response.context['guide_places'] if p['id'] == place.pk)
         self.assertIn('topics', card)
         self.assertEqual(card['topics'], ['Плавание'])
@@ -291,16 +292,16 @@ class ParentGuideTests(TestCase):
             self.assertContains(response, place.get_absolute_url())
         activity.status = 'draft'
         activity.save(update_fields=['status'])
-        self.assertNotIn(place.pk, [p['id'] for p in self.client.get('/ru/parents/sport/').context['guide_places']])
+        self.assertNotIn(place.pk, [p['id'] for p in self.client.get('/ru/podborki/sport/').context['guide_places']])
 
     def test_unpublished_selection_is_replaced_without_hardcoded_ids(self):
         places = [create_quality_place(name=f'Judo fixture {i}', category='SPRT',
             subcategory=Subcategory.active.get(code='judo')) for i in range(8)]
-        first = self.client.get('/ru/parents/sport/').context['guide_places']
+        first = self.client.get('/ru/podborki/sport/').context['guide_places']
         self.assertEqual(len(first), 6)
         removed = first[0]['id']
         Place.objects.filter(pk=removed).update(status=Place.STATUS_DRAFT)
-        second = self.client.get('/ru/parents/sport/').context['guide_places']
+        second = self.client.get('/ru/podborki/sport/').context['guide_places']
         self.assertEqual(len(second), 6)
         self.assertNotIn(removed, [p['id'] for p in second])
 
@@ -309,7 +310,7 @@ class ParentGuideTests(TestCase):
         for language, prefix in (('az', ''), ('ru', '/ru'), ('en', '/en')):
             for slug in ('sport', 'baku-with-kids'):
                 with self.subTest(language=language, slug=slug):
-                    path = f'{prefix}/parents/{slug}/'
+                    path = guide_path(prefix, slug)
                     desktop = self.client.get(path, HTTP_USER_AGENT='Mozilla/5.0 Desktop')
                     mobile = self.client.get(path, HTTP_USER_AGENT=smartphone)
                     self.assertEqual(mobile.status_code, 200)
@@ -333,7 +334,7 @@ class ParentGuideTests(TestCase):
             prefix = '' if lang == 'az' else f'/{lang}'
             for slug, heading in zip(('sport', 'baku-with-kids'), headings):
                 with self.subTest(lang=lang, slug=slug):
-                    path = f'{prefix}/parents/{slug}/'
+                    path = guide_path(prefix, slug)
                     response = self.client.get(path)
                     self.assertEqual(response.status_code, 200)
                     html = response.content.decode()
@@ -341,16 +342,16 @@ class ParentGuideTests(TestCase):
                     self.assertNotIn('noindex', html)
                     self.assertEqual(len(re.findall(r'<h1\b', html)), 1)
                     self.assertContains(response, f'href="http://testserver{path}"')
-                    self.assertContains(response, f'hreflang="ru" href="http://testserver/ru/parents/{slug}/"')
-                    self.assertContains(response, f'hreflang="az" href="http://testserver/parents/{slug}/"')
-                    self.assertContains(response, f'hreflang="en" href="http://testserver/en/parents/{slug}/"')
+                    self.assertContains(response, f'hreflang="ru" href="http://testserver{guide_path("/ru", slug)}"')
+                    self.assertContains(response, f'hreflang="az" href="http://testserver{guide_path("", slug)}"')
+                    self.assertContains(response, f'hreflang="en" href="http://testserver{guide_path("/en", slug)}"')
 
     def test_guides_expose_only_public_matching_places(self):
         eligible = create_quality_place(name='Visible Sports Fixture', name_ru='Видимая секция', category='SPRT')
         private = create_quality_place(name='Private Sports Fixture', category='SPRT', status=Place.STATUS_DRAFT)
         inactive = create_quality_place(name='Inactive Sports Fixture', category='SPRT', is_active=False)
         different = create_quality_place(name='Wrong Category Fixture', category='ART')
-        html = self.client.get('/ru/parents/sport/').content.decode()
+        html = self.client.get('/ru/podborki/sport/').content.decode()
         with override('ru'):
             self.assertIn(eligible.get_absolute_url(), html)
         self.assertIn(f'data-guide-place-id="{eligible.pk}"', html)
@@ -358,14 +359,14 @@ class ParentGuideTests(TestCase):
             self.assertNotIn(f'data-guide-place-id="{excluded.pk}"', html)
 
     def test_query_variants_have_clean_editorial_canonical(self):
-        response = self.client.get('/ru/parents/sport/?age=5&utm_source=qa')
-        self.assertRedirects(response, '/ru/parents/sport/', status_code=301)
-        response = self.client.get('/ru/parents/sport/')
+        response = self.client.get('/ru/podborki/sport/?age=5&utm_source=qa')
+        self.assertRedirects(response, '/ru/podborki/sport/', status_code=301)
+        response = self.client.get('/ru/podborki/sport/')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '<link rel="canonical" href="http://testserver/ru/parents/sport/" />')
+        self.assertContains(response, '<link rel="canonical" href="http://testserver/ru/podborki/sport/" />')
         schemas = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', response.content.decode(), re.S)]
         article = next(x for x in schemas if x.get('@type') == 'Article')
-        self.assertEqual(article['mainEntityOfPage'], 'http://testserver/ru/parents/sport/')
+        self.assertEqual(article['mainEntityOfPage'], 'http://testserver/ru/podborki/sport/')
         self.assertNotIn('aggregateRating', article)
 
     def test_baku_guides_include_city_districts_and_exclude_other_cities(self):
@@ -376,7 +377,7 @@ class ParentGuideTests(TestCase):
         self.assertEqual(local.district, 'baku_nasimi')
         self.assertEqual(other_city.city, 'ganja')
         self.assertFalse(other_city.district.startswith('baku'))
-        html = self.client.get('/ru/parents/sport/').content.decode()
+        html = self.client.get('/ru/podborki/sport/').content.decode()
         self.assertIn(f'data-guide-place-id="{local.pk}"', html)
         self.assertNotIn(f'data-guide-place-id="{other_city.pk}"', html)
         self.assertIn('district=baku', html)
@@ -389,7 +390,7 @@ class ParentGuideTests(TestCase):
             activity = Activity.objects.create(place=place, status='published', name_az='Synthetic activity',
                 program_snapshot={'category_id': category, 'subcategory_id': subcategory})
             OfferingGroup.objects.create(activity=activity, name_az='Synthetic group', age_from=4, age_to=10)
-        response = self.client.get('/ru/parents/sport/')
+        response = self.client.get('/ru/podborki/sport/')
         html = response.content.decode()
         self.assertIn(f'data-guide-place-id="{sports_offer.pk}"', html)
         self.assertNotIn(f'data-guide-place-id="{art_offer.pk}"', html)
@@ -399,7 +400,7 @@ class ParentGuideTests(TestCase):
 
     def test_disabled_taxonomy_keeps_editorial_answer_without_a_broad_topic_link(self):
         Subcategory.objects.filter(code='swimming').update(is_active=False)
-        response = self.client.get('/ru/parents/sport/')
+        response = self.client.get('/ru/podborki/sport/')
         topic = next(x for x in response.context['guide_topics'] if x['key'] == 'swimming')
         self.assertIsNone(topic['url'])
         self.assertEqual(topic['count'], 0)
@@ -409,7 +410,7 @@ class ParentGuideTests(TestCase):
     def test_editorial_json_cannot_break_out_of_its_script(self):
         text = '</script><script>alert("synthetic")</script>'
         with patch.dict(GUIDE_PAGES['sport']['translations']['ru'], title=text):
-            response = self.client.get('/ru/parents/sport/')
+            response = self.client.get('/ru/podborki/sport/')
         html = response.content.decode()
         self.assertNotIn(text, html)
         article = next(json.loads(x) for x in re.findall(
@@ -419,16 +420,16 @@ class ParentGuideTests(TestCase):
 
     @override_settings(PUBLIC_BASE_URL='https://kidsmap.az', ALLOWED_HOSTS=['kidsmap.az'])
     def test_public_origin_applies_to_metadata_images_and_sitemap(self):
-        response = self.client.get('/ru/parents/sport/', HTTP_HOST='kidsmap.az', secure=True)
+        response = self.client.get('/ru/podborki/sport/', HTTP_HOST='kidsmap.az', secure=True)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'href="https://kidsmap.az/ru/parents/sport/"')
-        self.assertContains(response, 'hreflang="x-default" href="https://kidsmap.az/parents/sport/"')
+        self.assertContains(response, 'href="https://kidsmap.az/ru/podborki/sport/"')
+        self.assertContains(response, 'hreflang="x-default" href="https://kidsmap.az/secmeler/idman/"')
         cover = 'https://kidsmap.az/static/img/share/guide-sport'
         self.assertContains(response, f'property="og:image" content="{cover}.webp"')
         self.assertContains(response, f'property="og:image" content="{cover}.jpg"')
         self.assertContains(response, f'name="twitter:image" content="{cover}.webp"')
         sitemap = self.client.get('/sitemap.xml', HTTP_HOST='kidsmap.az', secure=True)
-        self.assertContains(sitemap, '<loc>https://kidsmap.az/en/parents/sport/</loc>')
+        self.assertContains(sitemap, '<loc>https://kidsmap.az/en/collections/sport/</loc>')
 
     def test_sitemap_includes_editorial_guides_without_catalog_threshold(self):
         response = self.client.get('/sitemap.xml')
@@ -437,29 +438,29 @@ class ParentGuideTests(TestCase):
         urls = {x.text for x in root.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
         for prefix in ('', '/ru', '/en'):
             for slug in ('sport', 'baku-with-kids'):
-                self.assertIn(f'http://testserver{prefix}/parents/{slug}/', urls)
+                self.assertIn(f'http://testserver{guide_path(prefix, slug)}', urls)
 
     def test_unknown_guide_is_404_and_post_is_not_allowed(self):
-        self.assertEqual(self.client.get('/parents/not-a-guide/').status_code, 404)
-        self.assertEqual(self.client.post('/parents/sport/', {}).status_code, 405)
-        response = self.client.head('/parents/sport/')
+        self.assertEqual(self.client.get('/secmeler/not-a-guide/').status_code, 404)
+        self.assertEqual(self.client.post('/secmeler/idman/', {}).status_code, 405)
+        response = self.client.head('/secmeler/idman/')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, b'')
 
     def test_parent_guides_root_is_the_guides_hub(self):
-        # 2026-11: /parents/ is an indexable hub of every guide, no longer a redirect.
-        for path in ('/parents/', '/ru/parents/', '/en/parents/'):
+        for prefix in ('', '/ru', '/en'):
+            path = guide_path(prefix)
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
                 self.assertTemplateUsed(response, 'pages/parent_guide_index.html')
-                self.assertContains(response, f'href="{path}baku-with-kids/"')
+                self.assertContains(response, f'href="{guide_path(prefix, "baku-with-kids")}"')
 
     def test_parent_guides_root_with_foreign_query_canonicalizes(self):
-        response = self.client.get('/ru/parents/?ref=search', follow=True)
-        self.assertEqual(response.redirect_chain, [('/ru/parents/', 301)])
+        response = self.client.get('/ru/podborki/?ref=search', follow=True)
+        self.assertEqual(response.redirect_chain, [('/ru/podborki/', 301)])
         self.assertEqual(response.status_code, 200)
 
     def test_parent_guides_root_post_is_not_allowed(self):
-        self.assertEqual(self.client.post('/parents/', {}).status_code, 405)
+        self.assertEqual(self.client.post('/secmeler/', {}).status_code, 405)
 

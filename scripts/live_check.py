@@ -23,7 +23,8 @@ else:
 LIVE_BASE = "https://kidsmap.az"
 PREFIXES = {"az": "", "ru": "/ru", "en": "/en"}
 EVENTS = {"az": "/tedbirler/", "ru": "/afisha/", "en": "/events/"}
-PAGE_PATHS = ("/", "/catalog/", "/specialists/", "/parents/", "/faq/", "/about/", "/add-place/")
+COLLECTIONS = {"az": "/secmeler/", "ru": "/podborki/", "en": "/collections/"}
+PAGE_PATHS = ("/", "/catalog/", "/specialists/", "/faq/", "/about/", "/add-place/")
 SAMPLES = 3
 MAX_TTFB_MS = 1500
 MAX_BODY_BYTES = 5 * 1024 * 1024
@@ -179,7 +180,7 @@ def main():
     pages = []
     print("PATH\tSTATUS\tMEDIAN TTFB MS\tMEDIAN BYTES\tCACHE\tCANONICAL\tHREFLANG\tROBOTS", flush=True)
     for language, prefix in PREFIXES.items():
-        for relative_path in (*PAGE_PATHS, EVENTS[language]):
+        for relative_path in (*PAGE_PATHS, COLLECTIONS[language], EVENTS[language]):
             page = check_page(opener, base, language, prefix + relative_path)
             pages.append(page)
             seo = page["seo"] or {}

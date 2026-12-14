@@ -165,27 +165,7 @@
   if (motion.matches || typeof Element.prototype.animate !== "function") return;
 
   const activeAnimations = new Set();
-  let observer;
   let enabled = true;
-
-  function animate(element, distance = 10, duration = 260, delay = 0) {
-    if (!enabled || motion.matches || !element) return;
-    try {
-      const animation = element.animate(
-        [
-          { opacity: 0, transform: `translateY(${distance}px)` },
-          { opacity: 1, transform: "translateY(0)" },
-        ],
-        { duration, delay, easing: "cubic-bezier(.2,.65,.3,1)", fill: "none" },
-      );
-      activeAnimations.add(animation);
-      const forget = () => activeAnimations.delete(animation);
-      animation.addEventListener("finish", forget, { once: true });
-      animation.addEventListener("cancel", forget, { once: true });
-    } catch (_) {
-      // Content remains visible if animate fails.
-    }
-  }
 
   // Smooth accordion height expand/collapse animation for details disclosures
   class AnimatedDisclosure {
@@ -303,9 +283,8 @@
   });
 
   function stopMotion(event) {
-    if (!event.matches) return;
-    enabled = false;
-    if (observer) observer.disconnect();
+    enabled = !event.matches;
+    if (enabled) return;
     activeAnimations.forEach((animation) => animation.cancel());
     activeAnimations.clear();
     guide.querySelectorAll(".pg-district, .pg-advice, .pg-faq details").forEach((el) => {
@@ -329,7 +308,7 @@
       const targetEl = guide.querySelector(targetId);
       if (targetEl) {
         e.preventDefault();
-        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        targetEl.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth", block: "start" });
         if (history.pushState) {
           history.pushState(null, "", targetId);
         }
@@ -337,23 +316,4 @@
     });
   });
 
-  if (typeof window.IntersectionObserver !== "function") return;
-
-  try {
-    observer = new IntersectionObserver((entries) => {
-      let stagger = 0;
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        observer.unobserve(entry.target);
-        animate(entry.target, 12, 280, stagger);
-        stagger = (stagger + 40) % 80;
-      });
-    }, { threshold: 0.08 });
-
-    guide.querySelectorAll(
-      ".pg-hero__copy, .pg-hero__art, .pg-topic, .pg-place, .pg-empty, .pg-advice, .pg-faq details, .pg-related, .pg-district, .pg-planning-card, .pg-situation",
-    ).forEach((element) => observer.observe(element));
-  } catch (_) {
-    if (observer) observer.disconnect();
-  }
 })();

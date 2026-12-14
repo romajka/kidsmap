@@ -39,6 +39,11 @@ handler404 = "config.views.public_not_found"
 # Before admin.site.urls is built: every admin sign-in returns to the admin.
 admin.site.login = admin_login_with_default_next(admin.site.login)
 
+def collection_preview(request, pk):
+    from catalog.controllers.collection_pages import collection_preview as render_preview
+    return render_preview(request, pk)
+
+
 urlpatterns = [
     path("auth/google/", google_login, name="google_login"),
     path("auth/google/callback/", google_callback, name="google_callback"),
@@ -59,6 +64,10 @@ urlpatterns = [
     path("admin/add-choice/", admin_add_choice),
     path("admin/editor/", include("catalog.admin_editor_urls", namespace="admin_editor")),
     path("admin/moderation/appeals/", include(("moderation_appeals.staff_urls", "default_appeals"))),
+    *i18n_patterns(
+        path("admin/collections/<int:pk>/preview/", collection_preview, name="collection_preview"),
+        prefix_default_language=False,
+    ),
     path("admin/", admin.site.urls),
     re_path(
         rf"^{(settings.LANGUAGE_CODE or 'az').split('-')[0]}(?:/(?P<path>.*))?$",

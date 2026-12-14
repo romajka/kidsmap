@@ -1,12 +1,18 @@
 {% load i18n static kidsmap_map %}{% filter compact_catalog_layout %}        <footer class="site-footer panel">
           {% if request.resolver_match.url_name != "home" %}{# the home page already shows these guides above #}
-          {# Dedicated Parent Guides Shelf #}
+          {% if request.resolver_match.url_name == "parent_guide" or request.resolver_match.url_name == "parent_guide_index" or request.resolver_match.url_name == "collection_preview" %}
+          <details class="footer-guide-menu">
+            <summary>
+              <span>{% translate "Гиды для родителей" context "Site footer" %}</span>
+              <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
+            </summary>
+          {% endif %}
           <section class="footer-guides-shelf" aria-labelledby="footer-guides-title">
             <div class="footer-guides-header">
               <div class="footer-guides-title-group">
                 <div class="footer-guides-badge">
                   <span class="footer-guides-badge-dot" aria-hidden="true"></span>
-                  <span id="footer-guides-title" class="footer-guides-heading">{% translate "Гиды для родителей" context "Site footer" %}</span>
+                  <span id="footer-guides-title" class="footer-guides-heading">{% translate "Подборки" context "Parent guide hub" %}</span>
                 </div>
                 <p class="footer-guides-subtitle">
                   {% translate "Проверенные прогулки, парки и подборки мест для отдыха с детьми в Баку" context "Site footer" %}
@@ -22,7 +28,7 @@
                   </button>
                 </div>
                 <a class="footer-guides-all-link" href="{% url 'parent_guide_index' %}"{% if request.resolver_match.url_name == 'parent_guide_index' %} aria-current="page"{% endif %}>
-                  <span>{% translate "Все гиды" context "Site footer" %}</span>
+                  <span>{% translate "Все подборки" context "Parent guide hub" %}</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
               </div>
@@ -105,6 +111,9 @@
               </a>
             </div>
           </section>
+          {% if request.resolver_match.url_name == "parent_guide" or request.resolver_match.url_name == "parent_guide_index" or request.resolver_match.url_name == "collection_preview" %}
+          </details>
+          {% endif %}
           {% endif %}
 
           <div class="footer-grid">

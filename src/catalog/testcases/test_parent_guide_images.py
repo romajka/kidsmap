@@ -8,6 +8,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 from PIL import Image
+from catalog.testcases.guide_paths import guide_path
 from django.contrib.staticfiles import finders
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -45,7 +46,7 @@ class ParentGuideImageTests(TestCase):
         for prefix in ('', '/ru', '/en'):
             for slug in GUIDE_PAGES:
                 with self.subTest(prefix=prefix, slug=slug):
-                    path = f'{prefix}/parents/{slug}/'
+                    path = guide_path(prefix, slug)
                     response = self.client.get(path)
                     self.assertEqual(response.status_code, 200)
                     parsed = ImageMarkup(response.content.decode())
@@ -84,7 +85,7 @@ class ParentGuideImageTests(TestCase):
 
     @override_settings(STATIC_URL='https://cdn.example.test/assets/')
     def test_absolute_static_url_is_not_prefixed_with_the_site_origin(self):
-        response = self.client.get('/ru/parents/baku-with-kids/')
+        response = self.client.get('/ru/podborki/baku-s-detmi/')
         parsed = ImageMarkup(response.content.decode())
         expected = 'https://cdn.example.test/assets/img/share/guide-baku-with-kids.webp'
         self.assertEqual(parsed.meta['og:image'], expected)
@@ -104,7 +105,7 @@ class ParentGuideImageTests(TestCase):
                 'image-seo-fixture.webp', photo_bytes.getvalue(), content_type='image/webp'))
         for language, prefix in (('az', ''), ('ru', '/ru'), ('en', '/en')):
             with self.subTest(language=language):
-                response = self.client.get(f'{prefix}/parents/baku-with-kids/')
+                response = self.client.get(guide_path(prefix, 'baku-with-kids'))
                 parsed = ImageMarkup(response.content.decode())
                 photo = next(img for img in parsed.images if img['src'] == responsive_image(place.photo)['src'])
                 self.assertEqual(photo['alt'], names[language])
@@ -122,7 +123,7 @@ class ParentGuideImageTests(TestCase):
             for prefix in ('', '/ru', '/en'):
                 for slug in ('parks', 'museums', 'play-centers'):
                     with self.subTest(prefix=prefix, slug=slug):
-                        response = self.client.get(f'{prefix}/parents/{slug}/')
+                        response = self.client.get(guide_path(prefix, slug))
                         self.assertEqual(response.status_code, 200)
                         html = response.content.decode()
                         self.assertEqual(html.count('id="guide-planning"'), 1)

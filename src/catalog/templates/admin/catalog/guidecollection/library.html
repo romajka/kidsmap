@@ -1,0 +1,36 @@
+{% extends "admin/change_list.html" %}
+{% load static admin_urls %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/pages/guide_editor.css' %}">
+{% endblock %}
+{% block content_title %}
+  <h1 class="km-default-list-title">{% if folders %}{{ ui.folders }}{% else %}{{ ui.collections }}{% endif %}</h1>
+{% endblock %}
+{% block object-tools %}
+  {% if has_add_permission %}
+    <a class="btn btn-success" href="{% add_preserved_filters add_url is_popup to_field %}">+ {{ ui.add }}</a>
+  {% endif %}
+{% endblock %}
+{% block result_list %}
+  <div class="ge-library">
+    {% for row in cl.result_list %}
+      {% url edit_name row.pk as edit_url %}
+      <a href="{% add_preserved_filters edit_url is_popup to_field %}">
+        {% if folders %}
+          <div><strong>{{ row }}</strong><small>{{ row.title_az }} · {{ row.title_ru }} · {{ row.title_en }}</small></div>
+          <span class="ge-library-tag">{{ ui.order }} · {{ row.order }}</span>
+        {% else %}
+          <div>
+            <strong>{{ row }}</strong>
+            <small>{{ row.folder }} · {{ row.updated_at|date:"d.m.Y" }}{% if row.featured %} · {{ ui.featured }}{% endif %}</small>
+          </div>
+          <span class="ge-library-tag{% if row.is_published %} is-live{% endif %}">{% if row.is_published %}{{ ui.live }}{% else %}{{ ui.draft }}{% endif %}</span>
+        {% endif %}
+        <span class="ge-library-arrow" aria-hidden="true">→</span>
+      </a>
+    {% empty %}
+      <p>{{ ui.empty }}</p>
+    {% endfor %}
+  </div>
+{% endblock %}

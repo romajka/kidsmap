@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from urllib.parse import urljoin
 
 from PIL import Image
+from catalog.testcases.guide_paths import guide_path
 from django.contrib.staticfiles import finders
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.contrib.auth.models import AnonymousUser
@@ -172,7 +173,6 @@ class SearchPreviewTests(TestCase):
             'add-place/': 'img/home/share-family-map.webp',
             'reviews/': 'img/home/share-family-map.webp',
             'place-reviews/': 'img/home/share-family-map.webp',
-            'parents/': 'img/share/guides.webp',
             'organizations/': 'img/share/organizations.webp',
             'specialists/': 'img/share/specialists.webp',
         }
@@ -181,7 +181,8 @@ class SearchPreviewTests(TestCase):
             for slug, topic in collection_topics.items()
         })
         for prefix in ('', '/ru', '/en'):
-            for path, asset in paths.items():
+            hub = guide_path(prefix).removeprefix(prefix + '/')
+            for path, asset in {**paths, hub: 'img/share/guides.webp'}.items():
                 with self.subTest(prefix=prefix, path=path):
                     response = self.client.get(f'{prefix}/{path}')
                     self.assertEqual(response.status_code, 200)

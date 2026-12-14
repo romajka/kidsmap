@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static tz catalog_pagination %}
+{% load i18n static tz catalog_pagination guide_collections %}
 {% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded-Public.woff2" stylesheet="css/public_theme_subset.css" only %}{% endblock %}
 {% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_native_fields.css' %}">{% endblock %}
 {% block navigation_motion %}<style>@view-transition{navigation:none}</style>{% endblock %}
@@ -30,6 +30,12 @@
       <span class="km-afisha-eyebrow"><span class="material-symbols-rounded" aria-hidden="true">celebration</span>{% translate "Афиша для детей" context "Afisha event discovery" %}</span>
       <h1>{{ events_heading }}</h1>
       <p>{{ events_intro }}</p>
+      {% if afisha_hub %}
+        {% featured_collection events_only=True as pick %}
+        {% if pick %}
+          <a class="km-afisha-hero__guide" data-featured-collection href="{{ pick.url }}">{{ pick.title }} <span aria-hidden="true">↗</span></a>
+        {% endif %}
+      {% endif %}
     </div>
     {% if collection_stats %}
     <ul class="km-afisha-stats" aria-label="{{ collection_label }}">

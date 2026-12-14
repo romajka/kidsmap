@@ -126,7 +126,9 @@ def compact_sections(request, legacy):
     if administrators:
         administrators['active'] = _matches(request, administrators['url'])
         user_items.insert(1, administrators)
-    settings_items = []
+    settings_items = list(by_key.get('collections', {}).get('items', []))
+    for item in settings_items:
+        item['active'] = _matches(request, item['url'])
     for item in by_key.get('content', {}).get('items', []):
         settings_items.append(_renamed(item, _('Фото и баннеры') if '/sitegalleryimage/' in item['url'] else _('Оформление и тексты')))
     directories = _hub_item(request, 'directories', _('Справочники'), legacy)

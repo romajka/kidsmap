@@ -5,8 +5,9 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
+from django.utils.timezone import localdate
 
-from .models import Activity, Organization, CatalogContentSettings, Place, Specialist
+from .models import Activity, Organization, CatalogContentSettings, GuideCollection, Place, Specialist
 from .services.public_languages import available_languages, public_activities_with_languages
 from .services.public_presentation import public_url
 from .services.content_quality import public_place_queryset
@@ -75,27 +76,36 @@ class StaticViewSitemap(LocalizedSitemap):
 class ParentGuideSitemap(LocalizedSitemap):
     """Complete editorial answers remain discoverable with an empty catalog."""
 
-    HUB = "__hub__"  # /parents/: the index of every guide
+    HUB = "__hub__"
 
     def items(self):
         from .parent_guide_content import GUIDE_PAGES
-        return ([self.HUB] if GUIDE_PAGES else []) + list(GUIDE_PAGES)
+        published = GuideCollection.objects.filter(is_published=True).only(
+            'slug_az', 'slug_ru', 'slug_en', 'is_published', 'updated_at',
+        )
+        guides = [*GUIDE_PAGES, *published]
+        self._hub_updated = max((self.lastmod(guide) for guide in guides), default=None)
+        return [self.HUB, *guides] if guides else []
 
     def location(self, item):
         if item == self.HUB:
             return reverse('parent_guide_index')
+        if isinstance(item, GuideCollection):
+            return item.get_absolute_url()
         return reverse('parent_guide', kwargs={'slug': item})
 
     def get_languages_for_item(self, item):
         from .parent_guide_content import GUIDE_PAGES
-        if item == self.HUB:
+        if item == self.HUB or isinstance(item, GuideCollection):
             return [code for code, _label in settings.LANGUAGES]
         return list(GUIDE_PAGES[item]['translations'])
 
     def lastmod(self, item):
         from .parent_guide_content import GUIDE_PAGES
         if item == self.HUB:
-            return max(date.fromisoformat(guide['updated']) for guide in GUIDE_PAGES.values())
+            return self._hub_updated
+        if isinstance(item, GuideCollection):
+            return localdate(item.updated_at)
         return date.fromisoformat(GUIDE_PAGES[item]['updated'])
 
 

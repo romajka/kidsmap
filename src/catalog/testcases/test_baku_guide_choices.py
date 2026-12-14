@@ -1,6 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+from catalog.testcases.guide_paths import guide_path
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
@@ -12,7 +13,7 @@ from catalog.testcases.utils import create_quality_place
 @override_settings(PUBLIC_BASE_URL='', LOCAL_ANALYTICS_STORAGE_ENABLED=False)
 class BakuGuideChoiceTests(TestCase):
     def get_guide(self, prefix='/ru'):
-        return self.client.get(prefix + '/parents/baku-with-kids/')
+        return self.client.get(guide_path(prefix, 'baku-with-kids'))
 
     def test_comparison_preserves_open_ended_age_and_distinguishes_price_modes(self):
         for mode, kind in ((Place.PRICE_MODE_FREE, 'free'),

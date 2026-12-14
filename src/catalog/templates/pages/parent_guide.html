@@ -9,11 +9,15 @@
 {% block twitter_description %}{{ guide.meta_description }}{% endblock %}
 {% block og_type %}article{% endblock %}
 
+{% block background_doodles %}{% endblock %}
+
 {% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/pages/collection_cover.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages/parent_guides.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages/parent_guide_hub.css' %}">
   {% if guide_has_directory %}<link rel="stylesheet" href="{% static 'css/pages/parks_guide.css' %}">{% endif %}
   <link rel="stylesheet" href="{% static 'css/pages/family_guide.css' %}">
+  <script src="{% static 'js/collection_reveal.js' %}" defer></script>
   <script src="{% static 'js/parent_guides.js' %}" defer></script>
 {% endblock %}
 
@@ -25,27 +29,27 @@
 
 {% block content %}
 <article class="parent-guide parent-guide--{{ guide_slug }}" aria-labelledby="guide-title">
-  <nav class="pg-breadcrumb" aria-label="{{ guide.crumb }}">
-    <ol>
-      <li><a href="{% url 'home' %}">KidsMap</a></li>
-      <li><a href="{% url 'parent_guide_index' %}">{{ guide.crumb }}</a></li>
-      <li aria-current="page">{{ guide.title }}</li>
-    </ol>
-  </nav>
+  <div class="pg-meta">
+    <nav class="pg-breadcrumb" aria-label="{{ guide.crumb }}">
+      <ol>
+        <li><a href="{% url 'home' %}">KidsMap</a></li>
+        <li><a href="{% url 'parent_guide_index' %}">{{ guide.crumb }}</a></li>
+        <li aria-current="page">{{ guide.title }}</li>
+      </ol>
+    </nav>
+    <p class="pg-byline">
+      <span class="pg-control-full">{{ guide.editorial_label }} · {{ guide.updated_label }}</span>
+      <time datetime="{{ guide.updated|date:'Y-m-d' }}" title="{{ guide.updated_label }}">{{ guide.updated|date:"d.m.Y" }}</time>
+    </p>
+  </div>
 
-  <header class="pg-hero">
-    <div class="pg-hero__copy">
-      <p class="pg-eyebrow"><span aria-hidden="true"></span>{{ guide.eyebrow }}</p>
+  <header class="pg-hero km-story__cover">
+    <div class="pg-hero__copy km-story__copy">
       <h1 id="guide-title">{{ guide.title }}</h1>
       <p class="pg-hero__lead">{{ guide.lead }}</p>
-      <div class="pg-hero__actions">
-        <a class="pg-button" href="#guide-places">{{ guide.toc_places }}<span class="pg-arrow" aria-hidden="true"><svg class="pg-ico-arrow" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L10.5 3.5M10.5 3.5H5.5M10.5 3.5V8.5"/></svg></span></a>
-        <a class="pg-text-link" href="{{ guide_catalog_url }}"><span class="pg-control-full">{{ guide.catalog_label }}</span><span class="pg-control-short">{{ guide.mobile_catalog_label }}</span><span class="pg-arrow" aria-hidden="true"><svg class="pg-ico-arrow" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L10.5 3.5M10.5 3.5H5.5M10.5 3.5V8.5"/></svg></span></a>
-      </div>
-      <p class="pg-byline"><span>{{ guide.editorial_label }}</span><span>{{ guide.updated_label }} <time datetime="{{ guide.updated|date:'Y-m-d' }}">{{ guide.updated|date:"d.m.Y" }}</time></span></p>
     </div>
-    <div class="pg-hero__art">
-      <img src="{% static guide.hero_image %}"{% if guide.hero_image_small %} srcset="{% static guide.hero_image_small %} 640w, {% static guide.hero_image %} {{ guide.hero_width }}w" sizes="(max-width: 767px) calc(100vw - 40px), 550px"{% endif %} alt="{{ guide.hero_alt }}" width="{{ guide.hero_width }}" height="{{ guide.hero_height }}" fetchpriority="high" decoding="async">
+    <div class="pg-hero__art km-story__art">
+      <picture><img src="{% static guide.hero_image %}"{% if guide.hero_image_small %} srcset="{% static guide.hero_image_small %} 640w, {% static guide.hero_image %} {{ guide.hero_width }}w" sizes="(max-width: 670px) 54vw, 550px"{% endif %} alt="{{ guide.hero_alt }}" width="{{ guide.hero_width }}" height="{{ guide.hero_height }}" fetchpriority="high" decoding="async"></picture>
     </div>
   </header>
 
@@ -59,6 +63,9 @@
     {% if guide.planning %}<a href="#guide-planning"><span aria-hidden="true">02</span>{{ guide.planning_nav }}</a>{% endif %}
     <a href="#guide-topics"><span aria-hidden="true">{% if guide.planning %}03{% else %}02{% endif %}</span><span class="pg-control-full">{{ guide.toc_topics }}</span><span class="pg-control-short">{{ guide.mobile_topics_label }}</span></a>{% endif %}
     <a href="#guide-faq"><span aria-hidden="true">{% if guide_has_directory or guide.planning %}04{% else %}03{% endif %}</span><span class="pg-control-full">{{ guide.toc_faq }}</span><span class="pg-control-short">{{ guide.mobile_faq_label }}</span></a>
+    {% if guide_catalog_url != '#guide-places' %}
+      <a class="pg-toc__catalog" href="{{ guide_catalog_url }}"><span class="pg-control-full">{{ guide.catalog_label }}</span><span class="pg-control-short">{{ guide.mobile_catalog_label }}</span> ↗</a>
+    {% endif %}
   </nav>
 
   <section id="guide-places" class="pg-section pg-places" aria-labelledby="guide-places-title" data-filter-all-label="{% translate "Все места" context "Place catalog" %}">
@@ -68,6 +75,36 @@
       {% for choice in guide_quick_choices %}<a href="{{ choice.url }}">{{ choice.label }}<span aria-hidden="true">↗</span></a>{% endfor %}
     </nav>
     {% endif %}
+    {% if guide_places %}
+    <div class="pg-places__grid">
+      {% for place in guide_places %}
+      <article class="pg-place" data-guide-place-id="{{ place.id }}">
+        <a class="pg-place__link" href="{{ place.url }}" aria-labelledby="guide-place-{{ place.id }}">
+          <span class="pg-place__image">
+            {% if place.image_url %}<img src="{{ place.image_url }}" alt="{{ place.name }}" lang="{{ place.name_language }}" width="200" height="200" loading="lazy" decoding="async">{% else %}<span class="pg-place__placeholder" aria-hidden="true"><img src="{% static 'img/logo-mark.svg' %}" width="56" height="56" alt="" loading="lazy"></span>{% endif %}
+          </span>
+          <div class="pg-place__copy">
+            <h3 id="guide-place-{{ place.id }}" lang="{{ place.name_language }}">{{ place.name }}<span class="pg-place__arrow" aria-hidden="true"><svg class="pg-ico-arrow" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L10.5 3.5M10.5 3.5H5.5M10.5 3.5V8.5"/></svg></span></h3>
+            <span class="pg-place__topics">{% for label in place.topics %}<span>{{ label }}</span>{% endfor %}</span>
+            {% if place.location %}<span class="pg-place__location">{{ place.location }}</span>{% endif %}
+          </div>
+          {% if guide_slug == 'baku-with-kids' %}
+          <dl class="pg-place__facts" data-guide-facts>
+            <div><dt>{{ guide.age_label }}</dt><dd>{% if place.age_label %}{{ place.age_label }} {{ guide.age_unit }}{% else %}{{ guide.age_unknown }}{% endif %}{% if place.age_hint %}<small>{{ place.age_hint }}</small>{% endif %}</dd></div>
+            <div><dt>{{ guide.price_label }}</dt><dd data-price-kind="{{ place.prices.kind }}">{{ place.prices.label }}</dd></div>
+          </dl>
+          {% endif %}
+          {% if place.description %}<span class="pg-place__description" lang="{{ place.description_language }}">{{ place.description }}</span>{% endif %}
+          {% if place.address %}<span class="pg-place__address">{{ place.address }}</span>{% endif %}
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if guide_places and guide_catalog_url != '#guide-places' %}
+    <a class="pg-button pg-button--outline" href="{{ guide_catalog_url }}">{{ guide.catalog_label }}<span class="pg-arrow" aria-hidden="true"><svg class="pg-ico-arrow" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L10.5 3.5M10.5 3.5H5.5M10.5 3.5V8.5"/></svg></span></a>
+    {% endif %}
+
     {% if guide_situations %}
     <section class="pg-situations" aria-labelledby="guide-situations-title">
       <div class="pg-situations__heading">
@@ -97,38 +134,12 @@
     {% endif %}
     {% if guide.planning %}{% include 'pages/includes/guide_planning_cards.html' %}{% endif %}
     {% if guide_slug == 'sport' %}{% include 'pages/includes/guide_sport_cards.html' %}{% endif %}
-    {% if guide_places %}
-    <div class="pg-places__grid">
-      {% for place in guide_places %}
-      <article class="pg-place" data-guide-place-id="{{ place.id }}">
-        <a class="pg-place__link" href="{{ place.url }}" aria-labelledby="guide-place-{{ place.id }}">
-          <span class="pg-place__image">
-            {% if place.image_url %}<img src="{{ place.image_url }}" alt="{{ place.name }}" lang="{{ place.name_language }}" width="200" height="200" loading="lazy" decoding="async">{% else %}<span class="pg-place__placeholder" aria-hidden="true"><img src="{% static 'img/logo-mark.svg' %}" width="56" height="56" alt="" loading="lazy"></span>{% endif %}
-          </span>
-          <div class="pg-place__copy">
-            <h3 id="guide-place-{{ place.id }}" lang="{{ place.name_language }}">{{ place.name }}<span class="pg-place__arrow" aria-hidden="true"><svg class="pg-ico-arrow" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L10.5 3.5M10.5 3.5H5.5M10.5 3.5V8.5"/></svg></span></h3>
-            <span class="pg-place__topics">{% for label in place.topics %}<span>{{ label }}</span>{% endfor %}</span>
-            {% if place.location %}<span class="pg-place__location">{{ place.location }}</span>{% endif %}
-          </div>
-          {% if guide_slug == 'baku-with-kids' %}
-          <dl class="pg-place__facts" data-guide-facts>
-            <div><dt>{{ guide.age_label }}</dt><dd>{% if place.age_label %}{{ place.age_label }} {{ guide.age_unit }}{% else %}{{ guide.age_unknown }}{% endif %}{% if place.age_hint %}<small>{{ place.age_hint }}</small>{% endif %}</dd></div>
-            <div><dt>{{ guide.price_label }}</dt><dd data-price-kind="{{ place.prices.kind }}">{{ place.prices.label }}</dd></div>
-          </dl>
-          {% endif %}
-          {% if place.description %}<span class="pg-place__description" lang="{{ place.description_language }}">{{ place.description }}</span>{% endif %}
-          {% if place.address %}<span class="pg-place__address">{{ place.address }}</span>{% endif %}
-        </a>
-      </article>
-      {% endfor %}
-    </div>
-    {% else %}
+    {% if not guide_places %}
     <div class="pg-empty">
       <span class="pg-empty__icon" aria-hidden="true"><img src="{% static 'img/icon/coolicons.iconjar/icons/map-pin.svg' %}" width="28" height="28" alt="" loading="lazy"></span>
       <div><h3>{{ guide.empty_title }}</h3><p>{{ guide.empty_text }}</p><a class="pg-text-link" href="{{ guide_add_url }}">{{ guide.suggest_label }}<span class="pg-arrow" aria-hidden="true"><svg class="pg-ico-arrow" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L10.5 3.5M10.5 3.5H5.5M10.5 3.5V8.5"/></svg></span></a></div>
     </div>
     {% endif %}
-    <a class="pg-button pg-button--outline" href="{{ guide_catalog_url }}">{{ guide.catalog_label }}<span class="pg-arrow" aria-hidden="true"><svg class="pg-ico-arrow" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L10.5 3.5M10.5 3.5H5.5M10.5 3.5V8.5"/></svg></span></a>
   </section>
 
   {% if guide_has_directory %}{% include 'pages/includes/parks_directory.html' %}{% endif %}

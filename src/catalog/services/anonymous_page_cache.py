@@ -15,6 +15,7 @@ from django.middleware.csrf import get_token
 from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.utils.deprecation import MiddlewareMixin
 
+from catalog.services.guide_urls import BUILTIN_SLUGS
 from catalog.services.public_cache import TIMEOUT, data_version, invalidate_on_commit
 
 logger = logging.getLogger(__name__)
@@ -45,6 +46,8 @@ def page_key(request):
     page = request.resolver_match.url_name
     if page not in PUBLIC_PAGES or request.method not in {"GET", "HEAD"}:
         return None
+    if page == "parent_guide" and request.resolver_match.kwargs.get("slug") not in BUILTIN_SLUGS:
+        return None  # Editor-managed collections can change as live sessions expire.
     if request.META.get("QUERY_STRING") and not re.fullmatch(r"page=[1-9][0-9]{0,8}", request.META["QUERY_STRING"]):
         return None
     if any(

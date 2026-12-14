@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 import json
 import re
 
+from catalog.testcases.guide_paths import guide_path
 from django.test import TestCase, override_settings
 from catalog.testcases.utils import create_quality_place
 
@@ -40,8 +41,8 @@ class HomeParentIntentTests(TestCase):
                 self.assertContains(response, 'id="home-parent-guide"')
                 section = html.split('id="home-parent-guide"', 1)[1].split('</section>', 1)[0]
                 self.assertIn(heading, section)
-                self.assertIn(f'href="{prefix}/parents/baku-with-kids/"', section)
-                self.assertIn(f'href="{prefix}/parents/sport/"', section)
+                self.assertIn(f'href="{guide_path(prefix, "baku-with-kids")}"', section)
+                self.assertIn(f'href="{guide_path(prefix, "sport")}"', section)
                 self.assertLess(html.index('<main'), html.index('id="home-parent-guide"'))
                 self.assertLess(html.index('id="home-parent-guide"'), html.index('</main>'))
                 self.assertEqual(html.count('<h1'), 1)
@@ -53,10 +54,10 @@ class HomeParentIntentTests(TestCase):
                 home = self.client.get(prefix + '/').content.decode()
                 self.assertIn('id="home-parent-guide"', home)
                 section = home.split('id="home-parent-guide"', 1)[1].split('</section>', 1)[0]
-                guide = self.client.get(prefix + '/parents/baku-with-kids/')
+                guide = self.client.get(guide_path(prefix, 'baku-with-kids'))
                 self.assertEqual(guide.status_code, 200)
                 for key in ('rain', 'free', 'weekend'):
-                    self.assertIn(f'href="{prefix}/parents/baku-with-kids/#guide-faq-{key}"', section)
+                    self.assertIn(f'href="{guide_path(prefix, "baku-with-kids")}#guide-faq-{key}"', section)
                     self.assertContains(guide, f'id="guide-faq-{key}"')
 
     def test_guide_follows_recommendations_before_how_it_works(self):
@@ -80,9 +81,9 @@ class HomeParentIntentTests(TestCase):
                 home_html = home.content.decode()
                 block = home_html.split('id="home-parent-guide"', 1)[1].split('</section>', 1)[0]
                 self.assertIn(phrase, block.lower())
-                self.assertIn(f'href="{prefix}/parents/baku-with-kids/#guide-topics"', block)
+                self.assertIn(f'href="{guide_path(prefix, "baku-with-kids")}#guide-topics"', block)
                 self.assertIn(phrase, HomeHead(home_html).meta['description'].lower())
-                guide = self.client.get(prefix + '/parents/baku-with-kids/')
+                guide = self.client.get(guide_path(prefix, 'baku-with-kids'))
                 guide_heading = 'Baku with kids' if language == 'en' else heading
                 self.assertEqual(guide.context['guide']['title'], guide_heading)
                 self.assertIn(phrase, guide.context['seo_title'].lower())

@@ -106,7 +106,7 @@ from catalog.controllers.program_workspace import program_create, program_detail
 from catalog.controllers.organization_workspace import (organization_index, organization_create, organization_detail, organization_branch, organization_save, organization_join, organization_confirm, organization_confirm_preview, organization_detach, organization_branch_create, organization_join_recovery, organization_cancel)
 
 urlpatterns = [
-    path("parents/", include("catalog.parent_guide_urls")),
+    path("", include("catalog.parent_guide_urls")),
     path('account/specialists/', specialist_workspace_index, name='specialist_workspace_index'),
     path('account/specialists/<int:pk>/', specialist_workspace_profile, name='specialist_workspace_profile'),
     path('account/specialists/<int:pk>/revision-photo/', specialist_workspace_revision_photo, name='specialist_workspace_revision_photo'),

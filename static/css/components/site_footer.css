@@ -1,3 +1,28 @@
+/* Collection pages already show related reading above the footer. */
+.footer-guide-menu { min-width: 0; }
+.footer-guide-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--brand-spruce);
+  font-weight: 700;
+}
+.footer-guide-menu summary::-webkit-details-marker { display: none; }
+.footer-guide-menu[open] summary .material-symbols-rounded { transform: rotate(180deg); }
+.footer-guide-menu .footer-guides-title-group,
+.footer-guide-menu .footer-guide-desc,
+.footer-guide-menu .footer-guide-visual-badge { display: none; }
+.footer-guide-menu .footer-guides-grid {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 8px;
+}
+.footer-guide-menu .footer-guide-card { min-width: 0; gap: 10px; padding: 8px; }
+
 /* ── Dedicated Parent Guides Shelf in Footer ── */
 .footer-guides-shelf {
   background: #f7fbf8;

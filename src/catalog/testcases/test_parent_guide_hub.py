@@ -1,4 +1,4 @@
-"""/parents/ hub, guide-to-guide links and unique guide metadata (2026-11)."""
+"""Collections hub, guide-to-guide links and unique guide metadata (2026-11)."""
 import json
 import re
 from pathlib import Path
@@ -6,6 +6,7 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
+from catalog.testcases.guide_paths import guide_path
 from django.contrib.staticfiles import finders
 from django.test import TestCase
 from django.utils.translation import override, trans_real
@@ -27,7 +28,7 @@ class ParentGuideHubTests(TestCase):
         lookup = catalog.gettext
 
         def translated(message):
-            if message == 'Parent guide hub\x04Гиды для родителей в Баку':
+            if message == 'Parent guide hub\x04Подборки':
                 self.assertEqual(trans_real.get_language(), 'en')
                 return 'Test translated heading'
             return lookup(message)
@@ -35,7 +36,7 @@ class ParentGuideHubTests(TestCase):
         plural_lookup = catalog.ngettext
 
         def translated_plural(singular, plural, count):
-            if singular == 'Parent guide count\x04%(count)s гид':
+            if singular == 'Parent guide count\x04%(count)s подборка':
                 self.assertEqual(trans_real.get_language(), 'en')
                 return '%(count)s test guide count'
             return plural_lookup(singular, plural, count)
@@ -44,79 +45,79 @@ class ParentGuideHubTests(TestCase):
             patch.object(catalog, 'gettext', side_effect=translated),
             patch.object(catalog, 'ngettext', side_effect=translated_plural),
         ):
-            response = self.client.get('/en/parents/')
+            response = self.client.get('/en/collections/')
 
         self.assertContains(response, '<h1 id="hub-title">Test translated heading</h1>')
-        self.assertContains(response, f'</span>{len(GUIDE_PAGES)} test guide count</li>')
+        self.assertContains(response, f'data-status>{len(GUIDE_PAGES)} test guide count</div>')
         collection = next(item for item in schemas(response) if item['@type'] == 'CollectionPage')
         self.assertEqual(collection['name'], 'Test translated heading')
 
     def test_hub_lists_every_guide_by_rubric_in_three_languages(self):
         cases = (
-            ('', 'az', 'Bakıda valideynlər üçün bələdçilər'),
-            ('/ru', 'ru', 'Гиды для родителей в Баку'),
-            ('/en', 'en', 'Guides for parents in Baku'),
+            ('', 'az', 'Seçmələr'),
+            ('/ru', 'ru', 'Подборки'),
+            ('/en', 'en', 'Collections'),
         )
         for prefix, language, title in cases:
             with self.subTest(language=language):
-                response = self.client.get(prefix + '/parents/')
+                response = self.client.get(guide_path(prefix))
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, f'<h1 id="hub-title">{title}</h1>', html=False)
                 expected_count = hub.guides_word(len(GUIDE_PAGES), language)
-                self.assertContains(response, f'</span>{expected_count}</li>')
+                self.assertContains(response, f'data-status>{expected_count}</div>')
                 for slug in GUIDE_PAGES:
-                    self.assertContains(response, f'href="{prefix}/parents/{slug}/"')
+                    self.assertContains(response, f'href="{guide_path(prefix, slug)}"')
                 shown = [rubric['key'] for rubric in response.context['hub_rubrics']]
                 self.assertTrue(shown)
                 self.assertNotIn('age', shown)  # no guide in this rubric yet: not rendered
                 self.assertNotContains(response, 'id="rubric-age"')
-                self.assertEqual(urlsplit(response.context['canonical_url']).path, prefix + '/parents/')
+                self.assertEqual(urlsplit(response.context['canonical_url']).path, guide_path(prefix))
                 self.assertTrue(response.context['robots_content'].startswith('index'))
 
     def test_hub_structured_data_is_a_collection_with_an_item_list(self):
-        response = self.client.get('/ru/parents/')
+        response = self.client.get('/ru/podborki/')
         found = {item['@type']: item for item in schemas(response)}
         collection = found['CollectionPage']
         self.assertEqual(collection['mainEntity']['@type'], 'ItemList')
         self.assertEqual(collection['mainEntity']['numberOfItems'], len(GUIDE_PAGES))
         urls = {urlsplit(item['url']).path for item in collection['mainEntity']['itemListElement']}
-        self.assertEqual(urls, {f'/ru/parents/{slug}/' for slug in GUIDE_PAGES})
+        self.assertEqual(urls, {guide_path('/ru', slug) for slug in GUIDE_PAGES})
         crumbs = found['BreadcrumbList']['itemListElement']
-        self.assertEqual([urlsplit(item['item']).path for item in crumbs], ['/ru/', '/ru/parents/'])
+        self.assertEqual([urlsplit(item['item']).path for item in crumbs], ['/ru/', '/ru/podborki/'])
 
     def test_guide_breadcrumbs_pass_through_the_hub(self):
-        response = self.client.get('/ru/parents/parks/')
+        response = self.client.get('/ru/podborki/parki/')
         crumbs = next(item for item in schemas(response) if item['@type'] == 'BreadcrumbList')['itemListElement']
-        self.assertEqual([urlsplit(item['item']).path for item in crumbs], ['/ru/', '/ru/parents/', '/ru/parents/parks/'])
-        self.assertContains(response, '<li><a href="/ru/parents/">', html=False)
+        self.assertEqual([urlsplit(item['item']).path for item in crumbs], ['/ru/', '/ru/podborki/', '/ru/podborki/parki/'])
+        self.assertContains(response, '<li><a href="/ru/podborki/">', html=False)
 
     def test_each_guide_links_to_its_neighbours_not_to_itself(self):
         for slug in GUIDE_PAGES:
             with self.subTest(slug=slug):
-                response = self.client.get(f'/ru/parents/{slug}/')
+                response = self.client.get(guide_path('/ru', slug))
                 related = [card['slug'] for card in response.context['guide_related']]
                 self.assertNotIn(slug, related)
                 self.assertTrue(2 <= len(related) <= hub.RELATED_LIMIT)
                 for other in related:
-                    self.assertContains(response, f'class="pgh-mini" href="/ru/parents/{other}/"')
-                self.assertContains(response, 'href="/ru/parents/"')
+                    self.assertContains(response, f'class="pgh-mini" href="{guide_path("/ru", other)}"')
+                self.assertContains(response, 'href="/ru/podborki/"')
         # The guide's own editorial pick comes first.
-        parks = self.client.get('/ru/parents/parks/').context['guide_related']
+        parks = self.client.get('/ru/podborki/parki/').context['guide_related']
         self.assertEqual(parks[0]['slug'], GUIDE_PAGES['parks']['related_slug'])
 
     def test_afisha_link_follows_the_events_switch(self):
         settings = SiteSettings.get_solo()
         settings.events_section_enabled = False
         settings.save()
-        self.assertIsNone(self.client.get('/ru/parents/parks/').context['guide_afisha'])
+        self.assertIsNone(self.client.get('/ru/podborki/parki/').context['guide_afisha'])
         settings.events_section_enabled = True
         settings.save()
-        afisha = self.client.get('/ru/parents/parks/').context['guide_afisha']
+        afisha = self.client.get('/ru/podborki/parki/').context['guide_afisha']
         self.assertEqual(afisha['url'], '/ru/afisha/vyhodnye/')
-        self.assertContains(self.client.get('/ru/parents/'), 'href="/ru/afisha/vyhodnye/"')
+        self.assertContains(self.client.get('/ru/podborki/'), 'href="/ru/afisha/vyhodnye/"')
 
     def test_footer_guide_images_have_thumbnail_dimensions_and_payload(self):
-        page = self.client.get('/ru/parents/')
+        page = self.client.get('/ru/podborki/')
         self.assertEqual(page.status_code, 200)
         sources = re.findall(r'<img src="/static/([^"]+)"[^>]*class="footer-guide-img"', page.content.decode())
         self.assertEqual(len(set(sources)), 5)
@@ -135,16 +136,16 @@ class ParentGuideHubTests(TestCase):
     def test_footer_marks_the_open_guide(self):
         for language, prefix in (('az', ''), ('ru', '/ru'), ('en', '/en')):
             with self.subTest(language=language):
-                hub_url = f'{prefix}/parents/'
-                response = self.client.get(f'{hub_url}museums/')
-                self.assertContains(response, f'href="{hub_url}museums/" class="footer-guide-card" aria-current="page"')
-                self.assertNotContains(response, f'href="{hub_url}parks/" class="footer-guide-card" aria-current="page"')
+                hub_url = guide_path(prefix)
+                response = self.client.get(guide_path(prefix, 'museums'))
+                self.assertContains(response, f'href="{guide_path(prefix, "museums")}" class="footer-guide-card" aria-current="page"')
+                self.assertNotContains(response, f'href="{guide_path(prefix, "parks")}" class="footer-guide-card" aria-current="page"')
                 self.assertContains(self.client.get(hub_url), f'class="footer-guides-all-link" href="{hub_url}" aria-current="page"')
 
     def test_sitemap_has_the_hub_in_every_language(self):
         sitemap = ElementTree.fromstring(self.client.get('/sitemap.xml').content)
         locs = {urlsplit(node.text).path for node in sitemap.findall('.//{*}loc')}
-        for path in ('/parents/', '/ru/parents/', '/en/parents/'):
+        for path in ('/secmeler/', '/ru/podborki/', '/en/collections/'):
             self.assertIn(path, locs)
 
     def test_guide_titles_and_descriptions_are_unique_per_language(self):

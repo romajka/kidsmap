@@ -3,6 +3,7 @@ import json
 import re
 from urllib.parse import parse_qs, urlsplit
 
+from catalog.testcases.guide_paths import guide_path
 from django.test import TestCase
 from catalog.models import Category, Place, Subcategory
 from catalog.testcases.utils import create_quality_place
@@ -18,7 +19,7 @@ class PlayCentersGuideTests(TestCase):
     def test_localized_empty_guide_has_useful_copy_sources_and_image_schema(self):
         titles = set()
         for lang, prefix in [('az', ''), ('ru', '/ru'), ('en', '/en')]:
-            response = self.client.get(prefix + '/parents/play-centers/')
+            response = self.client.get(guide_path(prefix, 'play-centers'))
             self.assertEqual(response.status_code, 200)
             html = response.content.decode()
             self.assertEqual(len(re.findall(r'<h1\b', html)), 1)
@@ -27,9 +28,9 @@ class PlayCentersGuideTests(TestCase):
             self.assertContains(response, 'mokakids.az')
             self.assertContains(response, 'kinderland.az')
             self.assertContains(response, 'guide-planning')
-            self.assertContains(response, f'rel="canonical" href="http://testserver{prefix}/parents/play-centers/"')
+            self.assertContains(response, f'rel="canonical" href="http://testserver{guide_path(prefix, "play-centers")}"')
             for code, path in [('az', ''), ('ru', '/ru'), ('en', '/en'), ('x-default', '')]:
-                self.assertContains(response, f'hreflang="{code}" href="http://testserver{path}/parents/play-centers/"')
+                self.assertContains(response, f'hreflang="{code}" href="http://testserver{guide_path(path, "play-centers")}"')
             schemas = [json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
             article = next(s for s in schemas if s.get('@type') == 'Article')
             self.assertNotIn('datePublished', article)
@@ -42,7 +43,7 @@ class PlayCentersGuideTests(TestCase):
         for pk in reversed(self.curated):
             self.play_center(pk)
         self.play_center(9991, name_ru='Unreviewed amusement venue')
-        response = self.client.get('/ru/parents/play-centers/')
+        response = self.client.get('/ru/podborki/igrovye-centry/')
         self.assertEqual(response.status_code, 200)
         self.assertEqual([p['id'] for p in response.context['guide_places']], self.curated)
         notes = [p['description'] for p in response.context['guide_places']]
@@ -55,36 +56,36 @@ class PlayCentersGuideTests(TestCase):
         create_quality_place(pk=74, name='Other city', category='FUN', subcategory=Subcategory.active.get(code='kids-play-centers'), city='ganja', district='ganja', address='Synthetic Ganja', lat=None, lng=None)
         create_quality_place(pk=75, name='Wrong category', category='museums-culture')
         self.play_center(9991)
-        response = self.client.get('/ru/parents/play-centers/')
+        response = self.client.get('/ru/podborki/igrovye-centry/')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['guide_places'], [])
 
     def test_play_center_links_keep_intent_and_guide_is_discoverable(self):
         for prefix in ('', '/ru', '/en'):
-            response = self.client.get(prefix + '/parents/play-centers/')
+            response = self.client.get(guide_path(prefix, 'play-centers'))
             self.assertEqual(response.status_code, 200)
             params = parse_qs(urlsplit(response.context['guide_catalog_url']).query)
             self.assertEqual(params, {'category': ['FUN'], 'district': ['baku'], 'subcategory': [str(Subcategory.active.get(code='kids-play-centers').pk)]})
             for topic in response.context['guide_topics']:
                 if topic['url']:
                     self.assertEqual(parse_qs(urlsplit(topic['url']).query)['category'], ['FUN'])
-            for source in (prefix + '/', prefix + '/parents/baku-with-kids/'):
+            for source in (prefix + '/', guide_path(prefix, 'baku-with-kids')):
                 page = self.client.get(source)
-                self.assertContains(page, f'href="{prefix}/parents/play-centers/"')
+                self.assertContains(page, f'href="{guide_path(prefix, "play-centers")}"')
                 if source == prefix + '/':
                     block = page.content.decode().split('id="home-parent-guide"', 1)[1].split('</section>', 1)[0]
-                    self.assertIn(f'href="{prefix}/parents/play-centers/"', block)
-        self.assertContains(self.client.get('/sitemap.xml'), '/ru/parents/play-centers/')
+                    self.assertIn(f'href="{guide_path(prefix, "play-centers")}"', block)
+        self.assertContains(self.client.get('/sitemap.xml'), '/ru/podborki/igrovye-centry/')
 
     def test_disabled_taxonomy_has_no_misleading_all_category_link(self):
         Subcategory.objects.filter(code='kids-play-centers').update(is_active=False)
-        response = self.client.get('/ru/parents/play-centers/')
+        response = self.client.get('/ru/podborki/igrovye-centry/')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['guide_catalog_url'], '#guide-places')
         self.assertFalse(any(t['url'] for t in response.context['guide_topics']))
 
     def test_curated_place_recategorized_outside_play_centres_is_excluded(self):
         create_quality_place(pk=78, name='Not a play centre', category='FUN', subcategory=None)
-        response = self.client.get('/ru/parents/play-centers/')
+        response = self.client.get('/ru/podborki/igrovye-centry/')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['guide_places'], [])

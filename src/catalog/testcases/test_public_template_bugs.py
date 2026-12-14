@@ -3,6 +3,7 @@ import json
 import re
 from datetime import time
 
+from catalog.testcases.guide_paths import guide_path
 from django.test import TestCase, override_settings
 from django.utils import timezone
 from django.utils.translation import override, pgettext
@@ -85,7 +86,7 @@ class PublicTemplateBugTests(TestCase):
                   price_from=0, price_to=0) for i in range(4)]
         eligible = {p.pk for p in places}
         for prefix in ('/ru', '/en', ''):
-            response = self.client.get(prefix + '/parents/baku-with-kids/')
+            response = self.client.get(guide_path(prefix, 'baku-with-kids'))
             answer = next(item for item in response.context['guide_faq'] if item.get('key') == 'free')
             shown = {p['id'] for p in answer['places']}
             self.assertEqual(len(shown), 3)
@@ -118,7 +119,7 @@ class PublicTemplateBugTests(TestCase):
     def assert_free_places(self, expected):
         for prefix in ('/ru', '/en', ''):
             with self.subTest(prefix=prefix):
-                response = self.client.get(prefix + '/parents/baku-with-kids/')
+                response = self.client.get(guide_path(prefix, 'baku-with-kids'))
                 answer = next(item for item in response.context['guide_faq'] if item.get('key') == 'free')
                 self.assertEqual({p['id'] for p in answer['places']}, expected)
                 if expected:

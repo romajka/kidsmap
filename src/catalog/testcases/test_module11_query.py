@@ -1,6 +1,7 @@
 from datetime import timedelta
 from urllib.parse import parse_qs
 
+from catalog.testcases.guide_paths import guide_path
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -91,10 +92,10 @@ class AfishaSearchIndexabilityTests(TestCase):
 
     def test_family_guide_links_to_the_localized_afisha_in_its_content(self):
         for prefix in ("", "/ru", "/en"):
-            response = self.client.get(f"{prefix}/parents/baku-with-kids/")
+            response = self.client.get(guide_path(prefix, 'baku-with-kids'))
             self.assertContains(response, f'class="pg-text-link" href="{AFISHA_PATHS[prefix]}"', count=1)
         site = SiteSettings.get_solo()
         site.events_section_enabled = False
         site.save(update_fields=["events_section_enabled"])
-        response = self.client.get("/ru/parents/baku-with-kids/")
+        response = self.client.get("/ru/podborki/baku-s-detmi/")
         self.assertNotContains(response, 'class="pg-text-link" href="/ru/afisha/"')

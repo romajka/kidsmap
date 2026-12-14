@@ -107,6 +107,8 @@ def redirect_legacy_default_language_prefix(request, path=""):
             match = resolve(target_path)
         except Resolver404:
             match = None
+        if match and match.url_name == "legacy_parent_guide":
+            return match.func(request, **match.kwargs)
         if match and match.url_name in {"place_detail", "place_detail_legacy", "place_detail_root_legacy"}:
             from catalog.services.place_urls import moved_place_specialist_url
 

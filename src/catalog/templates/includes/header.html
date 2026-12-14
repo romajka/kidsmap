@@ -60,6 +60,10 @@
         </a>
       {% endif %}
 
+      <a href="{% url 'parent_guide_index' %}" data-collections-nav class="km-nav-item {% if request.resolver_match.url_name == 'parent_guide' or request.resolver_match.url_name == 'parent_guide_index' %}active{% endif %}"{% if request.resolver_match.url_name == 'parent_guide_index' %} aria-current="page"{% endif %}>
+        <span>{% translate "Подборки" context "Parent guide hub" %}</span>
+      </a>
+
       {# Dropdown: "О нас" #}
       <div class="km-dropdown-wrapper" data-dropdown>
         <button
@@ -440,6 +444,12 @@
               </a>
             </li>
           {% endif %}
+          <li>
+            <a href="{% url 'parent_guide_index' %}" data-collections-nav class="km-drawer-link {% if request.resolver_match.url_name == 'parent_guide' or request.resolver_match.url_name == 'parent_guide_index' %}active{% endif %}"{% if request.resolver_match.url_name == 'parent_guide_index' %} aria-current="page"{% endif %}>
+              <span class="km-drawer-item-icon material-symbols-rounded" aria-hidden="true">category</span>
+              <span class="km-drawer-item-title">{% translate "Подборки" context "Parent guide hub" %}</span>
+            </a>
+          </li>
           {% if is_specialists_section_enabled %}
             <li>
               <a

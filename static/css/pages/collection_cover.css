@@ -1,0 +1,72 @@
+/* Both the original guides and new collections share the same compact cover. */
+:is(.km-story, .parent-guide):not(.km-story--winter) {
+  --story-ink: var(--brand-spruce);
+  --story-copy: var(--ink);
+  --story-cover: var(--tint-turf-100);
+}
+:is(.km-story, .parent-guide) :is(a, button, summary) { -webkit-tap-highlight-color: rgb(19 111 56 / 12%); }
+.km-story__cover {
+  display: grid;
+  grid-template-columns: minmax(0, 57%) minmax(0, 1fr);
+  background: var(--story-cover);
+  color: var(--story-copy);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+}
+.km-story__copy { align-self: center; padding: clamp(22px, 2.2vw, 32px) 14px clamp(22px, 2.2vw, 32px) clamp(22px, 2.6vw, 36px); }
+.km-story__copy:only-child { grid-column: 1 / -1; }
+:is(.km-story, .parent-guide) .km-story__cover h1 {
+  color: var(--story-ink);
+  font-size: clamp(1.72rem, 2.65vw, 2.45rem);
+  line-height: 1.1;
+  letter-spacing: -.026em;
+  text-wrap: balance;
+}
+.km-story__cover .km-story__copy p { margin-top: 10px; max-width: 60ch; font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty; }
+.km-story__art { position: relative; min-height: 205px; overflow: hidden; }
+.km-story__art picture, .km-story__art::before { position: absolute; inset: 0; }
+.km-story__art::before {
+  content: "";
+  z-index: 1;
+  background: linear-gradient(90deg, var(--story-cover), transparent 23%);
+}
+.km-story__art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+@media (max-width: 670px) {
+  .km-story__cover { grid-template-columns: minmax(0,1fr); border-radius: 0; background: transparent; }
+  .km-story__copy { display: contents; }
+  .km-story__copy:only-child h1 { background: var(--story-cover); width: 100%; border-radius: 16px; }
+  :is(.km-story, .parent-guide) .km-story__cover h1 {
+    grid-area: 1/1; position: relative;
+    width: 66%; align-self: center; z-index: 2;
+    padding: 16px 0 16px 16px;
+    font-size: clamp(1.2rem,5.5vw,1.68rem); line-height: 1.14; text-wrap: pretty;
+  }
+  .km-story__art { grid-area: 1/1; min-height: 136px; border-radius: 17px; background: var(--story-cover); }
+  .km-story__art picture { left: 46%; }
+  .km-story__art::before { background: linear-gradient(90deg, var(--story-cover) 51%, color-mix(in srgb, var(--story-cover) 78%, transparent) 63%, transparent 80%); }
+  .km-story__art img { object-position: 42% 44%; }
+  :is(.km-story, .parent-guide) .km-story__copy p { margin: 10px 2px 0; color: var(--ink); font-size: 1rem; max-width: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .km-story__copy h1 { animation: guide-intro var(--dur-slow) var(--ease-out-quint) backwards; }
+  .km-story__art img { animation: guide-art calc(2 * var(--dur-slow)) var(--ease-out-quint) backwards; }
+}
+@keyframes guide-intro {
+  from { opacity: .55; transform: translateY(8px); }
+}
+@keyframes guide-art {
+  from { transform: scale(1.045); }
+}
+
+/* Keep the return control out of the reading column when the outer gutter is narrow. */
+.site-shell:has(.km-story, .parent-guide) > .km-back-to-top { right: 10px; }
+@media (max-width: 1419px) {
+  .site-shell:has(.km-story, .parent-guide) > .km-back-to-top {
+    position: relative;
+    display: flex;
+    inset: auto;
+    margin: 16px auto;
+  }
+}

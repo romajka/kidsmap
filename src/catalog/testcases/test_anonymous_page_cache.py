@@ -243,7 +243,7 @@ class AnonymousPageCacheTests(TransactionTestCase):
         self.assertEqual(public_html(hit), public_html(updated))
 
     def test_guide_and_seo_pages_and_unsupported_cookie_mode(self):
-        for path in ("/ru/parents/baku-with-kids/", "/ru/catalog/dzudo-dlya-detey-v-baku/"):
+        for path in ("/ru/podborki/baku-s-detmi/", "/ru/catalog/dzudo-dlya-detey-v-baku/"):
             with self.subTest(path=path):
                 self.assertEqual(Client().get(path).headers["X-KidsMap-Cache"], "MISS")
                 self.assertEqual(Client().get(path).headers["X-KidsMap-Cache"], "HIT")

@@ -1,5 +1,8 @@
 """Editorial covers for links to public KidsMap sections and collections."""
 
+from mimetypes import guess_type
+from urllib.parse import urlsplit
+
 from django.templatetags.static import static
 from django.utils.translation import override, pgettext_lazy
 
@@ -104,7 +107,8 @@ def build_editorial_share_image(request, match, guide_image):
         slug = match.kwargs['slug']
         if slug in GUIDE_SHARE_SLUGS:
             return build_webp_share_image(request, f'img/share/guide-{slug}', guide_image['caption'])
-        return {**guide_image, 'alt': guide_image['caption'], 'type': 'image/webp'}
+        media_type = guide_image.get('type') or guess_type(urlsplit(guide_image['url']).path)[0]
+        return {**guide_image, 'alt': guide_image['caption'], 'type': media_type}
 
     if route == 'seo_landing':
         topic = CATALOG_LANDING_TOPICS.get(match.kwargs['seo_slug'], 'catalog')

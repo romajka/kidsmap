@@ -116,3 +116,6 @@ __all__ += ['SpecialistProfileRevision']
 
 from .place_specialist_move import PlaceSpecialistMove
 __all__ += ['PlaceSpecialistMove']
+
+from .guides import GuideFolder, GuideCollection, GuideBlock
+__all__ += ["GuideFolder", "GuideCollection", "GuideBlock"]
