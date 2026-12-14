@@ -127,8 +127,8 @@
 .km-story__chapter--place:only-child { grid-column: 1 / -1; }
 .km-story__chapter--place .km-story__details { grid-column: 1 / -1; }
 .km-story__picture { background: var(--tint-mist-050); border-radius: 13px; overflow: hidden; }
-.km-story__picture img { display: block; width: 100%; height: auto; aspect-ratio: 1.21; object-fit: cover; }
-.km-story__picture--poster img { aspect-ratio: auto; max-height: 214px; object-fit: contain; }
+.km-story__picture img { display: block; width: 100%; height: auto; max-height: 180px; object-fit: contain; }
+.km-story__picture--poster img { max-height: 214px; }
 .km-story__subtitle { color: var(--brand-turf); font-size: .92rem; font-weight: 650; }
 .km-story .km-story__location { margin-top: 4px; color: var(--muted); font-size: .86rem; gap: 4px; }
 .km-story__location .material-symbols-rounded { color: var(--brand-turf); font-size: 1rem; }
@@ -240,7 +240,7 @@
   color: var(--brand-spruce); font: 750 1.06rem/1.23 var(--font-display);
   border-radius: var(--radius-md);
 }
-.km-story__more img { width: 100%; aspect-ratio: 1.4; height: auto; object-fit: cover; border-radius: 12px; }
+.km-story__more img { width: 100%; height: auto; max-height: 106px; object-fit: contain; border-radius: 12px; }
 @media (min-width: 921px) {
   .km-story__body:has([data-reading-index]) {
     display: grid;
@@ -378,11 +378,12 @@
   .km-story__ticket:active, .km-story__place a:active, .km-story__afisha:active { transform: scale(.98); }
   html:has(.km-story__index) { scroll-behavior: smooth; }
   .km-story__index[open] nav { animation: guide-intro var(--dur-base) var(--ease-out-quint) backwards; }
-  .km-story__index summary span, .km-story__picture img, .km-story__place a span {
+  .km-story__index summary span, .km-story__place a span {
     transition: transform var(--dur-base) var(--ease-out-quint);
   }
   @media (hover: hover) {
-    .km-story__chapter--place:has(a:hover) .km-story__picture img { transform: scale(1.04); }
+    .km-story__picture img { transition: filter var(--dur-base) var(--ease-out-quint); }
+    .km-story__chapter--place:has(a:hover) .km-story__picture img { filter: saturate(1.08) brightness(1.03); }
     .km-story__place a:hover span { transform: translateX(3px); }
   }
 }

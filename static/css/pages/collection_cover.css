@@ -7,7 +7,8 @@
 :is(.km-story, .parent-guide) :is(a, button, summary) { -webkit-tap-highlight-color: rgb(19 111 56 / 12%); }
 .km-story__cover {
   display: grid;
-  grid-template-columns: minmax(0, 57%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 39%;
+  align-items: center;
   background: var(--story-cover);
   color: var(--story-copy);
   overflow: hidden;
@@ -24,28 +25,27 @@
   text-wrap: balance;
 }
 .km-story__cover .km-story__copy p { margin-top: 10px; max-width: 60ch; font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty; }
-.km-story__art { position: relative; min-height: 205px; overflow: hidden; }
-.km-story__art picture, .km-story__art::before { position: absolute; inset: 0; }
+.km-story__art { position: relative; overflow: hidden; }
+.km-story__art picture { display: block; }
 .km-story__art::before {
   content: "";
+  position: absolute; inset: 0;
   z-index: 1;
-  background: linear-gradient(90deg, var(--story-cover), transparent 23%);
+  background: linear-gradient(90deg, var(--story-cover), transparent 15%);
 }
-.km-story__art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.km-story__art img { display: block; width: 100%; height: auto; aspect-ratio: auto 3 / 2; object-fit: contain; max-height: 390px; }
 @media (max-width: 670px) {
   .km-story__cover { grid-template-columns: minmax(0,1fr); border-radius: 0; background: transparent; }
   .km-story__copy { display: contents; }
-  .km-story__copy:only-child h1 { background: var(--story-cover); width: 100%; border-radius: 16px; }
   :is(.km-story, .parent-guide) .km-story__cover h1 {
-    grid-area: 1/1; position: relative;
-    width: 66%; align-self: center; z-index: 2;
-    padding: 16px 0 16px 16px;
+    background: var(--story-cover); border-radius: 0 0 17px 17px;
+    padding: 4px 16px 16px;
     font-size: clamp(1.2rem,5.5vw,1.68rem); line-height: 1.14; text-wrap: pretty;
   }
-  .km-story__art { grid-area: 1/1; min-height: 136px; border-radius: 17px; background: var(--story-cover); }
-  .km-story__art picture { left: 46%; }
-  .km-story__art::before { background: linear-gradient(90deg, var(--story-cover) 51%, color-mix(in srgb, var(--story-cover) 78%, transparent) 63%, transparent 80%); }
-  .km-story__art img { object-position: 42% 44%; }
+  .km-story__art { grid-area: 1/1; border-radius: 17px 17px 0 0; background: var(--story-cover); }
+  .km-story__art img { max-height: 100vw; }
+  :is(.km-story, .parent-guide) .km-story__copy:only-child h1 { border-radius: 16px; padding-top: 16px; }
+  .km-story__art::before { background: linear-gradient(0deg, var(--story-cover), transparent 14%); }
   :is(.km-story, .parent-guide) .km-story__copy p { margin: 10px 2px 0; color: var(--ink); font-size: 1rem; max-width: none; }
 }
 
@@ -57,7 +57,7 @@
   from { opacity: .55; transform: translateY(8px); }
 }
 @keyframes guide-art {
-  from { transform: scale(1.045); }
+  from { opacity: .55; }
 }
 
 /* Keep the return control out of the reading column when the outer gutter is narrow. */
