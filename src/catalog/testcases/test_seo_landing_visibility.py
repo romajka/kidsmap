@@ -1,7 +1,10 @@
 from django.test import TestCase
 
-from catalog.models import CatalogContentSettings, Place
-from catalog.services.seo_landing_visibility import build_seo_landing_visibility
+from catalog.models import Activity, CatalogContentSettings, OfferingGroup, Place
+from catalog.services.seo_landing_visibility import (
+    build_seo_landing_visibility,
+    seo_landing_place_queryset,
+)
 from catalog.testcases.utils import create_quality_place
 
 
@@ -153,6 +156,95 @@ class SeoLandingIndexabilityTests(TestCase):
 
         filtered_catalog = self.client.get("/ru/catalog/", {"category": "EDU"})
         self.assertContains(filtered_catalog, '<meta name="robots" content="noindex,follow" />', html=False)
+
+    def test_published_groups_set_category_threshold_in_catalog_landing_and_sitemap(self):
+        self._create_places(4, category="EDU")
+        self._create_places(4, category="ART")
+        mixed = create_quality_place(name_az="Mixed lessons", category="EDU")
+        activity = Activity.objects.create(
+            place=mixed, status="published", name_az="Painting", program_snapshot={"category_id": "ART"}
+        )
+        for name in ("Monday", "Friday"):
+            OfferingGroup.objects.create(activity=activity, name_az=name, age_from=4, age_to=10)
+
+        self.assertEqual(seo_landing_place_queryset("?category=EDU").count(), 4)
+        self.assertEqual(seo_landing_place_queryset("?category=ART").count(), 5)
+        with self.assertNumQueries(2):
+            visibility = build_seo_landing_visibility(self.content_settings)
+        for language in ("az", "ru", "en"):
+            pages = visibility.pages(language)
+            self.assertEqual(pages[self.weak_slug]["matching_count"], 4)
+            self.assertEqual(pages[self.strong_slug]["matching_count"], 5)
+        self.assertEqual(visibility.indexable_slugs, {self.strong_slug})
+        sitemap = self.client.get("/sitemap.xml")
+        for path in self._landing_paths(self.weak_slug):
+            self.assertNotContains(sitemap, path)
+            self.assertContains(self.client.get(path), 'name="robots" content="noindex,follow"')
+        for path in self._landing_paths(self.strong_slug):
+            self.assertContains(sitemap, path)
+            self.assertContains(self.client.get(path), 'name="robots" content="index,follow,')
+
+    def test_category_and_district_counts_follow_group_and_venue_visibility(self):
+        from django.utils import timezone
+
+        from catalog.services.catalog_aggregate_scope import catalog_aggregate_scope
+        from catalog.services.seo_landing_visibility import _matching_counts
+
+        queries = {"?category=ART&district=baku", "?category=EDU&district=baku", "?district=baku"}
+        for district, status in (("baku_yasamal", Place.STATUS_DRAFT), ("ganja", Place.STATUS_PUBLISHED)):
+            place = create_quality_place(
+                category="ART", district=district, status=status,
+                address=f"{district} fixture address", lat=None, lng=None,
+            )
+            self.assertEqual(place.district, district)
+            activity = Activity.objects.create(place=place, status="published", name_az="Art", category_id="ART")
+            OfferingGroup.objects.create(activity=activity, name_az="Morning")
+
+        place = create_quality_place(category="EDU", district="baku_yasamal")
+        activity = Activity.objects.create(place=place, status="published", name_az="Art", category_id="ART")
+        group = OfferingGroup.objects.create(activity=activity, name_az="Morning")
+        for stage in ("published", "group_archived", "activity_archived"):
+            with self.subTest(stage=stage):
+                if stage == "group_archived":
+                    group.archived_at = timezone.now()
+                    group.save(update_fields=["archived_at"])
+                if stage == "activity_archived":
+                    activity.archived_at = timezone.now()
+                    activity.save(update_fields=["archived_at"])
+                expected = {query: seo_landing_place_queryset(query).count() for query in queries}
+                self.assertEqual(expected["?category=ART&district=baku"], int(stage == "published"))
+                self.assertEqual(expected["?category=EDU&district=baku"], int(stage == "activity_archived"))
+                self.assertEqual(expected["?district=baku"], 1)
+                self.assertEqual(_matching_counts(queries), expected)
+                with catalog_aggregate_scope():
+                    self.assertEqual(_matching_counts(queries), expected)
+
+    def test_text_search_includes_place_and_group_names_once_per_public_place(self):
+        from catalog.services.catalog_search import matching_groups
+        from catalog.services.filtering import PlaceListFilters
+        from catalog.services.seo_landing_visibility import _matching_counts
+
+        filters = PlaceListFilters(query="Orchid")
+        venue = create_quality_place(name_az="Orchid club", district="baku_yasamal")
+        other = create_quality_place(name_az="Dance club", district="baku_yasamal")
+        for place, name in ((venue, "Morning"), (other, "Orchid")):
+            activity = Activity.objects.create(place=place, status="published", name_az="Dance", category_id="ART")
+            for day in ("Monday", "Friday"):
+                OfferingGroup.objects.create(activity=activity, name_az=f"{name} {day}")
+        draft = Activity.objects.create(place=other, name_az="SecretOrchid", status="draft")
+        OfferingGroup.objects.create(activity=draft, name_az="SecretOrchid")
+        self.assertEqual(matching_groups(filters).filter(activity__place__in=[venue, other]).count(), 4)
+        names = matching_groups(filters, include_place_text=False)
+        self.assertEqual(list(names.values_list("activity__place_id", flat=True)), [other.pk, other.pk])
+
+        queries = {
+            "?q=Orchid": 2, "?q=Orchid&district=baku": 2, "?q=Orchid&district=ganja": 0,
+            "?q=SecretOrchid": 0, "?q=Orchid&category=ART": 2, "?category=ART": 2,
+        }
+        actual = {q: seo_landing_place_queryset(q).count() for q in queries}
+        self.assertEqual(actual, queries)
+        with self.assertNumQueries(2):
+            self.assertEqual(_matching_counts(set(queries)), actual)
 
     def test_current_landing_filters_are_counted_in_one_database_query(self):
         # One feature-flag lookup from public_place_queryset plus one aggregate

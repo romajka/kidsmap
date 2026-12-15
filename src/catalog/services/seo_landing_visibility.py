@@ -8,13 +8,13 @@ from django.conf import settings
 from django.db.models import Count, Q, Subquery
 
 from catalog.models import CatalogContentSettings, Place
+from catalog.services.catalog_search import matching_groups, place_audience_q, text_q
 from catalog.services.content_quality import public_place_queryset
 from catalog.services.catalog_aggregate_scope import aggregate_places
 from catalog.services.filtering import PlaceListFilters
 
 
 SEO_LANDING_MIN_PUBLIC_PLACES = 5
-_BATCHABLE_FILTER_NAMES = frozenset({"category", "district"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,64 +47,48 @@ def seo_landing_place_queryset(catalog_query: str):
     return _place_list_filters(params).apply(public_places)
 
 
-def _batchable_filter_q(params: dict[str, str]) -> Q | None:
-    if not set(params).issubset(_BATCHABLE_FILTER_NAMES):
-        return None
-
-    filters = _place_list_filters(params)
-    condition = Q()
-    if filters.category:
-        condition &= Q(category=filters.category)
-    if filters.district:
-        if filters.district.lower() == "baku":
-            condition &= Q(district__iexact="baku") | Q(district__startswith="baku_")
-        else:
-            condition &= Q(district__iexact=filters.district)
-    return condition
-
-
 def _matching_counts(catalog_queries: set[str]) -> dict[str, int]:
     if not catalog_queries:
         return {}
 
     public_places = aggregate_places().order_by().values("pk")
-    counts: dict[str, int] = {}
-    aggregate_fields = {}
-    aliases: dict[str, str] = {}
+    aliases = {query: f"landing_{index}" for index, query in enumerate(sorted(catalog_queries))}
+    fields = {}
+    needs_venue_match = False
+    for query, alias in aliases.items():
+        params = _query_params(query)
+        filters = _place_list_filters(params)
+        keys = set(params) - {"district"}
+        if keys <= {"category"} or keys == {"q"}:
+            condition = Q()
+            if filters.category:
+                # Use the same two paths as catalog search. A venue offering
+                # multiple matching groups still counts as one public place.
+                needs_venue_match = True
+                groups = matching_groups(filters).order_by().values("activity__place_id")
+                condition = Q(venue_matches=True, category_id=filters.category) | Q(pk__in=Subquery(groups))
+            elif filters.query:
+                # The outer text match already includes the venue and its
+                # organization. Only search activity and group names again.
+                names = matching_groups(filters, include_place_text=False).order_by().values("activity__place_id")
+                condition = text_q(filters.query) | Q(pk__in=Subquery(names))
+            if filters.district:
+                if filters.district.lower() == "baku":
+                    condition &= Q(district__iexact="baku") | Q(district__startswith="baku_")
+                else:
+                    condition &= Q(district__iexact=filters.district)
+        else:
+            # The outer aggregate already restricts membership to public places.
+            matching_ids = filters.apply(Place.objects.all()).order_by().values("pk")
+            condition = Q(pk__in=Subquery(matching_ids))
+        fields[alias] = Count("pk", filter=condition, distinct=True)
 
-    for index, catalog_query in enumerate(sorted(catalog_queries)):
-        params = _query_params(catalog_query)
-        condition = _batchable_filter_q(params)
-        alias = f"landing_{index}"
-        aliases[catalog_query] = alias
-        if condition is not None:
-            aggregate_fields[alias] = Count("pk", filter=condition, distinct=True)
-            continue
-
-        # Keep exact catalog semantics for a future richer admin-defined query,
-        # while still executing one aggregate statement instead of N counts.
-        filtered_ids = (
-            _place_list_filters(params)
-            .apply(public_places)
-            .order_by()
-            .values("pk")
-        )
-        aggregate_fields[alias] = Count(
-            "pk",
-            filter=Q(pk__in=Subquery(filtered_ids)),
-            distinct=True,
-        )
-
-    if aggregate_fields:
-        aggregated = public_places.aggregate(**aggregate_fields)
-        counts.update(
-            {
-                catalog_query: int(aggregated.get(alias) or 0)
-                for catalog_query, alias in aliases.items()
-            }
-        )
-
-    return counts
+    if needs_venue_match:
+        # Compute eligibility once per venue, independently of the number of
+        # categories. Keep it in the inner SELECT even for a cached set of IDs.
+        public_places = public_places.annotate(venue_matches=place_audience_q(PlaceListFilters())).distinct()
+    counts = public_places.aggregate(**fields)
+    return {query: counts[alias] for query, alias in aliases.items()}
 
 
 def build_seo_landing_visibility(

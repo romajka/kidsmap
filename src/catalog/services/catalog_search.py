@@ -31,7 +31,7 @@ def has_offer_filters(filters):
     return bool(filters.category or filters.subcategory or low is not None or high is not None)
 
 
-def matching_groups(filters):
+def matching_groups(filters, *, include_place_text=True):
     qs=OfferingGroup.objects.filter(archived_at__isnull=True,activity__status='published',activity__archived_at__isnull=True)
     if filters.category:
         qs=qs.filter(offer_taxonomy_q('category_id',filters.category))
@@ -46,7 +46,9 @@ def matching_groups(filters):
         fields = [prefix + lang for lang in ('az', 'ru', 'en')
                   for prefix in ('activity__name_', 'name_', 'activity__program_snapshot__name_')]
         names = text_query(filters.query, fields)
-        qs=qs.filter(text_q(filters.query,'activity__place__') | names)
+        if include_place_text:
+            names = text_q(filters.query, "activity__place__") | names
+        qs = qs.filter(names)
     return qs
 
 
