@@ -11,11 +11,24 @@ const assert = require('node:assert/strict');
  await context.addCookies([{name:'sessionid',value:config.session,domain:'127.0.0.1',path:'/'}]);
  await context.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ // The form is server-rendered. Its asynchronous submit handler loads only
+ // when the form approaches the viewport. Observe execution before navigating
+ // so even a cached script cannot finish before the test starts listening.
+ await page.addInitScript(() => {
+  document.addEventListener('load', event => {
+   const script = event.target;
+   if (script instanceof HTMLScriptElement && /\/review_submission(?:\.[a-f0-9]+)?\.js$/.test(new URL(script.src, location.href).pathname)) {
+    window.reviewScriptReady = true;
+   }
+  }, true);
+ });
  const placePath=config.place.replace(/^\/(ru|en)\//,'/');
  async function load(lang='ru',path=placePath){
   const localized = path === placePath && config.places?.[lang];
   await page.goto(base+(localized || (lang==='az'?'':'/'+lang)+path));
   await page.locator('[data-review-submission]').waitFor();
+  await page.locator('[data-review-submission]').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => window.reviewScriptReady === true);
  }
  async function fill(){
  const form=page.locator('[data-review-submission]');
@@ -132,6 +145,25 @@ const assert = require('node:assert/strict');
   await page.locator('[data-review-live].flash-success').waitFor();
   assert.equal(await page.locator('[data-review-submission]').isVisible(),false);
   console.log('PASS additional review form',path);
+ }
+ // Independently exercise the regular form POST when enhancement is absent.
+ const plain = await browser.newContext({javaScriptEnabled:false, storageState:await context.storageState()});
+ try {
+  await plain.route('**/*', route => route.request().url().startsWith(base+'/') ? route.continue() : route.abort());
+  const fallback = await plain.newPage();
+  let posts = 0;
+  fallback.on('request', req => { if (req.method()==='POST' && req.url().includes('review')) posts++; });
+  await fallback.goto(base+'/ru/reviews/');
+  const form = fallback.locator('[data-review-submission]');
+  await form.locator('[name="text"]').fill('A synthetic site review submitted without JavaScript.');
+  await form.locator('[type="submit"]').click();
+  const notice = fallback.locator('[data-review-notice].flash-success');
+  await notice.waitFor();
+  assert.equal(await notice.locator('[data-review-title]').innerText(), headings.ru);
+  assert.equal(posts, 1);
+  console.log('PASS site review without JavaScript, single POST and confirmation');
+ } finally {
+  await plain.close();
  }
  for(const kind of ['validation','network','server','malformed','csrf','timeout']){
   await load();await fill();const form=page.locator('[data-review-submission]');
