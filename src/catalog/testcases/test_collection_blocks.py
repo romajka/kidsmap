@@ -104,7 +104,7 @@ class GuideBlockPresentationTests(TestCase):
         self.assertNotContains(page, 'Raw ')
         tickets = page.content.decode().split('class="km-story__ticket"')[1:]
         self.assertEqual(len(tickets), 2)
-        for ticket, address in zip(tickets, ('Улица 1', 'Улица 10')):
+        for ticket, address in zip(tickets, ('Улица 1', 'Улица 10'), strict=True):
             self.assertIn(f'<small>Театр, {address}</small>', ticket)
 
     def test_distinct_venues_and_online_sessions_do_not_share_a_header(self):

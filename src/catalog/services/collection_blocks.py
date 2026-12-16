@@ -224,7 +224,7 @@ def build_blocks(collection, language):
             if linked and not current:
                 continue
             venues, shared_venue = _session_venues(current, language)
-            slots = [_session(event, language, venue) for event, venue in zip(current, venues)]
+            slots = [_session(event, language, venue) for event, venue in zip(current, venues, strict=True)]
             image = next((poster(event) for event in current if event.photo), None)
             title = getattr(block, 'title_' + language).strip()
             text = getattr(block, 'text_' + language).strip()
