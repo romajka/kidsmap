@@ -94,3 +94,24 @@ class PlayCenterComparisonTests(TestCase):
         self.assertFalse(data['play_rows'])
         self.assertFalse(data['play_examples'])
         self.assertFalse(html.strip())
+
+    def test_single_sourced_undated_visit_is_attributed_only_in_faq(self):
+        place = create_quality_place()
+        plan = PricingPlan.objects.create(
+            place=place, product_type='visit', price=8, title_ru='Лабиринт — будни, до 3 часов',
+            day_type='weekday', audience_type='child', age_to=10, quantity=3, quantity_unit='hour',
+            source_url='https://example.test/price-list',
+        )
+        data, table = self.compare(place, language='ru')
+        self.assertNotIn('Лабиринт', table)
+        self.assertFalse(data['play_rows'][0]['terms'])
+        example, = data['play_examples']
+        self.assertIn('По данным карточки', example['terms'])
+        self.assertIn('Лабиринт — будни, до 3 часов', example['terms'])
+        self.assertIn('10', example['terms'])
+        self.assertIn('8 ₼', example['price'])
+        self.assertNotIn('example.test', example['terms'])
+        self.assertFalse(self.compare(place, language='az')[0]['play_examples'])
+        plan.source_url = ''
+        plan.save()
+        self.assertFalse(self.compare(place, language='ru')[0]['play_examples'])

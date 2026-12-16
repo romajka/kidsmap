@@ -49,10 +49,17 @@ def _age_bands(place):
     )
 
 
-def _verified_terms(place, prices, language, now):
+_LISTING_SOURCE = {
+    'az': 'KidsMap-dəki məkan kartına görə',
+    'ru': 'По данным карточки KidsMap',
+    'en': 'According to the KidsMap listing',
+}
+
+
+def _price_details(place, prices, language, now):
     """Never attach one tariff's duration to an aggregate or a legacy badge."""
     if prices['source'] != 'pricing_plans' or prices['kind'] not in ('exact', 'from', 'range'):
-        return ''
+        return '', ''
     today = timezone.localdate(now)
     plans = [
         plan for plan in place_pricing_records(place)
@@ -60,33 +67,45 @@ def _verified_terms(place, prices, language, now):
         and (plan.charge_role == 'primary' or plan.is_required)
     ]
     if len(plans) != 1:
-        return ''
+        return '', ''
     plan = plans[0]
     if (plan.product_type not in ('visit', 'admission') or plan.offering_group_id
             or plan.audience_type not in ('all', 'child') or plan.min_people or plan.max_people
-            or not plan.source_url.strip() or not plan.verified_at or plan.verified_at > now):
-        return ''
-    tariff = serialize_pricing_plan(plan, language)
-    labels = [tariff['title']]
+            or not plan.source_url.strip() or (plan.verified_at and plan.verified_at > now)):
+        return '', ''
+    if plan.verified_at:
+        tariff = serialize_pricing_plan(plan, language)
+        labels = [tariff['title']]
+    else:
+        # Undated published titles may illustrate the FAQ with attribution.
+        # Never promote them to verified conditions in the comparison.
+        title = getattr(plan, f'title_{language}').strip()
+        if (not title or plan.price_kind != 'exact' or prices['kind'] != 'exact'
+                or not plan.quantity or plan.quantity_unit not in ('hour', 'minute')):
+            return '', ''
+        labels = [_LISTING_SOURCE[language], title]
     if plan.audience_type == 'child':
         labels.append(plan.get_audience_type_display())
     if plan.day_type != 'any':
         labels.append(plan.get_day_type_display())
     if plan.age_from is not None or plan.age_to is not None:
         labels.append(f"{_COPY[language]['age']} {format_age_range(plan.age_from, plan.age_to, language)}")
+    if not plan.verified_at:
+        return '', ' · '.join(labels)
     labels.extend(public_tariff_terms(tariff, language))
     if tariff['conditions'].strip():
         labels.append(tariff['conditions'].strip())
-    return ' · '.join(dict.fromkeys(labels))
+    return ' · '.join(dict.fromkeys(labels)), ''
 
 
 def comparison_context(places, language):
-    rows = []
+    rows, listing_examples = [], []
     now = timezone.now()
     with override(language):
         for place in places:
             card = place._card_presentation
             prices = card['prices']
+            terms, listing_note = _price_details(place, prices, language, now)
             rows.append({
                 'id': place.pk, 'name': card['name'], 'name_language': card['name_language'],
                 'url': card['url'], 'image': card['image_url'],
@@ -94,9 +113,11 @@ def comparison_context(places, language):
                 'age': card['age_label'], 'age_hint': card['age_hint'], 'bands': _age_bands(place),
                 'price': prices.get('card_label') or prices['label'], 'price_kind': prices['kind'],
                 'admission': prices.get('admission_label', ''),
-                'terms': _verified_terms(place, prices, language, now),
+                'terms': terms,
             })
+            if listing_note:
+                listing_examples.append({**rows[-1], 'terms': listing_note})
     return {
         'play_copy': _COPY[language], 'play_rows': rows, 'play_bands': _BANDS,
-        'play_examples': [row for row in rows if row['terms']][:2],
+        'play_examples': [row for row in rows if row['terms']][:2] or listing_examples[:1],
     }
