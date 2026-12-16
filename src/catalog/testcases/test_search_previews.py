@@ -3,6 +3,7 @@
 import json
 from datetime import timedelta
 from io import BytesIO
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from urllib.parse import urljoin
@@ -225,6 +226,36 @@ class SearchPreviewTests(TestCase):
                     if prefix == '/en':
                         with Image.open(finders.find(f'img/share/{topic}.webp')) as image:
                             self.assertEqual((image.format, image.size), ('WEBP', (1200, 630)))
+
+    def test_afisha_hero_offers_a_lighter_candidate_for_high_density_phones(self):
+        site = SiteSettings.get_solo()
+        site.events_section_enabled = True
+        site.save(update_fields=['events_section_enabled'])
+        for path in ('/tedbirler/', '/ru/afisha/', '/en/events/'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                page = ImageMarkup(response.content.decode())
+                hero, = [img for img in page.images if 'km-afisha-hero__art' in img.get('class', '').split()]
+                variants = {}
+                for candidate in hero['srcset'].split(','):
+                    url, width = candidate.split()
+                    asset = Path(finders.find(url.removeprefix('/static/')))
+                    with Image.open(asset) as image:
+                        self.assertEqual(image.format, 'WEBP')
+                        self.assertEqual(width, f'{image.width}w')
+                        variants[image.width] = asset.stat().st_size
+                self.assertIn(480, variants)
+                self.assertIn(1429, variants)
+                # A 430px viewport at 3x needs 710 physical pixels for the 55vw slot.
+                chosen = min(w for w in variants if w >= 710)
+                self.assertLess(variants[chosen], variants[1429] * 0.6)
+                self.assertEqual(hero['fetchpriority'], 'high')
+                self.assertNotEqual(hero.get('loading'), 'lazy')
+                self.assertContains(response, f'imagesrcset="{hero["srcset"]}"', count=1)
+                self.assertContains(response, f'imagesizes="{hero["sizes"]}"', count=1)
+                for query in ({'view': 'calendar'}, {'q': 'theatre'}):
+                    self.assertNotContains(self.client.get(path, query), 'family-afisha')
 
     @override_settings(PUBLIC_BASE_URL='https://kidsmap.az')
     def test_events_landing_shares_one_branded_cover_in_every_language_and_view(self):

@@ -696,6 +696,34 @@ async function checkAfishaCalendar(page, events) {
   console.log('Checked repeat day and month visits and submitted Afisha filters');
 }
 
+async function checkAfishaHero(browser, fixture, origin) {
+  const local = await browser.newContext({
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, reducedMotion: 'reduce',
+  });
+  try {
+    await local.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await local.newPage();
+    const requests = [];
+    page.on('request', request => {
+      if (request.resourceType() === 'image') requests.push(request.url());
+    });
+    const events = new URL(new Map(fixture.routes).get('events-ru'), origin);
+    assert.equal((await page.goto(events.href)).status(), 200);
+    const hero = await page.locator('.km-afisha-hero__art').evaluate(async image => {
+      await image.decode();
+      const candidates = image.srcset.split(',').map(item => new URL(item.trim().split(' ')[0], image.baseURI).href);
+      return { candidates, current: image.currentSrc, original: image.src };
+    });
+    assert.notEqual(hero.current, hero.original, 'High-density phones should avoid the full desktop illustration');
+    assert.deepEqual(requests.filter(url => hero.candidates.includes(url)), [hero.current],
+      'Preload and picture must share a single request for the selected hero');
+    console.log('Checked the Afisha illustration on a 3x phone');
+  } finally {
+    await local.close();
+  }
+}
+
 async function checkAfishaTouchTargets(browser, fixture, origin) {
   const local = await browser.newContext({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
@@ -859,6 +887,7 @@ async function main() {
         await checkNewestFilters(browser, fixture, origin);
         await checkCatalogToolbarOnTablet(browser, fixture, origin);
         await checkCatalogToolbarTouchTargets(browser, fixture, origin);
+        await checkAfishaHero(browser, fixture, origin);
         await checkAfishaTouchTargets(browser, fixture, origin);
         await checkFooterLegalTouch(browser, fixture, origin);
         await checkHomeFaqTouch(browser, fixture, origin);

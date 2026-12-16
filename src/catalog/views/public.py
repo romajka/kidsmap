@@ -192,6 +192,14 @@ def events_landing(request):
     if context.get("afisha_hub"):
         context["featured_guide"] = featured_collection(language, events_only=True)
         context["seo_image_url"] = static("img/events/family-afisha.webp")
+        # Share the narrow layout candidates between preload and the picture.
+        # Above a 1000px viewport the 48vw slot already needs the full image at 1x.
+        context["afisha_hero_srcset"] = ", ".join((
+            f'{static("img/events/family-afisha-small.webp")} 480w',
+            f'{static("img/events/family-afisha-medium.webp")} 864w',
+            f'{context["seo_image_url"]} 1429w',
+        ))
+        context["afisha_hero_sizes"] = "(max-width: 768px) 55vw, 48vw"
         with override(language):
             context["seo_image_alt"] = pgettext(
                 "Afisha public illustration alt",
