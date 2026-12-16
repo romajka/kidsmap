@@ -1,7 +1,8 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -40,6 +41,31 @@ class CollectionEditorTests(TestCase):
         self.assertEqual(guide.blocks.get().text_az, 'Notes az')
         page = self.client.get(reverse('admin:catalog_guidecollection_change', args=[guide.pk]))
         self.assertContains(page, reverse('collection_preview', kwargs={'pk': guide.pk}))
+
+    @override_settings(ADMIN_HOST='admin.example.test', ALLOWED_HOSTS=['admin.example.test'])
+    def test_preview_links_select_the_requested_language_independently_of_admin_cookie(self):
+        host = {'HTTP_HOST': 'admin.example.test', 'secure': True}
+        del self.post['is_published']
+        self.assertEqual(self.client.post(self.url, self.post, **host).status_code, 302)
+        guide = GuideCollection.objects.get(slug_az='demo-trip-az')
+        edit = reverse('admin:catalog_guidecollection_change', args=[guide.pk])
+        for cookie in (None, 'ru', 'en', 'az'):
+            if cookie:
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = cookie
+            editor = self.client.get(edit, **host)
+            self.assertEqual(editor.context['editor_language'], cookie or 'ru')
+            for lang in ('az', 'ru', 'en'):
+                with self.subTest(cookie=cookie, lang=lang):
+                    url = editor.context['editor_previews'][lang]
+                    self.assertContains(editor, f'href="{url}"')
+                    preview = self.client.get(url, **host)
+                    self.assertEqual(preview.status_code, 200)
+                    self.assertEqual(preview.wsgi_request.LANGUAGE_CODE, lang)
+                    self.assertContains(preview, f'<h1 id="story-title">Parent guide {lang}</h1>')
+                    self.assertIn('no-store', preview['Cache-Control'])
+                    self.assertIn('noindex', preview['X-Robots-Tag'])
+        self.client.logout()
+        self.assertEqual(self.client.get(editor.context['editor_previews']['az'], **host).status_code, 404)
 
     def test_publication_requires_blocks_and_translated_copy(self):
         for invalid in ({'blocks-TOTAL_FORMS': 0}, {'blocks-0-text_en': ''}, {'slug_ru': 'muzei'}):

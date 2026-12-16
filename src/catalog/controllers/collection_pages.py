@@ -10,6 +10,7 @@ from catalog import parent_guide_hub as hub
 from catalog.models import GuideCollection
 from catalog.services.guide_urls import guide_language, guide_paths
 from catalog.services.public_urls import build_public_absolute_uri
+from catalog.services.seo import build_branded_seo_title
 from catalog.services.staff_roles import is_volunteer
 
 from .parent_guides import _json_ld
@@ -72,7 +73,7 @@ def _render(request, obj, language, *, preview):
         'guide': guide, 'language': language, 'is_preview': preview, 'hub': copy,
         'guide_slug': guide['slug'], 'og_image': image,
         'guide_image': {'url': image, 'caption': guide['title']},
-        'seo_title': (getattr(obj, 'seo_title_' + language) or guide['title']) + ' — KidsMap',
+        'seo_title': build_branded_seo_title(getattr(obj, 'seo_title_' + language) or guide['title'], limit=None),
         'meta_description': guide['meta_description'],
         'collection_json': '' if preview else _json_ld(article),
         'breadcrumbs_json': '' if preview else _json_ld(crumbs),

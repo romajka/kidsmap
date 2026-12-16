@@ -50,11 +50,15 @@ def _catalog_cards_found(total: int) -> str:
     ) % {"count": total}
 
 
-def build_branded_seo_title(title: str, *, brand: str = "KidsMap", limit: int = 65) -> str:
+def build_branded_seo_title(title: str, *, brand: str = "KidsMap", limit: int | None = 65) -> str:
     suffix = f" | {brand}"
     normalized_title = _normalize_text(title)
-    available_length = max(limit - len(suffix), 1)
-    return f"{Truncator(normalized_title).chars(available_length, truncate='…')}{suffix}"
+    # Editors may have included the brand in a saved SEO title.
+    for separator in (" | ", " — ", " -- "):
+        normalized_title = normalized_title.removesuffix(separator + brand)
+    if limit is not None:
+        normalized_title = Truncator(normalized_title).chars(max(limit - len(suffix), 1), truncate="…")
+    return normalized_title + suffix
 
 
 def _absolute_uri(request, url: str) -> str:

@@ -127,8 +127,8 @@
           <div class="km-story__identity">
             {% if block.title %}<h2 id="chapter-{{ forloop.counter }}">{{ block.title }}</h2>{% endif %}
             {% if block.single_program and block.sessions.0.name != block.title %}<p class="km-story__subtitle">{{ block.sessions.0.name }}</p>{% endif %}
-            {% if block.single_venue and block.sessions.0.venue %}
-              <p class="km-story__location"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ block.sessions.0.venue }}</p>
+            {% if block.shared_venue %}
+              <p class="km-story__location"><span class="material-symbols-rounded" aria-hidden="true">location_on</span>{{ block.shared_venue }}</p>
             {% endif %}
             {% if block.place %}
               {% if block.place.name != block.title %}<p class="km-story__subtitle" lang="{{ block.place.name_language }}">{{ block.place.name }}</p>{% endif %}
@@ -176,10 +176,13 @@
                     </span>
                     <span class="km-story__facts">
                       {% if not block.single_program %}<small>{{ slot.name }}</small>{% endif %}
-                      {% if not block.single_venue and slot.venue %}<small>{{ slot.venue }}</small>{% endif %}
+                      {% if not block.shared_venue and slot.venue %}<small>{{ slot.venue }}</small>{% endif %}
                       <small>
                         {{ slot.age|default:copy.unknown_age }} ·
-                        {% for item in slot.languages %}<span aria-hidden="true">{{ item.short }}</span><span class="visually-hidden">{{ item.name }}</span>{% if not forloop.last %}/{% endif %}{% empty %}{{ copy.unknown_lang }}{% endfor %}
+                        {% if slot.languages %}
+                          <span aria-hidden="true">{% for item in slot.languages %}{{ item.short }}{% if not forloop.last %}/{% endif %}{% endfor %}</span>
+                          <span class="visually-hidden">{{ copy.language }}: {% for item in slot.languages %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                        {% else %}{{ copy.unknown_lang }}{% endif %}
                       </small>
                       {% if slot.rescheduled %}<small>{{ copy.rescheduled }}</small>{% endif %}
                     </span>

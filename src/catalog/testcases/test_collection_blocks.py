@@ -2,13 +2,35 @@
 from datetime import timedelta
 
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
 from catalog.models import Category, Event, Place, SiteSettings
-from catalog.services.collection_blocks import build_blocks, collection_detail_context
+from catalog.services.collection_blocks import _session_venues, build_blocks, collection_detail_context
 from catalog.services.event_queries import query_public_events
 from catalog.testcases.utils import create_quality_place
+
+
+class SessionVenueTests(SimpleTestCase):
+    def test_a_short_named_venue_matches_a_longer_address_in_either_order(self):
+        cinema = 'Nizami Kino Mərkəzi'
+        short = Event(venue_label=cinema + ' — Bakı')
+        full = Event(venue_snapshot={'address': 'Bakı, Bülbül prospekti 20, ' + cinema})
+        for language, city in (('ru', 'Bakı'), ('az', 'Bakı'), ('en', 'Baku')):
+            for events in ([short, full], [full, short]):
+                with self.subTest(language=language, short_first=events[0] is short):
+                    _, header = _session_venues(events, language)
+                    self.assertEqual(header, f'{cinema}, {city}, Bülbül prospekti 20')
+
+    def test_venue_name_in_an_address_is_not_translated_as_a_district(self):
+        cinema = 'Nizami Kino Mərkəzi'
+        events = [Event(address=cinema + ' — Bakı'), Event(address='Bakı, Bülbül 20, ' + cinema)]
+        _, header = _session_venues(events, 'en')
+        self.assertEqual(header, cinema + ', Baku, Bülbül 20')
+
+    def test_incomplete_linked_snapshot_never_picks_up_an_unapproved_change(self):
+        event = Event(related_place_id=17, venue_snapshot={'label': 'Theatre'}, address='Unapproved street')
+        self.assertEqual(_session_venues([event], 'en'), (['Theatre'], 'Theatre'))
 
 
 class GuideBlockPresentationTests(TestCase):
@@ -38,6 +60,82 @@ class GuideBlockPresentationTests(TestCase):
         )
         data.update(changes)
         return Event.objects.create(**data)
+
+    def published_page(self, path='/ru/podborki/semya/'):
+        for lang in ('az', 'ru', 'en'):
+            setattr(self.collection, 'intro_' + lang, 'Family days')
+        self.collection.is_published = True
+        self.collection.save()
+        return self.client.get(path)
+
+    def test_common_venue_uses_the_complete_address_once_even_when_it_is_not_first(self):
+        cinema = 'Nizami Kino Mərkəzi'
+        show = self.collection.blocks.create(event=self.event(
+            venue_label=cinema + ' — Bakı', address='Bakı'))
+        show.events.add(
+            self.event(address='Bakı, Bülbül prospekti 20, ' + cinema),
+            self.event(venue_label=cinema, address='Bakı, Bülbül prospekti 20'),
+        )
+        page = self.published_page()
+        self.assertContains(page, 'class="km-story__location"', count=1)
+        self.assertContains(page, cinema, count=1)
+        self.assertContains(page, 'Bülbül prospekti 20', count=1)
+        heading, tickets = page.content.decode().split('class="km-story__details"', 1)
+        self.assertIn(cinema + ', Bakı, Bülbül prospekti 20', heading)
+        self.assertNotIn(cinema, tickets)
+        self.assertNotIn('Bülbül prospekti', tickets)
+
+    def test_unlinked_venue_label_and_street_survive_an_address_only_snapshot(self):
+        self.collection.blocks.create(event=self.event(
+            venue_label='Театр фей', address='Лесная 7', venue_snapshot={'address': 'Лесная 7'}))
+        self.assertContains(self.published_page(), 'Театр фей, Лесная 7', count=1)
+
+    def test_different_addresses_under_one_name_stay_on_their_own_tickets(self):
+        place = create_quality_place()
+
+        def session(address):
+            return self.event(related_place=place, venue_label='Raw label', address='Raw street',
+                              venue_snapshot={'label': 'Театр', 'address': address})
+
+        show = self.collection.blocks.create(event=session('Улица 1'))
+        show.events.add(session('Улица 10'))
+        page = self.published_page()
+        self.assertNotContains(page, 'class="km-story__location"')
+        self.assertNotContains(page, 'Raw ')
+        tickets = page.content.decode().split('class="km-story__ticket"')[1:]
+        self.assertEqual(len(tickets), 2)
+        for ticket, address in zip(tickets, ('Улица 1', 'Улица 10')):
+            self.assertIn(f'<small>Театр, {address}</small>', ticket)
+
+    def test_distinct_venues_and_online_sessions_do_not_share_a_header(self):
+        show = self.collection.blocks.create(event=self.event(venue_label='Hall A', address='Park 5'))
+        show.events.add(self.event(venue_label='Hall B', address='Park 5'),
+                        self.event(event_format=Event.FORMAT_ONLINE))
+        block = build_blocks(self.collection, 'en')[0]
+        self.assertEqual([slot['venue'] for slot in block['sessions']],
+                         ['Hall A, Park 5', 'Hall B, Park 5', 'Online'])
+        self.assertNotContains(self.published_page(), 'class="km-story__location"')
+
+    def test_a_city_alone_does_not_identify_the_other_sessions_venue(self):
+        show = self.collection.blocks.create(event=self.event(address='Bakı'))
+        show.events.add(self.event(venue_label='Hall A', address='Bakı, Park 5'))
+        page = self.published_page()
+        self.assertNotContains(page, 'class="km-story__location"')
+        self.assertContains(page, '<small>Bakı</small>')
+
+    def test_language_labels_and_each_sessions_own_price_are_in_the_ticket(self):
+        show = self.collection.blocks.create(event=self.event(
+            languages='az,ru', price_mode='from', price_amount=8))
+        show.events.add(self.event(languages='en', price_mode='range', price_amount=8, price_amount_max=45))
+        slots = build_blocks(self.collection, 'ru')[0]['sessions']
+        self.assertEqual([slot['price'] for slot in slots], ['от 8 ₼', '8–45 ₼'])
+        first, second = self.published_page().content.decode().split('class="km-story__ticket"')[1:]
+        self.assertIn('от 8 ₼', first)
+        self.assertIn('8–45 ₼', second)
+        self.assertIn('<span class="visually-hidden">Язык программы: Азербайджанский, Русский</span>', first)
+        self.assertIn('<span class="visually-hidden">Язык программы: Английский</span>', second)
+        self.assertIn('AZ/RU', first)
+        self.assertIn('EN', second)
 
     def test_only_current_public_sessions_survive_even_when_first_has_ended(self):
         ended = self.event(
@@ -157,3 +255,23 @@ class GuideBlockPresentationTests(TestCase):
         response = self.client.get('/ru/podborki/semya/')
         self.assertNotContains(response, 'data-select-date')
         self.assertContains(response, 'data-date="2038-01-05"')
+
+    def test_currency_symbol_is_independent_of_the_position_of_the_translated_from_affix(self):
+        show = self.collection.blocks.create(event=self.event(price_mode='from', price_amount=8))
+        show.events.add(self.event(price_mode='range', price_amount=8, price_amount_max=45),
+                        self.event(price_mode='fixed', price_currency='USD', price_amount=15),
+                        self.event(price_mode='legacy', price_text='15 AZN'))
+        for lang, minimum in (('az', '8 ₼-dan'), ('ru', 'от 8 ₼'), ('en', 'from 8 ₼')):
+            with self.subTest(lang=lang):
+                slots = build_blocks(self.collection, lang)[0]['sessions']
+                self.assertEqual([slot['price'] for slot in slots], [minimum, '8–45 ₼', '15 USD', '15 AZN'])
+
+    def test_different_linked_places_with_the_same_label_are_not_merged(self):
+        def session(place):
+            return self.event(related_place=place, venue_snapshot={'label': 'Studio', 'address': 'Bakı'})
+
+        show = self.collection.blocks.create(event=session(create_quality_place()))
+        show.events.add(session(create_quality_place()))
+        page = self.published_page()
+        self.assertNotContains(page, 'class="km-story__location"')
+        self.assertContains(page, '<small>Studio, Bakı</small>', count=2)

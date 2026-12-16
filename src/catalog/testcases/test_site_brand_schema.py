@@ -5,11 +5,13 @@ from html.parser import HTMLParser
 from urllib.robotparser import RobotFileParser
 
 from PIL import Image
+from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
+from django.template.loader import render_to_string
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.utils.translation import override
 
-from catalog.services.seo import build_sitewide_schema_payload
+from catalog.services.seo import build_branded_seo_title, build_sitewide_schema_payload
 
 
 LANGUAGE_PATHS = (("az", ""), ("ru", "/ru"), ("en", "/en"))
@@ -17,6 +19,42 @@ PROFILES = [
     "https://www.instagram.com/kidsmap.az/",
     "https://www.linkedin.com/company/kidsmap-az/",
 ]
+
+
+class BrandSuffixTests(SimpleTestCase):
+    def test_long_editorial_titles_keep_their_text_and_only_one_suffix(self):
+        title = 'Новый год — спектакли и концерты для всей семьи в праздничные дни'
+        for suffix in ('', ' | KidsMap', ' — KidsMap', ' -- KidsMap'):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(build_branded_seo_title(title + suffix, limit=None), title + ' | KidsMap')
+        self.assertEqual(build_branded_seo_title('abcdefghijkl', limit=14), 'abc… | KidsMap')
+
+    def test_verification_and_reset_email_html_titles(self):
+        user = get_user_model()(username='reader', email='reader@example.invalid')
+        html = render_to_string('auth/email_verification_email.html')
+        self.assertIn('<title>Код подтверждения email | KidsMap</title>', html)
+        for lang, title in (('az', 'Şifrənin bərpası'), ('ru', 'Восстановление пароля'), ('en', 'Password Reset')):
+            with self.subTest(lang=lang):
+                html = render_to_string('auth/password_reset_email.html', {
+                    'LANGUAGE_CODE': lang, 'user': user, 'email': user.email,
+                    'reset_url': 'https://example.invalid/reset/',
+                })
+                self.assertIn(f'<title>{title} | KidsMap</title>', html)
+
+
+class PageTitleTests(TestCase):
+    def test_pages_append_the_same_brand_separator(self):
+        self.client.force_login(get_user_model().objects.create_user('page-titles'))
+        for path in ('organizations', 'privacy', 'terms', 'add-place', 'account/notifications', 'account/appeals'):
+            for _, prefix in LANGUAGE_PATHS:
+                with self.subTest(path=path, prefix=prefix):
+                    page = self.client.get(f'{prefix}/{path}/')
+                    self.assertEqual(page.status_code, 200)
+                    self.assertRegex(page.content.decode(), r'<title>[^<]+ \| KidsMap</title>')
+
+    def test_review_conflict_title_uses_the_same_brand_separator(self):
+        html = render_to_string('catalog/review_reaction_conflict.html', {'language': 'ru'})
+        self.assertIn('<title>Отзыв изменился | KidsMap</title>', html)
 
 
 class _HeadParser(HTMLParser):

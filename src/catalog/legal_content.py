@@ -1327,7 +1327,7 @@ def get_legal_page_content(*, page_slug: str, language: str) -> dict:
         }
         meta_map = {
             "az": {
-                "title": "Məxfilik siyasəti — KidsMap",
+                "title": "Məxfilik siyasəti | KidsMap",
                 "description": "KidsMap Məxfilik siyasəti: istifadəçi məlumatlarının toplanması, emalı, saxlanması və qorunması qaydaları.",
                 "breadcrumb": "Məxfilik siyasəti",
                 "breadcrumb_aria_label": "Səhifə yolu",
@@ -1342,7 +1342,7 @@ def get_legal_page_content(*, page_slug: str, language: str) -> dict:
                 "contact_body": "Məxfilik, məlumatların silinməsi, düzəlişlər, hesab təhlükəsizliyi və şikayətlərlə bağlı bütün müraciətlər bu email vasitəsilə qəbul edilir.",
             },
             "ru": {
-                "title": "Политика конфиденциальности — KidsMap",
+                "title": "Политика конфиденциальности | KidsMap",
                 "description": "Политика конфиденциальности KidsMap: порядок сбора, обработки, хранения и защиты данных пользователей сайта.",
                 "breadcrumb": "Политика конфиденциальности",
                 "breadcrumb_aria_label": "Хлебные крошки",
@@ -1357,7 +1357,7 @@ def get_legal_page_content(*, page_slug: str, language: str) -> dict:
                 "contact_body": "Все обращения по вопросам конфиденциальности, удаления данных, исправления информации, безопасности аккаунта и жалоб на контент принимаются на этот email.",
             },
             "en": {
-                "title": "Privacy Policy — KidsMap",
+                "title": "Privacy Policy | KidsMap",
                 "description": "KidsMap Privacy Policy: how user data is collected, processed, stored, and protected on the site.",
                 "breadcrumb": "Privacy Policy",
                 "breadcrumb_aria_label": "Breadcrumbs",
@@ -1422,7 +1422,7 @@ def get_legal_page_content(*, page_slug: str, language: str) -> dict:
         }
         meta_map = {
             "az": {
-                "title": "İstifadə şərtləri — KidsMap",
+                "title": "İstifadə şərtləri | KidsMap",
                 "description": "KidsMap İstifadə Şərtləri: kataloqla işləmək qaydaları, hesablar, təşkilat kartları, rəylər və istifadəçi məzmunu.",
                 "breadcrumb": "İstifadə şərtləri",
                 "breadcrumb_aria_label": "Səhifə yolu",
@@ -1437,7 +1437,7 @@ def get_legal_page_content(*, page_slug: str, language: str) -> dict:
                 "contact_body": "Saytdan istifadə, şikayətlər, hesablar və məzmunla bağlı bütün müraciətlər bu emailə yönləndirilir.",
             },
             "ru": {
-                "title": "Условия использования — KidsMap",
+                "title": "Условия использования | KidsMap",
                 "description": "Условия использования KidsMap: правила работы с каталогом, аккаунтами, карточками организаций, отзывами и пользовательским контентом.",
                 "breadcrumb": "Условия использования",
                 "breadcrumb_aria_label": "Хлебные крошки",
@@ -1452,7 +1452,7 @@ def get_legal_page_content(*, page_slug: str, language: str) -> dict:
                 "contact_body": "Все вопросы по использованию сайта, жалобы на контент, аккаунты и публикации принимаются на этот email.",
             },
             "en": {
-                "title": "Terms of Use — KidsMap",
+                "title": "Terms of Use | KidsMap",
                 "description": "KidsMap Terms of Use: rules for using the catalog, accounts, organization listings, reviews, and user content.",
                 "breadcrumb": "Terms of Use",
                 "breadcrumb_aria_label": "Breadcrumbs",
@@ -1497,7 +1497,7 @@ def get_legal_page_content(*, page_slug: str, language: str) -> dict:
         "page_slug": page_slug,
         "is_privacy_document": False,
         "legal_title": title,
-        "page_title": f"{title} — KidsMap",
+        "page_title": f"{title} | KidsMap",
         "meta_description": title,
         "legal_sections": sections,
     }

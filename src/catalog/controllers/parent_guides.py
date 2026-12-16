@@ -25,6 +25,7 @@ from catalog.services.filtering import PlaceListFilters
 from catalog.services.locations import get_location_translation
 from catalog.services.public_presentation import prepare_cards, public_url, translated
 from catalog.services.public_urls import build_public_absolute_uri
+from catalog.services.seo import build_branded_seo_title
 from catalog.services.place_duplicates import normalize_place_name
 
 
@@ -192,7 +193,7 @@ def parent_guide_index(request):
         'hub_updated': hub.last_updated(cards),
         'hub_afisha': hub.afisha_card(None, language),
         'hub_collection_json': _json_ld(collection), 'hub_breadcrumbs_json': _json_ld(breadcrumbs),
-        'seo_title': copy['seo_title'] + ' — KidsMap',
+        'seo_title': build_branded_seo_title(copy['seo_title'], limit=None),
         'language': language,
     })
 
@@ -456,7 +457,7 @@ def parent_guide(request, slug):
             if 'museums' in GUIDE_PAGES else '',
         'guide_play_centers_title': GUIDE_PAGES['play-centers']['translations'][language]['title']
             if 'play-centers' in GUIDE_PAGES else '',
-        'seo_title': guide.get('seo_title', guide['title']) + ' — KidsMap',
+        'seo_title': build_branded_seo_title(guide.get('seo_title', guide['title']), limit=None),
         'guide_image': image, 'guide_webpage_json': _json_ld(webpage),
         'guide_article_json': _json_ld(article), 'guide_breadcrumbs_json': _json_ld(breadcrumbs),
         'hub': hub_copy, 'guide_afisha': guide_afisha,

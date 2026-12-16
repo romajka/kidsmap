@@ -2,7 +2,7 @@
 {% load catalog_i18n i18n static %}
 {% block robots_meta %}noindex,follow{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/pages/typed_reviews.css' %}">{% endblock %}
-{% block title %}{% language language|supported_language:"az" %}{% translate "Отзыв изменился" context "Review reaction conflict" %}{% endlanguage %} — KidsMap{% endblock %}
+{% block title %}{% language language|supported_language:"az" %}{% translate "Отзыв изменился" context "Review reaction conflict" %}{% endlanguage %} | KidsMap{% endblock %}
 {% block content %}
 <div class="container typed-reviews km-page-content" data-review-reaction-conflict>
   <h1>{% language language|supported_language:"az" %}{% translate "Отзыв изменился" context "Review reaction conflict" %}{% endlanguage %}</h1>

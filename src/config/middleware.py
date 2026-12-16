@@ -1,4 +1,5 @@
 import logging
+import re
 from contextlib import ExitStack
 from time import perf_counter
 
@@ -88,9 +89,11 @@ class AdminLocaleMiddleware:
         previous_language = translation.get_language()
         admin_language = self._resolve_admin_language(request.path)
         if admin_language:
-            # Explicit prefixes must match the language used by i18n URL resolution.
-            # Only unprefixed admin routes take their locale from the cookie.
-            if request.path == "/admin" or request.path.startswith("/admin/"):
+            # Collection previews use public i18n prefixes, even on the admin host.
+            # The unprefixed AZ link must resolve before the admin catch-all.
+            if re.fullmatch(r"/admin/collections/[0-9]+/preview/", request.path_info):
+                admin_language = settings.LANGUAGE_CODE
+            elif request.path == "/admin" or request.path.startswith("/admin/"):
                 selected = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
                 if selected in {code for code, _label in settings.LANGUAGES}:
                     admin_language = selected

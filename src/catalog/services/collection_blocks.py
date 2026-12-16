@@ -6,7 +6,9 @@ from catalog.models import Event, Place
 from catalog.services import event_languages
 from catalog.services.content_quality import public_place_queryset
 from catalog.services.event_images import poster
+from catalog.services.event_presentation import localize_event_address
 from catalog.services.event_queries import BAKU, query_public_events
+from catalog.services.locations import AZERBAIJAN_REGIONS_MAP, BAKU_DISTRICTS_MAP, normalize_to_key
 from catalog.services.public_presentation import prepare_cards
 from catalog.templatetags.event_editorial import event_listing_age
 
@@ -78,20 +80,75 @@ def _age_options(event):
     )
 
 
-def _session(event, language):
+def _location_parts(value):
+    """Compare whole components, keeping the original spelling for display."""
+    parts = {}
+    for part in value.replace(' — ', ',').split(','):
+        text = ' '.join(part.split())
+        if text:
+            parts.setdefault(normalize_to_key(text), text)
+    return parts
+
+
+def _session_venues(events, language):
+    """Return each ticket's location and the common header, if one is safe."""
+    labels = set()
+    venues = []
+    for event in events:
+        if event.event_format == Event.FORMAT_ONLINE:
+            venues.append({'online': _COPY[language]['online']})
+            continue
+        snapshot = event.venue_snapshot if isinstance(event.venue_snapshot, dict) else {}
+        label = str(snapshot.get('label') or '').strip()
+        address = str(snapshot.get('address') or '').strip()
+        # A linked Place may have changed since the session was approved.
+        if not event.related_place_id or not snapshot:
+            label = label or event.venue_label
+            address = address or event.address
+        # Older listings combine the name and city in either field.
+        if not label and ' — ' in address:
+            label, _, address = address.partition(' — ')
+        label, _, city = label.partition(' — ')
+        name = _location_parts(label)
+        labels.update(name)
+        venues.append(name | _location_parts(city) | _location_parts(address))
+
+    def display(parts):
+        # Exclude known names before localizing streets: Nizami Kino is not a district.
+        names = [text for key, text in parts.items() if key in labels]
+        address = ', '.join(text for key, text in parts.items() if key not in labels)
+        return ', '.join(filter(None, [*names, localize_event_address(address, language)]))
+
+    tickets = [display(parts) for parts in venues]
+    if not venues or len({event.event_format for event in events}) > 1:
+        return tickets, ''
+    if len({event.related_place_id for event in events if event.related_place_id}) > 1:
+        return tickets, ''
+
+    # Only a single complete record can confirm all the shorter spellings.
+    complete = max(venues, key=len)
+    for parts in venues:
+        if parts.keys() == complete.keys():
+            continue
+        if parts.keys() - complete.keys():
+            return tickets, ''
+        # A city/district alone cannot identify a particular theatre or branch.
+        if not any(key not in AZERBAIJAN_REGIONS_MAP and key not in BAKU_DISTRICTS_MAP for key in parts):
+            return tickets, ''
+    return tickets, display(complete)
+
+
+def _session(event, language, venue):
     start = event.start_datetime.astimezone(BAKU)
     end = event.end_datetime.astimezone(BAKU)
-    venue = event.public_venue(language)
-    where = venue.get('label') or venue.get('address') or event.venue_label or event.address_i18n(language)
-    if event.event_format == Event.FORMAT_ONLINE:
-        where = _COPY[language]['online']
     price = event.price_display
-    if event.price_mode in ('fixed', 'from', 'range') and price.endswith(' AZN'):
-        price = price.removesuffix(' AZN') + ' ₼'
+    if event.price_mode in ('fixed', 'from', 'range') and event.price_currency == 'AZN':
+        # Azerbaijani adds a suffix after the currency (e.g. 8 AZN-dan).
+        price = price.replace(' AZN', ' ₼', 1)
     return {
         'id': event.pk, 'url': event.get_absolute_url(), 'name': event.name_i18n(language),
         'day': start.date(), 'start': start, 'end': end, 'overnight': start.date() != end.date(),
-        'price': price, 'venue': where, 'age_options': _age_options(event),
+        'price': price, 'venue': venue, 'age_options': _age_options(event),
         'age': event_listing_age(event.age_public_label, language),
         'language_codes': ' '.join(event_languages.split(event.languages)),
         'languages': event_languages.present(event.languages, language),
@@ -166,7 +223,8 @@ def build_blocks(collection, language):
             )
             if linked and not current:
                 continue
-            slots = [_session(event, language) for event in current]
+            venues, shared_venue = _session_venues(current, language)
+            slots = [_session(event, language, venue) for event, venue in zip(current, venues)]
             image = next((poster(event) for event in current if event.photo), None)
             title = getattr(block, 'title_' + language).strip()
             text = getattr(block, 'text_' + language).strip()
@@ -177,7 +235,7 @@ def build_blocks(collection, language):
             output.append({
                 'title': title, 'text': text, 'reading': _reading_parts(text),
                 'place': place, 'poster': image,
-                'sessions': slots, 'single_venue': len({slot['venue'] for slot in slots}) == 1,
+                'sessions': slots, 'shared_venue': shared_venue,
                 'single_program': len({slot['name'] for slot in slots}) == 1,
             })
         return output

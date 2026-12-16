@@ -28,6 +28,25 @@ class CollectionHubTests(TestCase):
             text_az='Klubu necə seçmək olar', text_en='How to choose a club')
         return guide
 
+    def test_branded_titles_preserve_editorial_text_and_fallbacks(self):
+        guide = self.make_guide()
+        guide.seo_title_ru = 'Опыты — для всей семьи'
+        guide.seo_title_en = 'Science clubs — KidsMap'
+        guide.is_published = True
+        guide.save()
+        for path, title in (
+            ('/secmeler/tecrube/', 'Təcrübələr'),
+            ('/ru/podborki/opyty/', 'Опыты — для всей семьи'),
+            ('/en/collections/experiments/', 'Science clubs'),
+            ('/ru/podborki/', 'Подборки для родителей — куда сходить с детьми в Баку'),
+            ('/ru/podborki/parki/', 'Парки Баку с детьми: площадки, прогулки и районы'),
+        ):
+            with self.subTest(path=path):
+                page = self.client.get(path)
+                self.assertEqual(page.context['seo_title'], title + ' | KidsMap')
+                self.assertContains(page, f'<title>{title} | KidsMap</title>', count=1)
+                self.assertContains(page, f'property="og:title" content="{title} | KidsMap"')
+
     def test_ordered_public_cards_and_cross_language_detail(self):
         obj = self.make_guide()
         self.assertNotContains(self.client.get('/ru/podborki/'), 'data-topic="science"')

@@ -106,7 +106,7 @@ def organization_list(request):
             socials=social_links(org)))
     params = {key: value for key, value in [('q', query), ('district', district)] if value}
     return render(request, 'catalog/organization_list.html', dict(
-        text=text, seo_title=f"{text['title']} — KidsMap", meta_description=text['description'],
+        text=text, seo_title=f"{text['title']} | KidsMap", meta_description=text['description'],
         q=query, district=district, districts=districts, cards=cards, page_obj=page,
         query_without_page=urlencode(params),
     ))
