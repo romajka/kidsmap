@@ -272,6 +272,10 @@ body.page-home .home-places-rail .like-btn:hover svg {
 body.page-home .home-places-rail .like-btn:active {
   transform: scale(0.9) !important;
 }
+/* The rail is near the viewport. Let native lazy loading prepare the next cards. */
+.home-rail-item .card-media-link {
+  content-visibility: visible;
+}
 body.page-home .home-places-rail .card-media-link,
 body.page-home .home-places-rail .card-title a {
   cursor: grab;

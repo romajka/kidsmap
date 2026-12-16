@@ -2153,6 +2153,13 @@ body.page-home .home-rail-item {
   scroll-snap-align: start;
 }
 @layer home-rail-media-fallback {
+  /* Keep below-map photos outside the browser's early lazy-load range. */
+  .home-rail-item .card-media-link {
+    display: block;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 180px;
+  }
+
   .home-rail-item .card-media-img {
     display: block;
     width: 100%;

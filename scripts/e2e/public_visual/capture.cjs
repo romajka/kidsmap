@@ -784,7 +784,7 @@ async function checkFooterLegalTouch(browser, fixture, origin) {
   }
 }
 
-async function checkHomeFaqTouch(browser, fixture, origin) {
+async function checkMobileHome(browser, fixture, origin) {
   const browserContext = await browser.newContext({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     reducedMotion: 'reduce',
@@ -793,8 +793,29 @@ async function checkHomeFaqTouch(browser, fixture, origin) {
     await browserContext.route('**/*', route =>
       new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const page = await browserContext.newPage();
+    const requestedImages = new Set();
+    page.on('request', request => {
+      if (request.resourceType() === 'image') requestedImages.add(request.url());
+    });
     const home = new URL(new Map(fixture.routes).get('home-ru'), origin);
     assert.equal((await page.goto(home.href)).status(), 200);
+    const photos = page.locator('[data-rail-original] .card-media-img');
+    await page.evaluate(() => document.fonts.ready);
+    const candidates = await photos.evaluateAll(images => images.map(image => [
+      image.src, ...image.srcset.split(',').filter(Boolean).map(source =>
+        new URL(source.trim().split(' ')[0], image.baseURI).href),
+    ]));
+    assert(candidates.length >= 2, 'The phone fixture needs two recommendation photos');
+    assert(!candidates.flat().some(url => requestedImages.has(url)),
+      'Photos below the map must not compete with the first screen');
+    await page.locator('[data-places-rail]').scrollIntoViewIfNeeded();
+    const current = await photos.first().evaluate(async image => {
+      await image.decode();
+      return image.currentSrc;
+    });
+    assert(requestedImages.has(current) && await photos.first().isVisible(),
+      'The first recommendation photo should load on scroll');
+
     const question = page.locator('.home-faq-item').first();
     await question.locator('summary').press('Enter');
     await page.waitForFunction(() => {
@@ -890,7 +911,7 @@ async function main() {
         await checkAfishaHero(browser, fixture, origin);
         await checkAfishaTouchTargets(browser, fixture, origin);
         await checkFooterLegalTouch(browser, fixture, origin);
-        await checkHomeFaqTouch(browser, fixture, origin);
+        await checkMobileHome(browser, fixture, origin);
         await checkSpecialistFilterInteractions(browser, fixture, origin);
       }
     }
