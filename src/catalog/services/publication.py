@@ -17,6 +17,7 @@ from catalog.services.place_schedule import (
     TICKET_CALENDAR_SCHEDULE_ERROR,
     is_ticket_calendar_hours,
 )
+from catalog.services.photo_gallery import prepare_published_photos
 from catalog.services.public_cache import invalidate_on_commit
 from catalog.services.business_team import platform_has_action
 
@@ -915,6 +916,9 @@ def review(*, actor, revision_id, version, approve, note="", final_reject=False,
                     raise ValidationError(publication_blocked_message(readiness))
         elif not getattr(candidate, "name_az", "").strip() and kind in {"organization", "program", "activity"}:
             raise ValidationError("AZ name required.")
+        if kind == "place" and (not target.is_public or {"photo", "cover_photo", "gallery"} & patch.keys()):
+            # Register before _apply invalidates cached pages. Only committed public files are read.
+            prepare_published_photos(pk, target._state.db)
         _apply(target, kind, patch, allow_price_verification=kind == "place")
         now = timezone.now()
         if kind == "place":
@@ -1034,6 +1038,8 @@ def publish(*, actor, place_id, expected_version, note=""):
         content_version=F("content_version") + 1,
         **place_publication_url_values(place),
     )
+    if not place.is_public:
+        prepare_published_photos(place.pk, place._state.db)
     invalidate_on_commit(place._state.db)
     place.refresh_from_db()
     if revision is None or revision.status == "approved":
