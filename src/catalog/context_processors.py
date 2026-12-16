@@ -359,6 +359,8 @@ def _account_navigation_context(request):
 
 
 def site_settings(request):
+    from catalog.services.play_center_guide import available as play_centers_available
+
     is_preview = getattr(request, 'site_preview', False)
     queued_analytics_events = [] if is_preview else pop_queued_google_analytics_events(request)
     google_analytics_context = _google_analytics_context(request)
@@ -441,6 +443,7 @@ def site_settings(request):
 
     return {
         "site_settings": cfg,
+        "play_centers_available": getattr(cfg, "play_centers_available", play_centers_available),
         "brand_name": cfg.brand_name or "KidsMap",
         "site_about_text": about_text,
         "site_contacts_text": contacts_text,

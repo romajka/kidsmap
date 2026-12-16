@@ -833,6 +833,7 @@ class PlaceController:
             is_organizations_section_enabled,
             is_specialists_section_enabled,
         )
+        has_play_center = False
         if preview:
             from catalog.models import SiteSettings
             section_settings = SiteSettings.objects.order_by('pk').first() or SiteSettings()
@@ -842,8 +843,10 @@ class PlaceController:
         else:
             # Reuse the public batch loader: every offering shares one fresh
             # visibility, affiliation, taxonomy and tariff snapshot for this page.
+            from catalog.services.collection_blocks import is_baku_play_center
             from catalog.services.public_presentation import prepare_cards
             prepared = prepare_cards([place], request.LANGUAGE_CODE)
+            has_play_center = bool(prepared) and is_baku_play_center(prepared[0])
             presentation = prepared[0]._card_presentation if prepared else present(place, request.LANGUAGE_CODE)
             activities = prepared[0]._card_activities if prepared else []
             enabled_sections = {'organizations':is_organizations_section_enabled(), 'specialists':is_specialists_section_enabled(), 'events':is_events_section_enabled()}
@@ -911,6 +914,7 @@ class PlaceController:
             "presentation": presentation,
             "activities": activities,
             "nearby_places": nearby_places,
+            "has_play_center": has_play_center,
             "place_specialists": place_specialists,
             "place_events": place_events,
             "organizations_section_enabled": enabled_sections['organizations'],

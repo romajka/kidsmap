@@ -83,7 +83,7 @@ class ParentGuideSitemap(LocalizedSitemap):
         published = GuideCollection.objects.filter(is_published=True).only(
             'slug_az', 'slug_ru', 'slug_en', 'is_published', 'updated_at',
         )
-        guides = [*GUIDE_PAGES, *published]
+        guides = [*(slug for slug in GUIDE_PAGES if slug != 'play-centers'), *published]
         self._hub_updated = max((self.lastmod(guide) for guide in guides), default=None)
         return [self.HUB, *guides] if guides else []
 

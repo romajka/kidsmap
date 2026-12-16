@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 # Only names owned by client-side analytics may share anonymous HTML.
 ANALYTICS_COOKIE_NAMES = {"_ga", "_gid", "_fbp", "_fbc"}
 ANALYTICS_COOKIE_PREFIXES = ("_ga_", "_gat", "_gcl_")
+STATIC_GUIDES = BUILTIN_SLUGS.keys() - {"play-centers"}
 PUBLIC_PAGES = {"home", "place_list", "seo_landing", "place_detail", "parent_guide", "about"}
 CSRF_INPUT = re.compile(rb'<input type="hidden" name="csrfmiddlewaretoken" value="([a-zA-Z0-9]{64})">')
 NEUTRAL_INPUT = b'<input type="hidden" data-km-csrf>'
@@ -28,7 +29,7 @@ def page_key(request):
     page = request.resolver_match.url_name
     if page not in PUBLIC_PAGES or request.method not in {"GET", "HEAD"}:
         return None
-    if page == "parent_guide" and request.resolver_match.kwargs.get("slug") not in BUILTIN_SLUGS:
+    if page == "parent_guide" and request.resolver_match.kwargs.get("slug") not in STATIC_GUIDES:
         return None  # Editor-managed collections can change as live sessions expire.
     query = request.META.get("QUERY_STRING")
     if query and (page != "place_list" or not re.fullmatch(r"page=[1-9][0-9]{0,8}", query)):

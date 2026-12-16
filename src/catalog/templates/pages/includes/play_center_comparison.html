@@ -1,0 +1,59 @@
+{% if play_rows %}
+<section class="pg-section pc-compare" id="play-compare" aria-labelledby="pc-title">
+  <div class="pc-heading">
+    <div>
+      <h2 id="pc-title">{{ play_copy.heading }}</h2>
+      <p role="status" aria-atomic="true">{{ play_copy.count }} <strong data-pc-count>{{ play_rows|length }}</strong></p>
+    </div>
+    <div class="pc-filter" hidden>
+      <span id="pc-filter-label">{{ play_copy.filter }}</span>
+      <div class="pc-switch" role="group" aria-labelledby="pc-filter-label">
+        <button type="button" data-pc-age="" aria-pressed="true">{{ play_copy.all }}</button>
+        {% for low, high in play_bands %}
+          <button type="button" data-pc-age="{{ low }}" aria-pressed="false">{{ low }}–{{ high }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="pc-sheet">
+    <table aria-labelledby="pc-title" id="pc-venues">
+      <thead><tr>
+        <th scope="col">{{ play_copy.venue }}</th>
+        <th scope="col">{{ play_copy.age }}</th>
+        <th scope="col">{{ play_copy.price }}</th>
+      </tr></thead>
+      <tbody>
+      {% for row in play_rows %}
+        <tr data-pc-bands="{{ row.bands }}">
+          <th scope="row">
+            <a href="{{ row.url }}">
+              {% if row.image %}<img src="{{ row.image }}" width="48" height="48" loading="lazy" decoding="async" alt="">{% endif %}
+              <span><span lang="{{ row.name_language }}">{{ row.name }}</span><span class="pc-arrow" aria-hidden="true">↗</span>
+                {% if row.district %}<small>{{ row.district }}</small>{% endif %}
+              </span>
+            </a>
+          </th>
+          <td>
+            <span class="pc-mobile-label" aria-hidden="true">{{ play_copy.age }}</span>
+            {% if row.age %}{{ row.age }} {{ play_copy.years }}{% else %}{{ play_copy.unknown_age }}{% endif %}
+            {% if row.age_hint %}<small>{{ row.age_hint }}</small>{% endif %}
+          </td>
+          <td>
+            <span class="pc-mobile-label" aria-hidden="true">{{ play_copy.price }}</span>
+            <strong data-price-kind="{{ row.price_kind }}">{{ row.price }}</strong>
+            {% if row.admission %}<small>{{ row.admission }}</small>{% endif %}
+            {% if row.terms %}<small>{{ row.terms }}</small>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="pc-empty" hidden>{{ play_copy.empty }} <button type="button">{{ play_copy.reset }}</button></p>
+    <button class="pc-more" type="button" aria-expanded="false" aria-controls="pc-venues" hidden>
+      <span>{{ play_copy.expand }} (<span data-pc-total></span>)</span>
+      <span>{{ play_copy.collapse }}</span>
+    </button>
+  </div>
+  <p class="pc-caption">{{ play_copy.note }}</p>
+</section>
+{% endif %}

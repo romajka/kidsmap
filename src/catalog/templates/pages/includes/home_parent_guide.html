@@ -19,11 +19,11 @@
     <a class="home-parent-guide__destination" href="{% url 'parent_guide' slug='museums' %}">
       <img src="{% static 'img/guides/museums-hero-small.webp' %}" srcset="{% static 'img/guides/museums-hero-small.webp' %} 640w, {% static 'img/guides/museums-hero.webp' %} 1536w" sizes="(max-width: 760px) 75vw, 30vw" alt="" width="640" height="427" loading="lazy" decoding="async">
       <span class="home-parent-guide__destination-copy"><span class="home-parent-guide__destination-note">{% translate "Маленькие открытия" context "Homepage guide rail" %}</span><strong>{% translate "Музеи Баку для детей" context "Homepage guide rail" %}</strong><span class="home-parent-guide__destination-arrow" aria-hidden="true">↗</span></span>
-    </a>
+    </a>{% if play_centers_available and featured_guide.slug != 'play-centers' %}
     <a class="home-parent-guide__destination" href="{% url 'parent_guide' slug='play-centers' %}">
       <img src="{% static 'img/guides/play-centers-hero-small.webp' %}" srcset="{% static 'img/guides/play-centers-hero-small.webp' %} 640w, {% static 'img/guides/play-centers-hero.webp' %} 1536w" sizes="(max-width: 760px) 75vw, 30vw" alt="" width="640" height="427" loading="lazy" decoding="async">
       <span class="home-parent-guide__destination-copy"><span class="home-parent-guide__destination-note">{% translate "Время играть" context "Homepage guide rail" %}</span><strong>{% translate "Игровые центры Баку" context "Homepage guide rail" %}</strong><span class="home-parent-guide__destination-arrow" aria-hidden="true">↗</span></span>
-    </a>
+    </a>{% endif %}
     <a class="home-parent-guide__destination" href="{% url 'parent_guide' slug='baku-with-kids' %}">
       <img src="{% static 'img/guides/family-hero.webp' %}" alt="" width="1536" height="1024" loading="lazy" decoding="async">
       <span class="home-parent-guide__destination-copy"><span class="home-parent-guide__destination-note">{% translate "Время вместе" context "Homepage guide rail" %}</span><strong>{% translate "Отдых всей семьёй" context "Homepage guide rail" %}</strong><span class="home-parent-guide__destination-arrow" aria-hidden="true">↗</span></span>

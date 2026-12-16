@@ -26,9 +26,14 @@ def _text(az, ru, en):
     return {'az': az, 'ru': ru, 'en': en}[guide_language()]
 
 
-def _public_links(field):
+def _public_links(field, *, play=False):
     if field == 'place':
-        return public_place_queryset(Place.objects.all()).order_by('name', 'pk')
+        places = public_place_queryset(Place.objects.all()).order_by('name', 'pk')
+        if play:
+            from catalog.services.play_center_guide import play_venues
+
+            places = play_venues(places)
+        return places
     return query_public_events()
 
 
@@ -42,8 +47,11 @@ def _label(item):
 
 
 class GuideChoice(AutocompleteSelect):
+    play = False
+
     def get_url(self):
-        return reverse('localized_admin:catalog_guidecollection_choices')
+        url = reverse('localized_admin:catalog_guidecollection_choices')
+        return url + '?play=1' if self.play else url
 
 
 class GuideAdditionalChoices(AutocompleteSelectMultiple):
@@ -91,8 +99,21 @@ class GuideBlockForm(forms.ModelForm):
         fields = '__all__'
         widgets = {f'text_{lang}': forms.Textarea(attrs={'rows': 3}) for lang in LANGUAGES}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, play=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if play:
+            self.fields.pop('event', None)
+            self.fields.pop('events', None)
+            if self.instance.section_key:
+                self.fields.pop('place', None)
+            if self.instance.fixed_section:
+                self.fields['order'].disabled = True
+                if self.instance.section_key in ('checklist', 'planning-0', 'planning-1'):
+                    for lang in LANGUAGES:
+                        self.fields[f'text_{lang}'].widget.attrs['rows'] = 6
+            if 'place' in self.fields:
+                widget = self.fields['place'].widget
+                getattr(widget, 'widget', widget).play = True
         for name in ('place', 'event', 'events'):
             if name not in self.fields:
                 continue
@@ -100,13 +121,18 @@ class GuideBlockForm(forms.ModelForm):
             field.label_from_instance = _label
             # Old links must remain visible to the editor when a session ends or
             # an item is unpublished. Do not offer them to other collections.
-            allowed = _public_links(name).values('pk')
+            allowed = _public_links(name, play=play).values('pk')
             current = self.initial.get(name)
             if name == 'events':
                 existing_ids = [item.pk for item in current or ()]
             else:
                 existing_ids = [current] if current else []
             field.queryset = field.queryset.filter(Q(pk__in=allowed) | Q(pk__in=existing_ids))
+
+    def summary(self):
+        if self.instance.place_id:
+            return _label(self.instance.place)
+        return getattr(self.instance, 'title_' + guide_language()) or self.instance.title_az
 
     def copies(self):
         for lang in LANGUAGES:
@@ -125,8 +151,18 @@ class GuideBlockForm(forms.ModelForm):
 
 
 class GuideBlockSet(BaseInlineFormSet):
+    def add_fields(self, form, index):
+        super().add_fields(form, index)
+        if form.instance.fixed_section:
+            form.fields.pop('DELETE', None)
+
+    def get_form_kwargs(self, index):
+        return {**super().get_form_kwargs(index), 'play': self.instance.is_play_guide}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.instance.is_play_guide:
+            self.queryset = self.queryset.select_related('place').prefetch_related('events')
         # An untouched extra form must stay empty on both GET and POST.
         if self.instance.pk:
             self.initial_extra = [{'order': max((b.order for b in self.get_queryset()), default=0) + 10}]
@@ -159,13 +195,17 @@ class GuideBlockSet(BaseInlineFormSet):
                 seen[kind].update(keys)
             for prefix in ('title', 'text'):
                 names = [f'{prefix}_{code}' for code in LANGUAGES]
-                if any(data.get(name) for name in names) or (not linked and prefix == 'text'):
+                if any(data.get(name) for name in names) or (not linked and (prefix == 'text' or self.instance.is_play_guide)):
                     for name in names:
                         if not data.get(name):
                             form.add_error(name, _text('Tərcüməni əlavə edin.', 'Добавьте перевод.',
                                                        'Add this translation.'))
+        play = self.instance.is_play_guide
+        if play and not seen['place']:
+            raise ValidationError(_text('Ən azı bir oyun mərkəzi seçin.', 'Выберите хотя бы один игровой центр.',
+                                         'Select at least one play centre.'))
         for kind, keys in seen.items():
-            if keys and _public_links(kind).filter(pk__in=keys).count() != len(keys):
+            if keys and _public_links(kind, play=play).filter(pk__in=keys).count() != len(keys):
                 raise ValidationError(_text('Əlçatan olmayan məkanı və ya seansı dəyişin.',
                     'Замените скрытые места, завершённые или недоступные сеансы.',
                     'Replace hidden places and expired or unavailable sessions.'))
@@ -255,6 +295,11 @@ class GuideCollectionAdmin(GuideAdmin):
     def has_change_permission(self, request, obj=None):
         return super().has_change_permission(request, obj) and request.user.has_perm('catalog.change_guideblock')
 
+    def has_delete_permission(self, request, obj=None):
+        if obj and obj.is_play_guide:
+            return False
+        return super().has_delete_permission(request, obj)
+
     def get_urls(self):
         return [path('choices/', self.admin_site.admin_view(self.choices),
                      name='catalog_guidecollection_choices'), *super().get_urls()]
@@ -265,7 +310,7 @@ class GuideCollectionAdmin(GuideAdmin):
                 self.has_add_permission(request) or self.has_change_permission(request)):
             raise PermissionDenied
         term = request.GET.get('term', '').strip()[:120]
-        items = _public_links(field)
+        items = _public_links(field, play=request.GET.get('play') == '1')
         if term:
             condition = (Q(name__icontains=term) | Q(name_ru__icontains=term) |
                          Q(name_az__icontains=term) | Q(name_en__icontains=term))
@@ -327,6 +372,22 @@ def editor_labels():
         'hint': _text('Məkan və ya seans seçin. Sadə mətn üçün bu xanaları boş saxlayın.',
                       'Выберите место или сеанс. Для текстового блока оставьте оба поля пустыми.',
                       'Choose a place or a session. Leave both blank for a text block.'),
+        'tips_hint': _text(
+            'Birinci sətirdə girişi, sonra hər sətirdə bir məsləhət yazın.',
+            'Первая строка — вступление. Каждый следующий пункт пишите с новой строки.',
+            'Use the first line for the introduction and a new line for each tip.'),
+        'jump_to': _text('Bölməyə keç', 'Перейти к разделу', 'Jump to section'),
+        'venues': _text('Məkanlar', 'Места', 'Venues'),
+        'sections': _text('Bölmələr', 'Разделы', 'Sections'),
+        'section': _text('Bölmə', 'Раздел', 'Section'),
+        'play_hint': _text(
+            'Müqayisə cədvəli üçün Bakıdakı oyun mərkəzlərini seçin. Sıranı rəqəmlə göstərin. Yaş və qiymət avtomatik yenilənir.',
+            'Выберите игровые центры Баку и задайте порядок числом. Возраст и цены в сравнении обновляются из карточек.',
+            'Choose Baku play centres and set the order by number. Ages and prices come from each listing.'),
+        'play_tip': _text(
+            'Məkanı ayrıca göstərmək üçün başlıq və ya mətn yazın. Sual-cavab üçün məkan seçmədən başlıqda sualı, mətndə cavabı yazın.',
+            'Добавьте подзаголовок или текст, чтобы выделить место отдельной карточкой. Для FAQ оставьте место пустым, впишите вопрос в подзаголовок и ответ в текст.',
+            'Add a heading or text to feature a venue. For an FAQ leave the venue blank, use the heading for the question and the text for the answer.'),
         'format_hint': _text(
             'Abzaslar arasında boş sətir saxlayın. Siyahı üçün sətri “- ”, məsləhət üçün “> ” ilə başlayın.',
             'Разделяйте абзацы пустой строкой. Начните строку с «- » для списка или с «> » для совета.',

@@ -39,7 +39,14 @@ def settings_for_request():
 
 
 def _get_solo_site_settings():
-    obj = SiteSettings.objects.order_by("id").first()
+    settings = SiteSettings.objects.order_by("id")
+    if _public_settings_reader.get() is not None:
+        # The guide link is in the global footer. Check publication in the
+        # same request-scoped query instead of opening a query per template.
+        from catalog.services.play_center_guide import published_guides
+
+        settings = settings.annotate(play_centers_available=models.Exists(published_guides()))
+    obj = settings.first()
     if obj:
         return obj
     return SiteSettings.objects.create(

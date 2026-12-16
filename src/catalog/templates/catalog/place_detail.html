@@ -361,6 +361,9 @@
             </section>
           {% endif %}
 
+          {% if has_play_center and play_centers_available %}
+            {% include "pages/includes/play_center_link.html" with link_class="detail-card__action" language=language only %}
+          {% endif %}
           {% if nearby_places %}
             {% with first=nearby_places.0 last=nearby_places|last %}
             <section id="nearby" class="detail-card detail-nearby{% if first.nearby_km is None %} detail-nearby--category{% endif %}" aria-labelledby="detail-nearby-title" data-nearby data-nearby-script="{% static 'js/place_nearby.js' %}">

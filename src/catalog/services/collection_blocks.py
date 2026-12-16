@@ -178,6 +178,18 @@ def _session(event, language, venue):
     }
 
 
+def is_baku_play_center(place):
+    """Use the public card snapshot, including its already-loaded taxonomy."""
+    district = place.district or ''
+    return (
+        not place.is_temporary and (district.lower() == 'baku' or district.startswith('baku_'))
+        and place.category_id == 'FUN' and place.category.is_active and not place.category.deleted_at
+        and place.subcategory is not None and place.subcategory.category_id == place.category_id
+        and place.subcategory.code == 'kids-play-centers'
+        and place.subcategory.is_active and not place.subcategory.deleted_at
+    )
+
+
 def _places(blocks, language):
     ids = {block.place_id for block in blocks if block.place_id}
     if not ids:
@@ -188,6 +200,7 @@ def _places(blocks, language):
         card = place._card_presentation
         if card['visible']:
             places[place.pk] = {
+                'is_play_center': is_baku_play_center(place),
                 'name': card['name'], 'name_language': card['name_language'],
                 'url': card['url'], 'image': card['image_url'], 'age': card['age_label'],
                 'age_hint': card['age_hint'], 'address': place.address_i18n(language),
@@ -282,6 +295,7 @@ def collection_detail_context(collection, language):
         editorial_label = pgettext('Parent guide navigation', 'Редакция KidsMap')
     return {
         'editorial_label': editorial_label, 'has_places': has_places,
+        'has_play_center': any(block['place'] and block['place']['is_play_center'] for block in blocks),
         'reading_index': chapters if not sessions and not has_places and len(chapters) >= 4 else [],
         'blocks': blocks, 'copy': _COPY[language], 'event_count': len(sessions),
         'session_dates': dates if len(dates) > 1 else [],
