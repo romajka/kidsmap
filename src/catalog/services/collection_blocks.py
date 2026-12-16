@@ -6,7 +6,7 @@ from catalog.models import Event, Place
 from catalog.services import event_languages
 from catalog.services.content_quality import public_place_queryset
 from catalog.services.event_images import poster
-from catalog.services.event_presentation import localize_event_address
+from catalog.services.event_presentation import localize_event_address, public_detail_venue
 from catalog.services.event_queries import BAKU, query_public_events
 from catalog.services.locations import AZERBAIJAN_REGIONS_MAP, BAKU_DISTRICTS_MAP, normalize_to_key
 from catalog.services.public_presentation import prepare_cards
@@ -90,10 +90,25 @@ def _location_parts(value):
     return parts
 
 
+def _linked_venue_name(event, address, language):
+    """Use the same public name as the event page, unless already in the address."""
+    venue, shown = public_detail_venue(event, language)
+    if not shown:
+        return ''
+    parts = _location_parts(address)
+    place = event.related_place
+    for alias in (place.name_az, place.name_ru, place.name_en, place.name):
+        key = normalize_to_key((alias or '').partition(' — ')[0])
+        if key in parts:
+            return parts[key]
+    return venue['label']
+
+
 def _session_venues(events, language):
     """Return each ticket's location and the common header, if one is safe."""
     labels = set()
     venues = []
+    resolved = {}
     for event in events:
         if event.event_format == Event.FORMAT_ONLINE:
             venues.append({'online': _COPY[language]['online']})
@@ -108,6 +123,12 @@ def _session_venues(events, language):
         # Older listings combine the name and city in either field.
         if not label and ' — ' in address:
             label, _, address = address.partition(' — ')
+        elif not label and address and snapshot and event.related_place_id:
+            # Reuse the event page's visibility and location checks once per identical snapshot.
+            previous, label = resolved.get(event.related_place_id, (None, ''))
+            if previous != snapshot:
+                label = _linked_venue_name(event, address, language)
+                resolved[event.related_place_id] = (snapshot, label)
         label, _, city = label.partition(' — ')
         name = _location_parts(label)
         labels.update(name)

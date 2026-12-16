@@ -90,6 +90,39 @@ class GuideBlockPresentationTests(TestCase):
             venue_label='Театр фей', address='Лесная 7', venue_snapshot={'address': 'Лесная 7'}))
         self.assertContains(self.published_page(), 'Театр фей, Лесная 7', count=1)
 
+    def test_linked_address_only_uses_the_same_public_venue_name_as_the_event(self):
+        address = 'Bakı, Abbas Səhhət küçəsi 2'
+        place = create_quality_place(address=address, name_az='İdman kompleksi — Bakı',
+                                     name_ru='Спорткомплекс — Баку', name_en='Sports complex — Baku')
+        self.collection.blocks.create(event=self.event(
+            related_place=place, venue_label='Private draft', venue_snapshot={'address': address}))
+        for path, expected in (
+            ('/ru/podborki/semya/', 'Спорткомплекс, Bakı'),
+            ('/secmeler/aile/', 'İdman kompleksi, Bakı'),
+            ('/en/collections/family-days/', 'Sports complex, Baku'),
+        ):
+            with self.subTest(path=path):
+                page = self.published_page(path)
+                self.assertContains(page, expected + ', Abbas Səhhət küçəsi 2', count=1)
+                self.assertNotContains(page, 'Private draft')
+
+    def test_hidden_or_relocated_place_cannot_supply_the_missing_name(self):
+        for place in (create_quality_place(status=Place.STATUS_DRAFT, address='Park 7'),
+                      create_quality_place(address='Park 70')):
+            self.collection.blocks.create(event=self.event(
+                related_place=place, venue_snapshot={'address': 'Park 7'}))
+        blocks = build_blocks(self.collection, 'ru')
+        self.assertEqual([block['shared_venue'] for block in blocks], ['Park 7', 'Park 7'])
+
+    def test_linked_name_already_in_address_is_not_repeated_in_another_language(self):
+        address = 'Bakı, Təbriz küçəsi, Bakı Konqres Mərkəzi'
+        place = create_quality_place(address=address, name_az='Bakı Konqres Mərkəzi',
+                                     name_ru='Бакинский конгресс-центр')
+        self.collection.blocks.create(event=self.event(
+            related_place=place, venue_snapshot={'address': address}))
+        self.assertEqual(build_blocks(self.collection, 'ru')[0]['shared_venue'],
+                         'Bakı Konqres Mərkəzi, Bakı, Təbriz küçəsi')
+
     def test_different_addresses_under_one_name_stay_on_their_own_tickets(self):
         place = create_quality_place()
 
