@@ -127,7 +127,7 @@ def guide_card(slug, language):
 
 
 def collection_card(obj, language, *, preview=False):
-    slug = getattr(obj, f'slug_{language}')
+    slug = 'play-centers' if obj.is_play_guide else getattr(obj, f'slug_{language}')
     title = getattr(obj, f'title_{language}')
     if preview and not title:
         title = {'az': 'Adsız seçmə', 'ru': 'Подборка без названия', 'en': 'Untitled collection'}[language]
@@ -169,7 +169,7 @@ def all_cards(language):
     saved = GuideCollection.objects.filter(is_published=True).select_related('folder').order_by(
         '-featured', '-updated_at', 'pk')
     cards = [collection_card(item, language) for item in saved]
-    cards.extend(guide_card(slug, language) for slug in GUIDE_PAGES)
+    cards.extend(guide_card(slug, language) for slug in GUIDE_PAGES if slug != 'play-centers')
     return [card for card in cards if card]
 
 

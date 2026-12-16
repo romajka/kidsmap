@@ -203,6 +203,9 @@
     {% endfor %}
     </div>
     {% endtimezone %}
+    {% if has_play_center and play_centers_available %}
+      {% include "pages/includes/play_center_link.html" with link_class="km-story__afisha" language=language only %}
+    {% endif %}
     {% if is_events_section_enabled and event_count or is_events_section_enabled and not blocks %}
       <a class="km-story__afisha" href="{% url 'events_landing' %}">{{ copy.all_events }} <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
     {% endif %}

@@ -24,6 +24,7 @@ from catalog.services.content_quality import public_place_queryset
 from catalog.services.filtering import PlaceListFilters
 from catalog.services.locations import get_location_translation
 from catalog.services.public_presentation import prepare_cards, public_url, translated
+from catalog.services.play_center_guide import available as play_guide_available, play_guide_definition, play_venues
 from catalog.services.public_urls import build_public_absolute_uri
 from catalog.services.seo import build_branded_seo_title
 from catalog.services.place_duplicates import normalize_place_name
@@ -200,13 +201,20 @@ def parent_guide_index(request):
 
 @require_safe
 def parent_guide(request, slug):
+    return render_guide(request, slug)
+
+
+def render_guide(request, slug, *, preview=None):
     language = (get_language() or 'az').split('-', 1)[0]
     definition = GUIDE_PAGES.get(slug)
     if definition is None:
         from .collection_pages import collection_public
         return collection_public(request, slug)
+    is_play_guide = slug == 'play-centers'
     if language not in definition['translations']:
         raise Http404
+    if is_play_guide:
+        definition = play_guide_definition(definition, language, preview=preview)
     guide = {
         'catalog_label': pgettext('Parent guide navigation', 'Открыть каталог'),
         'topic_link_label': pgettext('Parent guide navigation', 'Посмотреть места'),
@@ -234,8 +242,13 @@ def parent_guide(request, slug):
         'hero_height': definition['hero_height'],
         'updated': date.fromisoformat(definition['updated']),
     }
+    guide.setdefault('hero_url', static(guide['hero_image']))
+    if not guide.get('custom_cover') and guide['hero_image_small']:
+        guide['hero_small_url'] = static(guide['hero_image_small'])
     place_scope = Place.objects.all()
     public_places = public_place_queryset(place_scope)
+    if is_play_guide:
+        public_places = play_venues(public_places)
     family_guide = slug == 'baku-with-kids'
     topics = []
     active_categories = set(Category.active.values_list('pk', flat=True))
@@ -290,6 +303,10 @@ def parent_guide(request, slug):
             # The outer query already enforces public visibility and the guide's subcategory.
             ids = PlaceListFilters(category=category, district='baku').apply(place_scope).order_by().values('pk')
             matching_categories |= Q(pk__in=Subquery(ids))
+    if is_play_guide:
+        # Resolve catalogue duplicates within the selection, never against
+        # unrelated rows the editor did not pick.
+        matching_categories &= Q(pk__in=definition['featured_ids'])
     candidates = prepare_cards(public_places.filter(matching_categories).order_by('-updated_at', '-pk'), language)
     candidates = [place for place in candidates if place._card_presentation['visible']]
     venue_ids = _guide_venue_ids(sorted(candidates, key=lambda place: place.pk)
@@ -313,10 +330,21 @@ def parent_guide(request, slug):
     if len(selected_ids) < 6:
         selected_ids.extend(pk for pk in by_id if pk not in selected_ids)
         selected_ids = selected_ids[:6]
+    comparison = {}
     if 'featured_ids' in definition:
         # Editorial choices remain subject to current public visibility and geography.
         selected_ids = list(dict.fromkeys(venue_ids[pk] for pk in definition['featured_ids']
-            if pk in venue_ids and venue_ids[pk] in by_id))[:6]
+            if pk in venue_ids and venue_ids[pk] in by_id))
+        if is_play_guide:
+            from catalog.services.play_center_comparison import comparison_context
+
+            comparison = comparison_context([by_id[pk] for pk in selected_ids], language)
+            # The editor can highlight individual venues with a title or note.
+            highlights = [pk for pk in selected_ids if guide['venue_notes'].get(pk)
+                          or guide['venue_labels'].get(pk)]
+            selected_ids = highlights or selected_ids[:6]
+        else:
+            selected_ids = selected_ids[:6]
     if slug == 'baku-with-kids':
         preferred_ids = list(dict.fromkeys(venue_ids[pk] for pk in definition.get('preferred_ids', ())
             if pk in venue_ids and venue_ids[pk] in by_id))
@@ -354,6 +382,7 @@ def parent_guide(request, slug):
         card = place._card_presentation
         if card['visible']:
             editorial_note = guide.get('venue_notes', {}).get(pk, '')
+            label = guide.get('venue_labels', {}).get(pk)
             places.append({'id': place.pk, 'name': card['name'], 'url': card['url'],
                            'image_url': card['image_url'],
                            'age_label': card['age_label'], 'age_hint': card['age_hint'],
@@ -363,7 +392,8 @@ def parent_guide(request, slug):
                                and place.subcategory.code == 'botanical-gardens'
                                else Truncator(strip_tags(card['description'])).chars(145)),
                            'description_language': language if editorial_note else card['description_language'],
-                           'topics': [topic['title'] for topic in topics if pk in topic['place_ids']] or [card['category_label']],
+                           'topics': [label] if label else (
+                               [topic['title'] for topic in topics if pk in topic['place_ids']] or [card['category_label']]),
                            'location': '' if definition.get('directory') and place.subcategory
                                and place.subcategory.code == 'botanical-gardens'
                                else get_location_translation(place.district, language),
@@ -381,11 +411,20 @@ def parent_guide(request, slug):
     topic_by_key = {topic['key']: topic for topic in topics}
     faq_keys = {item.get('key') for item in faq_items}
     quick_choices = []
+    link_play = family_guide and play_guide_available()
     for item in guide.get('quick_choices', ()):
         topic = topic_by_key.get(item.get('topic'))
         url = topic['url'] if topic else (
             '#guide-faq-' + item['faq'] if item.get('faq') in faq_keys else None)
-        if url:
+        if link_play and item.get('topic') == 'play-centers' and topic_filters.get('play-centers'):
+            quick_choices.append({'key': 'play-centers',
+                                  'label': GUIDE_PAGES['play-centers']['translations'][language]['entry_link'],
+                                  'url': reverse('parent_guide', kwargs={'slug': 'play-centers'})})
+            if url:
+                quick_choices.append({'key': 'play-catalog',
+                                      'label': GUIDE_PAGES['play-centers']['translations'][language]['catalog_label'],
+                                      'url': url})
+        elif url:
             quick_choices.append({'key': item.get('topic') or item['faq'], 'label': item['label'], 'url': url})
     catalog_url = reverse('place_list') + '?district=baku'
     if slug == 'baku-with-kids':
@@ -408,11 +447,12 @@ def parent_guide(request, slug):
     # when static storage returns a hashed filename or an absolute CDN URL.
     image = {
         '@type': 'ImageObject',
-        'url': build_public_absolute_uri(request, static(guide['hero_image'])),
-        'contentUrl': build_public_absolute_uri(request, static(guide['hero_image'])),
-        'width': guide['hero_width'], 'height': guide['hero_height'],
+        'url': build_public_absolute_uri(request, guide['hero_url']),
+        'contentUrl': build_public_absolute_uri(request, guide['hero_url']),
         'caption': guide['hero_alt'],
     }
+    if not guide.get('custom_cover'):
+        image.update(width=guide['hero_width'], height=guide['hero_height'])
     webpage = {
         '@context': 'https://schema.org', '@type': 'WebPage',
         '@id': canonical, 'url': canonical,
@@ -458,8 +498,14 @@ def parent_guide(request, slug):
         'guide_play_centers_title': GUIDE_PAGES['play-centers']['translations'][language]['title']
             if 'play-centers' in GUIDE_PAGES else '',
         'seo_title': build_branded_seo_title(guide.get('seo_title', guide['title']), limit=None),
-        'guide_image': image, 'guide_webpage_json': _json_ld(webpage),
-        'guide_article_json': _json_ld(article), 'guide_breadcrumbs_json': _json_ld(breadcrumbs),
+        **comparison,
+        'is_preview': preview is not None,
+        'preview_label': {'az': 'Önizləmə', 'ru': 'Предпросмотр', 'en': 'Preview'}[language] if preview else '',
+        'guide_image': {**image, 'custom_cover': True} if guide.get('custom_cover') else image,
+        'guide_webpage_json': '' if preview else _json_ld(webpage),
+        'guide_article_json': '' if preview else _json_ld(article),
+        'guide_breadcrumbs_json': '' if preview else _json_ld(breadcrumbs),
+        **({'robots_content': 'noindex, nofollow'} if preview else {}),
         'hub': hub_copy, 'guide_afisha': guide_afisha,
         # One row: three neighbours plus the afisha, or four neighbours without it.
         'guide_related': hub.related_guides(slug, language, limit=3 if guide_afisha else hub.RELATED_LIMIT),

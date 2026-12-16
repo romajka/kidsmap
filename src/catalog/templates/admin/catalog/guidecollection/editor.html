@@ -56,31 +56,56 @@
     {% endfor %}
   </section>
   {% for inline in inline_admin_formsets %}
-    <section class="js-inline-admin-formset inline-group" id="{{ inline.formset.prefix }}-group" data-inline-type="stacked" data-inline-formset="{{ inline.inline_formset_data }}">
-      <h2>{{ ui.blocks }}</h2><p>{{ ui.hint }}</p>
-      <p>{{ ui.format_hint }}</p>
+    <section class="js-inline-admin-formset inline-group{% if original.is_play_guide %} ge-play-list{% endif %}" id="{{ inline.formset.prefix }}-group" data-inline-type="stacked" data-inline-formset="{{ inline.inline_formset_data }}">
+      <h2>{{ ui.blocks }}</h2>
+      {% if original.is_play_guide %}
+      <nav class="ge-jumps" aria-label="{{ ui.jump_to }}" hidden>
+        <a data-jump="venue">{{ ui.venues }}</a>
+        <a data-jump="faq">FAQ</a>
+        <a data-jump="section">{{ ui.sections }}</a>
+        <a data-jump="add">+ {{ ui.add }}</a>
+      </nav>
+      <div class="ge-play-help"><p>{{ ui.play_hint }}</p><p>{{ ui.play_tip }}</p></div>
+      {% else %}
+      <p>{{ ui.hint }}</p><p>{{ ui.format_hint }}</p>
+      {% endif %}
       {{ inline.formset.management_form }}{{ inline.formset.non_form_errors }}
       {% for item in inline %}
       {% with block=item.form %}
         <div class="inline-related ge-panel{% if item.original %} has_original{% endif %}{% if forloop.last and inline.has_add_permission %} empty-form last-related{% endif %}" id="{{ inline.formset.prefix }}-{% if forloop.last and inline.has_add_permission %}empty{% else %}{{ forloop.counter0 }}{% endif %}">
           <div class="ge-block-top">
+            {% if item.original.fixed_section %}
+            <h3>{{ ui.section }}</h3>{{ block.order.as_hidden }}
+            {% else %}
             <h3>{{ ui.block }} <span class="inline_label">#{{ forloop.counter }}</span></h3>
             <label>{{ ui.order }} {{ block.order }}</label>{{ block.order.errors }}
             {% if item.original and inline.has_delete_permission %}<label>{{ block.DELETE }} {% translate 'Delete' %}</label>{% endif %}
+            {% endif %}
           </div>
           {% for hidden in block.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
           {{ block.non_field_errors }}
+          {% if original.is_play_guide %}
+          <details class="ge-play-item" data-block="{% if item.original.fixed_section %}section{% elif item.original.place_id %}venue{% elif item.original %}faq{% else %}add{% endif %}"{% if not item.original or block.errors %} open{% endif %}>
+            <summary>{% if item.original %}{{ block.summary|default:ui.block }}{% else %}{{ ui.add }}{% endif %}</summary>
+            {% if item.original.section_key == 'checklist' or item.original.section_key == 'planning-0' or item.original.section_key == 'planning-1' %}
+              <p>{{ ui.tips_hint }}</p>
+            {% endif %}
+          {% else %}
           <div class="ge-grid">
-            <div class="ge-field"><label for="{{ block.place.id_for_label }}">{{ ui.place }}</label>{{ block.place }}{{ block.place.errors }}</div>
+          {% endif %}
+            {% if block.place %}<div class="ge-field"><label for="{{ block.place.id_for_label }}">{{ ui.place }}</label>{{ block.place }}{{ block.place.errors }}</div>{% endif %}
+            {% if not original.is_play_guide %}
             <div class="ge-field"><label for="{{ block.event.id_for_label }}">{{ ui.event }}</label>{{ block.event }}{{ block.event.errors }}</div>
             <div class="ge-field"><label for="{{ block.events.id_for_label }}">{{ ui.events }}</label>{{ block.events }}{{ block.events.errors }}</div>
           </div>
+          {% endif %}
           {% for copy in block.copies %}
           <div data-copy="{{ copy.lang }}">
             <div class="ge-field"><label for="{{ copy.title.id_for_label }}">{{ ui.subheading }} · {{ copy.lang|upper }}</label>{{ copy.title }}{{ copy.title.errors }}</div>
             <div class="ge-field"><label for="{{ copy.text.id_for_label }}">{{ ui.text }} · {{ copy.lang|upper }}</label>{{ copy.text }}{{ copy.text.errors }}</div>
           </div>
           {% endfor %}
+          {% if original.is_play_guide %}</details>{% endif %}
         </div>
       {% endwith %}
       {% endfor %}

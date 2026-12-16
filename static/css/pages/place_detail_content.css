@@ -703,6 +703,26 @@ a.public-place-org.detail-org-badge {
   transform: translateY(-2px);
 }
 
+.detail-page [data-play-centers-link] {
+  align-self: flex-start;
+  max-width: 100%;
+  min-height: 44px;
+  padding-block: 8px;
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+  color: var(--brand-turf);
+  background: var(--tint-turf-050);
+}
+
+.detail-page [data-play-centers-link]:focus-visible {
+  outline: 3px solid var(--brand-turf);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-page [data-play-centers-link]:hover { transform: none; }
+}
+
 .detail-badge {
   padding: 5px 11px;
   border-radius: var(--radius-pill, 999px);

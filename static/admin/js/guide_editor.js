@@ -24,6 +24,15 @@
         title.addEventListener('input', update);
         slug.addEventListener('input', () => title.removeEventListener('input', update), { once: true });
     }
+    const jumps = form.querySelector('.ge-jumps');
+    if (jumps) {
+        for (const link of jumps.querySelectorAll('[data-jump]')) {
+            const item = form.querySelector('.inline-related:not(.empty-form) [data-block="' + link.dataset.jump + '"]');
+            if (item) link.href = '#' + item.closest('.inline-related').id;
+            else link.hidden = true;
+        }
+        jumps.hidden = false;
+    }
     const buttons = form.querySelectorAll('[data-edit]');
     const error = form.querySelector('[data-copy] .errorlist');
     let language = error?.closest('[data-copy]').dataset.copy || form.dataset.lang;

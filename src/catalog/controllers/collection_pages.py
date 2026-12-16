@@ -33,7 +33,11 @@ def collection_preview(request, pk):
             and user.has_perm('catalog.change_guidecollection')):
         raise Http404
     obj = get_object_or_404(GuideCollection.objects.select_related('folder'), pk=pk)
-    response = _render(request, obj, guide_language(), preview=True)
+    if obj.is_play_guide:
+        from .parent_guides import render_guide
+        response = render_guide(request, 'play-centers', preview=obj)
+    else:
+        response = _render(request, obj, guide_language(), preview=True)
     response['X-Robots-Tag'] = 'noindex, nofollow, noarchive'
     patch_cache_control(response, private=True, no_store=True, max_age=0)
     return response
@@ -69,6 +73,11 @@ def _render(request, obj, language, *, preview):
             {'@type': 'ListItem', 'position': 3, 'name': guide['title'], 'item': canonical},
         ],
     }
+    details = collection_detail_context(obj, language)
+    # Leave three distinct recommendations below the contextual play-centre link.
+    related = hub.related_guides(guide['slug'], language, limit=4, rubric=guide['rubric'])
+    if details['has_play_center']:
+        related = [item for item in related if item['slug'] != 'play-centers']
     context = {
         'guide': guide, 'language': language, 'is_preview': preview, 'hub': copy,
         'guide_slug': guide['slug'], 'og_image': image,
@@ -77,8 +86,8 @@ def _render(request, obj, language, *, preview):
         'meta_description': guide['meta_description'],
         'collection_json': '' if preview else _json_ld(article),
         'breadcrumbs_json': '' if preview else _json_ld(crumbs),
-        'related_guides': hub.related_guides(guide['slug'], language, limit=3, rubric=guide['rubric']),
-        **collection_detail_context(obj, language),
+        'related_guides': related[:3],
+        **details,
     }
     if preview:
         context['robots_content'] = 'noindex, nofollow'

@@ -5,7 +5,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 
-from catalog.services.guide_urls import guide_language, validate_guide_slug
+from catalog.services.guide_urls import BUILTIN_SLUGS, guide_language, validate_guide_slug
 
 
 slug_rule = RegexValidator(r'^[a-z0-9]+(?:-[a-z0-9]+)*$', 'Используйте латинские строчные буквы, цифры и дефисы.')
@@ -38,7 +38,7 @@ class GuideFolder(models.Model):
 
 def localized_slug(label):
     return models.SlugField(label, max_length=120, unique=True, null=True, blank=True,
-                            validators=[slug_rule, validate_guide_slug])
+                            validators=[slug_rule])
 
 
 class GuideCollection(models.Model):
@@ -84,19 +84,33 @@ class GuideCollection(models.Model):
             return reverse('parent_guide', kwargs={'slug': slug})
         return reverse('collection_preview', kwargs={'pk': self.pk})
 
+    @property
+    def is_play_guide(self):
+        return all(getattr(self, f'slug_{lang}') == slug
+                   for lang, slug in BUILTIN_SLUGS['play-centers'].items())
+
     def clean(self):
         super().clean()
+        original = type(self).objects.filter(pk=self.pk).first() if self.pk else None
+        if original and (original.published_at or original.is_play_guide):
+            if any(getattr(original, key) != getattr(self, key) for key in ('slug_az', 'slug_ru', 'slug_en')):
+                raise ValidationError('После первой публикации ссылки остаются постоянными.')
+        # Only the migrated row owns this reserved triplet, even when it is a draft.
+        if not (original and original.is_play_guide):
+            errors = {}
+            for key in ('slug_az', 'slug_ru', 'slug_en'):
+                try:
+                    validate_guide_slug(getattr(self, key) or '')
+                except ValidationError as exc:
+                    errors[key] = exc
+            if errors:
+                raise ValidationError(errors)
         if self.is_published:
             errors = {field: 'Заполните поле перед публикацией.'
                       for language in ('az', 'ru', 'en') for name in ('title', 'intro', 'slug')
                       if not (getattr(self, field := f'{name}_{language}') or '').strip()}
             if errors:
                 raise ValidationError(errors)
-        if self.pk:
-            original = type(self).objects.filter(pk=self.pk, published_at__isnull=False).first()
-            if original and any(getattr(original, key) != getattr(self, key)
-                                for key in ('slug_az', 'slug_ru', 'slug_en')):
-                raise ValidationError('После первой публикации ссылки остаются постоянными.')
 
     def save(self, *args, **kwargs):
         for key in ('slug_az', 'slug_ru', 'slug_en'):
@@ -111,6 +125,8 @@ class GuideCollection(models.Model):
 
 
 class GuideBlock(models.Model):
+    # Stable in-page anchors and fixed editorial slots survive edits and reordering.
+    section_key = models.CharField(max_length=48, null=True, editable=False)
     collection = models.ForeignKey(GuideCollection, on_delete=models.CASCADE, related_name='blocks')
     order = models.PositiveIntegerField('Порядок', default=10)
     title_az = models.CharField('Подзаголовок (AZ)', max_length=200, blank=True)
@@ -130,6 +146,10 @@ class GuideBlock(models.Model):
         verbose_name_plural = 'Блоки подборки'
         constraints = [models.CheckConstraint(condition=models.Q(place=None) | models.Q(event=None),
                                                name='guide_block_single_source')]
+
+    @property
+    def fixed_section(self):
+        return bool(self.section_key and not self.section_key.startswith('faq-'))
 
     def clean(self):
         super().clean()

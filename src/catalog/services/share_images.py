@@ -105,7 +105,7 @@ def build_editorial_share_image(request, match, guide_image):
         return build_event_share_image(request)
     if route == 'parent_guide' and guide_image:
         slug = match.kwargs['slug']
-        if slug in GUIDE_SHARE_SLUGS:
+        if slug in GUIDE_SHARE_SLUGS and not guide_image.get('custom_cover'):
             return build_webp_share_image(request, f'img/share/guide-{slug}', guide_image['caption'])
         media_type = guide_image.get('type') or guess_type(urlsplit(guide_image['url']).path)[0]
         return {**guide_image, 'alt': guide_image['caption'], 'type': media_type}

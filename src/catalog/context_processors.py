@@ -129,6 +129,8 @@ def _build_social_links(*, cfg):
 
 
 def seo_urls(request):
+    from catalog.services.play_center_guide import available as play_centers_available
+
     lang_codes = [code for code, _ in settings.LANGUAGES]
     default_lang = (settings.LANGUAGE_CODE or "az").split("-")[0]
     current_lang = (get_language() or settings.LANGUAGE_CODE).split("-")[0]
@@ -238,6 +240,7 @@ def seo_urls(request):
     ]
 
     return {
+        "play_centers_available": play_centers_available,
         "canonical_url": canonical_url,
         "public_base_url": public_origin(),
         "alternate_urls": alternate_urls,

@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load i18n catalog_i18n static %}
 {% block icon_theme %}{% include "pages/includes/guide_icon_theme.html" %}{% endblock %}
+{% block navigation_motion %}
+  {% if guide_slug == "play-centers" %}<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>{% endif %}
+{% endblock %}
 
 {% block title %}{{ seo_title }}{% endblock %}
 {% block title_plain %}{{ seo_title }}{% endblock %}
@@ -18,6 +21,11 @@
   <link rel="stylesheet" href="{% static 'css/pages/parent_guide_hub.css' %}">
   {% if guide_has_directory %}<link rel="stylesheet" href="{% static 'css/pages/parks_guide.css' %}">{% endif %}
   <link rel="stylesheet" href="{% static 'css/pages/family_guide.css' %}">
+  {% if guide_slug == 'play-centers' %}
+    <link rel="stylesheet" href="{% static 'css/pages/play_center_comparison.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/play_center_guide.css' %}">
+    <script src="{% static 'js/play_center_comparison.js' %}" defer></script>
+  {% endif %}
   <script src="{% static 'js/collection_reveal.js' %}" defer></script>
   <script src="{% static 'js/parent_guides.js' %}" defer></script>
 {% endblock %}
@@ -30,6 +38,7 @@
 
 {% block content %}
 <article class="parent-guide parent-guide--{{ guide_slug }}" aria-labelledby="guide-title">
+  {% if is_preview %}<p class="play-preview">{{ preview_label }}</p>{% endif %}
   <div class="pg-meta">
     <nav class="pg-breadcrumb" aria-label="{{ guide.crumb }}">
       <ol>
@@ -46,11 +55,35 @@
 
   <header class="pg-hero km-story__cover">
     <div class="pg-hero__copy km-story__copy">
+      {% if guide_slug == 'play-centers' %}
+      <div class="play-sign">
+        <svg width="40" height="29" viewBox="0 0 40 29" aria-hidden="true">
+          <path fill="#14815e" fill-rule="evenodd" d="M1 28V15h21v13h-7v-4a3.5 3.5 0 0 0-7 0v4z"/>
+          <path class="play-roof" fill="#ef6d3b" d="M1 13 11.5 1 22 13z"/>
+          <circle class="play-ball" cx="32" cy="20.5" r="7.5" fill="#ffb32c"/>
+        </svg>
+        {{ guide.play_kicker }}
+      </div>
+      {% endif %}
       <h1 id="guide-title">{{ guide.title }}</h1>
       <p class="pg-hero__lead">{{ guide.lead }}</p>
+      {% if play_rows %}
+      <a class="play-jump" href="#play-compare">{{ guide.compare }}
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg>
+      </a>
+      {% endif %}
     </div>
     <div class="pg-hero__art km-story__art">
-      <picture><img src="{% static guide.hero_image %}"{% if guide.hero_image_small %} srcset="{% static guide.hero_image_small %} 640w, {% static guide.hero_image %} {{ guide.hero_width }}w" sizes="(max-width: 670px) 54vw, 550px"{% endif %} alt="{{ guide.hero_alt }}" width="{{ guide.hero_width }}" height="{{ guide.hero_height }}" fetchpriority="high" decoding="async"></picture>
+      <picture><img src="{{ guide.hero_url }}"{% if guide.hero_small_url %} srcset="{{ guide.hero_small_url }} 640w, {{ guide.hero_url }} {{ guide.hero_width }}w" sizes="(max-width: 670px) 100vw, 580px"{% endif %} alt="{{ guide.hero_alt }}"{% if not guide.custom_cover %} width="{{ guide.hero_width }}" height="{{ guide.hero_height }}"{% endif %} fetchpriority="high" decoding="async"></picture>
+      {% if guide_slug == 'play-centers' %}
+      <svg class="play-flight" viewBox="0 0 196 102" aria-hidden="true" fill="none">
+        <path d="M2 94C22 52 85 40 90 65c6 33-91 4 41-36" stroke="#18764f" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 7"/>
+        <g stroke-linejoin="round" stroke="#fff" stroke-width="3">
+          <path fill="#e75a30" d="M129 23 190 4l-27 56-12-24z"/>
+          <path fill="#ffb342" d="m151 36 39-32-44 42z"/>
+        </g>
+      </svg>
+      {% endif %}
     </div>
   </header>
 
@@ -63,11 +96,13 @@
     {% else %}
     {% if guide.planning %}<a href="#guide-planning"><span aria-hidden="true">02</span>{{ guide.planning_nav }}</a>{% endif %}
     <a href="#guide-topics"><span aria-hidden="true">{% if guide.planning %}03{% else %}02{% endif %}</span><span class="pg-control-full">{{ guide.toc_topics }}</span><span class="pg-control-short">{{ guide.mobile_topics_label }}</span></a>{% endif %}
-    <a href="#guide-faq"><span aria-hidden="true">{% if guide_has_directory or guide.planning %}04{% else %}03{% endif %}</span><span class="pg-control-full">{{ guide.toc_faq }}</span><span class="pg-control-short">{{ guide.mobile_faq_label }}</span></a>
+    {% if guide_faq %}<a href="#guide-faq"><span aria-hidden="true">{% if guide_has_directory or guide.planning %}04{% else %}03{% endif %}</span><span class="pg-control-full">{{ guide.toc_faq }}</span><span class="pg-control-short">{{ guide.mobile_faq_label }}</span></a>{% endif %}
     {% if guide_catalog_url != '#guide-places' %}
       <a class="pg-toc__catalog" href="{{ guide_catalog_url }}"><span class="pg-control-full">{{ guide.catalog_label }}</span><span class="pg-control-short">{{ guide.mobile_catalog_label }}</span> ↗</a>
     {% endif %}
   </nav>
+
+  {% if guide_slug == 'play-centers' %}{% include 'pages/includes/play_center_comparison.html' %}{% endif %}
 
   <section id="guide-places" class="pg-section pg-places" aria-labelledby="guide-places-title" data-filter-all-label="{% translate "Все места" context "Place catalog" %}">
     <div class="pg-section-heading"><div><h2 id="guide-places-title">{{ guide.places_title }}</h2></div><p>{{ guide.places_intro }}</p></div>
@@ -89,10 +124,10 @@
             <span class="pg-place__topics">{% for label in place.topics %}<span>{{ label }}</span>{% endfor %}</span>
             {% if place.location %}<span class="pg-place__location">{{ place.location }}</span>{% endif %}
           </div>
-          {% if guide_slug == 'baku-with-kids' %}
+          {% if guide_slug == 'baku-with-kids' or guide_slug == 'play-centers' %}
           <dl class="pg-place__facts" data-guide-facts>
             <div><dt>{{ guide.age_label }}</dt><dd>{% if place.age_label %}{{ place.age_label }} {{ guide.age_unit }}{% else %}{{ guide.age_unknown }}{% endif %}{% if place.age_hint %}<small>{{ place.age_hint }}</small>{% endif %}</dd></div>
-            <div><dt>{{ guide.price_label }}</dt><dd data-price-kind="{{ place.prices.kind }}">{{ place.prices.label }}</dd></div>
+            <div><dt>{{ guide.price_label }}</dt><dd data-price-kind="{{ place.prices.kind }}">{% if guide_slug == 'play-centers' %}{{ place.prices.card_label|default:place.prices.label }}{% if place.prices.admission_label %}<small>{{ place.prices.admission_label }}</small>{% endif %}{% else %}{{ place.prices.label }}{% endif %}</dd></div>
           </dl>
           {% endif %}
           {% if place.description %}<span class="pg-place__description" lang="{{ place.description_language }}">{{ place.description }}</span>{% endif %}
@@ -163,6 +198,7 @@
     </div>
   </details>
 
+  {% if guide_faq %}
   <section id="guide-faq" class="pg-section pg-faq" aria-labelledby="guide-faq-title">
     <div class="pg-section-heading">
       <div><h2 id="guide-faq-title">{{ guide.faq_title }}</h2></div>
@@ -170,9 +206,17 @@
     </div>
     <div class="pg-faq__items">
       {% for item in guide_faq %}
-      <details{% if item.key %} id="guide-faq-{{ item.key }}"{% endif %}{% if item.key == 'rain' %} open{% endif %}>
+      <details{% if item.key %} id="guide-faq-{{ item.key }}"{% endif %}{% if item.key == 'rain' or item.key == 'tickets' and play_examples %} open{% endif %}>
         <summary><span>{{ item.question }}</span><span class="pg-faq__toggle" aria-hidden="true"><svg class="pg-chevron-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
         <div class="pg-faq__answer">{{ item.answer|linebreaks }}
+          {% if play_examples and item.key == 'tickets' %}
+          <aside class="play-prices">
+            <h3>{{ guide.examples }}</h3>
+            {% for example in play_examples %}
+            <p><a href="{{ example.url }}" lang="{{ example.name_language }}">{{ example.name }}</a> · <strong>{{ example.price }}</strong><br>{{ example.terms }}</p>
+            {% endfor %}
+          </aside>
+          {% endif %}
           {% if item.places %}<ul class="pg-faq__places">{% for place in item.places %}<li><a href="{{ place.url }}" lang="{{ place.name_language }}">{{ place.name }}</a></li>{% endfor %}</ul>
           {% elif item.empty_text %}<p class="pg-faq__empty">{{ item.empty_text }}</p>{% endif %}
         </div>
@@ -180,6 +224,8 @@
       {% endfor %}
     </div>
   </section>
+
+  {% endif %}
 
   {% if guide.source_text %}
   <aside class="pg-source" aria-labelledby="guide-source-title">
