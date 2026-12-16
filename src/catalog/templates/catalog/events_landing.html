@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 {% load i18n static tz catalog_pagination %}
-{% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded-Public.woff2" stylesheet="css/public_theme_subset.css" only %}{% endblock %}
+{% block image_preload %}
+{% if afisha_hub %}
+<link rel="preload" as="image" fetchpriority="high" media="(max-width: 1000px)"
+      imagesrcset="{{ afisha_hero_srcset }}" imagesizes="{{ afisha_hero_sizes }}">
+{% endif %}
+{% endblock %}
+{% block icon_theme %}{% include "includes/public_icon_theme.html" with font="fonts/MaterialSymbolsRounded-Events.woff2" stylesheet="css/public_theme_events.css" only %}{% endblock %}
 {% block filter_control_styles %}<link rel="stylesheet" href="{% static 'css/components/km_native_fields.css' %}">{% endblock %}
 {% block navigation_motion %}<style>@view-transition{navigation:none}</style>{% endblock %}
 {% block title %}{{ seo_title }}{% endblock %}
@@ -21,10 +27,12 @@
   {% with st=events_quick_stats %}
   <header class="km-afisha-hero" id="events-hero">
     {% if afisha_hub %}
-    <img class="km-afisha-hero__art" src="{{ seo_image_url }}"
-         srcset="{% static 'img/events/family-afisha-small.webp' %} 480w, {{ seo_image_url }} 1429w"
-         sizes="(max-width: 768px) 55vw, (max-width: 1200px) 48vw, 570px"
-         width="1429" height="1100" alt="{{ seo_image_alt }}">
+    <picture class="km-afisha-hero__picture">
+      <source media="(min-width: 1001px)" srcset="{{ seo_image_url }}">
+      <img class="km-afisha-hero__art" src="{{ seo_image_url }}" fetchpriority="high"
+           srcset="{{ afisha_hero_srcset }}" sizes="{{ afisha_hero_sizes }}"
+           width="1429" height="1100" alt="{{ seo_image_alt }}">
+    </picture>
     {% endif %}
     <div class="km-afisha-hero__copy">
       <span class="km-afisha-eyebrow"><span class="material-symbols-rounded" aria-hidden="true">celebration</span>{% translate "Афиша для детей" context "Afisha event discovery" %}</span>

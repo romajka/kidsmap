@@ -69,6 +69,21 @@ class PlaceReviewCooldownTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(self.submit().status_code, 200)
 
+    def test_reloading_during_cooldown_starts_timer_without_interacting_with_hidden_form(self):
+        url = self.place.get_absolute_url()
+        lazy_trigger = '<template data-scripts-near="[data-review-submission]">'
+        script = '/static/js/review_submission.js'
+        self.assertContains(self.client.get(url), lazy_trigger, count=1)
+
+        self.assertEqual(self.submit().status_code, 200)
+        response = self.client.get(url)
+        self.assertContains(response, 'data-review-composer hidden')
+        self.assertContains(response, script, count=1)
+        self.assertNotContains(response, lazy_trigger)
+
+        with patch('django.utils.timezone.now', return_value=self.start + timedelta(seconds=121)):
+            self.assertContains(self.client.get(url), lazy_trigger, count=1)
+
     def test_get_restores_timer_for_the_same_user_only(self):
         self.submit()
         response = self.client.get(self.place.get_absolute_url())

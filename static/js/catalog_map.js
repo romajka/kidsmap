@@ -3,6 +3,7 @@
   let catalogMapDocumentListenersBound = false;
   let catalogGoogleSdkScript = null;
   let catalogGoogleSdkFailed = false;
+  let catalogClusterScriptSettled = false;
   const MOBILE_MEDIA_QUERY = "(max-width: 767px)";
   const CATEGORY_SVGS = {
     CAMP: '<path d="M19 21 10 4 1 21"></path><path d="M1 21h22"></path><path d="m14 21-4-8-4 8"></path>',
@@ -735,13 +736,14 @@
     state.sdkWaitTimer = null;
     catalogGoogleSdkFailed = false;
 
-    if (!window.markerClusterer) {
+    if (!window.markerClusterer && !catalogClusterScriptSettled) {
       setCatalogMapFeedback(state, "loading");
-      loadScript("https://unpkg.com/@googlemaps/markerclusterer/dist/index.min.js")
-        .catch(function () {
-          window.markerClusterer = { dummy: true };
-        })
-        .then(initCatalogGoogleMap);
+      // An empty script can fire load without registering the library. Use plain pins in that case.
+      const resume = () => {
+        catalogClusterScriptSettled = true;
+        if (state === catalogMapState && !state.panel.hidden) initCatalogGoogleMap();
+      };
+      loadScript("https://unpkg.com/@googlemaps/markerclusterer/dist/index.min.js").then(resume, resume);
       return;
     }
 

@@ -9,7 +9,9 @@ test('place list publishes, confirms unpublish, and refreshes actual filtered st
   await context.addCookies([{name:'django_language',value:'ru',url:fixture.origin}]);
   const row=()=>page.locator('#result_list tbody tr').filter({has:page.locator(`a[href="/admin/catalog/place/${fixture.publication_place_id}/change/"]`)});
   const url=state=>fixture.origin+'/admin/catalog/place/?publication_state='+state;
-  await page.goto(url('unpublished'));await row().waitFor();
+  await page.goto(url('unpublished'));
+  await page.locator('[data-view-mode="table"]').click();
+  await row().waitFor();
   assert.match(await row().innerText(),/Не опубликовано/);assert.match(await row().innerText(),/Готово к публикации/);
   const publishResponse=page.waitForResponse(r=>r.url().includes(`/${fixture.publication_place_id}/toggle-publication/`));
   await row().getByRole('button',{name:/^Опубликовать/}).click();

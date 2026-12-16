@@ -1,17 +1,35 @@
 (function () {
   'use strict';
-  const form = document.querySelector('.events-filters__body');
-  if (!form) return;
-  const period = form.elements.namedItem('date_filter');
-  const dates = ['date_from', 'date_to'].map(name => form.elements.namedItem(name));
-  // A quick period and a custom range are alternative ways of choosing dates.
-  period?.addEventListener('change', () => { if (period.value) dates.forEach(input => { input.value = ''; }); });
-  dates.forEach(input => input?.addEventListener('change', () => { if (input.value && period) period.value = ''; }));
-  // Choosing dates leaves the history (past events) mode.
-  const historyMode = form.querySelector('[data-events-when]');
-  [period, ...dates].forEach(input => input?.addEventListener('change', () => { if (input.value && historyMode) historyMode.remove(); }));
-  const age = form.elements.namedItem('age');
-  const bounds = ['age_from', 'age_to'].map(name => form.elements.namedItem(name));
-  age?.addEventListener('input', () => { if (age.value) bounds.forEach(input => { input.value = ''; }); });
-  bounds.forEach(input => input?.addEventListener('input', () => { if (input.value && age) age.value = ''; }));
+  // The calendar replaces the filter form when the user picks a day or month.
+  const hub = document.querySelector('.events-hub');
+  if (!hub) return;
+
+  function clear(form, names) {
+    for (const name of names) {
+      const input = form.elements.namedItem(name);
+      if (input) input.value = '';
+    }
+  }
+
+  hub.addEventListener('input', ({target}) => {
+    if (!target.value || !target.form) return;
+    if (target.name === 'age') clear(target.form, ['age_from', 'age_to']);
+    if (target.name === 'age_from' || target.name === 'age_to') clear(target.form, ['age']);
+  });
+
+  hub.addEventListener('change', ({target}) => {
+    if (!target.value || !target.form) return;
+    if (target.name === 'date_filter') clear(target.form, ['date_from', 'date_to']);
+    else if (target.name === 'date_from' || target.name === 'date_to') clear(target.form, ['date_filter']);
+    else return;
+    target.form.querySelector('[data-events-when]')?.remove();
+  });
+
+  // A calendar query selects a whole month. Explicit periods use the list instead.
+  hub.addEventListener('formdata', ({formData}) => {
+    if (!formData.get('date_filter') && !formData.get('date_from') && !formData.get('date_to')) return;
+    formData.delete('date');
+    formData.delete('month');
+    formData.set('view', 'list');
+  });
 })();

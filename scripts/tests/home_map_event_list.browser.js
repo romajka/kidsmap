@@ -10,7 +10,9 @@ async (page, widths = [1440, 1024, 768, 767, 390]) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    // Reload can restore the old scroll position after DOMContentLoaded,
+    // moving the map out of view before its intersection observer runs.
+    await page.reload({ waitUntil: 'load' });
     const tabs = section.locator('.home-explorer-tabs');
     const mapTab = tabs.locator('[data-home-explorer-tab="map"]');
     const listTab = tabs.locator('[data-home-explorer-tab="list"]');

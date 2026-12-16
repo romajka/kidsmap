@@ -1,6 +1,30 @@
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 from hashlib import sha256
+
+
+def prepare_published_photos(place_id, using, *, gallery_id=None):
+    """Read committed files, never the candidate payload or an obsolete gallery row."""
+    from catalog.models import Place, PlacePhoto
+    from catalog.services.content_quality import published_place_queryset
+    from catalog.services.responsive_images import generate_variants
+
+    def prepare():
+        places = published_place_queryset(Place.objects.using(using).filter(pk=place_id))
+        gallery = PlacePhoto.objects.using(using).filter(place__in=places).only('image')
+        if gallery_id is not None:
+            gallery = gallery.filter(pk=gallery_id)
+        else:
+            # Moderation uses queryset updates, bypassing photo save signals.
+            for place in places.only('photo', 'cover_photo'):
+                for image in (place.photo, place.cover_photo):
+                    if image:
+                        generate_variants(image)
+        for item in gallery:
+            generate_variants(item.image)
+
+    transaction.on_commit(prepare, using=using, robust=True)
 
 
 def gallery_key(row):

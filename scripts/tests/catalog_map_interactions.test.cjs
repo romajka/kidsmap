@@ -136,7 +136,7 @@ test('a delayed catalog viewport response preserves the current selection and ca
   }
 });
 
-test('the first catalog map frames Azerbaijan even for one result and keeps the visitor camera', async () => {
+async function checkCatalogCamera(clusterEvent) {
   const dom = new JSDOM(`
     <button data-catalog-map-open></button>
     <section id="map-panel" data-catalog-map-panel data-map-provider="google" hidden>
@@ -163,7 +163,7 @@ test('the first catalog map frames Azerbaijan even for one result and keeps the 
       Size: class {}, Point: class {}, OverlayView: class {setMap() {}},
       event: {trigger() {}},
     }};
-    window.markerClusterer = {dummy: true};
+    if (!clusterEvent) window.markerClusterer = {dummy: true};
     window.KidsMapGoogleMotion = {
       create: () => ({cancel() {}, select() {}}),
       chooser: () => ({close() {}}),
@@ -181,6 +181,15 @@ test('the first catalog map frames Azerbaijan even for one result and keeps the 
     window.eval(source);
     window.kidsMapOpenCatalogMap();
     await new Promise(resolve => setImmediate(resolve));
+    if (clusterEvent) {
+      const script = document.querySelector('script[src*="markerclusterer"]');
+      assert.ok(script);
+      script.dispatchEvent(new window.Event(clusterEvent));
+      // Stop a broken loader from starving the test runner by reusing a settled promise.
+      script.remove();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(document.querySelector('script[src*="markerclusterer"]'), null, 'Do not load the same script again');
+    }
     assert.deepEqual(moves, [{south: 38.39, west: 44.75, north: 41.92, east: 50.85}]);
 
     map.setCenter({lat: 39.21, lng: 45.41});
@@ -192,7 +201,16 @@ test('the first catalog map frames Azerbaijan even for one result and keeps the 
   } finally {
     window.close();
   }
-});
+}
+
+test('the first catalog map frames Azerbaijan even for one result and keeps the visitor camera', () =>
+  checkCatalogCamera());
+
+test('the catalog still opens if the cluster script loads without registering the library', () =>
+  checkCatalogCamera('load'));
+
+test('the catalog still opens if the cluster script fails to load', () =>
+  checkCatalogCamera('error'));
 
 test('a refreshed pin keeps its selected member and dismisses a member missing from the results', () => {
   const dom = new JSDOM('<div id="card"></div>', {runScripts: 'outside-only'});

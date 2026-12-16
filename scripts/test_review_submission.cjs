@@ -1,4 +1,4 @@
-// Requires a synthetic fixture config: {session, place, specialist}; no production targets.
+// Requires a synthetic fixture config: {session, place, specialist, places?: {az, ru, en}}; no production targets.
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs = require('fs');
 const assert = require('node:assert/strict');
@@ -11,13 +11,34 @@ const assert = require('node:assert/strict');
  await context.addCookies([{name:'sessionid',value:config.session,domain:'127.0.0.1',path:'/'}]);
  await context.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ // The form is server-rendered. Its asynchronous submit handler loads only
+ // when the form approaches the viewport. Observe execution before navigating
+ // so even a cached script cannot finish before the test starts listening.
+ await page.addInitScript(() => {
+  document.addEventListener('load', event => {
+   const script = event.target;
+   if (script instanceof HTMLScriptElement && /\/review_submission(?:\.[a-f0-9]+)?\.js$/.test(new URL(script.src, location.href).pathname)) {
+    window.reviewScriptReady = true;
+   }
+  }, true);
+ });
  const placePath=config.place.replace(/^\/(ru|en)\//,'/');
- async function load(lang='ru',path=placePath){ await page.goto(base+(lang==='az'?'':'/'+lang)+path); await page.locator('[data-review-submission]').waitFor(); }
+ async function load(lang='ru',path=placePath){
+  const localized = path === placePath && config.places?.[lang];
+  await page.goto(base+(localized || (lang==='az'?'':'/'+lang)+path));
+  await page.locator('[data-review-submission]').waitFor();
+  await page.locator('[data-review-submission]').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => window.reviewScriptReady === true);
+ }
  async function fill(){
  const form=page.locator('[data-review-submission]');
  if(await form.locator('.detail-stars__btn').count()) await form.locator('.detail-stars__btn').nth(4).click();
  else if(await form.locator('.review-star').count()) await form.locator('.review-star').nth(4).click();
- else await form.locator('.km-star-btn').nth(4).click();
+ else {
+  const rating = form.locator('input[type="radio"][name="rating"][value="5"]');
+  await rating.locator('xpath=ancestor::label').click();
+  assert(await rating.isChecked());
+ }
  await form.locator('[name="text"]').fill('This is a helpful synthetic review for moderation.');
  }
  // Regression: sufficient text alone must never announce that submission is ready.
@@ -125,11 +146,36 @@ const assert = require('node:assert/strict');
   assert.equal(await page.locator('[data-review-submission]').isVisible(),false);
   console.log('PASS additional review form',path);
  }
+ // Independently exercise the regular form POST when enhancement is absent.
+ const plain = await browser.newContext({javaScriptEnabled:false, storageState:await context.storageState()});
+ try {
+  await plain.route('**/*', route => route.request().url().startsWith(base+'/') ? route.continue() : route.abort());
+  const fallback = await plain.newPage();
+  let posts = 0;
+  fallback.on('request', req => { if (req.method()==='POST' && req.url().includes('review')) posts++; });
+  await fallback.goto(base+'/ru/reviews/');
+  const form = fallback.locator('[data-review-submission]');
+  await form.locator('[name="text"]').fill('A synthetic site review submitted without JavaScript.');
+  await form.locator('[type="submit"]').click();
+  const notice = fallback.locator('[data-review-notice].flash-success');
+  await notice.waitFor();
+  assert.equal(await notice.locator('[data-review-title]').innerText(), headings.ru);
+  assert.equal(posts, 1);
+  console.log('PASS site review without JavaScript, single POST and confirmation');
+ } finally {
+  await plain.close();
+ }
  for(const kind of ['validation','network','server','malformed','csrf','timeout']){
   await load();await fill();const form=page.locator('[data-review-submission]');
   const action=await form.getAttribute('action');
   if(kind==='validation') await form.locator('[name="rating"]').evaluate(el=>el.value='9');
-  if(kind==='csrf') await form.locator('[name="csrfmiddlewaretoken"]').evaluate(el=>{el.value='expired-token';});
+  let csrfResponse;
+  if(kind==='csrf') {
+   // A fresh cookie normally repairs a stale form after login in another tab.
+   await context.clearCookies({name:'csrftoken'});
+   await form.locator('[name="csrfmiddlewaretoken"]').evaluate(el=>{el.value='expired-token';});
+   csrfResponse=page.waitForResponse(r=>r.request().method()==='POST' && r.url()===new URL(action,base).href);
+  }
   if(kind==='malformed') await page.route('**'+action,route=>route.fulfill({status:200,contentType:'text/html',body:'Unexpected login page'}));
   let timeoutRoute;
   if(kind==='timeout') {
@@ -139,6 +185,7 @@ const assert = require('node:assert/strict');
   if(kind==='network') await page.route('**'+action,route=>route.abort('failed'));
   if(kind==='server') await page.route('**'+action,route=>route.fulfill({status:500,contentType:'text/html',body:'Server error'}));
   await form.evaluate(f=>f.requestSubmit());
+  if(csrfResponse) assert.equal((await csrfResponse).status(),403);
   if(kind==='timeout') await page.clock.fastForward(30001);
   await page.locator(kind==='validation'?'[data-review-live].flash-warning':'[data-review-live].flash-error').waitFor();
   if(timeoutRoute) await timeoutRoute.abort().catch(()=>{});

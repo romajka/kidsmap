@@ -261,6 +261,91 @@ class PublicMapPagingTests(TestCase):
                 self.assertEqual(response.context["home_categories"][0]["count"], 105)
                 read_ids.assert_not_called()
 
+    def test_cold_home_reuses_visibility_for_ranking_and_rechecks_the_selected_cards(self):
+        from django.db import connection
+
+        # A missing pin does not disqualify a public venue from recommendations.
+        Place.objects.filter(pk=self.private).update(is_home_recommended=True, likes_count=500)
+        Place.objects.filter(pk=self.ids[0]).update(is_temporary=True, is_home_recommended=True)
+        Place.objects.filter(pk=self.ids[1]).update(lat=None, lng=None, likes_count=300)
+        Place.objects.filter(pk=self.ids[2]).update(likes_count=200)
+        queries = []
+        scans = []
+
+        def capture(execute, sql, params, many, context):
+            if '"catalog_placescheduleday"' in sql:
+                if "km_map_pin_count" in sql:
+                    scans.append(sql)
+                elif '"home_recommended_order"' in sql:
+                    queries.append(sql)
+            return execute(sql, params, many, context)
+
+        for editorial in (False, True):
+            Place.objects.filter(pk=self.ids[1]).update(is_home_recommended=editorial)
+            scans.clear()
+            queries.clear()
+            with self.subTest(editorial=editorial), connection.execute_wrapper(capture):
+                response = self.client.get("/ru/?utm_source=rank")
+                self.assertTrue(response.context["home_map_deferred"])
+                featured = [place.pk for place in response.context["popular_places"]]
+                if editorial:
+                    self.assertEqual(featured, [self.ids[1]])
+                else:
+                    self.assertEqual(featured[:2], self.ids[1:3])
+                self.assertEqual(len(scans), 1)
+                self.assertIn('"is_home_recommended"', scans[0])
+                self.assertEqual(len(queries), 1)
+                # One fresh public check on the selected IDs, no second visibility
+                # subquery to find out whether editorial recommendations exist.
+                self.assertEqual(queries[0].count('FROM "catalog_placescheduleday"'), 1)
+                self.assertIn('LIMIT 4', queries[0])
+
+    def test_cold_home_uses_the_whole_catalog_for_editorial_order_and_rail_limit(self):
+        from catalog.models import SiteSettings
+
+        SiteSettings.objects.filter(pk=SiteSettings.get_solo().pk).update(home_recommendations_limit=6)
+        chosen = self.ids[:8]
+        Place.objects.filter(pk__in=chosen).update(
+            updated_at=timezone.now(), is_home_recommended=True, home_recommended_order=2,
+        )
+        Place.objects.filter(pk=chosen[0]).update(home_recommended_order=1)
+        expected = [chosen[0], *reversed(chosen[-5:])]
+        for cap in (3, 100, 2000):
+            with self.subTest(cap=cap), patch.object(catalog_aggregate_scope, "_MAX_IDS", cap):
+                with patch.object(
+                    public_map_page, "coordinate_queryset", wraps=public_map_page.coordinate_queryset,
+                ) as pins:
+                    response = self.client.get("/en/")
+                pins.assert_not_called()
+                self.assertTrue(response.context["home_map_deferred"])
+                self.assertEqual(response.context["map_business_count"], len(self.ids))
+                self.assertEqual([p.pk for p in response.context["home_rail_places"]], expected)
+                self.assertEqual([p.pk for p in response.context["popular_places"]], expected[:4])
+
+    def test_deferred_home_all_temporary_has_no_recommendations(self):
+        Place.objects.filter(pk__in=self.ids).update(is_temporary=True, is_home_recommended=True)
+        response = self.client.get("/en/")
+        self.assertTrue(response.context["home_map_deferred"])
+        self.assertEqual(response.context["home_rail_places"], [])
+        self.assertEqual(response.context["popular_places"], [])
+
+    def test_deferred_home_drops_a_place_unpublished_between_ranking_and_rendering(self):
+        from catalog.repositories.django_repositories import DjangoPlaceRepository
+
+        removed = self.ids[0]
+        Place.objects.filter(pk__in=self.ids[:2]).update(is_home_recommended=True)
+        select = DjangoPlaceRepository.top_popular
+
+        def unpublish(repository, *args, **kwargs):
+            Place.objects.filter(pk=removed).update(is_active=False)
+            return select(repository, *args, **kwargs)
+
+        with patch.object(DjangoPlaceRepository, "top_popular", unpublish):
+            response = self.client.get("/en/")
+        self.assertTrue(response.context["home_map_deferred"])
+        for key in ("popular_places", "home_rail_places"):
+            self.assertEqual([place.pk for place in response.context[key]], [self.ids[1]])
+
     def test_pagination_preserves_same_shared_point_key_across_member_pages(self):
         venue=Location.objects.create(address='Large shared venue',lat=41,lng=50,confirmed_at=timezone.now())
         Place.objects.filter(pk__in=self.ids).update(confirmed_location=venue,venue_confirmed_at=timezone.now())

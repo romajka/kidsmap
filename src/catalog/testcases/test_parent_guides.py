@@ -159,6 +159,64 @@ class ParentGuideTests(TestCase):
         ]
         self.assertEqual(len(repeated_lookups), 0, 'Family topics already need all matching IDs')
 
+    @override_settings(PAGE_CACHE_ENABLED=False)
+    def test_family_topics_share_visibility_and_keep_offer_membership(self):
+        place = create_quality_place(name='Interactive museum fixture', category='ART')
+        science = Subcategory.active.get(code='science-interactive-museums')
+        for category, subcategory in (('museums-culture', science), ('parks-playgrounds', None)):
+            activity = Activity.objects.create(
+                place=place, name_az='Synthetic visit', category_id=category,
+                subcategory=subcategory, status='published',
+            )
+            OfferingGroup.objects.create(activity=activity, name_az='Synthetic group')
+        create_quality_place(category='museums-culture', subcategory=science, city='ganja',
+                             district='ganja', address='Synthetic Ganja', lat=None, lng=None)
+        create_quality_place(category='museums-culture', subcategory=science, status=Place.STATUS_DRAFT)
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(guide_path('/ru', 'baku-with-kids'))
+
+        self.assertEqual(response.status_code, 200)
+        topics = {topic['key']: topic for topic in response.context['guide_topics']}
+        for key in ('parks', 'museums', 'science'):
+            self.assertEqual(topics[key]['count'], 1)
+            self.assertEqual(topics[key]['choice_ids'], [place.pk])
+            self.assertEqual(topics[key]['place_ids'], [place.pk])
+        self.assertIsNone(topics['play-centers']['url'])
+        visibility_scans = [
+            query for query in queries
+            if 'FROM "catalog_place"' in query['sql'] and 'FROM "catalog_placescheduleday"' in query['sql']
+        ]
+        self.assertLessEqual(len(visibility_scans), 2, 'At most one visibility scan for topics and one for cards')
+
+    @override_settings(PAGE_CACHE_ENABLED=False)
+    def test_family_topics_match_catalog_when_venue_and_group_categories_differ(self):
+        from catalog.services.content_quality import public_place_queryset
+        from catalog.services.filtering import PlaceListFilters
+
+        science = Subcategory.active.get(code='science-interactive-museums')
+        play = Subcategory.active.get(code='kids-play-centers')
+        venue = create_quality_place(category='museums-culture', subcategory=science)
+        activity = Activity.objects.create(
+            place=venue, status='published', name_az='Synthetic play',
+            program_snapshot={'category_id': 'FUN', 'subcategory_id': str(play.pk)},
+        )
+        OfferingGroup.objects.create(activity=activity, name_az='Synthetic group')
+        for direct in (False, True):
+            with self.subTest(direct=direct):
+                Place.objects.filter(pk=venue.pk).update(age_varies_by_program=direct)
+                topics = self.client.get(guide_path('/ru', 'baku-with-kids')).context['guide_topics']
+                for topic in topics:
+                    subcategory = Subcategory.active.filter(code=topic.get('subcategory')).first()
+                    filters = PlaceListFilters(
+                        category=topic['category'], district='baku',
+                        subcategory=str(subcategory.pk) if subcategory else '',
+                    )
+                    matches = filters.apply(public_place_queryset(Place.objects.all()))
+                    self.assertEqual(topic['choice_ids'], list(matches.values_list('pk', flat=True)), topic['key'])
+                expected = {'play-centers', 'science', 'museums'} if direct else {'play-centers'}
+                self.assertEqual({topic['key'] for topic in topics if topic['count']}, expected)
+
     def test_rain_answer_links_only_to_current_public_indoor_places(self):
         museum = create_quality_place(name='Indoor museum fixture', category='museums-culture')
         play = create_quality_place(name='Indoor play fixture', category='FUN',

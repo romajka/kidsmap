@@ -59,7 +59,15 @@ class DjangoPlaceRepository(IPlaceRepository):
     def active_queryset_with_gallery(self) -> QuerySet:
         return public_place_queryset(Place.objects.all()).select_related("owner").prefetch_related("gallery", "events")
 
-    def top_popular(self, limit: int, *, public_rows=None):
+    @staticmethod
+    def home_recommendation_order():
+        return (
+            Case(When(is_home_recommended=True, then=F("home_recommended_order"))),
+            Case(When(is_home_recommended=True, then=F("updated_at"))).desc(),
+            "-likes_count", "-updated_at", "-id",
+        )
+
+    def top_popular(self, limit: int, *, public_rows=None, candidate_ids=None):
         if public_rows is not None:
             # Keep the DB's ordering, then return the same validated row snapshots.
             permanent = [place for place in public_rows.values() if not place.is_temporary]
@@ -68,17 +76,19 @@ class DjangoPlaceRepository(IPlaceRepository):
             ordering = ("home_recommended_order", "-updated_at", "-likes_count", "-id") if recommended else ("-likes_count", "-updated_at", "-id")
             ranked = Place.objects.filter(pk__in=ids).order_by(*ordering).values_list("pk", flat=True)[:limit]
             return [public_rows[pk] for pk in ranked]
-        active_places = self.active_queryset().filter(is_temporary=False)
-        recommended_places = active_places.filter(is_home_recommended=True)
-        ordering = (
-            Case(When(is_home_recommended=True, then=F("home_recommended_order"))),
-            Case(When(is_home_recommended=True, then=F("updated_at"))).desc(),
-            "-likes_count", "-updated_at", "-id",
-        )
-        # Apply visibility, ranking and the limit before joining the full cards.
-        ranked_ids = active_places.filter(
-            Q(is_home_recommended=True) | ~Exists(recommended_places),
-        ).order_by(*ordering).values("pk")[:limit]
+        ordering = self.home_recommendation_order()
+        if candidate_ids is not None:
+            # Never load the content of a venue unpublished since the map scan.
+            ranked_ids = self.active_queryset().filter(
+                is_temporary=False, pk__in=candidate_ids,
+            ).order_by().values("pk")[:limit]
+        else:
+            active_places = self.active_queryset().filter(is_temporary=False)
+            recommended_places = active_places.filter(is_home_recommended=True)
+            ranked_ids = active_places.filter(
+                Q(is_home_recommended=True) | ~Exists(recommended_places),
+            ).order_by(*ordering).values("pk")[:limit]
+        # Keep the visibility joins separate from the full card joins.
         return (
             Place.objects.filter(pk__in=Subquery(ranked_ids))
             .select_related("owner", "category")

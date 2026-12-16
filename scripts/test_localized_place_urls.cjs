@@ -16,8 +16,16 @@ const assert = require('node:assert/strict');
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base + config.addPath);
     const block = page.locator('[data-place-localized-urls]');
+    async function openUrls() {
+      const disclosure = page.locator('details.km-pf-disclosure').filter({has: block});
+      await disclosure.locator(':scope > summary').click();
+      await block.waitFor({state: 'visible'});
+    }
+    await openUrls();
     await page.waitForFunction(() => { const block = document.querySelector('[data-place-localized-urls]'); return block && document.querySelector('[data-url-status]')?.textContent === block.dataset.labelNew; });
     await page.locator('[data-place-json-prompt-copy]').click();
+    assert(await page.locator('[data-place-json-prompt-mode][value="search"]').isChecked());
+    await page.locator('[data-place-json-prompt-mode][value="json"]').check();
     const prompt = page.locator('[data-place-json-prompt-input]');
     const original = await prompt.inputValue();
     assert(original.includes('НАЗВАНИЯ НА ТРЁХ ЯЗЫКАХ И АДРЕСА КАРТОЧКИ'));
@@ -37,6 +45,7 @@ const assert = require('node:assert/strict');
     }
     if (config.editPath) {
       await page.goto(base + config.editPath);
+      await openUrls();
       await page.waitForFunction(() => document.querySelector('[data-url-list]')?.children.length === 6);
       const before = await page.locator('[data-url-list] code').allTextContents();
       assert.equal(before.length, 3);

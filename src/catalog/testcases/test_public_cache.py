@@ -49,6 +49,40 @@ class PublicCacheTests(TransactionTestCase):
         self.assertGreater(data_version(), before)
         self.assertEqual(cached('probe', ('az',), build), 3)
 
+    def test_map_rebuilds_after_deploy_without_a_content_edit(self):
+        from catalog.services.public_cache import data_version
+        from catalog.services.public_map_page import build_map_page
+
+        # The first visibility check on an empty database would create SiteSettings.
+        SiteSettings.get_solo()
+        place = create_ready_place()
+        version = data_version()
+        url = "/ru/api/catalog/map/?lang=ru&compact=1"
+        with patch("catalog.controllers.public_map_api.build_map_page", wraps=build_map_page) as build:
+            for revision, calls in (("a" * 40, 1), ("b" * 40, 2), ("a" * 40, 2)):
+                with self.settings(PAGE_CACHE_DEPLOY_SHA=revision):
+                    first = Client().get(url)
+                    self.assertEqual(first.status_code, 200)
+                    self.assertEqual(first.headers["Cache-Control"], "public, max-age=300")
+                    self.assertEqual(first.json()["count"], 1)
+                    self.assertEqual(Client().get(url).content, first.content)
+                    self.assertEqual(data_version(), version)
+                    self.assertEqual(build.call_count, calls)
+            place.status = Place.STATUS_DRAFT
+            place.save(update_fields=["status"])
+            for revision in ("a" * 40, "b" * 40):
+                with self.settings(PAGE_CACHE_DEPLOY_SHA=revision):
+                    self.assertEqual(Client().get(url).json()["count"], 0)
+
+    def test_public_aggregates_follow_the_archive_without_an_explicit_revision(self):
+        from catalog.services.public_cache import cached
+
+        with self.settings(PAGE_CACHE_DEPLOY_SHA=""):
+            for marker, expected in (("a" * 40, 1), ("b" * 64, 2), ("a" * 40, 1)):
+                with patch("catalog.services.public_cache.ARCHIVE_REVISION", marker):
+                    self.assertEqual(cached("probe", (), lambda value=expected: value), expected)
+                    self.assertEqual(cached("probe", (), lambda: 0), expected)
+
     def test_cache_outage_falls_back_to_building(self):
         from catalog.services.public_cache import cached
 

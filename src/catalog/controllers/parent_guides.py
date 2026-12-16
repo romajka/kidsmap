@@ -15,9 +15,11 @@ from django.utils.html import strip_tags
 from django.utils.text import Truncator
 from django.views.decorators.http import require_safe
 
+from catalog.guide_icons import GUIDE_FOLDER_ICONS
 from catalog.models import Category, Place, Subcategory
 from catalog.parent_guide_content import GUIDE_PAGES
 from catalog.parent_guide_family import family_situations
+from catalog.services.catalog_search import matching_groups, place_audience_q
 from catalog.services.content_quality import public_place_queryset
 from catalog.services.filtering import PlaceListFilters
 from catalog.services.locations import get_location_translation
@@ -62,6 +64,31 @@ def _guide_venue_ids(candidates):
         ids[place.pk] = duplicate.pk if duplicate is not None else place.pk
         if duplicate is None:
             peers.append(place)
+    return ids
+
+
+def _group_match(filters):
+    groups = matching_groups(filters).order_by().values('activity__place_id')
+    return Q(pk__in=Subquery(groups))
+
+
+def _family_topic_ids(public_places, topic_filters):
+    """Check visibility and direct admission once per venue, not once per topic."""
+    active = {key: filters for key, filters in topic_filters.items() if filters}
+    if not active:
+        return {}
+    flags = {f'_group_{index}': _group_match(filters) for index, filters in enumerate(active.values())}
+    rows = public_places.annotate(
+        _direct=place_audience_q(PlaceListFilters()), **flags,
+    ).order_by('-updated_at', '-pk').values_list('pk', 'category_id', 'subcategory_id', '_direct', *flags)
+    ids = {key: [] for key in active}
+    for pk, category, subcategory, direct, *matches in rows:
+        for (key, filters), group_match in zip(active.items(), matches, strict=True):
+            venue_match = direct and category == filters.category and (
+                not filters.subcategory or subcategory == int(filters.subcategory)
+            )
+            if group_match or venue_match:
+                ids[key].append(pk)
     return ids
 
 
@@ -158,6 +185,8 @@ def parent_guide_index(request):
     }
     return render(request, 'pages/parent_guide_index.html', {
         'hub': copy, 'hub_rubrics': rubric_list, 'hub_guides': cards,
+        # An editor can choose a Material Symbol outside the built-in folder set.
+        'use_guide_icons': all(rubric['icon'] in GUIDE_FOLDER_ICONS for rubric in rubric_list),
         'spotlight': spotlight, 'hub_count_label': hub.guides_word(len(cards), language),
         'hub_rubric_count': len(rubric_list),
         'hub_updated': hub.last_updated(cards),
@@ -216,6 +245,7 @@ def parent_guide(request, slug):
             if catalog_subcategory and catalog_subcategory.category_id == definition.get('catalog_category')
             else public_places.none())
     examples = _topic_examples(definition.get('topic_example_ids', {}), public_places, language)
+    topic_filters = {}
     for topic in guide['topics']:
         params = {'category': topic['category'], 'district': 'baku'}
         available = topic['category'] in active_categories
@@ -224,30 +254,38 @@ def parent_guide(request, slug):
             params['subcategory'] = subcategory.pk
         elif topic.get('subcategory'):
             available = False
-        matching = PlaceListFilters(category=topic['category'], district='baku',
-            subcategory=str(params.get('subcategory', ''))).apply(public_places) if available else public_places.none()
-        newest_ids = matching.order_by('-updated_at', '-pk').values_list('pk', flat=True)
-        if family_guide:
-            matching_ids = list(newest_ids)
-            count = len(matching_ids)
-            place_ids = matching_ids[:6]
-            choice_ids = sorted(matching_ids)
-        else:
-            count = matching.count()
-            place_ids = list(newest_ids[:6])
-            choice_ids = []
+        topic_filters[topic['key']] = PlaceListFilters(
+            category=topic['category'], district='baku', subcategory=str(params.get('subcategory', '')),
+        ) if available else None
         topics.append({
-            **topic,
-            'example': examples.get(topic['key']),
-            'place_ids': place_ids,
-            'choice_ids': choice_ids,
-            'count': count,
-            'url': reverse('place_list') + '?' + urlencode(params) if count else None,
+            **topic, 'example': examples.get(topic['key']),
+            'url': reverse('place_list') + '?' + urlencode(params),
         })
 
-    matching_categories = Q(pk__in=[])
-    for category in definition['categories']:
-        if category in active_categories:
+    if family_guide:
+        public_places = PlaceListFilters(district='baku').apply(public_places)
+    family_ids = _family_topic_ids(public_places, topic_filters) if family_guide else {}
+    for topic in topics:
+        key = topic['key']
+        if family_guide:
+            matching_ids = family_ids.get(key, [])
+            topic.update(count=len(matching_ids), place_ids=matching_ids[:6], choice_ids=sorted(matching_ids))
+        else:
+            filters = topic_filters[key]
+            matching = filters.apply(public_places) if filters else public_places.none()
+            newest_ids = matching.order_by('-updated_at', '-pk').values_list('pk', flat=True)
+            topic.update(count=matching.count(), place_ids=list(newest_ids[:6]), choice_ids=[])
+        if not topic['count']:
+            topic['url'] = None
+
+    categories = [category for category in definition['categories'] if category in active_categories]
+    if family_guide:
+        matching_categories = Q(category_id__in=categories) & place_audience_q(PlaceListFilters())
+        for category in categories:
+            matching_categories |= _group_match(PlaceListFilters(category=category))
+    else:
+        matching_categories = Q(pk__in=[])
+        for category in categories:
             # The outer query already enforces public visibility and the guide's subcategory.
             ids = PlaceListFilters(category=category, district='baku').apply(place_scope).order_by().values('pk')
             matching_categories |= Q(pk__in=Subquery(ids))

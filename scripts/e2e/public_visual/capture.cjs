@@ -14,14 +14,15 @@ const checkFirstScreen = require('../../tests/home_first_screen.browser.js');
 
 const viewportWidths = [390, 1366];
 const publicIconFont = { filename: 'MaterialSymbolsRounded-Public.woff2', maxBytes: 300_000 };
+const eventIconFont = { filename: 'MaterialSymbolsRounded-Events.woff2', maxBytes: 40_000 };
 const iconFontBudgets = {
   home: { filename: 'MaterialSymbolsRounded-Home.woff2', maxBytes: 75_000 },
   catalog: publicIconFont,
   'catalog-filtered': publicIconFont,
   'catalog-empty': publicIconFont,
   place: publicIconFont,
-  events: publicIconFont,
-  'event-detail': publicIconFont,
+  events: eventIconFont,
+  'event-detail': eventIconFont,
   specialists: publicIconFont,
   'specialist-detail': publicIconFont,
 };
@@ -123,7 +124,7 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       if (url.origin !== origin) return;
       if (response.status() >= 400) failures.add(`HTTP ${response.status()} ${url.pathname}`);
       const filename = path.basename(url.pathname);
-      if (/^MaterialSymbolsRounded(?:-(?:Home|Public))?\.woff2$/.test(filename)) {
+      if (/^MaterialSymbolsRounded(?:-[A-Za-z0-9]+)?\.woff2$/.test(filename)) {
         iconFonts.set(filename, Number(response.headers()['content-length']));
       }
     });
@@ -207,6 +208,16 @@ async function capture(browser, fixture, origin, name, route, width, output, men
       assert.deepEqual([...iconFonts.keys()], [fontBudget.filename], 'Only the expected local icon font is loaded');
       const bytes = iconFonts.get(fontBudget.filename);
       assert(bytes > 0 && bytes <= fontBudget.maxBytes, `${fontBudget.filename}: ${bytes} bytes`);
+    }
+    if (fontBudget === eventIconFont) {
+      const missing = await page.evaluate(() => {
+        const context = document.createElement('canvas').getContext('2d');
+        context.font = '24px "Material Symbols Rounded"';
+        const labels = [...document.querySelectorAll('.material-symbols-rounded, .material-symbols-outlined')]
+          .map(icon => icon.textContent.trim()).filter(label => /^[a-z0-9_]+$/.test(label));
+        return [...new Set(labels)].filter(label => context.measureText(label).width > 25);
+      });
+      assert.deepEqual(missing, [], 'Afisha icons render as single glyphs');
     }
     await page.waitForFunction(() => [...document.images].every(image => {
       if (!image.getClientRects().length || !image.getAttribute('src')) return true;
@@ -534,6 +545,15 @@ async function checkCatalogToolbarTouchTargets(browser, fixture, origin) {
       }
     }
 
+    const filters = page.locator('.results-toolbar-actions [data-filters-open]');
+    await filters.tap();
+    const close = page.locator('[data-filters-close]');
+    await close.tap({ trial: true });
+    await checkTouchTarget(close, 'Catalog filter close button');
+    await close.tap();
+    await page.locator('body.filters-drawer-open').waitFor({ state: 'detached' });
+    assert(await filters.evaluate(button => button === document.activeElement), 'Return focus to the filter button');
+
     const list = page.locator('[data-catalog-list-view]');
     const map = page.locator('[data-catalog-map-open]');
     await list.focus();
@@ -573,9 +593,33 @@ async function checkCatalogToolbarTouchTargets(browser, fixture, origin) {
       await search.close();
     }
     console.log('Checked mobile catalog search clear at 390px and 820px');
+    await page.setViewportSize({ width: 320, height: 740 });
+    await checkNarrowCatalogFilters(page, fixture, origin);
   } finally {
     await browserContext.close();
   }
+}
+
+async function checkNarrowCatalogFilters(page, fixture, origin) {
+  const catalog = new URL(new Map(fixture.routes).get('catalog-ru'), origin);
+  assert.equal((await page.goto(catalog.href)).status(), 200);
+  // Reproduce a long selected label without tying this fixture to a particular taxonomy ID.
+  await page.locator('#custom-select-category .km-custom-select__trigger-text').evaluate(label => {
+    label.textContent = 'Научные и интерактивные музеи (1)';
+  });
+  const open = page.locator('[data-filters-open]:visible:not([data-filter-focus])').first();
+  await open.tap();
+  const close = page.locator('[data-filters-close]');
+  await close.tap({ trial: true });
+  await page.evaluate(() => document.fonts.ready);
+  const sheet = page.locator('#filters-form');
+  assert(await sheet.evaluate(form => form.scrollWidth <= form.clientWidth && form.scrollLeft === 0),
+    'A long selected label must not pan the filter sheet at 320px');
+  await checkTouchTarget(close, 'Narrow catalog filter close button');
+  await close.tap();
+  await page.locator('body.filters-drawer-open').waitFor({ state: 'detached' });
+  assert(await open.evaluate(button => button === document.activeElement), 'Return focus after narrow filters');
+  console.log('Checked a long label in the 320px catalog filter sheet');
 }
 
 async function checkTouchTarget(control, description, offset = 21.75) {
@@ -588,6 +632,124 @@ async function checkTouchTarget(control, description, offset = 21.75) {
     return hit(x, y - offset) && hit(x, y + offset)
       && hit(x - offset, y) && hit(x + offset, y);
   }, offset), `${description} needs a reachable 44px target`);
+}
+
+async function checkAfishaCalendar(page, events) {
+  const calendar = new URL(events);
+  calendar.search = '?view=calendar&month=2032-02&date=2032-02-01&q=concert';
+  assert.equal((await page.goto(calendar.href)).status(), 200);
+  for (const width of [320, 390, 1024]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    const controls = page.locator('.km-cal__nav, .km-cal__today, a.km-cal__day');
+    assert.equal(await controls.count(), 32, 'February 2032 has 29 days and three navigation links');
+    for (const control of await controls.all()) {
+      await checkTouchTarget(control, 'Afisha calendar control at ' + width);
+    }
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  let navigations = 0;
+  page.on('request', request => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigations++;
+  });
+  const form = page.locator('#events-filters form');
+  const field = name => form.locator('[name="' + name + '"]');
+  for (const selector of [
+    '[data-date="2032-02-02"]', '[data-date="2032-02-03"]', '[data-date="2032-02-02"]',
+    '[data-events-month="next"]', '[data-events-month="previous"]', '[data-events-month="next"]',
+  ]) {
+    const link = page.locator('[data-km-calendar] a' + selector);
+    const target = new URL(await link.getAttribute('href'), calendar);
+    await Promise.all([page.waitForURL(target.href), link.click()]);
+    const date = target.searchParams.get('date');
+    assert.equal(await page.locator('.km-cal__day[aria-current="date"]').getAttribute('data-date'), date);
+    assert.equal(await field('date').inputValue(), date, 'Filters must submit the selected day on repeat visits');
+    assert.equal(await field('month').inputValue(), target.searchParams.get('month'));
+    assert.equal(await field('q').inputValue(), 'concert');
+  }
+  assert.equal(navigations, 0, 'Revisiting a month must not reload the document');
+
+  await page.locator('.events-filters__toggle').click();
+  await form.locator('.events-more-filters summary').click();
+  const fields = form.locator('.events-filter-input, .events-filter-select, .events-more-filters summary, .events-free-control');
+  for (const control of await fields.all()) {
+    const box = await control.boundingBox();
+    assert(box && box.height >= 44 && box.width >= 44, 'Afisha filters need a 44px target');
+  }
+  await field('age_from').fill('4');
+  await field('age').fill('6');
+  assert.equal(await field('age_from').inputValue(), '');
+  await field('date_from').fill('2032-03-04');
+  await field('date_filter').selectOption('tomorrow');
+  assert.equal(await field('date_from').inputValue(), '');
+  await Promise.all([page.waitForURL(url => url.searchParams.get('date_filter') === 'tomorrow'),
+    form.locator('button[type=submit]').click()]);
+  const submitted = new URL(page.url()).searchParams;
+  assert.equal(submitted.get('view'), 'list');
+  assert(!submitted.has('month') && !submitted.has('date'), 'The chosen period replaces the calendar selection');
+  assert.equal(submitted.get('age'), '6');
+  assert.equal(submitted.get('q'), 'concert');
+  console.log('Checked repeat day and month visits and submitted Afisha filters');
+}
+
+async function checkAfishaHero(browser, fixture, origin) {
+  const local = await browser.newContext({
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, reducedMotion: 'reduce',
+  });
+  try {
+    await local.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await local.newPage();
+    const requests = [];
+    page.on('request', request => {
+      if (request.resourceType() === 'image') requests.push(request.url());
+    });
+    const events = new URL(new Map(fixture.routes).get('events-ru'), origin);
+    assert.equal((await page.goto(events.href)).status(), 200);
+    const hero = await page.locator('.km-afisha-hero__art').evaluate(async image => {
+      await image.decode();
+      const candidates = image.srcset.split(',').map(item => new URL(item.trim().split(' ')[0], image.baseURI).href);
+      return { candidates, current: image.currentSrc, original: image.src };
+    });
+    assert.notEqual(hero.current, hero.original, 'High-density phones should avoid the full desktop illustration');
+    assert.deepEqual(requests.filter(url => hero.candidates.includes(url)), [hero.current],
+      'Preload and picture must share a single request for the selected hero');
+    console.log('Checked the Afisha illustration on a 3x phone');
+  } finally {
+    await local.close();
+  }
+}
+
+async function checkAfishaTouchTargets(browser, fixture, origin) {
+  const local = await browser.newContext({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+  });
+  try {
+    await local.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await local.newPage();
+    const events = new URL(new Map(fixture.routes).get('events-ru'), origin);
+    assert.equal((await page.goto(events.href)).status(), 200);
+    await page.evaluate(() => document.fonts.ready);
+    const hub = page.locator('.events-hub');
+    const dates = hub.locator('.events-chip');
+    assert(await dates.count() >= 5, 'Afisha fixture needs the date shortcuts');
+    for (const width of [390, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      const controls = hub.locator('.events-chip, .events-mode-btn, .events-filters__toggle');
+      for (const control of await controls.all()) {
+        await checkTouchTarget(control, 'Afisha ' + (await control.getAttribute('class')) + ' at ' + width);
+      }
+    }
+    await checkAfishaCalendar(page, events);
+    console.log('Checked Afisha dates, display modes and filters at 390px and 1024px');
+  } finally {
+    await local.close();
+  }
 }
 
 async function checkFooterLegalTouch(browser, fixture, origin) {
@@ -622,7 +784,7 @@ async function checkFooterLegalTouch(browser, fixture, origin) {
   }
 }
 
-async function checkHomeFaqTouch(browser, fixture, origin) {
+async function checkMobileHome(browser, fixture, origin) {
   const browserContext = await browser.newContext({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     reducedMotion: 'reduce',
@@ -631,8 +793,29 @@ async function checkHomeFaqTouch(browser, fixture, origin) {
     await browserContext.route('**/*', route =>
       new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const page = await browserContext.newPage();
+    const requestedImages = new Set();
+    page.on('request', request => {
+      if (request.resourceType() === 'image') requestedImages.add(request.url());
+    });
     const home = new URL(new Map(fixture.routes).get('home-ru'), origin);
     assert.equal((await page.goto(home.href)).status(), 200);
+    const photos = page.locator('[data-rail-original] .card-media-img');
+    await page.evaluate(() => document.fonts.ready);
+    const candidates = await photos.evaluateAll(images => images.map(image => [
+      image.src, ...image.srcset.split(',').filter(Boolean).map(source =>
+        new URL(source.trim().split(' ')[0], image.baseURI).href),
+    ]));
+    assert(candidates.length >= 2, 'The phone fixture needs two recommendation photos');
+    assert(!candidates.flat().some(url => requestedImages.has(url)),
+      'Photos below the map must not compete with the first screen');
+    await page.locator('[data-places-rail]').scrollIntoViewIfNeeded();
+    const current = await photos.first().evaluate(async image => {
+      await image.decode();
+      return image.currentSrc;
+    });
+    assert(requestedImages.has(current) && await photos.first().isVisible(),
+      'The first recommendation photo should load on scroll');
+
     const question = page.locator('.home-faq-item').first();
     await question.locator('summary').press('Enter');
     await page.waitForFunction(() => {
@@ -649,6 +832,61 @@ async function checkHomeFaqTouch(browser, fixture, origin) {
   } finally {
     await browserContext.close();
   }
+}
+
+async function checkSpecialistDrawerLayers(page) {
+  const button = page.locator('[data-km-filter-open]');
+  const panel = page.locator('#km-specialists-filters');
+  const back = page.locator('[data-back-to-top]');
+  const checkLabels = async width => {
+    const clipped = await panel.locator('.km-filter-group label[for], .km-select__value').evaluateAll(fields =>
+      fields.filter(field => field.clientWidth && field.scrollWidth > field.clientWidth + 1)
+        .map(field => field.textContent.trim()));
+    assert.deepEqual(clipped, [], 'Specialist filter labels at ' + width + 'px');
+  };
+  for (const [width, height] of [[320, 640], [768, 1024]]) {
+    await page.setViewportSize({ width, height });
+    // Come back from the guides to the filters, as on a short results page.
+    await page.locator('.site-footer').evaluate(node => node.scrollIntoView({ behavior: 'instant' }));
+    await page.locator('.site-footer[data-footer-ready]').waitFor({ state: 'attached' });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await button.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    if (width === 320) await back.waitFor({ state: 'visible' });
+    await button.tap();
+    await page.locator('#km-specialists-filters.is-open').waitFor();
+    const issues = await panel.evaluate(async drawer => {
+      await Promise.all(drawer.getAnimations().map(animation => animation.finished));
+      const problems = new Set();
+      const rect = drawer.getBoundingClientRect();
+      const backdrop = document.querySelector('.km-specialists-page .km-filter-overlay');
+      if (document.elementFromPoint(innerWidth / 2, 36) !== backdrop) problems.add('uncovered header');
+      for (const top of [0, drawer.scrollHeight]) {
+        drawer.scrollTop = top;
+        const actions = drawer.querySelector('.km-filter-actions').getBoundingClientRect();
+        if (rect.bottom - actions.bottom > 2) problems.add('gap below actions');
+        for (const control of drawer.querySelectorAll('.km-btn-apply, .km-btn-reset, .km-filter-close, .km-select__trigger')) {
+          const box = control.getBoundingClientRect();
+          if (!box.width) continue;
+          if (box.height < 44) problems.add('short ' + control.classList[0]);
+          if (control.matches('.km-select__trigger')) continue;
+          for (let x = box.left + 5; x < box.right; x += 8) {
+            const hit = document.elementFromPoint(x, box.top + box.height / 2);
+            if (!control.contains(hit)) problems.add('covered ' + control.classList[0]);
+          }
+        }
+      }
+      return [...problems];
+    });
+    assert.deepEqual(issues, [], 'Specialist drawer targets at ' + width + 'px');
+    await checkLabels(width);
+    if (width === 768) await page.touchscreen.tap(width / 2, 36);
+    else await page.keyboard.press('Escape');
+    assert(await button.evaluate(node => document.activeElement === node));
+    if (width === 320) await back.waitFor({ state: 'visible' });
+  }
+  await page.setViewportSize({ width: 769, height: 1024 });
+  await page.waitForFunction(() => !document.getElementById('km-specialists-filters').inert);
+  await checkLabels(769);
 }
 
 async function checkSpecialistFilterInteractions(browser, fixture, origin) {
@@ -689,7 +927,12 @@ async function checkSpecialistFilterInteractions(browser, fixture, origin) {
     await page.keyboard.press('Escape');
     assert(await trigger.evaluate(element => document.activeElement === element));
     assert(await panel.evaluate(element => element.classList.contains('is-open')));
-    console.log('Checked specialist filter touch targets and the open select keyboard flow');
+    // Restore the location controls hidden by the online-only format.
+    await format.tap();
+    assert(!(await format.locator('input').isChecked()));
+    await page.keyboard.press('Escape');
+    await checkSpecialistDrawerLayers(page);
+    console.log('Checked specialist filter touch targets, drawer layers and the open select keyboard flow');
   } finally {
     await browserContext.close();
   }
@@ -725,8 +968,10 @@ async function main() {
         await checkNewestFilters(browser, fixture, origin);
         await checkCatalogToolbarOnTablet(browser, fixture, origin);
         await checkCatalogToolbarTouchTargets(browser, fixture, origin);
+        await checkAfishaHero(browser, fixture, origin);
+        await checkAfishaTouchTargets(browser, fixture, origin);
         await checkFooterLegalTouch(browser, fixture, origin);
-        await checkHomeFaqTouch(browser, fixture, origin);
+        await checkMobileHome(browser, fixture, origin);
         await checkSpecialistFilterInteractions(browser, fixture, origin);
       }
     }

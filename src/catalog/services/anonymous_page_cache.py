@@ -3,9 +3,6 @@ import hashlib
 import json
 import logging
 import re
-import subprocess
-from functools import lru_cache
-from pathlib import Path
 
 from django.conf import settings
 from django.core.cache import cache
@@ -16,30 +13,15 @@ from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.utils.deprecation import MiddlewareMixin
 
 from catalog.services.guide_urls import BUILTIN_SLUGS
-from catalog.services.public_cache import TIMEOUT, data_version, invalidate_on_commit
+from catalog.services.public_cache import TIMEOUT, data_version, deployment_revision, invalidate_on_commit
 
 logger = logging.getLogger(__name__)
 # Only names owned by client-side analytics may share anonymous HTML.
 ANALYTICS_COOKIE_NAMES = {"_ga", "_gid", "_fbp", "_fbc"}
 ANALYTICS_COOKIE_PREFIXES = ("_ga_", "_gat", "_gcl_")
 PUBLIC_PAGES = {"home", "place_list", "seo_landing", "place_detail", "parent_guide", "about"}
-# git archive expands this file when the release image is assembled.
-ARCHIVE_REVISION = Path(__file__).with_name("deploy_revision.txt").read_text().strip()
 CSRF_INPUT = re.compile(rb'<input type="hidden" name="csrfmiddlewaretoken" value="([a-zA-Z0-9]{64})">')
 NEUTRAL_INPUT = b'<input type="hidden" data-km-csrf>'
-
-
-@lru_cache(maxsize=1)
-def checkout_revision():
-    if not (settings.BASE_DIR / ".git").exists():
-        return ""
-    try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=settings.BASE_DIR, text=True,
-            stderr=subprocess.DEVNULL, timeout=1,
-        ).strip()
-    except (OSError, subprocess.SubprocessError):
-        return ""
 
 
 def page_key(request):
@@ -48,7 +30,8 @@ def page_key(request):
         return None
     if page == "parent_guide" and request.resolver_match.kwargs.get("slug") not in BUILTIN_SLUGS:
         return None  # Editor-managed collections can change as live sessions expire.
-    if request.META.get("QUERY_STRING") and not re.fullmatch(r"page=[1-9][0-9]{0,8}", request.META["QUERY_STRING"]):
+    query = request.META.get("QUERY_STRING")
+    if query and (page != "place_list" or not re.fullmatch(r"page=[1-9][0-9]{0,8}", query)):
         return None
     if any(
         name != settings.CSRF_COOKIE_NAME
@@ -65,10 +48,8 @@ def page_key(request):
         return None  # The place view records the visit against a session.
     if settings.CSRF_USE_SESSIONS or settings.CSRF_COOKIE_HTTPONLY or settings.CSRF_COOKIE_NAME != "csrftoken":
         return None
-    revision = settings.PAGE_CACHE_DEPLOY_SHA or ARCHIVE_REVISION
-    if revision.startswith("$Format:"):
-        revision = checkout_revision()
-    if not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", revision) or not transaction.get_connection().get_autocommit():
+    revision = deployment_revision()
+    if not revision or not transaction.get_connection().get_autocommit():
         return None
     version = data_version()
     if version is None:

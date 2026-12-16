@@ -67,6 +67,31 @@ class AnonymousPageCacheTests(TransactionTestCase):
             self.assertEqual(response.headers["X-KidsMap-Cache"], "HIT")
             self.assertContains(response, f'<html lang="{lang}"')
 
+    def test_only_catalog_pagination_can_cache_a_query_string(self):
+        from django.utils.translation import override
+
+        with override("ru"):
+            place_path = create_ready_place().get_absolute_url()
+        for path in ("/ru/", "/ru/about/", place_path, "/ru/podborki/baku-s-detmi/",
+                     "/ru/catalog/dzudo-dlya-detey-v-baku/"):
+            with self.subTest(path=path):
+                query = f"{path}?page=2"
+                with patch.object(cache, "get", wraps=cache.get) as reads:
+                    for fetch in (Client().get, Client().head):
+                        self.assertRedirects(fetch(query), path, status_code=301, fetch_redirect_response=False)
+                    self.assertFalse(any(str(call.args[0]).startswith("km:page:") for call in reads.call_args_list))
+                self.assertEqual(Client().get(path).headers["X-KidsMap-Cache"], "MISS")
+                self.assertEqual(Client().get(path).headers["X-KidsMap-Cache"], "HIT")
+
+        for query in ("page=0", "page=02", "page=1&page=2", "page=2&q=music", "q=music&page=2"):
+            with self.subTest(query=query), patch.object(cache, "get", wraps=cache.get) as reads:
+                Client().get(f"/ru/catalog/?{query}")
+                self.assertFalse(any(str(call.args[0]).startswith("km:page:") for call in reads.call_args_list))
+        catalog = "/ru/catalog/?page=2"
+        self.assertEqual(Client().get(catalog).headers["X-KidsMap-Cache"], "MISS")
+        self.assertEqual(Client().head(catalog).headers["X-KidsMap-Cache"], "HIT")
+        self.assertEqual(Client().get(catalog).headers["X-KidsMap-Cache"], "HIT")
+
     def test_analytics_cookies_share_the_anonymous_html(self):
         path = "/ru/catalog/"
         visitor = Client()

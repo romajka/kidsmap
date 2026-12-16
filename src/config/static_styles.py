@@ -71,6 +71,8 @@ class PublicStyleFinder(PublicBundleFinder):
     bundles = {
         "css/public_theme.css": (*PUBLIC_THEME_STYLES, "icon_font.css", AUTH_NAVIGATION_STYLES),
         "css/public_theme_home.css": (*PUBLIC_THEME_STYLES, "icon_font_home.css", AUTH_NAVIGATION_STYLES),
+        "css/public_theme_guides.css": (*PUBLIC_THEME_STYLES, "icon_font_guides.css", AUTH_NAVIGATION_STYLES),
+        "css/public_theme_events.css": (*PUBLIC_THEME_STYLES, "icon_font_events.css", AUTH_NAVIGATION_STYLES),
         "css/public_theme_subset.css": (*PUBLIC_THEME_STYLES, "icon_font_subset.css", AUTH_NAVIGATION_STYLES),
         "css/public_base.css": ("core.css", "site.css"),
         "css/pages/legacy_owner.css": ("pages/legacy_owner_pages.css", "components/owner_map_picker.css"),

@@ -49,6 +49,14 @@ class CollectionEditorTests(TestCase):
         self.assertEqual(self.client.post(self.url, self.post).status_code, 302)
         self.assertTrue(GuideCollection.objects.get(slug_en='demo-trip-en').is_published)
 
+    def test_editor_collection_uses_the_guide_icon_font(self):
+        self.assertEqual(self.client.post(self.url, self.post).status_code, 302)
+        self.client.logout()
+        response = self.client.get('/en/collections/demo-trip-en/')
+        self.assertContains(response, 'MaterialSymbolsRounded-Guides.woff2', count=1)
+        self.assertContains(response, 'css/public_theme_guides.css', count=1)
+        self.assertNotContains(response, 'MaterialSymbolsRounded.woff2')
+
     def test_unpublished_place_does_not_publish(self):
         place = create_quality_place(status='draft', is_active=False)
         self.post['blocks-0-place'] = place.pk

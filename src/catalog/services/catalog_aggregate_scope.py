@@ -60,15 +60,35 @@ def public_place_count():
     return aggregate_places().order_by().values("pk").count()
 
 
-def home_map_pin_count(queryset):
-    """Count pins for the unfiltered home and retain all public IDs for its filters."""
+def home_map_summary(queryset, limit, ordering):
+    """Return pin count and request-local candidates from the same public scan."""
+    from django.db.models import Count, Q, Window
+
     from catalog.services.public_map_page import coordinate_queryset, map_pin_membership
 
-    if _membership.get() is not None:
-        rows = list(map_pin_membership(queryset)[:_MAX_IDS + 1])
-        if len(rows) <= _MAX_IDS:
-            remember_public_rows(tuple(pk for pk, _ in rows))
-            return sum(has_pin for _, has_pin in rows)
-        # The preceding scan already proved that membership exceeds the limit.
+    if _membership.get() is None:
+        return coordinate_queryset(queryset).order_by().values("pk").count(), None
+
+    # Count across all public venues before limiting the IDs sent to Django.
+    membership = map_pin_membership(queryset).annotate(
+        km_map_pin_count=Window(Count("pk", filter=Q(km_has_map_pin=True))),
+    ).values_list(
+        "pk", "km_map_pin_count", "is_temporary", "is_home_recommended", named=True,
+    ).order_by("is_temporary", "-is_home_recommended", *ordering)
+    rows = list(membership[:_MAX_IDS + 1])
+    if len(rows) <= _MAX_IDS:
+        remember_public_rows(tuple(row.pk for row in rows))
+    else:
+        # Never reuse a partial membership list for category and filter totals.
         _membership.set(lambda: None)
-    return coordinate_queryset(queryset).order_by().values("pk").count()
+        if limit > len(rows):
+            return rows[0].km_map_pin_count, None
+
+    if not rows:
+        return 0, []
+    # Permanent venues come first. A short editorial row stays editorial only.
+    picks = [
+        row.pk for row in rows[:limit]
+        if not row.is_temporary and row.is_home_recommended == rows[0].is_home_recommended
+    ]
+    return rows[0].km_map_pin_count, picks

@@ -183,7 +183,10 @@
       data-photo="{% trans 'Фото скоро будет.' %}"
       data-track-url="{% url 'track_event' %}"></script>
     {% if not site_preview %}<script defer src="{% static 'js/ai_referral_tracking.js' %}"></script>{% endif %}
-    <template data-scripts-near="[data-review-submission]"><script src="{% static 'js/review_submission.js' %}" defer></script></template>
+    {% if review_cooldown.active %}
+      {# A hidden form cannot trigger the lazy loader to restart the timer. #}
+      <script src="{% static 'js/review_submission.js' %}" defer></script>
+    {% else %}<template data-scripts-near="[data-review-submission]"><script src="{% static 'js/review_submission.js' %}" defer></script></template>{% endif %}
     <template data-scripts-near="[data-mappy3d]"><script src="{% static 'js/mappy3d_boot.js' %}" data-module="{% static '3d/mappy3d.js' %}" data-model="{% static '3d/mappy.glb' %}" defer></script></template>
     {% if analytics_events %}
       {{ analytics_events|json_script:"kidsmap-analytics-events" }}
