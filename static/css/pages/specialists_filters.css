@@ -40,23 +40,52 @@ html body #km-specialists-filters :is([data-specialist-district], [data-speciali
 
 /* ─── Dropdowns in the panel ─── */
 html body #km-specialists-filters .km-select__trigger:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
-  min-height: 42px !important;
+  min-height: var(--specialist-select-height, 42px);
   font-size: 13.5px !important;
 }
 
+/* The drawer lives inside main. Keep the header and footer behind its backdrop.
+   The legacy sticky header sets its own layer with !important at both breakpoints. */
+body.km-filter-lock .km-header.topbar {
+  z-index: var(--layer-site-header) !important;
+}
+
+body.km-filter-lock main {
+  z-index: var(--km-z-drawer);
+  transition-property: none;
+}
+
+body.km-filter-lock .km-back-to-top {
+  display: none;
+}
+
+#km-specialists-filters.is-open {
+  --specialist-select-height: var(--km-touch-size);
+  /* The sticky title and actions supply their own padding, including the safe area. */
+  padding-block: 0;
+}
+
 /* ─── Phones: filter sheet ─── */
-@media (max-width: 860px) {
-  /* One field per row, so labels and values are never cut; only city + district pair up */
+@media (max-width: 768px) {
+  /* Pair city and district only when the form has room for both labels. */
   html body .km-filters-panel form > .km-filter-group:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
     grid-column: 1 / -1 !important;
   }
 
-  html body .km-filters-panel form > :is(#location-filters-container, [data-specialist-district]):not(#ksp-a):not(#ksp-b):not(#ksp-c) {
-    grid-column: auto !important;
+  @container specialist-filters (min-width: 20rem) {
+    html body .km-filters-panel form > :is(#location-filters-container, [data-specialist-district]):not(#ksp-a):not(#ksp-b):not(#ksp-c) {
+      grid-column: auto !important;
+    }
+
+    html body .km-filters-panel form:has([data-specialist-district][hidden]) > #location-filters-container:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
+      grid-column: 1 / -1 !important;
+    }
   }
 
-  html body .km-filters-panel form:has([data-specialist-district][hidden]) > #location-filters-container:not(#ksp-a):not(#ksp-b):not(#ksp-c) {
-    grid-column: 1 / -1 !important;
+  @container specialist-filters (min-width: 20rem) and (max-width: 22rem) {
+    #km-specialists-filters.is-open :is(#location-filters-container, [data-specialist-district]) .km-select:not(.has-value) .km-select__trigger {
+      padding-inline: var(--km-space-2);
+    }
   }
 
   html body #km-specialists-filters .km-filter-group:not(#ksp-a):not(#ksp-b):not(#ksp-c) {

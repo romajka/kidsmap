@@ -304,7 +304,7 @@ html body .sp-toolbar-count:not(#ksp-a):not(#ksp-b) {
 }
 
 /* ---------- Phones: filter sheet ---------- */
-@media (max-width: 860px) {
+@media (max-width: 768px) {
   html body .km-filters-panel.is-open:not(#ksp-a):not(#ksp-b) {
     top: auto !important;
     bottom: 0 !important;

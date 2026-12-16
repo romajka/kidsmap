@@ -834,6 +834,61 @@ async function checkMobileHome(browser, fixture, origin) {
   }
 }
 
+async function checkSpecialistDrawerLayers(page) {
+  const button = page.locator('[data-km-filter-open]');
+  const panel = page.locator('#km-specialists-filters');
+  const back = page.locator('[data-back-to-top]');
+  const checkLabels = async width => {
+    const clipped = await panel.locator('.km-filter-group label[for], .km-select__value').evaluateAll(fields =>
+      fields.filter(field => field.clientWidth && field.scrollWidth > field.clientWidth + 1)
+        .map(field => field.textContent.trim()));
+    assert.deepEqual(clipped, [], 'Specialist filter labels at ' + width + 'px');
+  };
+  for (const [width, height] of [[320, 640], [768, 1024]]) {
+    await page.setViewportSize({ width, height });
+    // Come back from the guides to the filters, as on a short results page.
+    await page.locator('.site-footer').evaluate(node => node.scrollIntoView({ behavior: 'instant' }));
+    await page.locator('.site-footer[data-footer-ready]').waitFor({ state: 'attached' });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await button.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    if (width === 320) await back.waitFor({ state: 'visible' });
+    await button.tap();
+    await page.locator('#km-specialists-filters.is-open').waitFor();
+    const issues = await panel.evaluate(async drawer => {
+      await Promise.all(drawer.getAnimations().map(animation => animation.finished));
+      const problems = new Set();
+      const rect = drawer.getBoundingClientRect();
+      const backdrop = document.querySelector('.km-specialists-page .km-filter-overlay');
+      if (document.elementFromPoint(innerWidth / 2, 36) !== backdrop) problems.add('uncovered header');
+      for (const top of [0, drawer.scrollHeight]) {
+        drawer.scrollTop = top;
+        const actions = drawer.querySelector('.km-filter-actions').getBoundingClientRect();
+        if (rect.bottom - actions.bottom > 2) problems.add('gap below actions');
+        for (const control of drawer.querySelectorAll('.km-btn-apply, .km-btn-reset, .km-filter-close, .km-select__trigger')) {
+          const box = control.getBoundingClientRect();
+          if (!box.width) continue;
+          if (box.height < 44) problems.add('short ' + control.classList[0]);
+          if (control.matches('.km-select__trigger')) continue;
+          for (let x = box.left + 5; x < box.right; x += 8) {
+            const hit = document.elementFromPoint(x, box.top + box.height / 2);
+            if (!control.contains(hit)) problems.add('covered ' + control.classList[0]);
+          }
+        }
+      }
+      return [...problems];
+    });
+    assert.deepEqual(issues, [], 'Specialist drawer targets at ' + width + 'px');
+    await checkLabels(width);
+    if (width === 768) await page.touchscreen.tap(width / 2, 36);
+    else await page.keyboard.press('Escape');
+    assert(await button.evaluate(node => document.activeElement === node));
+    if (width === 320) await back.waitFor({ state: 'visible' });
+  }
+  await page.setViewportSize({ width: 769, height: 1024 });
+  await page.waitForFunction(() => !document.getElementById('km-specialists-filters').inert);
+  await checkLabels(769);
+}
+
 async function checkSpecialistFilterInteractions(browser, fixture, origin) {
   const browserContext = await browser.newContext({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
@@ -872,7 +927,12 @@ async function checkSpecialistFilterInteractions(browser, fixture, origin) {
     await page.keyboard.press('Escape');
     assert(await trigger.evaluate(element => document.activeElement === element));
     assert(await panel.evaluate(element => element.classList.contains('is-open')));
-    console.log('Checked specialist filter touch targets and the open select keyboard flow');
+    // Restore the location controls hidden by the online-only format.
+    await format.tap();
+    assert(!(await format.locator('input').isChecked()));
+    await page.keyboard.press('Escape');
+    await checkSpecialistDrawerLayers(page);
+    console.log('Checked specialist filter touch targets, drawer layers and the open select keyboard flow');
   } finally {
     await browserContext.close();
   }
