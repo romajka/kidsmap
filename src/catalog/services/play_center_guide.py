@@ -23,9 +23,12 @@ def play_venues(queryset):
     )
 
 
+def published_guides():
+    return GuideCollection.objects.filter(slug_az=SLUG, is_published=True)
+
+
 def available():
-    return cached('play-guide-visible', [], lambda: GuideCollection.objects.filter(
-        slug_az=SLUG, is_published=True).exists())
+    return cached('play-guide-visible', [], published_guides().exists)
 
 
 def _apply_section(copy, key, title, text):
@@ -45,7 +48,7 @@ def _apply_section(copy, key, title, text):
 
 def play_guide_definition(definition, language, *, preview=None):
     """Never patch the process-wide built-in translation with an editor's data."""
-    obj = preview or GuideCollection.objects.filter(slug_az=SLUG, is_published=True).first()
+    obj = preview or published_guides().first()
     if not obj or not obj.is_play_guide:
         raise Http404
     copy = definition['translations'][language].copy()
