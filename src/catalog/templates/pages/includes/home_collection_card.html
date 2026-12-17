@@ -1,0 +1,4 @@
+    <a class="home-parent-guide__destination"{% if featured %} data-featured-collection{% endif %} href="{{ card.url }}">
+      <img src="{{ card.image }}" alt="" width="640" height="427" loading="lazy" decoding="async">
+      <span class="home-parent-guide__destination-copy"><span class="home-parent-guide__destination-note">{{ card.eyebrow }}</span><strong>{{ card.title }}</strong><span class="home-parent-guide__destination-arrow" aria-hidden="true">↗</span></span>
+    </a>

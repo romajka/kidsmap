@@ -703,7 +703,7 @@ a.public-place-org.detail-org-badge {
   transform: translateY(-2px);
 }
 
-.detail-page [data-play-centers-link] {
+.detail-page :is([data-play-centers-link], [data-collection-link]) {
   align-self: flex-start;
   max-width: 100%;
   min-height: 44px;
@@ -714,13 +714,35 @@ a.public-place-org.detail-org-badge {
   background: var(--tint-turf-050);
 }
 
-.detail-page [data-play-centers-link]:focus-visible {
+.detail-page [data-collection-link] {
+  align-self: stretch;
+  justify-content: space-between;
+  margin-block: 0;
+  padding-block: 12px;
+  line-height: 1.45;
+}
+
+.detail-page [data-collection-link] .material-symbols-rounded {
+  flex: none;
+  border-radius: 50%;
+  padding: 6px;
+  font-size: 18px;
+  background: var(--brand-turf);
+  color: #fff;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .detail-page [data-collection-link] .material-symbols-rounded { transition: transform .2s var(--detail-ease); }
+  .detail-page [data-collection-link]:hover .material-symbols-rounded { transform: translateX(3px); }
+}
+
+.detail-page :is([data-play-centers-link], [data-collection-link]):focus-visible {
   outline: 3px solid var(--brand-turf);
   outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detail-page [data-play-centers-link]:hover { transform: none; }
+  .detail-page :is([data-play-centers-link], [data-collection-link]):hover { transform: none; }
 }
 
 .detail-badge {

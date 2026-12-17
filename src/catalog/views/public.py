@@ -14,7 +14,7 @@ from django.utils.translation import gettext as _, override, pgettext
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from ..legal_content import get_legal_page_content
-from ..parent_guide_hub import featured_collection
+from ..parent_guide_hub import featured_collection, home_collections
 from ..models import Category, Event, Place, PlaceReview, SiteReview
 from ..models import FunnelEvent
 from ..services.content_quality import approved_review_queryset, public_place_queryset, public_review_queryset
@@ -138,7 +138,7 @@ def home(request):
         google_maps_api_key=settings.GOOGLE_MAPS_API_KEY,
     )
 
-    context["featured_guide"] = featured_collection(request.LANGUAGE_CODE)
+    context["featured_guide"], context["topic_collections"] = home_collections(request.LANGUAGE_CODE)
     return render(
         request,
         "pages/home.html",

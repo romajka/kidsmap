@@ -364,6 +364,17 @@
           {% if has_play_center and play_centers_available %}
             {% include "pages/includes/play_center_link.html" with link_class="detail-card__action" language=language only %}
           {% endif %}
+          {% if place_collections %}
+            <section class="detail-card detail-card--tight" aria-labelledby="place-collections-title">
+              <h2 class="detail-card__title" id="place-collections-title">{% translate "Подборки" context "Parent guide hub" %}</h2>
+              {% for collection in place_collections %}
+                <a class="detail-card__action" data-collection-link href="{{ collection.url }}">
+                  <span>{{ collection.title }}</span>
+                  <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+                </a>
+              {% endfor %}
+            </section>
+          {% endif %}
           {% if nearby_places %}
             {% with first=nearby_places.0 last=nearby_places|last %}
             <section id="nearby" class="detail-card detail-nearby{% if first.nearby_km is None %} detail-nearby--category{% endif %}" aria-labelledby="detail-nearby-title" data-nearby data-nearby-script="{% static 'js/place_nearby.js' %}">

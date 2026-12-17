@@ -7,10 +7,7 @@
   </div>
   <div class="home-parent-guide__destinations" id="home-guide-track" data-guide-track tabindex="0" role="region" aria-label="{% translate "Гиды для семейного отдыха" context "Homepage guide rail" %}">
     {% if featured_guide %}
-    <a class="home-parent-guide__destination" data-featured-collection href="{{ featured_guide.url }}">
-      <img src="{{ featured_guide.image }}" alt="" width="640" height="427" loading="lazy" decoding="async">
-      <span class="home-parent-guide__destination-copy"><span class="home-parent-guide__destination-note">{{ featured_guide.eyebrow }}</span><strong>{{ featured_guide.title }}</strong><span class="home-parent-guide__destination-arrow" aria-hidden="true">↗</span></span>
-    </a>
+    {% include "pages/includes/home_collection_card.html" with card=featured_guide featured=True only %}
     {% endif %}
     <a class="home-parent-guide__destination" href="{% url 'parent_guide' slug='parks' %}">
       <img src="{% static 'img/guides/parks-hero-small.webp' %}" srcset="{% static 'img/guides/parks-hero-small.webp' %} 640w, {% static 'img/guides/parks-hero.webp' %} 1200w" sizes="(max-width: 760px) 75vw, 30vw" alt="" width="640" height="427" loading="lazy" decoding="async">
@@ -31,7 +28,8 @@
     <a class="home-parent-guide__destination" href="{% url 'parent_guide' slug='sport' %}">
       <img src="{% static 'img/guides/sport-hero.webp' %}" alt="" width="1536" height="1024" loading="lazy" decoding="async">
       <span class="home-parent-guide__destination-copy"><span class="home-parent-guide__destination-note">{% translate "В движении" context "Homepage guide rail" %}</span><strong>{% translate "Спорт для ребёнка" context "Homepage guide rail" %}</strong><span class="home-parent-guide__destination-arrow" aria-hidden="true">↗</span></span>
-    </a>
+    </a>{% for card in topic_collections %}
+    {% include "pages/includes/home_collection_card.html" with card=card only %}{% endfor %}
   </div>
   <div class="home-parent-guide__footer">
   <div class="home-parent-guide__controls" data-guide-controls hidden>
