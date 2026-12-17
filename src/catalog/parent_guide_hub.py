@@ -55,6 +55,16 @@ GUIDE_RUBRICS = {
 DEFAULT_RUBRIC = 'outings'
 RELATED_LIMIT = 4
 
+# AZ slugs are immutable after publication. Display text and URLs always come from the localized row.
+TOPIC_COLLECTIONS = {
+    'sport': ('usaqlar-ucun-uzguculuk', 'batut-lazertaq-kartinq'),
+    'parks': ('pulsuz-parklar', 'heyvanlar-ve-quslar'),
+    'museums': ('pulsuz-muzeyler', 'iceriseher'),
+    'play-centers': ('usaqlar-ucun-ticaret-merkezleri', 'yagisli-gunde-usaqla'),
+    'baku-with-kids': ('ilk-tamasa', 'yeni-il'),
+}
+COLLECTION_TOPICS = {key: topic for topic, keys in TOPIC_COLLECTIONS.items() for key in keys}
+
 
 def hub_copy(language):
     with override(_language(language)):
@@ -140,11 +150,31 @@ def collection_card(obj, language, *, preview=False):
     return {
         'slug': slug, 'url': url, 'title': title, 'intro': intro, 'eyebrow': folder,
         'lead': Truncator(intro).chars(150, truncate='…'),
-        'rubric': obj.folder.key, 'folder_title': folder,
+        'rubric': obj.folder.key, 'folder_title': folder, 'topic': COLLECTION_TOPICS.get(obj.slug_az),
         'featured': obj.featured, 'updated': timezone.localdate(obj.updated_at),
         'art': obj.art, 'image': cover or static(f'img/guides/{obj.art}-hero-small.webp'),
         'large_image': cover or static(f'img/guides/{obj.art}-hero.webp'),
     }
+
+
+def home_collections(language):
+    """One query for the editor's first pick and the published guides linked from core topics."""
+    from django.db.models import Q
+
+    from catalog.models import GuideCollection
+
+    language = _language(language)
+    guides = GuideCollection.objects.filter(
+        Q(featured=True) | Q(slug_az__in=COLLECTION_TOPICS), is_published=True,
+    ).select_related('folder').order_by('-featured', '-updated_at', 'pk')
+    featured = None
+    cards = []
+    for obj in guides:
+        if obj.featured and featured is None:
+            featured = collection_card(obj, language)
+        elif obj.slug_az in COLLECTION_TOPICS:
+            cards.append(collection_card(obj, language))
+    return featured, cards
 
 
 def featured_collection(language, *, events_only=False):
@@ -196,13 +226,17 @@ def rubrics(language, cards=None):
 
 
 def related_guides(slug, language, limit=RELATED_LIMIT, *, rubric=None):
-    """The guide's own related_slug first, then the same rubric, then the freshest others."""
+    """Keep the editor's primary recommendation, then topic matches, rubric and recency."""
     language = _language(language)
-    cards = [card for card in all_cards(language) if card['slug'] != slug]
+    cards = all_cards(language)
+    topic = next((card.get('topic') for card in cards if card['slug'] == slug), None) or slug
+    cards = [card for card in cards if card['slug'] != slug]
     rubric = rubric or GUIDE_RUBRICS.get(slug, DEFAULT_RUBRIC)
     preferred = GUIDE_PAGES.get(slug, {}).get('related_slug')
-    cards.sort(key=lambda card: (card['slug'] != preferred, card['rubric'] != rubric,
-                                 -card['updated'].toordinal(), card['slug']))
+    cards.sort(key=lambda card: (
+        card['slug'] != preferred, card.get('topic') != topic, card['rubric'] != rubric,
+        -card['updated'].toordinal(), card['slug'],
+    ))
     return cards[:limit]
 
 

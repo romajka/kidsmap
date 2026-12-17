@@ -190,6 +190,23 @@ def is_baku_play_center(place):
     )
 
 
+def collections_for_place(place_id, language):
+    """Link back only from public member venues. Play centres have a separate contextual link."""
+    from django.urls import reverse
+
+    from catalog.models import GuideCollection
+    from catalog.services.guide_urls import BUILTIN_SLUGS
+
+    visible = public_place_queryset(Place.objects.filter(pk=place_id))
+    rows = GuideCollection.objects.filter(
+        is_published=True, blocks__place__in=visible, blocks__events__isnull=True,
+    ).exclude(slug_az=BUILTIN_SLUGS['play-centers']['az']).order_by(
+        '-featured', '-updated_at', 'pk',
+    ).values_list(f'slug_{language}', f'title_{language}').distinct()[:3]
+    with override(language):
+        return [{'url': reverse('parent_guide', kwargs={'slug': slug}), 'title': title} for slug, title in rows]
+
+
 def _places(blocks, language):
     ids = {block.place_id for block in blocks if block.place_id}
     if not ids:
