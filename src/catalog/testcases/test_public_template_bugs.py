@@ -393,6 +393,13 @@ class PublicTemplateBugTests(TestCase):
 
 
 class PlaceDetailCleanupTests(TestCase):
+    def test_sponsor_links_to_iseqebul_homepage_in_each_language(self):
+        place = create_quality_place()
+        for lang in ('az', 'ru', 'en'):
+            with self.subTest(lang=lang), override(lang):
+                response = self.client.get(place.get_absolute_url())
+                self.assertContains(response, 'class="detail-sponsor-slot__link" href="https://iseqebul.az/"', count=1)
+
     def test_manat_has_a_screen_reader_code_and_keeps_the_offer_currency(self):
         place = create_quality_place(with_pricing_plan=True)
         for lang in ('az', 'ru', 'en'):
