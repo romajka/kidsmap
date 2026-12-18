@@ -78,9 +78,10 @@
     </div>
   </section>
 
-  {% if seo_featured_places %}
+  {% if seo_featured_places or seo_more_places %}
     <section class="seo-featured-places" aria-labelledby="seo-featured-title">
       <h2 id="seo-featured-title">{% translate "Места из этой подборки" context "SEO landing" %}</h2>
+      {% if seo_featured_places %}
       <div class="seo-featured-places__grid">
         {% for place in seo_featured_places %}
           <a class="seo-featured-places__item" href="{{ place.url }}">
@@ -89,6 +90,14 @@
           </a>
         {% endfor %}
       </div>
+      {% endif %}
+      {% if seo_more_places %}
+        <ul class="seo-more-places">
+          {% for place in seo_more_places %}
+            <li><a href="{{ place.url }}">{{ place.name }}{% if place.district %}<span>{{ place.district }}</span>{% endif %}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
     </section>
   {% endif %}
 

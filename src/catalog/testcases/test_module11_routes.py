@@ -32,11 +32,49 @@ class EventSitemapTests(Module11Fixture):
         for status in ('draft','pending','rejected'):
             Event.objects.filter(pk=self.event.pk).update(status=status);self.assertTrue(set(urls).isdisjoint(self.sitemap()[1]))
         Event.objects.filter(pk=self.event.pk).update(status='published',deleted_at=timezone.now());self.assertTrue(set(urls).isdisjoint(self.sitemap()[1]));Event.objects.filter(pk=self.event.pk).update(deleted_at=None);self.site.events_section_enabled=False;self.site.save();self.assertTrue(set(urls).isdisjoint(self.sitemap()[1]))
-    def test_valid_past_cancelled_and_rescheduled_public_occurrences_remain_listed(self):
-        now=timezone.now()
-        for state in ('scheduled','cancelled','rescheduled'):
-            Event.objects.filter(pk=self.event.pk).update(occurrence_state=state,start_datetime=now-timedelta(days=3),end_datetime=now-timedelta(days=2))
-            self.assertTrue(set(self.event_urls()).issubset(self.sitemap()[1]))
+    def test_archive_stays_public_but_leaves_discovery_sitemaps(self):
+        now = timezone.now()
+        for state in ('scheduled', 'cancelled', 'rescheduled'):
+            with self.subTest(state=state):
+                Event.objects.filter(pk=self.event.pk).update(
+                    occurrence_state=state, start_datetime=now-timedelta(days=3),
+                    end_datetime=now-timedelta(days=2),
+                )
+                self.assertTrue(set(self.event_urls()).isdisjoint(self.sitemap()[1]))
+                for lang in ('az', 'ru', 'en'):
+                    self.assertEqual(self.response(self.event, lang).status_code, 200)
+
+    def test_ongoing_and_rescheduled_showings_remain_until_end(self):
+        now = timezone.now()
+        for state in ('scheduled', 'rescheduled', 'cancelled'):
+            with self.subTest(state=state):
+                Event.objects.filter(pk=self.event.pk).update(
+                    occurrence_state=state, start_datetime=now-timedelta(hours=1),
+                    end_datetime=now+timedelta(hours=1),
+                )
+                self.assertEqual(set(self.event_urls()) & set(self.sitemap()[1]),
+                                 set() if state == 'cancelled' else set(self.event_urls()))
+                self.assertEqual(self.response(self.event).status_code, 200)
+
+    def test_section_maps_partition_the_existing_xml_without_changing_urls(self):
+        aggregate = set(self.sitemap()[1])
+        seen = set()
+        for section in ('places', 'events', 'collections', 'directory'):
+            result = self.client.get(f'/sitemap-{section}.xml')
+            self.assertEqual(result.status_code, 200)
+            self.assertNotIn('X-Robots-Tag', result)
+            entries = ET.fromstring(result.content)
+            locations = {entry.findtext('{*}loc') for entry in entries}
+            self.assertTrue(locations)
+            self.assertTrue(seen.isdisjoint(locations))
+            if section == 'events':
+                self.assertTrue(set(self.event_urls()).issubset(locations))
+            if section == 'places':
+                self.assertTrue(all('/place/' in loc for loc in locations))
+            seen.update(locations)
+        self.assertEqual(aggregate, seen)
+        self.assertEqual(self.client.get('/sitemap-private.xml').status_code, 404)
+
 
 class PublicHeadTests(Module11Fixture):
     def test_public_head_matches_get_status_and_content_type_without_body(self):

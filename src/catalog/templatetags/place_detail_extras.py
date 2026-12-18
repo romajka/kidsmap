@@ -30,9 +30,10 @@ def place_description_parts(value):
     if len(paragraph) <= 220 and remaining:
         return {"intro": paragraph, "body": remaining[0]}
 
-    first_sentence = re.split(r"(?<=[.!?])\s+", paragraph, maxsplit=1)[0]
-    if 40 <= len(first_sentence) <= 220:
-        return {"intro": first_sentence, "body": description}
+    opening, *rest = re.split(r"(?<=[.!?])\s+", description, maxsplit=1)
+    first_sentence = " ".join(opening.split())
+    if rest and 40 <= len(first_sentence) <= 220:
+        return {"intro": first_sentence, "body": rest[0]}
     excerpt = paragraph[:221].rsplit(" ", 1)[0]
     return {"intro": f"{excerpt[:220]}…", "body": description}
 

@@ -109,30 +109,15 @@ class ParentGuideSitemap(LocalizedSitemap):
         return date.fromisoformat(GUIDE_PAGES[item]['updated'])
 
 
-class PlaceSitemap(LocalizedSitemap):
-    """Published places that pass public quality checks."""
+class _LanguageSnapshotSitemap(LocalizedSitemap):
+    """Reuse language checks within this response, including hreflang alternates."""
 
-    def items(self):
-        return public_place_queryset(Place.objects.all()).order_by("-updated_at")
-
-    def lastmod(self, obj):
-        return obj.updated_at
-
-    def get_languages_for_item(self, item):
-        return available_languages(item)
-
-
-class OrganizationSitemap(LocalizedSitemap):
     def get_urls(self, page=1, site=None, protocol=None):
-        # Reuse within one generation only; the next request revalidates sources.
         self._language_cache = {}
-        return super().get_urls(page=page, site=site, protocol=protocol)
-
-    def items(self):
-        if not is_organizations_section_enabled():
-            return Organization.objects.none()
-        return Organization.objects.filter(status='published', approved_at__isnull=False,
-                                           archived_at__isnull=True).order_by('pk')
+        try:
+            return super().get_urls(page=page, site=site, protocol=protocol)
+        finally:
+            del self._language_cache
 
     def get_languages_for_item(self, item):
         cache = getattr(self, '_language_cache', None)
@@ -141,6 +126,29 @@ class OrganizationSitemap(LocalizedSitemap):
         if item.pk not in cache:
             cache[item.pk] = available_languages(item)
         return cache[item.pk]
+
+
+class PlaceSitemap(_LanguageSnapshotSitemap):
+    """Published places that pass public quality checks."""
+
+    def items(self):
+        return public_place_queryset(Place.objects.all()).only(
+            "updated_at", "uses_slug_only_urls", "slug", "slug_az", "slug_ru", "slug_en",
+            "public_slug_az", "public_slug_ru", "public_slug_en",
+            "name", "name_az", "name_ru", "name_en",
+            "description_az", "description_ru", "description_en",
+        ).order_by("-updated_at")
+
+    def lastmod(self, obj):
+        return obj.updated_at
+
+
+class OrganizationSitemap(_LanguageSnapshotSitemap):
+    def items(self):
+        if not is_organizations_section_enabled():
+            return Organization.objects.none()
+        return Organization.objects.filter(status='published', approved_at__isnull=False,
+                                           archived_at__isnull=True).order_by('pk')
 
     def location(self, item):
         return public_url(item)
@@ -156,8 +164,7 @@ class SeoLandingSitemap(LocalizedSitemap):
     """SEO landing pages that meet the minimum indexable threshold."""
 
     def items(self):
-        self._settings = CatalogContentSettings.get_solo()
-        visibility = build_seo_landing_visibility(self._settings)
+        visibility = build_seo_landing_visibility(CatalogContentSettings.get_solo())
         default_language = (settings.LANGUAGE_CODE or "az").split("-", 1)[0]
         return [
             slug
@@ -168,11 +175,8 @@ class SeoLandingSitemap(LocalizedSitemap):
     def location(self, item):
         return reverse("seo_landing", kwargs={"seo_slug": item})
 
-    def lastmod(self, item):
-        settings_obj = getattr(self, "_settings", None)
-        if settings_obj and hasattr(settings_obj, "updated_at"):
-            return settings_obj.updated_at
-        return None
+    # A global settings edit does not date changes in each filtered result set.
+    # Omit lastmod until we can track meaningful edits for this specific page.
 
 
 class SpecialistSitemap(LocalizedSitemap):
@@ -218,11 +222,11 @@ class EventCollectionSitemap(LocalizedSitemap):
 
 
 class EventSitemap(LocalizedSitemap):
-    """All publicly readable occurrences, including retained historical pages."""
+    """Use the live discovery feed. Archive and cancellation pages keep their own URLs."""
 
     def items(self):
-        from catalog.services.event_queries import EventPeriod, query_public_events
-        return query_public_events(period=EventPeriod(None, None), include_cancelled=True).order_by("pk")
+        from catalog.services.event_queries import query_public_events
+        return query_public_events().order_by("pk")
 
     def lastmod(self, obj):
         return obj.updated_at

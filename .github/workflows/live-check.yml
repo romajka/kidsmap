@@ -15,9 +15,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify monitor with local HTTP fixtures
-        run: python3 -m unittest scripts.tests.test_live_check
+        run: python3 -m unittest scripts.tests.test_live_check scripts.tests.test_indexing_monitor
       - name: Measure public KidsMap pages
         run: python3 scripts/live_check.py
+      - name: Select weekly inspection on Mondays or manual runs
+        if: always() && github.ref == 'refs/heads/main'
+        id: schedule
+        run: |
+          if [[ "$(date -u +%u)" == 1 || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "inspect=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check daily sitemap sections
+        if: always() && steps.schedule.outputs.inspect != 'true'
+        run: python3 -m scripts.indexing_monitor
+      - name: Install URL Inspection client
+        if: always() && steps.schedule.outputs.inspect == 'true'
+        run: python3 -m pip install 'google-auth[requests]==2.49.1'
+      - name: Check sitemap sections and sample Google index status when configured
+        if: always() && steps.schedule.outputs.inspect == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GSC_CREDENTIALS_JSON: ${{ secrets.GSC_CREDENTIALS_JSON }}
+        run: python3 -m scripts.indexing_monitor --inspect
       - name: Upload measured results
         if: always()
         uses: actions/upload-artifact@v4

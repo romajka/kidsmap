@@ -13,7 +13,12 @@ from catalog.services.seo import (
     build_seo_landing_schema_payload,
 )
 from catalog.services.seo_landing_visibility import build_seo_landing_visibility, seo_landing_place_queryset
-from catalog.services.public_presentation import prepare_cards
+from catalog.collection_picks import COLLECTION_PICKS
+from catalog.content_data import BAKU_SEO_LANDING_SLUGS
+from catalog.services.public_languages import available_languages
+from catalog.services.public_presentation import translated
+from catalog.services.responsive_images import responsive_image
+from catalog.services.place_urls import place_path_for_language
 from catalog.services.seo_landing_aggregates import build_judo_landing_aggregates
 
 
@@ -43,18 +48,27 @@ class SeoController:
         )
         # Use exactly the public catalog filter advertised by this landing.
         # Bound presentation work even when a collection has hundreds of places.
-        candidates = seo_landing_place_queryset(page["catalog_query"]).exclude(
+        matching = seo_landing_place_queryset(page["catalog_query"])
+        candidates = matching.exclude(
             photo="", cover_photo=""
         ).order_by("pk")[:24]
         featured = []
-        for place in prepare_cards(candidates, language_code):
-            card = place._card_presentation
-            if card.get("visible") and card.get("image_url"):
-                featured.append(card)
-                if len(featured) == 3:
-                    break
+        # The fresh, public queryset already enforces visibility. Only resolve
+        # the poster fields used here, without loading offers, prices or contacts.
+        for place in candidates:
+            image = responsive_image(place.public_image_file)["src"]
+            if not image:
+                continue
+            name, name_language = translated(place, "name", language_code)
+            featured.append({
+                "id": place.pk, "name": name, "name_language": name_language,
+                "url": place_path_for_language(place, language_code), "image_url": image,
+            })
+            if len(featured) == 3:
+                break
         return {
             "seo_featured_places": featured,
+            "seo_more_places": self._editorial_links(seo_slug, matching, language_code, featured),
             "seo_page": page,
             "seo_pages": visibility.pages(language_code, indexable_only=True),
             "seo_title": build_branded_seo_title(page["title"]),
@@ -71,6 +85,22 @@ class SeoController:
             "seo_breadcrumb_items": schema_payload["breadcrumb_items"],
             "faq_schema_json": schema_payload["faq_schema_json"],
         }
+
+    @staticmethod
+    def _editorial_links(slug, matching, language, featured):
+        picks = COLLECTION_PICKS.get("kruzhki-v-baku" if slug in BAKU_SEO_LANDING_SLUGS else slug, ())
+        if not picks:
+            return []
+        # A reserved slug can outlive publication or move outside the selected area.
+        venues = matching.filter(uses_slug_only_urls=True, public_slug_az__in=picks).exclude(
+            pk__in=[card["id"] for card in featured]
+        ).order_by("pk")
+        return [
+            {"name": translated(place, "name", language)[0],
+             "url": place_path_for_language(place, language),
+             "district": place.district_i18n(language)}
+            for place in venues if language in available_languages(place)
+        ]
 
     @staticmethod
     def _matching_count_label(*, language_code: str, count: int) -> str:

@@ -34,6 +34,15 @@ sitemaps = {
     "event_collections": EventCollectionSitemap,
 }
 
+# Keep the submitted /sitemap.xml URL set intact for GSC history and existing
+# consumers. Each optional reporting file uses the same generators.
+sitemap_sections = {
+    "places": ("places",),
+    "events": ("events", "event_collections"),
+    "collections": ("parent_guides", "seo", "specialist_collections"),
+    "directory": ("static", "organizations", "activities", "specialists"),
+}
+
 handler404 = "config.views.public_not_found"
 
 # Before admin.site.urls is built: every admin sign-in returns to the admin.
@@ -52,6 +61,12 @@ urlpatterns = [
     path("favicon.ico", RedirectView.as_view(url="/static/img/kidsmap-icon-180.png", permanent=False)),
     path("i18n/", include("django.conf.urls.i18n")),  # set_language endpoint
     path("sitemap.xml", public_sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
+    *[
+        path(f"sitemap-{section}.xml", public_sitemap,
+             {"sitemaps": {key: sitemaps[key] for key in keys}},
+             name=f"sitemap-{section}")
+        for section, keys in sitemap_sections.items()
+    ],
     path("sitemap.xsl", sitemap_xsl, name="sitemap_xsl"),
     path("robots.txt", robots_txt, name="robots_txt"),
     path("llms.txt", llms_txt, name="llms_txt"),
