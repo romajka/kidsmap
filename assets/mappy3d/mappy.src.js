@@ -3,7 +3,7 @@
 // The element may already hold a fallback <img>; it is hidden only once the 3D bear is ready.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, AnimationMixer, LoopRepeat, LoopOnce,
-  Clock, Raycaster, Vector2, Vector3, Quaternion, Euler, MathUtils, Mesh, PlaneGeometry, MeshBasicMaterial, CanvasTexture,
+  Raycaster, Vector2, Vector3, Quaternion, Euler, MathUtils, Mesh, PlaneGeometry, MeshBasicMaterial, CanvasTexture,
   SRGBColorSpace, NeutralToneMapping,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -143,6 +143,11 @@ export function mountMappy(el, opts = {}) {
     if (!nativeButton && !el.hasAttribute('tabindex')) { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', opts.label || 'Mappy'); }
     intro();
     requestAnimationFrame(() => {
+      // Keep the poster in place through shader compilation and the first draw.
+      if (opts.mood === 'welcome' && !manual) {
+        update(0);
+        canvas.style.transition = 'none';
+      }
       canvas.style.opacity = '1';
       el.querySelectorAll('[data-mappy-fallback]').forEach((n) => (n.style.visibility = 'hidden'));
     });
@@ -252,7 +257,10 @@ export function mountMappy(el, opts = {}) {
   // the mood a page gives him when he appears
   function intro() {
     const m = opts.mood || 'idle';
-    if (m === 'welcome') { setTimeout(() => { play('wave', 0.2); express('happy', 2.4); }, 500); }
+    if (m === 'welcome' && !reduced && !el.dataset.mappyActivated) {
+      play('wave', 0.15);
+      express('happy', 2.4);
+    }
     else if (m === 'empty') { express('sad'); setTimeout(() => play('look', 0.4), 600); }
     else if (m === 'success') { setTimeout(() => { play('jump', 0.15); express('laugh', 2.2); }, 300); }
     else if (m === 'lost') { express('curious'); setTimeout(() => play('look', 0.4), 500); }
@@ -337,7 +345,12 @@ export function mountMappy(el, opts = {}) {
   if (!manual) {
     addEventListener('pointermove', onMove, { passive: true });
     stopPressGesture = bindPressGesture(document, {
-      pick: (event) => inBox(event) ? zoneAt(event) : null,
+      pick: (event) => {
+        if (!inBox(event)) return null;
+        // The hint and padding are part of the native button, even outside the mesh.
+        const hit = zoneAt(event);
+        return hit || (nativeButton && el.contains(event.target) && ctl.ready ? { zone: 'belly', x: 0 } : null);
+      },
       start: (hit) => {
         press.on = true; press.zone = hit.zone; press.x = hit.x;
         if (!sleeping) lastInput = time;
@@ -360,11 +373,11 @@ export function mountMappy(el, opts = {}) {
   document.addEventListener('visibilitychange', startLoop);
 
   // ------------------------------------------------------------ per frame
-  const clock = new Clock(); const qTmp = new Quaternion(), eTmp = new Euler(), tmpV = new Vector3(); const ear = { v: 0, vel: 0, px: 0, py: 0 };
+  const qTmp = new Quaternion(), eTmp = new Euler(), tmpV = new Vector3(); const ear = { v: 0, vel: 0, px: 0, py: 0 };
+  let lastFrame = null;
   function startLoop() {
     if (ctl.ready && visible && !document.hidden && !manual && !raf) {
-      clock.start();
-      pending = 0;
+      lastFrame = null;
       raf = requestAnimationFrame(loop);
     }
   }
@@ -373,20 +386,20 @@ export function mountMappy(el, opts = {}) {
   // but leaves the phone's processor free for scrolling and the rest of the page.
   const touchFirst = matchMedia('(pointer: coarse)').matches;   // phones and tablets: no cursor for him to follow
   const FPS = lowEnd ? { active: 30, calm: 10, sleep: 6 } : touchFirst ? { active: 60, calm: 12, sleep: 8 } : { active: 60, calm: 24, sleep: 10 };
-  let pending = 0;
   function targetFps() {
     if (press.on || Math.abs(press.v) > 0.002 || Math.abs(press.vel) > 0.01) return FPS.active;
     if (sleeping) return FPS.sleep;
     if (!mixer || current !== actions.idle || blinkT >= 0 || exprUntil || time - lastInput < 2.5) return FPS.active;
     return reduced ? FPS.sleep : FPS.calm;
   }
-  function loop() {
-    if (!visible || document.hidden) { raf = 0; pending = 0; return; }
+  function loop(now) {
+    if (!visible || document.hidden) { raf = 0; return; }
     raf = requestAnimationFrame(loop);
-    pending += clock.getDelta();
-    if (pending < 1 / targetFps() - 0.004) return;   // skip this screen refresh: nothing to draw yet
-    update(Math.min(pending, 0.2));
-    pending = 0;
+    lastFrame ??= now;
+    const elapsed = (now - lastFrame) / 1000;
+    if (elapsed < 1 / targetFps() - 0.004) return;
+    lastFrame = now;
+    update(Math.min(elapsed, 0.2));
   }
   function update(dt) {
     if (!mixer) return;

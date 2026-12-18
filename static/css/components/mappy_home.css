@@ -127,7 +127,7 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .mappy-content:hover .mappy-portrait img {
-    animation: mappy-happy-bounce 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 1 both !important;
+    animation: mappy-happy-bounce 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 1 both;
   }
   .mappy-content:hover .mappy-portrait::after {
     transform: scale(0.85);
@@ -146,7 +146,7 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
   }
 }
 .mappy-content.mappy-react .mappy-portrait img {
-  animation: mappy-squash-nod 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) 1 !important;
+  animation: mappy-squash-nod 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
 }
 .mappy-content.mappy-react .mappy-portrait::after {
   animation: mappy-shadow-react 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
@@ -332,49 +332,38 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
   cursor: default;
 }
 .page-home .mappy-portrait {
+  --tap-start: calc(2 * var(--dur-slow));
   width: 100%; height: 232px; margin-top: 22px;
   flex: none; z-index: 1;
 }
 .page-home .mappy-portrait::after { display: none; }
 
+.page-home .mappy-portrait img {
+  width: 100%; height: 100%; object-fit: contain;
+  animation: none; transform: none; filter: none;
+}
+
+/* The fingertip is the origin of both waves. The glove stays inside the button. */
 .mappy-tap-hint {
-  --mappy-tap-cycle: calc(3 * var(--dur-slow, 420ms));
-  --mappy-tap-x: 5%;
-  --mappy-tap-y: 8.5%;
-  --mappy-tap-press: -2px;
+  --tap-cycle: calc(3 * var(--dur-slow));
   position: absolute;
   z-index: 5;
-  inset-inline-end: -4px;
-  inset-block-end: -10px;
-  inline-size: clamp(44px, 5vw, 52px);
+  inset-inline-start: 51%;
+  inset-block-start: 64%;
+  inline-size: 44%;
   aspect-ratio: 1;
-  isolation: isolate;
-}
-
-.mappy-tap-hint .mappy-tap-hand {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: url("../../img/mappy/mappy-tap-hand.webp") center / contain no-repeat;
-  filter: drop-shadow(0 2px 2px rgb(13 73 36 / 22%));
-  transform-origin: var(--mappy-tap-x) var(--mappy-tap-y);
-}
-
-.mappy-tap-hint::before,
-.mappy-tap-hint::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: calc(var(--mappy-tap-x) + var(--mappy-tap-press));
-  inset-block-start: calc(var(--mappy-tap-y) + var(--mappy-tap-press));
-  inline-size: 61%;
-  aspect-ratio: 1;
-  border: 1.5px solid var(--brand-turf, #136f38);
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 75%);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(.25);
   pointer-events: none;
 }
+
+.mappy-tap-hint svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 1.5px rgb(44 24 58 / 24%));
+}
+.mappy-tap-hand { transform: translate(12%, 13%) rotate(-4deg) scale(.84); }
+.mappy-tap-wave, .mappy-tap-echo, .mappy-tap-sparks { opacity: 0; }
 
 .mappy-tap-hint[hidden],
 [data-mappy-activated] .mappy-tap-hint,
@@ -383,44 +372,77 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mappy-tap-hint .mappy-tap-hand {
-    animation: mappy-tap-press var(--mappy-tap-cycle) var(--ease-out-quint, ease-out) 2;
+  .mappy-tap-feedback {
+    position: absolute;
+    pointer-events: none;
+    z-index: 5;
+    left: 50%;
+    top: 67%;
+    width: 40%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid var(--stars-fill, #ffbf3a);
+    box-shadow: inset 0 0 0 1px white;
+    animation: mappy-tap-answer var(--dur-slow) var(--ease-out-quint) both;
   }
 
-  .mappy-tap-hint::before,
-  .mappy-tap-hint::after {
-    animation: mappy-tap-ripple var(--mappy-tap-cycle) var(--ease-out-quint, ease-out) 2;
+  /* An immediate greeting even if the model is slow, unavailable or skipped. */
+  .page-home .mappy-portrait:not([data-mappy-activated]):not([data-mappy3d-state="ready"]) [data-mappy-fallback] {
+    animation: mappy-happy-bounce calc(2 * var(--dur-slow)) ease-in-out,
+               mappy-breathe calc(4 * var(--dur-slow)) ease-in-out var(--tap-start) 2;
   }
+  .page-home .mappy-portrait[data-mappy3d-state="ready"] img { animation: none; }
+  .page-home .mappy-portrait:active [data-mappy-fallback] { scale: .96; }
 
-  .mappy-tap-hint::before { animation-delay: var(--dur-fast, 160ms); }
-  .mappy-tap-hint::after { animation-delay: var(--dur-base, 260ms); }
-
-  .page-home .mappy-portrait:not([data-mappy-activated]):not(:active) [data-mappy-fallback] {
-    animation: mappy-gentle-idle calc(4 * var(--dur-slow, 420ms)) ease-in-out 2 !important;
+  .mappy-tap-hint {
+    animation: mappy-hand-in var(--dur-slow) var(--ease-out-quint) var(--dur-slow) backwards;
+    transform-origin: 12% 12%;
   }
-
-  .page-home .mappy-portrait:active [data-mappy-fallback] {
-    transform: scale(.97);
+  .mappy-tap-hand { animation-name: mappy-tap-press; }
+  .mappy-tap-palm { animation-name: mappy-tap-flex; }
+  .mappy-tap-cuff { animation-name: mappy-tap-wrist; }
+  .mappy-tap-wave, .mappy-tap-echo { animation-name: mappy-tap-ripple; }
+  .mappy-tap-sparks { animation-name: mappy-tap-flash; }
+  .mappy-tap-hint :where(svg) [class] {
+    animation-duration: var(--tap-cycle);
+    animation-delay: var(--tap-start);
+    animation-iteration-count: 2;
+    animation-timing-function: ease-in-out;
   }
+  .mappy-tap-hint .mappy-tap-echo { animation-delay: calc(var(--tap-start) + var(--dur-fast) / 2); }
 }
 
+@keyframes mappy-tap-answer {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(.16); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
+}
+@keyframes mappy-hand-in {
+  from { opacity: 0; transform: translate(18%, 14%) scale(.6); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes mappy-tap-press {
-  0%, 38%, 100% { transform: none; }
-  16% { transform: translate(var(--mappy-tap-press), var(--mappy-tap-press)) scale(.95); }
+  0%, 100% { transform: translate(12%, 13%) rotate(-4deg) scale(.84); }
+  16% { transform: translate(16%, 15%) rotate(-7deg) scale(.91); }
+  30%, 38% { transform: translate(0, 0) rotate(0) scale(1); }
+  60% { transform: translate(14%, 13%) rotate(-6deg) scale(.94); }
 }
-
+@keyframes mappy-tap-flex {
+  30%, 52% { transform: none; }
+  37% { transform: scale(1.04, .87); }
+}
+@keyframes mappy-tap-wrist {
+  30%, 54% { transform: none; }
+  38% { transform: translateY(-10%) rotate(2deg); }
+}
 @keyframes mappy-tap-ripple {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(.25); }
-  10% { opacity: .8; }
-  59%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
+  29% { opacity: 0; transform: scale(.16); }
+  34% { opacity: 1; }
+  68%, 100% { opacity: 0; transform: scale(1.22); }
 }
-
-@keyframes mappy-gentle-idle {
-  45% { transform: translateY(-4px) rotate(-1.5deg); }
-}
-.page-home .mappy-portrait img {
-  width: 100%; height: 100%; object-fit: contain;
-  animation: none !important; transform: none; filter: none;
+@keyframes mappy-tap-flash {
+  30% { opacity: 0; transform: scale(.46); }
+  40% { opacity: 1; }
+  59%, 100% { opacity: 0; transform: scale(1.2); }
 }
 .page-home .mappy-cloud {
   position: relative;

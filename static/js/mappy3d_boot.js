@@ -1,4 +1,4 @@
-/* Mappy 3D: turns every [data-mappy3d] box into the live 3D bear once it is on screen and the page is idle.
+/* Mappy 3D: greet on sight in the hero, wait for idle in secondary scenes.
    A still of the current bear ([data-mappy-fallback]) stays until the bear is ready, and stays for good
    without WebGL, on data-saver connections, or in boxes too small for 3D (data-min-size, default 90px). */
 (() => {
@@ -93,27 +93,20 @@
   function start() {
     const boxes = document.querySelectorAll('[data-mappy3d]');
     if (!boxes.length) return;
-    let webgl;
-    const mountIfSupported = el => {
-      webgl ??= hasWebGL2();
-      if (webgl) mount(el);
-    };
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const welcome = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        welcome.unobserve(target);
+        if (!reduced.matches) mount(target);
+      }
+    });
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { io.unobserve(e.target); idle(() => mountIfSupported(e.target)); }
+      if (e.isIntersecting) { io.unobserve(e.target); idle(() => mount(e.target)); }
     }), { rootMargin: '200px 0px' });
     boxes.forEach((el) => {
-      if (!el.closest('[data-mappy-helper]')) {
-        io.observe(el);
-        return;
-      }
-
-      // Paint the immediate picture response before asking for the 3D runtime.
-      const activate = () => {
-        el.dataset.mappyActivated = 'true';
-        requestAnimationFrame(() => setTimeout(() => mountIfSupported(el), 0));
-      };
-      if (el.dataset.mappyActivated) activate();
-      else el.addEventListener('click', activate, { once: true });
+      if (el.closest('[data-mappy-helper]')) welcome.observe(el);
+      else io.observe(el);
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

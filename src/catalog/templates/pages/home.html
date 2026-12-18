@@ -88,7 +88,7 @@
 {% endif %}
 <template id="home-scene-presentation-styles"><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></template>
 <noscript><link rel="stylesheet" href="{% static 'css/pages/home_scene_presentation.css' %}"></noscript>
-<template data-scripts-near="[data-mappy-helper]"><script defer src="{% static 'js/mappy.js' %}"></script></template>
+<script defer src="{% static 'js/mappy.js' %}"></script>
 {% if map_business_count %}
   {% static 'css/components/event_visuals.css' as home_event_visual_css %}
   <template id="home-event-visual-styles" data-section-optional><link rel="stylesheet" href="{{ home_event_visual_css }}"></template>

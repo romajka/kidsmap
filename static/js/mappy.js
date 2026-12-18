@@ -130,11 +130,26 @@
         }
         helper.querySelector('.mappy-bubble')?.addEventListener('click', nextTip);
         const portrait = helper.querySelector('[data-mappy3d]');
+        function showTap(event) {
+          if (reduced.matches) return;
+          const ripple = document.createElement('span');
+          ripple.className = 'mappy-tap-feedback';
+          ripple.setAttribute('aria-hidden', 'true');
+          if (event.detail > 0) {
+            const box = portrait.getBoundingClientRect();
+            ripple.style.left = (event.clientX - box.left) + 'px';
+            ripple.style.top = (event.clientY - box.top) + 'px';
+          }
+          portrait.querySelector('.mappy-tap-feedback')?.remove();
+          ripple.addEventListener('animationend', () => ripple.remove(), {once: true});
+          portrait.appendChild(ripple);
+        }
         let pressedOnPicture = false;
         portrait?.addEventListener('pointerdown', function (event) {
           if (event.isPrimary !== false && event.button === 0) pressedOnPicture = !portrait.mappy?.ready;
         });
         portrait?.addEventListener('click', function (event) {
+          showTap(event);
           portrait.dataset.mappyActivated = 'true';
           if (hint) hint.hidden = true;
           if (!portrait.mappy?.ready || (pressedOnPicture && event.detail > 0)) nextTip();

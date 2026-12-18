@@ -77,6 +77,35 @@ test('the portrait advances tips until the 3D bear takes over',()=>{
   } finally {dom.window.close();}
 });
 
+test('a real press replaces the demo with one ripple at the contact point', () => {
+  const dom = setup({withBubble: true});
+  try {
+    const {document, MouseEvent} = dom.window;
+    const portrait = document.querySelector('[data-mappy3d]');
+    portrait.getBoundingClientRect = () => ({left: 11, top: 20});
+    portrait.dispatchEvent(new MouseEvent('click', {detail: 1, clientX: 31, clientY: 63}));
+    const ripple = portrait.querySelector('.mappy-tap-feedback');
+    assert.ok(ripple);
+    assert.equal(ripple.style.left, '20px');
+    assert.equal(ripple.style.top, '43px');
+    portrait.click();
+    assert.equal(portrait.querySelectorAll('.mappy-tap-feedback').length, 1);
+    assert.equal(ripple.isConnected, false);
+    portrait.querySelector('.mappy-tap-feedback').dispatchEvent(new dom.window.Event('animationend'));
+    assert.equal(portrait.querySelector('.mappy-tap-feedback'), null);
+  } finally { dom.window.close(); }
+});
+
+test('reduced motion keeps portrait clicks but skips the ripple', () => {
+  const dom = setup({withBubble: true, reduced: true});
+  try {
+    const portrait = dom.window.document.querySelector('[data-mappy3d]');
+    portrait.click();
+    assert.equal(portrait.dataset.mappyActivated, 'true');
+    assert.equal(portrait.querySelector('.mappy-tap-feedback'), null);
+  } finally { dom.window.close(); }
+});
+
 test('a press on the picture still completes when the model loads before release',()=>{
   const dom = setup({reduced:true, withBubble:true});
   try {
