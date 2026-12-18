@@ -50,6 +50,15 @@ test('home Mappy greets without a click and accepts a tap anywhere on his button
     await portrait.press('Enter');
     assert.equal(await page.evaluate(() => window.touches.length), 2);
 
+    await page.setViewportSize({width: 390, height: 844});
+    await page.reload();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await portrait.getAttribute('data-mappy3d-state'), null);
+    await portrait.tap();
+    await page.waitForSelector('[data-mappy3d-state="ready"]', {timeout: 10000});
+    assert.equal(await portrait.locator('canvas').count(), 1);
+    assert.equal(await page.locator('[data-mappy-tap-hint]').isHidden(), true);
+
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.reload();
     assert.equal(await portrait.evaluate(el => el.getAnimations({subtree: true}).length), 0);

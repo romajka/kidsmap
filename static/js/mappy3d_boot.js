@@ -98,7 +98,13 @@
       for (const {target, isIntersecting} of entries) {
         if (!isIntersecting) continue;
         welcome.unobserve(target);
-        if (!reduced.matches) mount(target);
+        if (reduced.matches) continue;
+        // The mobile picture plays the same wave once. Load WebGL only for play.
+        if (matchMedia('(max-width: 767px)').matches && !target.dataset.mappyActivated) {
+          target.addEventListener('click', () => requestAnimationFrame(() => mount(target)), {once: true});
+        } else {
+          mount(target);
+        }
       }
     });
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {

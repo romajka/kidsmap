@@ -12,7 +12,11 @@
   </template>
   <div class="mappy-content" data-mappy-content>
     <button type="button" class="mappy-portrait" data-mappy3d="welcome" data-mappy-dialogue="{% mappy_dialogue %}" data-bleed="0.25 0.2 0.18 0.2" aria-describedby="mappy-tip-text" aria-label="{% translate "Поиграть с Маппи" context "Mappy helper options" %}">
-      <span class="mappy-sleep-sign" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></span><img data-mappy-fallback src="{% static '3d/mappy-idle-small.webp' %}" srcset="{% static '3d/mappy-idle-small.webp' %} 240w, {% static '3d/mappy-idle.webp' %} 420w" sizes="128px" width="420" height="464" alt="" decoding="async">
+      <span class="mappy-sleep-sign" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></span>
+      <picture>
+        <source media="(max-width: 767px) and (prefers-reduced-motion: no-preference)" srcset="{% static '3d/mappy-wave.webp' %}">
+        <img data-mappy-fallback src="{% static '3d/mappy-idle-small.webp' %}" srcset="{% static '3d/mappy-idle-small.webp' %} 240w, {% static '3d/mappy-idle.webp' %} 420w" sizes="128px" width="420" height="464" alt="" decoding="async">
+      </picture>
       {% include "includes/mappy_tap_hint.html" %}
     </button>
     <div class="mappy-cloud">

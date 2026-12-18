@@ -337,10 +337,20 @@ body.page-home .home-hero .mappy-helper .mappy-bubble p {
   flex: none; z-index: 1;
 }
 .page-home .mappy-portrait::after { display: none; }
+.page-home .mappy-portrait picture { display: contents; }
 
 .page-home .mappy-portrait img {
   width: 100%; height: 100%; object-fit: contain;
   animation: none; transform: none; filter: none;
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  /* The mobile wave includes a 12.5% margin on each side for paw and shadow. */
+  .page-home .mappy-portrait picture img {
+    position: absolute;
+    width: 125%; height: 125%;
+    left: -12.5%; top: -12.5%;
+    pointer-events: none;
+  }
 }
 
 /* The fingertip is the origin of both waves. The glove stays inside the button. */
